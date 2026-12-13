@@ -346,7 +346,7 @@ describe('gs-toast semantics', () => {
 });
 
 describe('gs-toast-region in a modal dialog (decision E)', () => {
-  it('joins an open Gesso dialog through its toasts slot, usable there, and goes back after', async () => {
+  it('joins an open Gesso dialog through its layer slot, usable there, and goes back after', async () => {
     const wrapper = await fixture<HTMLElement>(
       html`<div>
         <p id="before">Before</p>
@@ -367,7 +367,7 @@ describe('gs-toast-region in a modal dialog (decision E)', () => {
     await dialog.updateComplete;
     await region.updateComplete;
     await expect(region.parentElement?.localName).to.equal('gs-dialog');
-    await expect(region.getAttribute('slot')).to.equal('toasts');
+    await expect(region.getAttribute('slot')).to.equal('layer');
     await expect(region.matches(':state(in-dialog)')).to.equal(true);
     await expect(popoverOpen(region)).to.equal(true);
     await expect(canFocus(part(toast, 'close')!)).to.equal(true);

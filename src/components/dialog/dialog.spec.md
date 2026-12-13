@@ -675,7 +675,7 @@ Both are tested in `alert-dialog.test.ts` for `gs-dialog` as well.
 
 ## Found later (2026-12-07, Toast Stage 4)
 
-`dialog-base.ts` renders a package-internal `<slot name="toasts">` after the footer, inside the
+`dialog-base.ts` renders a package-internal `<slot name="toasts">` (renamed `layer` on 2026-12-13, format-and-announce.spec.md decision L) after the footer, inside the
 `<dialog>`, and records itself in `src/internal/modal-layer.ts` while its `<dialog>` is open. A
 page's `<gs-toast-region>` moves into the topmost open dialog through that slot, because a
 popover outside an open modal dialog is inert (toast.spec.md decision E, measured). The slot is

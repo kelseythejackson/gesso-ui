@@ -217,7 +217,7 @@ no `HTMLElementEventMap` entry (CLAUDE.md section 5, event typing).
 | (default) | The body                           | none     | Takes the remaining height; scrolls when tall             |
 | `footer`  | Actions (Apply, Cancel)            | none     | Hidden; takes no space                                    |
 
-`toasts` is the base's package-internal slot and stays undocumented.
+`layer` (named `toasts` until 2026-12-13) is the base's package-internal slot and stays undocumented.
 
 ### Parts
 

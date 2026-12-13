@@ -145,6 +145,18 @@ for (const [engine, type] of [
         translated === '(nouvel onglet)',
         translated,
       );
+      // format.js and announce.js load on their own and expose their functions.
+      const modules = await tab.evaluate(async (cdn) => {
+        const { formatNumber } = await import(`${cdn}format.js`);
+        const { announce, clearAnnouncements } = await import(`${cdn}announce.js`);
+        return `${formatNumber(1234.5, undefined, 'en')} ${typeof announce} ${typeof clearAnnouncements}`;
+      }, CDN);
+      check(
+        engine,
+        'format.js and announce.js load',
+        modules === '1,234.5 function function',
+        modules,
+      );
     }
 
     // Both modes: the elements render and work.

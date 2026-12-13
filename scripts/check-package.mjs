@@ -106,17 +106,31 @@ try {
   }
   writeFileSync(join(project, 'package.json'), '{ "type": "module", "private": true }\n');
   const componentExports = Object.entries(pkg.exports)
-    .filter(([key, v]) => typeof v === 'object' && v.default && key !== '.' && key !== './localize')
+    .filter(
+      ([key, v]) =>
+        typeof v === 'object' &&
+        v.default &&
+        key !== '.' &&
+        key !== './localize' &&
+        key !== './format' &&
+        key !== './announce',
+    )
     .map(([key]) => `gesso-ui/${key.slice(2)}`);
 
   console.log('== use');
   {
-    const imports = ['gesso-ui', 'gesso-ui/localize', ...componentExports]
+    const imports = [
+      'gesso-ui',
+      'gesso-ui/localize',
+      'gesso-ui/format',
+      'gesso-ui/announce',
+      ...componentExports,
+    ]
       .map((s) => `await import(${JSON.stringify(s)});`)
       .join(' ');
     const { ok, out } = run(process.execPath, ['--input-type=module', '-e', imports], project);
     report(
-      `imports in Node with no DOM (${componentExports.length + 2} entry points)`,
+      `imports in Node with no DOM (${componentExports.length + 4} entry points)`,
       ok,
       indent(out),
     );
@@ -126,12 +140,18 @@ try {
     `import 'gesso-ui/button';
 import type { GsButton } from 'gesso-ui';
 import { registerTranslation } from 'gesso-ui/localize';
+import { formatNumber } from 'gesso-ui/format';
+import { announce } from 'gesso-ui/announce';
 
 const button: GsButton = document.createElement('gs-button');
 button.variant = 'primary';
 // @ts-expect-error: not one of Button's variants
 button.variant = 'ghost';
 void registerTranslation;
+const total: string = formatNumber(12.5, { style: 'currency', currency: 'EUR' }, button);
+void announce(total, { politeness: 'polite' });
+// @ts-expect-error: not a politeness
+void announce(total, { politeness: 'loud' });
 `,
   );
   for (const [resolution, module] of [
