@@ -3,8 +3,9 @@
  * function per `Intl` formatter, each taking the matching `Intl` options and the language to
  * format in. Public through `gesso-ui/format`; Gesso's components import it from here.
  *
- * Stage 3 scaffold: each function formats through `Intl` in the resolved language. The fallback
- * for a language `Intl` rejects (decision C) and the formatter cache (decision E) come next.
+ * A language `Intl` rejects falls back and warns once (decision C); invalid options throw, as
+ * `Intl` does (decision D). Formatters are cached, at most 100, least recently used dropped first
+ * (decision E).
  */
 import { languageOf } from './localize.js';
 
@@ -75,11 +76,93 @@ interface DurationFormatConstructor {
   ): { format(duration: GsDuration): string };
 }
 
-/** The language tag to format in (decision B). */
-export function resolveLanguage(lang?: GsLanguage): string {
-  if (typeof lang === 'string') return lang;
-  return languageOf(lang ?? document.documentElement);
+/** Whether `Intl` accepts a language tag. */
+function isValidTag(tag: string): boolean {
+  try {
+    Intl.getCanonicalLocales(tag);
+    return true;
+  } catch {
+    return false;
+  }
 }
+
+/** Tags already warned about, so each bad tag warns once per page. */
+const warned = new Set<string>();
+
+/**
+ * The language tag to format in (decision B). A tag `Intl` rejects falls back to the tag's first
+ * subtag, then `<html lang>`, then the browser's default (`undefined`), and warns once (decision C),
+ * so an author's `lang` typo never stops a component rendering.
+ */
+export function resolveLanguage(lang?: GsLanguage): string | undefined {
+  const tag = typeof lang === 'string' ? lang.trim() : languageOf(lang ?? document.documentElement);
+  if (tag && isValidTag(tag)) return tag;
+  const base = tag.split(/[^a-z0-9]/i)[0];
+  const page = (document.documentElement.getAttribute('lang') ?? '').trim();
+  const fallback = [base, page].find((candidate) => candidate && isValidTag(candidate));
+  if (!warned.has(tag)) {
+    warned.add(tag);
+    console.warn(
+      `Gesso: "${tag}" isn't a language tag Intl accepts; formatting in ` +
+        `${fallback ? `"${fallback}"` : "the browser's default language"} instead.`,
+    );
+  }
+  return fallback;
+}
+
+/** Most formatters kept (decision E). */
+const CACHE_LIMIT = 100;
+/** Formatters by kind, language, and options; a `Map` keeps insertion order, oldest first. */
+const cache = new Map<string, unknown>();
+
+/** Options as a key: own keys in sorted order, so `{ a, b }` and `{ b, a }` share a formatter. */
+function optionsKey(options: object | undefined): string {
+  if (!options) return '';
+  const entries = Object.entries(options)
+    .filter(([, value]) => value !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return JSON.stringify(entries);
+}
+
+/**
+ * A cached formatter: the one made for the same kind, language, and options, or a new one. A
+ * constructor that throws (invalid options, decision D) caches nothing.
+ */
+function cached<T>(
+  kind: string,
+  lang: string | undefined,
+  options: object | undefined,
+  make: () => T,
+): T {
+  const key = `${kind}|${lang ?? ''}|${optionsKey(options)}`;
+  if (cache.has(key)) {
+    const formatter = cache.get(key) as T;
+    // Most recently used goes last.
+    cache.delete(key);
+    cache.set(key, formatter);
+    return formatter;
+  }
+  const formatter = make();
+  cache.set(key, formatter);
+  if (cache.size > CACHE_LIMIT) cache.delete(cache.keys().next().value!);
+  return formatter;
+}
+
+/** @internal For tests: how many formatters are cached, and a way to empty the cache and warnings. */
+export const formatCache = {
+  get size(): number {
+    return cache.size;
+  },
+  /** The cache keys, least recently used first. */
+  keys(): string[] {
+    return [...cache.keys()];
+  },
+  limit: CACHE_LIMIT,
+  reset(): void {
+    cache.clear();
+    warned.clear();
+  },
+};
 
 /**
  * A number in a language: plain, currency, percent, a unit, or compact ("12K").
@@ -93,7 +176,8 @@ export function formatNumber(
   options?: Intl.NumberFormatOptions,
   lang?: GsLanguage,
 ): string {
-  return new Intl.NumberFormat(resolveLanguage(lang), options).format(value);
+  const tag = resolveLanguage(lang);
+  return cached('number', tag, options, () => new Intl.NumberFormat(tag, options)).format(value);
 }
 
 /** Decimal units, as File Upload uses (1 kB = 1,000 bytes; decision F). */
@@ -142,7 +226,8 @@ export function formatDate(
   lang?: GsLanguage,
 ): string {
   const date = value instanceof Date ? value : new Date(value);
-  return new Intl.DateTimeFormat(resolveLanguage(lang), options).format(date);
+  const tag = resolveLanguage(lang);
+  return cached('date', tag, options, () => new Intl.DateTimeFormat(tag, options)).format(date);
 }
 
 /**
@@ -159,7 +244,11 @@ export function formatRelativeTime(
   options?: Intl.RelativeTimeFormatOptions,
   lang?: GsLanguage,
 ): string {
-  return new Intl.RelativeTimeFormat(resolveLanguage(lang), options).format(value, unit);
+  const tag = resolveLanguage(lang);
+  return cached('relative', tag, options, () => new Intl.RelativeTimeFormat(tag, options)).format(
+    value,
+    unit,
+  );
 }
 
 /**
@@ -176,7 +265,8 @@ export function formatDuration(
 ): string {
   const DurationFormat = (Intl as unknown as { DurationFormat: DurationFormatConstructor })
     .DurationFormat;
-  return new DurationFormat(resolveLanguage(lang), options).format(duration);
+  const tag = resolveLanguage(lang);
+  return cached('duration', tag, options, () => new DurationFormat(tag, options)).format(duration);
 }
 
 /**
@@ -191,5 +281,6 @@ export function formatList(
   options?: Intl.ListFormatOptions,
   lang?: GsLanguage,
 ): string {
-  return new Intl.ListFormat(resolveLanguage(lang), options).format(items);
+  const tag = resolveLanguage(lang);
+  return cached('list', tag, options, () => new Intl.ListFormat(tag, options)).format(items);
 }
