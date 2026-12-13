@@ -1,16 +1,15 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { MinnowTabs } from './tabs.js';
-import { MinnowTab } from './tab.js';
-import { MinnowTabPanel } from './tab-panel.js';
+import { GsTabs } from './tabs.js';
+import { GsTab } from './tab.js';
+import { GsTabPanel } from './tab-panel.js';
 import { resetVariantWarnings } from '../../internal/variant.js';
 
 /** An element's ElementInternals (private in the classes). */
 const internalsOf = (el: Element) => (el as unknown as { internals: ElementInternals }).internals;
 
-const tablistOf = (el: MinnowTabs) =>
-  el.shadowRoot!.querySelector<HTMLElement>('[part="tablist"]')!;
+const tablistOf = (el: GsTabs) => el.shadowRoot!.querySelector<HTMLElement>('[part="tablist"]')!;
 
 /** Lets the MutationObserver run and any render finish. */
 async function settle(...els: Element[]): Promise<void> {
@@ -20,58 +19,58 @@ async function settle(...els: Element[]): Promise<void> {
 type LitLike = Element & { updateComplete: Promise<boolean> };
 
 const markup = (attrs = 'label="Product details"', tabs = '') => `
-  <minnow-tabs ${attrs}>
+  <gs-tabs ${attrs}>
     ${
       tabs ||
-      `<minnow-tab slot="tab">Overview</minnow-tab>
-    <minnow-tab slot="tab">Specs</minnow-tab>
-    <minnow-tab slot="tab">Reviews</minnow-tab>`
+      `<gs-tab slot="tab">Overview</gs-tab>
+    <gs-tab slot="tab">Specs</gs-tab>
+    <gs-tab slot="tab">Reviews</gs-tab>`
     }
-    <minnow-tab-panel><p>About this product. <a href="#more">More</a></p></minnow-tab-panel>
-    <minnow-tab-panel><p>Size and weight.</p></minnow-tab-panel>
-    <minnow-tab-panel><p>Four stars.</p></minnow-tab-panel>
-  </minnow-tabs>`;
+    <gs-tab-panel><p>About this product. <a href="#more">More</a></p></gs-tab-panel>
+    <gs-tab-panel><p>Size and weight.</p></gs-tab-panel>
+    <gs-tab-panel><p>Four stars.</p></gs-tab-panel>
+  </gs-tabs>`;
 
 async function tabsFixture(attrs?: string, tabs?: string) {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup(attrs, tabs);
-  const el = wrapper.querySelector('minnow-tabs')!;
-  const tabEls = [...el.querySelectorAll('minnow-tab')];
-  const panels = [...el.querySelectorAll('minnow-tab-panel')];
+  const el = wrapper.querySelector('gs-tabs')!;
+  const tabEls = [...el.querySelectorAll('gs-tab')];
+  const panels = [...el.querySelectorAll('gs-tab-panel')];
   await settle(el, ...tabEls, ...panels);
   return { wrapper, el, tabs: tabEls, panels };
 }
 
 /** Records selection events as "index:type". */
-function recordSelects(el: MinnowTabs): string[] {
+function recordSelects(el: GsTabs): string[] {
   const log: string[] = [];
-  for (const type of ['minnow-before-select', 'minnow-select'] as const) {
+  for (const type of ['gs-before-select', 'gs-select'] as const) {
     el.addEventListener(type, (e) => log.push(`${e.detail.index}:${type}`));
   }
   return log;
 }
 
-const selectedStates = (tabs: MinnowTab[]) => tabs.map((t) => String(t.selected)).join();
-const shown = (panels: MinnowTabPanel[]) =>
+const selectedStates = (tabs: GsTab[]) => tabs.map((t) => String(t.selected)).join();
+const shown = (panels: GsTabPanel[]) =>
   panels.map((p) => String(getComputedStyle(p).display !== 'none')).join();
 
-describe('minnow-tabs (scaffold)', () => {
+describe('gs-tabs (scaffold)', () => {
   it('registers all three elements and has the approved defaults', async () => {
-    const el = await fixture<MinnowTabs>(html`
-      <minnow-tabs label="Product details">
-        <minnow-tab slot="tab">Overview</minnow-tab>
-        <minnow-tab slot="tab">Specs</minnow-tab>
-        <minnow-tab-panel>About this product.</minnow-tab-panel>
-        <minnow-tab-panel>Size and weight.</minnow-tab-panel>
-      </minnow-tabs>
+    const el = await fixture<GsTabs>(html`
+      <gs-tabs label="Product details">
+        <gs-tab slot="tab">Overview</gs-tab>
+        <gs-tab slot="tab">Specs</gs-tab>
+        <gs-tab-panel>About this product.</gs-tab-panel>
+        <gs-tab-panel>Size and weight.</gs-tab-panel>
+      </gs-tabs>
     `);
-    const [tab] = el.querySelectorAll('minnow-tab');
-    const [panel] = el.querySelectorAll('minnow-tab-panel');
+    const [tab] = el.querySelectorAll('gs-tab');
+    const [panel] = el.querySelectorAll('gs-tab-panel');
     await Promise.all([tab.updateComplete, panel.updateComplete]);
 
-    await expect(customElements.get('minnow-tabs') === MinnowTabs).to.equal(true);
-    await expect(customElements.get('minnow-tab') === MinnowTab).to.equal(true);
-    await expect(customElements.get('minnow-tab-panel') === MinnowTabPanel).to.equal(true);
+    await expect(customElements.get('gs-tabs') === GsTabs).to.equal(true);
+    await expect(customElements.get('gs-tab') === GsTab).to.equal(true);
+    await expect(customElements.get('gs-tab-panel') === GsTabPanel).to.equal(true);
     await expect(el.shadowRoot !== null && tab.shadowRoot !== null).to.equal(true);
     await expect(panel.shadowRoot !== null).to.equal(true);
 
@@ -93,12 +92,12 @@ describe('minnow-tabs (scaffold)', () => {
   });
 
   it('reads and reflects its attributes', async () => {
-    const el = await fixture<MinnowTabs>(html`
-      <minnow-tabs activation="manual" orientation="vertical" labelledby="tabs-title">
-        <minnow-tab slot="tab" selected disabled label="Settings"></minnow-tab>
-      </minnow-tabs>
+    const el = await fixture<GsTabs>(html`
+      <gs-tabs activation="manual" orientation="vertical" labelledby="tabs-title">
+        <gs-tab slot="tab" selected disabled label="Settings"></gs-tab>
+      </gs-tabs>
     `);
-    const tab = el.querySelector('minnow-tab')!;
+    const tab = el.querySelector('gs-tab')!;
     await tab.updateComplete;
     await expect(el.activation).to.equal('manual');
     await expect(el.orientation).to.equal('vertical');
@@ -117,7 +116,7 @@ describe('minnow-tabs (scaffold)', () => {
   });
 });
 
-describe('minnow-tabs pairing', () => {
+describe('gs-tabs pairing', () => {
   // The pairing warning is once per page (module state), so this runs before any test that
   // leaves tabs and panels unequal.
   it('re-pairs when panels are reordered, and warns once about a count mismatch', async () => {
@@ -134,7 +133,7 @@ describe('minnow-tabs pairing', () => {
       panels[2].remove(); // three tabs, two panels
       await settle(el);
       await expect((internalsOf(tabs[2]).ariaControlsElements ?? []).length).to.equal(0);
-      el.append(document.createElement('minnow-tab-panel'));
+      el.append(document.createElement('gs-tab-panel'));
       panels[1].remove();
       await settle(el);
       await expect(warnings.filter((w) => String(w[0]).includes('number of tabs')).length).to.equal(
@@ -146,7 +145,7 @@ describe('minnow-tabs pairing', () => {
   });
 });
 
-describe('minnow-tabs semantics', () => {
+describe('gs-tabs semantics', () => {
   it('renders a shadow tablist around the tabs, named by label', async () => {
     const { el, tabs } = await tabsFixture();
     const tablist = tablistOf(el);
@@ -160,7 +159,7 @@ describe('minnow-tabs semantics', () => {
   it('names the tablist by a visible heading through labelledby', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<h2 id="pd-title">Product details</h2>${markup('labelledby="pd-title"')}`;
-    const el = wrapper.querySelector('minnow-tabs')!;
+    const el = wrapper.querySelector('gs-tabs')!;
     await settle(el);
     const linked = tablistOf(el).ariaLabelledByElements ?? [];
     await expect(linked.length === 1 && linked[0] === wrapper.querySelector('h2')).to.equal(true);
@@ -192,9 +191,9 @@ describe('minnow-tabs semantics', () => {
   it('names an icon-only tab by label, and marks a disabled tab', async () => {
     const { tabs } = await tabsFixture(
       undefined,
-      `<minnow-tab slot="tab">Overview</minnow-tab>
-       <minnow-tab slot="tab" label="Shipping"><span aria-hidden="true">*</span></minnow-tab>
-       <minnow-tab slot="tab" disabled>Reviews</minnow-tab>`,
+      `<gs-tab slot="tab">Overview</gs-tab>
+       <gs-tab slot="tab" label="Shipping"><span aria-hidden="true">*</span></gs-tab>
+       <gs-tab slot="tab" disabled>Reviews</gs-tab>`,
     );
     await expect(internalsOf(tabs[1]).ariaLabel).to.equal('Shipping');
     await expect(internalsOf(tabs[2]).ariaDisabled).to.equal('true');
@@ -225,17 +224,17 @@ describe('minnow-tabs semantics', () => {
   });
 });
 
-describe('minnow-tabs selection', () => {
+describe('gs-tabs selection', () => {
   it('selects the first enabled tab when none is marked, else the first marked', async () => {
     const disabledFirst = await tabsFixture(
       undefined,
-      `<minnow-tab slot="tab" disabled>A</minnow-tab><minnow-tab slot="tab">B</minnow-tab><minnow-tab slot="tab">C</minnow-tab>`,
+      `<gs-tab slot="tab" disabled>A</gs-tab><gs-tab slot="tab">B</gs-tab><gs-tab slot="tab">C</gs-tab>`,
     );
     await expect(selectedStates(disabledFirst.tabs)).to.equal('false,true,false');
 
     const twoMarked = await tabsFixture(
       undefined,
-      `<minnow-tab slot="tab">A</minnow-tab><minnow-tab slot="tab" selected>B</minnow-tab><minnow-tab slot="tab" selected>C</minnow-tab>`,
+      `<gs-tab slot="tab">A</gs-tab><gs-tab slot="tab" selected>B</gs-tab><gs-tab slot="tab" selected>C</gs-tab>`,
     );
     await expect(selectedStates(twoMarked.tabs)).to.equal('false,true,false');
     await expect(shown(twoMarked.panels)).to.equal('false,true,false');
@@ -253,23 +252,23 @@ describe('minnow-tabs selection', () => {
     await expect(log.join()).to.equal('');
   });
 
-  it('a click selects, with minnow-before-select then minnow-select after rendering', async () => {
+  it('a click selects, with gs-before-select then gs-select after rendering', async () => {
     const { el, tabs, panels } = await tabsFixture();
     const order: string[] = [];
-    el.addEventListener('minnow-select', (e) => {
+    el.addEventListener('gs-select', (e) => {
       order.push(`select:${e.detail.index}:${String(e.detail.tab === tabs[1])}`);
       // Rendered by now: the panel is shown and the tab's state applied.
       order.push(`panel:${shown(panels)}:${internalsOf(tabs[1]).ariaSelected}`);
     });
     const log = recordSelects(el);
     tabs[1].click();
-    await expect(log.join()).to.equal('1:minnow-before-select,1:minnow-select');
+    await expect(log.join()).to.equal('1:gs-before-select,1:gs-select');
     await expect(order.join(' ')).to.equal('select:1:true panel:false,true,false:true');
   });
 
-  it('canceling minnow-before-select keeps the current tab', async () => {
+  it('canceling gs-before-select keeps the current tab', async () => {
     const { el, tabs } = await tabsFixture();
-    el.addEventListener('minnow-before-select', (e) => e.preventDefault());
+    el.addEventListener('gs-before-select', (e) => e.preventDefault());
     tabs[2].click();
     await expect(selectedStates(tabs)).to.equal('true,false,false');
   });
@@ -277,7 +276,7 @@ describe('minnow-tabs selection', () => {
   it('a disabled tab cannot be selected by the user, and clicking the selected tab fires nothing', async () => {
     const { el, tabs } = await tabsFixture(
       undefined,
-      `<minnow-tab slot="tab">A</minnow-tab><minnow-tab slot="tab" disabled>B</minnow-tab><minnow-tab slot="tab">C</minnow-tab>`,
+      `<gs-tab slot="tab">A</gs-tab><gs-tab slot="tab" disabled>B</gs-tab><gs-tab slot="tab">C</gs-tab>`,
     );
     const log = recordSelects(el);
     tabs[1].click();
@@ -289,7 +288,7 @@ describe('minnow-tabs selection', () => {
   it('puts a tab left out of the tab slot into it', async () => {
     const { tabs } = await tabsFixture(
       undefined,
-      `<minnow-tab>A</minnow-tab><minnow-tab slot="tab">B</minnow-tab><minnow-tab>C</minnow-tab>`,
+      `<gs-tab>A</gs-tab><gs-tab slot="tab">B</gs-tab><gs-tab>C</gs-tab>`,
     );
     await expect(tabs.map((t) => t.slot).join()).to.equal('tab,tab,tab');
   });
@@ -332,19 +331,19 @@ describe('minnow-tabs selection', () => {
   });
 });
 
-describe('minnow-tabs axe', () => {
+describe('gs-tabs axe', () => {
   it('passes horizontal and vertical, with disabled and icon-only tabs and a labeling heading', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `
       <h2 id="ax-title">Product details</h2>
       ${markup(
         'labelledby="ax-title"',
-        `<minnow-tab slot="tab">Overview</minnow-tab>
-        <minnow-tab slot="tab" label="Specs"><span aria-hidden="true">*</span></minnow-tab>
-        <minnow-tab slot="tab" disabled>Reviews</minnow-tab>`,
+        `<gs-tab slot="tab">Overview</gs-tab>
+        <gs-tab slot="tab" label="Specs"><span aria-hidden="true">*</span></gs-tab>
+        <gs-tab slot="tab" disabled>Reviews</gs-tab>`,
       )}
       ${markup('label="Settings" orientation="vertical" activation="manual"')}`;
-    await settle(...wrapper.querySelectorAll('minnow-tabs, minnow-tab, minnow-tab-panel'));
+    await settle(...wrapper.querySelectorAll('gs-tabs, gs-tab, gs-tab-panel'));
     await expect(wrapper).to.be.accessible();
   });
 });
@@ -354,14 +353,14 @@ function focused(): string {
   let el = document.activeElement;
   while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
   if (!el || el === document.body) return 'body';
-  if (el instanceof MinnowTab) return `tab:${el.textContent.trim()}`;
-  if (el instanceof MinnowTabPanel) return `panel:${el.textContent.trim().slice(0, 12)}`;
+  if (el instanceof GsTab) return `tab:${el.textContent.trim()}`;
+  if (el instanceof GsTabPanel) return `panel:${el.textContent.trim().slice(0, 12)}`;
   return el.id || el.localName;
 }
 
 const press = (key: string) => sendKeys({ press: key });
 
-describe('minnow-tabs keyboard table', () => {
+describe('gs-tabs keyboard table', () => {
   it('Right and Left move and select in automatic mode, wrapping at the ends', async () => {
     const { el, tabs, panels } = await tabsFixture();
     const log = recordSelects(el);
@@ -376,7 +375,7 @@ describe('minnow-tabs keyboard table', () => {
     await press('ArrowLeft'); // wraps to the last
     await expect(focused()).to.equal('tab:Reviews');
     await expect(selectedStates(tabs)).to.equal('false,false,true');
-    await expect(log.slice(0, 2).join()).to.equal('1:minnow-before-select,1:minnow-select');
+    await expect(log.slice(0, 2).join()).to.equal('1:gs-before-select,1:gs-select');
     await expect(tabs.map((t) => t.getAttribute('tabindex')).join()).to.equal('-1,-1,0');
   });
 
@@ -403,8 +402,8 @@ describe('minnow-tabs keyboard table', () => {
   it('a horizontal tablist leaves Up and Down to the page', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div style="block-size: 300vh"></div>`);
     wrapper.innerHTML = markup();
-    const el = wrapper.querySelector('minnow-tabs')!;
-    const tabs = [...el.querySelectorAll('minnow-tab')];
+    const el = wrapper.querySelector('gs-tabs')!;
+    const tabs = [...el.querySelectorAll('gs-tab')];
     await settle(el, ...tabs);
     tabs[0].focus();
     let prevented = false;
@@ -427,7 +426,7 @@ describe('minnow-tabs keyboard table', () => {
   });
 });
 
-describe('minnow-tabs manual activation and Enter / Space', () => {
+describe('gs-tabs manual activation and Enter / Space', () => {
   it('arrows only move focus; Enter selects', async () => {
     const { el, tabs } = await tabsFixture('label="Product details" activation="manual"');
     const log = recordSelects(el);
@@ -438,7 +437,7 @@ describe('minnow-tabs manual activation and Enter / Space', () => {
     await expect(log.join()).to.equal('');
     await press('Enter');
     await expect(selectedStates(tabs)).to.equal('false,true,false');
-    await expect(log.join()).to.equal('1:minnow-before-select,1:minnow-select');
+    await expect(log.join()).to.equal('1:gs-before-select,1:gs-select');
   });
 
   // Asserts that Space's default (scrolling the page) is canceled. Comparing scrollY isn't
@@ -459,7 +458,7 @@ describe('minnow-tabs manual activation and Enter / Space', () => {
   it('arrows reach a disabled tab without selecting it; Enter does nothing there', async () => {
     const { tabs } = await tabsFixture(
       undefined,
-      `<minnow-tab slot="tab">Overview</minnow-tab><minnow-tab slot="tab" disabled>Specs</minnow-tab><minnow-tab slot="tab">Reviews</minnow-tab>`,
+      `<gs-tab slot="tab">Overview</gs-tab><gs-tab slot="tab" disabled>Specs</gs-tab><gs-tab slot="tab">Reviews</gs-tab>`,
     );
     tabs[0].focus();
     await press('ArrowRight');
@@ -471,9 +470,9 @@ describe('minnow-tabs manual activation and Enter / Space', () => {
     await expect(selectedStates(tabs)).to.equal('false,false,true');
   });
 
-  it('canceling minnow-before-select during arrows still moves focus', async () => {
+  it('canceling gs-before-select during arrows still moves focus', async () => {
     const { el, tabs } = await tabsFixture();
-    el.addEventListener('minnow-before-select', (e) => e.preventDefault());
+    el.addEventListener('gs-before-select', (e) => e.preventDefault());
     tabs[0].focus();
     await press('ArrowRight');
     await expect(focused()).to.equal('tab:Specs');
@@ -481,7 +480,7 @@ describe('minnow-tabs manual activation and Enter / Space', () => {
   });
 });
 
-describe('minnow-tabs Tab order and focus rules', () => {
+describe('gs-tabs Tab order and focus rules', () => {
   /** Tab (or Shift+Tab) from `start` until focus reaches `stop`; returns the stops between. */
   async function tabStops(start: HTMLElement, stop: string, back = false): Promise<string[]> {
     start.focus();
@@ -498,9 +497,9 @@ describe('minnow-tabs Tab order and focus rules', () => {
   async function withInputs(attrs?: string) {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" />${markup(attrs)}<input id="after" />`;
-    const el = wrapper.querySelector('minnow-tabs')!;
-    const tabs = [...el.querySelectorAll('minnow-tab')];
-    await settle(el, ...tabs, ...el.querySelectorAll('minnow-tab-panel'));
+    const el = wrapper.querySelector('gs-tabs')!;
+    const tabs = [...el.querySelectorAll('gs-tab')];
+    await settle(el, ...tabs, ...el.querySelectorAll('gs-tab-panel'));
     return { wrapper, el, tabs };
   }
 
@@ -540,7 +539,7 @@ describe('minnow-tabs Tab order and focus rules', () => {
     await expect(focused()).to.equal('before');
     await press('Tab');
     await expect(focused()).to.equal('tab:Overview');
-    await expect(wrapper.querySelectorAll('minnow-tab[tabindex="0"]').length).to.equal(1);
+    await expect(wrapper.querySelectorAll('gs-tab[tabindex="0"]').length).to.equal(1);
   });
 
   // Focus rules: a disabled tab stays focusable (decision E), so disabling the focused tab
@@ -568,7 +567,7 @@ describe('minnow-tabs Tab order and focus rules', () => {
   });
 });
 
-describe('minnow-tabs styling', () => {
+describe('gs-tabs styling', () => {
   before(async () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -579,7 +578,7 @@ describe('minnow-tabs styling', () => {
     const still = document.createElement('style');
     still.id = 'tabs-still';
     still.textContent =
-      ':root { --minnow-motion-duration-short: 0s; --minnow-motion-duration-medium: 0s; }';
+      ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
     document.head.append(still);
   });
 
@@ -618,25 +617,23 @@ describe('minnow-tabs styling', () => {
   }
 
   const style = (el: Element) => getComputedStyle(el);
-  const surface = (el: Element) => resolveColor('var(--minnow-color-surface)', el);
+  const surface = (el: Element) => resolveColor('var(--gs-color-surface)', el);
 
   it('marks the selected tab as a raised key with a 3:1 edge and stronger text, not color alone', async () => {
     const { el, tabs } = await tabsFixture();
     const selected = style(tabs[0]);
     const other = style(tabs[1]);
     const track = style(tablistOf(el)).backgroundColor;
-    await expect(selected.borderBottomColor).to.equal(resolveColor('var(--minnow-color-border)'));
+    await expect(selected.borderBottomColor).to.equal(resolveColor('var(--gs-color-border)'));
     await expect(selected.borderTopColor).to.equal(selected.borderBottomColor);
     await expect(parseFloat(selected.borderBottomWidth) >= 1).to.equal(true);
     await expect(contrast(selected.borderBottomColor, track) >= 3).to.equal(true);
-    await expect(selected.backgroundColor).to.equal(
-      resolveColor('var(--minnow-color-surface-key)'),
-    );
+    await expect(selected.backgroundColor).to.equal(resolveColor('var(--gs-color-surface-key)'));
     await expect(selected.boxShadow).not.to.equal('none');
     await expect(other.borderBottomColor).to.equal('rgba(0, 0, 0, 0)');
     await expect(other.boxShadow).to.equal('none');
-    await expect(selected.color).to.equal(resolveColor('var(--minnow-color-text)'));
-    await expect(other.color).to.equal(resolveColor('var(--minnow-color-text-subtle)'));
+    await expect(selected.color).to.equal(resolveColor('var(--gs-color-text)'));
+    await expect(other.color).to.equal(resolveColor('var(--gs-color-text-subtle)'));
   });
 
   it("doesn't change a tab's width when it is selected", async () => {
@@ -649,10 +646,10 @@ describe('minnow-tabs styling', () => {
 
   for (const theme of ['light', 'dark']) {
     it(`unselected and selected text meet 4.5:1 in the ${theme} theme`, async () => {
-      const wrapper = await fixture<HTMLDivElement>(html`<div data-minnow-theme=${theme}></div>`);
+      const wrapper = await fixture<HTMLDivElement>(html`<div data-gs-theme=${theme}></div>`);
       wrapper.innerHTML = markup();
-      const el = wrapper.querySelector('minnow-tabs')!;
-      const tabs = [...el.querySelectorAll('minnow-tab')];
+      const el = wrapper.querySelector('gs-tabs')!;
+      const tabs = [...el.querySelectorAll('gs-tab')];
       await settle(el, ...tabs);
       // Each tab's text against what is behind it: the key, or the track.
       const track = style(tablistOf(el)).backgroundColor;
@@ -668,7 +665,7 @@ describe('minnow-tabs styling', () => {
     const { el, tabs } = await tabsFixture();
     const tablist = tablistOf(el);
     const t = style(tablist);
-    await expect(t.backgroundColor).to.equal(resolveColor('var(--minnow-color-surface-raised)'));
+    await expect(t.backgroundColor).to.equal(resolveColor('var(--gs-color-surface-raised)'));
     await expect([t.borderTopStyle, t.borderBottomStyle, t.borderLeftStyle]).to.deep.equal([
       'solid',
       'solid',
@@ -700,21 +697,21 @@ describe('minnow-tabs styling', () => {
 
   it('component tokens win over the fallbacks', async () => {
     const { el, tabs } = await tabsFixture();
-    el.style.setProperty('--minnow-tab-indicator-color', 'rgb(1, 2, 3)');
-    el.style.setProperty('--minnow-tabs-border-color', 'rgb(4, 5, 6)');
-    el.style.setProperty('--minnow-tab-panel-padding', '30px');
+    el.style.setProperty('--gs-tab-indicator-color', 'rgb(1, 2, 3)');
+    el.style.setProperty('--gs-tabs-border-color', 'rgb(4, 5, 6)');
+    el.style.setProperty('--gs-tab-panel-padding', '30px');
     await expect(style(tabs[0]).borderBottomColor).to.equal('rgb(1, 2, 3)');
     await expect(style(tablistOf(el)).borderBottomColor).to.equal('rgb(4, 5, 6)');
-    await expect(style(el.querySelector('minnow-tab-panel')!).paddingTop).to.equal('30px');
+    await expect(style(el.querySelector('gs-tab-panel')!).paddingTop).to.equal('30px');
   });
 
   it('meets the 24×24 CSS px minimum target size', async () => {
     const { el, tabs } = await tabsFixture(
       undefined,
-      `<minnow-tab slot="tab" label="Star"><span aria-hidden="true">*</span></minnow-tab><minnow-tab slot="tab">B</minnow-tab><minnow-tab slot="tab">C</minnow-tab>`,
+      `<gs-tab slot="tab" label="Star"><span aria-hidden="true">*</span></gs-tab><gs-tab slot="tab">B</gs-tab><gs-tab slot="tab">C</gs-tab>`,
     );
-    el.style.setProperty('--minnow-tab-padding-block', '0px');
-    el.style.setProperty('--minnow-tab-padding-inline', '0px');
+    el.style.setProperty('--gs-tab-padding-block', '0px');
+    el.style.setProperty('--gs-tab-padding-inline', '0px');
     const rect = tabs[0].getBoundingClientRect();
     await expect(rect.width >= 24 && rect.height >= 24).to.equal(true);
   });
@@ -722,12 +719,12 @@ describe('minnow-tabs styling', () => {
   it('hover colors an enabled tab, not a disabled one; disabled uses its color and cursor', async () => {
     const { tabs } = await tabsFixture(
       undefined,
-      `<minnow-tab slot="tab">A</minnow-tab><minnow-tab slot="tab">B</minnow-tab><minnow-tab slot="tab" disabled>C</minnow-tab>`,
+      `<gs-tab slot="tab">A</gs-tab><gs-tab slot="tab">B</gs-tab><gs-tab slot="tab" disabled>C</gs-tab>`,
     );
-    await expect(style(tabs[2]).color).to.equal(resolveColor('var(--minnow-color-disabled-fg)'));
+    await expect(style(tabs[2]).color).to.equal(resolveColor('var(--gs-color-disabled-fg)'));
     await expect(style(tabs[2]).cursor).to.equal('not-allowed');
     if (!matchMedia('(hover: hover)').matches) return;
-    const hoverBg = resolveColor('var(--minnow-color-surface-hover)');
+    const hoverBg = resolveColor('var(--gs-color-surface-hover)');
     for (const [tab, expected] of [
       [tabs[1], hoverBg],
       [tabs[2], 'rgba(0, 0, 0, 0)'],
@@ -743,9 +740,9 @@ describe('minnow-tabs styling', () => {
   it('draws focus-visible rings on tabs and panels at 3:1 or more', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="start" />${markup()}`;
-    const el = wrapper.querySelector('minnow-tabs')!;
-    const tabs = [...el.querySelectorAll('minnow-tab')];
-    const panel = el.querySelector('minnow-tab-panel')!;
+    const el = wrapper.querySelector('gs-tabs')!;
+    const tabs = [...el.querySelectorAll('gs-tab')];
+    const panel = el.querySelector('gs-tab-panel')!;
     await settle(el, ...tabs);
     wrapper.querySelector<HTMLInputElement>('#start')!.focus();
     await press('Tab');
@@ -769,7 +766,7 @@ describe('minnow-tabs styling', () => {
       const still = document.createElement('style');
       still.id = 'tabs-still';
       still.textContent =
-        ':root { --minnow-motion-duration-short: 0s; --minnow-motion-duration-medium: 0s; }';
+        ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
       document.head.append(still);
     }
   });
@@ -783,7 +780,7 @@ describe('minnow-tabs styling', () => {
     it('baseline in CanvasText, bar in Highlight, disabled text in GrayText', async () => {
       const { el, tabs } = await tabsFixture(
         undefined,
-        `<minnow-tab slot="tab">A</minnow-tab><minnow-tab slot="tab">B</minnow-tab><minnow-tab slot="tab" disabled>C</minnow-tab>`,
+        `<gs-tab slot="tab">A</gs-tab><gs-tab slot="tab">B</gs-tab><gs-tab slot="tab" disabled>C</gs-tab>`,
       );
       await expect(style(tablistOf(el)).borderBottomColor).to.equal(resolveColor('CanvasText'));
       await expect(style(tabs[0]).borderBottomColor).to.equal(resolveColor('Highlight'));
@@ -792,7 +789,7 @@ describe('minnow-tabs styling', () => {
   });
 });
 
-describe('minnow-tabs properties, events, and edge cases', () => {
+describe('gs-tabs properties, events, and edge cases', () => {
   it('follows orientation, activation, and label set in code, firing nothing', async () => {
     const { el, tabs } = await tabsFixture();
     const log = recordSelects(el);
@@ -808,13 +805,13 @@ describe('minnow-tabs properties, events, and edge cases', () => {
     await settle(el);
     await press('ArrowDown');
     await expect(selectedStates(tabs)).to.equal('false,true,false'); // moved only
-    await expect(log.join()).to.equal('1:minnow-before-select,1:minnow-select');
+    await expect(log.join()).to.equal('1:gs-before-select,1:gs-select');
   });
 
   it('labelledby names the tablist over label; a missing ID leaves label as the name', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<h2 id="lb">Visible title</h2>${markup('label="Fallback" labelledby="lb"')}`;
-    const el = wrapper.querySelector('minnow-tabs')!;
+    const el = wrapper.querySelector('gs-tabs')!;
     await settle(el);
     await expect((tablistOf(el).ariaLabelledByElements ?? []).length).to.equal(1);
     el.labelledby = 'nowhere';
@@ -826,28 +823,26 @@ describe('minnow-tabs properties, events, and edge cases', () => {
   it('selection events bubble, are composed, and carry the tab; only before is cancelable', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = markup();
-    const el = wrapper.querySelector('minnow-tabs')!;
-    const tabs = [...el.querySelectorAll('minnow-tab')];
+    const el = wrapper.querySelector('gs-tabs')!;
+    const tabs = [...el.querySelectorAll('gs-tab')];
     await settle(el, ...tabs);
     const events: CustomEvent[] = [];
-    for (const type of ['minnow-before-select', 'minnow-select']) {
+    for (const type of ['gs-before-select', 'gs-select']) {
       wrapper.addEventListener(type, (e) => events.push(e as CustomEvent));
     }
     tabs[2].click();
     await expect(events.map((e) => `${e.type}:${String(e.cancelable)}`).join()).to.equal(
-      'minnow-before-select:true,minnow-select:false',
+      'gs-before-select:true,gs-select:false',
     );
     await expect(events.every((e) => e.bubbles && e.composed)).to.equal(true);
-    await expect(events.every((e) => (e.detail as { tab: MinnowTab }).tab === tabs[2])).to.equal(
-      true,
-    );
+    await expect(events.every((e) => (e.detail as { tab: GsTab }).tab === tabs[2])).to.equal(true);
   });
 
   it('renders start and end adornments; label wins over the content as the name', async () => {
     const { tabs } = await tabsFixture(
       undefined,
-      `<minnow-tab slot="tab" label="Inbox, 3 unread"><span slot="start" aria-hidden="true">@</span>Inbox<span slot="end">3</span></minnow-tab>
-       <minnow-tab slot="tab">B</minnow-tab><minnow-tab slot="tab">C</minnow-tab>`,
+      `<gs-tab slot="tab" label="Inbox, 3 unread"><span slot="start" aria-hidden="true">@</span>Inbox<span slot="end">3</span></gs-tab>
+       <gs-tab slot="tab">B</gs-tab><gs-tab slot="tab">C</gs-tab>`,
     );
     const slotNames = [...tabs[0].shadowRoot!.querySelectorAll('slot')].map(
       (sl) => sl.name || 'default',
@@ -872,11 +867,11 @@ describe('minnow-tabs properties, events, and edge cases', () => {
   it('leaves an extra tab or panel unlinked, and handles no tabs at all', async () => {
     const extraTab = await tabsFixture(
       undefined,
-      `<minnow-tab slot="tab">A</minnow-tab><minnow-tab slot="tab">B</minnow-tab><minnow-tab slot="tab">C</minnow-tab><minnow-tab slot="tab">D</minnow-tab>`,
+      `<gs-tab slot="tab">A</gs-tab><gs-tab slot="tab">B</gs-tab><gs-tab slot="tab">C</gs-tab><gs-tab slot="tab">D</gs-tab>`,
     );
     await expect((internalsOf(extraTab.tabs[3]).ariaControlsElements ?? []).length).to.equal(0);
 
-    const empty = await fixture<MinnowTabs>(html`<minnow-tabs label="Empty"></minnow-tabs>`);
+    const empty = await fixture<GsTabs>(html`<gs-tabs label="Empty"></gs-tabs>`);
     await settle(empty);
     await expect(empty.selectedIndex).to.equal(-1);
   });
@@ -884,20 +879,20 @@ describe('minnow-tabs properties, events, and edge cases', () => {
   it('coordinates only its own tabs when nested in a panel', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `
-      <minnow-tabs label="Outer" id="outer">
-        <minnow-tab slot="tab">O1</minnow-tab><minnow-tab slot="tab">O2</minnow-tab>
-        <minnow-tab-panel>
-          <minnow-tabs label="Inner" id="inner">
-            <minnow-tab slot="tab">I1</minnow-tab><minnow-tab slot="tab">I2</minnow-tab>
-            <minnow-tab-panel>i1</minnow-tab-panel><minnow-tab-panel>i2</minnow-tab-panel>
-          </minnow-tabs>
-        </minnow-tab-panel>
-        <minnow-tab-panel>o2</minnow-tab-panel>
-      </minnow-tabs>`;
-    const outer = wrapper.querySelector<MinnowTabs>('#outer')!;
-    const inner = wrapper.querySelector<MinnowTabs>('#inner')!;
-    await settle(outer, inner, ...wrapper.querySelectorAll('minnow-tab, minnow-tab-panel'));
-    const innerTabs = [...inner.querySelectorAll('minnow-tab')];
+      <gs-tabs label="Outer" id="outer">
+        <gs-tab slot="tab">O1</gs-tab><gs-tab slot="tab">O2</gs-tab>
+        <gs-tab-panel>
+          <gs-tabs label="Inner" id="inner">
+            <gs-tab slot="tab">I1</gs-tab><gs-tab slot="tab">I2</gs-tab>
+            <gs-tab-panel>i1</gs-tab-panel><gs-tab-panel>i2</gs-tab-panel>
+          </gs-tabs>
+        </gs-tab-panel>
+        <gs-tab-panel>o2</gs-tab-panel>
+      </gs-tabs>`;
+    const outer = wrapper.querySelector<GsTabs>('#outer')!;
+    const inner = wrapper.querySelector<GsTabs>('#inner')!;
+    await settle(outer, inner, ...wrapper.querySelectorAll('gs-tab, gs-tab-panel'));
+    const innerTabs = [...inner.querySelectorAll('gs-tab')];
     innerTabs[0].focus();
     await press('ArrowRight');
     await expect(inner.selectedIndex).to.equal(1);
@@ -920,19 +915,19 @@ describe('minnow-tabs properties, events, and edge cases', () => {
   it("fields in hidden panels still belong to the page's form", async () => {
     const form = await fixture<HTMLFormElement>(html`<form></form>`);
     form.innerHTML = `
-      <minnow-tabs label="Profile">
-        <minnow-tab slot="tab">Name</minnow-tab><minnow-tab slot="tab">Address</minnow-tab>
-        <minnow-tab-panel><input name="name" value="Ada" /></minnow-tab-panel>
-        <minnow-tab-panel><input name="city" value="Oslo" /></minnow-tab-panel>
-      </minnow-tabs>`;
-    await settle(form.querySelector('minnow-tabs')!);
+      <gs-tabs label="Profile">
+        <gs-tab slot="tab">Name</gs-tab><gs-tab slot="tab">Address</gs-tab>
+        <gs-tab-panel><input name="name" value="Ada" /></gs-tab-panel>
+        <gs-tab-panel><input name="city" value="Oslo" /></gs-tab-panel>
+      </gs-tabs>`;
+    await settle(form.querySelector('gs-tabs')!);
     await expect(JSON.stringify([...new FormData(form)])).to.equal(
       '[["name","Ada"],["city","Oslo"]]',
     );
   });
 });
 
-describe('minnow-tabs veto, modifiers, and unknown values', () => {
+describe('gs-tabs veto, modifiers, and unknown values', () => {
   it('canceling a tab click, on the tab or the document, selects nothing', async () => {
     const { el, tabs } = await tabsFixture();
     const log = recordSelects(el);
@@ -1010,7 +1005,7 @@ describe('minnow-tabs veto, modifiers, and unknown values', () => {
       await press('ArrowRight'); // and automatic: moves and selects
       await expect(focused()).to.equal('tab:Specs');
       await expect(selectedStates(tabs)).to.equal('false,true,false');
-      await expect(warnings.filter((w) => w.includes('minnow-tabs')).length).to.equal(2);
+      await expect(warnings.filter((w) => w.includes('gs-tabs')).length).to.equal(2);
       await expect(warnings.some((w) => w.includes('unknown orientation "Vertical"'))).to.equal(
         true,
       );
@@ -1035,22 +1030,22 @@ describe('minnow-tabs veto, modifiers, and unknown values', () => {
   });
 });
 
-describe('minnow-tabs axe, more variants', () => {
+describe('gs-tabs axe, more variants', () => {
   // Tabs paint no background of their own: like text, they sit on the page's surface, so the
   // dark-theme wrapper gets the dark surface and text color a dark page would have.
   it('passes in the dark theme, right to left, manual, and nested', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `
-      <div data-minnow-theme="dark" style="background: var(--minnow-color-surface); color: var(--minnow-color-text)">
+      <div data-gs-theme="dark" style="background: var(--gs-color-surface); color: var(--gs-color-text)">
         ${markup('label="Dark"')}
       </div>
       <div dir="rtl" lang="ar">${markup('label="RTL" activation="manual"')}</div>
-      <minnow-tabs label="Outer">
-        <minnow-tab slot="tab">O1</minnow-tab><minnow-tab slot="tab">O2</minnow-tab>
-        <minnow-tab-panel>${markup('label="Inner"')}</minnow-tab-panel>
-        <minnow-tab-panel>o2</minnow-tab-panel>
-      </minnow-tabs>`;
-    await settle(...wrapper.querySelectorAll('minnow-tabs, minnow-tab, minnow-tab-panel'));
+      <gs-tabs label="Outer">
+        <gs-tab slot="tab">O1</gs-tab><gs-tab slot="tab">O2</gs-tab>
+        <gs-tab-panel>${markup('label="Inner"')}</gs-tab-panel>
+        <gs-tab-panel>o2</gs-tab-panel>
+      </gs-tabs>`;
+    await settle(...wrapper.querySelectorAll('gs-tabs, gs-tab, gs-tab-panel'));
     await expect(wrapper).to.be.accessible();
   });
 });
@@ -1064,16 +1059,16 @@ function beforeFirstPaint<T>(check: () => T): Promise<T> {
   return new Promise((resolve) => requestAnimationFrame(() => resolve(check())));
 }
 
-describe('minnow-tabs inserted and painted (slotchange audit)', () => {
+describe('gs-tabs inserted and painted (slotchange audit)', () => {
   it('selects the first tab synchronously on insertion, and shows its panel in the first paint', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-tabs label="T"><minnow-tab slot="tab">A</minnow-tab><minnow-tab slot="tab">B</minnow-tab>
-      <minnow-tab-panel>One</minnow-tab-panel><minnow-tab-panel>Two</minnow-tab-panel></minnow-tabs>`;
-    const el = wrapper.querySelector('minnow-tabs')!;
+    wrapper.innerHTML = `<gs-tabs label="T"><gs-tab slot="tab">A</gs-tab><gs-tab slot="tab">B</gs-tab>
+      <gs-tab-panel>One</gs-tab-panel><gs-tab-panel>Two</gs-tab-panel></gs-tabs>`;
+    const el = wrapper.querySelector('gs-tabs')!;
     const synchronous = el.selectedIndex;
     const state = await beforeFirstPaint(() => {
-      const tabs = [...el.querySelectorAll('minnow-tab')].map((t) => t.getAttribute('tabindex'));
-      const panels = [...el.querySelectorAll('minnow-tab-panel')].map((p) =>
+      const tabs = [...el.querySelectorAll('gs-tab')].map((t) => t.getAttribute('tabindex'));
+      const panels = [...el.querySelectorAll('gs-tab-panel')].map((p) =>
         String(p.matches(':state(selected)')),
       );
       return `${tabs.join('/')} ${panels.join('/')}`;

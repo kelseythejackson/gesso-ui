@@ -8,11 +8,11 @@ import { clampWhole, pageRange, type PageRangeItem } from '../../internal/page-r
 import { styles } from './pagination.styles.js';
 
 /**
- * Detail of the pagination's `minnow-before-select` and `minnow-select`. Tabs declares both event
+ * Detail of the pagination's `gs-before-select` and `gs-select`. Tabs declares both event
  * names in `HTMLElementEventMap`, so only the detail type is exported here (CLAUDE.md section 5,
  * All (event typing)).
  */
-export interface MinnowPaginationSelectEventDetail {
+export interface GsPaginationSelectEventDetail {
   /** The page chosen. */
   page: number;
   /** The page before the choice. */
@@ -22,13 +22,13 @@ export interface MinnowPaginationSelectEventDetail {
 }
 
 /** Builds a page's URL from its number (link mode). */
-export type MinnowPaginationHrefFormatter = (page: number) => string;
+export type GsPaginationHrefFormatter = (page: number) => string;
 
 /** Builds a page's accessible name from its formatted number ("Page 3"). */
-export type MinnowPaginationPageFormatter = (page: string) => string;
+export type GsPaginationPageFormatter = (page: string) => string;
 
 /** Builds the compact summary and the status from the formatted page and total ("Page 3 of 20"). */
-export type MinnowPaginationSummaryFormatter = (page: string, total: string) => string;
+export type GsPaginationSummaryFormatter = (page: string, total: string) => string;
 
 /**
  * A string attribute that reads `undefined` once removed (Lit's default gives `null`), so a
@@ -51,15 +51,15 @@ type Side = 'previous' | 'next';
  */
 function dispatchSelect(
   host: HTMLElement,
-  type: 'minnow-before-select' | 'minnow-select',
-  detail: MinnowPaginationSelectEventDetail,
+  type: 'gs-before-select' | 'gs-select',
+  detail: GsPaginationSelectEventDetail,
 ): boolean {
   return host.dispatchEvent(
-    new CustomEvent<MinnowPaginationSelectEventDetail>(type, {
+    new CustomEvent<GsPaginationSelectEventDetail>(type, {
       detail,
       bubbles: true,
       composed: true,
-      cancelable: type === 'minnow-before-select',
+      cancelable: type === 'gs-before-select',
     }),
   );
 }
@@ -93,8 +93,8 @@ function isModified(event: MouseEvent): boolean {
  * @attr {string} next-label - Next's name. Default: the locale's `nextPage` term ("Next page").
  * @attr {boolean} quiet - Button mode: no "Page 3 of 20" status after the user changes the page, for pages that move focus to the results themselves.
  *
- * @fires {CustomEvent<MinnowPaginationSelectEventDetail>} minnow-before-select - The user chose a page other than the current one, before anything changes. Cancelable: in link mode, canceling stops the navigation (a router takes over); in button mode, it keeps `page`. `detail: { page, previousPage, href }`.
- * @fires {CustomEvent<MinnowPaginationSelectEventDetail>} minnow-select - Button mode: `page` changed and rendered. Link mode: just before the browser follows the link. `detail: { page, previousPage, href }`.
+ * @fires {CustomEvent<GsPaginationSelectEventDetail>} gs-before-select - The user chose a page other than the current one, before anything changes. Cancelable: in link mode, canceling stops the navigation (a router takes over); in button mode, it keeps `page`. `detail: { page, previousPage, href }`.
+ * @fires {CustomEvent<GsPaginationSelectEventDetail>} gs-select - Button mode: `page` changed and rendered. Link mode: just before the browser follows the link. `detail: { page, previousPage, href }`.
  *
  * @csspart base - The `<nav>` landmark.
  * @csspart list - The `<ul>` of pages.
@@ -108,32 +108,32 @@ function isModified(event: MouseEvent): boolean {
  * @csspart summary - "Page 3 of 20" in the compact layout.
  * @csspart status - The visually hidden status (button mode).
  *
- * @cssprop --minnow-pagination-gap - Space between items. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-pagination-item-size - Items' minimum block and inline size. Falls back to `--minnow-size-control-min`.
- * @cssprop --minnow-pagination-item-padding-inline - Item padding. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-pagination-item-radius - Item corners. Falls back to `--minnow-radius-control`.
- * @cssprop --minnow-pagination-item-color - Item text and chevrons. Falls back to `--minnow-color-text`; `LinkText` (link mode) or `ButtonText` in forced colors.
- * @cssprop --minnow-pagination-item-bg - Item fill at rest. Falls back to `transparent`.
- * @cssprop --minnow-pagination-item-bg-hover - Hovered and pressed items. Falls back to `--minnow-color-surface-hover`.
- * @cssprop --minnow-pagination-current-bg - Current page fill. Falls back to `--minnow-color-action-bg`; `Highlight` in forced colors.
- * @cssprop --minnow-pagination-current-bg-hover - Hovered current page. Falls back to `--minnow-color-action-bg-hover`.
- * @cssprop --minnow-pagination-current-bg-pressed - Pressed current page. Falls back to `--minnow-color-action-bg-pressed`.
- * @cssprop --minnow-pagination-current-color - Current page text. Falls back to `--minnow-color-action-fg`; `HighlightText` in forced colors.
- * @cssprop --minnow-pagination-current-border-color - Current page edge. Falls back to `--minnow-color-action-bg`; `HighlightText` in forced colors.
- * @cssprop --minnow-pagination-current-font-weight - Current page weight. Falls back to `--minnow-font-weight-strong`.
- * @cssprop --minnow-pagination-ellipsis-color - The ellipsis. Falls back to `--minnow-color-text-subtle`; `CanvasText` in forced colors.
- * @cssprop --minnow-pagination-summary-color - The compact summary's text. Falls back to `--minnow-color-text-subtle`.
- * @cssprop --minnow-pagination-summary-font-size - The compact summary's size. Falls back to `--minnow-type-label-md-font-size`.
- * @cssprop --minnow-pagination-line-height - Item text line height. Falls back to `--minnow-type-label-md-line-height`.
- * @cssprop --minnow-pagination-font-weight - Item text weight. Falls back to `--minnow-type-label-md-font-weight`.
- * @cssprop --minnow-pagination-min-inline-size - Narrowest width in a shrink-to-fit parent, capped at 100%. Falls back to `--minnow-size-pagination`.
- * @cssprop --minnow-pagination-focus-ring-color - Keyboard focus ring. Falls back to `--minnow-focus-ring-color`; `CanvasText` in forced colors.
- * @cssprop --minnow-pagination-focus-ring-width - Its width. Falls back to `--minnow-focus-ring-width`.
- * @cssprop --minnow-pagination-focus-ring-offset - Its distance from the item (keep at least 1px). Falls back to `--minnow-focus-ring-offset`.
- * @cssprop --minnow-pagination-motion-duration - Hover color ease. Falls back to `--minnow-motion-duration-short`; 0s under reduced motion.
+ * @cssprop --gs-pagination-gap - Space between items. Falls back to `--gs-space-1`.
+ * @cssprop --gs-pagination-item-size - Items' minimum block and inline size. Falls back to `--gs-size-control-min`.
+ * @cssprop --gs-pagination-item-padding-inline - Item padding. Falls back to `--gs-space-2`.
+ * @cssprop --gs-pagination-item-radius - Item corners. Falls back to `--gs-radius-control`.
+ * @cssprop --gs-pagination-item-color - Item text and chevrons. Falls back to `--gs-color-text`; `LinkText` (link mode) or `ButtonText` in forced colors.
+ * @cssprop --gs-pagination-item-bg - Item fill at rest. Falls back to `transparent`.
+ * @cssprop --gs-pagination-item-bg-hover - Hovered and pressed items. Falls back to `--gs-color-surface-hover`.
+ * @cssprop --gs-pagination-current-bg - Current page fill. Falls back to `--gs-color-action-bg`; `Highlight` in forced colors.
+ * @cssprop --gs-pagination-current-bg-hover - Hovered current page. Falls back to `--gs-color-action-bg-hover`.
+ * @cssprop --gs-pagination-current-bg-pressed - Pressed current page. Falls back to `--gs-color-action-bg-pressed`.
+ * @cssprop --gs-pagination-current-color - Current page text. Falls back to `--gs-color-action-fg`; `HighlightText` in forced colors.
+ * @cssprop --gs-pagination-current-border-color - Current page edge. Falls back to `--gs-color-action-bg`; `HighlightText` in forced colors.
+ * @cssprop --gs-pagination-current-font-weight - Current page weight. Falls back to `--gs-font-weight-strong`.
+ * @cssprop --gs-pagination-ellipsis-color - The ellipsis. Falls back to `--gs-color-text-subtle`; `CanvasText` in forced colors.
+ * @cssprop --gs-pagination-summary-color - The compact summary's text. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --gs-pagination-summary-font-size - The compact summary's size. Falls back to `--gs-type-label-md-font-size`.
+ * @cssprop --gs-pagination-line-height - Item text line height. Falls back to `--gs-type-label-md-line-height`.
+ * @cssprop --gs-pagination-font-weight - Item text weight. Falls back to `--gs-type-label-md-font-weight`.
+ * @cssprop --gs-pagination-min-inline-size - Narrowest width in a shrink-to-fit parent, capped at 100%. Falls back to `--gs-size-pagination`.
+ * @cssprop --gs-pagination-focus-ring-color - Keyboard focus ring. Falls back to `--gs-focus-ring-color`; `CanvasText` in forced colors.
+ * @cssprop --gs-pagination-focus-ring-width - Its width. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --gs-pagination-focus-ring-offset - Its distance from the item (keep at least 1px). Falls back to `--gs-focus-ring-offset`.
+ * @cssprop --gs-pagination-motion-duration - Hover color ease. Falls back to `--gs-motion-duration-short`; 0s under reduced motion.
  */
-@customElement('minnow-pagination')
-export class MinnowPagination extends LitElement {
+@customElement('gs-pagination')
+export class GsPagination extends LitElement {
   static override styles = styles;
 
   /** The current page, 1-based. Default 1. */
@@ -152,7 +152,7 @@ export class MinnowPagination extends LitElement {
   @property({ converter: optionalString }) href: string | undefined;
 
   /** Builds each page's URL; wins over `href`. Set → link mode. `undefined` until set. */
-  @property({ attribute: false }) hrefFormatter: MinnowPaginationHrefFormatter | undefined;
+  @property({ attribute: false }) hrefFormatter: GsPaginationHrefFormatter | undefined;
 
   /** The landmark's name; else the `pagination` term ("Pagination"). `undefined` until set. */
   @property({ converter: optionalString }) label: string | undefined;
@@ -168,10 +168,10 @@ export class MinnowPagination extends LitElement {
   @property({ attribute: 'next-label', converter: optionalString }) nextLabel: string | undefined;
 
   /** Each page's name from its formatted number; else the `page` term ("Page 3"). */
-  @property({ attribute: false }) pageFormatter: MinnowPaginationPageFormatter | undefined;
+  @property({ attribute: false }) pageFormatter: GsPaginationPageFormatter | undefined;
 
   /** The compact text and the status; else the `pageOf` term ("Page 3 of 20"). */
-  @property({ attribute: false }) summaryFormatter: MinnowPaginationSummaryFormatter | undefined;
+  @property({ attribute: false }) summaryFormatter: GsPaginationSummaryFormatter | undefined;
 
   /** Button mode: no status after the user changes the page. */
   @property({ type: Boolean }) quiet = false;
@@ -209,7 +209,7 @@ export class MinnowPagination extends LitElement {
     if (!template.includes('{page}') && !warned.template) {
       warned.template = true;
       console.warn(
-        'minnow-pagination: `href` has no `{page}`, so every page links to the same URL. Add `{page}` where the number goes, or set `hrefFormatter`.',
+        'gs-pagination: `href` has no `{page}`, so every page links to the same URL. Add `{page}` where the number goes, or set `hrefFormatter`.',
       );
     }
     return template.replaceAll('{page}', String(page));
@@ -342,13 +342,13 @@ export class MinnowPagination extends LitElement {
       // A click whose propagation a page stopped settles after dispatch, when the browser is
       // already following the link and can't be stopped: as a native link, choose nothing.
       if (link && event.eventPhase === Event.NONE) return;
-      const detail: MinnowPaginationSelectEventDetail = { page, previousPage, href };
-      if (!dispatchSelect(this, 'minnow-before-select', detail)) {
+      const detail: GsPaginationSelectEventDetail = { page, previousPage, href };
+      if (!dispatchSelect(this, 'gs-before-select', detail)) {
         if (link) event.preventDefault();
         return;
       }
       if (link) {
-        dispatchSelect(this, 'minnow-select', detail);
+        dispatchSelect(this, 'gs-select', detail);
         return;
       }
       this.userChange = true;
@@ -358,7 +358,7 @@ export class MinnowPagination extends LitElement {
       } finally {
         this.userChange = false;
       }
-      dispatchSelect(this, 'minnow-select', detail);
+      dispatchSelect(this, 'gs-select', detail);
       this.announce();
     });
   }
@@ -419,6 +419,6 @@ export class MinnowPagination extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-pagination': MinnowPagination;
+    'gs-pagination': GsPagination;
   }
 }

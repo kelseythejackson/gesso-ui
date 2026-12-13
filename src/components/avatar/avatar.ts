@@ -11,19 +11,19 @@ import { styles } from './avatar.styles.js';
 export const AVATAR_SHAPES = ['circle', 'square'] as const;
 
 /** `circle` (default) or `square`. */
-export type MinnowAvatarShape = (typeof AVATAR_SHAPES)[number];
+export type GsAvatarShape = (typeof AVATAR_SHAPES)[number];
 
 /** The image's loading values, as native `img.loading` (avatar.spec.md, decision D). */
 export const AVATAR_LOADINGS = ['eager', 'lazy'] as const;
 
 /** `eager` (default, as native) or `lazy`. */
-export type MinnowAvatarLoading = (typeof AVATAR_LOADINGS)[number];
+export type GsAvatarLoading = (typeof AVATAR_LOADINGS)[number];
 
 /**
  * What the avatar shows (avatar.spec.md, Custom states): no `src`, waiting for the image, the
  * image shown, or the image failed (the fallback stays).
  */
-export type MinnowAvatarStatus = 'empty' | 'loading' | 'loaded' | 'error';
+export type GsAvatarStatus = 'empty' | 'loading' | 'loaded' | 'error';
 
 /**
  * Initials from a name (avatar.spec.md, decision C): the first grapheme of the first word and of
@@ -57,7 +57,7 @@ function fireError(host: HTMLElement): void {
   host.dispatchEvent(new Event('error'));
 }
 
-const STATUSES: readonly MinnowAvatarStatus[] = ['empty', 'loading', 'loaded', 'error'];
+const STATUSES: readonly GsAvatarStatus[] = ['empty', 'loading', 'loaded', 'error'];
 
 /**
  * A small round or rounded-square picture of a person, team, or account. It shows the image from
@@ -80,7 +80,7 @@ const STATUSES: readonly MinnowAvatarStatus[] = ['empty', 'loading', 'loaded', '
  * @fires {Event} error - The image for the current `src` failed; the fallback stays. Doesn't bubble, as native.
  *
  * @slot icon - An icon shown in place of initials taken from `label`, or of the built-in person icon (`initials`, when set, still wins); give it `aria-hidden="true"`.
- * @slot badge - One `minnow-badge` (a dot or a count), without `corner`. The avatar places it on the shape's edge.
+ * @slot badge - One `gs-badge` (a dot or a count), without `corner`. The avatar places it on the shape's edge.
  *
  * @csspart base - The shape: size, fill, radius, and clipping. Has `role="img"` when named.
  * @csspart image - The photo.
@@ -88,21 +88,21 @@ const STATUSES: readonly MinnowAvatarStatus[] = ['empty', 'loading', 'loaded', '
  * @csspart icon - Wraps the `icon` slot and the built-in icon.
  * @csspart badge - Wraps the `badge` slot, placed on the shape's edge, with an outline in the page color.
  *
- * @cssprop --minnow-avatar-size - Inline and block size. Falls back to `--minnow-size-avatar` (2.5rem).
- * @cssprop --minnow-avatar-bg - Fill behind the initials and icon. Falls back to `--minnow-color-surface-hover`; `Canvas` in forced colors.
- * @cssprop --minnow-avatar-fg - Initials and icon. Falls back to `--minnow-color-text`; `CanvasText` in forced colors.
- * @cssprop --minnow-avatar-border-color - Edge. Falls back to `transparent`; `CanvasText` in forced colors.
- * @cssprop --minnow-avatar-border-width - Edge width. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-avatar-radius - Corners. Falls back to `--minnow-radius-full`, or `--minnow-radius-box` with `shape="square"`.
- * @cssprop --minnow-avatar-font-size - Initials. Falls back to 0.4 × the size, never below `--minnow-type-caption-font-size`.
- * @cssprop --minnow-avatar-font-weight - Initials. Falls back to `--minnow-type-label-md-font-weight`.
- * @cssprop --minnow-avatar-icon-size - Icon. Falls back to 0.6 × the size.
- * @cssprop --minnow-avatar-motion-duration - The image's fade-in. Falls back to `--minnow-motion-duration-short` (zero under reduced motion).
- * @cssprop --minnow-avatar-badge-outline-color - Outline around the slotted badge. Falls back to `--minnow-color-surface`; `Canvas` in forced colors.
- * @cssprop --minnow-avatar-badge-outline-width - Its width. Falls back to twice `--minnow-border-width`.
+ * @cssprop --gs-avatar-size - Inline and block size. Falls back to `--gs-size-avatar` (2.5rem).
+ * @cssprop --gs-avatar-bg - Fill behind the initials and icon. Falls back to `--gs-color-surface-hover`; `Canvas` in forced colors.
+ * @cssprop --gs-avatar-fg - Initials and icon. Falls back to `--gs-color-text`; `CanvasText` in forced colors.
+ * @cssprop --gs-avatar-border-color - Edge. Falls back to `transparent`; `CanvasText` in forced colors.
+ * @cssprop --gs-avatar-border-width - Edge width. Falls back to `--gs-border-width`.
+ * @cssprop --gs-avatar-radius - Corners. Falls back to `--gs-radius-full`, or `--gs-radius-box` with `shape="square"`.
+ * @cssprop --gs-avatar-font-size - Initials. Falls back to 0.4 × the size, never below `--gs-type-caption-font-size`.
+ * @cssprop --gs-avatar-font-weight - Initials. Falls back to `--gs-type-label-md-font-weight`.
+ * @cssprop --gs-avatar-icon-size - Icon. Falls back to 0.6 × the size.
+ * @cssprop --gs-avatar-motion-duration - The image's fade-in. Falls back to `--gs-motion-duration-short` (zero under reduced motion).
+ * @cssprop --gs-avatar-badge-outline-color - Outline around the slotted badge. Falls back to `--gs-color-surface`; `Canvas` in forced colors.
+ * @cssprop --gs-avatar-badge-outline-width - Its width. Falls back to twice `--gs-border-width`.
  */
-@customElement('minnow-avatar')
-export class MinnowAvatar extends LitElement {
+@customElement('gs-avatar')
+export class GsAvatar extends LitElement {
   static override styles = styles;
 
   /** Custom states: `:state(empty | loading | loaded | error)`. */
@@ -143,9 +143,9 @@ export class MinnowAvatar extends LitElement {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('minnow-avatar', AVATAR_LOADINGS, 'eager', 'loading'),
+    converter: variantConverter('gs-avatar', AVATAR_LOADINGS, 'eager', 'loading'),
   })
-  loading: MinnowAvatarLoading = 'eager';
+  loading: GsAvatarLoading = 'eager';
 
   /** As native `img.referrerPolicy`. */
   @property({ attribute: 'referrerpolicy', reflect: true }) referrerPolicy:
@@ -158,15 +158,15 @@ export class MinnowAvatar extends LitElement {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('minnow-avatar', AVATAR_SHAPES, 'circle', 'shape'),
+    converter: variantConverter('gs-avatar', AVATAR_SHAPES, 'circle', 'shape'),
   })
-  shape: MinnowAvatarShape = 'circle';
+  shape: GsAvatarShape = 'circle';
 
   /**
    * What the avatar shows now: `empty` (no `src`), `loading`, `loaded`, or `error`, the same as
    * its custom states (`:state(loaded)`). Read it after `updateComplete`.
    */
-  get status(): MinnowAvatarStatus {
+  get status(): GsAvatarStatus {
     return this.hasImage ? this.loadState : 'empty';
   }
 
@@ -278,6 +278,6 @@ export class MinnowAvatar extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-avatar': MinnowAvatar;
+    'gs-avatar': GsAvatar;
   }
 }

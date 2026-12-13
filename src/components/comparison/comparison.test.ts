@@ -2,7 +2,7 @@ import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
 import { registerTranslation } from '../../internal/localize.js';
-import { MinnowComparison, sanitizePosition } from './comparison.js';
+import { GsComparison, sanitizePosition } from './comparison.js';
 
 // Sizes come from tokens (as on a real page): without them the thumb has no size and pointer
 // tests miss (CLAUDE.md section 5, testing row). Loaded once for the whole file.
@@ -22,9 +22,9 @@ const PIXEL =
   'data:image/svg+xml,' +
   encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"></svg>');
 
-async function comparison(markup: string): Promise<MinnowComparison> {
+async function comparison(markup: string): Promise<GsComparison> {
   const wrapper = await fixture<HTMLDivElement>(`<div style="inline-size: 200px">${markup}</div>`);
-  const el = wrapper.querySelector('minnow-comparison')!;
+  const el = wrapper.querySelector('gs-comparison')!;
   await el.updateComplete;
   return el;
 }
@@ -35,12 +35,12 @@ const part = (el: Element, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
 const range = (el: Element) => part(el, 'input') as HTMLInputElement;
 
-describe('minnow-comparison', () => {
+describe('gs-comparison', () => {
   describe('scaffold', () => {
     it('registers, renders, and starts at 50%, horizontal, with no captions or label', async () => {
-      const el = await fixture<MinnowComparison>(html`<minnow-comparison></minnow-comparison>`);
-      await expect(customElements.get('minnow-comparison') === MinnowComparison).to.equal(true);
-      await expect(el instanceof MinnowComparison).to.equal(true);
+      const el = await fixture<GsComparison>(html`<gs-comparison></gs-comparison>`);
+      await expect(customElements.get('gs-comparison') === GsComparison).to.equal(true);
+      await expect(el instanceof GsComparison).to.equal(true);
       await expect(el.shadowRoot !== null).to.equal(true);
       await expect(el.shadowRoot!.delegatesFocus).to.equal(true);
       await expect(
@@ -50,14 +50,14 @@ describe('minnow-comparison', () => {
     });
 
     it('reads its attributes; an unknown orientation reads as horizontal', async () => {
-      const el = await fixture<MinnowComparison>(
-        html`<minnow-comparison
+      const el = await fixture<GsComparison>(
+        html`<gs-comparison
           position="30"
           orientation="vertical"
           before-label="2019"
           after-label="2024"
           label="Garden"
-        ></minnow-comparison>`,
+        ></gs-comparison>`,
       );
       await expect(
         [el.position, el.orientation, el.beforeLabel, el.afterLabel, el.label].join('|'),
@@ -70,7 +70,7 @@ describe('minnow-comparison', () => {
 
   describe('semantics', () => {
     it('renders a native range 0–100 at the position, named by the built-in term', async () => {
-      const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+      const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
       const input = range(el);
       await expect([input.type, input.min, input.max, input.step, input.value].join('|')).to.equal(
         'range|0|100|1|50',
@@ -82,15 +82,13 @@ describe('minnow-comparison', () => {
 
     it('takes its name from `label`', async () => {
       const el = await comparison(
-        `<minnow-comparison label="Garden, 2019 and 2024">${versions}</minnow-comparison>`,
+        `<gs-comparison label="Garden, 2019 and 2024">${versions}</gs-comparison>`,
       );
       await expect(range(el).getAttribute('aria-label')).to.equal('Garden, 2019 and 2024');
     });
 
     it('follows `position`, clamped and rounded, and reflects the result', async () => {
-      const el = await comparison(
-        `<minnow-comparison position="30">${versions}</minnow-comparison>`,
-      );
+      const el = await comparison(`<gs-comparison position="30">${versions}</gs-comparison>`);
       await expect(range(el).value).to.equal('30');
       await expect(range(el).getAttribute('aria-valuetext')).to.equal('Before 30%, After 70%');
       const got: string[] = [];
@@ -105,7 +103,7 @@ describe('minnow-comparison', () => {
 
     it('uses the caption attributes in the value text', async () => {
       const el = await comparison(
-        `<minnow-comparison position="60" before-label="2019" after-label="2024">${versions}</minnow-comparison>`,
+        `<gs-comparison position="60" before-label="2019" after-label="2024">${versions}</gs-comparison>`,
       );
       await expect(range(el).getAttribute('aria-valuetext')).to.equal('2019 60%, 2024 40%');
       await expect(part(el, 'before-label').hidden).to.equal(false);
@@ -114,7 +112,7 @@ describe('minnow-comparison', () => {
 
     it('prefers the caption slots, for markup', async () => {
       const el = await comparison(
-        `<minnow-comparison before-label="x" after-label="y">${versions}<span slot="before-label"><b>Spring</b> 2019</span><span slot="after-label">Summer 2024</span></minnow-comparison>`,
+        `<gs-comparison before-label="x" after-label="y">${versions}<span slot="before-label"><b>Spring</b> 2019</span><span slot="after-label">Summer 2024</span></gs-comparison>`,
       );
       await expect(range(el).getAttribute('aria-valuetext')).to.equal(
         'Spring 2019 50%, Summer 2024 50%',
@@ -122,7 +120,7 @@ describe('minnow-comparison', () => {
     });
 
     it('hides the captions without text, and fades a caption whose side shows less than 10%', async () => {
-      const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+      const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
       await expect(
         [part(el, 'before-label').hidden, part(el, 'after-label').hidden].join(),
       ).to.equal('true,true');
@@ -142,7 +140,7 @@ describe('minnow-comparison', () => {
     });
 
     it('reads `valueFormatter` instead of the built-in value text, and follows the position', async () => {
-      const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+      const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
       el.valueFormatter = (p) => `${p} percent of 2019`;
       el.position = 20;
       await el.updateComplete;
@@ -151,7 +149,7 @@ describe('minnow-comparison', () => {
 
     it('is vertical with `orientation="vertical"`, running top to bottom', async () => {
       const el = await comparison(
-        `<minnow-comparison orientation="vertical">${versions}</minnow-comparison>`,
+        `<gs-comparison orientation="vertical">${versions}</gs-comparison>`,
       );
       const input = range(el);
       await expect(input.getAttribute('aria-orientation')).to.equal('vertical');
@@ -161,7 +159,7 @@ describe('minnow-comparison', () => {
 
     it('hides the divider and grip from assistive technology and writes nothing on the host', async () => {
       const el = await comparison(
-        `<minnow-comparison label="x" before-label="a">${versions}</minnow-comparison>`,
+        `<gs-comparison label="x" before-label="a">${versions}</gs-comparison>`,
       );
       await expect(part(el, 'divider').getAttribute('aria-hidden')).to.equal('true');
       await expect(part(el, 'handle').querySelector('slot[name="handle"] svg') !== null).to.equal(
@@ -181,14 +179,14 @@ describe('minnow-comparison', () => {
         comparisonValue: (b, a, bl, al) => `${bl} ${b} %, ${al} ${a} %`,
       });
       const el = await comparison(
-        `<div lang="x-cmp"><minnow-comparison>${versions}</minnow-comparison></div>`,
+        `<div lang="x-cmp"><gs-comparison>${versions}</gs-comparison></div>`,
       );
       await expect(range(el).getAttribute('aria-label')).to.equal('Trenner');
       await expect(range(el).getAttribute('aria-valuetext')).to.equal('Vorher 50 %, Nachher 50 %');
     });
 
     it('updates `position` and fires `change` once from a native change', async () => {
-      const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+      const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
       const events: string[] = [];
       el.addEventListener('input', () => events.push(`input:${el.position}`));
       el.addEventListener('change', () => events.push(`change:${el.position}`));
@@ -203,29 +201,23 @@ describe('minnow-comparison', () => {
   });
 });
 
-describe('minnow-comparison axe', () => {
+describe('gs-comparison axe', () => {
   const variants: Array<[string, string]> = [
-    ['default', `<minnow-comparison>${versions}</minnow-comparison>`],
+    ['default', `<gs-comparison>${versions}</gs-comparison>`],
     [
       'label and captions',
-      `<minnow-comparison label="Garden" before-label="2019" after-label="2024">${versions}</minnow-comparison>`,
+      `<gs-comparison label="Garden" before-label="2019" after-label="2024">${versions}</gs-comparison>`,
     ],
     [
       'caption slots',
-      `<minnow-comparison>${versions}<span slot="before-label">2019</span><span slot="after-label">2024</span></minnow-comparison>`,
+      `<gs-comparison>${versions}<span slot="before-label">2019</span><span slot="after-label">2024</span></gs-comparison>`,
     ],
-    [
-      'vertical',
-      `<minnow-comparison orientation="vertical" position="20">${versions}</minnow-comparison>`,
-    ],
+    ['vertical', `<gs-comparison orientation="vertical" position="20">${versions}</gs-comparison>`],
     [
       'at an end',
-      `<minnow-comparison position="0" before-label="a" after-label="b">${versions}</minnow-comparison>`,
+      `<gs-comparison position="0" before-label="a" after-label="b">${versions}</gs-comparison>`,
     ],
-    [
-      'custom handle',
-      `<minnow-comparison>${versions}<span slot="handle">↔</span></minnow-comparison>`,
-    ],
+    ['custom handle', `<gs-comparison>${versions}<span slot="handle">↔</span></gs-comparison>`],
   ];
   for (const [name, markup] of variants) {
     it(`passes: ${name}`, async () => {
@@ -236,7 +228,7 @@ describe('minnow-comparison axe', () => {
 });
 
 /** Presses each key and records the position after it, plus the events on the host. */
-async function press(el: MinnowComparison, keys: string[]) {
+async function press(el: GsComparison, keys: string[]) {
   const events: string[] = [];
   const onInput = () => events.push(`i${el.position}`);
   const onChange = (e: Event) => events.push(`c${el.position}${e.composed ? '!' : ''}`);
@@ -283,29 +275,29 @@ const deepActive = (): Element | null => {
   return a;
 };
 
-describe('minnow-comparison keyboard', () => {
+describe('gs-comparison keyboard', () => {
   afterEach(async () => {
     await resetMouse();
   });
 
   it('Right moves the divider right and Left moves it left, one step each; each fires input then change', async () => {
-    const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
     const r = await press(el, ['ArrowRight', 'ArrowRight', 'ArrowLeft']);
     await expect(r.values).to.equal('51,52,51');
     await expect(r.events).to.equal('i51 c51 i52 c52 i51 c51');
   });
 
   it('horizontal: Up increases and Down decreases (native)', async () => {
-    const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
     const r = await press(el, ['ArrowUp', 'ArrowDown', 'ArrowDown']);
     await expect(r.values).to.equal('51,50,49');
   });
 
   it('right-to-left: Right still moves the divider right, which decreases the position', async () => {
     const wrapper = await fixture<HTMLDivElement>(
-      `<div dir="rtl" style="inline-size: 200px"><minnow-comparison>${versions}</minnow-comparison></div>`,
+      `<div dir="rtl" style="inline-size: 200px"><gs-comparison>${versions}</gs-comparison></div>`,
     );
-    const el = wrapper.querySelector('minnow-comparison')!;
+    const el = wrapper.querySelector('gs-comparison')!;
     await el.updateComplete;
     const r = await press(el, ['ArrowRight', 'ArrowLeft', 'ArrowLeft']);
     await expect(r.values).to.equal('49,50,51');
@@ -313,7 +305,7 @@ describe('minnow-comparison keyboard', () => {
 
   it('vertical: Up moves the divider up and Down moves it down, in every engine', async () => {
     const el = await comparison(
-      `<minnow-comparison orientation="vertical">${versions}</minnow-comparison>`,
+      `<gs-comparison orientation="vertical">${versions}</gs-comparison>`,
     );
     const r = await press(el, ['ArrowUp', 'ArrowUp', 'ArrowDown']);
     await expect(r.values).to.equal('49,48,49');
@@ -322,43 +314,43 @@ describe('minnow-comparison keyboard', () => {
 
   it('vertical in a right-to-left page: Up and Down are the same, and Right increases', async () => {
     const wrapper = await fixture<HTMLDivElement>(
-      `<div dir="rtl" style="inline-size: 200px"><minnow-comparison orientation="vertical">${versions}</minnow-comparison></div>`,
+      `<div dir="rtl" style="inline-size: 200px"><gs-comparison orientation="vertical">${versions}</gs-comparison></div>`,
     );
-    const el = wrapper.querySelector('minnow-comparison')!;
+    const el = wrapper.querySelector('gs-comparison')!;
     await el.updateComplete;
     const r = await press(el, ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']);
     await expect(r.values).to.equal('51,50,51,50');
   });
 
   it('Home goes to 0 and End to 100', async () => {
-    const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
     const r = await press(el, ['End', 'Home']);
     await expect(r.values).to.equal('100,0');
     await expect(r.events).to.equal('i100 c100 i0 c0');
   });
 
   it('Page Up and Page Down move 10, in every engine', async () => {
-    const el = await comparison(`<minnow-comparison position="45">${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison position="45">${versions}</gs-comparison>`);
     const r = await press(el, ['PageUp', 'PageUp', 'PageDown']);
     await expect(r.values).to.equal('55,65,55');
     await expect(r.events).to.equal('i55 c55 i65 c65 i55 c55');
   });
 
   it('Page keys stop at the ends, and a key at an end fires nothing', async () => {
-    const el = await comparison(`<minnow-comparison position="95">${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison position="95">${versions}</gs-comparison>`);
     const r = await press(el, ['PageUp', 'PageUp', 'ArrowRight']);
     await expect(r.values).to.equal('100,100,100');
     await expect(r.events).to.equal('i100 c100');
   });
 
   it('Shift + Arrow moves one step, as native (no Shift × 10, decision F)', async () => {
-    const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
     const r = await press(el, ['Shift+ArrowRight']);
     await expect(r.values).to.equal('51');
   });
 
   it('cancels the keys it handles, so the page does not scroll', async () => {
-    const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
     const prevented: string[] = [];
     el.addEventListener('keydown', (e) => prevented.push(`${e.key}:${e.defaultPrevented}`));
     await press(el, ['PageDown', 'ArrowLeft']);
@@ -366,13 +358,13 @@ describe('minnow-comparison keyboard', () => {
   });
 });
 
-describe('minnow-comparison focus and pointer', () => {
+describe('gs-comparison focus and pointer', () => {
   afterEach(async () => {
     await resetMouse();
   });
 
   it('focus() moves focus to the range', async () => {
-    const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
     el.focus();
     await expect(deepActive()?.getAttribute('part')).to.equal('input');
   });
@@ -380,9 +372,9 @@ describe('minnow-comparison focus and pointer', () => {
   it('is one Tab stop where the engine tabs to a native range', async () => {
     const native = await nativeRange();
     const wrapper = await fixture<HTMLDivElement>(
-      `<div style="inline-size: 200px"><input id="a" aria-label="a" /><minnow-comparison>${versions}</minnow-comparison><input id="b" aria-label="b" /></div>`,
+      `<div style="inline-size: 200px"><input id="a" aria-label="a" /><gs-comparison>${versions}</gs-comparison><input id="b" aria-label="b" /></div>`,
     );
-    await (wrapper.querySelector('minnow-comparison') as MinnowComparison).updateComplete;
+    await (wrapper.querySelector('gs-comparison') as GsComparison).updateComplete;
     wrapper.querySelector<HTMLInputElement>('#a')!.focus();
     await sendKeys({ press: 'Tab' });
     const first = deepActive()?.getAttribute('part') ?? deepActive()?.id;
@@ -391,7 +383,7 @@ describe('minnow-comparison focus and pointer', () => {
 
   it('a click anywhere in the frame moves the divider there and fires input and change', async () => {
     const native = await nativeRange();
-    const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
     const events: string[] = [];
     el.addEventListener('input', () => events.push('input'));
     el.addEventListener('change', () => events.push('change'));
@@ -410,9 +402,9 @@ describe('minnow-comparison focus and pointer', () => {
   });
 });
 
-describe('minnow-comparison styling', () => {
+describe('gs-comparison styling', () => {
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-minnow-theme');
+    document.documentElement.removeAttribute('data-gs-theme');
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
       () => undefined,
     );
@@ -439,11 +431,11 @@ describe('minnow-comparison styling', () => {
     return computed;
   }
 
-  const hostColor = (el: MinnowComparison, name: string) =>
+  const hostColor = (el: GsComparison, name: string) =>
     resolve(getComputedStyle(el).getPropertyValue(name).trim());
 
   /** The center of the divider line, as a fraction of the frame along its axis. */
-  const dividerAt = (el: MinnowComparison, vertical = false) => {
+  const dividerAt = (el: GsComparison, vertical = false) => {
     const base = part(el, 'base').getBoundingClientRect();
     const line = part(el, 'divider').getBoundingClientRect();
     return vertical
@@ -452,7 +444,7 @@ describe('minnow-comparison styling', () => {
   };
 
   it('puts the divider at the position, and clips the after version there', async () => {
-    const el = await comparison(`<minnow-comparison position="30">${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison position="30">${versions}</gs-comparison>`);
     await expect(Math.abs(dividerAt(el) - 0.3) < 0.01).to.equal(true);
     const clip = getComputedStyle(part(el, 'after')).clipPath.replace(/0px/g, '0');
     await expect(clip).to.equal('inset(0 0 0 30%)');
@@ -460,9 +452,9 @@ describe('minnow-comparison styling', () => {
 
   it('right-to-left: the before version is on the right, the divider 30% from it', async () => {
     const wrapper = await fixture<HTMLDivElement>(
-      `<div dir="rtl" style="inline-size: 200px"><minnow-comparison position="30">${versions}</minnow-comparison></div>`,
+      `<div dir="rtl" style="inline-size: 200px"><gs-comparison position="30">${versions}</gs-comparison></div>`,
     );
-    const el = wrapper.querySelector('minnow-comparison')!;
+    const el = wrapper.querySelector('gs-comparison')!;
     await el.updateComplete;
     await expect(Math.abs(dividerAt(el) - 0.7) < 0.01).to.equal(true);
     const clip = getComputedStyle(part(el, 'after')).clipPath.replace(/0px/g, '0');
@@ -471,7 +463,7 @@ describe('minnow-comparison styling', () => {
 
   it('vertical: the divider is horizontal, 30% down, and the after version below it', async () => {
     const el = await comparison(
-      `<minnow-comparison orientation="vertical" position="30">${versions}</minnow-comparison>`,
+      `<gs-comparison orientation="vertical" position="30">${versions}</gs-comparison>`,
     );
     await expect(Math.abs(dividerAt(el, true) - 0.3) < 0.01).to.equal(true);
     // Engines shorten the value differently ('inset(30% 0 0)' is the same box).
@@ -481,8 +473,8 @@ describe('minnow-comparison styling', () => {
 
   it('a press on the divider leaves it where it is (the thumb is centered on the line)', async () => {
     for (const markup of [
-      `<minnow-comparison position="70">${versions}</minnow-comparison>`,
-      `<minnow-comparison orientation="vertical" position="70">${versions}</minnow-comparison>`,
+      `<gs-comparison position="70">${versions}</gs-comparison>`,
+      `<gs-comparison orientation="vertical" position="70">${versions}</gs-comparison>`,
     ]) {
       const el = await comparison(markup);
       const line = part(el, 'divider').getBoundingClientRect();
@@ -500,7 +492,7 @@ describe('minnow-comparison styling', () => {
     const got: string[] = [];
     for (const orientation of ['horizontal', 'vertical']) {
       const el = await comparison(
-        `<minnow-comparison orientation="${orientation}">${versions}</minnow-comparison>`,
+        `<gs-comparison orientation="${orientation}">${versions}</gs-comparison>`,
       );
       const b = part(el, 'base').getBoundingClientRect();
       for (const f of [0.1, 0.9]) {
@@ -518,7 +510,7 @@ describe('minnow-comparison styling', () => {
   });
 
   it('the range covers the frame and leaves the other axis to the page for touch', async () => {
-    const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
     const base = part(el, 'base').getBoundingClientRect();
     let input = range(el).getBoundingClientRect();
     await expect(input.top === base.top && input.bottom === base.bottom).to.equal(true);
@@ -534,7 +526,7 @@ describe('minnow-comparison styling', () => {
   });
 
   it('the handle is at least 24 × 24 (WCAG 2.5.8) and takes no pointer events', async () => {
-    const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
     const h = part(el, 'handle').getBoundingClientRect();
     await expect(h.width >= 24 && h.height >= 24).to.equal(true);
     await expect(getComputedStyle(part(el, 'divider')).pointerEvents).to.equal('none');
@@ -543,9 +535,9 @@ describe('minnow-comparison styling', () => {
   it('draws the focus ring on the handle while the range has keyboard focus, two-tone', async () => {
     const native = await nativeRange();
     const wrapper = await fixture<HTMLDivElement>(
-      `<div style="inline-size: 200px"><input id="a" aria-label="a" /><minnow-comparison>${versions}</minnow-comparison></div>`,
+      `<div style="inline-size: 200px"><input id="a" aria-label="a" /><gs-comparison>${versions}</gs-comparison></div>`,
     );
-    const el = wrapper.querySelector('minnow-comparison')!;
+    const el = wrapper.querySelector('gs-comparison')!;
     await el.updateComplete;
     const handle = part(el, 'handle');
     await expect(getComputedStyle(handle).outlineStyle).to.equal('none');
@@ -574,10 +566,8 @@ describe('minnow-comparison styling', () => {
   it('meets contrast in light and dark: captions, line against its edges, grip, focus rings', async () => {
     const results: string[] = [];
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-minnow-theme', theme);
-      const el = await comparison(
-        `<minnow-comparison before-label="2019">${versions}</minnow-comparison>`,
-      );
+      document.documentElement.setAttribute('data-gs-theme', theme);
+      const el = await comparison(`<gs-comparison before-label="2019">${versions}</gs-comparison>`);
       const check = (name: string, fg: string, bg: string, min: number) =>
         results.push(`${theme} ${name} ${contrast(fg, bg).toFixed(2)}/${min}`);
       const caption = getComputedStyle(part(el, 'before-label'));
@@ -595,7 +585,7 @@ describe('minnow-comparison styling', () => {
 
   it('fades a caption whose side shows less than 10%', async () => {
     const el = await comparison(
-      `<minnow-comparison position="5" before-label="2019" after-label="2024" style="--minnow-comparison-motion-duration: 0s">${versions}</minnow-comparison>`,
+      `<gs-comparison position="5" before-label="2019" after-label="2024" style="--gs-comparison-motion-duration: 0s">${versions}</gs-comparison>`,
     );
     await expect(
       [
@@ -607,15 +597,13 @@ describe('minnow-comparison styling', () => {
 
   it('reduced motion: the captions do not fade over time', async () => {
     await emulateMedia({ reducedMotion: 'reduce' });
-    const el = await comparison(
-      `<minnow-comparison before-label="a">${versions}</minnow-comparison>`,
-    );
+    const el = await comparison(`<gs-comparison before-label="a">${versions}</gs-comparison>`);
     await expect(getComputedStyle(part(el, 'before-label')).transitionDuration).to.equal('0s');
   });
 
   it('reads its component tokens', async () => {
     const el = await comparison(
-      `<minnow-comparison style="--minnow-comparison-divider-color: rgb(1, 2, 3); --minnow-comparison-handle-bg: rgb(4, 5, 6)">${versions}</minnow-comparison>`,
+      `<gs-comparison style="--gs-comparison-divider-color: rgb(1, 2, 3); --gs-comparison-handle-bg: rgb(4, 5, 6)">${versions}</gs-comparison>`,
     );
     await expect(
       [
@@ -631,7 +619,7 @@ describe('minnow-comparison styling', () => {
       () => false,
     );
     if (!supported || !matchMedia('(forced-colors: active)').matches) return;
-    const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
     el.focus();
     await expect(
       [
@@ -653,7 +641,7 @@ describe('minnow-comparison styling', () => {
   });
 });
 
-describe('minnow-comparison pointer dragging', () => {
+describe('gs-comparison pointer dragging', () => {
   afterEach(async () => {
     await resetMouse();
   });
@@ -661,7 +649,7 @@ describe('minnow-comparison pointer dragging', () => {
   for (const orientation of ['horizontal', 'vertical'] as const) {
     it(`${orientation}: dragging fires input as it moves and change once at the end`, async function () {
       const el = await comparison(
-        `<minnow-comparison orientation="${orientation}" position="50">${versions}</minnow-comparison>`,
+        `<gs-comparison orientation="${orientation}" position="50">${versions}</gs-comparison>`,
       );
       const events: string[] = [];
       el.addEventListener('input', () => events.push('i'));
@@ -691,7 +679,7 @@ describe('minnow-comparison pointer dragging', () => {
       // 5, testing row): skip only when the drag never committed, as Slider's test does.
       const firefox = navigator.userAgent.includes('Firefox');
       if (firefox && pointerDown && !events.includes('c')) {
-        console.warn('minnow-comparison drag test skipped: background tab (runner concurrency)');
+        console.warn('gs-comparison drag test skipped: background tab (runner concurrency)');
         this.skip();
       }
       const inputs = events.filter((e) => e === 'i').length;
@@ -709,9 +697,9 @@ describe('minnow-comparison pointer dragging', () => {
   }
 });
 
-describe('minnow-comparison properties and events', () => {
+describe('gs-comparison properties and events', () => {
   it('input passes through composed; change is re-dispatched on the host, bubbling, not composed', async () => {
-    const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
     const seen: string[] = [];
     el.addEventListener('input', (e) =>
       seen.push(`input:${e.bubbles}:${e.composed}:${e.target === el}`),
@@ -724,7 +712,7 @@ describe('minnow-comparison properties and events', () => {
   });
 
   it('changes made in code fire nothing', async () => {
-    const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
     const seen: string[] = [];
     for (const type of ['input', 'change']) el.addEventListener(type, () => seen.push(type));
     el.position = 20;
@@ -739,7 +727,7 @@ describe('minnow-comparison properties and events', () => {
   });
 
   it('`label` changes update the name; an empty `label` uses the built-in term', async () => {
-    const el = await comparison(`<minnow-comparison label="One">${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison label="One">${versions}</gs-comparison>`);
     el.label = 'Two';
     await el.updateComplete;
     const names = [range(el).getAttribute('aria-label')];
@@ -750,14 +738,14 @@ describe('minnow-comparison properties and events', () => {
   });
 
   it('a formatter that returns nothing falls back to the built-in value text', async () => {
-    const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
     el.valueFormatter = () => '';
     await el.updateComplete;
     await expect(range(el).getAttribute('aria-valuetext')).to.equal('Before 50%, After 50%');
   });
 
   it('a caption slotted after the first render shows and enters the value text', async () => {
-    const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
     const span = document.createElement('span');
     span.slot = 'after-label';
     span.textContent = 'Today';
@@ -771,7 +759,7 @@ describe('minnow-comparison properties and events', () => {
 
   it('the handle slot replaces the default grip', async () => {
     const el = await comparison(
-      `<minnow-comparison>${versions}<span slot="handle" id="mine">⇔</span></minnow-comparison>`,
+      `<gs-comparison>${versions}<span slot="handle" id="mine">⇔</span></gs-comparison>`,
     );
     const slot = part(el, 'handle').querySelector('slot')!;
     await expect(
@@ -781,7 +769,7 @@ describe('minnow-comparison properties and events', () => {
         .join(),
     ).to.equal('mine');
     // Without it, the grip (the slot's fallback) is drawn.
-    const plain = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+    const plain = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
     const fallback = part(plain, 'handle').querySelector('slot')!;
     await expect(
       `${fallback.assignedElements().length}|${fallback.querySelector('svg') !== null}`,
@@ -794,7 +782,7 @@ describe('minnow-comparison properties and events', () => {
       $name: 'Test',
       comparisonDivider: 'Trenner',
     });
-    const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
     const before = document.documentElement.lang;
     try {
       document.documentElement.lang = 'x-cmp2';
@@ -808,20 +796,20 @@ describe('minnow-comparison properties and events', () => {
 
   it('a tooltip describes the range (description target)', async () => {
     const wrapper = await fixture<HTMLDivElement>(`<div style="inline-size: 200px"></div>`);
-    wrapper.innerHTML = `<minnow-comparison id="t-cmp">${versions}</minnow-comparison>
-      <minnow-tooltip for="t-cmp">Drag, or use the arrow keys</minnow-tooltip>`;
+    wrapper.innerHTML = `<gs-comparison id="t-cmp">${versions}</gs-comparison>
+      <gs-tooltip for="t-cmp">Drag, or use the arrow keys</gs-tooltip>`;
     await import('../tooltip/tooltip.js');
-    const el = wrapper.querySelector('minnow-comparison')!;
+    const el = wrapper.querySelector('gs-comparison')!;
     await el.updateComplete;
     await new Promise((r) => requestAnimationFrame(r));
     const described = (range(el).ariaDescribedByElements ?? []).map((e) => e.localName);
-    await expect(described.join()).to.equal('minnow-tooltip');
+    await expect(described.join()).to.equal('gs-tooltip');
   });
 
   it('is not a form control: nothing is submitted and it has no form API', async () => {
     const wrapper = await fixture<HTMLDivElement>(`<div style="inline-size: 200px"></div>`);
-    wrapper.innerHTML = `<form><minnow-comparison name="x">${versions}</minnow-comparison></form>`;
-    const el = wrapper.querySelector('minnow-comparison')!;
+    wrapper.innerHTML = `<form><gs-comparison name="x">${versions}</gs-comparison></form>`;
+    const el = wrapper.querySelector('gs-comparison')!;
     await el.updateComplete;
     const form = wrapper.querySelector('form')!;
     await expect(
@@ -834,7 +822,7 @@ describe('minnow-comparison properties and events', () => {
   });
 
   it('honors `hidden`, and keeps working after it is moved', async () => {
-    const el = await comparison(`<minnow-comparison hidden>${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison hidden>${versions}</gs-comparison>`);
     await expect(getComputedStyle(el).display).to.equal('none');
     el.hidden = false;
     const other = document.createElement('div');
@@ -849,30 +837,30 @@ describe('minnow-comparison properties and events', () => {
   });
 });
 
-describe('minnow-comparison axe, more states', () => {
+describe('gs-comparison axe, more states', () => {
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-minnow-theme');
+    document.documentElement.removeAttribute('data-gs-theme');
     await emulateMedia({ forcedColors: 'none' }).catch(() => undefined);
   });
 
   it('passes in the dark theme', async () => {
-    document.documentElement.setAttribute('data-minnow-theme', 'dark');
+    document.documentElement.setAttribute('data-gs-theme', 'dark');
     const el = await comparison(
-      `<minnow-comparison before-label="2019" after-label="2024">${versions}</minnow-comparison>`,
+      `<gs-comparison before-label="2019" after-label="2024">${versions}</gs-comparison>`,
     );
     await expect(el.parentElement).to.be.accessible();
   });
 
   it('passes right-to-left, vertical with captions', async () => {
     const wrapper = await fixture<HTMLDivElement>(
-      `<div dir="rtl" style="inline-size: 200px"><minnow-comparison orientation="vertical" before-label="2019" after-label="2024">${versions}</minnow-comparison></div>`,
+      `<div dir="rtl" style="inline-size: 200px"><gs-comparison orientation="vertical" before-label="2019" after-label="2024">${versions}</gs-comparison></div>`,
     );
-    await (wrapper.querySelector('minnow-comparison') as MinnowComparison).updateComplete;
+    await (wrapper.querySelector('gs-comparison') as GsComparison).updateComplete;
     await expect(wrapper).to.be.accessible();
   });
 
   it('passes with keyboard focus and a value formatter', async () => {
-    const el = await comparison(`<minnow-comparison>${versions}</minnow-comparison>`);
+    const el = await comparison(`<gs-comparison>${versions}</gs-comparison>`);
     el.valueFormatter = (p) => `${p}% of the 2019 photo`;
     await el.updateComplete;
     el.focus();
@@ -881,7 +869,7 @@ describe('minnow-comparison axe, more states', () => {
 
   it('passes with markup captions and a custom handle', async () => {
     const el = await comparison(
-      `<minnow-comparison position="95">${versions}<span slot="before-label"><abbr title="Before">B</abbr> 2019</span><span slot="after-label">2024</span><span slot="handle" aria-hidden="true">⇔</span></minnow-comparison>`,
+      `<gs-comparison position="95">${versions}<span slot="before-label"><abbr title="Before">B</abbr> 2019</span><span slot="after-label">2024</span><span slot="handle" aria-hidden="true">⇔</span></gs-comparison>`,
     );
     await expect(el.parentElement).to.be.accessible();
   });
@@ -893,7 +881,7 @@ describe('minnow-comparison axe, more states', () => {
     );
     if (!supported) return;
     const el = await comparison(
-      `<minnow-comparison before-label="2019" after-label="2024">${versions}</minnow-comparison>`,
+      `<gs-comparison before-label="2019" after-label="2024">${versions}</gs-comparison>`,
     );
     await expect(el.parentElement).to.be.accessible();
   });

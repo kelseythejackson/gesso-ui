@@ -1,0 +1,2106 @@
+<!doctype html>
+<html lang="en" data-scheme="c1">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cuttle docs home – mockup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;600;700&family=Space+Mono:wght@400&display=swap"
+    />
+    <style>
+      [data-scheme='c1'] {
+        color-scheme: light;
+        --bg: #f4fbfa;
+        --text: #10302e;
+        --action: #0b6e6d;
+        --on-action: #ffffff;
+        --action-hover: #095f5e;
+        --a1: #ff7a59;
+        --a2: #7c5cff;
+        --a3: #ffc94a;
+        --raised: #eaf2f1;
+        --hover: #e2ebea;
+        --border-subtle: #d0dbd9;
+        --border: #778b8a;
+        --subtle: #425d5b;
+        --illo-fill: #f6dfd7;
+        --illo-strong: #74adac;
+        --dot: #b4c2c1;
+      }
+      [data-scheme='c2'] {
+        color-scheme: light;
+        --bg: #fff8f3;
+        --text: #2a1a2e;
+        --action: #7a33c7;
+        --on-action: #ffffff;
+        --action-hover: #692cab;
+        --a1: #ff6b8b;
+        --a2: #ffb23f;
+        --a3: #2ec4b6;
+        --raised: #f5eeea;
+        --hover: #eee6e3;
+        --border-subtle: #ddd4d3;
+        --border: #8a7e87;
+        --subtle: #594b59;
+        --illo-fill: #ffd9dc;
+        --illo-strong: #b68cdb;
+        --dot: #c3babc;
+      }
+      [data-scheme='c3'] {
+        color-scheme: light;
+        --bg: #fbfaff;
+        --text: #1b1b3a;
+        --action: #3d3bd6;
+        --on-action: #ffffff;
+        --action-hover: #3433b8;
+        --a1: #00b3a4;
+        --a2: #ff8a3d;
+        --a3: #e85bb0;
+        --raised: #f1f0f6;
+        --hover: #e9e8ef;
+        --border-subtle: #d7d6df;
+        --border: #807f93;
+        --subtle: #4c4c65;
+        --illo-fill: #c4eaeb;
+        --illo-strong: #9391e8;
+        --dot: #bcbcc8;
+      }
+      [data-scheme='c4'] {
+        color-scheme: dark;
+        --bg: #0e1e2b;
+        --text: #e8f4f5;
+        --action: #5eead4;
+        --on-action: #0e1e2b;
+        --action-hover: #75edda;
+        --a1: #ff9f80;
+        --a2: #c4a7ff;
+        --a3: #ffe066;
+        --raised: #182834;
+        --hover: #1f2f3b;
+        --border-subtle: #31404b;
+        --border: #86949a;
+        --subtle: #b8c5c9;
+        --illo-fill: #433a3e;
+        --illo-strong: #3a8e88;
+        --dot: #4b5a64;
+      }
+      :root {
+        --font-head: 'Fredoka', system-ui, sans-serif;
+        --head-weight: 600;
+        --font-body: 'Nunito', system-ui, sans-serif;
+        --font-mono: 'Space Mono', ui-monospace, monospace;
+        --radius-card: 18px;
+        --radius-control: 999px;
+        --ring: 2px solid var(--action);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        line-height: 1.6;
+      }
+      body {
+        margin: 0;
+      }
+      a {
+        color: inherit;
+      }
+      :focus-visible {
+        outline: var(--ring);
+        outline-offset: 2px;
+      }
+      .visually-hidden {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-head);
+        font-weight: var(--head-weight);
+        letter-spacing: -0.01em;
+      }
+
+      /* Mockup controls: not part of the design. */
+      .preview-bar {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 10;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.5rem;
+        padding: 0.5rem 1.5rem;
+        background: var(--text);
+        color: var(--bg);
+        font-size: 0.875rem;
+      }
+      .preview-bar :focus-visible {
+        outline-color: var(--bg);
+      }
+      .preview-bar strong {
+        font-weight: 600;
+      }
+      .preview-bar fieldset {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      .preview-bar legend {
+        float: inline-start;
+        margin-inline-end: 0.75rem;
+        padding: 0;
+        font-weight: 600;
+      }
+      .preview-bar label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        min-block-size: 24px;
+        cursor: pointer;
+      }
+      .preview-bar input {
+        accent-color: var(--bg);
+        margin: 0;
+        inline-size: 1rem;
+        block-size: 1rem;
+      }
+      .preview-bar a {
+        margin-inline-start: auto;
+      }
+
+      /* Header */
+      .site-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem 1.5rem;
+        padding: 0.875rem 2rem;
+        border-block-end: 1px solid var(--border-subtle);
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: var(--font-head);
+        font-size: 1.25rem;
+        font-weight: var(--head-weight);
+        text-decoration: none;
+      }
+      .brand svg {
+        inline-size: 1.75rem;
+        block-size: 1.75rem;
+      }
+      .badge {
+        padding: 0.05rem 0.5rem;
+        border: 1px solid var(--border-subtle);
+        border-radius: 999px;
+        font-size: 0.75rem;
+        color: var(--subtle);
+      }
+      .site-nav {
+        margin-inline-start: auto;
+      }
+      .site-nav ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.25rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 0.9375rem;
+      }
+      .site-nav a {
+        text-decoration: none;
+      }
+      .site-nav a:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+
+      main {
+        max-inline-size: 76rem;
+        margin-inline: auto;
+        padding-inline: 2rem;
+        padding-block-end: 3rem;
+      }
+
+      /* Hero */
+      .hero {
+        position: relative;
+        display: grid;
+        place-items: center;
+        padding-block: 5rem 4.5rem;
+        padding-inline: 1rem;
+        text-align: center;
+        isolation: isolate;
+      }
+      .hero__dots {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background-image: radial-gradient(circle, var(--dot) 1.5px, transparent 1.7px);
+        background-size: 16px 16px;
+        mask-image: radial-gradient(ellipse 60% 62% at 50% 50%, transparent 55%, #000 80%);
+      }
+      .hero__content {
+        display: grid;
+        justify-items: center;
+        gap: 1.25rem;
+        max-inline-size: 48rem;
+      }
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(2.5rem, 1.75rem + 3vw, 4rem);
+        font-weight: var(--head-weight);
+        line-height: 1.05;
+        text-wrap: balance;
+      }
+      .hero__tagline {
+        margin: 0;
+        max-inline-size: 38rem;
+        font-size: 1.25rem;
+        line-height: 1.5;
+        color: var(--subtle);
+        text-wrap: balance;
+      }
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        inline-size: min(100%, 44rem);
+        margin-block-start: 0.75rem;
+        padding: 1rem 1rem 1rem 1.5rem;
+        border: 1px solid var(--border-subtle);
+        border-radius: 999px;
+        background: var(--bg);
+        box-shadow:
+          0 0 0 6px var(--hover),
+          0 8px 28px rgb(0 0 0 / 0.08);
+        color: var(--subtle);
+        font: inherit;
+        font-size: 1.125rem;
+        text-align: start;
+        cursor: pointer;
+      }
+      .search:hover {
+        border-color: var(--border);
+      }
+      .search svg {
+        flex: none;
+        inline-size: 1.375rem;
+        block-size: 1.375rem;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+      }
+      .search span {
+        flex: 1;
+      }
+      .search kbd {
+        padding-inline: 0.5em;
+        border: 1px solid var(--border-subtle);
+        border-radius: 6px;
+        background: var(--raised);
+        font-family: system-ui, sans-serif;
+        font-size: 0.875rem;
+      }
+      .tasks {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.625rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .tasks a {
+        display: inline-block;
+        padding: 0.375rem 0.875rem 0.45rem;
+        border: 1px solid var(--border-subtle);
+        border-radius: 999px;
+        background: var(--bg);
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-decoration: none;
+      }
+      .tasks a:hover {
+        border-color: var(--border);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+
+      /* Brand flourishes */
+      .brush {
+        position: relative;
+        white-space: nowrap;
+      }
+      .brush::after {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset-inline: -0.12em;
+        inset-block-end: 0.02em;
+        block-size: 0.32em;
+        border-radius: 0.2em 0.5em 0.25em 0.6em;
+        background: var(--action);
+        opacity: 0.28;
+        transform: rotate(-1.5deg);
+      }
+      .chroma {
+        background:
+          radial-gradient(circle at 20% 30%, var(--a1) 0 0.09em, transparent 0.1em),
+          radial-gradient(circle at 55% 12%, var(--a2) 0 0.07em, transparent 0.08em),
+          radial-gradient(circle at 88% 26%, var(--a3) 0 0.08em, transparent 0.09em);
+        background-repeat: no-repeat;
+        padding-block-start: 0.15em;
+      }
+
+      /* Sections */
+      h2.section {
+        margin: 2.5rem 0 0.25rem;
+        font-size: 2rem;
+        line-height: 1.2;
+      }
+      .lead {
+        margin: 0 0 1.25rem;
+      }
+
+      /* Cards: the stretched-link recipe from the Card docs */
+      .card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        block-size: 100%;
+        overflow: hidden;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-card);
+        background: var(--bg);
+      }
+      .card__art {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 1.5rem;
+        background: var(--raised);
+      }
+      .card__art--row .illo {
+        max-inline-size: 10rem;
+        flex: 1 1 0;
+      }
+      .card h3 {
+        margin: 1rem 1rem 0.25rem;
+        font-size: 1.125rem;
+        font-weight: var(--head-weight);
+        line-height: 1.3;
+      }
+      .card h3 a {
+        text-decoration: none;
+      }
+      .card h3 a::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-card);
+      }
+      .card h3 a:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+      .card h3 a:focus-visible {
+        outline: none;
+      }
+      .card h3 a:focus-visible::after {
+        outline: var(--ring);
+        outline-offset: 2px;
+      }
+      .card:has(h3 a:hover) {
+        border-color: var(--border);
+      }
+      .card p,
+      .card .copy {
+        position: relative;
+        z-index: 1;
+        margin: 0 1rem 1rem;
+        color: var(--subtle);
+        font-size: 0.875rem;
+      }
+      .card p a {
+        color: var(--text);
+      }
+      .illo {
+        display: block;
+        inline-size: 100%;
+        max-inline-size: 9rem;
+        block-size: auto;
+        overflow: visible;
+      }
+      .illo__fill {
+        fill: var(--illo-fill);
+      }
+      .illo__fill-strong {
+        fill: var(--illo-strong);
+      }
+      .illo__ink {
+        fill: none;
+        stroke: var(--text);
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
+      }
+      .illo__eye {
+        fill: var(--text);
+      }
+
+      .fastpath,
+      .index {
+        display: grid;
+        gap: 1.25rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .fastpath {
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      }
+      .fastpath__main {
+        grid-row: span 2;
+      }
+      .fastpath__main .card__art {
+        flex: 1;
+      }
+      .index {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+      }
+      .fastpath > li,
+      .index > li {
+        display: grid;
+        margin: 0;
+      }
+      .index > li[hidden] {
+        display: none;
+      }
+      .planned .card {
+        border-style: dashed;
+        background: var(--raised);
+      }
+
+      .copy {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+        padding: 0.375rem 0.375rem 0.375rem 1rem;
+        border: 1px solid var(--border-subtle);
+        border-radius: 999px;
+        background: var(--raised);
+        color: var(--text) !important;
+      }
+      .copy code {
+        flex: 1;
+        font-family: var(--font-mono);
+      }
+      .button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        min-block-size: 2.25rem;
+        padding: 0.35rem 1rem;
+        border: 0;
+        border-radius: var(--radius-control);
+        background: var(--action);
+        color: var(--on-action);
+        font: inherit;
+        font-weight: 600;
+        font-size: 0.875rem;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .button:hover {
+        background: var(--action-hover);
+      }
+
+      /* Filters */
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 0.75rem 2rem;
+        margin-block: 1rem 1.5rem;
+      }
+      .filters fieldset {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      .filters legend {
+        inline-size: 100%;
+        margin-block-end: 0.25rem;
+        padding: 0;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--subtle);
+      }
+      .filters label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-block-size: 24px;
+        cursor: pointer;
+      }
+      .filters input {
+        inline-size: 1.125rem;
+        block-size: 1.125rem;
+        margin: 0;
+        accent-color: var(--action);
+      }
+      .filters__count {
+        margin: 0;
+        font-size: 0.875rem;
+        color: var(--subtle);
+      }
+
+      /* Code band: the inverse surface */
+      .band {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+        align-items: center;
+        gap: 2rem 3rem;
+        margin-block: 4rem 2rem;
+        padding: 2.5rem;
+        border-radius: calc(var(--radius-card) * 2);
+        background: var(--text);
+        color: var(--bg);
+      }
+      .band h2 {
+        margin: 0 0 0.75rem;
+        font-size: 2rem;
+        line-height: 1.2;
+      }
+      .band p {
+        margin: 0 0 1.25rem;
+      }
+      .band__link {
+        display: inline-block;
+        padding: 0.6rem 1.1rem;
+        border-radius: var(--radius-control);
+        background: var(--bg);
+        color: var(--text);
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .band :focus-visible {
+        outline-color: var(--bg);
+      }
+      .band pre {
+        margin: 0;
+        padding: 1.25rem 1.5rem;
+        overflow-x: auto;
+        border-radius: calc(var(--radius-card) + 4px);
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        line-height: 1.7;
+      }
+      .band pre .tag {
+        color: var(--action);
+      }
+
+      @media (max-width: 50rem) {
+        .fastpath,
+        .band {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .fastpath__main {
+          grid-row: auto;
+        }
+        .band {
+          padding: 1.5rem;
+        }
+        .site-nav {
+          margin-inline-start: 0;
+          inline-size: 100%;
+        }
+        main {
+          padding-inline: 1rem;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .card,
+        .search,
+        .tasks a {
+          transition: border-color 150ms ease;
+        }
+      }
+      @media (forced-colors: active) {
+        .card h3 a:focus-visible::after,
+        :focus-visible {
+          outline-color: Highlight;
+        }
+        .brush::after {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preview-bar">
+      <strong>Cuttle home page mockup</strong>
+      <fieldset>
+        <legend>Color scheme</legend>
+        <label><input type="radio" name="scheme" value="c1" checked /> C1 Reef</label>
+        <label><input type="radio" name="scheme" value="c2" /> C2 Chromatophore</label>
+        <label><input type="radio" name="scheme" value="c3" /> C3 Ink</label>
+        <label><input type="radio" name="scheme" value="c4" /> C4 Deep Water</label>
+      </fieldset>
+      <a href="gesso.html">See Gesso</a>
+    </div>
+
+    <header class="site-header">
+      <a class="brand" href="#"
+        ><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <circle cx="32" cy="32" r="25" fill="var(--bg)" stroke="var(--a2)" stroke-width="7" />
+          <path
+            d="M17 27 L23 40 L32 30 L41 40 L47 27"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >Cuttle</a
+      >
+      <span class="badge">Docs</span>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#">Get started</a></li>
+          <li><a href="#components">Components</a></li>
+          <li><a href="#">Guides</a></li>
+          <li><a href="#">Theming</a></li>
+          <li><a href="#">Accessibility</a></li>
+          <li><a href="#">GitHub</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="top">
+        <div class="hero__dots" aria-hidden="true"></div>
+        <div class="hero__content">
+          <h1 id="top">Find anything in <span class="chroma">Cuttle</span></h1>
+          <p class="hero__tagline">
+            Components that take on your colors. Search, or start from a task.
+          </p>
+          <button type="button" class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z" />
+              <path d="M20 20l-4-4" />
+            </svg>
+            <span>Search components, tokens, and keys</span>
+            <kbd aria-hidden="true">⌘K</kbd>
+          </button>
+          <ul class="tasks" aria-label="Common tasks">
+            <li><a href="#">Make a whole card clickable</a></li>
+            <li><a href="#">Turn on the dark theme</a></li>
+            <li><a href="#">Every key, every component</a></li>
+            <li><a href="#">Use it in plain HTML</a></li>
+          </ul>
+        </div>
+      </section>
+
+      <h2 class="section">Fast path</h2>
+      <p class="lead">Three places to start. Each is one page.</p>
+      <ul class="fastpath" role="list">
+        <li class="fastpath__main">
+          <article class="card linked">
+            <div class="card__art card__art--row">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="22" y="22" width="76" height="36" rx="18" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <circle cx="80" cy="40" r="12" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="22" y="22" width="76" height="36" rx="18" />
+                  <circle cx="80" cy="40" r="12" />
+                </g></svg
+              ><svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)"></g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="20" y="24" width="32" height="32" rx="6" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="20" y="24" width="32" height="32" rx="6" />
+                  <path d="M62 36h38" />
+                  <path d="M62 46h26" />
+                  <path d="M28 40l6 6 11-13" />
+                </g></svg
+              ><svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="14" y="8" width="92" height="22" rx="6" />
+                  <rect x="14" y="36" width="92" height="38" rx="9" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="20" y="42" width="80" height="13" rx="4" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="14" y="8" width="92" height="22" rx="6" />
+                  <rect x="14" y="36" width="92" height="38" rx="9" />
+                  <rect x="20" y="42" width="80" height="13" rx="4" />
+                  <path d="M88 16l4 4 4-4" />
+                  <path d="M28 64h36" />
+                  <path d="M28 48.5h34" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Get started</a></h3>
+            <p>Install, load the tokens, and put your first component on a plain HTML page.</p>
+            <div class="copy">
+              <code>import 'cuttle';</code
+              ><button type="button" class="button" data-copy="import 'cuttle';">Copy</button>
+            </div>
+            <p class="visually-hidden" role="status" data-copy-status></p>
+          </article>
+        </li>
+        <li>
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="16" y="32" width="40" height="40" rx="8" />
+                  <rect x="40" y="20" width="40" height="40" rx="8" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="64" y="8" width="40" height="40" rx="8" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="16" y="32" width="40" height="40" rx="8" />
+                  <rect x="40" y="20" width="40" height="40" rx="8" />
+                  <rect x="64" y="8" width="40" height="40" rx="8" />
+                  <circle cx="84" cy="28" r="8" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Theming</a></h3>
+            <p>Tokens for color, corners, and motion; the dark theme with one attribute.</p>
+          </article>
+        </li>
+        <li>
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="10" y="16" width="24" height="22" rx="5" />
+                  <rect x="40" y="16" width="24" height="22" rx="5" />
+                  <rect x="10" y="44" width="100" height="22" rx="5" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="70" y="16" width="40" height="22" rx="5" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="10" y="16" width="24" height="22" rx="5" />
+                  <rect x="40" y="16" width="24" height="22" rx="5" />
+                  <rect x="10" y="44" width="100" height="22" rx="5" />
+                  <rect x="70" y="16" width="40" height="22" rx="5" />
+                  <path d="M47 27h10" />
+                  <path d="M17 27h10" />
+                  <path d="M40 55h40" />
+                  <path d="M82 27h16" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Accessibility</a></h3>
+            <p>
+              What every component promises. See every key in the <a href="#">keyboard map</a>, and
+              testing status in <a href="#">screen reader support</a>.
+            </p>
+          </article>
+        </li>
+      </ul>
+
+      <h2 class="section" id="components">Components</h2>
+      <p class="lead">46 built, 12 planned, grouped by what they do.</p>
+      <div class="filters" data-filters hidden>
+        <fieldset>
+          <legend>Show only components that</legend>
+          <label><input type="checkbox" data-facet="form" /> take part in forms</label>
+          <label><input type="checkbox" data-facet="overlay" /> show content over the page</label>
+        </fieldset>
+        <p class="filters__count" role="status"></p>
+      </div>
+      <ul class="index" role="list" data-index>
+        <li data-form="true" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)"></g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="18" y="24" width="84" height="32" rx="7" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="18" y="24" width="84" height="32" rx="7" />
+                  <path d="M40 40h40" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Button</a></h3>
+            <p>Runs an action, submits or resets a form, or turns an option on and off.</p>
+          </article>
+        </li>
+        <li data-form="true" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="30" y="8" width="44" height="52" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="46" y="20" width="44" height="52" rx="6" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="30" y="8" width="44" height="52" rx="6" />
+                  <rect x="46" y="20" width="44" height="52" rx="6" />
+                  <path d="M57 47l7 7 15-16" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Copy Button</a></h3>
+            <p>Copies text to the clipboard and confirms it on screen and to screen readers.</p>
+          </article>
+        </li>
+        <li data-form="true" data-overlay="true" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="30" y="30" width="60" height="44" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="30" y="6" width="44" height="18" rx="5" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="30" y="30" width="60" height="44" rx="6" />
+                  <rect x="30" y="6" width="44" height="18" rx="5" />
+                  <path d="M62 13l4 4 4-4" />
+                  <path d="M40 52h36" />
+                  <path d="M40 63h28" />
+                  <path d="M38 15h18" />
+                  <path d="M38 41h40" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Menu Button</a></h3>
+            <p>A button that opens a menu of actions, options, or choices.</p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="8" y="24" width="104" height="32" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="38" y="30" width="24" height="20" rx="4" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="8" y="24" width="104" height="32" rx="6" />
+                  <rect x="38" y="30" width="24" height="20" rx="4" />
+                  <path d="M18 40h12" />
+                  <path d="M72 30v20" />
+                  <path d="M82 40h20" />
+                  <path d="M44 40h12" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Toolbar</a></h3>
+            <p>Groups related controls into one Tab stop; the arrow keys move between them.</p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="true" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="8" y="8" width="104" height="22" rx="5" />
+                  <rect x="14" y="34" width="52" height="40" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="14" y="12" width="30" height="14" rx="4" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="8" y="8" width="104" height="22" rx="5" />
+                  <rect x="14" y="34" width="52" height="40" rx="6" />
+                  <rect x="14" y="12" width="30" height="14" rx="4" />
+                  <path d="M54 19h18" />
+                  <path d="M82 19h18" />
+                  <path d="M22 46h32" />
+                  <path d="M22 60h24" />
+                  <path d="M21 19h16" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Menubar</a></h3>
+            <p>A bar of menus and submenus for an application’s commands, like File and Edit.</p>
+          </article>
+        </li>
+        <li data-form="true" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)"></g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="20" y="24" width="32" height="32" rx="6" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="20" y="24" width="32" height="32" rx="6" />
+                  <path d="M62 36h38" />
+                  <path d="M62 46h26" />
+                  <path d="M28 40l6 6 11-13" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Checkbox</a></h3>
+            <p>Turns an option on or off, or shows that only some options in a group are on.</p>
+          </article>
+        </li>
+        <li data-form="true" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="22" y="22" width="76" height="36" rx="18" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <circle cx="80" cy="40" r="12" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="22" y="22" width="76" height="36" rx="18" />
+                  <circle cx="80" cy="40" r="12" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Switch</a></h3>
+            <p>Turns a setting on or off right away.</p>
+          </article>
+        </li>
+        <li data-form="true" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <circle cx="30" cy="22" r="10" />
+                  <circle cx="30" cy="58" r="10" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <circle cx="30" cy="40" r="10" />
+                </g>
+                <g class="illo__ink">
+                  <circle cx="30" cy="22" r="10" />
+                  <circle cx="30" cy="58" r="10" />
+                  <circle cx="30" cy="40" r="10" />
+                  <path d="M50 22h44" />
+                  <path d="M50 40h36" />
+                  <path d="M50 58h40" />
+                  <circle cx="30" cy="40" r="3" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Radio Group</a></h3>
+            <p>Lets people pick one option from a short list, all shown at once.</p>
+          </article>
+        </li>
+        <li data-form="true" data-overlay="true" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="14" y="8" width="92" height="22" rx="6" />
+                  <rect x="14" y="36" width="92" height="38" rx="9" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="20" y="42" width="80" height="13" rx="4" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="14" y="8" width="92" height="22" rx="6" />
+                  <rect x="14" y="36" width="92" height="38" rx="9" />
+                  <rect x="20" y="42" width="80" height="13" rx="4" />
+                  <path d="M88 16l4 4 4-4" />
+                  <path d="M28 64h36" />
+                  <path d="M28 48.5h34" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Select</a></h3>
+            <p>Lets people choose one option from a list that opens below the field.</p>
+          </article>
+        </li>
+        <li data-form="true" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="14" y="8" width="92" height="64" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="20" y="30" width="80" height="14" rx="4" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="14" y="8" width="92" height="64" rx="6" />
+                  <rect x="20" y="30" width="80" height="14" rx="4" />
+                  <path d="M40 20h40" />
+                  <path d="M40 58h32" />
+                  <path d="M26 19l3 3 5-6" />
+                  <path d="M26 37l3 3 5-6" />
+                  <path d="M40 37h44" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Listbox</a></h3>
+            <p>A list that stays open, to select one option or, with multiple, several.</p>
+          </article>
+        </li>
+        <li data-form="true" data-overlay="true" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="14" y="8" width="92" height="20" rx="6" />
+                  <rect x="14" y="34" width="92" height="40" rx="9" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="20" y="40" width="80" height="13" rx="4" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="14" y="8" width="92" height="20" rx="6" />
+                  <rect x="14" y="34" width="92" height="40" rx="9" />
+                  <rect x="20" y="40" width="80" height="13" rx="4" />
+                  <path d="M22 13v10" />
+                  <path d="M88 16l4 4 4-4" />
+                  <path d="M28 64h30" />
+                  <path d="M28 46.5h40" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Combobox</a></h3>
+            <p>A text field with a list of suggestions that narrows as people type.</p>
+          </article>
+        </li>
+        <li data-form="true" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)"></g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="12" y="32" width="96" height="28" rx="6" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="12" y="32" width="96" height="28" rx="6" />
+                  <path d="M12 20h32" />
+                  <path d="M22 46h36" />
+                  <path d="M64 40v12" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Input</a></h3>
+            <p>A single-line text field with its label, hint, and error message wired up.</p>
+          </article>
+        </li>
+        <li data-form="true" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)"></g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="12" y="18" width="96" height="46" rx="6" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="12" y="18" width="96" height="46" rx="6" />
+                  <path d="M12 8h32" />
+                  <path d="M86 74h22" />
+                  <path d="M22 30h64" />
+                  <path d="M22 41h72" />
+                  <path d="M22 52h40" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Textarea</a></h3>
+            <p>
+              A multi-line text field that grows with its text, with a label, hint, error, and
+              character count.
+            </p>
+          </article>
+        </li>
+        <li data-form="true" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="12" y="26" width="96" height="28" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <path d="M22 40h10" />
+                  <path d="M88 40h10M93 35v10" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="12" y="26" width="96" height="28" rx="6" />
+                  <path d="M22 40h10" />
+                  <path d="M88 40h10M93 35v10" />
+                  <path d="M12 14h30" />
+                  <path d="M60 33v14" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Spinbutton</a></h3>
+            <p>A number field with − and + buttons, for quantities people nudge or type.</p>
+          </article>
+        </li>
+        <li data-form="true" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="12" y="36" width="96" height="8" rx="4" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <circle cx="72" cy="40" r="12" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="12" y="36" width="96" height="8" rx="4" />
+                  <circle cx="72" cy="40" r="12" />
+                  <path d="M12 20h30" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Slider</a></h3>
+            <p>
+              Lets people pick a number in a range by dragging the thumb or pressing the arrow keys.
+            </p>
+          </article>
+        </li>
+        <li data-form="true" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="12" y="36" width="96" height="8" rx="4" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <circle cx="40" cy="40" r="12" />
+                  <circle cx="84" cy="40" r="12" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="12" y="36" width="96" height="8" rx="4" />
+                  <circle cx="40" cy="40" r="12" />
+                  <circle cx="84" cy="40" r="12" />
+                  <path d="M12 20h30" />
+                  <path d="M78 20h30" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Multi-Thumb Slider</a></h3>
+            <p>Lets people pick a range, such as a minimum and maximum price, with two thumbs.</p>
+          </article>
+        </li>
+        <li data-form="true" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="8" y="10" width="104" height="60" rx="6" />
+                  <rect x="16" y="18" width="16" height="16" rx="3" />
+                  <path d="M8 44h104" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="78" y="20" width="26" height="12" rx="3" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="8" y="10" width="104" height="60" rx="6" />
+                  <rect x="16" y="18" width="16" height="16" rx="3" />
+                  <path d="M8 44h104" />
+                  <rect x="78" y="20" width="26" height="12" rx="3" />
+                  <path d="M24 30v-8" />
+                  <path d="M21 25l3-3 3 3" />
+                  <path d="M38 24h28" />
+                  <path d="M38 30h18" />
+                  <path d="M18 57h50" />
+                  <path d="M98 54l6 6" />
+                  <path d="M104 54l-6 6" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">File Upload</a></h3>
+            <p>
+              Chooses files for a form, by button or by dropping, with a list to remove them and
+              limits checked as they arrive.
+            </p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="36" y="34" width="66" height="38" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)"></g>
+                <g class="illo__ink">
+                  <rect x="36" y="34" width="66" height="38" rx="6" />
+                  <path d="M20 18l6 6 6-6" />
+                  <path d="M40 21h58" />
+                  <path d="M44 46h46" />
+                  <path d="M44 58h30" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Disclosure</a></h3>
+            <p>Shows or hides a section of content under a button.</p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="16" y="8" width="88" height="64" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="16" y="26" width="88" height="28" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="16" y="8" width="88" height="64" rx="6" />
+                  <rect x="16" y="26" width="88" height="28" />
+                  <path d="M24 14l4 4 4-4" />
+                  <path d="M38 17h44" />
+                  <path d="M24 62l4 4 4-4" />
+                  <path d="M38 65h36" />
+                  <path d="M24 34l4 4 4-4" />
+                  <path d="M38 37h48" />
+                  <path d="M38 46h30" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Accordion</a></h3>
+            <p>Stacks sections under heading buttons; one or several can be open.</p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="14" y="26" width="92" height="46" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="14" y="10" width="32" height="16" rx="4" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="14" y="26" width="92" height="46" rx="6" />
+                  <rect x="14" y="10" width="32" height="16" rx="4" />
+                  <path d="M54 18h18" />
+                  <path d="M82 18h18" />
+                  <path d="M26 42h56" />
+                  <path d="M26 54h38" />
+                  <path d="M22 18h16" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Tabs</a></h3>
+            <p>Shows one panel at a time, chosen from a row of tabs.</p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="true" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <path
+                    d="M26 8h68a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H66l-6 7-6-7H26a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z"
+                  />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="40" y="52" width="40" height="20" rx="5" />
+                </g>
+                <g class="illo__ink">
+                  <path
+                    d="M26 8h68a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H66l-6 7-6-7H26a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z"
+                  />
+                  <rect x="40" y="52" width="40" height="20" rx="5" />
+                  <path d="M34 22h52" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Tooltip</a></h3>
+            <p>Describes a control in a short popup on hover and keyboard focus.</p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="true" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="40" y="8" width="68" height="42" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="12" y="54" width="36" height="18" rx="5" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="40" y="8" width="68" height="42" rx="6" />
+                  <rect x="12" y="54" width="36" height="18" rx="5" />
+                  <path d="M50 22h28" />
+                  <path d="M50 33h42" />
+                  <path d="M94 16l6 6M100 16l-6 6" />
+                  <path d="M20 63h20" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Popover</a></h3>
+            <p>
+              A non-modal panel of content and controls next to the button that opens it; closes on
+              Escape, a press outside, or focus leaving.
+            </p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="true" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="8" y="8" width="104" height="64" rx="6" stroke-dasharray="4 4" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="28" y="18" width="64" height="44" rx="6" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="8" y="8" width="104" height="64" rx="6" stroke-dasharray="4 4" />
+                  <rect x="28" y="18" width="64" height="44" rx="6" />
+                  <path d="M36 30h30" />
+                  <path d="M36 40h40" />
+                  <path d="M80 26l6 6M86 26l-6 6" />
+                  <rect x="62" y="48" width="22" height="8" rx="3" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Dialog</a></h3>
+            <p>A modal window for a short task the user must finish or cancel before going on.</p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="true" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="8" y="8" width="104" height="64" rx="6" stroke-dasharray="4 4" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="66" y="8" width="46" height="64" rx="6" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="8" y="8" width="104" height="64" rx="6" stroke-dasharray="4 4" />
+                  <rect x="66" y="8" width="46" height="64" rx="6" />
+                  <path d="M58 34l-6 6 6 6" />
+                  <path d="M20 26h24" />
+                  <path d="M20 36h18" />
+                  <path d="M76 22h26" />
+                  <path d="M76 32h20" />
+                  <path d="M76 42h24" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Drawer</a></h3>
+            <p>
+              A modal panel that slides in from an edge of the screen, for navigation, filters, or
+              details.
+            </p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="true" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="8" y="8" width="104" height="64" rx="6" stroke-dasharray="4 4" />
+                  <rect x="22" y="14" width="76" height="52" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="28" y="36" width="64" height="11" rx="3" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="8" y="8" width="104" height="64" rx="6" stroke-dasharray="4 4" />
+                  <rect x="22" y="14" width="76" height="52" rx="6" />
+                  <rect x="28" y="36" width="64" height="11" rx="3" />
+                  <path d="M22 30h76" />
+                  <circle cx="32" cy="21.5" r="3.5" />
+                  <path d="M34.5 24l2.5 2.5" />
+                  <path d="M44 22h30" />
+                  <path d="M34 57h28" />
+                  <path d="M34 41.5h36" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Command Palette</a></h3>
+            <p>
+              A searchable list of commands in a modal dialog: type a few letters, press Enter, and
+              the command runs.
+            </p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="10" y="24" width="100" height="32" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <circle cx="26" cy="40" r="7" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="10" y="24" width="100" height="32" rx="6" />
+                  <circle cx="26" cy="40" r="7" />
+                  <path d="M42 35h44" />
+                  <path d="M42 45h56" />
+                  <path d="M26 37v4" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Alert</a></h3>
+            <p>A brief, important message that screen readers announce without moving focus.</p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="true" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="8" y="8" width="104" height="64" rx="6" stroke-dasharray="4 4" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="26" y="16" width="68" height="48" rx="6" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="8" y="8" width="104" height="64" rx="6" stroke-dasharray="4 4" />
+                  <rect x="26" y="16" width="68" height="48" rx="6" />
+                  <path d="M34 28h34" />
+                  <path d="M34 38h48" />
+                  <rect x="34" y="48" width="20" height="8" rx="3" />
+                  <rect x="60" y="48" width="24" height="8" rx="3" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Alert Dialog</a></h3>
+            <p>
+              A modal question that must be answered before going on, such as confirming a delete.
+            </p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="true" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="32" y="10" width="76" height="22" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="20" y="40" width="88" height="28" rx="6" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="32" y="10" width="76" height="22" rx="6" />
+                  <rect x="20" y="40" width="88" height="28" rx="6" />
+                  <path d="M42 21h40" />
+                  <path d="M32 54h46" />
+                  <path d="M92 51l6 6M98 51l-6 6" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Toast</a></h3>
+            <p>
+              Short notifications that screen readers announce without moving focus. They wait while
+              people hover over or focus them.
+            </p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="12" y="34" width="96" height="12" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="12" y="34" width="58" height="12" rx="6" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="12" y="34" width="96" height="12" rx="6" />
+                  <rect x="12" y="34" width="58" height="12" rx="6" />
+                  <path d="M12 22h36" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Meter</a></h3>
+            <p>A value within a known range, such as disk use or battery level.</p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="12" y="34" width="96" height="12" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="12" y="34" width="34" height="12" rx="6" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="12" y="34" width="96" height="12" rx="6" />
+                  <rect x="12" y="34" width="34" height="12" rx="6" />
+                  <path d="M12 22h44" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Progress</a></h3>
+            <p>
+              Shows how far along a task is, or that something is loading, as a bar or a spinning
+              ring.
+            </p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)"></g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <path d="M78 30h12v12" />
+                  <path d="M90 30l-12 12" />
+                </g>
+                <g class="illo__ink">
+                  <path d="M78 30h12v12" />
+                  <path d="M90 30l-12 12" />
+                  <path d="M14 48h56" />
+                  <path d="M14 54h56" />
+                  <path d="M14 62h40" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Link</a></h3>
+            <p>
+              Wraps your own link and adds hints for new tabs, other sites, and downloads, plus a
+              current-page mark.
+            </p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)"></g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="82" y="30" width="28" height="20" rx="4" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="82" y="30" width="28" height="20" rx="4" />
+                  <path d="M10 40h18" />
+                  <path d="M34 36l4 4-4 4" />
+                  <path d="M46 40h18" />
+                  <path d="M70 36l4 4-4 4" />
+                  <path d="M88 40h16" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Breadcrumb</a></h3>
+            <p>The trail of links to the pages above the current one.</p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="26" y="30" width="18" height="20" rx="4" />
+                  <rect x="76" y="30" width="18" height="20" rx="4" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="51" y="30" width="18" height="20" rx="4" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="26" y="30" width="18" height="20" rx="4" />
+                  <rect x="76" y="30" width="18" height="20" rx="4" />
+                  <rect x="51" y="30" width="18" height="20" rx="4" />
+                  <path d="M17 34l-6 6 6 6" />
+                  <path d="M103 34l6 6-6 6" />
+                  <path d="M35 35v10" />
+                  <path d="M85 35v10" />
+                  <path d="M60 35v10" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Pagination</a></h3>
+            <p>
+              Links or buttons for Previous, Next, and nearby pages, with the current page marked. A
+              compact layout fits narrow spaces.
+            </p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="14" y="12" width="92" height="56" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="14" y="12" width="92" height="14" rx="6" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="14" y="12" width="92" height="56" rx="6" />
+                  <rect x="14" y="12" width="92" height="14" rx="6" />
+                  <path d="M14 40h92" />
+                  <path d="M14 54h92" />
+                  <path d="M44 26v42" />
+                  <path d="M76 26v42" />
+                  <path d="M64 16l3 3 3-3" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Table</a></h3>
+            <p>
+              A native data table with sortable columns and a scroll area every keyboard can use.
+            </p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)"></g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="34" y="34" width="72" height="14" rx="4" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="34" y="34" width="72" height="14" rx="4" />
+                  <path d="M16 16l4 4-4 4" />
+                  <path d="M28 20h44" />
+                  <path d="M28 28v34" />
+                  <path d="M28 41h4" />
+                  <path d="M28 62h4" />
+                  <path d="M40 62h34" />
+                  <path d="M40 41h40" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Tree view</a></h3>
+            <p>A hierarchy of items whose branches open and close, with optional selection.</p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="10" y="12" width="100" height="56" rx="5" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="10" y="38" width="100" height="14" rx="2" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="10" y="12" width="100" height="56" rx="5" />
+                  <rect x="10" y="38" width="100" height="14" rx="2" />
+                  <path d="M10 24h100" />
+                  <path d="M70 12v56" />
+                  <path d="M18 30l3-3 3 3" />
+                  <path d="M30 31h30" />
+                  <path d="M78 31h22" />
+                  <path d="M78 60h22" />
+                  <path d="M30 60h26" />
+                  <path d="M40 45h22" />
+                  <path d="M78 45h22" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Treegrid</a></h3>
+            <p>
+              Rows of cells where any row opens to show child rows, with links and buttons in cells.
+            </p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="28" y="6" width="64" height="68" rx="8" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <path d="M36 6h48a8 8 0 0 1 8 8v16H28V14a8 8 0 0 1 8-8z" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="28" y="6" width="64" height="68" rx="8" />
+                  <path d="M36 6h48a8 8 0 0 1 8 8v16H28V14a8 8 0 0 1 8-8z" />
+                  <path d="M36 42h34" />
+                  <path d="M36 52h46" />
+                  <path d="M36 62h26" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Card</a></h3>
+            <p>
+              A box for a heading, an image, a description, and actions. The heading and its link
+              are your own markup.
+            </p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="22" y="4" width="76" height="30" rx="5" />
+                  <rect x="22" y="46" width="76" height="30" rx="5" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="22" y="4" width="76" height="30" rx="5" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="22" y="4" width="76" height="30" rx="5" />
+                  <rect x="22" y="46" width="76" height="30" rx="5" />
+                  <rect x="22" y="4" width="76" height="30" rx="5" />
+                  <path d="M32 60h40" />
+                  <path d="M60 36v8M56 40l4 4 4-4" />
+                  <path d="M32 18h40" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Feed</a></h3>
+            <p>A stream of card articles that loads more as people read.</p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="22" y="14" width="76" height="44" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <circle cx="54" cy="70" r="4" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="22" y="14" width="76" height="44" rx="6" />
+                  <circle cx="54" cy="70" r="4" />
+                  <path d="M16 30l-6 6 6 6" />
+                  <path d="M104 30l6 6-6 6" />
+                  <path d="M34 30h40" />
+                  <path d="M34 42h28" />
+                  <circle cx="66" cy="70" r="3" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Carousel</a></h3>
+            <p>Slides shown one at a time, with previous, next, dots, and optional rotation.</p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="12" y="10" width="96" height="60" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <path d="M46 10v60" />
+                  <path d="M42 36l-4 4 4 4M50 36l4 4-4 4" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="12" y="10" width="96" height="60" rx="6" />
+                  <path d="M46 10v60" />
+                  <path d="M42 36l-4 4 4 4M50 36l4 4-4 4" />
+                  <path d="M20 24h18" />
+                  <path d="M20 34h14" />
+                  <path d="M56 24h42" />
+                  <path d="M56 34h36" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Window Splitter</a></h3>
+            <p>Two panes with a splitter between them that people move to resize them.</p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="12" y="10" width="96" height="60" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <path d="M56 10v60" />
+                  <circle cx="56" cy="40" r="8" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="12" y="10" width="96" height="60" rx="6" />
+                  <path d="M56 10v60" />
+                  <circle cx="56" cy="40" r="8" />
+                  <path d="M12 56l18-14 14 10 12-8" />
+                  <path d="M56 44l16-12 14 10 22-14" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Comparison</a></h3>
+            <p>Two versions of a picture in one frame, with a divider people move between them.</p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="14" y="14" width="40" height="52" rx="6" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="66" y="14" width="40" height="52" rx="6" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="14" y="14" width="40" height="52" rx="6" />
+                  <rect x="66" y="14" width="40" height="52" rx="6" />
+                  <path d="M22 30h24" />
+                  <path d="M22 40h18" />
+                  <path d="M74 30h24" />
+                  <path d="M74 40h18" />
+                  <circle cx="86" cy="54" r="4" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Random Content</a></h3>
+            <p>One or more of its children, chosen at random, with optional timed rotation.</p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="10" y="30" width="46" height="20" rx="10" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="62" y="30" width="48" height="20" rx="10" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="10" y="30" width="46" height="20" rx="10" />
+                  <rect x="62" y="30" width="48" height="20" rx="10" />
+                  <path d="M20 40h16" />
+                  <path d="M42 37l6 6M48 37l-6 6" />
+                  <path d="M72 40h16" />
+                  <path d="M95 37l6 6M101 37l-6 6" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Tag</a></h3>
+            <p>
+              A short label with an optional remove button. Tags sit in a named list, and removing
+              one moves focus to the next tag.
+            </p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <rect x="18" y="28" width="66" height="34" rx="7" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <rect x="70" y="14" width="34" height="20" rx="10" />
+                </g>
+                <g class="illo__ink">
+                  <rect x="18" y="28" width="66" height="34" rx="7" />
+                  <rect x="70" y="14" width="34" height="20" rx="10" />
+                  <path d="M32 45h30" />
+                  <path d="M80 24h14" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Badge</a></h3>
+            <p>
+              A small label for a count or short status. Screen readers read it as part of the
+              element it’s in.
+            </p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)">
+                  <circle cx="82" cy="40" r="20" />
+                </g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <circle cx="38" cy="40" r="20" />
+                </g>
+                <g class="illo__ink">
+                  <circle cx="82" cy="40" r="20" />
+                  <circle cx="38" cy="40" r="20" />
+                  <path d="M72 46l5-12 5 12M74 42h6" />
+                  <path d="M88 34v12h7" />
+                  <circle cx="38" cy="35" r="6" />
+                  <path d="M27 54a12 10 0 0 1 22 0" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Avatar</a></h3>
+            <p>
+              A person’s or team’s picture. Their initials show while it loads or if there’s no
+              picture, and screen readers read the name once either way.
+            </p>
+          </article>
+        </li>
+        <li data-form="false" data-overlay="false" data-status="beta">
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)"></g>
+                <g class="illo__fill-strong" transform="translate(5 5)">
+                  <path
+                    d="M60 17L66.2 32.5L82.8 33.6L70 44.2L74.1 60.4L60 51.5L45.9 60.4L50 44.2L37.2 33.6L53.8 32.5Z"
+                  />
+                </g>
+                <g class="illo__ink">
+                  <path
+                    d="M60 17L66.2 32.5L82.8 33.6L70 44.2L74.1 60.4L60 51.5L45.9 60.4L50 44.2L37.2 33.6L53.8 32.5Z"
+                  />
+                  <path d="M22 22v10M17 27h10" />
+                  <path d="M98 50v10M93 55h10" />
+                  <circle cx="96" cy="22" r="2.5" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">Icon</a></h3>
+            <p>
+              A small picture in the text’s size and color: built in, from a file or a library, or
+              your own SVG; decorative unless named.
+            </p>
+          </article>
+        </li>
+        <li class="planned" data-planned>
+          <article class="card linked">
+            <div class="card__art">
+              <svg class="illo" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+                <g class="illo__fill" transform="translate(5 5)"></g>
+                <g class="illo__fill-strong" transform="translate(5 5)"></g>
+                <g class="illo__ink">
+                  <rect x="28" y="10" width="64" height="60" rx="8" stroke-dasharray="5 5" />
+                </g>
+              </svg>
+            </div>
+            <h3><a href="#">12 more planned</a></h3>
+            <p>
+              Scroller, Format Number, Format Date, Relative Time, Error Summary, Calendar, Date
+              Picker, Time Picker, Steps, Color Picker, Timeline, Data Grid.
+            </p>
+          </article>
+        </li>
+      </ul>
+
+      <section class="band" aria-labelledby="band-title">
+        <div>
+          <h2 id="band-title">One import registers every component.</h2>
+          <p>
+            Load the tokens, import Cuttle once, and write HTML. It works in any framework without
+            wrappers.
+          </p>
+          <a class="band__link" href="#">Get started</a>
+        </div>
+        <pre><code>import 'cuttle';
+
+<span class="tag">&lt;cuttle-switch</span> checked<span class="tag">&gt;</span>Wi-Fi<span class="tag">&lt;/cuttle-switch&gt;</span>
+<span class="tag">&lt;cuttle-card&gt;</span>
+  &lt;h3 slot="heading"&gt;Theming guide&lt;/h3&gt;
+<span class="tag">&lt;/cuttle-card&gt;</span></code></pre>
+      </section>
+    </main>
+
+    <script>
+      // Color scheme: from ?scheme= on load, then from the radios.
+      const root = document.documentElement;
+      const radios = [...document.querySelectorAll('input[name="scheme"]')];
+      const setScheme = (v) => {
+        if (!radios.some((r) => r.value === v)) return;
+        root.dataset.scheme = v;
+        radios.forEach((r) => (r.checked = r.value === v));
+        const u = new URL(location.href);
+        u.searchParams.set('scheme', v);
+        history.replaceState(null, '', u);
+      };
+      setScheme(new URL(location.href).searchParams.get('scheme') || root.dataset.scheme);
+      radios.forEach((r) => r.addEventListener('change', () => setScheme(r.value)));
+
+      // Copy button with a polite status, as Copy Button does.
+      const status = document.querySelector('[data-copy-status]');
+      document.querySelector('[data-copy]')?.addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy);
+          btn.textContent = 'Copied';
+          status.textContent = '';
+          requestAnimationFrame(() => (status.textContent = 'Copied'));
+        } catch {
+          btn.textContent = 'Copy failed';
+          status.textContent = 'Copy failed';
+        }
+        setTimeout(() => (btn.textContent = 'Copy'), 2000);
+      });
+
+      // Component filters, as on the docs site.
+      const filters = document.querySelector('[data-filters]');
+      const list = document.querySelector('[data-index]');
+      filters.hidden = false;
+      const boxes = [...filters.querySelectorAll('[data-facet]')];
+      const count = filters.querySelector('[role="status"]');
+      const items = [...list.children];
+      const built = items.filter((li) => !li.hasAttribute('data-planned'));
+      filters.addEventListener('change', () => {
+        const on = boxes.filter((b) => b.checked);
+        const sts = on.filter((b) => b.dataset.facet === 'status').map((b) => b.dataset.value);
+        const flags = on.filter((b) => b.dataset.facet !== 'status').map((b) => b.dataset.facet);
+        let shown = 0;
+        for (const li of items) {
+          const match = li.hasAttribute('data-planned')
+            ? on.length === 0
+            : flags.every((f) => li.dataset[f] === 'true') &&
+              (sts.length === 0 || sts.includes(li.dataset.status));
+          li.hidden = !match;
+          if (match && !li.hasAttribute('data-planned')) shown++;
+        }
+        count.textContent =
+          on.length === 0
+            ? 'Showing all ' + built.length + ' components.'
+            : shown === 0
+              ? 'No component matches every filter.'
+              : 'Showing ' + shown + ' of ' + built.length + ' components.';
+      });
+    </script>
+  </body>
+</html>

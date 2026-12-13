@@ -1,1 +1,1 @@
-import type {} from 'minnow/vue';
+import type {} from 'gesso/vue';

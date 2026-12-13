@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1rem;
@@ -55,30 +55,29 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <div class="mn-stack mn-width--md">
-          <minnow-input
+        <div class="gs-stack gs-width--md">
+          <gs-input
             name="email"
             type="email"
             autocomplete="email"
             hint="We'll send your receipt here."
             label="Email"
           >
-          </minnow-input>
+          </gs-input>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: types</h2>
-        <div class="mn-stack mn-width--md">
-          <minnow-input type="url" name="site" placeholder="https://example.com" label="Website">
-          </minnow-input>
-          <minnow-input type="tel" name="phone" autocomplete="tel" label="Phone number">
-          </minnow-input>
+        <div class="gs-stack gs-width--md">
+          <gs-input type="url" name="site" placeholder="https://example.com" label="Website">
+          </gs-input>
+          <gs-input type="tel" name="phone" autocomplete="tel" label="Phone number"> </gs-input>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: password</h2>
-        <div class="mn-stack mn-width--md">
-          <minnow-input
+        <div class="gs-stack gs-width--md">
+          <gs-input
             type="password"
             name="password"
             autocomplete="new-password"
@@ -86,13 +85,13 @@
             hint="At least 12 characters."
             label="New password"
           >
-          </minnow-input>
+          </gs-input>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: search</h2>
-        <div class="mn-stack mn-width--md">
-          <minnow-input type="search" label="Search the docs" hide-label value="tabs">
+        <div class="gs-stack gs-width--md">
+          <gs-input type="search" label="Search the docs" hide-label value="tabs">
             <svg
               slot="start"
               aria-hidden="true"
@@ -106,23 +105,23 @@
               <circle cx="7" cy="7" r="4.5" />
               <path d="M10.5 10.5 14 14" />
             </svg>
-          </minnow-input>
+          </gs-input>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: adornments</h2>
-        <div class="mn-stack mn-width--md">
-          <minnow-input name="price" value="42.50" inputmode="decimal" label="Price (US dollars)">
+        <div class="gs-stack gs-width--md">
+          <gs-input name="price" value="42.50" inputmode="decimal" label="Price (US dollars)">
             <span slot="start" aria-hidden="true">$</span>
             <span slot="end" aria-hidden="true">USD</span>
-          </minnow-input>
+          </gs-input>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: validation</h2>
-        <form class="mn-stack mn-width--md" id="signup-form">
-          <minnow-input name="name" required autocomplete="name" label="Full name"> </minnow-input>
-          <minnow-input
+        <form class="gs-stack gs-width--md" id="signup-form">
+          <gs-input name="name" required autocomplete="name" label="Full name"> </gs-input>
+          <gs-input
             name="postcode"
             required
             pattern="[0-9]{5}"
@@ -130,8 +129,8 @@
             hint="Five digits."
             label="ZIP code"
           >
-          </minnow-input>
-          <minnow-button type="submit">Submit</minnow-button>
+          </gs-input>
+          <gs-button type="submit">Submit</gs-button>
           <p id="signup-status" role="status"></p>
         </form>
 
@@ -144,8 +143,8 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: error</h2>
-        <div class="mn-stack mn-width--md">
-          <minnow-input
+        <div class="gs-stack gs-width--md">
+          <gs-input
             id="username-input"
             name="username"
             value="kelly"
@@ -153,8 +152,8 @@
             hint="Letters and numbers only."
             label="Username"
           >
-          </minnow-input>
-          <minnow-button id="username-check">Check availability</minnow-button>
+          </gs-input>
+          <gs-button id="username-check">Check availability</gs-button>
         </div>
 
         <script>
@@ -170,56 +169,54 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: states</h2>
-        <div class="mn-stack mn-width--md">
-          <minnow-input name="account" value="ACC-2041" readonly label="Account number">
-          </minnow-input>
-          <minnow-input
+        <div class="gs-stack gs-width--md">
+          <gs-input name="account" value="ACC-2041" readonly label="Account number"> </gs-input>
+          <gs-input
             name="plan"
             value="Team"
             disabled
             hint="Change your plan in Billing."
             label="Plan"
           >
-          </minnow-input>
+          </gs-input>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
-        <div class="mn-stack mn-width--md" dir="rtl" lang="ar">
-          <minnow-input name="city" hint="المدينة التي تعيش فيها" label="المدينة"> </minnow-input>
+        <div class="gs-stack gs-width--md" dir="rtl" lang="ar">
+          <gs-input name="city" hint="المدينة التي تعيش فيها" label="المدينة"> </gs-input>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming</h2>
         <style>
           .rounded-input {
-            --minnow-input-radius: var(--minnow-radius-full);
-            --minnow-input-padding-inline: var(--minnow-space-4);
-            --minnow-input-border-color-hover: var(--minnow-color-blue-600);
+            --gs-input-radius: var(--gs-radius-full);
+            --gs-input-padding-inline: var(--gs-space-4);
+            --gs-input-border-color-hover: var(--gs-color-blue-600);
           }
         </style>
-        <div class="mn-stack mn-width--md">
-          <minnow-input class="rounded-input" name="coupon" label="Coupon code"> </minnow-input>
+        <div class="gs-stack gs-width--md">
+          <gs-input class="rounded-input" name="coupon" label="Coupon code"> </gs-input>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Autofill: sign-in form (Input)</h2>
-        <form class="mn-stack mn-max-width--md" id="signin-minnow" action="#">
-          <minnow-input name="username" autocomplete="username" label="Email or username">
-          </minnow-input>
-          <minnow-input
+        <form class="gs-stack gs-max-width--md" id="signin-gesso" action="#">
+          <gs-input name="username" autocomplete="username" label="Email or username"> </gs-input>
+          <gs-input
             type="password"
             name="password"
             autocomplete="current-password"
             label="Password"
           >
-          </minnow-input>
+          </gs-input>
           <button>Sign in</button>
         </form>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Autofill: sign-in form (native, for comparison)</h2>
-        <form class="mn-stack mn-max-width--md" id="signin-native" action="#">
+        <form class="gs-stack gs-max-width--md" id="signin-native" action="#">
           <label>Email or username <input name="username" autocomplete="username" /></label>
           <label
             >Password <input type="password" name="password" autocomplete="current-password"
@@ -229,15 +226,11 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Autofill: contact details (Input)</h2>
-        <form class="mn-stack mn-max-width--md" action="#">
-          <minnow-input name="name" autocomplete="name" label="Full name"></minnow-input>
-          <minnow-input type="email" name="email" autocomplete="email" label="Email"></minnow-input>
-          <minnow-input type="tel" name="tel" autocomplete="tel" label="Phone"></minnow-input>
-          <minnow-input
-            name="street"
-            autocomplete="street-address"
-            label="Street address"
-          ></minnow-input>
+        <form class="gs-stack gs-max-width--md" action="#">
+          <gs-input name="name" autocomplete="name" label="Full name"></gs-input>
+          <gs-input type="email" name="email" autocomplete="email" label="Email"></gs-input>
+          <gs-input type="tel" name="tel" autocomplete="tel" label="Phone"></gs-input>
+          <gs-input name="street" autocomplete="street-address" label="Street address"></gs-input>
           <button>Save</button>
         </form>
       </div>

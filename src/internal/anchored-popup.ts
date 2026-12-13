@@ -10,7 +10,7 @@ import { css } from 'lit';
  *
  * The anchor is set by element reference, not `anchor-name`: `showPopover({ source })` makes
  * `source` the popover's implicit anchor element (HTML "show popover" steps), and
- * `position-anchor: auto` uses it. This works when the trigger is in another tree (a Minnow
+ * `position-anchor: auto` uses it. This works when the trigger is in another tree (a Gesso
  * component's shadow root), where tree-scoped anchor names would not match.
  */
 
@@ -33,10 +33,10 @@ export const PLACEMENT_SIDES = {
 } as const;
 
 /** One of the public `placement` words. */
-export type MinnowPlacement = keyof typeof PLACEMENT_SIDES;
+export type GsPlacement = keyof typeof PLACEMENT_SIDES;
 
 /** The logical side for a `placement` word, or for `fallback` when the word is unknown. */
-export function placementSide(placement: string, fallback: MinnowPlacement): string {
+export function placementSide(placement: string, fallback: GsPlacement): string {
   return (PLACEMENT_SIDES as Record<string, string>)[placement] ?? PLACEMENT_SIDES[fallback];
 }
 
@@ -102,17 +102,14 @@ export const anchoredPopupStyles = css`
   /*
    * data-scroll: scrolls within a maximum height that never exceeds the space available on its
    * side (in a position-area, 100% is that space). The component sets the maximum through the
-   * private --_minnow-popup-max-block-size; the default is the semantic popup token. The side
+   * private --_gs-popup-max-block-size; the default is the semantic popup token. The side
    * with more room is tried first, so a long list opens where it has space instead of shrinking.
    * Known defect: WebKit reports support for position-try-order but ignores it, so there a
    * list near the bottom of the viewport stays below, squeezed into the space left (measured in
    * Select's Stage 6; accepted 2026-11-12).
    */
   [popover][data-scroll] {
-    max-block-size: min(
-      var(--_minnow-popup-max-block-size, var(--minnow-popup-max-block-size)),
-      100%
-    );
+    max-block-size: min(var(--_gs-popup-max-block-size, var(--gs-popup-max-block-size)), 100%);
     overflow-y: auto;
     position-try-order: most-block-size;
   }

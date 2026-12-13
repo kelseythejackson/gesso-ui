@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -67,49 +67,49 @@
         document
           .querySelector('#stage9-theme')
           .addEventListener('change', (e) =>
-            document.documentElement.setAttribute('data-minnow-theme', e.target.value),
+            document.documentElement.setAttribute('data-gs-theme', e.target.value),
           );
       </script>
       <p><input aria-label="Start here" /></p>
       <section class="stage9-example" aria-labelledby="ex-default">
         <h2 class="stage9-label" id="ex-default">Example: default</h2>
-        <div class="mn-stack mn-gap--2">
+        <div class="gs-stack gs-gap--2">
           <h3 id="applied" style="margin: 0">Applied filters</h3>
-          <minnow-tag-group id="applied-filter-tags" aria-labelledby="applied">
-            <minnow-tag removable value="color-red">Color: red</minnow-tag>
-            <minnow-tag removable value="size-m">Size: M</minnow-tag>
-            <minnow-tag removable value="in-stock">In stock</minnow-tag>
-            <minnow-tag removable value="under-50">Under $50</minnow-tag>
-          </minnow-tag-group>
+          <gs-tag-group id="applied-filter-tags" aria-labelledby="applied">
+            <gs-tag removable value="color-red">Color: red</gs-tag>
+            <gs-tag removable value="size-m">Size: M</gs-tag>
+            <gs-tag removable value="in-stock">In stock</gs-tag>
+            <gs-tag removable value="under-50">Under $50</gs-tag>
+          </gs-tag-group>
         </div>
         <script>
           document
             .querySelector('#applied-filter-tags')
-            .addEventListener('minnow-remove', (event) => event.target.remove());
+            .addEventListener('gs-remove', (event) => event.target.remove());
         </script>
       </section>
       <section class="stage9-example" aria-labelledby="ex-fixed">
         <h2 class="stage9-label" id="ex-fixed">Example: fixed</h2>
-        <minnow-tag-group label="Keywords">
-          <minnow-tag>Accessibility</minnow-tag>
-          <minnow-tag>Web components</minnow-tag>
-          <minnow-tag>Design systems</minnow-tag>
-        </minnow-tag-group>
+        <gs-tag-group label="Keywords">
+          <gs-tag>Accessibility</gs-tag>
+          <gs-tag>Web components</gs-tag>
+          <gs-tag>Design systems</gs-tag>
+        </gs-tag-group>
       </section>
       <section class="stage9-example" aria-labelledby="ex-tones">
         <h2 class="stage9-label" id="ex-tones">Example: tones</h2>
-        <minnow-tag-group label="Order status">
-          <minnow-tag>Draft</minnow-tag>
-          <minnow-tag variant="info">In review</minnow-tag>
-          <minnow-tag variant="success">Paid</minnow-tag>
-          <minnow-tag variant="warning">Ships late</minnow-tag>
-          <minnow-tag variant="danger">Payment failed</minnow-tag>
-        </minnow-tag-group>
+        <gs-tag-group label="Order status">
+          <gs-tag>Draft</gs-tag>
+          <gs-tag variant="info">In review</gs-tag>
+          <gs-tag variant="success">Paid</gs-tag>
+          <gs-tag variant="warning">Ships late</gs-tag>
+          <gs-tag variant="danger">Payment failed</gs-tag>
+        </gs-tag-group>
       </section>
       <section class="stage9-example" aria-labelledby="ex-icon">
         <h2 class="stage9-label" id="ex-icon">Example: icon</h2>
-        <minnow-tag-group label="Recipients" id="recipients">
-          <minnow-tag removable value="ana">
+        <gs-tag-group label="Recipients" id="recipients">
+          <gs-tag removable value="ana">
             <svg
               slot="start"
               aria-hidden="true"
@@ -122,8 +122,8 @@
               <path d="M2.5 14a5.5 5.5 0 0 1 11 0z" />
             </svg>
             Ana Lima
-          </minnow-tag>
-          <minnow-tag removable value="sam" variant="info">
+          </gs-tag>
+          <gs-tag removable value="sam" variant="info">
             <svg
               slot="start"
               aria-hidden="true"
@@ -136,31 +136,31 @@
               <path d="M2.5 14a5.5 5.5 0 0 1 11 0z" />
             </svg>
             Sam Okafor
-          </minnow-tag>
-        </minnow-tag-group>
+          </gs-tag>
+        </gs-tag-group>
         <script>
           document
             .querySelector('#recipients')
-            .addEventListener('minnow-remove', (event) => event.target.remove());
+            .addEventListener('gs-remove', (event) => event.target.remove());
         </script>
       </section>
       <section class="stage9-example" aria-labelledby="ex-disabled">
         <h2 class="stage9-label" id="ex-disabled">Example: disabled</h2>
-        <minnow-tag-group label="Team">
-          <minnow-tag removable>Design</minnow-tag>
-          <minnow-tag removable disabled>Owner (can't be removed)</minnow-tag>
-          <minnow-tag removable>Engineering</minnow-tag>
-        </minnow-tag-group>
+        <gs-tag-group label="Team">
+          <gs-tag removable>Design</gs-tag>
+          <gs-tag removable disabled>Owner (can't be removed)</gs-tag>
+          <gs-tag removable>Engineering</gs-tag>
+        </gs-tag-group>
       </section>
       <section class="stage9-example" aria-labelledby="ex-confirm">
         <h2 class="stage9-label" id="ex-confirm">Example: confirm</h2>
-        <minnow-tag-group label="Saved searches" id="saved">
-          <minnow-tag removable value="1">Red shoes</minnow-tag>
-          <minnow-tag removable value="2">Garden chairs</minnow-tag>
-          <minnow-tag removable value="3">Desk lamps</minnow-tag>
-        </minnow-tag-group>
+        <gs-tag-group label="Saved searches" id="saved">
+          <gs-tag removable value="1">Red shoes</gs-tag>
+          <gs-tag removable value="2">Garden chairs</gs-tag>
+          <gs-tag removable value="3">Desk lamps</gs-tag>
+        </gs-tag-group>
         <script>
-          document.querySelector('#saved').addEventListener('minnow-remove', (event) => {
+          document.querySelector('#saved').addEventListener('gs-remove', (event) => {
             const tag = event.target;
             if (!confirm(`Delete the saved search “${tag.textContent.trim()}”?`)) return;
             // A pretend server call, half a second long.
@@ -170,68 +170,66 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-words">
         <h2 class="stage9-label" id="ex-words">Example: words</h2>
-        <minnow-tag-group label="Keywords" id="kw">
-          <minnow-tag removable remove-label="Remove keyword Beta" value="beta">Beta</minnow-tag>
-          <minnow-tag removable remove-label="Remove keyword Release" value="release"
-            >Release</minnow-tag
-          >
-        </minnow-tag-group>
+        <gs-tag-group label="Keywords" id="kw">
+          <gs-tag removable remove-label="Remove keyword Beta" value="beta">Beta</gs-tag>
+          <gs-tag removable remove-label="Remove keyword Release" value="release">Release</gs-tag>
+        </gs-tag-group>
         <script>
           {
             const kw = document.querySelector('#kw');
             kw.statusFormatter = (label) => `Keyword ${label} removed`;
-            kw.addEventListener('minnow-remove', (event) => event.target.remove());
+            kw.addEventListener('gs-remove', (event) => event.target.remove());
           }
         </script>
       </section>
       <section class="stage9-example" aria-labelledby="ex-narrow">
         <h2 class="stage9-label" id="ex-narrow">Example: narrow</h2>
         <div style="inline-size: 16rem; max-inline-size: 100%">
-          <minnow-tag-group label="Categories">
-            <minnow-tag removable>Garden tools and outdoor equipment</minnow-tag>
-            <minnow-tag removable>Lighting</minnow-tag>
-            <minnow-tag>Sale</minnow-tag>
-          </minnow-tag-group>
+          <gs-tag-group label="Categories">
+            <gs-tag removable>Garden tools and outdoor equipment</gs-tag>
+            <gs-tag removable>Lighting</gs-tag>
+            <gs-tag>Sale</gs-tag>
+          </gs-tag-group>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-rtl">
         <h2 class="stage9-label" id="ex-rtl">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <minnow-tag-group label="عوامل التصفية">
-            <minnow-tag removable>اللون: أحمر</minnow-tag>
-            <minnow-tag removable variant="info">المقاس: متوسط</minnow-tag>
-          </minnow-tag-group>
+          <gs-tag-group label="عوامل التصفية">
+            <gs-tag removable>اللون: أحمر</gs-tag>
+            <gs-tag removable variant="info">المقاس: متوسط</gs-tag>
+          </gs-tag-group>
         </div>
       </section>
       <section class="stage9-example" aria-labelledby="ex-theming-tokens">
         <h2 class="stage9-label" id="ex-theming-tokens">Example: theming-tokens</h2>
         <style>
           .roomy-tags {
-            --minnow-tag-group-gap: var(--minnow-space-3);
-            --minnow-tag-padding-inline: var(--minnow-space-3);
-            --minnow-tag-radius: var(--minnow-radius-box);
+            --gs-tag-group-gap: var(--gs-space-3);
+            --gs-tag-padding-inline: var(--gs-space-3);
+            --gs-tag-radius: var(--gs-radius-box);
           }
           .brand-tag {
-            --minnow-tag-bg: var(--minnow-color-action-bg);
-            --minnow-tag-fg: var(--minnow-color-action-fg);
-            --minnow-tag-border-color: var(--minnow-color-action-bg);
+            --gs-tag-bg: var(--gs-color-action-bg);
+            --gs-tag-fg: var(--gs-color-action-fg);
+            --gs-tag-border-color: var(--gs-color-action-bg);
           }
         </style>
-        <minnow-tag-group class="roomy-tags" label="Themed">
-          <minnow-tag removable>Roomy</minnow-tag>
-          <minnow-tag removable class="brand-tag">Brand colors</minnow-tag>
-        </minnow-tag-group>
+        <gs-tag-group class="roomy-tags" label="Themed">
+          <gs-tag removable>Roomy</gs-tag>
+          <gs-tag removable class="brand-tag">Brand colors</gs-tag>
+        </gs-tag-group>
       </section>
       <section class="stage9-example" aria-labelledby="ex-standalone">
         <h2 class="stage9-label" id="ex-standalone">Extra: a tag on its own (no group)</h2>
         <p>
-          Owner: <minnow-tag removable value="ana" id="solo-tag">Ana Lima</minnow-tag>
-          <minnow-tag>Team lead</minnow-tag>
+          Owner: <gs-tag removable value="ana" id="solo-tag">Ana Lima</gs-tag>
+          <gs-tag>Team lead</gs-tag>
         </p>
         <script>
           document
             .querySelector('#solo-tag')
-            .addEventListener('minnow-remove', (e) => e.target.remove());
+            .addEventListener('gs-remove', (e) => e.target.remove());
         </script>
       </section>
       <section class="stage9-example" aria-labelledby="ex-native">
@@ -239,14 +237,14 @@
         <ul
           id="native-list"
           aria-label="Native filters"
-          class="mn-cluster mn-gap--2"
+          class="gs-cluster gs-gap--2"
           style="list-style: none; padding: 0; margin: 0"
         >
           <li>Color: red <button type="button" aria-label="Remove Color: red">×</button></li>
           <li>Size: M <button type="button" aria-label="Remove Size: M">×</button></li>
           <li>In stock <button type="button" aria-label="Remove In stock">×</button></li>
         </ul>
-        <p id="native-status" role="status" class="mn-visually-hidden"></p>
+        <p id="native-status" role="status" class="gs-visually-hidden"></p>
         <script>
           {
             const list = document.querySelector('#native-list');

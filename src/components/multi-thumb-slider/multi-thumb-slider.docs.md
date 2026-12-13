@@ -1,6 +1,6 @@
 # Multi-Thumb Slider
 
-`<minnow-multi-thumb-slider>` picks a range with two thumbs: a price from $100 to $250, a stay of
+`<gs-multi-thumb-slider>` picks a range with two thumbs: a price from $100 to $250, a stay of
 3 to 7 nights, ages 18 to 65. It implements the
 [WAI-ARIA APG Slider (Multi-Thumb) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/slider-multithumb/)
 with two native `<input type="range">` underneath, so screen readers and touch screen readers
@@ -11,13 +11,13 @@ Specification and design decisions: [`multi-thumb-slider.spec.md`](./multi-thumb
 
 ```html
 <!-- example: hero -->
-<div class="mn-cluster mn-align--start mn-gap--6 mn-width--full">
+<div class="gs-cluster gs-align--start gs-gap--6 gs-width--full">
   <div
-    class="mn-stack mn-gap--3 mn-border mn-rounded--md"
+    class="gs-stack gs-gap--3 gs-border gs-rounded--md"
     style="padding: 1rem 1.25rem; flex: 1 1 16rem"
   >
     <strong>Filters</strong>
-    <minnow-multi-thumb-slider
+    <gs-multi-thumb-slider
       id="price-filter"
       name="price"
       max="400"
@@ -26,34 +26,34 @@ Specification and design decisions: [`multi-thumb-slider.spec.md`](./multi-thumb
       upper-value="250"
       hint="Before taxes."
       label="Price per night (US dollars)"
-    ></minnow-multi-thumb-slider>
-    <minnow-checkbox name="power" label="Shore power"></minnow-checkbox>
-    <minnow-checkbox name="showers" label="Near the showers"></minnow-checkbox>
-    <div><minnow-button id="price-show" variant="primary">Show 3 berths</minnow-button></div>
+    ></gs-multi-thumb-slider>
+    <gs-checkbox name="power" label="Shore power"></gs-checkbox>
+    <gs-checkbox name="showers" label="Near the showers"></gs-checkbox>
+    <div><gs-button id="price-show" variant="primary">Show 3 berths</gs-button></div>
   </div>
-  <ul id="price-results" class="mn-reset-list mn-stack mn-gap--2" style="flex: 1 1 14rem">
+  <ul id="price-results" class="gs-reset-list gs-stack gs-gap--2" style="flex: 1 1 14rem">
     <li data-price="120">
-      <div class="mn-split mn-border mn-rounded--md" style="padding: 0.75rem 1rem">
+      <div class="gs-split gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
         <strong>Berth B12</strong>
-        <span class="mn-fg--subtle">$120 a night · 12 m</span>
+        <span class="gs-fg--subtle">$120 a night · 12 m</span>
       </div>
     </li>
     <li data-price="210">
-      <div class="mn-split mn-border mn-rounded--md" style="padding: 0.75rem 1rem">
+      <div class="gs-split gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
         <strong>Berth A7</strong>
-        <span class="mn-fg--subtle">$210 a night · 14 m</span>
+        <span class="gs-fg--subtle">$210 a night · 14 m</span>
       </div>
     </li>
     <li data-price="100">
-      <div class="mn-split mn-border mn-rounded--md" style="padding: 0.75rem 1rem">
+      <div class="gs-split gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
         <strong>Berth C3</strong>
-        <span class="mn-fg--subtle">$100 a night · 10 m</span>
+        <span class="gs-fg--subtle">$100 a night · 10 m</span>
       </div>
     </li>
     <li data-price="320">
-      <div class="mn-split mn-border mn-rounded--md" style="padding: 0.75rem 1rem">
+      <div class="gs-split gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
         <strong>Berth D4</strong>
-        <span class="mn-fg--subtle">$320 a night · 18 m</span>
+        <span class="gs-fg--subtle">$320 a night · 18 m</span>
       </div>
     </li>
   </ul>
@@ -72,7 +72,7 @@ Specification and design decisions: [`multi-thumb-slider.spec.md`](./multi-thumb
         `Show ${shown} berth${shown === 1 ? '' : 's'}`;
     };
     filter.addEventListener('input', update);
-    customElements.whenDefined('minnow-multi-thumb-slider').then(update);
+    customElements.whenDefined('gs-multi-thumb-slider').then(update);
   }
 </script>
 ```
@@ -82,18 +82,18 @@ Specification and design decisions: [`multi-thumb-slider.spec.md`](./multi-thumb
 With a bundler:
 
 ```js
-import 'minnow/multi-thumb-slider'; // registers <minnow-multi-thumb-slider>
+import 'gesso/multi-thumb-slider'; // registers <gs-multi-thumb-slider>
 ```
 
 ```html
-<minnow-multi-thumb-slider
+<gs-multi-thumb-slider
   name="price"
   max="400"
   lower-value="100"
   upper-value="250"
   label="Price per night"
 >
-</minnow-multi-thumb-slider>
+</gs-multi-thumb-slider>
 ```
 
 The range is 0 to 100 in steps of 1 unless you set `min`, `max`, and `step`. Without
@@ -118,7 +118,7 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: default -->
 <div>
-  <minnow-multi-thumb-slider
+  <gs-multi-thumb-slider
     id="price-range"
     name="price"
     max="400"
@@ -128,7 +128,7 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
     hint="Before taxes."
     label="Price per night"
   >
-  </minnow-multi-thumb-slider>
+  </gs-multi-thumb-slider>
 </div>
 
 <script>
@@ -147,16 +147,10 @@ readers.
 ```html
 <!-- example: adornments -->
 <div>
-  <minnow-multi-thumb-slider
-    max="10"
-    lower-value="2"
-    upper-value="8"
-    hide-value
-    label="Spice level"
-  >
+  <gs-multi-thumb-slider max="10" lower-value="2" upper-value="8" hide-value label="Spice level">
     <span slot="start" aria-hidden="true">Mild</span>
     <span slot="end" aria-hidden="true">Hot</span>
-  </minnow-multi-thumb-slider>
+  </gs-multi-thumb-slider>
 </div>
 ```
 
@@ -172,11 +166,11 @@ night.
 ```html
 <!-- example: gap -->
 <div
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Flexible dates</strong>
-  <minnow-multi-thumb-slider
+  <gs-multi-thumb-slider
     id="stay-length"
     min="1"
     max="14"
@@ -186,8 +180,8 @@ night.
     lower-label="Shortest stay"
     upper-label="Longest stay"
     label="Length of stay (nights)"
-  ></minnow-multi-thumb-slider>
-  <p id="stay-summary" class="mn-fg--subtle" style="margin: 0">
+  ></gs-multi-thumb-slider>
+  <p id="stay-summary" class="gs-fg--subtle" style="margin: 0">
     Stays of 3 to 7 nights from Friday 12 December.
   </p>
 </div>
@@ -209,8 +203,8 @@ lets go or after a key. Read `lowerValue` and `upperValue`.
 
 ```html
 <!-- example: events -->
-<div class="mn-stack">
-  <minnow-multi-thumb-slider
+<div class="gs-stack">
+  <gs-multi-thumb-slider
     id="age-range"
     min="18"
     max="90"
@@ -218,7 +212,7 @@ lets go or after a key. Read `lowerValue` and `upperValue`.
     upper-value="40"
     label="Age"
   >
-  </minnow-multi-thumb-slider>
+  </gs-multi-thumb-slider>
   <p id="age-result" style="margin: 0">Showing people aged 25 to 40.</p>
 </div>
 
@@ -238,8 +232,8 @@ Both values are submitted under `name`, low first (`price=100&price=250`). For t
 
 ```html
 <!-- example: form -->
-<form class="mn-stack" id="filter-form">
-  <minnow-multi-thumb-slider
+<form class="gs-stack" id="filter-form">
+  <gs-multi-thumb-slider
     lower-name="min_price"
     upper-name="max_price"
     max="400"
@@ -248,10 +242,10 @@ Both values are submitted under `name`, low first (`price=100&price=250`). For t
     upper-value="300"
     label="Price"
   >
-  </minnow-multi-thumb-slider>
-  <div class="mn-cluster">
-    <minnow-button type="submit">Apply</minnow-button>
-    <minnow-button type="reset">Reset</minnow-button>
+  </gs-multi-thumb-slider>
+  <div class="gs-cluster">
+    <gs-button type="submit">Apply</gs-button>
+    <gs-button type="reset">Reset</gs-button>
   </div>
   <output id="filter-output"></output>
 </form>
@@ -270,40 +264,40 @@ Both values are submitted under `name`, low first (`price=100&price=250`). For t
 ```html
 <!-- example: disabled -->
 <div>
-  <minnow-multi-thumb-slider
+  <gs-multi-thumb-slider
     disabled
     lower-value="20"
     upper-value="60"
     hint="Pick a delivery date first."
     label="Delivery window"
   >
-  </minnow-multi-thumb-slider>
+  </gs-multi-thumb-slider>
 </div>
 ```
 
 ### Theming with tokens
 
-Each `--minnow-multi-thumb-slider-*` token falls back to the matching `--minnow-slider-*` token,
+Each `--gs-multi-thumb-slider-*` token falls back to the matching `--gs-slider-*` token,
 so a theme for Slider covers both. Set the multi-thumb token to style this one alone.
 
 ```html
 <!-- example: theming -->
 <style>
   .chunky-range {
-    --minnow-multi-thumb-slider-track-size: var(--minnow-space-2);
-    --minnow-multi-thumb-slider-thumb-size: var(--minnow-target-size-min);
-    --minnow-multi-thumb-slider-fill: var(--minnow-color-blue-600);
-    --minnow-multi-thumb-slider-thumb-border-color: var(--minnow-color-blue-600);
+    --gs-multi-thumb-slider-track-size: var(--gs-space-2);
+    --gs-multi-thumb-slider-thumb-size: var(--gs-target-size-min);
+    --gs-multi-thumb-slider-fill: var(--gs-color-blue-600);
+    --gs-multi-thumb-slider-thumb-border-color: var(--gs-color-blue-600);
   }
 </style>
 <div>
-  <minnow-multi-thumb-slider
+  <gs-multi-thumb-slider
     class="chunky-range"
     lower-value="30"
     upper-value="80"
     label="Target range"
   >
-  </minnow-multi-thumb-slider>
+  </gs-multi-thumb-slider>
 </div>
 ```
 

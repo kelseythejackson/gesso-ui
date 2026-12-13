@@ -2,7 +2,7 @@ import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia } from '@web/test-runner-commands';
 import { styles as badgeStyles } from './badge.styles.js';
-import { MinnowBadge, BADGE_VARIANTS } from './badge.js';
+import { GsBadge, BADGE_VARIANTS } from './badge.js';
 import { directionOf, lookup, registerTranslation } from '../../internal/localize.js';
 import { resetVariantWarnings } from '../../internal/variant.js';
 import '../button/button.js';
@@ -29,11 +29,11 @@ const ariaAttributes = (el: Element): string =>
     .filter((n) => n === 'role' || n.startsWith('aria-'))
     .join();
 
-const shadow = (el: MinnowBadge) => el.shadowRoot!;
-const part = (el: MinnowBadge, name: string): HTMLElement | null =>
+const shadow = (el: GsBadge) => el.shadowRoot!;
+const part = (el: GsBadge, name: string): HTMLElement | null =>
   shadow(el).querySelector<HTMLElement>(`[part="${name}"]`);
 /** The text shown (the `.text` span's text, or its slotted text). */
-const shownText = (el: MinnowBadge): string => {
+const shownText = (el: GsBadge): string => {
   const span = shadow(el).querySelector('.text')!;
   const slot = span.querySelector('slot');
   // With `label`, the slotted text is shown as an aria-hidden copy, not slotted.
@@ -44,23 +44,23 @@ const shownText = (el: MinnowBadge): string => {
     .join('')
     .trim();
 };
-const shownHidden = (el: MinnowBadge): string =>
+const shownHidden = (el: GsBadge): string =>
   shadow(el).querySelector('.text')!.getAttribute('aria-hidden') ?? '';
 /** The visually hidden, read text (`label`, or a capped count in full). */
-const readText = (el: MinnowBadge): string =>
+const readText = (el: GsBadge): string =>
   shadow(el).querySelector('[part="base"] > .read:not(.text)')?.textContent?.trim() ?? '';
 
 async function frames(n: number): Promise<void> {
   for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r));
 }
 
-describe('minnow-badge', () => {
+describe('gs-badge', () => {
   beforeEach(() => resetVariantWarnings());
 
   describe('API', () => {
     it('registers and starts with the approved defaults, writing nothing on the host', async () => {
-      const el = await fixture<MinnowBadge>(html`<minnow-badge>Beta</minnow-badge>`);
-      await expect(customElements.get('minnow-badge') === MinnowBadge).to.equal(true);
+      const el = await fixture<GsBadge>(html`<gs-badge>Beta</gs-badge>`);
+      await expect(customElements.get('gs-badge') === GsBadge).to.equal(true);
       await expect(part(el, 'base') !== null).to.equal(true);
       await expect(part(el, 'ring') === null).to.equal(true);
       await expect(el.shadowRoot!.delegatesFocus).to.equal(false);
@@ -77,7 +77,7 @@ describe('minnow-badge', () => {
     });
 
     it('reflects variant, solid, dot, corner, and attention; count, max, label, and show-zero do not reflect', async () => {
-      const el = await fixture<MinnowBadge>(html`<minnow-badge>3</minnow-badge>`);
+      const el = await fixture<GsBadge>(html`<gs-badge>3</gs-badge>`);
       el.variant = 'danger';
       el.solid = true;
       el.dot = true;
@@ -101,14 +101,14 @@ describe('minnow-badge', () => {
 
     it('reads every variant; an unknown variant or attention reads as unset and warns once per page', async () => {
       for (const v of BADGE_VARIANTS) {
-        const el = await fixture<MinnowBadge>(html`<minnow-badge variant=${v}>x</minnow-badge>`);
+        const el = await fixture<GsBadge>(html`<gs-badge variant=${v}>x</gs-badge>`);
         await expect(el.variant).to.equal(v);
       }
       const seen = await warnings(async () => {
-        const a = await fixture<MinnowBadge>(
-          html`<minnow-badge variant="ghost" attention="spin">x</minnow-badge>`,
+        const a = await fixture<GsBadge>(
+          html`<gs-badge variant="ghost" attention="spin">x</gs-badge>`,
         );
-        await fixture<MinnowBadge>(html`<minnow-badge variant="ghost">x</minnow-badge>`);
+        await fixture<GsBadge>(html`<gs-badge variant="ghost">x</gs-badge>`);
         await expect(`${a.variant} ${a.attention}`).to.equal('undefined undefined');
         // The unknown attribute value is left as the author wrote it.
         await expect(a.getAttribute('variant')).to.equal('ghost');
@@ -119,7 +119,7 @@ describe('minnow-badge', () => {
     });
 
     it('keeps an author max attribute as written (useDefault)', async () => {
-      const el = await fixture<MinnowBadge>(html`<minnow-badge max="9" count="3"></minnow-badge>`);
+      const el = await fixture<GsBadge>(html`<gs-badge max="9" count="3"></gs-badge>`);
       await expect(el.max).to.equal(9);
       await expect(el.getAttribute('max')).to.equal('9');
       el.removeAttribute('max');
@@ -131,9 +131,7 @@ describe('minnow-badge', () => {
 
   describe('counts (decision J)', () => {
     it('shows count in place of the slotted text, formatted for the language', async () => {
-      const el = await fixture<MinnowBadge>(
-        html`<minnow-badge count="3" lang="en">ignored</minnow-badge>`,
-      );
+      const el = await fixture<GsBadge>(html`<gs-badge count="3" lang="en">ignored</gs-badge>`);
       await expect(shownText(el)).to.equal('3');
       await expect(shadow(el).querySelector('slot:not([name])') === null).to.equal(true);
       el.max = 9999;
@@ -148,7 +146,7 @@ describe('minnow-badge', () => {
     });
 
     it('above max shows the overflow text, hidden, and reads the full count; capped state', async () => {
-      const el = await fixture<MinnowBadge>(html`<minnow-badge count="125"></minnow-badge>`);
+      const el = await fixture<GsBadge>(html`<gs-badge count="125"></gs-badge>`);
       await expect(shownText(el)).to.equal('99+');
       await expect(shownHidden(el)).to.equal('true');
       await expect(readText(el)).to.equal('125');
@@ -160,9 +158,7 @@ describe('minnow-badge', () => {
     });
 
     it('label replaces the read text of a capped count', async () => {
-      const el = await fixture<MinnowBadge>(
-        html`<minnow-badge count="125" label="125 unread"></minnow-badge>`,
-      );
+      const el = await fixture<GsBadge>(html`<gs-badge count="125" label="125 unread"></gs-badge>`);
       await expect(`${shownText(el)}|${shownHidden(el)}|${readText(el)}`).to.equal(
         '99+|true|125 unread',
       );
@@ -171,8 +167,8 @@ describe('minnow-badge', () => {
     it('the overflow text comes from the badgeOverflow term, overridden by overflowFormatter', async () => {
       await expect(lookup('en', 'badgeOverflow')('99')).to.equal('99+');
       registerTranslation({ $code: 'x-badge', $name: 'Test', badgeOverflow: (m) => `>${m}` });
-      const el = await fixture<MinnowBadge>(
-        html`<minnow-badge count="5" max="4" lang="x-badge"></minnow-badge>`,
+      const el = await fixture<GsBadge>(
+        html`<gs-badge count="5" max="4" lang="x-badge"></gs-badge>`,
       );
       await expect(shownText(el)).to.equal('>4');
       el.overflowFormatter = (m) => `más de ${m}`;
@@ -181,7 +177,7 @@ describe('minnow-badge', () => {
     });
 
     /** Whether the shown text's "+" is drawn to the right of its first digit. */
-    const plusAfterDigits = (el: MinnowBadge): boolean => {
+    const plusAfterDigits = (el: GsBadge): boolean => {
       const node = [...shadow(el).querySelector('.text')!.childNodes].find(
         (n) => n.nodeType === Node.TEXT_NODE && n.textContent!.includes('+'),
       )!;
@@ -197,9 +193,9 @@ describe('minnow-badge', () => {
 
     it('the built-in overflow text keeps its order in right-to-left ("99+", not "+99")', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div dir="rtl" lang="en"><minnow-badge count="125"></minnow-badge></div>`,
+        html`<div dir="rtl" lang="en"><gs-badge count="125"></gs-badge></div>`,
       );
-      const el = wrapper.querySelector('minnow-badge')!;
+      const el = wrapper.querySelector('gs-badge')!;
       await el.updateComplete;
       await expect(shadow(el).querySelector('.text')!.getAttribute('dir')).to.equal('ltr');
       await expect(plusAfterDigits(el)).to.equal(true);
@@ -215,16 +211,16 @@ describe('minnow-badge', () => {
       ).to.equal('rtl rtl ltr ltr');
       // No Yiddish term: the English fallback, left to right.
       const fallback = await fixture<HTMLDivElement>(
-        html`<div dir="rtl" lang="yi"><minnow-badge count="125"></minnow-badge></div>`,
+        html`<div dir="rtl" lang="yi"><gs-badge count="125"></gs-badge></div>`,
       );
-      const fb = fallback.querySelector('minnow-badge')!;
+      const fb = fallback.querySelector('gs-badge')!;
       await fb.updateComplete;
       await expect(plusAfterDigits(fb)).to.equal(true);
       registerTranslation({ $code: 'he', $name: 'עברית', badgeOverflow: (m) => `${m}+` });
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div dir="rtl" lang="he"><minnow-badge count="125"></minnow-badge></div>`,
+        html`<div dir="rtl" lang="he"><gs-badge count="125"></gs-badge></div>`,
       );
-      const el = wrapper.querySelector('minnow-badge')!;
+      const el = wrapper.querySelector('gs-badge')!;
       await el.updateComplete;
       await expect(shadow(el).querySelector('.text')!.getAttribute('dir')).to.equal('rtl');
       await expect(plusAfterDigits(el)).to.equal(false);
@@ -232,9 +228,9 @@ describe('minnow-badge', () => {
 
     it("an overflowFormatter's text takes the page's direction", async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div dir="rtl"><minnow-badge count="125"></minnow-badge></div>`,
+        html`<div dir="rtl"><gs-badge count="125"></gs-badge></div>`,
       );
-      const el = wrapper.querySelector('minnow-badge')!;
+      const el = wrapper.querySelector('gs-badge')!;
       el.overflowFormatter = (m) => `${m}+`;
       await el.updateComplete;
       await expect(shadow(el).querySelector('.text')!.hasAttribute('dir')).to.equal(false);
@@ -242,7 +238,7 @@ describe('minnow-badge', () => {
     });
 
     it('is hidden at 0 unless show-zero is set (empty state)', async () => {
-      const el = await fixture<MinnowBadge>(html`<minnow-badge count="0"></minnow-badge>`);
+      const el = await fixture<GsBadge>(html`<gs-badge count="0"></gs-badge>`);
       await expect(el.matches(':state(empty)')).to.equal(true);
       await expect(getComputedStyle(el).display).to.equal('none');
       el.showZero = true;
@@ -253,7 +249,7 @@ describe('minnow-badge', () => {
     });
 
     it('treats non-numbers and negatives as unset, an invalid max as 99, and floors fractions', async () => {
-      const el = await fixture<MinnowBadge>(html`<minnow-badge count="abc">Text</minnow-badge>`);
+      const el = await fixture<GsBadge>(html`<gs-badge count="abc">Text</gs-badge>`);
       await expect(el.count).to.equal(undefined);
       await expect(shownText(el)).to.equal('Text');
       el.setAttribute('count', '-2');
@@ -271,9 +267,7 @@ describe('minnow-badge', () => {
 
   describe('read text (decision J) and dots (decision C)', () => {
     it('label is read; the shown slotted text is hidden from assistive technology', async () => {
-      const el = await fixture<MinnowBadge>(
-        html`<minnow-badge label="3 unread messages">3</minnow-badge>`,
-      );
+      const el = await fixture<GsBadge>(html`<gs-badge label="3 unread messages">3</gs-badge>`);
       await expect(`${shownText(el)}|${shownHidden(el)}|${readText(el)}`).to.equal(
         '3|true|3 unread messages',
       );
@@ -289,9 +283,7 @@ describe('minnow-badge', () => {
     });
 
     it('a dot shows no text but reads its slotted text or label', async () => {
-      const el = await fixture<MinnowBadge>(
-        html`<minnow-badge dot variant="success">Online</minnow-badge>`,
-      );
+      const el = await fixture<GsBadge>(html`<gs-badge dot variant="success">Online</gs-badge>`);
       const text = shadow(el).querySelector('.text')!;
       await expect(text.classList.contains('read')).to.equal(true);
       await expect(shownHidden(el)).to.equal('');
@@ -300,9 +292,9 @@ describe('minnow-badge', () => {
 
     it('warns once per page for a dot with no text and no label', async () => {
       const seen = await warnings(async () => {
-        await fixture(html`<minnow-badge dot></minnow-badge>`);
-        await fixture(html`<minnow-badge dot></minnow-badge>`);
-        await fixture(html`<minnow-badge dot label="New"></minnow-badge>`);
+        await fixture(html`<gs-badge dot></gs-badge>`);
+        await fixture(html`<gs-badge dot></gs-badge>`);
+        await fixture(html`<gs-badge dot label="New"></gs-badge>`);
       });
       expect(seen.filter((s) => s.includes('a dot has no text')).length).to.be.at.most(1);
     });
@@ -310,12 +302,10 @@ describe('minnow-badge', () => {
     it('contributes its read text to a containing button (DOM order)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <minnow-button
-            >Inbox <minnow-badge count="125" label="125 unread"></minnow-badge
-          ></minnow-button>
+          <gs-button>Inbox <gs-badge count="125" label="125 unread"></gs-badge></gs-button>
         </div>
       `);
-      const badge = wrapper.querySelector('minnow-badge')!;
+      const badge = wrapper.querySelector('gs-badge')!;
       await badge.updateComplete;
       await expect(readText(badge)).to.equal('125 unread');
       await expect(wrapper).to.be.accessible();
@@ -324,10 +314,10 @@ describe('minnow-badge', () => {
 
   describe('attention (decisions G, H, K, M)', () => {
     // These run before the token sheet loads, so the motion tokens are given here.
-    const MOTION = '--minnow-motion-duration-loop: 1.5s; --minnow-motion-easing: ease-out';
+    const MOTION = '--gs-motion-duration-loop: 1.5s; --gs-motion-easing: ease-out';
 
     it('renders the ring only with attention, hidden from assistive technology', async () => {
-      const el = await fixture<MinnowBadge>(html`<minnow-badge>3</minnow-badge>`);
+      const el = await fixture<GsBadge>(html`<gs-badge>3</gs-badge>`);
       await expect(part(el, 'ring') === null).to.equal(true);
       el.attention = 'pulse';
       await el.updateComplete;
@@ -335,7 +325,7 @@ describe('minnow-badge', () => {
     });
 
     it('replayAttention() restarts the animation; it does nothing without attention', async () => {
-      const el = await fixture<MinnowBadge>(html`<minnow-badge style=${MOTION}>3</minnow-badge>`);
+      const el = await fixture<GsBadge>(html`<gs-badge style=${MOTION}>3</gs-badge>`);
       el.replayAttention();
       el.attention = 'pulse';
       await el.updateComplete;
@@ -348,8 +338,8 @@ describe('minnow-badge', () => {
     });
 
     it('a changed count does not restart it', async () => {
-      const el = await fixture<MinnowBadge>(
-        html`<minnow-badge attention="pulse" count="1" style=${MOTION}></minnow-badge>`,
+      const el = await fixture<GsBadge>(
+        html`<gs-badge attention="pulse" count="1" style=${MOTION}></gs-badge>`,
       );
       await frames(2);
       const [anim] = part(el, 'ring')!.getAnimations();
@@ -364,7 +354,7 @@ describe('minnow-badge', () => {
   describe('styling', () => {
     // One badge stays connected for the whole block, so WebKit re-evaluates the shared sheet's
     // media queries (CLAUDE.md section 5, shadow stylesheet media).
-    let keeper: MinnowBadge;
+    let keeper: GsBadge;
     before(async () => {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
@@ -372,7 +362,7 @@ describe('minnow-badge', () => {
       const loaded = new Promise((resolve) => link.addEventListener('load', resolve));
       document.head.append(link);
       await loaded;
-      keeper = document.createElement('minnow-badge');
+      keeper = document.createElement('gs-badge');
       keeper.textContent = 'keep';
       document.body.append(keeper);
     });
@@ -394,13 +384,13 @@ describe('minnow-badge', () => {
       return computed;
     }
 
-    const styleOf = (el: MinnowBadge, name = 'base') => getComputedStyle(part(el, name)!);
-    const rect = (el: MinnowBadge, name = 'base') => part(el, name)!.getBoundingClientRect();
+    const styleOf = (el: GsBadge, name = 'base') => getComputedStyle(part(el, name)!);
+    const rect = (el: GsBadge, name = 'base') => part(el, name)!.getBoundingClientRect();
 
-    async function badges(markup: string, attrs = ''): Promise<MinnowBadge[]> {
+    async function badges(markup: string, attrs = ''): Promise<GsBadge[]> {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
       wrapper.innerHTML = `<div ${attrs}>${markup}</div>`;
-      const all = [...wrapper.querySelectorAll('minnow-badge')];
+      const all = [...wrapper.querySelectorAll('gs-badge')];
       await Promise.all(all.map((b) => b.updateComplete));
       return all;
     }
@@ -419,7 +409,7 @@ describe('minnow-badge', () => {
 
     it('is 19.5px tall under a tall page line height; one character is a circle; radius is half the height', async () => {
       const [one, word] = await badges(
-        `<minnow-badge>3</minnow-badge><minnow-badge>Beta</minnow-badge>`,
+        `<gs-badge>3</gs-badge><gs-badge>Beta</gs-badge>`,
         'style="line-height: 2; font-size: 16px"',
       );
       const r = rect(one);
@@ -434,18 +424,18 @@ describe('minnow-badge', () => {
     it('does not grow a 40px button', async () => {
       const wrapper = await fixture<HTMLDivElement>(
         html`<div style="line-height: 2">
-          <minnow-button>Inbox <minnow-badge count="3"></minnow-badge></minnow-button>
-          <minnow-button>Inbox</minnow-button>
+          <gs-button>Inbox <gs-badge count="3"></gs-badge></gs-button>
+          <gs-button>Inbox</gs-button>
         </div>`,
       );
-      const [a, b] = [...wrapper.querySelectorAll('minnow-button')];
-      await Promise.all([a, b].map((x) => (x as unknown as MinnowBadge).updateComplete));
+      const [a, b] = [...wrapper.querySelectorAll('gs-button')];
+      await Promise.all([a, b].map((x) => (x as unknown as GsBadge).updateComplete));
       await expect(a.getBoundingClientRect().height).to.equal(b.getBoundingClientRect().height);
     });
 
     it('long text wraps inside the badge at a narrow width; counts do not (amendment V1)', async () => {
       const [status, count] = await badges(
-        `<minnow-badge>Partially refunded, awaiting bank confirmation</minnow-badge><br><minnow-badge count="12345" max="99999"></minnow-badge>`,
+        `<gs-badge>Partially refunded, awaiting bank confirmation</gs-badge><br><gs-badge count="12345" max="99999"></gs-badge>`,
         'style="inline-size: 120px; font-size: 16px"',
       );
       await expect(rect(status).height > 30).to.equal(true);
@@ -456,20 +446,20 @@ describe('minnow-badge', () => {
     it('soft, solid, and dot colors for each tone in both themes', async () => {
       for (const theme of ['light', 'dark']) {
         const [neutral, success, solid, dot, infoSolid] = await badges(
-          `<minnow-badge>n</minnow-badge><minnow-badge variant="success">s</minnow-badge><minnow-badge variant="danger" solid>d</minnow-badge><minnow-badge variant="warning" dot>w</minnow-badge><minnow-badge variant="info" solid>i</minnow-badge>`,
-          `data-minnow-theme="${theme}"`,
+          `<gs-badge>n</gs-badge><gs-badge variant="success">s</gs-badge><gs-badge variant="danger" solid>d</gs-badge><gs-badge variant="warning" dot>w</gs-badge><gs-badge variant="info" solid>i</gs-badge>`,
+          `data-gs-theme="${theme}"`,
         );
         const ctx = neutral.parentElement!;
         const c = (v: string) => resolveColor(`var(${v})`, ctx);
-        await expect(styleOf(neutral).backgroundColor).to.equal(c('--minnow-color-surface-hover'));
-        await expect(styleOf(neutral).color).to.equal(c('--minnow-color-text'));
-        await expect(styleOf(success).backgroundColor).to.equal(c('--minnow-color-success-bg'));
-        await expect(styleOf(success).color).to.equal(c('--minnow-color-success-fg'));
-        await expect(styleOf(solid).backgroundColor).to.equal(c('--minnow-color-danger-solid-bg'));
-        await expect(styleOf(solid).color).to.equal(c('--minnow-color-danger-solid-fg'));
-        await expect(styleOf(dot).backgroundColor).to.equal(c('--minnow-color-warning-solid-bg'));
-        await expect(styleOf(infoSolid).backgroundColor).to.equal(c('--minnow-color-info-border'));
-        await expect(styleOf(infoSolid).color).to.equal(c('--minnow-color-text-inverse'));
+        await expect(styleOf(neutral).backgroundColor).to.equal(c('--gs-color-surface-hover'));
+        await expect(styleOf(neutral).color).to.equal(c('--gs-color-text'));
+        await expect(styleOf(success).backgroundColor).to.equal(c('--gs-color-success-bg'));
+        await expect(styleOf(success).color).to.equal(c('--gs-color-success-fg'));
+        await expect(styleOf(solid).backgroundColor).to.equal(c('--gs-color-danger-solid-bg'));
+        await expect(styleOf(solid).color).to.equal(c('--gs-color-danger-solid-fg'));
+        await expect(styleOf(dot).backgroundColor).to.equal(c('--gs-color-warning-solid-bg'));
+        await expect(styleOf(infoSolid).backgroundColor).to.equal(c('--gs-color-info-border'));
+        await expect(styleOf(infoSolid).color).to.equal(c('--gs-color-text-inverse'));
         await expect(styleOf(neutral).borderTopColor).to.equal('rgba(0, 0, 0, 0)');
         const d = rect(dot);
         await expect(`${d.width}x${d.height}`).to.equal('8x8');
@@ -478,7 +468,7 @@ describe('minnow-badge', () => {
 
     it('component tokens win over tones', async () => {
       const [el] = await badges(
-        `<minnow-badge variant="danger" solid style="--minnow-badge-bg: rgb(1, 2, 3)">x</minnow-badge>`,
+        `<gs-badge variant="danger" solid style="--gs-badge-bg: rgb(1, 2, 3)">x</gs-badge>`,
       );
       await expect(styleOf(el).backgroundColor).to.equal('rgb(1, 2, 3)');
     });
@@ -487,14 +477,14 @@ describe('minnow-badge', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <div style="position: relative; inline-size: 40px; block-size: 40px" id="ltr">
-            <minnow-badge corner count="3"></minnow-badge>
+            <gs-badge corner count="3"></gs-badge>
           </div>
           <div dir="rtl" style="position: relative; inline-size: 40px; block-size: 40px" id="rtl">
-            <minnow-badge corner count="3"></minnow-badge>
+            <gs-badge corner count="3"></gs-badge>
           </div>
         </div>
       `);
-      const [ltr, rtl] = [...wrapper.querySelectorAll('minnow-badge')];
+      const [ltr, rtl] = [...wrapper.querySelectorAll('gs-badge')];
       await Promise.all([ltr.updateComplete, rtl.updateComplete]);
       const box = (id: string) => wrapper.querySelector(`#${id}`)!.getBoundingClientRect();
       const center = (b: Element) => {
@@ -512,12 +502,12 @@ describe('minnow-badge', () => {
       await expect(getComputedStyle(ltr).pointerEvents).to.equal('none');
       await expect(styleOf(ltr).outlineWidth).to.equal('2px');
       await expect(styleOf(ltr).outlineColor).to.equal(
-        resolveColor('var(--minnow-color-surface)', ltr.parentElement!),
+        resolveColor('var(--gs-color-surface)', ltr.parentElement!),
       );
     });
 
     it('the ring sits 2px outside the badge (amendment V3) and pulses three runs of the loop duration', async () => {
-      const [el] = await badges(`<minnow-badge attention="pulse" solid>3</minnow-badge>`);
+      const [el] = await badges(`<gs-badge attention="pulse" solid>3</gs-badge>`);
       await frames(1);
       const [anim] = part(el, 'ring')!.getAnimations();
       anim.pause();
@@ -528,14 +518,14 @@ describe('minnow-badge', () => {
       await expect(styleOf(el, 'ring').borderTopWidth).to.equal('2px');
       const timing = anim.effect!.getTiming();
       await expect(`${String(timing.duration)} ${timing.iterations}`).to.equal('1500 3');
-      await expect((anim as CSSAnimation).animationName).to.equal('minnow-badge-pulse');
+      await expect((anim as CSSAnimation).animationName).to.equal('gs-badge-pulse');
     });
 
     it('bounce moves the base; the ring stays hidden', async () => {
-      const [el] = await badges(`<minnow-badge attention="bounce">3</minnow-badge>`);
+      const [el] = await badges(`<gs-badge attention="bounce">3</gs-badge>`);
       await frames(1);
       const [anim] = part(el, 'base')!.getAnimations();
-      await expect((anim as CSSAnimation).animationName).to.equal('minnow-badge-bounce');
+      await expect((anim as CSSAnimation).animationName).to.equal('gs-badge-bounce');
       await expect(anim.effect!.getTiming().iterations).to.equal(3);
       await expect(part(el, 'ring')!.getAnimations().length).to.equal(0);
     });
@@ -543,13 +533,13 @@ describe('minnow-badge', () => {
     it('reduced motion: nothing moves or scales; the ring fades three times', async () => {
       await emulateMedia({ reducedMotion: 'reduce' });
       const [pulse, bounce] = await badges(
-        `<minnow-badge attention="pulse">3</minnow-badge><minnow-badge attention="bounce">3</minnow-badge>`,
+        `<gs-badge attention="pulse">3</gs-badge><gs-badge attention="bounce">3</gs-badge>`,
       );
       await frames(1);
       for (const el of [pulse, bounce]) {
         await expect(part(el, 'base')!.getAnimations().length).to.equal(0);
         const [anim] = part(el, 'ring')!.getAnimations();
-        await expect((anim as CSSAnimation).animationName).to.equal('minnow-badge-fade');
+        await expect((anim as CSSAnimation).animationName).to.equal('gs-badge-fade');
         await expect(anim.effect!.getTiming().iterations).to.equal(3);
       }
     });
@@ -562,7 +552,7 @@ describe('minnow-badge', () => {
 
       it('Canvas badge, CanvasText text and edge; the dot CanvasText', async function () {
         const [soft, dot] = await badges(
-          `<minnow-badge variant="success" solid>s</minnow-badge><minnow-badge dot variant="danger">d</minnow-badge>`,
+          `<gs-badge variant="success" solid>s</gs-badge><gs-badge dot variant="danger">d</gs-badge>`,
         );
         // WebKit's emulation keeps author colors (CLAUDE.md section 5, forced colors).
         if (styleOf(soft).color !== resolveColor('CanvasText')) this.skip();
@@ -577,7 +567,7 @@ describe('minnow-badge', () => {
         .map((v) => {
           const t = v ? `variant="${v}"` : '';
           const n = v || 'neutral';
-          return `<p>${n} <minnow-badge ${t}>${n}</minnow-badge> <minnow-badge ${t} solid>${n} solid</minnow-badge> <minnow-badge ${t} dot>${n} dot</minnow-badge> <minnow-badge ${t} count="125" label="125 unread"></minnow-badge> <minnow-badge ${t} attention="pulse"><span slot="start" aria-hidden="true">★</span>new</minnow-badge></p>`;
+          return `<p>${n} <gs-badge ${t}>${n}</gs-badge> <gs-badge ${t} solid>${n} solid</gs-badge> <gs-badge ${t} dot>${n} dot</gs-badge> <gs-badge ${t} count="125" label="125 unread"></gs-badge> <gs-badge ${t} attention="pulse"><span slot="start" aria-hidden="true">★</span>new</gs-badge></p>`;
         })
         .join('');
 
@@ -586,10 +576,8 @@ describe('minnow-badge', () => {
           this.timeout(15000);
           await emulateMedia({ reducedMotion: 'reduce' });
           const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-          wrapper.innerHTML = `<div data-minnow-theme="${theme}" style="background: var(--minnow-color-surface); color: var(--minnow-color-text); padding: 16px">${ALL}<span style="position: relative; display: inline-block"><minnow-button>Alerts</minnow-button><minnow-badge corner variant="danger" count="3" label="3 new"></minnow-badge></span></div>`;
-          await Promise.all(
-            [...wrapper.querySelectorAll('minnow-badge')].map((b) => b.updateComplete),
-          );
+          wrapper.innerHTML = `<div data-gs-theme="${theme}" style="background: var(--gs-color-surface); color: var(--gs-color-text); padding: 16px">${ALL}<span style="position: relative; display: inline-block"><gs-button>Alerts</gs-button><gs-badge corner variant="danger" count="3" label="3 new"></gs-badge></span></div>`;
+          await Promise.all([...wrapper.querySelectorAll('gs-badge')].map((b) => b.updateComplete));
           await expect(wrapper.firstElementChild!).to.be.accessible();
         });
       }
@@ -597,10 +585,8 @@ describe('minnow-badge', () => {
       it('right-to-left, in Arabic', async function () {
         this.timeout(10000);
         const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-        wrapper.innerHTML = `<div dir="rtl" lang="ar" data-minnow-theme="light">${ALL}</div>`;
-        await Promise.all(
-          [...wrapper.querySelectorAll('minnow-badge')].map((b) => b.updateComplete),
-        );
+        wrapper.innerHTML = `<div dir="rtl" lang="ar" data-gs-theme="light">${ALL}</div>`;
+        await Promise.all([...wrapper.querySelectorAll('gs-badge')].map((b) => b.updateComplete));
         await expect(wrapper.firstElementChild!).to.be.accessible();
       });
     });

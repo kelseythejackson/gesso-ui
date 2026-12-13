@@ -1,6 +1,6 @@
 # Listbox
 
-`<minnow-listbox>` shows a list of options that stays open on the page, from which people select
+`<gs-listbox>` shows a list of options that stays open on the page, from which people select
 one, or several with `multiple`. It implements the
 [WAI-ARIA APG Listbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/), following its
 [scrollable](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/examples/listbox-scrollable/),
@@ -10,34 +10,34 @@ one, or several with `multiple`. It implements the
 Focus stays on the listbox, and screen readers follow the active option. It takes part in forms
 like a native `<select size>` or `<select multiple>`.
 
-Options are `<minnow-option>` elements (the same as Select's), optionally in
-`<minnow-option-group>`s. They hold data only: the listbox draws the list itself.
+Options are `<gs-option>` elements (the same as Select's), optionally in
+`<gs-option-group>`s. They hold data only: the listbox draws the list itself.
 
 Specification and design decisions: [`listbox.spec.md`](./listbox.spec.md).
 
 ```html
 <!-- example: hero -->
-<div class="mn-cluster mn-align--start mn-gap--6">
-  <minnow-listbox id="toppings" name="toppings" label="Toppings" multiple>
-    <minnow-option-group label="Vegetables">
-      <minnow-option selected>Peppers</minnow-option>
-      <minnow-option>Mushrooms</minnow-option>
-      <minnow-option selected>Olives</minnow-option>
-    </minnow-option-group>
-    <minnow-option-group label="Cheese">
-      <minnow-option>Mozzarella</minnow-option>
-      <minnow-option>Goat’s cheese</minnow-option>
-    </minnow-option-group>
-  </minnow-listbox>
+<div class="gs-cluster gs-align--start gs-gap--6">
+  <gs-listbox id="toppings" name="toppings" label="Toppings" multiple>
+    <gs-option-group label="Vegetables">
+      <gs-option selected>Peppers</gs-option>
+      <gs-option>Mushrooms</gs-option>
+      <gs-option selected>Olives</gs-option>
+    </gs-option-group>
+    <gs-option-group label="Cheese">
+      <gs-option>Mozzarella</gs-option>
+      <gs-option>Goat’s cheese</gs-option>
+    </gs-option-group>
+  </gs-listbox>
   <div
-    class="mn-stack mn-gap--2 mn-border mn-rounded--md"
+    class="gs-stack gs-gap--2 gs-border gs-rounded--md"
     style="padding: 1rem 1.25rem; min-inline-size: 14rem"
   >
     <strong>Your pizza</strong>
     <span>Margherita, 12 inch</span>
-    <span id="toppings-list" class="mn-fg--subtle">+ Peppers, Olives</span>
+    <span id="toppings-list" class="gs-fg--subtle">+ Peppers, Olives</span>
     <strong id="toppings-price">$16.50</strong>
-    <div><minnow-button variant="primary">Add to order</minnow-button></div>
+    <div><gs-button variant="primary">Add to order</gs-button></div>
   </div>
 </div>
 <script>
@@ -60,15 +60,15 @@ Specification and design decisions: [`listbox.spec.md`](./listbox.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/listbox'; // registers <minnow-listbox>, <minnow-option-group>, and <minnow-option>
+import 'gesso/listbox'; // registers <gs-listbox>, <gs-option-group>, and <gs-option>
 ```
 
 ```html
-<minnow-listbox name="fruit" label="Fruit">
-  <minnow-option value="apple">Apple</minnow-option>
-  <minnow-option value="banana" selected>Banana</minnow-option>
-  <minnow-option value="cherry">Cherry</minnow-option>
-</minnow-listbox>
+<gs-listbox name="fruit" label="Fruit">
+  <gs-option value="apple">Apple</gs-option>
+  <gs-option value="banana" selected>Banana</gs-option>
+  <gs-option value="cherry">Cherry</gs-option>
+</gs-listbox>
 ```
 
 Give the listbox a visible label with `label` (or the `label` slot, for markup) and put the
@@ -85,7 +85,7 @@ selection, as on a native `<option>`.
 - **A list people scan while it stays open, or several choices from a longer list:** a listbox.
 - **A native `<select multiple>`** needs no JavaScript, but a plain click and the plain arrow keys
   replace the selection, the keys that keep it differ by browser, and in Safari a keyboard user
-  can't select options that aren't next to each other. `<minnow-listbox multiple>` uses the same
+  can't select options that aren't next to each other. `<gs-listbox multiple>` uses the same
   keys in every browser, and a plain click adds to the selection.
 
 ### Plain HTML setup
@@ -102,19 +102,19 @@ first option; the arrow keys then select as they move, and Space selects the hig
 
 ```html
 <!-- example: default -->
-<div class="mn-cluster mn-align--start mn-gap--6">
-  <minnow-listbox id="berths" name="berth" label="Berth">
-    <minnow-option value="a7">A7 · 14 m, shore power</minnow-option>
-    <minnow-option value="b12">B12 · 12 m, shore power</minnow-option>
-    <minnow-option value="c3">C3 · 10 m</minnow-option>
-    <minnow-option value="c9">C9 · 10 m, by the slipway</minnow-option>
-  </minnow-listbox>
+<div class="gs-cluster gs-align--start gs-gap--6">
+  <gs-listbox id="berths" name="berth" label="Berth">
+    <gs-option value="a7">A7 · 14 m, shore power</gs-option>
+    <gs-option value="b12">B12 · 12 m, shore power</gs-option>
+    <gs-option value="c3">C3 · 10 m</gs-option>
+    <gs-option value="c9">C9 · 10 m, by the slipway</gs-option>
+  </gs-listbox>
   <div
-    class="mn-stack mn-gap--1 mn-border mn-rounded--md"
+    class="gs-stack gs-gap--1 gs-border gs-rounded--md"
     style="padding: 1rem 1.25rem; min-inline-size: 14rem"
   >
     <strong id="berth-name">No berth chosen</strong>
-    <span id="berth-detail" class="mn-fg--subtle"
+    <span id="berth-detail" class="gs-fg--subtle"
       >Choose a berth to see its length, pontoon, and price.</span
     >
   </div>
@@ -146,36 +146,36 @@ everything is selected. The form gets one entry for each selected option.
 
 ```html
 <!-- example: multiple -->
-<minnow-listbox name="days" label="Delivery days" multiple>
-  <minnow-option value="mon" selected>Monday</minnow-option>
-  <minnow-option value="tue">Tuesday</minnow-option>
-  <minnow-option value="wed" selected>Wednesday</minnow-option>
-  <minnow-option value="thu">Thursday</minnow-option>
-  <minnow-option value="fri">Friday</minnow-option>
-</minnow-listbox>
+<gs-listbox name="days" label="Delivery days" multiple>
+  <gs-option value="mon" selected>Monday</gs-option>
+  <gs-option value="tue">Tuesday</gs-option>
+  <gs-option value="wed" selected>Wednesday</gs-option>
+  <gs-option value="thu">Thursday</gs-option>
+  <gs-option value="fri">Friday</gs-option>
+</gs-listbox>
 ```
 
 ### Groups
 
-Group related options under a visible heading with `<minnow-option-group label>`. The heading
+Group related options under a visible heading with `<gs-option-group label>`. The heading
 names the group for screen readers. A `disabled` group disables every option in it.
 
 ```html
 <!-- example: groups -->
-<minnow-listbox name="toppings" label="Toppings" multiple>
-  <minnow-option-group label="Vegetables">
-    <minnow-option selected>Peppers</minnow-option>
-    <minnow-option>Onions</minnow-option>
-    <minnow-option>Olives</minnow-option>
-  </minnow-option-group>
-  <minnow-option-group label="Meat">
-    <minnow-option>Ham</minnow-option>
-    <minnow-option>Chicken</minnow-option>
-  </minnow-option-group>
-  <minnow-option-group label="Sold out" disabled>
-    <minnow-option>Anchovies</minnow-option>
-  </minnow-option-group>
-</minnow-listbox>
+<gs-listbox name="toppings" label="Toppings" multiple>
+  <gs-option-group label="Vegetables">
+    <gs-option selected>Peppers</gs-option>
+    <gs-option>Onions</gs-option>
+    <gs-option>Olives</gs-option>
+  </gs-option-group>
+  <gs-option-group label="Meat">
+    <gs-option>Ham</gs-option>
+    <gs-option>Chicken</gs-option>
+  </gs-option-group>
+  <gs-option-group label="Sold out" disabled>
+    <gs-option>Anchovies</gs-option>
+  </gs-option-group>
+</gs-listbox>
 ```
 
 ### Select with Space or Enter (`activation="manual"`)
@@ -189,8 +189,8 @@ move, and Space or Enter selects.
 <style>
   .theme-sample {
     padding: 1rem 1.25rem;
-    border: 1px solid var(--minnow-color-border);
-    border-radius: var(--minnow-radius-md);
+    border: 1px solid var(--gs-color-border);
+    border-radius: var(--gs-radius-md);
     min-inline-size: 14rem;
   }
   .theme-sample[data-theme='paper'] {
@@ -206,18 +206,18 @@ move, and Space or Enter selects.
     color: #0f3d3a;
   }
 </style>
-<div class="mn-cluster mn-align--start mn-gap--6">
-  <minnow-listbox id="lb-manual" label="Preview a theme" activation="manual">
-    <minnow-option value="paper" selected>Paper</minnow-option>
-    <minnow-option value="ink">Ink</minnow-option>
-    <minnow-option value="sea">Sea</minnow-option>
-  </minnow-listbox>
-  <div class="mn-stack mn-gap--2">
-    <div id="lb-manual-sample" class="theme-sample mn-stack mn-gap--1" data-theme="paper">
+<div class="gs-cluster gs-align--start gs-gap--6">
+  <gs-listbox id="lb-manual" label="Preview a theme" activation="manual">
+    <gs-option value="paper" selected>Paper</gs-option>
+    <gs-option value="ink">Ink</gs-option>
+    <gs-option value="sea">Sea</gs-option>
+  </gs-listbox>
+  <div class="gs-stack gs-gap--2">
+    <div id="lb-manual-sample" class="theme-sample gs-stack gs-gap--1" data-theme="paper">
       <strong>Arrival notes</strong>
       <span>Check in at the harbour office before 18:00.</span>
     </div>
-    <span id="lb-manual-status" class="mn-fg--subtle mn-text--sm">Previewing: Paper</span>
+    <span id="lb-manual-status" class="gs-fg--subtle gs-text--sm">Previewing: Paper</span>
   </div>
 </div>
 <script>
@@ -239,16 +239,16 @@ selected and is skipped by the arrow keys and type-ahead.
 
 ```html
 <!-- example: disabled -->
-<div class="mn-stack mn-stack--gap-4">
-  <minnow-listbox label="Seat" name="seat">
-    <minnow-option>Window</minnow-option>
-    <minnow-option disabled>Middle (taken)</minnow-option>
-    <minnow-option>Aisle</minnow-option>
-  </minnow-listbox>
-  <minnow-listbox label="Meal" disabled>
-    <minnow-option selected>Standard</minnow-option>
-    <minnow-option>Vegetarian</minnow-option>
-  </minnow-listbox>
+<div class="gs-stack gs-stack--gap-4">
+  <gs-listbox label="Seat" name="seat">
+    <gs-option>Window</gs-option>
+    <gs-option disabled>Middle (taken)</gs-option>
+    <gs-option>Aisle</gs-option>
+  </gs-listbox>
+  <gs-listbox label="Meal" disabled>
+    <gs-option selected>Standard</gs-option>
+    <gs-option>Vegetarian</gs-option>
+  </gs-listbox>
 </div>
 ```
 
@@ -259,15 +259,15 @@ message next to the listbox. Press Enter in the listbox to submit, as in a nativ
 
 ```html
 <!-- example: form -->
-<form id="lb-form" class="mn-stack mn-stack--gap-4">
-  <minnow-listbox name="topics" label="Topics to follow" multiple required>
-    <minnow-option value="design">Design</minnow-option>
-    <minnow-option value="code">Code</minnow-option>
-    <minnow-option value="research">Research</minnow-option>
-  </minnow-listbox>
+<form id="lb-form" class="gs-stack gs-stack--gap-4">
+  <gs-listbox name="topics" label="Topics to follow" multiple required>
+    <gs-option value="design">Design</gs-option>
+    <gs-option value="code">Code</gs-option>
+    <gs-option value="research">Research</gs-option>
+  </gs-listbox>
   <div>
-    <minnow-button type="submit">Save</minnow-button>
-    <minnow-button type="reset">Reset</minnow-button>
+    <gs-button type="submit">Save</gs-button>
+    <gs-button type="reset">Reset</gs-button>
   </div>
   <output id="lb-form-out"></output>
 </form>
@@ -292,11 +292,11 @@ the accessible name.
 <!-- example: hidden-label -->
 <section>
   <h3>Sort by</h3>
-  <minnow-listbox label="Sort by" hide-label name="sort">
-    <minnow-option selected>Newest</minnow-option>
-    <minnow-option>Oldest</minnow-option>
-    <minnow-option>Most popular</minnow-option>
-  </minnow-listbox>
+  <gs-listbox label="Sort by" hide-label name="sort">
+    <gs-option selected>Newest</gs-option>
+    <gs-option>Oldest</gs-option>
+    <gs-option>Most popular</gs-option>
+  </gs-listbox>
 </section>
 ```
 
@@ -308,15 +308,15 @@ Listen for `change` to react to the user; changes made in code fire no events. `
 
 ```html
 <!-- example: controlled -->
-<minnow-listbox id="lb-ctl" label="Columns" multiple>
-  <minnow-option value="name" selected>Name</minnow-option>
-  <minnow-option value="email">Email</minnow-option>
-  <minnow-option value="phone">Phone</minnow-option>
-  <minnow-option value="city">City</minnow-option>
-</minnow-listbox>
+<gs-listbox id="lb-ctl" label="Columns" multiple>
+  <gs-option value="name" selected>Name</gs-option>
+  <gs-option value="email">Email</gs-option>
+  <gs-option value="phone">Phone</gs-option>
+  <gs-option value="city">City</gs-option>
+</gs-listbox>
 <p>
-  <minnow-button id="lb-ctl-all">Show all</minnow-button>
-  <minnow-button id="lb-ctl-none">Show none</minnow-button>
+  <gs-button id="lb-ctl-all">Show all</gs-button>
+  <gs-button id="lb-ctl-none">Show none</gs-button>
   <span id="lb-ctl-status">Showing: name</span>
 </p>
 <script>
@@ -342,30 +342,30 @@ Listen for `change` to react to the user; changes made in code fire no events. `
 
 ### Long lists
 
-The listbox scrolls once it is taller than `--minnow-listbox-max-block-size` (16rem by default).
+The listbox scrolls once it is taller than `--gs-listbox-max-block-size` (16rem by default).
 The highlighted option is always scrolled into view, and typing the first letters of an option
 jumps to it.
 
 ```html
 <!-- example: long -->
-<minnow-listbox name="country" label="Country">
-  <minnow-option>Argentina</minnow-option>
-  <minnow-option>Australia</minnow-option>
-  <minnow-option>Brazil</minnow-option>
-  <minnow-option>Canada</minnow-option>
-  <minnow-option>Denmark</minnow-option>
-  <minnow-option>Egypt</minnow-option>
-  <minnow-option>France</minnow-option>
-  <minnow-option>Germany</minnow-option>
-  <minnow-option>India</minnow-option>
-  <minnow-option>Japan</minnow-option>
-  <minnow-option>Kenya</minnow-option>
-  <minnow-option>Mexico</minnow-option>
-  <minnow-option>New Zealand</minnow-option>
-  <minnow-option>Norway</minnow-option>
-  <minnow-option>Portugal</minnow-option>
-  <minnow-option>Spain</minnow-option>
-</minnow-listbox>
+<gs-listbox name="country" label="Country">
+  <gs-option>Argentina</gs-option>
+  <gs-option>Australia</gs-option>
+  <gs-option>Brazil</gs-option>
+  <gs-option>Canada</gs-option>
+  <gs-option>Denmark</gs-option>
+  <gs-option>Egypt</gs-option>
+  <gs-option>France</gs-option>
+  <gs-option>Germany</gs-option>
+  <gs-option>India</gs-option>
+  <gs-option>Japan</gs-option>
+  <gs-option>Kenya</gs-option>
+  <gs-option>Mexico</gs-option>
+  <gs-option>New Zealand</gs-option>
+  <gs-option>Norway</gs-option>
+  <gs-option>Portugal</gs-option>
+  <gs-option>Spain</gs-option>
+</gs-listbox>
 ```
 
 ### Themed
@@ -377,29 +377,29 @@ covers. See `docs/guides/theming.md`.
 <!-- example: themed -->
 <style>
   .lb-themed {
-    --minnow-listbox-radius: 0.75rem;
-    --minnow-listbox-border-color: #1c43b3;
-    --minnow-listbox-option-bg-selected: #dce6fd;
-    --minnow-listbox-option-fg-selected: #111d45;
-    --minnow-listbox-max-block-size: 10rem;
+    --gs-listbox-radius: 0.75rem;
+    --gs-listbox-border-color: #1c43b3;
+    --gs-listbox-option-bg-selected: #dce6fd;
+    --gs-listbox-option-fg-selected: #111d45;
+    --gs-listbox-max-block-size: 10rem;
   }
-  .lb-themed minnow-listbox::part(group-label) {
+  .lb-themed gs-listbox::part(group-label) {
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
 </style>
 <div class="lb-themed">
-  <minnow-listbox name="flavour" label="Flavours" multiple>
-    <minnow-option-group label="Classic">
-      <minnow-option selected>Vanilla</minnow-option>
-      <minnow-option>Chocolate</minnow-option>
-      <minnow-option>Strawberry</minnow-option>
-    </minnow-option-group>
-    <minnow-option-group label="Seasonal">
-      <minnow-option>Pistachio</minnow-option>
-      <minnow-option>Mango</minnow-option>
-    </minnow-option-group>
-  </minnow-listbox>
+  <gs-listbox name="flavour" label="Flavours" multiple>
+    <gs-option-group label="Classic">
+      <gs-option selected>Vanilla</gs-option>
+      <gs-option>Chocolate</gs-option>
+      <gs-option>Strawberry</gs-option>
+    </gs-option-group>
+    <gs-option-group label="Seasonal">
+      <gs-option>Pistachio</gs-option>
+      <gs-option>Mango</gs-option>
+    </gs-option-group>
+  </gs-listbox>
 </div>
 ```
 
@@ -436,7 +436,7 @@ complete reference. Summary:
 | `multiple`                                                        | `multiple`   | `boolean`                 | `false`       | Several options can be selected.                                                                                      |
 | `activation`                                                      | `activation` | `'automatic' \| 'manual'` | `'automatic'` | One selection: whether the arrow keys select as they move (`manual`: only Space or Enter selects).                    |
 | `value`                                                           | none         | `string`                  | `''`          | The first selected option's value, or `''`. Setting it selects the first option with that value, and only it.         |
-| `options`, `selectedOptions`                                      | none         | `MinnowOption[]`          | n/a           | Read-only: every option, and the selected ones, in order (grouped ones included).                                     |
+| `options`, `selectedOptions`                                      | none         | `GsOption[]`              | n/a           | Read-only: every option, and the selected ones, in order (grouped ones included).                                     |
 | `disabled`                                                        | `disabled`   | `boolean`                 | `false`       | Removes it from the Tab order and leaves it out of form data and validation.                                          |
 | `required`                                                        | `required`   | `boolean`                 | `false`       | At least one option must be selected.                                                                                 |
 | `name`                                                            | `name`       | `string`                  | `''`          | Form field name. Nothing is submitted while it is empty; with `multiple`, each selected option is submitted under it. |
@@ -467,10 +467,10 @@ No event fires for changes made in code (`value`, an option's `selected`, `selec
 
 ### Slots
 
-| Slot      | Purpose                                                                       |
-| --------- | ----------------------------------------------------------------------------- |
-| (default) | `minnow-option` and `minnow-option-group` elements. Other content is ignored. |
-| `label`   | Visible label, for markup; wins over the `label` attribute.                   |
+| Slot      | Purpose                                                               |
+| --------- | --------------------------------------------------------------------- |
+| (default) | `gs-option` and `gs-option-group` elements. Other content is ignored. |
+| `label`   | Visible label, for markup; wins over the `label` attribute.           |
 
 ### Parts
 
@@ -486,37 +486,37 @@ No event fires for changes made in code (`value`, an option's `selected`, `selec
 
 ### CSS custom properties
 
-| Token                                    | Falls back to                |
-| ---------------------------------------- | ---------------------------- |
-| `--minnow-listbox-bg`                    | `--minnow-color-surface`     |
-| `--minnow-listbox-fg`                    | `--minnow-color-text`        |
-| `--minnow-listbox-border-color`          | `--minnow-color-border`      |
-| `--minnow-listbox-border-color-hover`    | `--minnow-color-action-bg`   |
-| `--minnow-listbox-border-width`          | `--minnow-border-width`      |
-| `--minnow-listbox-radius`                | `--minnow-radius-control`    |
-| `--minnow-listbox-padding`               | `--minnow-space-1`           |
-| `--minnow-listbox-gap`                   | `--minnow-space-2`           |
-| `--minnow-listbox-max-block-size`        | `--minnow-size-listbox`      |
-| `--minnow-listbox-option-padding-inline` | `--minnow-space-3`           |
-| `--minnow-listbox-option-padding-block`  | `--minnow-space-2`           |
-| `--minnow-listbox-option-min-size`       | `--minnow-target-size-min`   |
-| `--minnow-listbox-option-bg-selected`    | `--minnow-color-selected-bg` |
-| `--minnow-listbox-option-fg-selected`    | `--minnow-color-selected-fg` |
-| `--minnow-listbox-group-label-fg`        | `--minnow-color-text-subtle` |
-| `--minnow-listbox-fg-disabled`           | `--minnow-color-disabled-fg` |
-| `--minnow-listbox-bg-disabled`           | `--minnow-color-disabled-bg` |
-| `--minnow-listbox-focus-ring-color`      | `--minnow-focus-ring-color`  |
-| `--minnow-listbox-focus-ring-width`      | `--minnow-focus-ring-width`  |
-| `--minnow-listbox-focus-ring-offset`     | `--minnow-focus-ring-offset` |
+| Token                                | Falls back to            |
+| ------------------------------------ | ------------------------ |
+| `--gs-listbox-bg`                    | `--gs-color-surface`     |
+| `--gs-listbox-fg`                    | `--gs-color-text`        |
+| `--gs-listbox-border-color`          | `--gs-color-border`      |
+| `--gs-listbox-border-color-hover`    | `--gs-color-action-bg`   |
+| `--gs-listbox-border-width`          | `--gs-border-width`      |
+| `--gs-listbox-radius`                | `--gs-radius-control`    |
+| `--gs-listbox-padding`               | `--gs-space-1`           |
+| `--gs-listbox-gap`                   | `--gs-space-2`           |
+| `--gs-listbox-max-block-size`        | `--gs-size-listbox`      |
+| `--gs-listbox-option-padding-inline` | `--gs-space-3`           |
+| `--gs-listbox-option-padding-block`  | `--gs-space-2`           |
+| `--gs-listbox-option-min-size`       | `--gs-target-size-min`   |
+| `--gs-listbox-option-bg-selected`    | `--gs-color-selected-bg` |
+| `--gs-listbox-option-fg-selected`    | `--gs-color-selected-fg` |
+| `--gs-listbox-group-label-fg`        | `--gs-color-text-subtle` |
+| `--gs-listbox-fg-disabled`           | `--gs-color-disabled-fg` |
+| `--gs-listbox-bg-disabled`           | `--gs-color-disabled-bg` |
+| `--gs-listbox-focus-ring-color`      | `--gs-focus-ring-color`  |
+| `--gs-listbox-focus-ring-width`      | `--gs-focus-ring-width`  |
+| `--gs-listbox-focus-ring-offset`     | `--gs-focus-ring-offset` |
 
-### `minnow-option-group`
+### `gs-option-group`
 
 | Property   | Attribute  | Type      | Default | Description                                      |
 | ---------- | ---------- | --------- | ------- | ------------------------------------------------ |
 | `label`    | `label`    | `string`  | `''`    | The group's visible heading and accessible name. |
 | `disabled` | `disabled` | `boolean` | `false` | Every option in the group is disabled.           |
 
-### `minnow-option`
+### `gs-option`
 
 The same element as in Select: `value`, `selected` (the default selection; the live state is the
 `selected` property), and `disabled`. In a listbox with `multiple`, setting an option's
@@ -533,9 +533,9 @@ The same element as in Select: `value`, `selected` (the default selection; the l
 - **Selection isn't color alone:** selected options have a check mark and a tinted background;
   the highlighted option has an outline while the listbox has focus.
 - **Name:** the visible label, from `label` or the `label` slot (the slot wins); `hide-label`
-  hides it and keeps it as the name. An `aria-label` or `aria-labelledby` on `<minnow-listbox>`
+  hides it and keeps it as the name. An `aria-label` or `aria-labelledby` on `<gs-listbox>`
   itself is not used, and an external `<label for>` focuses the listbox but does not name it.
-- **Descriptions:** a `<minnow-tooltip for>` describes the listbox. An `aria-describedby` on the
+- **Descriptions:** a `<gs-tooltip for>` describes the listbox. An `aria-describedby` on the
   element itself is not used.
 - **Invalid:** the listbox is announced as invalid only after the user has tried to submit or
   changed the selection, as for native controls.
@@ -554,7 +554,7 @@ The same element as in Select: `value`, `selected` (the default selection; the l
 
 - **Control + click on a Mac** is a right-click (it opens the context menu), so use Command +
   click there; a plain click already adds or removes an option.
-- **Enter in Firefox:** a native list in Firefox doesn't submit on Enter; `<minnow-listbox>` does,
+- **Enter in Firefox:** a native list in Firefox doesn't submit on Enter; `<gs-listbox>` does,
   as in Chrome and Safari.
 - **Not supported:** a horizontal listbox, rich content in options (only the text is shown),
   dragging to select a range, and searching (use [Combobox](/components/combobox/)).
@@ -567,6 +567,6 @@ The same element as in Select: `value`, `selected` (the default selection; the l
 | Use `multiple` when people pick several things from a list too long for checkboxes.       | Use a listbox for two or three choices; radio buttons or checkboxes show them all. |
 | Use `activation="manual"` when selecting an option does work (loads, filters, navigates). | Let each arrow key press trigger something slow or disruptive.                     |
 | Keep option text short and distinct at the start, so typing a letter finds it.            | Start many options with the same words ("Option A", "Option B").                   |
-| Group long lists with `<minnow-option-group>` and short headings.                         | Put links, buttons, or other controls in options; only the text is shown.          |
+| Group long lists with `<gs-option-group>` and short headings.                             | Put links, buttons, or other controls in options; only the text is shown.          |
 | Listen for `change` for user choices, and update your own state when you set `value`.     | Expect `change` when your code sets `value` or calls `selectAll()`.                |
 | Theme with tokens, then `::part()`, and check contrast afterwards.                        | Style internals with selectors that pierce the shadow root.                        |

@@ -11,8 +11,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -21,7 +21,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1rem;
@@ -54,15 +54,15 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <minnow-button id="confirm-open">Delete file</minnow-button>
+        <gs-button id="confirm-open">Delete file</gs-button>
         <p id="confirm-result" role="status"></p>
 
-        <minnow-dialog id="confirm-dialog">
+        <gs-dialog id="confirm-dialog">
           <h2 slot="heading">Delete file?</h2>
           <p>“Report.pdf” will be deleted. You can't undo this.</p>
-          <minnow-button slot="footer" data-value="cancel">Cancel</minnow-button>
-          <minnow-button slot="footer" data-value="delete">Delete</minnow-button>
-        </minnow-dialog>
+          <gs-button slot="footer" data-value="cancel">Cancel</gs-button>
+          <gs-button slot="footer" data-value="delete">Delete</gs-button>
+        </gs-dialog>
 
         <script>
           const confirmDialog = document.querySelector('#confirm-dialog');
@@ -74,7 +74,7 @@
               confirmDialog.requestClose(button.dataset.value),
             );
           }
-          confirmDialog.addEventListener('minnow-close', (event) => {
+          confirmDialog.addEventListener('gs-close', (event) => {
             const value = event.detail.returnValue || 'dismissed';
             document.querySelector('#confirm-result').textContent = `Closed: ${value}`;
           });
@@ -82,14 +82,14 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: autofocus</h2>
-        <minnow-button id="discard-open">Discard draft</minnow-button>
+        <gs-button id="discard-open">Discard draft</gs-button>
 
-        <minnow-dialog id="discard-dialog">
+        <gs-dialog id="discard-dialog">
           <h2 slot="heading">Discard draft?</h2>
           <p>Your changes since the last save will be lost.</p>
-          <minnow-button slot="footer" autofocus id="discard-keep">Keep editing</minnow-button>
-          <minnow-button slot="footer" id="discard-yes">Discard</minnow-button>
-        </minnow-dialog>
+          <gs-button slot="footer" autofocus id="discard-keep">Keep editing</gs-button>
+          <gs-button slot="footer" id="discard-yes">Discard</gs-button>
+        </gs-dialog>
 
         <script>
           const discardDialog = document.querySelector('#discard-dialog');
@@ -106,17 +106,17 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: form</h2>
-        <minnow-button id="rename-open">Rename</minnow-button>
+        <gs-button id="rename-open">Rename</gs-button>
         <p id="rename-result" role="status"></p>
 
-        <minnow-dialog id="rename-dialog">
+        <gs-dialog id="rename-dialog">
           <h2 slot="heading">Rename project</h2>
           <form method="dialog" id="rename-form">
-            <minnow-input name="name" required autocomplete="off" label="New name"></minnow-input>
+            <gs-input name="name" required autocomplete="off" label="New name"></gs-input>
           </form>
           <button slot="footer" form="rename-form" value="save">Save</button>
           <button slot="footer" form="rename-form" value="cancel" formnovalidate>Cancel</button>
-        </minnow-dialog>
+        </gs-dialog>
 
         <script>
           const renameDialog = document.querySelector('#rename-dialog');
@@ -125,7 +125,7 @@
             renameForm.reset();
             renameDialog.show();
           });
-          renameDialog.addEventListener('minnow-close', (event) => {
+          renameDialog.addEventListener('gs-close', (event) => {
             if (event.detail.returnValue !== 'save') return;
             const name = new FormData(renameForm).get('name');
             document.querySelector('#rename-result').textContent = `Renamed to ${name}`;
@@ -134,9 +134,9 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: long</h2>
-        <minnow-button id="terms-open">Read the terms</minnow-button>
+        <gs-button id="terms-open">Read the terms</gs-button>
 
-        <minnow-dialog id="terms-dialog" style="--minnow-dialog-max-block-size: 24rem">
+        <gs-dialog id="terms-dialog" style="--gs-dialog-max-block-size: 24rem">
           <h2 slot="heading" autofocus tabindex="-1">Terms of service</h2>
           <p>1. You may use the service for personal and business projects.</p>
           <p>2. You keep the rights to everything you upload.</p>
@@ -148,8 +148,8 @@
           <p>8. We may suspend accounts that send spam or malware.</p>
           <p>9. The service is provided as it is, without warranties.</p>
           <p>10. These terms are governed by the law of the country where you live.</p>
-          <minnow-button slot="footer" id="terms-ok">I agree</minnow-button>
-        </minnow-dialog>
+          <gs-button slot="footer" id="terms-ok">I agree</gs-button>
+        </gs-dialog>
 
         <script>
           const termsDialog = document.querySelector('#terms-dialog');
@@ -161,9 +161,9 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: light-dismiss</h2>
-        <minnow-button id="shortcuts-open">Keyboard shortcuts</minnow-button>
+        <gs-button id="shortcuts-open">Keyboard shortcuts</gs-button>
 
-        <minnow-dialog id="shortcuts-dialog" light-dismiss>
+        <gs-dialog id="shortcuts-dialog" light-dismiss>
           <h2 slot="heading">Keyboard shortcuts</h2>
           <dl>
             <dt>Ctrl+S</dt>
@@ -171,7 +171,7 @@
             <dt>Ctrl+Z</dt>
             <dd>Undo</dd>
           </dl>
-        </minnow-dialog>
+        </gs-dialog>
 
         <script>
           document
@@ -181,13 +181,13 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: label</h2>
-        <minnow-button id="signout-open">Sign out</minnow-button>
+        <gs-button id="signout-open">Sign out</gs-button>
 
-        <minnow-dialog id="signout-dialog" label="Sign out" no-close-button>
+        <gs-dialog id="signout-dialog" label="Sign out" no-close-button>
           <p>Sign out of all devices?</p>
-          <minnow-button slot="footer" id="signout-cancel">Cancel</minnow-button>
-          <minnow-button slot="footer" id="signout-yes">Sign out</minnow-button>
-        </minnow-dialog>
+          <gs-button slot="footer" id="signout-cancel">Cancel</gs-button>
+          <gs-button slot="footer" id="signout-yes">Sign out</gs-button>
+        </gs-dialog>
 
         <script>
           const signoutDialog = document.querySelector('#signout-dialog');
@@ -205,12 +205,12 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <minnow-button id="rtl-open">حذف الملف</minnow-button>
-          <minnow-dialog id="rtl-dialog" close-label="إغلاق">
+          <gs-button id="rtl-open">حذف الملف</gs-button>
+          <gs-dialog id="rtl-dialog" close-label="إغلاق">
             <h2 slot="heading">حذف الملف؟</h2>
             <p>لا يمكن التراجع عن هذا الإجراء.</p>
-            <minnow-button slot="footer" id="rtl-cancel">إلغاء</minnow-button>
-          </minnow-dialog>
+            <gs-button slot="footer" id="rtl-cancel">إلغاء</gs-button>
+          </gs-dialog>
         </div>
 
         <script>
@@ -225,16 +225,16 @@
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .wide-dialog {
-            --minnow-dialog-inline-size: 40rem;
-            --minnow-dialog-radius: 4px;
-            --minnow-dialog-padding: 2rem;
+            --gs-dialog-inline-size: 40rem;
+            --gs-dialog-radius: 4px;
+            --gs-dialog-padding: 2rem;
           }
         </style>
-        <minnow-button id="wide-open">Open</minnow-button>
-        <minnow-dialog id="wide-dialog" class="wide-dialog">
+        <gs-button id="wide-open">Open</gs-button>
+        <gs-dialog id="wide-dialog" class="wide-dialog">
           <h2 slot="heading">Wider, squarer, roomier</h2>
           <p>This dialog sets three component tokens.</p>
-        </minnow-dialog>
+        </gs-dialog>
         <script>
           document
             .querySelector('#wide-open')
@@ -245,16 +245,16 @@
         <h2 class="stage9-label">Example: theming-parts</h2>
         <style>
           .ruled-dialog::part(footer) {
-            border-block-start: 1px solid var(--minnow-color-border-subtle);
+            border-block-start: 1px solid var(--gs-color-border-subtle);
             padding-block-start: 1rem;
           }
         </style>
-        <minnow-button id="ruled-open">Open</minnow-button>
-        <minnow-dialog id="ruled-dialog" class="ruled-dialog">
+        <gs-button id="ruled-open">Open</gs-button>
+        <gs-dialog id="ruled-dialog" class="ruled-dialog">
           <h2 slot="heading">A ruled footer</h2>
           <p>The footer has a line above it.</p>
-          <minnow-button slot="footer" id="ruled-ok">OK</minnow-button>
-        </minnow-dialog>
+          <gs-button slot="footer" id="ruled-ok">OK</gs-button>
+        </gs-dialog>
         <script>
           const ruledDialog = document.querySelector('#ruled-dialog');
           document.querySelector('#ruled-open').addEventListener('click', () => ruledDialog.show());

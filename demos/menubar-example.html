@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,81 +56,79 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <minnow-menubar label="Editor">
-          <minnow-menu-item>File</minnow-menu-item>
-          <minnow-menu>
-            <minnow-menu-item keyshortcuts="Control+N"
-              >New<span slot="end">Ctrl+N</span></minnow-menu-item
-            >
-            <minnow-menu-item keyshortcuts="Control+O"
-              >Open…<span slot="end">Ctrl+O</span></minnow-menu-item
+        <gs-menubar label="Editor">
+          <gs-menu-item>File</gs-menu-item>
+          <gs-menu>
+            <gs-menu-item keyshortcuts="Control+N">New<span slot="end">Ctrl+N</span></gs-menu-item>
+            <gs-menu-item keyshortcuts="Control+O"
+              >Open…<span slot="end">Ctrl+O</span></gs-menu-item
             >
             <hr />
-            <minnow-menu-item>Export as PDF…</minnow-menu-item>
-          </minnow-menu>
-          <minnow-menu-item>Edit</minnow-menu-item>
-          <minnow-menu>
-            <minnow-menu-item>Undo</minnow-menu-item>
-            <minnow-menu-item>Redo</minnow-menu-item>
+            <gs-menu-item>Export as PDF…</gs-menu-item>
+          </gs-menu>
+          <gs-menu-item>Edit</gs-menu-item>
+          <gs-menu>
+            <gs-menu-item>Undo</gs-menu-item>
+            <gs-menu-item>Redo</gs-menu-item>
             <hr />
-            <minnow-menu-item>Cut</minnow-menu-item>
-            <minnow-menu-item>Copy</minnow-menu-item>
-            <minnow-menu-item>Paste</minnow-menu-item>
-          </minnow-menu>
-          <minnow-menu-item>Help</minnow-menu-item>
-        </minnow-menubar>
+            <gs-menu-item>Cut</gs-menu-item>
+            <gs-menu-item>Copy</gs-menu-item>
+            <gs-menu-item>Paste</gs-menu-item>
+          </gs-menu>
+          <gs-menu-item>Help</gs-menu-item>
+        </gs-menubar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: submenus</h2>
-        <minnow-menubar label="Document">
-          <minnow-menu-item>File</minnow-menu-item>
-          <minnow-menu>
-            <minnow-menu-item>New</minnow-menu-item>
-            <minnow-menu-item>Open recent</minnow-menu-item>
-            <minnow-menu>
-              <minnow-menu-item>Quarterly report.pdf</minnow-menu-item>
-              <minnow-menu-item>Budget.xlsx</minnow-menu-item>
-              <minnow-menu-item>Team photo.jpg</minnow-menu-item>
-            </minnow-menu>
-            <minnow-menu-item>Share</minnow-menu-item>
-            <minnow-menu>
-              <minnow-menu-item>Copy link</minnow-menu-item>
-              <minnow-menu-item>Email…</minnow-menu-item>
-            </minnow-menu>
-          </minnow-menu>
-          <minnow-menu-item>Help</minnow-menu-item>
-        </minnow-menubar>
+        <gs-menubar label="Document">
+          <gs-menu-item>File</gs-menu-item>
+          <gs-menu>
+            <gs-menu-item>New</gs-menu-item>
+            <gs-menu-item>Open recent</gs-menu-item>
+            <gs-menu>
+              <gs-menu-item>Quarterly report.pdf</gs-menu-item>
+              <gs-menu-item>Budget.xlsx</gs-menu-item>
+              <gs-menu-item>Team photo.jpg</gs-menu-item>
+            </gs-menu>
+            <gs-menu-item>Share</gs-menu-item>
+            <gs-menu>
+              <gs-menu-item>Copy link</gs-menu-item>
+              <gs-menu-item>Email…</gs-menu-item>
+            </gs-menu>
+          </gs-menu>
+          <gs-menu-item>Help</gs-menu-item>
+        </gs-menubar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: checkable</h2>
-        <minnow-menubar label="Viewer">
-          <minnow-menu-item>View</minnow-menu-item>
-          <minnow-menu>
-            <minnow-menu-item type="checkbox" checked>Ruler</minnow-menu-item>
-            <minnow-menu-item type="checkbox">Grid</minnow-menu-item>
-            <minnow-menu-group label="Zoom">
-              <minnow-menu-item type="radio">50%</minnow-menu-item>
-              <minnow-menu-item type="radio" checked>100%</minnow-menu-item>
-              <minnow-menu-item type="radio">200%</minnow-menu-item>
-            </minnow-menu-group>
-          </minnow-menu>
-        </minnow-menubar>
+        <gs-menubar label="Viewer">
+          <gs-menu-item>View</gs-menu-item>
+          <gs-menu>
+            <gs-menu-item type="checkbox" checked>Ruler</gs-menu-item>
+            <gs-menu-item type="checkbox">Grid</gs-menu-item>
+            <gs-menu-group label="Zoom">
+              <gs-menu-item type="radio">50%</gs-menu-item>
+              <gs-menu-item type="radio" checked>100%</gs-menu-item>
+              <gs-menu-item type="radio">200%</gs-menu-item>
+            </gs-menu-group>
+          </gs-menu>
+        </gs-menubar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: events</h2>
-        <minnow-menubar id="app-menu" label="App">
-          <minnow-menu-item>Theme</minnow-menu-item>
-          <minnow-menu>
-            <minnow-menu-item type="radio" value="light" checked>Light</minnow-menu-item>
-            <minnow-menu-item type="radio" value="dark">Dark</minnow-menu-item>
-          </minnow-menu>
-          <minnow-menu-item value="about">About</minnow-menu-item>
-        </minnow-menubar>
+        <gs-menubar id="app-menu" label="App">
+          <gs-menu-item>Theme</gs-menu-item>
+          <gs-menu>
+            <gs-menu-item type="radio" value="light" checked>Light</gs-menu-item>
+            <gs-menu-item type="radio" value="dark">Dark</gs-menu-item>
+          </gs-menu>
+          <gs-menu-item value="about">About</gs-menu-item>
+        </gs-menubar>
         <p id="app-menu-status">Choose something.</p>
         <script>
           {
             const bar = document.querySelector('#app-menu');
-            bar.addEventListener('minnow-select', (event) => {
+            bar.addEventListener('gs-select', (event) => {
               document.querySelector('#app-menu-status').textContent =
                 `Chose: ${event.detail.value}`;
             });
@@ -139,65 +137,65 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: disabled</h2>
-        <minnow-menubar label="Editor">
-          <minnow-menu-item>Edit</minnow-menu-item>
-          <minnow-menu>
-            <minnow-menu-item disabled>Undo</minnow-menu-item>
-            <minnow-menu-item>Redo</minnow-menu-item>
-          </minnow-menu>
-          <minnow-menu-item disabled>Table</minnow-menu-item>
-          <minnow-menu>
-            <minnow-menu-item>Insert row</minnow-menu-item>
-          </minnow-menu>
-        </minnow-menubar>
+        <gs-menubar label="Editor">
+          <gs-menu-item>Edit</gs-menu-item>
+          <gs-menu>
+            <gs-menu-item disabled>Undo</gs-menu-item>
+            <gs-menu-item>Redo</gs-menu-item>
+          </gs-menu>
+          <gs-menu-item disabled>Table</gs-menu-item>
+          <gs-menu>
+            <gs-menu-item>Insert row</gs-menu-item>
+          </gs-menu>
+        </gs-menubar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: vertical</h2>
-        <minnow-menubar label="Tools" orientation="vertical" class="mn-max-width--xs">
-          <minnow-menu-item>Shapes</minnow-menu-item>
-          <minnow-menu>
-            <minnow-menu-item>Rectangle</minnow-menu-item>
-            <minnow-menu-item>Ellipse</minnow-menu-item>
-          </minnow-menu>
-          <minnow-menu-item>Text</minnow-menu-item>
-          <minnow-menu>
-            <minnow-menu-item>Heading</minnow-menu-item>
-            <minnow-menu-item>Paragraph</minnow-menu-item>
-          </minnow-menu>
-        </minnow-menubar>
+        <gs-menubar label="Tools" orientation="vertical" class="gs-max-width--xs">
+          <gs-menu-item>Shapes</gs-menu-item>
+          <gs-menu>
+            <gs-menu-item>Rectangle</gs-menu-item>
+            <gs-menu-item>Ellipse</gs-menu-item>
+          </gs-menu>
+          <gs-menu-item>Text</gs-menu-item>
+          <gs-menu>
+            <gs-menu-item>Heading</gs-menu-item>
+            <gs-menu-item>Paragraph</gs-menu-item>
+          </gs-menu>
+        </gs-menubar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <minnow-menubar label="المحرر">
-            <minnow-menu-item>ملف</minnow-menu-item>
-            <minnow-menu>
-              <minnow-menu-item>جديد</minnow-menu-item>
-              <minnow-menu-item>فتح…</minnow-menu-item>
-            </minnow-menu>
-            <minnow-menu-item>تحرير</minnow-menu-item>
-            <minnow-menu>
-              <minnow-menu-item>تراجع</minnow-menu-item>
-            </minnow-menu>
-          </minnow-menubar>
+          <gs-menubar label="المحرر">
+            <gs-menu-item>ملف</gs-menu-item>
+            <gs-menu>
+              <gs-menu-item>جديد</gs-menu-item>
+              <gs-menu-item>فتح…</gs-menu-item>
+            </gs-menu>
+            <gs-menu-item>تحرير</gs-menu-item>
+            <gs-menu>
+              <gs-menu-item>تراجع</gs-menu-item>
+            </gs-menu>
+          </gs-menubar>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .quiet-bar {
-            --minnow-menubar-border-width: 0px;
-            --minnow-menubar-bg: transparent;
-            --minnow-menu-radius: 0.25rem;
+            --gs-menubar-border-width: 0px;
+            --gs-menubar-bg: transparent;
+            --gs-menu-radius: 0.25rem;
           }
         </style>
-        <minnow-menubar class="quiet-bar" label="Editor">
-          <minnow-menu-item>File</minnow-menu-item>
-          <minnow-menu>
-            <minnow-menu-item>New</minnow-menu-item>
-          </minnow-menu>
-          <minnow-menu-item>Help</minnow-menu-item>
-        </minnow-menubar>
+        <gs-menubar class="quiet-bar" label="Editor">
+          <gs-menu-item>File</gs-menu-item>
+          <gs-menu>
+            <gs-menu-item>New</gs-menu-item>
+          </gs-menu>
+          <gs-menu-item>Help</gs-menu-item>
+        </gs-menubar>
       </div>
       <p><input aria-label="End here" /></p>
     </main>

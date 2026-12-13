@@ -2,8 +2,8 @@ import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
 import { styles as tagStyles, groupStyles } from './tag.styles.js';
-import { MinnowTag, TAG_VARIANTS } from './tag.js';
-import { MinnowTagGroup } from './tag-group.js';
+import { GsTag, TAG_VARIANTS } from './tag.js';
+import { GsTagGroup } from './tag-group.js';
 import { isTagItem, tagItem } from './tag-item.js';
 import { lookup, registerTranslation } from '../../internal/localize.js';
 import { resetVariantWarnings } from '../../internal/variant.js';
@@ -33,12 +33,12 @@ const ariaAttributes = (el: Element): string =>
     .filter((n) => n === 'role' || n.startsWith('aria-'))
     .join();
 
-describe('minnow-tag (scaffold)', () => {
+describe('gs-tag (scaffold)', () => {
   it('registers, renders its base and label parts, and starts with the approved defaults', async () => {
-    const el = await fixture<MinnowTag>(html`<minnow-tag>Apples</minnow-tag>`);
+    const el = await fixture<GsTag>(html`<gs-tag>Apples</gs-tag>`);
 
-    await expect(customElements.get('minnow-tag') === MinnowTag).to.equal(true);
-    await expect(el instanceof MinnowTag).to.equal(true);
+    await expect(customElements.get('gs-tag') === GsTag).to.equal(true);
+    await expect(el instanceof GsTag).to.equal(true);
     await expect(el.shadowRoot!.querySelector('[part="base"]') !== null).to.equal(true);
     await expect(el.shadowRoot!.querySelector('[part="label"] slot') !== null).to.equal(true);
     await expect(el.shadowRoot!.delegatesFocus).to.equal(true);
@@ -54,10 +54,10 @@ describe('minnow-tag (scaffold)', () => {
   });
 
   it('reads its attributes and reflects removable, disabled, and variant', async () => {
-    const el = await fixture<MinnowTag>(html`
-      <minnow-tag removable disabled variant="warning" value="size-m" remove-label="Remove size M">
+    const el = await fixture<GsTag>(html`
+      <gs-tag removable disabled variant="warning" value="size-m" remove-label="Remove size M">
         Size: M
-      </minnow-tag>
+      </gs-tag>
     `);
 
     await expect(el.removable).to.equal(true);
@@ -82,8 +82,8 @@ describe('minnow-tag (scaffold)', () => {
   it('reads an unknown variant as neutral and warns once per page', async () => {
     resetVariantWarnings();
     const seen = await warnings(async () => {
-      const a = await fixture<MinnowTag>(html`<minnow-tag variant="ghost">A</minnow-tag>`);
-      const b = await fixture<MinnowTag>(html`<minnow-tag variant="primary">B</minnow-tag>`);
+      const a = await fixture<GsTag>(html`<gs-tag variant="ghost">A</gs-tag>`);
+      const b = await fixture<GsTag>(html`<gs-tag variant="primary">B</gs-tag>`);
       await expect(a.variant).to.equal(undefined);
       await expect(b.variant).to.equal(undefined);
       // The author's attribute is left as written.
@@ -95,7 +95,7 @@ describe('minnow-tag (scaffold)', () => {
   });
 
   it('exposes the package-internal hook the group uses', async () => {
-    const el = await fixture<MinnowTag>(html`<minnow-tag>Apples</minnow-tag>`);
+    const el = await fixture<GsTag>(html`<gs-tag>Apples</gs-tag>`);
     await expect(isTagItem(el)).to.equal(true);
     await expect(isTagItem(document.createElement('span'))).to.equal(false);
   });
@@ -106,27 +106,23 @@ describe('minnow-tag (scaffold)', () => {
   });
 });
 
-describe('minnow-tag-group (scaffold)', () => {
+describe('gs-tag-group (scaffold)', () => {
   it('is registered by the tag module, renders its base part, and starts with the defaults', async () => {
-    const el = await fixture<MinnowTagGroup>(html`
-      <minnow-tag-group
-        ><minnow-tag>Apples</minnow-tag><minnow-tag>Pears</minnow-tag></minnow-tag-group
-      >
+    const el = await fixture<GsTagGroup>(html`
+      <gs-tag-group><gs-tag>Apples</gs-tag><gs-tag>Pears</gs-tag></gs-tag-group>
     `);
 
-    await expect(customElements.get('minnow-tag-group') === MinnowTagGroup).to.equal(true);
+    await expect(customElements.get('gs-tag-group') === GsTagGroup).to.equal(true);
     await expect(el.shadowRoot!.querySelector('[part="base"] slot') !== null).to.equal(true);
     await expect(el.label).to.equal('');
     await expect(el.statusFormatter).to.equal(undefined);
     await expect(el.getAttributeNames().join()).to.equal('');
     await expect(ariaAttributes(el)).to.equal('');
-    await expect(el.querySelectorAll('minnow-tag').length).to.equal(2);
+    await expect(el.querySelectorAll('gs-tag').length).to.equal(2);
   });
 
   it('reads its label attribute', async () => {
-    const el = await fixture<MinnowTagGroup>(
-      html`<minnow-tag-group label="Filters"></minnow-tag-group>`,
-    );
+    const el = await fixture<GsTagGroup>(html`<gs-tag-group label="Filters"></gs-tag-group>`);
     await expect(el.label).to.equal('Filters');
   });
 });
@@ -135,23 +131,23 @@ describe('minnow-tag-group (scaffold)', () => {
 // read in Chromium's tree through CDP (tag.spec.md, Stage 4 results); axe covers each state.
 
 /** The shadow remove button, or null. */
-const removeButton = (el: MinnowTag): HTMLButtonElement | null =>
+const removeButton = (el: GsTag): HTMLButtonElement | null =>
   el.shadowRoot!.querySelector<HTMLButtonElement>('button[part="remove"]');
 
 /** The element's ElementInternals, read for tests only. */
 const internalsOf = (el: Element): ElementInternals =>
   (el as unknown as { internals: ElementInternals }).internals;
 
-describe('minnow-tag semantics', () => {
+describe('gs-tag semantics', () => {
   it('is a list item inside a group and has no role on its own', async () => {
     const wrapper = await fixture<HTMLElement>(html`
       <div>
-        <minnow-tag-group label="Fruit"><minnow-tag id="in">Apples</minnow-tag></minnow-tag-group>
-        <minnow-tag id="out">Pears</minnow-tag>
+        <gs-tag-group label="Fruit"><gs-tag id="in">Apples</gs-tag></gs-tag-group>
+        <gs-tag id="out">Pears</gs-tag>
       </div>
     `);
-    const inside = wrapper.querySelector<MinnowTag>('#in')!;
-    const outside = wrapper.querySelector<MinnowTag>('#out')!;
+    const inside = wrapper.querySelector<GsTag>('#in')!;
+    const outside = wrapper.querySelector<GsTag>('#out')!;
     await expect(String(internalsOf(inside).role)).to.equal('listitem');
     await expect(inside.matches(':state(in-group)')).to.equal(true);
     await expect(String(internalsOf(outside).role)).to.equal('null');
@@ -165,7 +161,7 @@ describe('minnow-tag semantics', () => {
   });
 
   it('renders a remove button only when removable, named from the text', async () => {
-    const el = await fixture<MinnowTag>(html`<minnow-tag> Color: red </minnow-tag>`);
+    const el = await fixture<GsTag>(html`<gs-tag> Color: red </gs-tag>`);
     await expect(removeButton(el) === null).to.equal(true);
 
     el.removable = true;
@@ -180,7 +176,7 @@ describe('minnow-tag semantics', () => {
   });
 
   it('keeps the remove button name in step with the text', async () => {
-    const el = await fixture<MinnowTag>(html`<minnow-tag removable>Apples</minnow-tag>`);
+    const el = await fixture<GsTag>(html`<gs-tag removable>Apples</gs-tag>`);
     el.textContent = 'Pears';
     await new Promise((resolve) => setTimeout(resolve));
     await el.updateComplete;
@@ -188,8 +184,8 @@ describe('minnow-tag semantics', () => {
   });
 
   it('uses remove-label as the whole name when set', async () => {
-    const el = await fixture<MinnowTag>(
-      html`<minnow-tag removable remove-label="Remove filter: size M">Size: M</minnow-tag>`,
+    const el = await fixture<GsTag>(
+      html`<gs-tag removable remove-label="Remove filter: size M">Size: M</gs-tag>`,
     );
     await expect(removeButton(el)!.getAttribute('aria-label')).to.equal('Remove filter: size M');
     el.removeLabel = undefined;
@@ -198,7 +194,7 @@ describe('minnow-tag semantics', () => {
   });
 
   it('disables the remove button when disabled', async () => {
-    const el = await fixture<MinnowTag>(html`<minnow-tag removable disabled>Apples</minnow-tag>`);
+    const el = await fixture<GsTag>(html`<gs-tag removable disabled>Apples</gs-tag>`);
     await expect(removeButton(el)!.disabled).to.equal(true);
     await expect(el[tagItem]() === null).to.equal(true);
     el.disabled = false;
@@ -208,12 +204,12 @@ describe('minnow-tag semantics', () => {
   });
 
   it('shows the start part only with content, and leaves it out of the name', async () => {
-    const plain = await fixture<MinnowTag>(html`<minnow-tag removable>Apples</minnow-tag>`);
+    const plain = await fixture<GsTag>(html`<gs-tag removable>Apples</gs-tag>`);
     await expect(plain.shadowRoot!.querySelector<HTMLElement>('[part="start"]')!.hidden).to.equal(
       true,
     );
-    const icon = await fixture<MinnowTag>(
-      html`<minnow-tag removable><span slot="start" aria-hidden="true">★</span>Apples</minnow-tag>`,
+    const icon = await fixture<GsTag>(
+      html`<gs-tag removable><span slot="start" aria-hidden="true">★</span>Apples</gs-tag>`,
     );
     await expect(icon.shadowRoot!.querySelector<HTMLElement>('[part="start"]')!.hidden).to.equal(
       false,
@@ -223,17 +219,17 @@ describe('minnow-tag semantics', () => {
 
   it('warns once per page about a tag with no text', async () => {
     const seen = await warnings(async () => {
-      await fixture<MinnowTag>(html`<minnow-tag removable></minnow-tag>`);
-      await fixture<MinnowTag>(html`<minnow-tag></minnow-tag>`);
+      await fixture<GsTag>(html`<gs-tag removable></gs-tag>`);
+      await fixture<GsTag>(html`<gs-tag></gs-tag>`);
     });
     await expect(seen.filter((w) => w.includes('has no text')).length).to.equal(1);
   });
 });
 
-describe('minnow-tag-group semantics', () => {
+describe('gs-tag-group semantics', () => {
   it('is a list named by label, with an empty status region', async () => {
-    const el = await fixture<MinnowTagGroup>(html`
-      <minnow-tag-group label="Filters"><minnow-tag removable>Apples</minnow-tag></minnow-tag-group>
+    const el = await fixture<GsTagGroup>(html`
+      <gs-tag-group label="Filters"><gs-tag removable>Apples</gs-tag></gs-tag-group>
     `);
     await expect(String(internalsOf(el).role)).to.equal('list');
     await expect(String(internalsOf(el).ariaLabel)).to.equal('Filters');
@@ -247,48 +243,44 @@ describe('minnow-tag-group semantics', () => {
   });
 });
 
-describe('minnow-tag axe', () => {
+describe('gs-tag axe', () => {
   const states: Array<[string, ReturnType<typeof html>]> = [
     [
       'a group named by a heading, with removable, disabled, and fixed tags',
       html`<h2 id="filters">Filters</h2>
-        <minnow-tag-group aria-labelledby="filters">
-          <minnow-tag removable>Color: red</minnow-tag>
-          <minnow-tag removable disabled>Size: M</minnow-tag>
-          <minnow-tag>Design</minnow-tag>
-        </minnow-tag-group>`,
+        <gs-tag-group aria-labelledby="filters">
+          <gs-tag removable>Color: red</gs-tag>
+          <gs-tag removable disabled>Size: M</gs-tag>
+          <gs-tag>Design</gs-tag>
+        </gs-tag-group>`,
     ],
     [
       'every tone, removable and fixed',
-      html`<minnow-tag-group label="Tones">
+      html`<gs-tag-group label="Tones">
         ${TAG_VARIANTS.map(
           (v) =>
-            html`<minnow-tag removable variant=${v}>${v}</minnow-tag
-              ><minnow-tag variant=${v}>${v}</minnow-tag>`,
+            html`<gs-tag removable variant=${v}>${v}</gs-tag><gs-tag variant=${v}>${v}</gs-tag>`,
         )}
-      </minnow-tag-group>`,
+      </gs-tag-group>`,
     ],
     [
       'remove-label and a start icon',
-      html`<minnow-tag-group label="Keywords">
-        <minnow-tag removable remove-label="Remove keyword Beta"
-          ><span slot="start" aria-hidden="true">★</span>Beta</minnow-tag
+      html`<gs-tag-group label="Keywords">
+        <gs-tag removable remove-label="Remove keyword Beta"
+          ><span slot="start" aria-hidden="true">★</span>Beta</gs-tag
         >
-      </minnow-tag-group>`,
+      </gs-tag-group>`,
     ],
-    ['an empty group', html`<minnow-tag-group label="Filters"></minnow-tag-group>`],
-    [
-      'standalone tags',
-      html`<p>Owner: <minnow-tag removable>Ana</minnow-tag> <minnow-tag>Team</minnow-tag></p>`,
-    ],
+    ['an empty group', html`<gs-tag-group label="Filters"></gs-tag-group>`],
+    ['standalone tags', html`<p>Owner: <gs-tag removable>Ana</gs-tag> <gs-tag>Team</gs-tag></p>`],
   ];
   for (const [name, markup] of states) {
     it(`passes: ${name}`, async () => {
       const wrapper = await fixture<HTMLElement>(html`<div>${markup}</div>`);
       await Promise.all(
-        [
-          ...wrapper.querySelectorAll<MinnowTag | MinnowTagGroup>('minnow-tag, minnow-tag-group'),
-        ].map((el) => el.updateComplete),
+        [...wrapper.querySelectorAll<GsTag | GsTagGroup>('gs-tag, gs-tag-group')].map(
+          (el) => el.updateComplete,
+        ),
       );
       await expect(wrapper).to.be.accessible();
     });
@@ -296,7 +288,7 @@ describe('minnow-tag axe', () => {
 });
 
 // Stage 5: removal, keyboard, and focus (tag.spec.md, Keyboard and Focus rules; decisions B, D, E,
-// F). The page removes a tag on minnow-remove (decision B); these tests do it the way the docs do.
+// F). The page removes a tag on gs-remove (decision B); these tests do it the way the docs do.
 
 const frames = async (n = 2): Promise<void> => {
   for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r));
@@ -307,29 +299,29 @@ function focused(): string {
   let el = document.activeElement;
   while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
   if (!el || el === document.body) return 'body';
-  if (el.localName === 'minnow-tag-group') return 'group';
+  if (el.localName === 'gs-tag-group') return 'group';
   return el.getAttribute('aria-label') ?? el.id ?? el.localName;
 }
 
-const statusOf = (el: MinnowTagGroup): string =>
+const statusOf = (el: GsTagGroup): string =>
   el.shadowRoot!.querySelector('[role="status"]')!.textContent.trim();
 
-const tagsOf = (el: MinnowTagGroup): MinnowTag[] => [...el.querySelectorAll('minnow-tag')];
+const tagsOf = (el: GsTagGroup): GsTag[] => [...el.querySelectorAll('gs-tag')];
 
-/** A group between two fields; the page removes a tag on minnow-remove unless `remove` is false. */
-async function removableGroup(tags: string, remove = true): Promise<MinnowTagGroup> {
+/** A group between two fields; the page removes a tag on gs-remove unless `remove` is false. */
+async function removableGroup(tags: string, remove = true): Promise<GsTagGroup> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-  wrapper.innerHTML = `<input id="before" aria-label="before" /><minnow-tag-group label="Filters">${tags}</minnow-tag-group><input id="after" aria-label="after" />`;
-  const el = wrapper.querySelector('minnow-tag-group')!;
+  wrapper.innerHTML = `<input id="before" aria-label="before" /><gs-tag-group label="Filters">${tags}</gs-tag-group><input id="after" aria-label="after" />`;
+  const el = wrapper.querySelector('gs-tag-group')!;
   await Promise.all(tagsOf(el).map((t) => t.updateComplete));
-  if (remove) el.addEventListener('minnow-remove', (e) => (e.target as Element).remove());
+  if (remove) el.addEventListener('gs-remove', (e) => (e.target as Element).remove());
   return el;
 }
 
-const FOUR = `<minnow-tag removable value="a">A</minnow-tag><minnow-tag removable value="b">B</minnow-tag><minnow-tag removable value="c">C</minnow-tag><minnow-tag removable value="d">D</minnow-tag>`;
+const FOUR = `<gs-tag removable value="a">A</gs-tag><gs-tag removable value="b">B</gs-tag><gs-tag removable value="c">C</gs-tag><gs-tag removable value="d">D</gs-tag>`;
 
 /** Removes `tag` from the keyboard: focus its remove button, press Enter. */
-async function removeWithEnter(tag: MinnowTag): Promise<void> {
+async function removeWithEnter(tag: GsTag): Promise<void> {
   removeButton(tag)!.focus();
   await sendKeys({ press: 'Enter' });
 }
@@ -346,14 +338,12 @@ async function buttonsAreTabStops(): Promise<boolean> {
   return stops;
 }
 
-describe('minnow-tag removal and keyboard', () => {
-  it("Click: minnow-remove fires once, after the page's click listeners, with the value", async () => {
-    const el = await fixture<MinnowTag>(
-      html`<minnow-tag removable value="apples">Apples</minnow-tag>`,
-    );
+describe('gs-tag removal and keyboard', () => {
+  it("Click: gs-remove fires once, after the page's click listeners, with the value", async () => {
+    const el = await fixture<GsTag>(html`<gs-tag removable value="apples">Apples</gs-tag>`);
     const seen: string[] = [];
     el.addEventListener('click', () => seen.push('click'));
-    el.addEventListener('minnow-remove', (e) => {
+    el.addEventListener('gs-remove', (e) => {
       seen.push(`remove:${e.detail.value}:${e.bubbles}:${e.composed}:${e.cancelable}`);
     });
     removeButton(el)!.click();
@@ -361,20 +351,20 @@ describe('minnow-tag removal and keyboard', () => {
     await expect(el.isConnected).to.equal(true); // the page removes it (decision B)
   });
 
-  it('A canceled click fires no minnow-remove', async () => {
-    const el = await fixture<MinnowTag>(html`<minnow-tag removable>Apples</minnow-tag>`);
+  it('A canceled click fires no gs-remove', async () => {
+    const el = await fixture<GsTag>(html`<gs-tag removable>Apples</gs-tag>`);
     let fired = 0;
     el.addEventListener('click', (e) => e.preventDefault());
-    el.addEventListener('minnow-remove', () => fired++);
+    el.addEventListener('gs-remove', () => fired++);
     removeButton(el)!.click();
     await new Promise((r) => setTimeout(r, 10));
     await expect(fired).to.equal(0);
   });
 
-  it('Enter and Space on the remove button each fire minnow-remove once', async () => {
-    const el = await fixture<MinnowTag>(html`<minnow-tag removable>Apples</minnow-tag>`);
+  it('Enter and Space on the remove button each fire gs-remove once', async () => {
+    const el = await fixture<GsTag>(html`<gs-tag removable>Apples</gs-tag>`);
     let fired = 0;
-    el.addEventListener('minnow-remove', () => fired++);
+    el.addEventListener('gs-remove', () => fired++);
     removeButton(el)!.focus();
     await sendKeys({ press: 'Enter' });
     await expect(fired).to.equal(1);
@@ -383,9 +373,9 @@ describe('minnow-tag removal and keyboard', () => {
   });
 
   it('A disabled tag fires nothing, and a fixed tag has nothing to activate', async () => {
-    const el = await fixture<MinnowTag>(html`<minnow-tag removable disabled>Apples</minnow-tag>`);
+    const el = await fixture<GsTag>(html`<gs-tag removable disabled>Apples</gs-tag>`);
     let fired = 0;
-    el.addEventListener('minnow-remove', () => fired++);
+    el.addEventListener('gs-remove', () => fired++);
     removeButton(el)!.click();
     el.focus();
     await sendKeys({ press: 'Enter' });
@@ -394,9 +384,9 @@ describe('minnow-tag removal and keyboard', () => {
 
   it('focus() reaches the remove button; on a fixed tag it does nothing', async () => {
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div><minnow-tag removable>Apples</minnow-tag><minnow-tag>Pears</minnow-tag></div>`,
+      html`<div><gs-tag removable>Apples</gs-tag><gs-tag>Pears</gs-tag></div>`,
     );
-    const [removable, fixed] = [...wrapper.querySelectorAll('minnow-tag')];
+    const [removable, fixed] = [...wrapper.querySelectorAll('gs-tag')];
     await removable.updateComplete;
     removable.focus();
     await expect(focused()).to.equal('Remove Apples');
@@ -407,7 +397,7 @@ describe('minnow-tag removal and keyboard', () => {
   it('Tab and Shift+Tab: one stop per enabled remove button; fixed and disabled tags are skipped (where native buttons are stops)', async () => {
     if (!(await buttonsAreTabStops())) return;
     const el = await removableGroup(
-      `<minnow-tag removable>A</minnow-tag><minnow-tag>B</minnow-tag><minnow-tag removable disabled>C</minnow-tag><minnow-tag removable>D</minnow-tag>`,
+      `<gs-tag removable>A</gs-tag><gs-tag>B</gs-tag><gs-tag removable disabled>C</gs-tag><gs-tag removable>D</gs-tag>`,
     );
     const root = el.parentElement!;
     root.querySelector<HTMLInputElement>('#before')!.focus();
@@ -426,7 +416,7 @@ describe('minnow-tag removal and keyboard', () => {
   });
 });
 
-describe('minnow-tag-group focus after removal', () => {
+describe('gs-tag-group focus after removal', () => {
   it('first, middle, and last tag: focus moves to the next remove button, else the previous', async () => {
     const el = await removableGroup(FOUR);
     const seen: string[] = [];
@@ -440,7 +430,7 @@ describe('minnow-tag-group focus after removal', () => {
 
   it('skips fixed, disabled, and hidden neighbors', async () => {
     const el = await removableGroup(
-      `<minnow-tag removable>A</minnow-tag><minnow-tag>B</minnow-tag><minnow-tag removable disabled>C</minnow-tag><minnow-tag removable hidden>D</minnow-tag><minnow-tag removable>E</minnow-tag><minnow-tag removable>F</minnow-tag>`,
+      `<gs-tag removable>A</gs-tag><gs-tag>B</gs-tag><gs-tag removable disabled>C</gs-tag><gs-tag removable hidden>D</gs-tag><gs-tag removable>E</gs-tag><gs-tag removable>F</gs-tag>`,
     );
     await removeWithEnter(tagsOf(el)[0]);
     await expect(focused()).to.equal('Remove E');
@@ -449,9 +439,7 @@ describe('minnow-tag-group focus after removal', () => {
   });
 
   it('the only removable tag: focus moves to the group, whose temporary tabindex goes on blur', async () => {
-    const el = await removableGroup(
-      `<minnow-tag>Fixed</minnow-tag><minnow-tag removable>Only</minnow-tag>`,
-    );
+    const el = await removableGroup(`<gs-tag>Fixed</gs-tag><gs-tag removable>Only</gs-tag>`);
     await removeWithEnter(tagsOf(el)[1]);
     await expect(focused()).to.equal('group');
     await expect(el.getAttribute('tabindex')).to.equal('-1');
@@ -461,7 +449,7 @@ describe('minnow-tag-group focus after removal', () => {
 
   it('works when the page listens on the tag itself (the tag is gone before the group hears)', async () => {
     const el = await removableGroup(FOUR, false);
-    for (const tag of tagsOf(el)) tag.addEventListener('minnow-remove', () => tag.remove());
+    for (const tag of tagsOf(el)) tag.addEventListener('gs-remove', () => tag.remove());
     await removeWithEnter(tagsOf(el)[3]);
     await expect(focused()).to.equal('Remove C');
   });
@@ -469,7 +457,7 @@ describe('minnow-tag-group focus after removal', () => {
   it('a later removal moves focus only if it is still on that button (or the body)', async () => {
     const el = await removableGroup(FOUR, false);
     const later: Element[] = [];
-    el.addEventListener('minnow-remove', (e) => later.push(e.target as Element));
+    el.addEventListener('gs-remove', (e) => later.push(e.target as Element));
 
     await removeWithEnter(tagsOf(el)[0]);
     await expect(focused()).to.equal('Remove A'); // not removed yet: focus stays
@@ -485,7 +473,7 @@ describe('minnow-tag-group focus after removal', () => {
     await expect(statusOf(el)).to.equal('B removed'); // announced in any case
   });
 
-  it('a tag removed in code, with no minnow-remove, moves nothing and announces nothing', async () => {
+  it('a tag removed in code, with no gs-remove, moves nothing and announces nothing', async () => {
     const el = await removableGroup(FOUR);
     removeButton(tagsOf(el)[0])!.focus();
     tagsOf(el)[0].remove();
@@ -496,7 +484,7 @@ describe('minnow-tag-group focus after removal', () => {
 
   it('a tag moved rather than removed (a framework reordering) moves nothing and announces nothing', async () => {
     const el = await removableGroup(FOUR, false);
-    el.addEventListener('minnow-remove', (e) => el.append(e.target as Element));
+    el.addEventListener('gs-remove', (e) => el.append(e.target as Element));
     await removeWithEnter(tagsOf(el)[0]);
     await frames(2);
     await expect(
@@ -508,10 +496,10 @@ describe('minnow-tag-group focus after removal', () => {
   });
 });
 
-describe('minnow-tag-group removal status', () => {
+describe('gs-tag-group removal status', () => {
   it('is empty until a removal, then says "<label> removed" (text collapsed) once focus has moved', async () => {
     const el = await removableGroup(
-      `<minnow-tag removable>  Color:\n  red </minnow-tag><minnow-tag removable>Size: M</minnow-tag>`,
+      `<gs-tag removable>  Color:\n  red </gs-tag><gs-tag removable>Size: M</gs-tag>`,
     );
     await expect(statusOf(el)).to.equal('');
     await removeWithEnter(tagsOf(el)[0]);
@@ -533,7 +521,7 @@ describe('minnow-tag-group removal status', () => {
 });
 
 // Stage 6: styling and tokens (tag.spec.md, Tokens; tag.visual.md, sections 2, 3, 6).
-describe('minnow-tag styling', () => {
+describe('gs-tag styling', () => {
   // Components read semantic tokens as fallbacks, so the test file loads the token sheet (CLAUDE.md
   // section 5); transitions are stilled so color reads don't depend on timing.
   before(async () => {
@@ -559,7 +547,7 @@ describe('minnow-tag styling', () => {
     if (!on) return;
     const still = document.createElement('style');
     still.id = 'tag-still';
-    still.textContent = ':root { --minnow-motion-duration-short: 0s; }';
+    still.textContent = ':root { --gs-motion-duration-short: 0s; }';
     document.head.append(still);
   }
 
@@ -585,15 +573,15 @@ describe('minnow-tag styling', () => {
     return (hi + 0.05) / (lo + 0.05);
   }
 
-  const part = (el: MinnowTag, name: string): HTMLElement =>
+  const part = (el: GsTag, name: string): HTMLElement =>
     el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
-  const styleOf = (el: MinnowTag, name = 'base'): CSSStyleDeclaration =>
+  const styleOf = (el: GsTag, name = 'base'): CSSStyleDeclaration =>
     getComputedStyle(part(el, name));
 
-  async function tags(markup: string, attrs = ''): Promise<MinnowTag[]> {
+  async function tags(markup: string, attrs = ''): Promise<GsTag[]> {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<div ${attrs}>${markup}</div>`;
-    const all = [...wrapper.querySelectorAll('minnow-tag')];
+    const all = [...wrapper.querySelectorAll('gs-tag')];
     await Promise.all(all.map((t) => t.updateComplete));
     return all;
   }
@@ -609,7 +597,7 @@ describe('minnow-tag styling', () => {
 
   it('is 24px tall under a tall page line height, with a 24×24 remove circle as its end cap', async () => {
     const [removable, fixed] = await tags(
-      `<minnow-tag removable>Apples</minnow-tag><minnow-tag>Pears</minnow-tag>`,
+      `<gs-tag removable>Apples</gs-tag><gs-tag>Pears</gs-tag>`,
       'style="line-height: 2; font-size: 16px"',
     );
     const box = part(removable, 'base').getBoundingClientRect();
@@ -626,9 +614,7 @@ describe('minnow-tag styling', () => {
   });
 
   it('keeps the remove target at 24px when its size token is set smaller', async () => {
-    const [el] = await tags(
-      `<minnow-tag removable style="--minnow-tag-remove-size: 16px">Apples</minnow-tag>`,
-    );
+    const [el] = await tags(`<gs-tag removable style="--gs-tag-remove-size: 16px">Apples</gs-tag>`);
     const button = part(el, 'remove').getBoundingClientRect();
     await expect(`${button.width}x${button.height}`).to.equal('24x24');
   });
@@ -637,12 +623,9 @@ describe('minnow-tag styling', () => {
     it(`${theme}: each tone's colors come from its tokens; text, ×, and focus ring meet contrast`, async () => {
       const all = await tags(
         ['', ...TAG_VARIANTS]
-          .map(
-            (v) =>
-              `<minnow-tag removable ${v ? `variant="${v}"` : ''}>${v || 'neutral'}</minnow-tag>`,
-          )
+          .map((v) => `<gs-tag removable ${v ? `variant="${v}"` : ''}>${v || 'neutral'}</gs-tag>`)
           .join(''),
-        `data-minnow-theme="${theme}"`,
+        `data-gs-theme="${theme}"`,
       );
       const scope = all[0].parentElement!;
       const results: string[] = [];
@@ -650,14 +633,10 @@ describe('minnow-tag styling', () => {
         const tone = el.variant ?? '';
         const style = styleOf(el);
         const expected = tone
-          ? [
-              `--minnow-color-${tone}-bg`,
-              `--minnow-color-${tone}-fg`,
-              `--minnow-color-${tone}-border`,
-            ]
-          : ['--minnow-color-surface-raised', '--minnow-color-text', '--minnow-color-border'];
+          ? [`--gs-color-${tone}-bg`, `--gs-color-${tone}-fg`, `--gs-color-${tone}-border`]
+          : ['--gs-color-surface-raised', '--gs-color-text', '--gs-color-border'];
         const [bg, fg, border] = expected.map((t) => resolveColor(`var(${t})`, scope));
-        const ring = resolveColor('var(--minnow-focus-ring-color)', scope);
+        const ring = resolveColor('var(--gs-focus-ring-color)', scope);
         const ok =
           style.backgroundColor === bg &&
           style.color === fg &&
@@ -672,9 +651,9 @@ describe('minnow-tag styling', () => {
   }
 
   it('disabled: the tone is dropped for the disabled colors, the edge takes the text color', async () => {
-    const [el] = await tags(`<minnow-tag removable disabled variant="danger">Apples</minnow-tag>`);
-    const bg = resolveColor('var(--minnow-color-disabled-bg)');
-    const fg = resolveColor('var(--minnow-color-disabled-fg)');
+    const [el] = await tags(`<gs-tag removable disabled variant="danger">Apples</gs-tag>`);
+    const bg = resolveColor('var(--gs-color-disabled-bg)');
+    const fg = resolveColor('var(--gs-color-disabled-fg)');
     const style = styleOf(el);
     await expect(
       `${style.backgroundColor === bg} ${style.color === fg} ${style.borderTopColor === fg}`,
@@ -684,10 +663,10 @@ describe('minnow-tag styling', () => {
 
   it('hover fills the remove circle with the text color and draws the × in the background (not when disabled)', async () => {
     const [el, disabled] = await tags(
-      `<minnow-tag removable variant="info">Apples</minnow-tag> <minnow-tag removable disabled>Pears</minnow-tag>`,
+      `<gs-tag removable variant="info">Apples</gs-tag> <gs-tag removable disabled>Pears</gs-tag>`,
       'style="padding: 40px"',
     );
-    const hover = async (tag: MinnowTag) => {
+    const hover = async (tag: GsTag) => {
       const r = part(tag, 'remove').getBoundingClientRect();
       await sendMouse({
         type: 'move',
@@ -708,7 +687,7 @@ describe('minnow-tag styling', () => {
   it('keyboard focus draws the focus ring on the remove button (where buttons are Tab stops)', async () => {
     if (!(await buttonsAreTabStops())) return;
     const [el] = await tags(
-      `<input id="tag-before" aria-label="before" /><minnow-tag removable>Apples</minnow-tag>`,
+      `<input id="tag-before" aria-label="before" /><gs-tag removable>Apples</gs-tag>`,
     );
     document.querySelector<HTMLInputElement>('#tag-before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -716,11 +695,11 @@ describe('minnow-tag styling', () => {
     await expect(`${ring.outlineStyle} ${ring.outlineWidth} ${ring.outlineOffset}`).to.equal(
       'solid 2px 2px',
     );
-    await expect(ring.outlineColor).to.equal(resolveColor('var(--minnow-focus-ring-color)'));
+    await expect(ring.outlineColor).to.equal(resolveColor('var(--gs-focus-ring-color)'));
   });
 
   it('right-to-left: the remove button sits at the inline end (the left)', async () => {
-    const [el] = await tags(`<minnow-tag removable>Apples</minnow-tag>`, 'dir="rtl"');
+    const [el] = await tags(`<gs-tag removable>Apples</gs-tag>`, 'dir="rtl"');
     const button = part(el, 'remove').getBoundingClientRect();
     const label = part(el, 'label').getBoundingClientRect();
     await expect(button.right <= label.left).to.equal(true);
@@ -728,7 +707,7 @@ describe('minnow-tag styling', () => {
 
   it('reflow: a long label wraps inside the tag instead of overflowing a narrow row', async () => {
     const [el, word] = await tags(
-      `<minnow-tag removable>Category: Garden tools and outdoor equipment</minnow-tag><minnow-tag>Averyveryverylongunbrokenwordthatwraps</minnow-tag>`,
+      `<gs-tag removable>Category: Garden tools and outdoor equipment</gs-tag><gs-tag>Averyveryverylongunbrokenwordthatwraps</gs-tag>`,
       'style="inline-size: 160px"',
     );
     for (const tag of [el, word]) {
@@ -747,7 +726,7 @@ describe('minnow-tag styling', () => {
   it('reduced motion: the remove fill eases over the short duration, and not at all when reduced', async () => {
     stillMotion(false);
     try {
-      const [el] = await tags(`<minnow-tag removable>Apples</minnow-tag>`);
+      const [el] = await tags(`<gs-tag removable>Apples</gs-tag>`);
       await expect(styleOf(el, 'remove').transitionDuration).to.equal('0.12s');
       await emulateMedia({ reducedMotion: 'reduce' });
       await expect(styleOf(el, 'remove').transitionDuration).to.equal('0s');
@@ -764,7 +743,7 @@ describe('minnow-tag styling', () => {
 
     it('tones collapse to Canvas / CanvasText with a CanvasText edge; the × is ButtonText; disabled is GrayText', async () => {
       const [tone, disabled] = await tags(
-        `<minnow-tag removable variant="success">Apples</minnow-tag><minnow-tag removable disabled>Pears</minnow-tag>`,
+        `<gs-tag removable variant="success">Apples</gs-tag><gs-tag removable disabled>Pears</gs-tag>`,
       );
       const style = styleOf(tone);
       await expect(style.backgroundColor).to.equal(resolveColor('Canvas'));
@@ -783,16 +762,16 @@ describe('minnow-tag styling', () => {
     const ALL = ['', ...TAG_VARIANTS]
       .map(
         (v) =>
-          `<minnow-tag removable ${v ? `variant="${v}"` : ''}>${v || 'neutral'}</minnow-tag><minnow-tag removable disabled ${v ? `variant="${v}"` : ''}>${v || 'neutral'} off</minnow-tag><minnow-tag ${v ? `variant="${v}"` : ''}><span slot="start" aria-hidden="true">★</span>${v || 'neutral'} fixed</minnow-tag>`,
+          `<gs-tag removable ${v ? `variant="${v}"` : ''}>${v || 'neutral'}</gs-tag><gs-tag removable disabled ${v ? `variant="${v}"` : ''}>${v || 'neutral'} off</gs-tag><gs-tag ${v ? `variant="${v}"` : ''}><span slot="start" aria-hidden="true">★</span>${v || 'neutral'} fixed</gs-tag>`,
       )
       .join('');
 
-    async function page(theme: string, extra = '', markup = ALL): Promise<MinnowTagGroup> {
+    async function page(theme: string, extra = '', markup = ALL): Promise<GsTagGroup> {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-      wrapper.innerHTML = `<div data-minnow-theme="${theme}" ${extra} style="background: var(--minnow-color-surface); color: var(--minnow-color-text); padding: 16px"><h2 id="t-${theme}">Filters</h2><minnow-tag-group aria-labelledby="t-${theme}">${markup}</minnow-tag-group></div>`;
-      const el = wrapper.querySelector('minnow-tag-group')!;
+      wrapper.innerHTML = `<div data-gs-theme="${theme}" ${extra} style="background: var(--gs-color-surface); color: var(--gs-color-text); padding: 16px"><h2 id="t-${theme}">Filters</h2><gs-tag-group aria-labelledby="t-${theme}">${markup}</gs-tag-group></div>`;
+      const el = wrapper.querySelector('gs-tag-group')!;
       await Promise.all(tagsOf(el).map((t) => t.updateComplete));
-      el.addEventListener('minnow-remove', (e) => (e.target as Element).remove());
+      el.addEventListener('gs-remove', (e) => (e.target as Element).remove());
       return el;
     }
 
@@ -818,7 +797,7 @@ describe('minnow-tag styling', () => {
         await expect(scope).to.be.accessible();
         // Every removable tag gone: the group focused.
         for (const tag of tagsOf(el)) if (tag.removable && !tag.disabled) tag.remove();
-        const last = document.createElement('minnow-tag');
+        const last = document.createElement('gs-tag');
         last.removable = true;
         last.textContent = 'last';
         el.append(last);
@@ -845,18 +824,16 @@ describe('minnow-tag styling', () => {
       const el = await page(
         'light',
         '',
-        ALL.replace(/<minnow-tag removable disabled[^>]*>[^<]*<\/minnow-tag>/g, ''),
+        ALL.replace(/<gs-tag removable disabled[^>]*>[^<]*<\/gs-tag>/g, ''),
       );
       await expect(tagsOf(el).some((t) => t.disabled)).to.equal(false);
       await expect(el.parentElement!).to.be.accessible();
     });
   });
 
-  describe('minnow-tag-group styling', () => {
+  describe('gs-tag-group styling', () => {
     it('wraps its tags with an 8px gap on both axes, and keeps 24px when empty', async () => {
-      const el = await fixture<MinnowTagGroup>(
-        html`<minnow-tag-group label="Empty"></minnow-tag-group>`,
-      );
+      const el = await fixture<GsTagGroup>(html`<gs-tag-group label="Empty"></gs-tag-group>`);
       const base = getComputedStyle(el.shadowRoot!.querySelector('[part="base"]')!);
       await expect(`${base.display} ${base.flexWrap} ${base.rowGap} ${base.columnGap}`).to.equal(
         'flex wrap 8px 8px',
@@ -867,7 +844,7 @@ describe('minnow-tag styling', () => {
     });
 
     it('draws the focus ring around its base when it takes focus after the last removal', async () => {
-      const el = await removableGroup(`<minnow-tag removable>Only</minnow-tag>`);
+      const el = await removableGroup(`<gs-tag removable>Only</gs-tag>`);
       await removeWithEnter(tagsOf(el)[0]);
       await expect(focused()).to.equal('group');
       const base = getComputedStyle(el.shadowRoot!.querySelector('[part="base"]')!);
@@ -882,9 +859,9 @@ describe('minnow-tag styling', () => {
 
 // Stage 7: every property and event set in code, and the locale terms (tag.spec.md, API and
 // Built-in text). Removal, focus, and the status are covered by the Stage 5 tests above.
-describe('minnow-tag properties set in code', () => {
+describe('gs-tag properties set in code', () => {
   it('removable shows and hides the remove button, which follows text changes only while shown', async () => {
-    const el = await fixture<MinnowTag>(html`<minnow-tag>Apples</minnow-tag>`);
+    const el = await fixture<GsTag>(html`<gs-tag>Apples</gs-tag>`);
     el.removable = true;
     await el.updateComplete;
     await expect(removeButton(el)?.getAttribute('aria-label')).to.equal('Remove Apples');
@@ -900,7 +877,7 @@ describe('minnow-tag properties set in code', () => {
   });
 
   it('disabled, variant, and remove-label update when set in code', async () => {
-    const el = await fixture<MinnowTag>(html`<minnow-tag removable>Apples</minnow-tag>`);
+    const el = await fixture<GsTag>(html`<gs-tag removable>Apples</gs-tag>`);
     el.disabled = true;
     el.variant = 'success';
     el.removeLabel = 'Clear the Apples filter';
@@ -917,10 +894,10 @@ describe('minnow-tag properties set in code', () => {
     ).to.equal('false false Remove Apples');
   });
 
-  it('value set in code is sent in minnow-remove; with none, the detail value is empty', async () => {
-    const el = await fixture<MinnowTag>(html`<minnow-tag removable>Apples</minnow-tag>`);
+  it('value set in code is sent in gs-remove; with none, the detail value is empty', async () => {
+    const el = await fixture<GsTag>(html`<gs-tag removable>Apples</gs-tag>`);
     const values: string[] = [];
-    el.addEventListener('minnow-remove', (e) => values.push(e.detail.value));
+    el.addEventListener('gs-remove', (e) => values.push(e.detail.value));
     removeButton(el)!.click();
     el.value = 'fruit-apples';
     await el.updateComplete;
@@ -930,7 +907,7 @@ describe('minnow-tag properties set in code', () => {
   });
 
   it('removing the variant attribute goes back to neutral', async () => {
-    const el = await fixture<MinnowTag>(html`<minnow-tag variant="danger">Apples</minnow-tag>`);
+    const el = await fixture<GsTag>(html`<gs-tag variant="danger">Apples</gs-tag>`);
     el.removeAttribute('variant');
     await el.updateComplete;
     await expect(String(el.variant)).to.equal('undefined');
@@ -944,20 +921,20 @@ describe('minnow-tag properties set in code', () => {
       tagRemoved: (label) => `${label} quitado`,
     });
     const wrapper = await fixture<HTMLDivElement>(html`<div lang="x-tag"></div>`);
-    wrapper.innerHTML = `<minnow-tag-group label="Filtros"><minnow-tag removable>Rojo</minnow-tag><minnow-tag removable>Azul</minnow-tag></minnow-tag-group>`;
-    const el = wrapper.querySelector('minnow-tag-group')!;
+    wrapper.innerHTML = `<gs-tag-group label="Filtros"><gs-tag removable>Rojo</gs-tag><gs-tag removable>Azul</gs-tag></gs-tag-group>`;
+    const el = wrapper.querySelector('gs-tag-group')!;
     await Promise.all(tagsOf(el).map((t) => t.updateComplete));
     await expect(removeButton(tagsOf(el)[0])!.getAttribute('aria-label')).to.equal('Quitar Rojo');
-    el.addEventListener('minnow-remove', (e) => (e.target as Element).remove());
+    el.addEventListener('gs-remove', (e) => (e.target as Element).remove());
     await removeWithEnter(tagsOf(el)[0]);
     await frames(2);
     await expect(statusOf(el)).to.equal('Rojo quitado');
   });
 });
 
-describe('minnow-tag-group properties set in code', () => {
+describe('gs-tag-group properties set in code', () => {
   it('label names the list and clearing it removes the name', async () => {
-    const el = await fixture<MinnowTagGroup>(html`<minnow-tag-group></minnow-tag-group>`);
+    const el = await fixture<GsTagGroup>(html`<gs-tag-group></gs-tag-group>`);
     el.label = 'Keywords';
     await el.updateComplete;
     await expect(String(internalsOf(el).ariaLabel)).to.equal('Keywords');
@@ -971,10 +948,10 @@ describe('minnow-tag-group properties set in code', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
         <h2 id="kw">Keywords</h2>
-        <minnow-tag-group aria-labelledby="kw"></minnow-tag-group>
+        <gs-tag-group aria-labelledby="kw"></gs-tag-group>
       </div>`,
     );
-    const el = wrapper.querySelector('minnow-tag-group')!;
+    const el = wrapper.querySelector('gs-tag-group')!;
     await el.updateComplete;
     await expect(String(internalsOf(el).ariaLabel)).to.equal('null');
     await expect(el.getAttribute('aria-labelledby')).to.equal('kw');
@@ -1010,8 +987,8 @@ describe("axe's list rules across a shadow boundary (measured in Stage 1, decisi
       },
     );
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<${name}><minnow-tag removable>Apples</minnow-tag><minnow-tag removable>Pears</minnow-tag></${name}>`;
-    await Promise.all([...wrapper.querySelectorAll('minnow-tag')].map((t) => t.updateComplete));
+    wrapper.innerHTML = `<${name}><gs-tag removable>Apples</gs-tag><gs-tag removable>Pears</gs-tag></${name}>`;
+    await Promise.all([...wrapper.querySelectorAll('gs-tag')].map((t) => t.updateComplete));
     return wrapper;
   }
 

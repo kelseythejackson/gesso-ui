@@ -7,11 +7,11 @@ import { customElement, property } from 'lit/decorators.js';
  * B, Flagged risks: `slotchange` does not fire when an option's text or attributes change). Not
  * public API: dispatched on the parent only, without bubbling.
  */
-export const OPTION_CHANGE_EVENT = 'minnow-internal-option-change';
+export const OPTION_CHANGE_EVENT = 'gs-internal-option-change';
 
 /** @internal What changed: an option's selectedness was set, or anything else the parent displays. */
 export interface OptionChangeDetail {
-  option: MinnowOption;
+  option: GsOption;
   selectedSet: boolean;
 }
 
@@ -19,7 +19,7 @@ export interface OptionChangeDetail {
  * Tells the parent element that `option` changed. A module function, so the manifest analyzer
  * does not record this internal event (CLAUDE.md section 5, docs tooling row).
  */
-function notifyParent(option: MinnowOption, selectedSet: boolean): void {
+function notifyParent(option: GsOption, selectedSet: boolean): void {
   option.parentElement?.dispatchEvent(
     new CustomEvent<OptionChangeDetail>(OPTION_CHANGE_EVENT, {
       detail: { option, selectedSet },
@@ -38,17 +38,17 @@ export function optionText(option: Element): string {
  * selectedness rules without marking options dirty or notifying itself again.
  */
 export const optionInternals = {
-  setSelectedness(option: MinnowOption, value: boolean): void {
+  setSelectedness(option: GsOption, value: boolean): void {
     option['selectedness'] = value;
   },
-  resetToDefault(option: MinnowOption): void {
+  resetToDefault(option: GsOption): void {
     option['selectedness'] = option.defaultSelected;
     option['dirtiness'] = false;
   },
 };
 
 /**
- * One option of a `<minnow-select>`. A data element: the select reads it and renders its own
+ * One option of a `<gs-select>`. A data element: the select reads it and renders its own
  * option in its shadow root (select.spec.md decision B), so this element renders nothing.
  * Shared with Combobox later, so it has no parent name (decision C). Mirrors the native
  * `option`: the `selected` attribute is the default selection, `selected` is the live state.
@@ -65,8 +65,8 @@ export const optionInternals = {
  * @prop {boolean} selected - Live selectedness. Setting it selects this option (and deselects the others) without firing events.
  * @prop {boolean} disabled - The option cannot be chosen and is skipped by keyboard navigation and type-ahead.
  */
-@customElement('minnow-option')
-export class MinnowOption extends LitElement {
+@customElement('gs-option')
+export class GsOption extends LitElement {
   /** The option cannot be chosen and is skipped by keyboard navigation and type-ahead. */
   @property({ type: Boolean, reflect: true }) disabled = false;
 
@@ -135,6 +135,6 @@ export class MinnowOption extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-option': MinnowOption;
+    'gs-option': GsOption;
   }
 }

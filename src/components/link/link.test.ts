@@ -1,13 +1,13 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { MinnowLink } from './link.js';
+import { GsLink } from './link.js';
 
 /** Renders markup in a wrapper and returns its first link element, rendered. */
-async function link(markup: string): Promise<MinnowLink> {
+async function link(markup: string): Promise<GsLink> {
   const wrapper = await fixture<HTMLParagraphElement>(html`<p></p>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('minnow-link')!;
+  const el = wrapper.querySelector('gs-link')!;
   await el.updateComplete;
   return el;
 }
@@ -22,12 +22,10 @@ before(async () => {
   await loaded;
 });
 
-describe('minnow-link', () => {
+describe('gs-link', () => {
   it('registers, wraps the author’s <a> (still a native light-DOM link), and has the approved defaults', async () => {
-    const el = await link(
-      'Read the <minnow-link><a href="/docs/">documentation</a></minnow-link>.',
-    );
-    await expect(customElements.get('minnow-link') === MinnowLink).to.equal(true);
+    const el = await link('Read the <gs-link><a href="/docs/">documentation</a></gs-link>.');
+    await expect(customElements.get('gs-link') === GsLink).to.equal(true);
 
     // The author's <a> is the link: light DOM, slotted, and in document.links (decision B).
     const a = el.querySelector('a')!;
@@ -59,30 +57,30 @@ describe('minnow-link', () => {
     ).to.equal('PDF, 2 MB page true');
 
     // No <a>, or more than one: no link.
-    const none = await link('<minnow-link>plain text</minnow-link>');
+    const none = await link('<gs-link>plain text</gs-link>');
     await expect(none.link).to.equal(null);
-    const two = await link('<minnow-link><a href="/a">A</a><a href="/b">B</a></minnow-link>');
+    const two = await link('<gs-link><a href="/a">A</a><a href="/b">B</a></gs-link>');
     await expect(two.link).to.equal(null);
   });
 });
 
-const hintText = (el: MinnowLink) =>
-  el.link?.querySelector('[data-minnow-link-hint-text]')?.textContent ?? '';
-const icon = (el: MinnowLink) =>
-  el.link?.querySelector<SVGElement>('[data-minnow-link-hint] svg')?.dataset.icon ?? '-';
-const settle = async (el: MinnowLink) => {
+const hintText = (el: GsLink) =>
+  el.link?.querySelector('[data-gs-link-hint-text]')?.textContent ?? '';
+const icon = (el: GsLink) =>
+  el.link?.querySelector<SVGElement>('[data-gs-link-hint] svg')?.dataset.icon ?? '-';
+const settle = async (el: GsLink) => {
   await new Promise((r) => setTimeout(r));
   await el.updateComplete;
 };
 
-describe('minnow-link axe', () => {
+describe('gs-link axe', () => {
   it('passes axe: plain, new tab, external, download, current, several in one sentence', async () => {
     const el = await link(
-      `Read <minnow-link><a href="/docs/">the docs</a></minnow-link>, the
-       <minnow-link><a href="https://example.com/" target="_blank">source</a></minnow-link>,
-       <minnow-link external><a href="https://example.com/">an example</a></minnow-link>,
-       <minnow-link file-info="PDF, 2 MB"><a href="/guide.pdf" download>the guide</a></minnow-link>, or
-       <minnow-link current="page"><a href="/here/">this page</a></minnow-link>.`,
+      `Read <gs-link><a href="/docs/">the docs</a></gs-link>, the
+       <gs-link><a href="https://example.com/" target="_blank">source</a></gs-link>,
+       <gs-link external><a href="https://example.com/">an example</a></gs-link>,
+       <gs-link file-info="PDF, 2 MB"><a href="/guide.pdf" download>the guide</a></gs-link>, or
+       <gs-link current="page"><a href="/here/">this page</a></gs-link>.`,
     );
     await settle(el);
     await expect(el.parentElement).to.be.accessible();
@@ -90,9 +88,9 @@ describe('minnow-link axe', () => {
 });
 
 // One test per row of the spec's "Roles, states, and properties" table.
-describe('minnow-link roles, states, and properties table', () => {
+describe('gs-link roles, states, and properties table', () => {
   it('Link: the author’s native <a href> is the link; the host has no role and no role or aria-* attributes', async () => {
-    const el = await link('<minnow-link current="page" external><a href="/x/">X</a></minnow-link>');
+    const el = await link('<gs-link current="page" external><a href="/x/">X</a></gs-link>');
     await settle(el);
     await expect(el.link!.matches('a[href]')).to.equal(true);
     const internals = (el as unknown as { internals?: ElementInternals }).internals;
@@ -104,25 +102,23 @@ describe('minnow-link roles, states, and properties table', () => {
 
   it('Name: the link text, plus the hint text inside the link (decision D); the icon is hidden', async () => {
     const el = await link(
-      '<minnow-link><a href="https://example.com/" target="_blank">Source</a></minnow-link>',
+      '<gs-link><a href="https://example.com/" target="_blank">Source</a></gs-link>',
     );
     await settle(el);
     const a = el.link!;
     await expect(a.textContent.replace(/\s+/g, ' ').trim()).to.equal('Source (opens in a new tab)');
     const hint = a.lastElementChild as HTMLElement;
-    await expect(hint.hasAttribute('data-minnow-link-hint')).to.equal(true);
+    await expect(hint.hasAttribute('data-gs-link-hint')).to.equal(true);
     await expect(hint.querySelector('svg')!.getAttribute('aria-hidden')).to.equal('true');
     // The text is visually hidden (a 1px clipped box); the icon is drawn.
-    const text = hint.querySelector<HTMLElement>('[data-minnow-link-hint-text]')!;
+    const text = hint.querySelector<HTMLElement>('[data-gs-link-hint-text]')!;
     await expect(
       `${text.getBoundingClientRect().width <= 1} ${hint.querySelector('svg')!.getBoundingClientRect().width > 0}`,
     ).to.equal('true true');
   });
 
   it('Focusable: the native link is the Tab stop; the host and hint add none', async () => {
-    const el = await link(
-      '<minnow-link file-info="1 MB"><a href="/f.zip" download>File</a></minnow-link>',
-    );
+    const el = await link('<gs-link file-info="1 MB"><a href="/f.zip" download>File</a></gs-link>');
     await settle(el);
     await expect(
       [el, ...el.querySelectorAll('*')].filter((n) => n.hasAttribute('tabindex')).length,
@@ -132,7 +128,7 @@ describe('minnow-link roles, states, and properties table', () => {
   });
 
   it('Current: each aria-current value passes on; unknown values set nothing; removing current takes it back', async () => {
-    const el = await link('<minnow-link><a href="/x/">X</a></minnow-link>');
+    const el = await link('<gs-link><a href="/x/">X</a></gs-link>');
     for (const value of ['page', 'step', 'location', 'date', 'time', 'true'] as const) {
       el.current = value;
       await settle(el);
@@ -149,7 +145,7 @@ describe('minnow-link roles, states, and properties table', () => {
   });
 
   it('Current: an author’s own aria-current is left alone when current isn’t set', async () => {
-    const el = await link('<minnow-link><a href="/x/" aria-current="location">X</a></minnow-link>');
+    const el = await link('<gs-link><a href="/x/" aria-current="location">X</a></gs-link>');
     await settle(el);
     await expect(el.link!.getAttribute('aria-current')).to.equal('location');
   });
@@ -158,7 +154,7 @@ describe('minnow-link roles, states, and properties table', () => {
     const start = location.href;
     const here = location.pathname;
     const el = await link(
-      `<minnow-link current="auto"><a href="${location.origin}${here.length > 1 ? here.replace(/\/$/, '') : here}?q=1#top">Here</a></minnow-link>`,
+      `<gs-link current="auto"><a href="${location.origin}${here.length > 1 ? here.replace(/\/$/, '') : here}?q=1#top">Here</a></gs-link>`,
     );
     await settle(el);
     await expect(el.link!.getAttribute('aria-current')).to.equal('page');
@@ -169,7 +165,7 @@ describe('minnow-link roles, states, and properties table', () => {
     window.dispatchEvent(new PopStateEvent('popstate'));
     await expect(el.link!.getAttribute('aria-current')).to.equal('page');
     const other = await link(
-      '<minnow-link current="auto"><a href="https://example.com/">Elsewhere</a></minnow-link>',
+      '<gs-link current="auto"><a href="https://example.com/">Elsewhere</a></gs-link>',
     );
     await settle(other);
     await expect(other.link!.hasAttribute('aria-current')).to.equal(false);
@@ -177,15 +173,15 @@ describe('minnow-link roles, states, and properties table', () => {
 
   it('Description: new tab from target, external from the host, download with file-info; one icon, the most specific; labels override', async () => {
     const tab = await link(
-      '<minnow-link><a href="https://example.com/" target="_blank">A</a></minnow-link>',
+      '<gs-link><a href="https://example.com/" target="_blank">A</a></gs-link>',
     );
     const both = await link(
-      '<minnow-link external><a href="https://example.com/" target="_blank">B</a></minnow-link>',
+      '<gs-link external><a href="https://example.com/" target="_blank">B</a></gs-link>',
     );
     const dl = await link(
-      '<minnow-link file-info="PDF, 2 MB"><a href="/g.pdf" download>C</a></minnow-link>',
+      '<gs-link file-info="PDF, 2 MB"><a href="/g.pdf" download>C</a></gs-link>',
     );
-    const self = await link('<minnow-link><a href="/x/" target="_self">D</a></minnow-link>');
+    const self = await link('<gs-link><a href="/x/" target="_self">D</a></gs-link>');
     for (const el of [tab, both, dl, self]) await settle(el);
     await expect(
       [tab, both, dl, self].map((el) => `${icon(el)}:${hintText(el).trim()}`).join(' | '),
@@ -199,22 +195,22 @@ describe('minnow-link roles, states, and properties table', () => {
 
   it('the hint follows the link: removed when no hint applies, kept last when the author adds content', async () => {
     const el = await link(
-      '<minnow-link><a href="https://example.com/" target="_blank">Source</a></minnow-link>',
+      '<gs-link><a href="https://example.com/" target="_blank">Source</a></gs-link>',
     );
     await settle(el);
     const a = el.link!;
     a.append(' code');
     await settle(el);
-    await expect(a.lastElementChild!.hasAttribute('data-minnow-link-hint')).to.equal(true);
+    await expect(a.lastElementChild!.hasAttribute('data-gs-link-hint')).to.equal(true);
     await expect(a.lastChild === a.lastElementChild).to.equal(true);
     a.removeAttribute('target');
     await settle(el);
-    await expect(a.querySelector('[data-minnow-link-hint]')).to.equal(null);
+    await expect(a.querySelector('[data-gs-link-hint]')).to.equal(null);
   });
 
-  it('a replaced or removed <a> gets Minnow’s writes back; leaving the page takes them back too', async () => {
+  it('a replaced or removed <a> gets Gesso’s writes back; leaving the page takes them back too', async () => {
     const el = await link(
-      '<minnow-link current="page"><a href="https://example.com/" target="_blank">Old</a></minnow-link>',
+      '<gs-link current="page"><a href="https://example.com/" target="_blank">Old</a></gs-link>',
     );
     await settle(el);
     const old = el.link!;
@@ -224,7 +220,7 @@ describe('minnow-link roles, states, and properties table', () => {
     old.replaceWith(fresh);
     await settle(el);
     await expect(
-      `${old.hasAttribute('aria-current')} ${old.querySelector('[data-minnow-link-hint]') === null} ${fresh.getAttribute('aria-current')}`,
+      `${old.hasAttribute('aria-current')} ${old.querySelector('[data-gs-link-hint]') === null} ${fresh.getAttribute('aria-current')}`,
     ).to.equal('false true page');
     el.remove();
     await expect(fresh.hasAttribute('aria-current')).to.equal(false);
@@ -236,9 +232,9 @@ describe('minnow-link roles, states, and properties table', () => {
     console.warn = (...args: unknown[]) => warnings.push(args);
     try {
       const two = await link(
-        '<minnow-link current="page"><a href="/a">A</a> <a href="/b">B</a></minnow-link>',
+        '<gs-link current="page"><a href="/a">A</a> <a href="/b">B</a></gs-link>',
       );
-      await link('<minnow-link current="page">Just text <span>here</span></minnow-link>');
+      await link('<gs-link current="page">Just text <span>here</span></gs-link>');
       await settle(two);
       await expect(
         [...two.querySelectorAll('a')].filter((a) => a.hasAttribute('aria-current')).length,
@@ -250,7 +246,7 @@ describe('minnow-link roles, states, and properties table', () => {
   });
 });
 
-describe('minnow-link keyboard and focus', () => {
+describe('gs-link keyboard and focus', () => {
   afterEach(async () => {
     await resetMouse();
   });
@@ -258,7 +254,7 @@ describe('minnow-link keyboard and focus', () => {
   /** A wrapped link and a native one, between two fields, with clicks canceled. */
   async function pair(attrs = '') {
     const el = await link(
-      `<input aria-label="before"> <minnow-link ${attrs}><a id="wrapped" href="https://example.com/" target="_blank">Wrapped</a></minnow-link> <a id="native" href="https://example.com/">Native</a> <input aria-label="after">`,
+      `<input aria-label="before"> <gs-link ${attrs}><a id="wrapped" href="https://example.com/" target="_blank">Wrapped</a></gs-link> <a id="native" href="https://example.com/">Native</a> <input aria-label="after">`,
     );
     await settle(el);
     const clicks: string[] = [];
@@ -309,7 +305,7 @@ describe('minnow-link keyboard and focus', () => {
     await expect(clicks.join(' ')).to.equal('wrapped:true');
   });
 
-  it('focus stays on the link while Minnow adds or removes the hint and aria-current', async () => {
+  it('focus stays on the link while Gesso adds or removes the hint and aria-current', async () => {
     const { el } = await pair();
     const a = el.link!;
     a.focus();
@@ -325,7 +321,7 @@ describe('minnow-link keyboard and focus', () => {
   });
 });
 
-describe('minnow-link styling', () => {
+describe('gs-link styling', () => {
   afterEach(async () => {
     await emulateMedia({ forcedColors: 'none', colorScheme: 'light' }).catch(() => undefined);
     await resetMouse();
@@ -359,27 +355,27 @@ describe('minnow-link styling', () => {
   it('the link color (4.5:1 on the surface, light and dark), always underlined; the color token applies', async () => {
     for (const scheme of ['light', 'dark'] as const) {
       await emulateMedia({ colorScheme: scheme });
-      const el = await link('<minnow-link><a href="/x/">X</a></minnow-link>');
+      const el = await link('<gs-link><a href="/x/">X</a></gs-link>');
       const cs = getComputedStyle(el.link!);
-      await expect(cs.color, scheme).to.equal(resolveColor('var(--minnow-color-link)'));
+      await expect(cs.color, scheme).to.equal(resolveColor('var(--gs-color-link)'));
       await expect(cs.textDecorationLine, scheme).to.equal('underline');
       await expect(
-        contrast(cs.color, resolveColor('var(--minnow-color-surface)')) >= 4.5,
+        contrast(cs.color, resolveColor('var(--gs-color-surface)')) >= 4.5,
         scheme,
       ).to.equal(true);
     }
     const themed = await link(
-      '<minnow-link style="--minnow-link-color: rgb(1, 2, 3)"><a href="/y/">Y</a></minnow-link>',
+      '<gs-link style="--gs-link-color: rgb(1, 2, 3)"><a href="/y/">Y</a></gs-link>',
     );
     await expect(getComputedStyle(themed.link!).color).to.equal('rgb(1, 2, 3)');
   });
 
-  it("the page's own CSS wins over Minnow's (::slotted loses to the page)", async () => {
+  it("the page's own CSS wins over Gesso's (::slotted loses to the page)", async () => {
     const style = document.createElement('style');
     style.textContent = '.own-link { color: rgb(200, 0, 0); text-decoration-line: none; }';
     document.head.append(style);
     try {
-      const el = await link('<minnow-link><a class="own-link" href="/x/">X</a></minnow-link>');
+      const el = await link('<gs-link><a class="own-link" href="/x/">X</a></gs-link>');
       const cs = getComputedStyle(el.link!);
       await expect(`${cs.color} ${cs.textDecorationLine}`).to.equal('rgb(200, 0, 0) none');
     } finally {
@@ -389,7 +385,7 @@ describe('minnow-link styling', () => {
 
   it("hover thickens the underline; the current page's link takes the current color and strong weight, still underlined", async () => {
     const el = await link(
-      '<minnow-link><a id="h" href="/x/">Hover me</a></minnow-link> <minnow-link current="page"><a id="c" href="/y/">Current</a></minnow-link>',
+      '<gs-link><a id="h" href="/x/">Hover me</a></gs-link> <gs-link current="page"><a id="c" href="/y/">Current</a></gs-link>',
     );
     await settle(el);
     const a = el.link!;
@@ -406,13 +402,11 @@ describe('minnow-link styling', () => {
     const current = getComputedStyle(el.parentElement!.querySelector('#c')!);
     await expect(
       `${current.color} ${Number(current.fontWeight) >= 600} ${current.textDecorationLine}`,
-    ).to.equal(`${resolveColor('var(--minnow-color-text)')} true underline`);
+    ).to.equal(`${resolveColor('var(--gs-color-text)')} true underline`);
   });
 
   it('keyboard focus: the focus ring, 3:1 against the surface', async () => {
-    const el = await link(
-      '<input aria-label="from"> <minnow-link><a href="/x/">X</a></minnow-link>',
-    );
+    const el = await link('<input aria-label="from"> <gs-link><a href="/x/">X</a></gs-link>');
     el.parentElement!.querySelector('input')!.focus();
     await sendKeys({ press: 'Tab' });
     if (document.activeElement !== el.link) {
@@ -422,14 +416,14 @@ describe('minnow-link styling', () => {
     const cs = getComputedStyle(el.link!);
     if (!el.link!.matches(':focus-visible')) return;
     await expect(cs.outlineStyle).to.equal('solid');
-    await expect(
-      contrast(cs.outlineColor, resolveColor('var(--minnow-color-surface)')) >= 3,
-    ).to.equal(true);
+    await expect(contrast(cs.outlineColor, resolveColor('var(--gs-color-surface)')) >= 3).to.equal(
+      true,
+    );
   });
 
   it('the icon scales with the text (inline tokens) and mirrors in right-to-left, except the download arrow', async () => {
     const el = await link(
-      '<span style="font-size: 32px"><minnow-link><a href="https://example.com/" target="_blank">Big</a></minnow-link></span>',
+      '<span style="font-size: 32px"><gs-link><a href="https://example.com/" target="_blank">Big</a></gs-link></span>',
     );
     await settle(el);
     const svg = () => el.link!.querySelector('svg')!;
@@ -447,7 +441,7 @@ describe('minnow-link styling', () => {
     await emulateMedia({ forcedColors: 'active' }).catch(() => undefined);
     if (!matchMedia('(forced-colors: active)').matches) this.skip();
     const el = await link(
-      '<minnow-link><a href="/x/">X</a></minnow-link> <minnow-link current="page"><a id="c" href="/y/">Y</a></minnow-link>',
+      '<gs-link><a href="/x/">X</a></gs-link> <gs-link current="page"><a id="c" href="/y/">Y</a></gs-link>',
     );
     await settle(el);
     const link_ = resolveColor('LinkText');
@@ -457,10 +451,10 @@ describe('minnow-link styling', () => {
   });
 });
 
-describe('minnow-link properties, variants, and edges (Stage 7)', () => {
+describe('gs-link properties, variants, and edges (Stage 7)', () => {
   it('every property updates the link: file-info, external, the three labels, and current', async () => {
     const el = await link(
-      '<minnow-link><a href="https://example.com/x.pdf" target="_blank" download>File</a></minnow-link>',
+      '<gs-link><a href="https://example.com/x.pdf" target="_blank" download>File</a></gs-link>',
     );
     await settle(el);
     await expect(hintText(el).trim()).to.equal('(opens in a new tab) (download)');
@@ -488,22 +482,22 @@ describe('minnow-link properties, variants, and edges (Stage 7)', () => {
 
   it('the hint is written once, however often it syncs, and the link stays in document.links', async () => {
     const el = await link(
-      '<minnow-link external><a href="https://example.com/" target="_blank">Ext</a></minnow-link>',
+      '<gs-link external><a href="https://example.com/" target="_blank">Ext</a></gs-link>',
     );
     for (let i = 0; i < 5; i++) el.checkCurrent();
     await settle(el);
-    await expect(el.link!.querySelectorAll('[data-minnow-link-hint]').length).to.equal(1);
+    await expect(el.link!.querySelectorAll('[data-gs-link-hint]').length).to.equal(1);
     await expect(el.link!.querySelectorAll('svg').length).to.equal(1);
     await expect([...document.links].includes(el.link!)).to.equal(true);
   });
 
   it('axe in more variants: right-to-left, current from auto, overridden labels, an author aria-current, and no link', async () => {
     const el = await link(
-      `<span dir="rtl" lang="ar"><minnow-link><a href="https://example.com/" target="_blank">المصدر</a></minnow-link></span>
-       <minnow-link current="auto"><a href="${location.pathname}">Here</a></minnow-link>
-       <minnow-link external external-label="(autre site)"><a href="https://example.org/">Ailleurs</a></minnow-link>
-       <minnow-link><a href="/x/" aria-current="step">Step 2</a></minnow-link>
-       <minnow-link>Plain text</minnow-link>`,
+      `<span dir="rtl" lang="ar"><gs-link><a href="https://example.com/" target="_blank">المصدر</a></gs-link></span>
+       <gs-link current="auto"><a href="${location.pathname}">Here</a></gs-link>
+       <gs-link external external-label="(autre site)"><a href="https://example.org/">Ailleurs</a></gs-link>
+       <gs-link><a href="/x/" aria-current="step">Step 2</a></gs-link>
+       <gs-link>Plain text</gs-link>`,
     );
     await settle(el);
     await expect(el.parentElement).to.be.accessible();
@@ -511,10 +505,10 @@ describe('minnow-link properties, variants, and edges (Stage 7)', () => {
 
   it('two links are independent: their own hints and aria-current', async () => {
     const first = await link(
-      '<minnow-link current="page"><a id="one" href="/one/">One</a></minnow-link> <minnow-link external><a id="two" href="https://example.com/">Two</a></minnow-link>',
+      '<gs-link current="page"><a id="one" href="/one/">One</a></gs-link> <gs-link external><a id="two" href="https://example.com/">Two</a></gs-link>',
     );
     await settle(first);
-    const second = first.parentElement!.querySelectorAll('minnow-link')[1];
+    const second = first.parentElement!.querySelectorAll('gs-link')[1];
     await expect(
       `${first.link!.getAttribute('aria-current')} ${hintText(first) === ''} ${second.link!.hasAttribute('aria-current')} ${hintText(second).trim()}`,
     ).to.equal('page true false (external site)');
@@ -522,7 +516,7 @@ describe('minnow-link properties, variants, and edges (Stage 7)', () => {
 
   it('reconnecting writes the hint and aria-current again', async () => {
     const el = await link(
-      '<minnow-link current="page"><a href="https://example.com/" target="_blank">Go</a></minnow-link>',
+      '<gs-link current="page"><a href="https://example.com/" target="_blank">Go</a></gs-link>',
     );
     await settle(el);
     const parent = el.parentElement!;
@@ -536,7 +530,7 @@ describe('minnow-link properties, variants, and edges (Stage 7)', () => {
   });
 
   it('a link that loses its <a> warns no more than once, and one that gains it starts writing', async () => {
-    const el = await link('<minnow-link current="page">Soon a link</minnow-link>');
+    const el = await link('<gs-link current="page">Soon a link</gs-link>');
     await settle(el);
     const a = document.createElement('a');
     a.href = '/now/';

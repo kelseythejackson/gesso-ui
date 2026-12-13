@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,25 +56,25 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <minnow-tree id="tv-default" label="Project files">
-          <minnow-tree-item open>
+        <gs-tree id="tv-default" label="Project files">
+          <gs-tree-item open>
             src
-            <minnow-tree-item>
+            <gs-tree-item>
               components
-              <minnow-tree-item>button.ts</minnow-tree-item>
-              <minnow-tree-item>tree.ts</minnow-tree-item>
-            </minnow-tree-item>
-            <minnow-tree-item>index.ts</minnow-tree-item>
-          </minnow-tree-item>
-          <minnow-tree-item>
+              <gs-tree-item>button.ts</gs-tree-item>
+              <gs-tree-item>tree.ts</gs-tree-item>
+            </gs-tree-item>
+            <gs-tree-item>index.ts</gs-tree-item>
+          </gs-tree-item>
+          <gs-tree-item>
             docs
-            <minnow-tree-item>guide.md</minnow-tree-item>
-          </minnow-tree-item>
-          <minnow-tree-item>package.json</minnow-tree-item>
-        </minnow-tree>
+            <gs-tree-item>guide.md</gs-tree-item>
+          </gs-tree-item>
+          <gs-tree-item>package.json</gs-tree-item>
+        </gs-tree>
         <p id="tv-default-out">Press Enter on a file.</p>
         <script>
-          document.querySelector('#tv-default').addEventListener('minnow-activate', (event) => {
+          document.querySelector('#tv-default').addEventListener('gs-activate', (event) => {
             document.querySelector('#tv-default-out').textContent =
               `Opened ${event.detail.item.textContent.trim()}.`;
           });
@@ -82,24 +82,24 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: single</h2>
-        <minnow-tree id="tv-single" label="Categories" selection="single">
-          <minnow-tree-item open>
+        <gs-tree id="tv-single" label="Categories" selection="single">
+          <gs-tree-item open>
             Clothing
-            <minnow-tree-item>Coats</minnow-tree-item>
-            <minnow-tree-item selected>Shirts</minnow-tree-item>
-            <minnow-tree-item>Shoes</minnow-tree-item>
-          </minnow-tree-item>
-          <minnow-tree-item>
+            <gs-tree-item>Coats</gs-tree-item>
+            <gs-tree-item selected>Shirts</gs-tree-item>
+            <gs-tree-item>Shoes</gs-tree-item>
+          </gs-tree-item>
+          <gs-tree-item>
             Home
-            <minnow-tree-item>Kitchen</minnow-tree-item>
-            <minnow-tree-item>Garden</minnow-tree-item>
-          </minnow-tree-item>
-        </minnow-tree>
+            <gs-tree-item>Kitchen</gs-tree-item>
+            <gs-tree-item>Garden</gs-tree-item>
+          </gs-tree-item>
+        </gs-tree>
         <p id="tv-single-out">Selected: Shirts</p>
         <script>
           {
             const tree = document.querySelector('#tv-single');
-            tree.addEventListener('minnow-select', () => {
+            tree.addEventListener('gs-select', () => {
               document.querySelector('#tv-single-out').textContent =
                 `Selected: ${tree.selectedItems.map((i) => i.firstChild.textContent.trim()).join(', ')}`;
             });
@@ -108,34 +108,34 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: multiple</h2>
-        <minnow-tree label="Permissions" selection="multiple">
-          <minnow-tree-item open>
+        <gs-tree label="Permissions" selection="multiple">
+          <gs-tree-item open>
             Projects
-            <minnow-tree-item selected>Read</minnow-tree-item>
-            <minnow-tree-item>Write</minnow-tree-item>
-            <minnow-tree-item>Delete</minnow-tree-item>
-          </minnow-tree-item>
-          <minnow-tree-item open>
+            <gs-tree-item selected>Read</gs-tree-item>
+            <gs-tree-item>Write</gs-tree-item>
+            <gs-tree-item>Delete</gs-tree-item>
+          </gs-tree-item>
+          <gs-tree-item open>
             Billing
-            <minnow-tree-item>View invoices</minnow-tree-item>
-            <minnow-tree-item disabled>Change plan (owners only)</minnow-tree-item>
-          </minnow-tree-item>
-        </minnow-tree>
+            <gs-tree-item>View invoices</gs-tree-item>
+            <gs-tree-item disabled>Change plan (owners only)</gs-tree-item>
+          </gs-tree-item>
+        </gs-tree>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: lazy</h2>
-        <minnow-tree id="tv-lazy" label="Archive">
-          <minnow-tree-item branch>2024</minnow-tree-item>
-          <minnow-tree-item branch>2025</minnow-tree-item>
-        </minnow-tree>
+        <gs-tree id="tv-lazy" label="Archive">
+          <gs-tree-item branch>2024</gs-tree-item>
+          <gs-tree-item branch>2025</gs-tree-item>
+        </gs-tree>
         <script>
-          document.querySelector('#tv-lazy').addEventListener('minnow-open', (event) => {
+          document.querySelector('#tv-lazy').addEventListener('gs-open', (event) => {
             const item = event.target;
             if (item.items.length > 0) return; // already loaded
             item.busy = true;
             setTimeout(() => {
               for (const month of ['January', 'February', 'March']) {
-                const child = document.createElement('minnow-tree-item');
+                const child = document.createElement('gs-tree-item');
                 child.textContent = month;
                 item.append(child);
               }
@@ -147,25 +147,25 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: controlled</h2>
         <p>
-          <minnow-button id="tv-open-all">Open all</minnow-button>
-          <minnow-button id="tv-close-all">Close all</minnow-button>
+          <gs-button id="tv-open-all">Open all</gs-button>
+          <gs-button id="tv-close-all">Close all</gs-button>
         </p>
         <h3 id="tv-outline-heading">Outline</h3>
-        <minnow-tree id="tv-outline" labelledby="tv-outline-heading">
-          <minnow-tree-item>
+        <gs-tree id="tv-outline" labelledby="tv-outline-heading">
+          <gs-tree-item>
             Introduction
-            <minnow-tree-item>Why trees</minnow-tree-item>
-            <minnow-tree-item>Who this is for</minnow-tree-item>
-          </minnow-tree-item>
-          <minnow-tree-item>
+            <gs-tree-item>Why trees</gs-tree-item>
+            <gs-tree-item>Who this is for</gs-tree-item>
+          </gs-tree-item>
+          <gs-tree-item>
             Getting started
-            <minnow-tree-item>
+            <gs-tree-item>
               Install
-              <minnow-tree-item>With a bundler</minnow-tree-item>
-              <minnow-tree-item>In plain HTML</minnow-tree-item>
-            </minnow-tree-item>
-          </minnow-tree-item>
-        </minnow-tree>
+              <gs-tree-item>With a bundler</gs-tree-item>
+              <gs-tree-item>In plain HTML</gs-tree-item>
+            </gs-tree-item>
+          </gs-tree-item>
+        </gs-tree>
         <script>
           {
             const tree = document.querySelector('#tv-outline');
@@ -181,36 +181,36 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <minnow-tree label="الملفات" selection="single">
-            <minnow-tree-item open>
+          <gs-tree label="الملفات" selection="single">
+            <gs-tree-item open>
               المستندات
-              <minnow-tree-item>التقرير</minnow-tree-item>
-              <minnow-tree-item>الميزانية</minnow-tree-item>
-            </minnow-tree-item>
-            <minnow-tree-item>الصور</minnow-tree-item>
-          </minnow-tree>
+              <gs-tree-item>التقرير</gs-tree-item>
+              <gs-tree-item>الميزانية</gs-tree-item>
+            </gs-tree-item>
+            <gs-tree-item>الصور</gs-tree-item>
+          </gs-tree>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: themed</h2>
         <style>
           .tv-themed {
-            --minnow-tree-indent: 1rem;
-            --minnow-tree-bg-selected: #dce6fd;
-            --minnow-tree-fg-selected: #111d45;
-            --minnow-tree-indicator-color: #1c43b3;
-            --minnow-tree-radius: 0;
+            --gs-tree-indent: 1rem;
+            --gs-tree-bg-selected: #dce6fd;
+            --gs-tree-fg-selected: #111d45;
+            --gs-tree-indicator-color: #1c43b3;
+            --gs-tree-radius: 0;
           }
         </style>
         <div class="tv-themed">
-          <minnow-tree label="Departments" selection="single">
-            <minnow-tree-item open>
+          <gs-tree label="Departments" selection="single">
+            <gs-tree-item open>
               Engineering
-              <minnow-tree-item selected>Platform</minnow-tree-item>
-              <minnow-tree-item>Design systems</minnow-tree-item>
-            </minnow-tree-item>
-            <minnow-tree-item>Marketing</minnow-tree-item>
-          </minnow-tree>
+              <gs-tree-item selected>Platform</gs-tree-item>
+              <gs-tree-item>Design systems</gs-tree-item>
+            </gs-tree-item>
+            <gs-tree-item>Marketing</gs-tree-item>
+          </gs-tree>
         </div>
       </div>
       <p><input aria-label="End here" /></p>

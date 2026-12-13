@@ -1,9 +1,9 @@
 # Card
 
-`<minnow-card>` groups a heading, an optional image, a description, and actions into one
+`<gs-card>` groups a heading, an optional image, a description, and actions into one
 consistent box. It is a plain container: you write the heading, the link, and the content, with
 their own native semantics, and Card arranges them, keeps the heading first in reading order,
-and themes them with Minnow's tokens. There is no WAI-ARIA APG card pattern; the heading link
+and themes them with Gesso's tokens. There is no WAI-ARIA APG card pattern; the heading link
 follows the [APG Link pattern](https://www.w3.org/WAI/ARIA/apg/patterns/link/), and Card adds no
 keyboard behavior of its own.
 
@@ -11,10 +11,10 @@ Specification and design decisions: [`card.spec.md`](./card.spec.md).
 
 ```html
 <!-- example: hero -->
-<section class="mn-stack mn-gap--3 mn-width--full">
+<section class="gs-stack gs-gap--3 gs-width--full">
   <h3>Weekend trips by boat</h3>
-  <div class="mn-grid mn-grid--cols-3 mn-gap--3">
-    <minnow-card>
+  <div class="gs-grid gs-grid--cols-3 gs-gap--3">
+    <gs-card>
       <h4 slot="heading">A weekend in Penzance</h4>
       <img
         slot="media"
@@ -24,9 +24,9 @@ Specification and design decisions: [`card.spec.md`](./card.spec.md).
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23cfe0f0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%235f8f6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
       <p>Harbour walks, the lido, and fish by the quay.</p>
-      <p class="mn-fg--subtle mn-text--sm">2 nights · from $240</p>
-    </minnow-card>
-    <minnow-card>
+      <p class="gs-fg--subtle gs-text--sm">2 nights · from $240</p>
+    </gs-card>
+    <gs-card>
       <h4 slot="heading">Scilly in a day</h4>
       <img
         slot="media"
@@ -36,9 +36,9 @@ Specification and design decisions: [`card.spec.md`](./card.spec.md).
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23f6d7b0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f29a5b'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%237a9a6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
       <p>Leave at dawn, back by the evening tide.</p>
-      <p class="mn-fg--subtle mn-text--sm">Day trip · from $90</p>
-    </minnow-card>
-    <minnow-card>
+      <p class="gs-fg--subtle gs-text--sm">Day trip · from $90</p>
+    </gs-card>
+    <gs-card>
       <h4 slot="heading">Falmouth by sail</h4>
       <img
         slot="media"
@@ -48,8 +48,8 @@ Specification and design decisions: [`card.spec.md`](./card.spec.md).
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23d9e6ee'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%236d8c5a'/%3E%3Crect y='136' width='400' height='64' fill='%233d6b8f'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
       <p>A gentle passage along the Lizard coast.</p>
-      <p class="mn-fg--subtle mn-text--sm">3 nights · from $380</p>
-    </minnow-card>
+      <p class="gs-fg--subtle gs-text--sm">3 nights · from $380</p>
+    </gs-card>
   </div>
 </section>
 ```
@@ -59,14 +59,14 @@ Specification and design decisions: [`card.spec.md`](./card.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/card'; // registers <minnow-card>
+import 'gesso/card'; // registers <gs-card>
 ```
 
 ```html
-<minnow-card>
+<gs-card>
   <h3 slot="heading"><a href="/guides/theming/">Theming guide</a></h3>
   <p>Change colors, corners, and spacing for every component at once.</p>
-</minnow-card>
+</gs-card>
 ```
 
 Put the heading in the `heading` slot, at the level that fits where the cards sit on the page;
@@ -77,11 +77,11 @@ secondary links in `actions`, and everything else in the default slot.
 
 A card is only worth it when you have several similar items to show side by side, such as
 articles, products, or settings sections. For a single block of content, use plain HTML
-(`<section>` with a heading). Use `<minnow-card>` when you want:
+(`<section>` with a heading). Use `<gs-card>` when you want:
 
 - the same structure every time: heading first for screen readers, image on top for sighted
   users, actions lined up at the bottom of a row;
-- Minnow's tokens and parts for the surface, edge, corners, and spacing;
+- Gesso's tokens and parts for the surface, edge, corners, and spacing;
 - an optional `article` role for self-contained items, named by the card's heading.
 
 Card never makes the whole card a link or a button. To make the whole card clickable, use the
@@ -100,21 +100,21 @@ The smallest card: a heading and a description.
 
 ```html
 <!-- example: default -->
-<section class="mn-stack mn-gap--3 mn-width--full">
+<section class="gs-stack gs-gap--3 gs-width--full">
   <h3>Help topics</h3>
-  <div class="mn-grid mn-grid--cols-3 mn-gap--3">
-    <minnow-card>
+  <div class="gs-grid gs-grid--cols-3 gs-gap--3">
+    <gs-card>
       <h4 slot="heading">Booking a berth</h4>
       <p>Dates, boat length, and what to bring.</p>
-    </minnow-card>
-    <minnow-card>
+    </gs-card>
+    <gs-card>
       <h4 slot="heading">Paying and refunds</h4>
       <p>Cards we take and how refunds work.</p>
-    </minnow-card>
-    <minnow-card>
+    </gs-card>
+    <gs-card>
       <h4 slot="heading">Arriving by night</h4>
       <p>Lights, the channel, and who to call.</p>
-    </minnow-card>
+    </gs-card>
   </div>
 </section>
 ```
@@ -126,12 +126,12 @@ The image sits at the top, edge to edge, but screen readers reach the heading fi
 
 ```html
 <!-- example: media -->
-<section class="mn-grid mn-grid--cols-2 mn-gap--4 mn-align--center mn-width--full">
-  <div class="mn-stack mn-gap--2">
+<section class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-width--full">
+  <div class="gs-stack gs-gap--2">
     <h3>Our pontoons</h3>
     <p>Four pontoons, 120 berths, and a fuel dock at the harbour mouth.</p>
   </div>
-  <minnow-card>
+  <gs-card>
     <h4 slot="heading">Pontoon C</h4>
     <img
       slot="media"
@@ -141,7 +141,7 @@ The image sits at the top, edge to edge, but screen readers reach the heading fi
       src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23bcd6e6'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f7e3a1'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%238aa37a'/%3E%3Crect y='136' width='400' height='64' fill='%2335688f'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
     />
     <p>Berths for boats up to 14 m, with shore power and water.</p>
-  </minnow-card>
+  </gs-card>
 </section>
 ```
 
@@ -151,19 +151,19 @@ Actions sit at the bottom, so cards of different lengths line up in a row.
 
 ```html
 <!-- example: actions -->
-<div class="mn-grid mn-grid--cols-3 mn-gap--4 mn-width--full">
-  <section class="mn-stack mn-gap--2" style="grid-column: span 2">
-    <span class="mn-fg--subtle mn-text--sm">Account · Notifications</span>
+<div class="gs-grid gs-grid--cols-3 gs-gap--4 gs-width--full">
+  <section class="gs-stack gs-gap--2" style="grid-column: span 2">
+    <span class="gs-fg--subtle gs-text--sm">Account · Notifications</span>
     <h3>Notifications</h3>
     <p>Choose what we send you.</p>
-    <minnow-switch checked>Booking confirmations</minnow-switch>
-    <minnow-switch>Berth openings near you</minnow-switch>
+    <gs-switch checked>Booking confirmations</gs-switch>
+    <gs-switch>Berth openings near you</gs-switch>
   </section>
-  <minnow-card>
+  <gs-card>
     <h4 slot="heading">Weekly harbour news</h4>
     <p>Berth openings, works, and events, every Monday.</p>
-    <minnow-button slot="actions" variant="primary">Subscribe</minnow-button>
-  </minnow-card>
+    <gs-button slot="actions" variant="primary">Subscribe</gs-button>
+  </gs-card>
 </div>
 ```
 
@@ -188,28 +188,28 @@ work. The focus ring goes around the whole card.
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: var(--minnow-card-radius, var(--minnow-radius-popup));
+    border-radius: var(--gs-card-radius, var(--gs-radius-popup));
   }
   .linked-card > :not([slot='heading'], [slot='media']) {
     position: relative;
     z-index: 1;
   }
   .linked-card:has([slot='heading'] a:hover) {
-    --minnow-card-border-color: var(--minnow-card-border-color-hover, var(--minnow-color-border));
+    --gs-card-border-color: var(--gs-card-border-color-hover, var(--gs-color-border));
   }
   .linked-card [slot='heading'] a:focus-visible {
     outline: none;
   }
   .linked-card [slot='heading'] a:focus-visible::after {
-    outline: var(--minnow-focus-ring-width) solid var(--minnow-focus-ring-color);
-    outline-offset: var(--minnow-focus-ring-offset);
+    outline: var(--gs-focus-ring-width) solid var(--gs-focus-ring-color);
+    outline-offset: var(--gs-focus-ring-offset);
   }
 </style>
-<minnow-card class="linked-card">
+<gs-card class="linked-card">
   <h3 slot="heading"><a href="#theming">Theming guide</a></h3>
   <p>Change colors, corners, and spacing for every component at once.</p>
-  <minnow-button slot="actions">Save for later</minnow-button>
-</minnow-card>
+  <gs-button slot="actions">Save for later</gs-button>
+</gs-card>
 ```
 
 ### A list of cards
@@ -232,22 +232,22 @@ CSS; the cards fill their cells and line up their actions.
 </style>
 <ul class="card-grid">
   <li>
-    <minnow-card>
+    <gs-card>
       <h3 slot="heading">Button</h3>
       <p>Runs an action or submits a form.</p>
-    </minnow-card>
+    </gs-card>
   </li>
   <li>
-    <minnow-card>
+    <gs-card>
       <h3 slot="heading">Switch</h3>
       <p>Turns a setting on or off right away.</p>
-    </minnow-card>
+    </gs-card>
   </li>
   <li>
-    <minnow-card>
+    <gs-card>
       <h3 slot="heading">Select</h3>
       <p>Lets people choose one option from a list that opens below the field.</p>
-    </minnow-card>
+    </gs-card>
   </li>
 </ul>
 ```
@@ -257,45 +257,45 @@ CSS; the cards fill their cells and line up their actions.
 Set `article` for self-contained items, such as a post or a product, that make sense on their
 own. The card gets the `article` role, named by its heading. Leave it off for cards that are
 just links to other pages. Cards inside a [Feed](/components/feed/) become articles on their own,
-with their position, and take focus with a ring (`--minnow-card-focus-ring-*` tokens).
+with their position, and take focus with a ring (`--gs-card-focus-ring-*` tokens).
 
 ```html
 <!-- example: article -->
-<section class="mn-stack mn-gap--3 mn-width--full">
+<section class="gs-stack gs-gap--3 gs-width--full">
   <h3>Harbour news</h3>
-  <div class="mn-grid mn-grid--cols-2 mn-gap--3">
-    <minnow-card article>
+  <div class="gs-grid gs-grid--cols-2 gs-gap--3">
+    <gs-card article>
       <h4 slot="heading">Fuel dock reopens</h4>
       <p>New pumps and a longer pontoon for bigger boats.</p>
-      <p class="mn-fg--subtle mn-text--sm"><time datetime="2026-11-28">28 November 2026</time></p>
-    </minnow-card>
-    <minnow-card article>
+      <p class="gs-fg--subtle gs-text--sm"><time datetime="2026-11-28">28 November 2026</time></p>
+    </gs-card>
+    <gs-card article>
       <h4 slot="heading">Winter rates announced</h4>
       <p>Lower nightly prices from 1 November to 31 March.</p>
-      <p class="mn-fg--subtle mn-text--sm"><time datetime="2026-11-14">14 November 2026</time></p>
-    </minnow-card>
+      <p class="gs-fg--subtle gs-text--sm"><time datetime="2026-11-14">14 November 2026</time></p>
+    </gs-card>
   </div>
 </section>
 ```
 
 ### Theming with tokens
 
-Component tokens change one card or all of them; the fallbacks are Minnow's semantic tokens.
+Component tokens change one card or all of them; the fallbacks are Gesso's semantic tokens.
 
 ```html
 <!-- example: theming-tokens -->
 <style>
   .raised-card {
-    --minnow-card-border-color: transparent;
-    --minnow-card-shadow: 0 1px 2px rgb(18 18 18 / 0.08), 0 6px 16px rgb(18 18 18 / 0.12);
-    --minnow-card-radius: 1rem;
-    --minnow-card-padding: 1.5rem 1.75rem;
+    --gs-card-border-color: transparent;
+    --gs-card-shadow: 0 1px 2px rgb(18 18 18 / 0.08), 0 6px 16px rgb(18 18 18 / 0.12);
+    --gs-card-radius: 1rem;
+    --gs-card-padding: 1.5rem 1.75rem;
   }
 </style>
-<minnow-card class="raised-card">
+<gs-card class="raised-card">
   <h3 slot="heading">Raised card</h3>
   <p>A shadow instead of an edge. In forced colors the shadow is removed and the edge returns.</p>
-</minnow-card>
+</gs-card>
 ```
 
 When you change colors, check that the text still has at least 4.5:1 against the card's
@@ -315,7 +315,7 @@ Parts style what tokens don't cover.
     justify-content: flex-end;
   }
 </style>
-<minnow-card class="compact-card">
+<gs-card class="compact-card">
   <h3 slot="heading">Compact</h3>
   <img
     slot="media"
@@ -326,8 +326,8 @@ Parts style what tokens don't cover.
     src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 2'%3E%3Crect width='4' height='2' fill='%23b4b4b4'/%3E%3C/svg%3E"
   />
   <p>A shorter image and actions on the end side.</p>
-  <minnow-button slot="actions">Open</minnow-button>
-</minnow-card>
+  <gs-button slot="actions">Open</gs-button>
+</gs-card>
 ```
 
 ## API
@@ -367,17 +367,17 @@ through.
 
 ### CSS custom properties
 
-| Token                              | Falls back to                  |
-| ---------------------------------- | ------------------------------ |
-| `--minnow-card-bg`                 | `--minnow-color-surface`       |
-| `--minnow-card-fg`                 | `--minnow-color-text`          |
-| `--minnow-card-border-width`       | `--minnow-border-width`        |
-| `--minnow-card-border-color`       | `--minnow-color-border-subtle` |
-| `--minnow-card-border-color-hover` | `--minnow-color-border`        |
-| `--minnow-card-radius`             | `--minnow-radius-popup`        |
-| `--minnow-card-padding`            | `--minnow-space-6`             |
-| `--minnow-card-gap`                | `--minnow-space-3`             |
-| `--minnow-card-shadow`             | `none`                         |
+| Token                          | Falls back to              |
+| ------------------------------ | -------------------------- |
+| `--gs-card-bg`                 | `--gs-color-surface`       |
+| `--gs-card-fg`                 | `--gs-color-text`          |
+| `--gs-card-border-width`       | `--gs-border-width`        |
+| `--gs-card-border-color`       | `--gs-color-border-subtle` |
+| `--gs-card-border-color-hover` | `--gs-color-border`        |
+| `--gs-card-radius`             | `--gs-radius-popup`        |
+| `--gs-card-padding`            | `--gs-space-6`             |
+| `--gs-card-gap`                | `--gs-space-3`             |
+| `--gs-card-shadow`             | `none`                     |
 
 ## Accessibility notes
 

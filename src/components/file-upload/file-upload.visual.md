@@ -1,7 +1,7 @@
-# `minnow-file-upload` visual specification
+# `gs-file-upload` visual specification
 
 **Status:** Direction B ("panel") chosen 2026-12-05, before Stage 3 (no code yet). Mockup in
-Figma: Minnow UI, page "File Upload – spec mockup". The first direction, A (a dashed drop area),
+Figma: Gesso, page "File Upload – spec mockup". The first direction, A (a dashed drop area),
 stays on "File Upload – spec mockup A (not chosen)" for the record.
 **Inputs:** the approved API in `file-upload.spec.md` (decisions A–K), `src/tokens/tokens.css`
 (values resolved in Chromium on 2026-12-05), and the house layout of "Video – spec mockup".
@@ -12,8 +12,8 @@ changes B brings).
 
 | #   | Assumption                                                                                                                                                                                                                                                             | Why                                                                                        |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| 1   | Brand colors are Minnow's "Loft" palette as built in `tokens.css` (emerald action color, green-tinted neutrals). No product brand overrides.                                                                                                                           | Decided 2026-12-02 (`docs/decisions.md`)                                                   |
-| 2   | Font: the page's own (components inherit it; CLAUDE.md section 4). The mockup uses **SF Pro**, as every Minnow mockup does.                                                                                                                                            | `tokens.css` sets no body family                                                           |
+| 1   | Brand colors are Gesso's "Loft" palette as built in `tokens.css` (emerald action color, green-tinted neutrals). No product brand overrides.                                                                                                                            | Decided 2026-12-02 (`docs/decisions.md`)                                                   |
+| 2   | Font: the page's own (components inherit it; CLAUDE.md section 4). The mockup uses **SF Pro**, as every Gesso mockup does.                                                                                                                                             | `tokens.css` sets no body family                                                           |
 | 3   | Target devices: desktop and tablet with a mouse or trackpad, phones with touch (iOS Safari, Android Chrome).                                                                                                                                                           | CLAUDE.md section 2 browser list                                                           |
 | 4   | **`tokens.css` wins over the Figma "Default style / 3 Loft" variables where they differ**: surface and surface-raised (swapped), selected-bg, radius-box (6px in code, 14px in Figma), and type sizes. Layers are bound to Loft variables only where the values match. | `docs/decisions.md`; the drift is a follow-up (section 8)                                  |
 | 5   | On touch (`pointer: coarse`) the empty status line reads "No files chosen" instead of "Drop files here". The drop area stays (decision C); only its text changes.                                                                                                      | Files can't be dragged into a phone browser in practice. Replaces A's "hide the drop text" |
@@ -26,70 +26,70 @@ changes B brings).
 | Purpose        | Choose one or more files for a form: one bordered panel with an icon, a status line, the hint, and "Choose files"; the chosen files listed inside it with a remove button each; limits checked as files arrive |
 | Primary users  | People filling in forms (attachments, a profile photo, documents), including keyboard, screen reader, magnifier, and touch users; and authors who drop it into a form with no framework                        |
 | Where it lives | Forms, among Inputs and Selects: support requests, applications, settings. Its solid border matches Input's field edge, so it reads as one more field                                                          |
-| Not            | An uploader: no progress, retry, or server status of its own (decision H); pages that upload show their own `<minnow-progress>` (recipe, Figma row 04)                                                         |
+| Not            | An uploader: no progress, retry, or server status of its own (decision H); pages that upload show their own `<gs-progress>` (recipe, Figma row 04)                                                             |
 
 ## 2. Visual style guide
 
 ### 2.1 Color (semantic tokens, light / dark)
 
-| Role                | Token                                     | Light                 | Dark                  | Used for                                                                |
-| ------------------- | ----------------------------------------- | --------------------- | --------------------- | ----------------------------------------------------------------------- |
-| Primary (action)    | `--minnow-color-action-bg`                | `#047857`             | `#4cc79a`             | "Choose files" (Button primary); hover and drag-over border; focus ring |
-| Primary hover       | `--minnow-color-action-bg-hover`          | `#05684c`             | `#66d3ab`             | Button hover                                                            |
-| Primary pressed     | `--minnow-color-action-bg-pressed`        | `#055a41`             | `#7fddb9`             | Button pressed                                                          |
-| On primary          | `--minnow-color-action-fg`                | `#ffffff`             | `#141716`             | Button text                                                             |
-| Accent (selected)   | `--minnow-color-selected-bg`              | `#e3f3ec`             | `#173328`             | Icon tile; panel while dragging over                                    |
-| Accent text         | `--minnow-color-selected-fg`              | `#055a41`             | `#9eddbf`             | Upload icon; status line while dragging over                            |
-| Neutral surface     | `--minnow-color-surface`                  | `#ffffff`             | `#141716`             | Panel; icon tile while dragging over; focus ring gap                    |
-| Neutral raised      | `--minnow-color-surface-raised`           | `#f3f4f4`             | `#1d2120`             | Extension tile                                                          |
-| Neutral hover       | `--minnow-color-surface-hover`            | `#e9ebeb`             | `#262b29`             | Remove button hover                                                     |
-| Text                | `--minnow-color-text`                     | `#18201c`             | `#e9ebeb`             | Label, status line, file names                                          |
-| Text subtle         | `--minnow-color-text-subtle`              | `#535c58`             | `#a3aca8`             | Hint, file sizes, extension text, ×                                     |
-| Border              | `--minnow-color-border`                   | `#848b8e`             | `#737b78`             | Panel border                                                            |
-| Border subtle       | `--minnow-color-border-subtle`            | `#daddde`             | `#2e3331`             | Row dividers; disabled panel border                                     |
-| Disabled bg / fg    | `--minnow-color-disabled-bg` / `-fg`      | `#e9ebeb` / `#5f6764` | `#1d2120` / `#848b8e` | Disabled field                                                          |
-| Success / warning   | `--minnow-color-success-*` / `-warning-*` | —                     | —                     | Not used by the component                                               |
-| Error               | `--minnow-color-danger-fg`                | `#a8281f`             | `#ff958d`             | Error and rejection text                                                |
-| Error border / icon | `--minnow-color-danger-border`            | `#c93a31`             | `#ee6b62`             | Panel border when user-invalid; error icons                             |
-| Error background    | `--minnow-color-danger-bg`                | `#fcefee`             | `#3a1b19`             | Rejection rows                                                          |
+| Role                | Token                                 | Light                 | Dark                  | Used for                                                                |
+| ------------------- | ------------------------------------- | --------------------- | --------------------- | ----------------------------------------------------------------------- |
+| Primary (action)    | `--gs-color-action-bg`                | `#047857`             | `#4cc79a`             | "Choose files" (Button primary); hover and drag-over border; focus ring |
+| Primary hover       | `--gs-color-action-bg-hover`          | `#05684c`             | `#66d3ab`             | Button hover                                                            |
+| Primary pressed     | `--gs-color-action-bg-pressed`        | `#055a41`             | `#7fddb9`             | Button pressed                                                          |
+| On primary          | `--gs-color-action-fg`                | `#ffffff`             | `#141716`             | Button text                                                             |
+| Accent (selected)   | `--gs-color-selected-bg`              | `#e3f3ec`             | `#173328`             | Icon tile; panel while dragging over                                    |
+| Accent text         | `--gs-color-selected-fg`              | `#055a41`             | `#9eddbf`             | Upload icon; status line while dragging over                            |
+| Neutral surface     | `--gs-color-surface`                  | `#ffffff`             | `#141716`             | Panel; icon tile while dragging over; focus ring gap                    |
+| Neutral raised      | `--gs-color-surface-raised`           | `#f3f4f4`             | `#1d2120`             | Extension tile                                                          |
+| Neutral hover       | `--gs-color-surface-hover`            | `#e9ebeb`             | `#262b29`             | Remove button hover                                                     |
+| Text                | `--gs-color-text`                     | `#18201c`             | `#e9ebeb`             | Label, status line, file names                                          |
+| Text subtle         | `--gs-color-text-subtle`              | `#535c58`             | `#a3aca8`             | Hint, file sizes, extension text, ×                                     |
+| Border              | `--gs-color-border`                   | `#848b8e`             | `#737b78`             | Panel border                                                            |
+| Border subtle       | `--gs-color-border-subtle`            | `#daddde`             | `#2e3331`             | Row dividers; disabled panel border                                     |
+| Disabled bg / fg    | `--gs-color-disabled-bg` / `-fg`      | `#e9ebeb` / `#5f6764` | `#1d2120` / `#848b8e` | Disabled field                                                          |
+| Success / warning   | `--gs-color-success-*` / `-warning-*` | —                     | —                     | Not used by the component                                               |
+| Error               | `--gs-color-danger-fg`                | `#a8281f`             | `#ff958d`             | Error and rejection text                                                |
+| Error border / icon | `--gs-color-danger-border`            | `#c93a31`             | `#ee6b62`             | Panel border when user-invalid; error icons                             |
+| Error background    | `--gs-color-danger-bg`                | `#fcefee`             | `#3a1b19`             | Rejection rows                                                          |
 
 ### 2.2 Typography
 
 Family inherited (assumption 2). Sizes at the 16px root.
 
-| Role             | Used for                              | Token prefix               | Size            | Weight    | Line height | Letter spacing |
-| ---------------- | ------------------------------------- | -------------------------- | --------------- | --------- | ----------- | -------------- |
-| Label (label-md) | Field label, status line, button text | `--minnow-type-label-md-*` | 1rem (16px)     | 500       | 1.25        | 0              |
-| Body (body-md)   | File names                            | `--minnow-type-body-md-*`  | 1rem (16px)     | 400       | 1.5         | 0              |
-| Body small       | Hint, error, rejections               | `--minnow-type-body-sm-*`  | 0.875rem (14px) | 400       | 1.5         | 0              |
-| Caption          | File sizes; extension text (600)      | `--minnow-type-caption-*`  | 0.75rem (12px)  | 400 / 600 | 1.4         | 0.04em         |
+| Role             | Used for                              | Token prefix           | Size            | Weight    | Line height | Letter spacing |
+| ---------------- | ------------------------------------- | ---------------------- | --------------- | --------- | ----------- | -------------- |
+| Label (label-md) | Field label, status line, button text | `--gs-type-label-md-*` | 1rem (16px)     | 500       | 1.25        | 0              |
+| Body (body-md)   | File names                            | `--gs-type-body-md-*`  | 1rem (16px)     | 400       | 1.5         | 0              |
+| Body small       | Hint, error, rejections               | `--gs-type-body-sm-*`  | 0.875rem (14px) | 400       | 1.5         | 0              |
+| Caption          | File sizes; extension text (600)      | `--gs-type-caption-*`  | 0.75rem (12px)  | 400 / 600 | 1.4         | 0.04em         |
 
 The mockup draws the extension text at 10px to fit a 32px tile; build it at the caption size and
 let the tile grow if needed (section 8). Names never shrink below 1rem.
 
 ### 2.3 Spacing
 
-| Token              | Value | Where                                                                                |
-| ------------------ | ----- | ------------------------------------------------------------------------------------ |
-| `--minnow-space-1` | 4px   | Row padding, block (compact)                                                         |
-| `--minnow-space-2` | 8px   | Field gap (label, panel, error); row padding, block; header padding, block (compact) |
-| `--minnow-space-3` | 12px  | Gaps inside the header and rows; header and row padding, inline (compact)            |
-| `--minnow-space-4` | 16px  | Header padding; row padding, inline                                                  |
+| Token          | Value | Where                                                                                |
+| -------------- | ----- | ------------------------------------------------------------------------------------ |
+| `--gs-space-1` | 4px   | Row padding, block (compact)                                                         |
+| `--gs-space-2` | 8px   | Field gap (label, panel, error); row padding, block; header padding, block (compact) |
+| `--gs-space-3` | 12px  | Gaps inside the header and rows; header and row padding, inline (compact)            |
+| `--gs-space-4` | 16px  | Header padding; row padding, inline                                                  |
 
 Padding inside, gaps between, no margins on parts; all logical.
 
 ### 2.4 Radius, borders, shadows, elevation
 
-| Item           | Token                          | Value                      | Where                                           |
-| -------------- | ------------------------------ | -------------------------- | ----------------------------------------------- |
-| Panel          | `--minnow-radius-box`          | 6px                        | Panel corners (the list is clipped inside)      |
-| Icon tile      | `--minnow-radius-box`          | 6px                        | 40px tile (32px compact)                        |
-| Extension tile | `--minnow-radius-md`           | 4px                        | 32px tile (28px compact)                        |
-| Button         | `--minnow-radius-button`       | 6px                        | Button's own                                    |
-| Remove         | `--minnow-radius-md`           | 4px                        | 24×24                                           |
-| Border         | `--minnow-border-width`        | 1px                        | Panel (solid); row dividers                     |
-| Border strong  | `--minnow-border-width-strong` | 2px                        | Panel while dragging over and when user-invalid |
-| Shadow         | `--minnow-shadow-control`      | Button's raised-key shadow | "Choose files" only                             |
+| Item           | Token                      | Value                      | Where                                           |
+| -------------- | -------------------------- | -------------------------- | ----------------------------------------------- |
+| Panel          | `--gs-radius-box`          | 6px                        | Panel corners (the list is clipped inside)      |
+| Icon tile      | `--gs-radius-box`          | 6px                        | 40px tile (32px compact)                        |
+| Extension tile | `--gs-radius-md`           | 4px                        | 32px tile (28px compact)                        |
+| Button         | `--gs-radius-button`       | 6px                        | Button's own                                    |
+| Remove         | `--gs-radius-md`           | 4px                        | 24×24                                           |
+| Border         | `--gs-border-width`        | 1px                        | Panel (solid); row dividers                     |
+| Border strong  | `--gs-border-width-strong` | 2px                        | Panel while dragging over and when user-invalid |
+| Shadow         | `--gs-shadow-control`      | Button's raised-key shadow | "Choose files" only                             |
 
 Elevation 0: the panel sits in the page like an Input.
 
@@ -118,12 +118,12 @@ set and is hidden from screen readers (the name already ends with it).
 | Active (pressed)      | —                                                                                    | Shadow flattens; action-bg-pressed                              | Remove pressed                                        |                                                            |
 | Drag-over             | selected-bg fill, **2px** action-bg border                                           | Tile turns surface; status "Drop to add 3 files" in selected-fg | Unchanged                                             | Width and text change, not color alone; `:state(dragover)` |
 | Disabled              | disabled-bg, border-subtle                                                           | Text disabled-fg; Button disabled                               | Text disabled-fg; remove disabled                     | Drops swallowed                                            |
-| Loading               | **None of its own** (decision H). Before definition, `mn-defined` reserves the space | —                                                               | —                                                     | Upload progress is the page's (recipe)                     |
+| Loading               | **None of its own** (decision H). Before definition, `gs-defined` reserves the space | —                                                               | —                                                     | Upload progress is the page's (recipe)                     |
 | Error (user-invalid)  | **2px** danger-border                                                                | Unchanged                                                       | —                                                     | Error row under the panel; `aria-invalid` on the button    |
 | Rejected files        | Unchanged                                                                            | Unchanged                                                       | danger-bg rows after the files, error icon and reason | Cleared on the next change; announced                      |
 | Single file chosen    | Same                                                                                 | "1 file chosen"; button "Replace file"                          | One row                                               | Without `multiple`                                         |
 
-Motion: border and fill changes ease over `--minnow-motion-duration-short`, zeroed by reduced
+Motion: border and fill changes ease over `--gs-motion-duration-short`, zeroed by reduced
 motion. Nothing moves or scales.
 
 ## 4. Layout and variants
@@ -144,7 +144,7 @@ what tells files apart. Reflow holds at 320px and 400% zoom.
 
 | Variant               | What changes                                                                                                                 | How                                                  |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Light / dark          | Every color, from the semantic tokens                                                                                        | `data-minnow-theme` or `prefers-color-scheme`        |
+| Light / dark          | Every color, from the semantic tokens                                                                                        | `data-gs-theme` or `prefers-color-scheme`            |
 | Comfortable / compact | Header 16 → 8 / 12px, tiles 40 → 32px and 32 → 28px, rows 8 → 4px, size beside the name. Button and remove targets unchanged | Component tokens (no attribute; CLAUDE.md section 6) |
 | Single / multiple     | Text only: "Choose file" / "Replace file", "Drop a file here"                                                                | `multiple`                                           |
 | Button only           | No border, padding, icon, or status                                                                                          | Parts recipe (decision C)                            |
@@ -154,7 +154,7 @@ what tells files apart. Reflow holds at 320px and 400% zoom.
 ## 5. Wireframe
 
 ```text
-minnow-file-upload  [part=base]  (vertical, gap space-2)
+gs-file-upload  [part=base]  (vertical, gap space-2)
 │
 ├─ [part=label]  Attachments *
 │
@@ -216,16 +216,16 @@ Dividers are decorative: each row's text and remove button identify it.
 ### 6.2 Focus indicator
 
 On `:focus-visible` only, on "Choose files" and each remove button: a 2px gap in the surface
-color, then a 2px `--minnow-focus-ring-color` ring (an outline with a 2px offset). Forced colors:
+color, then a 2px `--gs-focus-ring-color` ring (an outline with a 2px offset). Forced colors:
 `Highlight`. The panel isn't focusable.
 
 ### 6.3 Targets
 
-| Target         | Size                                                            |
-| -------------- | --------------------------------------------------------------- |
-| "Choose files" | 40px tall (`--minnow-size-control-min`); full width when narrow |
-| Remove (×)     | 24×24 (`--minnow-size-control-xs`); rows at least 40px tall     |
-| Panel click    | The whole panel opens the picker (an extra target)              |
+| Target         | Size                                                        |
+| -------------- | ----------------------------------------------------------- |
+| "Choose files" | 40px tall (`--gs-size-control-min`); full width when narrow |
+| Remove (×)     | 24×24 (`--gs-size-control-xs`); rows at least 40px tall     |
+| Panel click    | The whole panel opens the picker (an extra target)          |
 
 ### 6.4 Also
 
@@ -239,7 +239,7 @@ color, then a 2px `--minnow-focus-ring-color` ring (an outline with a 2px offset
 The full token table, with fallbacks and forced-colors values, is in `file-upload.spec.md`
 (Tokens; decision K). By group:
 
-| Group  | Custom properties (`--minnow-file-upload-*`)                                                                                                                                                                      |
+| Group  | Custom properties (`--gs-file-upload-*`)                                                                                                                                                                          |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Field  | `gap`                                                                                                                                                                                                             |
 | Panel  | `zone-bg`, `zone-bg-dragover`, `zone-border-color`, `zone-border-color-hover`, `zone-border-color-dragover`, `zone-border-width`, `zone-border-style`, `zone-radius`, `zone-padding-block`, `zone-padding-inline` |
@@ -247,20 +247,20 @@ The full token table, with fallbacks and forced-colors values, is in `file-uploa
 | Rows   | `item-divider-color`, `item-padding-block`, `item-padding-inline`, `type-bg`, `type-color`, `file-size-color`, `file-size-font-size` (and line height, weight, letter spacing), `rejection-bg`                    |
 
 Inherited: Button's tokens (primary variant) for "Choose files", the shared field tokens for the
-label, hint, and error, `--minnow-focus-ring-*`, and `--minnow-motion-duration-short`. Parts:
+label, hint, and error, `--gs-focus-ring-*`, and `--gs-motion-duration-short`. Parts:
 `base`, `label`, `hint`, `drop-zone`, `icon`, `drop-text`, `button`, `list`, `item`, `file-type`,
 `file-name`, `file-size`, `remove`, `rejections`, `error`, `status`, `input`. The 30rem narrow
 breakpoint isn't a token (a custom property can't feed a container query).
 
 ## 7b. Built differences (Stage 6, 2026-12-05)
 
-- "Choose files" has no raised-key shadow: Button became flat, with `--minnow-button-shadow` as a
+- "Choose files" has no raised-key shadow: Button became flat, with `--gs-button-shadow` as a
   theme hook, and the trigger follows Button.
 - The 2px edge in drag-over and user-invalid is the 1px border plus a 1px outline just inside it,
   so the content doesn't move when it thickens.
-- The hint and error type come through `--minnow-file-upload-hint-*` and
-  `--minnow-file-upload-error-*` (CLAUDE.md section 4), falling back to body-sm as drawn.
-- A minimum width, `--minnow-file-upload-min-inline-size` → `--minnow-size-file-upload` (20rem),
+- The hint and error type come through `--gs-file-upload-hint-*` and
+  `--gs-file-upload-error-*` (CLAUDE.md section 4), falling back to body-sm as drawn.
+- A minimum width, `--gs-file-upload-min-inline-size` → `--gs-size-file-upload` (20rem),
   capped at the container's width (added 2026-12-05, after the docs site). The host's width
   container gives it no width of its own, so in a shrink-to-fit parent (a centered flex column)
   it was 0px wide and the error wrapped one letter per line.
@@ -268,7 +268,7 @@ breakpoint isn't a token (a custom property can't feed a container query).
 ## 8. Open items
 
 1. The compact upload icon (20px) has no size token. **Resolved in Stage 6:** it stays 24px in
-   compact (`--minnow-file-upload-icon-size` can set it).
+   compact (`--gs-file-upload-icon-size` can set it).
 2. Extension text at the caption size may need a tile larger than 32px (section 2.2). **Resolved
    in Stage 6:** the tile is 32px at least, with inline padding, so it grows only for a long
    extension ("JPEG", "DOCX" fit).

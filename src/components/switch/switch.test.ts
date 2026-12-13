@@ -1,14 +1,14 @@
 import { html, type TemplateResult } from 'lit';
 import { expect, fixture, oneEvent } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { MinnowSwitch } from './switch.js';
+import { GsSwitch } from './switch.js';
 
 /** The host's ElementInternals, where the role and states live (protected in the class). */
-function internalsOf(el: MinnowSwitch): ElementInternals {
+function internalsOf(el: GsSwitch): ElementInternals {
   return (el as unknown as { internals: ElementInternals }).internals;
 }
 
-function part(el: MinnowSwitch, name: string): HTMLElement {
+function part(el: GsSwitch, name: string): HTMLElement {
   const found = el.shadowRoot?.querySelector<HTMLElement>(`[part="${name}"]`);
   if (!found) throw new Error(`part="${name}" not rendered`);
   return found;
@@ -49,7 +49,7 @@ async function clickCenter(target: Element): Promise<void> {
  * Approved order (spec, decision C follow-up): the host's own click listener runs first,
  * toggles, and dispatches `input` then `change`; listeners added later see the `click` after.
  */
-function recordEvents(el: MinnowSwitch) {
+function recordEvents(el: GsSwitch) {
   const log: string[] = [];
   for (const type of ['click', 'input', 'change'] as const) {
     el.addEventListener(type, () => log.push(`${type}:${el.checked}`));
@@ -57,33 +57,33 @@ function recordEvents(el: MinnowSwitch) {
   return log;
 }
 
-describe('minnow-switch', () => {
+describe('gs-switch', () => {
   describe('registration', () => {
     it('registers and renders', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
-      expect(el).to.be.instanceOf(MinnowSwitch);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      expect(el).to.be.instanceOf(GsSwitch);
       // @open-wc/semantic-dom-diff types `.equal()` as returning a Promise, so await it.
-      await expect(customElements.get('minnow-switch')).to.equal(MinnowSwitch);
+      await expect(customElements.get('gs-switch')).to.equal(GsSwitch);
       await expect(el.shadowRoot).to.not.equal(null);
     });
   });
 
   describe('axe', () => {
     const states: [string, TemplateResult][] = [
-      ['off', html`<minnow-switch>Notifications</minnow-switch>`],
-      ['on', html`<minnow-switch checked>Notifications</minnow-switch>`],
-      ['disabled', html`<minnow-switch disabled>Notifications</minnow-switch>`],
-      ['on, disabled', html`<minnow-switch checked disabled>Notifications</minnow-switch>`],
-      ['required', html`<form><minnow-switch required>Accept updates</minnow-switch></form>`],
-      ['label prop, no visible text', html`<minnow-switch label="Wi-Fi"></minnow-switch>`],
+      ['off', html`<gs-switch>Notifications</gs-switch>`],
+      ['on', html`<gs-switch checked>Notifications</gs-switch>`],
+      ['disabled', html`<gs-switch disabled>Notifications</gs-switch>`],
+      ['on, disabled', html`<gs-switch checked disabled>Notifications</gs-switch>`],
+      ['required', html`<form><gs-switch required>Accept updates</gs-switch></form>`],
+      ['label prop, no visible text', html`<gs-switch label="Wi-Fi"></gs-switch>`],
       [
         'external label for',
-        html`<div><label for="sw">Bluetooth</label><minnow-switch id="sw"></minnow-switch></div>`,
+        html`<div><label for="sw">Bluetooth</label><gs-switch id="sw"></gs-switch></div>`,
       ],
       [
         'author aria-describedby',
         html`<div>
-          <minnow-switch aria-describedby="hint">Dark mode</minnow-switch>
+          <gs-switch aria-describedby="hint">Dark mode</gs-switch>
           <p id="hint">Applies to every page.</p>
         </div>`,
       ],
@@ -92,12 +92,12 @@ describe('minnow-switch', () => {
         html`<form>
           <fieldset disabled>
             <legend>Environmental controls</legend>
-            <minnow-switch name="lights" value="living">Living room lights</minnow-switch>
-            <minnow-switch name="lights" value="outdoor" checked>Outdoor lights</minnow-switch>
+            <gs-switch name="lights" value="living">Living room lights</gs-switch>
+            <gs-switch name="lights" value="outdoor" checked>Outdoor lights</gs-switch>
           </fieldset>
         </form>`,
       ],
-      ['right-to-left', html`<div dir="rtl"><minnow-switch>الإشعارات</minnow-switch></div>`],
+      ['right-to-left', html`<div dir="rtl"><gs-switch>الإشعارات</gs-switch></div>`],
     ];
 
     it('passes axe in every state and variant', async () => {
@@ -111,12 +111,12 @@ describe('minnow-switch', () => {
   // One test per row of the spec's "Roles, states, and properties" table.
   describe('roles, states, and properties table', () => {
     it('Role: switch on the host through ElementInternals', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       await expect(internalsOf(el).role).to.equal('switch');
     });
 
     it('Accessible name: the content, from the default slot or the label attribute as its fallback', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       const slot = part(el, 'label').querySelector('slot')!;
       const text = () =>
         slot
@@ -134,9 +134,7 @@ describe('minnow-switch', () => {
     });
 
     it('hide-label hides the label visually', async () => {
-      const el = await fixture<MinnowSwitch>(
-        html`<minnow-switch label="Wi-Fi" hide-label></minnow-switch>`,
-      );
+      const el = await fixture<GsSwitch>(html`<gs-switch label="Wi-Fi" hide-label></gs-switch>`);
       const r = part(el, 'label').getBoundingClientRect();
       await expect(r.width <= 1 && r.height <= 1).to.equal(true);
     });
@@ -146,24 +144,22 @@ describe('minnow-switch', () => {
       // Names are checked in Chromium's accessibility tree (Stage 4, CDP) and by screen readers
       // (Stage 9). If this starts failing, axe has learned ElementInternals: replace it with a
       // real check that a nameless switch fails and a named one passes.
-      const wrapper = await fixture<HTMLDivElement>(
-        html`<div><minnow-switch></minnow-switch></div>`,
-      );
+      const wrapper = await fixture<HTMLDivElement>(html`<div><gs-switch></gs-switch></div>`);
       await expect(wrapper).to.be.accessible();
-      await expect(internalsOf(wrapper.querySelector('minnow-switch')!).ariaLabel).to.equal(null);
+      await expect(internalsOf(wrapper.querySelector('gs-switch')!).ariaLabel).to.equal(null);
     });
 
     it('Accessible name: an external <label for> is associated with the host', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><label for="sw">Bluetooth</label><minnow-switch id="sw"></minnow-switch></div>`,
+        html`<div><label for="sw">Bluetooth</label><gs-switch id="sw"></gs-switch></div>`,
       );
-      const el = wrapper.querySelector('minnow-switch')!;
+      const el = wrapper.querySelector('gs-switch')!;
       await expect(el.labels.length).to.equal(1);
       await expect(wrapper).to.be.accessible();
     });
 
     it('Checked: internals.ariaChecked follows checked', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       await expect(internalsOf(el).ariaChecked).to.equal('false');
       el.checked = true;
       await el.updateComplete;
@@ -174,9 +170,7 @@ describe('minnow-switch', () => {
     });
 
     it('Disabled: ariaDisabled and no tabindex, from the property or a disabled fieldset', async () => {
-      const el = await fixture<MinnowSwitch>(
-        html`<minnow-switch disabled>Notifications</minnow-switch>`,
-      );
+      const el = await fixture<GsSwitch>(html`<gs-switch disabled>Notifications</gs-switch>`);
       await expect(internalsOf(el).ariaDisabled).to.equal('true');
       await expect(el.hasAttribute('tabindex')).to.equal(false);
       el.disabled = false;
@@ -186,10 +180,10 @@ describe('minnow-switch', () => {
 
       const form = await fixture<HTMLFormElement>(
         html`<form>
-          <fieldset disabled><minnow-switch>Lights</minnow-switch></fieldset>
+          <fieldset disabled><gs-switch>Lights</gs-switch></fieldset>
         </form>`,
       );
-      const inFieldset = form.querySelector('minnow-switch')!;
+      const inFieldset = form.querySelector('gs-switch')!;
       await inFieldset.updateComplete;
       await expect(internalsOf(inFieldset).ariaDisabled).to.equal('true');
       await expect(inFieldset.hasAttribute('tabindex')).to.equal(false);
@@ -202,9 +196,7 @@ describe('minnow-switch', () => {
     });
 
     it('Required: internals.ariaRequired follows required', async () => {
-      const el = await fixture<MinnowSwitch>(
-        html`<minnow-switch required>Accept updates</minnow-switch>`,
-      );
+      const el = await fixture<GsSwitch>(html`<gs-switch required>Accept updates</gs-switch>`);
       await expect(internalsOf(el).ariaRequired).to.equal('true');
       el.required = false;
       await el.updateComplete;
@@ -213,9 +205,9 @@ describe('minnow-switch', () => {
 
     it('Invalid: valueMissing when required and off; ariaInvalid only once user-invalid', async () => {
       const form = await fixture<HTMLFormElement>(
-        html`<form><minnow-switch required>Accept updates</minnow-switch></form>`,
+        html`<form><gs-switch required>Accept updates</gs-switch></form>`,
       );
-      const el = form.querySelector('minnow-switch')!;
+      const el = form.querySelector('gs-switch')!;
       await el.updateComplete;
       await expect(el.validity.valueMissing).to.equal(true);
       await expect(el.validationMessage).to.not.equal('');
@@ -237,7 +229,7 @@ describe('minnow-switch', () => {
     });
 
     it('Hidden state graphic: the track is aria-hidden; the validation input is hidden', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       await expect(part(el, 'track').getAttribute('aria-hidden')).to.equal('true');
       const input = el.shadowRoot!.querySelector('input')!;
       await expect(input.hidden).to.equal(true);
@@ -249,30 +241,30 @@ describe('minnow-switch', () => {
         <form>
           <fieldset>
             <legend>Environmental controls</legend>
-            <minnow-switch>Living room lights</minnow-switch>
+            <gs-switch>Living room lights</gs-switch>
           </fieldset>
         </form>
       `);
-      const el = form.querySelector('minnow-switch')!;
+      const el = form.querySelector('gs-switch')!;
       await expect(form.querySelector('fieldset')!.elements[0] === el).to.equal(true);
     });
 
     it('Description: the author aria-describedby on the host is left in place', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <minnow-switch aria-describedby="hint">Dark mode</minnow-switch>
+          <gs-switch aria-describedby="hint">Dark mode</gs-switch>
           <p id="hint">Applies to every page.</p>
         </div>
       `);
-      const el = wrapper.querySelector('minnow-switch')!;
+      const el = wrapper.querySelector('gs-switch')!;
       el.checked = true;
       await el.updateComplete;
       await expect(el.getAttribute('aria-describedby')).to.equal('hint');
     });
 
     it('Host semantics: never sprouts role or aria-* attributes on the host', async () => {
-      const el = await fixture<MinnowSwitch>(
-        html`<minnow-switch checked disabled required label="Wi-Fi">Wi-Fi</minnow-switch>`,
+      const el = await fixture<GsSwitch>(
+        html`<gs-switch checked disabled required label="Wi-Fi">Wi-Fi</gs-switch>`,
       );
       const sprouted = () =>
         el.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-'));
@@ -293,25 +285,25 @@ describe('minnow-switch', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="before" />
-          <minnow-switch id="sw">Notifications</minnow-switch>
-          <minnow-switch id="off" disabled>Airplane mode</minnow-switch>
+          <gs-switch id="sw">Notifications</gs-switch>
+          <gs-switch id="off" disabled>Airplane mode</gs-switch>
           <input id="after" />
         </div>
       `);
       wrapper.querySelector<HTMLInputElement>('#before')!.focus();
       await sendKeys({ press: 'Tab' });
-      await expect(focusOf()).to.equal('minnow-switch#sw');
+      await expect(focusOf()).to.equal('gs-switch#sw');
       await sendKeys({ press: 'Tab' });
       await expect(focusOf()).to.equal('input#after');
       await sendKeys({ press: 'Shift+Tab' });
-      await expect(focusOf()).to.equal('minnow-switch#sw');
+      await expect(focusOf()).to.equal('gs-switch#sw');
     });
 
     it('Tab: in the Tab order as a native checkbox is, except in WebKit (always reachable)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="a" /><input type="checkbox" id="native" /><input id="b" />
-          <minnow-switch id="sw">Notifications</minnow-switch><input id="after" />
+          <gs-switch id="sw">Notifications</gs-switch><input id="after" />
         </div>
       `);
       wrapper.querySelector<HTMLInputElement>('#a')!.focus();
@@ -319,7 +311,7 @@ describe('minnow-switch', () => {
       const nativeIsTabbable = focusOf() === 'input#native';
       wrapper.querySelector<HTMLInputElement>('#b')!.focus();
       await sendKeys({ press: 'Tab' });
-      const switchIsTabbable = focusOf() === 'minnow-switch#sw';
+      const switchIsTabbable = focusOf() === 'gs-switch#sw';
       // WebKit: Safari's defaults skip a native checkbox, but the switch stays reachable so
       // keyboard users always have a route (decided 2026-11-12; spec Focus rules).
       await expect(switchIsTabbable).to.equal(isWebKit ? true : nativeIsTabbable);
@@ -329,7 +321,7 @@ describe('minnow-switch', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="a" /><input type="checkbox" disabled /><input id="b" />
-          <input id="c" /><minnow-switch disabled>Airplane mode</minnow-switch><input id="d" />
+          <input id="c" /><gs-switch disabled>Airplane mode</gs-switch><input id="d" />
         </div>
       `);
       wrapper.querySelector<HTMLInputElement>('#a')!.focus();
@@ -344,17 +336,17 @@ describe('minnow-switch', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="before" />
-          <fieldset><minnow-switch id="sw">Notifications</minnow-switch></fieldset>
+          <fieldset><gs-switch id="sw">Notifications</gs-switch></fieldset>
           <input id="after" />
         </div>
       `);
-      const el = wrapper.querySelector('minnow-switch')!;
+      const el = wrapper.querySelector('gs-switch')!;
       const tabFromBefore = async () => {
         wrapper.querySelector<HTMLInputElement>('#before')!.focus();
         await sendKeys({ press: 'Tab' });
         return focusOf();
       };
-      await expect(await tabFromBefore()).to.equal('minnow-switch#sw');
+      await expect(await tabFromBefore()).to.equal('gs-switch#sw');
 
       el.disabled = true;
       await el.updateComplete;
@@ -369,11 +361,11 @@ describe('minnow-switch', () => {
 
       wrapper.querySelector('fieldset')!.disabled = false;
       await el.updateComplete;
-      await expect(await tabFromBefore()).to.equal('minnow-switch#sw');
+      await expect(await tabFromBefore()).to.equal('gs-switch#sw');
     });
 
     it('keys the pattern does not define do nothing', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       const log = recordEvents(el);
       el.focus();
       for (const key of [
@@ -399,9 +391,9 @@ describe('minnow-switch', () => {
 
     it('Space toggles on keyup with one click, input, and change; the page does not scroll', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
-        <div style="block-size: 300vh"><minnow-switch>Notifications</minnow-switch></div>
+        <div style="block-size: 300vh"><gs-switch>Notifications</gs-switch></div>
       `);
-      const el = wrapper.querySelector('minnow-switch')!;
+      const el = wrapper.querySelector('gs-switch')!;
       const log = recordEvents(el);
       el.focus();
       const before = window.scrollY;
@@ -419,14 +411,14 @@ describe('minnow-switch', () => {
 
     it('Enter toggles at once with one click, input, and change, and does not submit (decision B)', async () => {
       const form = await fixture<HTMLFormElement>(html`
-        <form><minnow-switch name="n">Notifications</minnow-switch><input name="q" /></form>
+        <form><gs-switch name="n">Notifications</gs-switch><input name="q" /></form>
       `);
       let submits = 0;
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         submits++;
       });
-      const el = form.querySelector('minnow-switch')!;
+      const el = form.querySelector('gs-switch')!;
       const log = recordEvents(el);
       el.focus();
       await sendKeys({ press: 'Enter' });
@@ -438,7 +430,7 @@ describe('minnow-switch', () => {
     });
 
     it('Space and Enter do nothing while disabled or with a modifier key', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       const log = recordEvents(el);
       el.focus();
       for (const key of ['Control+ ', 'Alt+Enter', 'Meta+Enter', 'Control+Enter']) {
@@ -459,9 +451,9 @@ describe('minnow-switch', () => {
 
     it('moving focus away between Space down and up cancels the activation', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><minnow-switch>Notifications</minnow-switch><input /></div>`,
+        html`<div><gs-switch>Notifications</gs-switch><input /></div>`,
       );
-      const el = wrapper.querySelector('minnow-switch')!;
+      const el = wrapper.querySelector('gs-switch')!;
       el.focus();
       await sendKeys({ down: ' ' });
       wrapper.querySelector('input')!.focus();
@@ -472,7 +464,7 @@ describe('minnow-switch', () => {
 
   describe('activation', () => {
     it('a click on the track toggles once', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       const log = recordEvents(el);
       await clickCenter(part(el, 'track'));
       await expect(el.checked).to.equal(true);
@@ -480,9 +472,7 @@ describe('minnow-switch', () => {
     });
 
     it('a click on the label text toggles once', async () => {
-      const el = await fixture<MinnowSwitch>(
-        html`<minnow-switch><span>Notifications</span></minnow-switch>`,
-      );
+      const el = await fixture<GsSwitch>(html`<gs-switch><span>Notifications</span></gs-switch>`);
       const log = recordEvents(el);
       await clickCenter(el.querySelector('span')!);
       await expect(el.checked).to.equal(true);
@@ -491,9 +481,9 @@ describe('minnow-switch', () => {
 
     it('an external <label for> toggles once (no forwarding needed)', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><label for="sw">Bluetooth</label> <minnow-switch id="sw"></minnow-switch></div>`,
+        html`<div><label for="sw">Bluetooth</label> <gs-switch id="sw"></gs-switch></div>`,
       );
-      const el = wrapper.querySelector('minnow-switch')!;
+      const el = wrapper.querySelector('gs-switch')!;
       const log = recordEvents(el);
       await clickCenter(wrapper.querySelector('label')!);
       await expect(el.checked).to.equal(true);
@@ -502,9 +492,9 @@ describe('minnow-switch', () => {
 
     it('a wrapping <label> toggles once', async () => {
       const label = await fixture<HTMLLabelElement>(
-        html`<label><span id="text">Bluetooth</span> <minnow-switch></minnow-switch></label>`,
+        html`<label><span id="text">Bluetooth</span> <gs-switch></gs-switch></label>`,
       );
-      const el = label.querySelector('minnow-switch')!;
+      const el = label.querySelector('gs-switch')!;
       const log = recordEvents(el);
       await clickCenter(label.querySelector('#text')!);
       await expect(el.checked).to.equal(true);
@@ -512,7 +502,7 @@ describe('minnow-switch', () => {
     });
 
     it('host.click() toggles', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       const log = recordEvents(el);
       el.click();
       await expect(el.checked).to.equal(true);
@@ -520,7 +510,7 @@ describe('minnow-switch', () => {
     });
 
     it('a click canceled before the host listener does not toggle (decision C)', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       const log = recordEvents(el);
       const cancel = (e: Event) => e.preventDefault();
       document.addEventListener('click', cancel, { capture: true });
@@ -536,7 +526,7 @@ describe('minnow-switch', () => {
     });
 
     it('a click canceled after the host listener still toggles (documented limit)', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       el.addEventListener('click', (e) => e.preventDefault());
       el.click();
       await expect(el.checked).to.equal(true);
@@ -546,10 +536,10 @@ describe('minnow-switch', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <label for="sw">Bluetooth</label>
-          <minnow-switch id="sw" disabled>Bluetooth</minnow-switch>
+          <gs-switch id="sw" disabled>Bluetooth</gs-switch>
         </div>
       `);
-      const el = wrapper.querySelector('minnow-switch')!;
+      const el = wrapper.querySelector('gs-switch')!;
       const log = recordEvents(el);
       await clickCenter(part(el, 'track'));
       await clickCenter(wrapper.querySelector('label')!);
@@ -559,7 +549,7 @@ describe('minnow-switch', () => {
     });
 
     it('input is composed and change is not; both are plain Events that bubble', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       const input = oneEvent(el, 'input');
       const change = oneEvent(el, 'change');
       el.click();
@@ -577,7 +567,7 @@ describe('minnow-switch', () => {
     });
 
     it('fires no events for programmatic changes', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       const log = recordEvents(el);
       el.checked = true;
       el.defaultChecked = true;
@@ -587,9 +577,9 @@ describe('minnow-switch', () => {
 
     it('fires no events for the checked attribute, form reset, or state restore', async () => {
       const form = await fixture<HTMLFormElement>(
-        html`<form><minnow-switch name="n">Notifications</minnow-switch></form>`,
+        html`<form><gs-switch name="n">Notifications</gs-switch></form>`,
       );
-      const el = form.querySelector('minnow-switch')!;
+      const el = form.querySelector('gs-switch')!;
       const log = recordEvents(el);
       el.setAttribute('checked', '');
       await el.updateComplete;
@@ -600,7 +590,7 @@ describe('minnow-switch', () => {
     });
 
     it('change fires exactly once per user toggle', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       let changes = 0;
       el.addEventListener('change', () => changes++);
       el.focus();
@@ -615,7 +605,7 @@ describe('minnow-switch', () => {
 
   describe('properties', () => {
     it('checked defaults to false and has no attribute', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       await expect(el.checked).to.equal(false);
       el.checked = true;
       await el.updateComplete;
@@ -624,7 +614,7 @@ describe('minnow-switch', () => {
     });
 
     it('defaultChecked reflects to the checked attribute; checked follows it at once until dirty', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       el.setAttribute('checked', '');
       await expect(el.checked).to.equal(true); // no await: as natively
       el.defaultChecked = false;
@@ -638,12 +628,12 @@ describe('minnow-switch', () => {
       await expect([el.defaultChecked, el.checked]).to.deep.equal([true, false]);
 
       const parsed = document.createElement('div');
-      parsed.innerHTML = '<minnow-switch checked>Upgraded</minnow-switch>';
-      await expect((parsed.firstElementChild as MinnowSwitch).checked).to.equal(true);
+      parsed.innerHTML = '<gs-switch checked>Upgraded</gs-switch>';
+      await expect((parsed.firstElementChild as GsSwitch).checked).to.equal(true);
     });
 
     it('disabled and required default to false and reflect', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       await expect([el.disabled, el.required]).to.deep.equal([false, false]);
       el.disabled = true;
       el.required = true;
@@ -658,7 +648,7 @@ describe('minnow-switch', () => {
     });
 
     it('name defaults to an empty string, value to "on"; both reflect', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       await expect([el.name, el.value]).to.deep.equal(['', 'on']);
       el.name = 'alerts';
       el.value = 'enabled';
@@ -670,7 +660,7 @@ describe('minnow-switch', () => {
     });
 
     it('label defaults to undefined and does not reflect', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch></minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch></gs-switch>`);
       await expect(el.label).to.equal(undefined);
       el.label = 'Wi-Fi';
       await el.updateComplete;
@@ -680,15 +670,15 @@ describe('minnow-switch', () => {
     });
 
     it('form is the owning form, or null; labels lists associated labels', async () => {
-      const loose = await fixture<MinnowSwitch>(html`<minnow-switch>A</minnow-switch>`);
+      const loose = await fixture<GsSwitch>(html`<gs-switch>A</gs-switch>`);
       await expect(loose.form === null).to.equal(true);
       const form = await fixture<HTMLFormElement>(html`
         <form>
           <label for="sw">For</label>
-          <label>Wrapping <minnow-switch id="sw">A</minnow-switch></label>
+          <label>Wrapping <gs-switch id="sw">A</gs-switch></label>
         </form>
       `);
-      const el = form.querySelector('minnow-switch')!;
+      const el = form.querySelector('gs-switch')!;
       await expect(el.form === form).to.equal(true);
       const texts = [...el.labels].map((l) => (l.textContent ?? '').trim().split(/\s+/)[0]);
       await expect(texts).to.deep.equal(['For', 'Wrapping']);
@@ -697,17 +687,17 @@ describe('minnow-switch', () => {
     it('willValidate is false while disabled, directly or by a fieldset', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-switch id="a">A</minnow-switch>
-          <minnow-switch id="b" disabled>B</minnow-switch>
-          <fieldset disabled><minnow-switch id="c">C</minnow-switch></fieldset>
+          <gs-switch id="a">A</gs-switch>
+          <gs-switch id="b" disabled>B</gs-switch>
+          <fieldset disabled><gs-switch id="c">C</gs-switch></fieldset>
         </form>
       `);
-      const will = (id: string) => form.querySelector<MinnowSwitch>(`#${id}`)!.willValidate;
+      const will = (id: string) => form.querySelector<GsSwitch>(`#${id}`)!.willValidate;
       await expect([will('a'), will('b'), will('c')]).to.deep.equal([true, false, false]);
     });
 
     it('checkValidity() and reportValidity() fire invalid; validity is current without awaiting', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch required>Accept</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch required>Accept</gs-switch>`);
       let invalid = 0;
       el.addEventListener('invalid', () => invalid++);
       await expect(el.checkValidity()).to.equal(false);
@@ -720,7 +710,7 @@ describe('minnow-switch', () => {
     });
 
     it('setCustomValidity() sets customError with the message; an empty string clears it', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Accept</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Accept</gs-switch>`);
       el.setCustomValidity('Turn this on to continue');
       await expect(el.validity.customError).to.equal(true);
       await expect(el.validationMessage).to.equal('Turn this on to continue');
@@ -733,13 +723,13 @@ describe('minnow-switch', () => {
     it('submits name=value only when on, with the default value "on"', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-switch name="wifi">Wi-Fi</minnow-switch>
-          <minnow-switch name="mode" value="dark" checked>Dark mode</minnow-switch>
-          <minnow-switch name="off">Off</minnow-switch>
+          <gs-switch name="wifi">Wi-Fi</gs-switch>
+          <gs-switch name="mode" value="dark" checked>Dark mode</gs-switch>
+          <gs-switch name="off">Off</gs-switch>
         </form>
       `);
       const submit = captureSubmit(form);
-      form.querySelector('minnow-switch')!.click();
+      form.querySelector('gs-switch')!.click();
       form.requestSubmit();
       await expect(submit.entries).to.deep.equal([
         ['wifi', 'on'],
@@ -750,21 +740,21 @@ describe('minnow-switch', () => {
     it('includes the value right after checked is set in code; nothing without a name', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-switch name="a">A</minnow-switch>
-          <minnow-switch checked>No name</minnow-switch>
+          <gs-switch name="a">A</gs-switch>
+          <gs-switch checked>No name</gs-switch>
         </form>
       `);
       const submit = captureSubmit(form);
-      form.querySelector('minnow-switch')!.checked = true;
+      form.querySelector('gs-switch')!.checked = true;
       form.requestSubmit();
       await expect(submit.entries).to.deep.equal([['a', 'on']]);
     });
 
     it('a required switch that is off blocks submission until it is turned on', async () => {
       const form = await fixture<HTMLFormElement>(
-        html`<form><minnow-switch name="terms" required>Accept</minnow-switch></form>`,
+        html`<form><gs-switch name="terms" required>Accept</gs-switch></form>`,
       );
-      const el = form.querySelector('minnow-switch')!;
+      const el = form.querySelector('gs-switch')!;
       const submit = captureSubmit(form);
       let invalid = 0;
       el.addEventListener('invalid', () => invalid++);
@@ -779,11 +769,11 @@ describe('minnow-switch', () => {
     it('reset restores the checked attribute state, the form data, and validity', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-switch name="a" required>A</minnow-switch>
-          <minnow-switch name="b" checked>B</minnow-switch>
+          <gs-switch name="a" required>A</gs-switch>
+          <gs-switch name="b" checked>B</gs-switch>
         </form>
       `);
-      const [a, b] = [...form.querySelectorAll('minnow-switch')];
+      const [a, b] = [...form.querySelectorAll('gs-switch')];
       a.click();
       b.click();
       await expect([...new FormData(form)]).to.deep.equal([['a', 'on']]);
@@ -798,7 +788,7 @@ describe('minnow-switch', () => {
     });
 
     it('formStateRestoreCallback restores the saved state', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch checked>A</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch checked>A</gs-switch>`);
       el.formStateRestoreCallback('off');
       await expect(el.checked).to.equal(false);
       el.formStateRestoreCallback('on');
@@ -808,22 +798,22 @@ describe('minnow-switch', () => {
     it('is left out of the form data when disabled, directly or by a fieldset', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-switch name="a" checked disabled>A</minnow-switch>
+          <gs-switch name="a" checked disabled>A</gs-switch>
           <fieldset disabled>
-            <legend><minnow-switch name="l" checked>In legend</minnow-switch></legend>
-            <minnow-switch name="b" checked>B</minnow-switch>
+            <legend><gs-switch name="l" checked>In legend</gs-switch></legend>
+            <gs-switch name="b" checked>B</gs-switch>
           </fieldset>
-          <minnow-switch name="c" checked>C</minnow-switch>
+          <gs-switch name="c" checked>C</gs-switch>
         </form>
       `);
-      await Promise.all([...form.querySelectorAll('minnow-switch')].map((s) => s.updateComplete));
+      await Promise.all([...form.querySelectorAll('gs-switch')].map((s) => s.updateComplete));
       // The first legend's content stays enabled (HTML rule).
       await expect([...new FormData(form)]).to.deep.equal([
         ['l', 'on'],
         ['c', 'on'],
       ]);
       form.querySelector('fieldset')!.disabled = false;
-      await form.querySelector<MinnowSwitch>('[name="b"]')!.updateComplete;
+      await form.querySelector<GsSwitch>('[name="b"]')!.updateComplete;
       await expect([...new FormData(form)]).to.deep.equal([
         ['l', 'on'],
         ['b', 'on'],
@@ -835,56 +825,52 @@ describe('minnow-switch', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <form id="sw-form"></form>
-          <minnow-switch form="sw-form" name="a" checked>A</minnow-switch>
+          <gs-switch form="sw-form" name="a" checked>A</gs-switch>
         </div>
       `);
       const form = wrapper.querySelector('form')!;
-      await expect(wrapper.querySelector('minnow-switch')!.form === form).to.equal(true);
+      await expect(wrapper.querySelector('gs-switch')!.form === form).to.equal(true);
       await expect([...new FormData(form)]).to.deep.equal([['a', 'on']]);
     });
   });
 
   describe('focus rules', () => {
     it('host.focus() focuses the host; the shadow root has nothing focusable', async () => {
-      const el = await fixture<MinnowSwitch>(
-        html`<minnow-switch id="sw">Notifications</minnow-switch>`,
-      );
+      const el = await fixture<GsSwitch>(html`<gs-switch id="sw">Notifications</gs-switch>`);
       el.focus();
-      await expect(focusOf()).to.equal('minnow-switch#sw');
+      await expect(focusOf()).to.equal('gs-switch#sw');
       await expect(el.shadowRoot!.activeElement === null).to.equal(true);
     });
 
     it('focus stays on the switch after activation', async () => {
-      const el = await fixture<MinnowSwitch>(
-        html`<minnow-switch id="sw">Notifications</minnow-switch>`,
-      );
+      const el = await fixture<GsSwitch>(html`<gs-switch id="sw">Notifications</gs-switch>`);
       el.focus();
       await sendKeys({ press: ' ' });
       await sendKeys({ press: 'Enter' });
-      await expect(focusOf()).to.equal('minnow-switch#sw');
+      await expect(focusOf()).to.equal('gs-switch#sw');
     });
 
     it('a click focuses it as a native checkbox would, except in WebKit (documented)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input type="checkbox" id="native" />
-          <minnow-switch id="sw">Notifications</minnow-switch>
+          <gs-switch id="sw">Notifications</gs-switch>
         </div>
       `);
       await clickCenter(wrapper.querySelector('#native')!);
       const nativeFocuses = focusOf() === 'input#native';
       (document.activeElement as HTMLElement | null)?.blur();
-      await clickCenter(wrapper.querySelector('minnow-switch')!);
+      await clickCenter(wrapper.querySelector('gs-switch')!);
       // Chromium and Firefox: same as native. WebKit: the switch is focused although a native
       // checkbox is not (documented difference, spec Focus rules).
-      await expect(focusOf() === 'minnow-switch#sw').to.equal(isWebKit ? true : nativeFocuses);
+      await expect(focusOf() === 'gs-switch#sw').to.equal(isWebKit ? true : nativeFocuses);
     });
 
     it('a <label for> focuses it as for a native checkbox, except in WebKit (documented)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <label for="native">L1</label><input type="checkbox" id="native" />
-          <label for="sw">L2</label><minnow-switch id="sw"></minnow-switch>
+          <label for="sw">L2</label><gs-switch id="sw"></gs-switch>
         </div>
       `);
       const [nativeLabel, switchLabel] = wrapper.querySelectorAll('label');
@@ -894,14 +880,14 @@ describe('minnow-switch', () => {
       await clickCenter(switchLabel);
       // Chromium and Firefox: same as native. WebKit: the switch is focused although a native
       // checkbox is not (documented difference, spec Focus rules).
-      await expect(focusOf() === 'minnow-switch#sw').to.equal(isWebKit ? true : nativeFocuses);
+      await expect(focusOf() === 'gs-switch#sw').to.equal(isWebKit ? true : nativeFocuses);
     });
 
     it('disabling a focused switch moves focus exactly as for a native checkbox (decision G)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input type="checkbox" id="native" />
-          <minnow-switch id="sw">Notifications</minnow-switch>
+          <gs-switch id="sw">Notifications</gs-switch>
         </div>
       `);
       const native = wrapper.querySelector<HTMLInputElement>('#native')!;
@@ -910,13 +896,13 @@ describe('minnow-switch', () => {
       await new Promise((r) => setTimeout(r, 50));
       const nativeResult = focusOf();
 
-      const el = wrapper.querySelector('minnow-switch')!;
+      const el = wrapper.querySelector('gs-switch')!;
       el.focus();
       el.disabled = true;
       await el.updateComplete;
       await new Promise((r) => setTimeout(r, 50));
       const switchResult = focusOf();
-      await expect(switchResult === 'minnow-switch#sw' ? 'kept' : switchResult).to.equal(
+      await expect(switchResult === 'gs-switch#sw' ? 'kept' : switchResult).to.equal(
         nativeResult === 'input#native' ? 'kept' : nativeResult,
       );
     });
@@ -935,7 +921,7 @@ describe('minnow-switch', () => {
       // the real token values through prefers-reduced-motion.
       const still = document.createElement('style');
       still.textContent =
-        ':root { --minnow-motion-duration-short: 0s; --minnow-motion-duration-medium: 0s; }';
+        ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
       document.head.append(still);
     });
 
@@ -975,13 +961,13 @@ describe('minnow-switch', () => {
       return computed;
     }
 
-    const styleOf = (el: MinnowSwitch, name: string) => getComputedStyle(part(el, name));
+    const styleOf = (el: GsSwitch, name: string) => getComputedStyle(part(el, name));
     const surface = () => {
       const page = getComputedStyle(document.body).backgroundColor;
       return page === 'rgba(0, 0, 0, 0)' ? 'rgb(255, 255, 255)' : page;
     };
     /** Where the thumb sits in the track: 'inline-start' or 'inline-end', by reading direction. */
-    const thumbSide = (el: MinnowSwitch) => {
+    const thumbSide = (el: GsSwitch) => {
       const track = part(el, 'track').getBoundingClientRect();
       const thumb = part(el, 'thumb').getBoundingClientRect();
       const nearLeft = thumb.left - track.left < track.right - thumb.right;
@@ -990,23 +976,23 @@ describe('minnow-switch', () => {
     };
 
     it('meets the 24×24 CSS px minimum target size with no visible label', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch label="Wi-Fi"></minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch label="Wi-Fi"></gs-switch>`);
       const rect = part(el, 'base').getBoundingClientRect();
       await expect(rect.width >= 24 && rect.height >= 24).to.equal(true);
     });
 
     it('draws the track and thumb at the token sizes and reads component tokens first', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       const track = part(el, 'track').getBoundingClientRect();
       const thumb = part(el, 'thumb').getBoundingClientRect();
       await expect([track.width, track.height]).to.deep.equal([40, 22]);
       await expect([thumb.width, thumb.height]).to.deep.equal([18, 18]);
-      el.style.setProperty('--minnow-switch-track-bg', 'rgb(1, 2, 3)');
+      el.style.setProperty('--gs-switch-track-bg', 'rgb(1, 2, 3)');
       await expect(styleOf(el, 'track').backgroundColor).to.equal('rgb(1, 2, 3)');
     });
 
     it('off: thumb at inline-start; border and thumb at least 3:1; label at least 4.5:1', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       await expect(thumbSide(el)).to.equal('inline-start');
       const track = styleOf(el, 'track');
       await expect(contrast(track.borderTopColor, surface()) >= 3).to.equal(true);
@@ -1017,12 +1003,10 @@ describe('minnow-switch', () => {
     });
 
     it('on: thumb at inline-end and the track fills, so state is not shown by color alone', async () => {
-      const el = await fixture<MinnowSwitch>(
-        html`<minnow-switch checked>Notifications</minnow-switch>`,
-      );
+      const el = await fixture<GsSwitch>(html`<gs-switch checked>Notifications</gs-switch>`);
       await expect(thumbSide(el)).to.equal('inline-end');
       const track = styleOf(el, 'track');
-      await expect(track.backgroundColor).to.equal('rgb(4, 120, 87)');
+      await expect(track.backgroundColor).to.equal('rgb(176, 38, 111)');
       await expect(contrast(track.backgroundColor, surface()) >= 3).to.equal(true);
       await expect(
         contrast(styleOf(el, 'thumb').backgroundColor, track.backgroundColor) >= 3,
@@ -1032,19 +1016,19 @@ describe('minnow-switch', () => {
     it('RTL: the thumb moves to the opposite physical side', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <minnow-switch id="ltr" checked>On</minnow-switch>
-          <div dir="rtl"><minnow-switch id="rtl" checked>تشغيل</minnow-switch></div>
+          <gs-switch id="ltr" checked>On</gs-switch>
+          <div dir="rtl"><gs-switch id="rtl" checked>تشغيل</gs-switch></div>
         </div>
       `);
       const physical = (id: string) => {
-        const el = wrapper.querySelector<MinnowSwitch>(`#${id}`)!;
+        const el = wrapper.querySelector<GsSwitch>(`#${id}`)!;
         const track = part(el, 'track').getBoundingClientRect();
         const thumb = part(el, 'thumb').getBoundingClientRect();
         return thumb.left - track.left < track.right - thumb.right ? 'left' : 'right';
       };
       await expect([physical('ltr'), physical('rtl')]).to.deep.equal(['right', 'left']);
       const x = (id: string, name: string) =>
-        part(wrapper.querySelector<MinnowSwitch>(`#${id}`)!, name).getBoundingClientRect().x;
+        part(wrapper.querySelector<GsSwitch>(`#${id}`)!, name).getBoundingClientRect().x;
       await expect(x('ltr', 'track') < x('ltr', 'label')).to.equal(true);
       await expect(x('rtl', 'track') > x('rtl', 'label')).to.equal(true);
     });
@@ -1053,37 +1037,37 @@ describe('minnow-switch', () => {
       if (!matchMedia('(hover: hover)').matches) return;
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <minnow-switch id="off">Off</minnow-switch>
-          <minnow-switch id="on" checked>On</minnow-switch>
+          <gs-switch id="off">Off</gs-switch>
+          <gs-switch id="on" checked>On</gs-switch>
         </div>
       `);
-      const hover = async (el: MinnowSwitch) => {
+      const hover = async (el: GsSwitch) => {
         const r = part(el, 'base').getBoundingClientRect();
         await sendMouse({ type: 'move', position: [Math.round(r.x + 2), Math.round(r.y + 2)] });
       };
-      const off = wrapper.querySelector<MinnowSwitch>('#off')!;
-      const on = wrapper.querySelector<MinnowSwitch>('#on')!;
+      const off = wrapper.querySelector<GsSwitch>('#off')!;
+      const on = wrapper.querySelector<GsSwitch>('#on')!;
       await hover(off);
-      await expect(styleOf(off, 'track').borderTopColor).to.equal('rgb(4, 120, 87)');
+      await expect(styleOf(off, 'track').borderTopColor).to.equal('rgb(176, 38, 111)');
       await hover(on);
-      await expect(styleOf(on, 'track').backgroundColor).to.equal('rgb(5, 104, 76)');
+      await expect(styleOf(on, 'track').backgroundColor).to.equal('rgb(151, 33, 95)');
     });
 
     it('disabled uses the disabled tokens, directly or via a fieldset, on or off', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-switch disabled>A</minnow-switch>
-          <minnow-switch disabled checked>B</minnow-switch>
-          <fieldset disabled><minnow-switch>C</minnow-switch></fieldset>
+          <gs-switch disabled>A</gs-switch>
+          <gs-switch disabled checked>B</gs-switch>
+          <fieldset disabled><gs-switch>C</gs-switch></fieldset>
         </form>
       `);
-      const all = [...form.querySelectorAll('minnow-switch')];
+      const all = [...form.querySelectorAll('gs-switch')];
       await Promise.all(all.map((el) => el.updateComplete));
       for (const el of all) {
-        await expect(styleOf(el, 'track').backgroundColor).to.equal('rgb(233, 235, 235)');
-        await expect(styleOf(el, 'track').borderTopColor).to.equal('rgb(95, 103, 100)');
-        await expect(styleOf(el, 'thumb').backgroundColor).to.equal('rgb(95, 103, 100)');
-        await expect(styleOf(el, 'base').color).to.equal('rgb(95, 103, 100)');
+        await expect(styleOf(el, 'track').backgroundColor).to.equal('rgb(237, 234, 232)');
+        await expect(styleOf(el, 'track').borderTopColor).to.equal('rgb(102, 99, 113)');
+        await expect(styleOf(el, 'thumb').backgroundColor).to.equal('rgb(102, 99, 113)');
+        await expect(styleOf(el, 'base').color).to.equal('rgb(102, 99, 113)');
         await expect(styleOf(el, 'base').cursor).to.equal('not-allowed');
       }
       await expect(thumbSide(all[1])).to.equal('inline-end'); // state still shown by position
@@ -1091,9 +1075,9 @@ describe('minnow-switch', () => {
 
     it('draws a focus-visible outline on the host with at least 3:1 against the page', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><input /><minnow-switch>Notifications</minnow-switch></div>`,
+        html`<div><input /><gs-switch>Notifications</gs-switch></div>`,
       );
-      const el = wrapper.querySelector('minnow-switch')!;
+      const el = wrapper.querySelector('gs-switch')!;
       wrapper.querySelector('input')!.focus();
       await sendKeys({ press: 'Tab' });
       await expect(el.matches(':focus-visible')).to.equal(true);
@@ -1105,21 +1089,19 @@ describe('minnow-switch', () => {
     });
 
     it('a mouse click does not draw the focus outline', async () => {
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       await clickCenter(el);
       await expect(getComputedStyle(el).outlineStyle).to.equal('none');
     });
 
     it('honors [hidden] on the host', async () => {
-      const el = await fixture<MinnowSwitch>(
-        html`<minnow-switch hidden>Notifications</minnow-switch>`,
-      );
+      const el = await fixture<GsSwitch>(html`<gs-switch hidden>Notifications</gs-switch>`);
       await expect(getComputedStyle(el).display).to.equal('none');
     });
 
     it('has no motion, so reduced motion needs no override', async () => {
       await emulateMedia({ reducedMotion: 'reduce' });
-      const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
       for (const name of ['base', 'track', 'thumb']) {
         const s = styleOf(el, name);
         await expect(s.transitionDuration).to.equal('0s');
@@ -1135,16 +1117,14 @@ describe('minnow-switch', () => {
       });
 
       it('off: ButtonText track edge and thumb on Canvas', async () => {
-        const el = await fixture<MinnowSwitch>(html`<minnow-switch>Notifications</minnow-switch>`);
+        const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
         await expect(styleOf(el, 'track').borderTopColor).to.equal(resolveColor('ButtonText'));
         await expect(styleOf(el, 'track').backgroundColor).to.equal(resolveColor('Canvas'));
         await expect(styleOf(el, 'thumb').backgroundColor).to.equal(resolveColor('ButtonText'));
       });
 
       it('on: HighlightText thumb on a Highlight track, at inline-end', async () => {
-        const el = await fixture<MinnowSwitch>(
-          html`<minnow-switch checked>Notifications</minnow-switch>`,
-        );
+        const el = await fixture<GsSwitch>(html`<gs-switch checked>Notifications</gs-switch>`);
         await expect(styleOf(el, 'track').backgroundColor).to.equal(resolveColor('Highlight'));
         await expect(styleOf(el, 'thumb').backgroundColor).to.equal(resolveColor('HighlightText'));
         await expect(thumbSide(el)).to.equal('inline-end');
@@ -1152,10 +1132,10 @@ describe('minnow-switch', () => {
 
       it('disabled: GrayText border, thumb, and label', async () => {
         for (const template of [
-          html`<minnow-switch disabled>A</minnow-switch>`,
-          html`<minnow-switch disabled checked>B</minnow-switch>`,
+          html`<gs-switch disabled>A</gs-switch>`,
+          html`<gs-switch disabled checked>B</gs-switch>`,
         ]) {
-          const el = await fixture<MinnowSwitch>(template);
+          const el = await fixture<GsSwitch>(template);
           await expect(styleOf(el, 'track').borderTopColor).to.equal(resolveColor('GrayText'));
           await expect(styleOf(el, 'thumb').backgroundColor).to.equal(resolveColor('GrayText'));
           await expect(styleOf(el, 'base').color).to.equal(resolveColor('GrayText'));

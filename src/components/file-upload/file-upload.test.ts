@@ -1,8 +1,8 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys } from '@web/test-runner-commands';
-import { MinnowFileUpload, acceptsFile, statusTick } from './file-upload.js';
-import type { MinnowFileUploadRejectEventDetail } from './file-upload.js';
+import { GsFileUpload, acceptsFile, statusTick } from './file-upload.js';
+import type { GsFileUploadRejectEventDetail } from './file-upload.js';
 import { lookup } from '../../internal/localize.js';
 import '../tooltip/tooltip.js';
 
@@ -16,16 +16,16 @@ const fileList = (...names: string[]): FileList => {
   return transfer.files;
 };
 
-describe('minnow-file-upload (scaffold)', () => {
+describe('gs-file-upload (scaffold)', () => {
   it('registers, renders its base part, and starts with the approved defaults', async () => {
-    const el = await fixture<MinnowFileUpload>(html`<minnow-file-upload></minnow-file-upload>`);
+    const el = await fixture<GsFileUpload>(html`<gs-file-upload></gs-file-upload>`);
 
-    await expect(customElements.get('minnow-file-upload') === MinnowFileUpload).to.equal(true);
-    await expect(el instanceof MinnowFileUpload).to.equal(true);
+    await expect(customElements.get('gs-file-upload') === GsFileUpload).to.equal(true);
+    await expect(el instanceof GsFileUpload).to.equal(true);
     await expect(el.shadowRoot!.querySelector('[part="base"]') !== null).to.equal(true);
-    await expect(
-      (MinnowFileUpload as unknown as { formAssociated: boolean }).formAssociated,
-    ).to.equal(true);
+    await expect((GsFileUpload as unknown as { formAssociated: boolean }).formAssociated).to.equal(
+      true,
+    );
 
     await expect(el.files.length).to.equal(0);
     await expect(el.value).to.equal('');
@@ -51,8 +51,8 @@ describe('minnow-file-upload (scaffold)', () => {
   });
 
   it('reads attributes, ignoring unusable limits and capture values', async () => {
-    const el = await fixture<MinnowFileUpload>(html`
-      <minnow-file-upload
+    const el = await fixture<GsFileUpload>(html`
+      <gs-file-upload
         accept=".pdf,image/*"
         multiple
         max-file-size="1048576"
@@ -62,7 +62,7 @@ describe('minnow-file-upload (scaffold)', () => {
         name="docs"
         label="Attachments"
         hint="PDF or PNG"
-      ></minnow-file-upload>
+      ></gs-file-upload>
     `);
     await expect(el.accept).to.equal('.pdf,image/*');
     await expect(el.multiple).to.equal(true);
@@ -83,9 +83,7 @@ describe('minnow-file-upload (scaffold)', () => {
   });
 
   it('holds files set from code; value follows native, and setting it to "" clears', async () => {
-    const el = await fixture<MinnowFileUpload>(
-      html`<minnow-file-upload multiple></minnow-file-upload>`,
-    );
+    const el = await fixture<GsFileUpload>(html`<gs-file-upload multiple></gs-file-upload>`);
     el.files = fileList('report.pdf', 'photo.png');
     await expect(el.files.length).to.equal(2);
     await expect(el.value).to.equal('C:\\fakepath\\report.pdf');
@@ -102,14 +100,14 @@ describe('minnow-file-upload (scaffold)', () => {
 // Stage 4: semantics. Name, role, and state are asserted in the DOM in every engine (and in
 // Chromium's tree through CDP by hand, file-upload.spec.md); axe covers each state.
 
-const upload = async (markup: string): Promise<MinnowFileUpload> => {
+const upload = async (markup: string): Promise<GsFileUpload> => {
   const wrapper = await fixture<HTMLElement>(`<div>${markup}</div>`);
-  const el = wrapper.querySelector('minnow-file-upload')!;
+  const el = wrapper.querySelector('gs-file-upload')!;
   await el.updateComplete;
   return el;
 };
 
-const part = (el: MinnowFileUpload, name: string): HTMLElement =>
+const part = (el: GsFileUpload, name: string): HTMLElement =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
 
 const text = (node: Element | null | undefined): string =>
@@ -128,7 +126,7 @@ const slotText = (slot: HTMLSlotElement | null): string => {
 };
 
 /** The trigger's name as aria-labelledby builds it: the label, then the button text. */
-const triggerName = (el: MinnowFileUpload): string => {
+const triggerName = (el: GsFileUpload): string => {
   const button = part(el, 'button');
   return (button.getAttribute('aria-labelledby') ?? '')
     .split(' ')
@@ -139,14 +137,14 @@ const triggerName = (el: MinnowFileUpload): string => {
 };
 
 /** The trigger's description, element by element. */
-const description = (el: MinnowFileUpload): string[] =>
+const description = (el: GsFileUpload): string[] =>
   (part(el, 'button').ariaDescribedByElements ?? []).map((e) =>
     e.querySelector('slot') ? slotText(e.querySelector('slot')) : text(e),
   );
 
-describe('minnow-file-upload semantics', () => {
+describe('gs-file-upload semantics', () => {
   it('renders a native trigger button named by the label, then its text', async () => {
-    const el = await upload(`<minnow-file-upload label="Photo"></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Photo"></gs-file-upload>`);
     const button = part(el, 'button');
     await expect(button.localName).to.equal('button');
     await expect(button.getAttribute('type')).to.equal('button');
@@ -158,16 +156,16 @@ describe('minnow-file-upload semantics', () => {
 
   it('names the trigger from the label slot, and from the button slot', async () => {
     const el = await upload(`
-      <minnow-file-upload multiple>
+      <gs-file-upload multiple>
         <span slot="label">Attachments</span>
         <span slot="button">Browse</span>
-      </minnow-file-upload>
+      </gs-file-upload>
     `);
     await expect(triggerName(el)).to.equal('Attachments Browse');
   });
 
   it('says "Choose files" with multiple and "Replace file" once a single file is chosen', async () => {
-    const el = await upload(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     await expect(triggerName(el)).to.equal('Docs Choose files');
     el.files = fileList('a.pdf');
     await el.updateComplete;
@@ -178,14 +176,14 @@ describe('minnow-file-upload semantics', () => {
   });
 
   it('keeps a hidden label as the name', async () => {
-    const el = await upload(`<minnow-file-upload label="Photo" hide-label></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Photo" hide-label></gs-file-upload>`);
     await expect(triggerName(el)).to.equal('Photo Choose file');
     await expect(getComputedStyle(part(el, 'label')).position).to.equal('absolute');
   });
 
   it('describes the trigger with the hint, then the selection', async () => {
     const el = await upload(
-      `<minnow-file-upload label="Docs" hint="PDF, up to 10 MB" multiple></minnow-file-upload>`,
+      `<gs-file-upload label="Docs" hint="PDF, up to 10 MB" multiple></gs-file-upload>`,
     );
     await expect(description(el).join(' | ')).to.equal('PDF, up to 10 MB | No files chosen');
     el.files = fileList('a.pdf', 'b.pdf');
@@ -198,7 +196,7 @@ describe('minnow-file-upload semantics', () => {
   });
 
   it('describes with "No file chosen" without a hint, and a formatter replaces it', async () => {
-    const el = await upload(`<minnow-file-upload label="Photo"></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Photo"></gs-file-upload>`);
     await expect(description(el).join(' | ')).to.equal('No file chosen');
     el.selectionFormatter = (count, multiple) => `${count} of ${multiple ? 'many' : 'one'}`;
     await el.updateComplete;
@@ -207,7 +205,7 @@ describe('minnow-file-upload semantics', () => {
 
   it('adds the error after the selection, and marks the trigger invalid', async () => {
     const el = await upload(
-      `<minnow-file-upload label="Photo" hint="PNG" error="Choose a photo"></minnow-file-upload>`,
+      `<gs-file-upload label="Photo" hint="PNG" error="Choose a photo"></gs-file-upload>`,
     );
     await expect(description(el).join(' | ')).to.equal('PNG | No file chosen | Choose a photo');
     await expect(part(el, 'button').getAttribute('aria-invalid')).to.equal('true');
@@ -220,10 +218,10 @@ describe('minnow-file-upload semantics', () => {
 
   it('keeps a tooltip description after its own', async () => {
     const el = await upload(`
-      <minnow-file-upload id="up" label="Photo" hint="PNG"></minnow-file-upload>
-      <minnow-tooltip for="up">Shown on your profile</minnow-tooltip>
+      <gs-file-upload id="up" label="Photo" hint="PNG"></gs-file-upload>
+      <gs-tooltip for="up">Shown on your profile</gs-tooltip>
     `);
-    const tooltip = el.parentElement!.querySelector('minnow-tooltip')!;
+    const tooltip = el.parentElement!.querySelector('gs-tooltip')!;
     await tooltip.updateComplete;
     await el.updateComplete;
     const elements = part(el, 'button').ariaDescribedByElements ?? [];
@@ -236,9 +234,9 @@ describe('minnow-file-upload semantics', () => {
 
   it('is required through validity, and invalid only after a submit attempt', async () => {
     const form = await fixture<HTMLFormElement>(html`
-      <form><minnow-file-upload label="Photo" name="photo" required></minnow-file-upload></form>
+      <form><gs-file-upload label="Photo" name="photo" required></gs-file-upload></form>
     `);
-    const el = form.querySelector('minnow-file-upload')!;
+    const el = form.querySelector('gs-file-upload')!;
     await el.updateComplete;
     // No aria-required: ARIA doesn't allow it on a button, and Chromium exposes none on a native
     // required file input either (measured); the error after a submit attempt says it.
@@ -256,7 +254,7 @@ describe('minnow-file-upload semantics', () => {
   });
 
   it('lists chosen files in a named list, each with a named remove button', async () => {
-    const el = await upload(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     await expect(el.shadowRoot!.querySelector('[part="list"]') === null).to.equal(true);
     el.files = fileList('report.pdf', 'README');
     await el.updateComplete;
@@ -280,7 +278,7 @@ describe('minnow-file-upload semantics', () => {
   });
 
   it("formats sizes in the element's language, in decimal units", async () => {
-    const el = await upload(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     const transfer = new DataTransfer();
     transfer.items.add(new File([new Uint8Array(512)], 'small.txt'));
     transfer.items.add(new File([new Uint8Array(2_400_000)], 'big.bin'));
@@ -295,7 +293,7 @@ describe('minnow-file-upload semantics', () => {
   });
 
   it('shows the status line: the drop text, then the count', async () => {
-    const el = await upload(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     await expect(slotText(part(el, 'drop-text').querySelector('slot'))).to.equal('Drop files here');
     el.files = fileList('a.pdf');
     await el.updateComplete;
@@ -303,7 +301,7 @@ describe('minnow-file-upload semantics', () => {
   });
 
   it('renders an empty status region, a role-less drop zone, and a hidden icon', async () => {
-    const el = await upload(`<minnow-file-upload label="Photo"></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Photo"></gs-file-upload>`);
     const status = part(el, 'status');
     await expect(status.getAttribute('role')).to.equal('status');
     await expect(status.textContent).to.equal('');
@@ -313,7 +311,7 @@ describe('minnow-file-upload semantics', () => {
 
   it('keeps the native input hidden, out of the Tab order, with the constraints', async () => {
     const el = await upload(
-      `<minnow-file-upload label="Photo" accept="image/*" capture="user" multiple required></minnow-file-upload>`,
+      `<gs-file-upload label="Photo" accept="image/*" capture="user" multiple required></gs-file-upload>`,
     );
     const input = part(el, 'input') as HTMLInputElement;
     await expect(input.type).to.equal('file');
@@ -332,11 +330,11 @@ describe('minnow-file-upload semantics', () => {
     const form = await fixture<HTMLFormElement>(html`
       <form>
         <fieldset>
-          <minnow-file-upload label="Docs" multiple></minnow-file-upload>
+          <gs-file-upload label="Docs" multiple></gs-file-upload>
         </fieldset>
       </form>
     `);
-    const el = form.querySelector('minnow-file-upload')!;
+    const el = form.querySelector('gs-file-upload')!;
     el.files = fileList('a.pdf', 'b.pdf');
     el.disabled = true;
     await el.updateComplete;
@@ -355,7 +353,7 @@ describe('minnow-file-upload semantics', () => {
 
   it('writes no role or aria-* on the host in any state', async () => {
     const el = await upload(
-      `<minnow-file-upload label="Photo" required error="Bad" multiple></minnow-file-upload>`,
+      `<gs-file-upload label="Photo" required error="Bad" multiple></gs-file-upload>`,
     );
     el.files = fileList('a.png');
     await el.updateComplete;
@@ -368,12 +366,12 @@ describe('minnow-file-upload semantics', () => {
   });
 });
 
-describe('minnow-file-upload form value', () => {
+describe('gs-file-upload form value', () => {
   it('submits each file under its name, or one empty file, as native', async () => {
     const form = await fixture<HTMLFormElement>(html`
-      <form><minnow-file-upload name="docs" multiple></minnow-file-upload></form>
+      <form><gs-file-upload name="docs" multiple></gs-file-upload></form>
     `);
-    const el = form.querySelector('minnow-file-upload')!;
+    const el = form.querySelector('gs-file-upload')!;
     await el.updateComplete;
     let entries = new FormData(form).getAll('docs') as File[];
     await expect(entries.length).to.equal(1);
@@ -388,9 +386,9 @@ describe('minnow-file-upload form value', () => {
 
   it('clears on form reset', async () => {
     const form = await fixture<HTMLFormElement>(html`
-      <form><minnow-file-upload name="docs" multiple></minnow-file-upload></form>
+      <form><gs-file-upload name="docs" multiple></gs-file-upload></form>
     `);
-    const el = form.querySelector('minnow-file-upload')!;
+    const el = form.querySelector('gs-file-upload')!;
     el.files = fileList('a.pdf');
     await el.updateComplete;
     form.reset();
@@ -400,18 +398,18 @@ describe('minnow-file-upload form value', () => {
   });
 });
 
-describe('minnow-file-upload axe', () => {
+describe('gs-file-upload axe', () => {
   const variants: Array<[string, string]> = [
-    ['label attribute', `<minnow-file-upload label="Photo"></minnow-file-upload>`],
-    ['label slot', `<minnow-file-upload><span slot="label">Photo</span></minnow-file-upload>`],
-    ['hidden label', `<minnow-file-upload label="Photo" hide-label></minnow-file-upload>`],
+    ['label attribute', `<gs-file-upload label="Photo"></gs-file-upload>`],
+    ['label slot', `<gs-file-upload><span slot="label">Photo</span></gs-file-upload>`],
+    ['hidden label', `<gs-file-upload label="Photo" hide-label></gs-file-upload>`],
     [
       'hint and error',
-      `<minnow-file-upload label="Photo" hint="PNG" error="Choose a photo"></minnow-file-upload>`,
+      `<gs-file-upload label="Photo" hint="PNG" error="Choose a photo"></gs-file-upload>`,
     ],
-    ['required', `<minnow-file-upload label="Photo" required></minnow-file-upload>`],
-    ['disabled', `<minnow-file-upload label="Photo" disabled></minnow-file-upload>`],
-    ['multiple', `<minnow-file-upload label="Docs" multiple></minnow-file-upload>`],
+    ['required', `<gs-file-upload label="Photo" required></gs-file-upload>`],
+    ['disabled', `<gs-file-upload label="Photo" disabled></gs-file-upload>`],
+    ['multiple', `<gs-file-upload label="Docs" multiple></gs-file-upload>`],
   ];
   for (const [name, markup] of variants) {
     it(`passes: ${name}`, async () => {
@@ -421,7 +419,7 @@ describe('minnow-file-upload axe', () => {
   }
 
   it('passes with files chosen, enabled and disabled', async () => {
-    const el = await upload(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     el.files = fileList('report.pdf', 'photo.png');
     await el.updateComplete;
     await expect(el.parentElement).to.be.accessible();
@@ -439,7 +437,7 @@ const file = (name: string, size = 1, type = ''): File =>
   new File([new Uint8Array(size)], name, { type, lastModified: 1 });
 
 /** Stubs the hidden input's click(); returns how many times the picker would have opened. */
-const stubPicker = (el: MinnowFileUpload): { opened: number } => {
+const stubPicker = (el: GsFileUpload): { opened: number } => {
   const calls = { opened: 0 };
   (part(el, 'input') as HTMLInputElement).click = () => {
     calls.opened += 1;
@@ -448,7 +446,7 @@ const stubPicker = (el: MinnowFileUpload): { opened: number } => {
 };
 
 /** The user picks `files` in the picker. */
-const pick = (el: MinnowFileUpload, ...files: File[]): void => {
+const pick = (el: GsFileUpload, ...files: File[]): void => {
   const input = part(el, 'input') as HTMLInputElement;
   input.files = toList(files);
   input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
@@ -476,21 +474,21 @@ const drag = (target: Element, type: string, files: File[] = [], text = false): 
 };
 
 /** Records the host's events by type, in order. */
-const record = (el: MinnowFileUpload, ...types: string[]): string[] => {
+const record = (el: GsFileUpload, ...types: string[]): string[] => {
   const log: string[] = [];
   for (const type of types) el.addEventListener(type, () => log.push(type));
   return log;
 };
 
-const names = (el: MinnowFileUpload): string => [...el.files].map((f) => f.name).join();
+const names = (el: GsFileUpload): string => [...el.files].map((f) => f.name).join();
 
-const focused = (el: MinnowFileUpload): string => {
+const focused = (el: GsFileUpload): string => {
   const active = el.shadowRoot!.activeElement;
   if (!active) return document.activeElement?.id ? `#${document.activeElement.id}` : 'none';
   return active.getAttribute('aria-label') ?? active.getAttribute('part') ?? active.localName;
 };
 
-describe('minnow-file-upload accept matching', () => {
+describe('gs-file-upload accept matching', () => {
   it('matches extensions, MIME wildcards, and exact types as HTML describes', async () => {
     await expect(acceptsFile('', file('a.exe'))).to.equal(true);
     await expect(acceptsFile('.pdf', file('Report.PDF'))).to.equal(true);
@@ -504,17 +502,17 @@ describe('minnow-file-upload accept matching', () => {
   });
 });
 
-describe('minnow-file-upload keyboard and focus', () => {
+describe('gs-file-upload keyboard and focus', () => {
   it('Tab moves through "Choose files", then each remove button, as native buttons do', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`
       <div>
         <input id="a" /><button id="native">Native</button>
         <input id="before" />
-        <minnow-file-upload label="Docs" multiple></minnow-file-upload>
+        <gs-file-upload label="Docs" multiple></gs-file-upload>
         <input id="after" />
       </div>
     `);
-    const el = wrapper.querySelector('minnow-file-upload')!;
+    const el = wrapper.querySelector('gs-file-upload')!;
     el.files = fileList('a.pdf', 'b.pdf');
     await el.updateComplete;
     await expect(el.hasAttribute('tabindex')).to.equal(false);
@@ -539,7 +537,7 @@ describe('minnow-file-upload keyboard and focus', () => {
   });
 
   it('focus() lands on "Choose files", before the remove buttons', async () => {
-    const el = await upload(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     el.files = fileList('a.pdf');
     await el.updateComplete;
     el.focus();
@@ -548,7 +546,7 @@ describe('minnow-file-upload keyboard and focus', () => {
 
   for (const key of ['Enter', ' ']) {
     it(`${key === ' ' ? 'Space' : key} on "Choose files" opens the picker once`, async () => {
-      const el = await upload(`<minnow-file-upload label="Photo"></minnow-file-upload>`);
+      const el = await upload(`<gs-file-upload label="Photo"></gs-file-upload>`);
       const picker = stubPicker(el);
       el.focus();
       await sendKeys({ press: key === ' ' ? 'Space' : key });
@@ -557,7 +555,7 @@ describe('minnow-file-upload keyboard and focus', () => {
   }
 
   it('el.click() opens the picker; preventDefault() on click cancels it', async () => {
-    const el = await upload(`<minnow-file-upload label="Photo"></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Photo"></gs-file-upload>`);
     const picker = stubPicker(el);
     const clicks = record(el, 'click');
     el.click();
@@ -572,10 +570,10 @@ describe('minnow-file-upload keyboard and focus', () => {
     const wrapper = await fixture<HTMLDivElement>(html`
       <div>
         <label for="up">Outside label</label>
-        <minnow-file-upload id="up" label="Photo"></minnow-file-upload>
+        <gs-file-upload id="up" label="Photo"></gs-file-upload>
       </div>
     `);
-    const el = wrapper.querySelector('minnow-file-upload')!;
+    const el = wrapper.querySelector('gs-file-upload')!;
     await el.updateComplete;
     const picker = stubPicker(el);
     wrapper.querySelector('label')!.click();
@@ -583,7 +581,7 @@ describe('minnow-file-upload keyboard and focus', () => {
   });
 
   it("a click on the panel opens the picker and focuses the trigger; buttons and the list don't", async () => {
-    const el = await upload(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     el.files = fileList('a.pdf');
     await el.updateComplete;
     const picker = stubPicker(el);
@@ -595,7 +593,7 @@ describe('minnow-file-upload keyboard and focus', () => {
   });
 
   it('opens nothing while disabled', async () => {
-    const el = await upload(`<minnow-file-upload label="Photo" disabled></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Photo" disabled></gs-file-upload>`);
     const picker = stubPicker(el);
     el.click();
     part(el, 'drop-zone').click();
@@ -610,7 +608,7 @@ describe('minnow-file-upload keyboard and focus', () => {
   ];
   for (const [which, start, index, left, target] of removal) {
     it(`Enter on the ${which} file's remove button removes it and focuses ${target}`, async () => {
-      const el = await upload(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+      const el = await upload(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
       el.files = fileList(...start);
       await el.updateComplete;
       const log = record(el, 'input', 'change');
@@ -624,7 +622,7 @@ describe('minnow-file-upload keyboard and focus', () => {
   }
 
   it('Space on a remove button removes the file', async () => {
-    const el = await upload(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     el.files = fileList('a', 'b');
     await el.updateComplete;
     el.shadowRoot!.querySelector<HTMLElement>('[part="remove"]')!.focus();
@@ -634,7 +632,7 @@ describe('minnow-file-upload keyboard and focus', () => {
   });
 
   it('a canceled click on a remove button removes nothing', async () => {
-    const el = await upload(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     el.files = fileList('a', 'b');
     await el.updateComplete;
     el.addEventListener('click', (e) => e.preventDefault(), { once: true });
@@ -644,9 +642,9 @@ describe('minnow-file-upload keyboard and focus', () => {
   });
 });
 
-describe('minnow-file-upload picking', () => {
+describe('gs-file-upload picking', () => {
   it("a pick fires input then change; the inner input's own input never reaches the page", async () => {
-    const el = await upload(`<minnow-file-upload label="Photo"></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Photo"></gs-file-upload>`);
     const log = record(el, 'input', 'change');
     let inputValidity = '';
     el.addEventListener('input', () => {
@@ -658,7 +656,7 @@ describe('minnow-file-upload picking', () => {
   });
 
   it('with multiple a second pick adds; without, it replaces', async () => {
-    const el = await upload(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     pick(el, file('a'));
     pick(el, file('b'), file('c'));
     await expect(names(el)).to.equal('a,b,c');
@@ -669,9 +667,9 @@ describe('minnow-file-upload picking', () => {
   });
 
   it('skips a file already chosen and says so, firing nothing', async () => {
-    const el = await upload(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     pick(el, file('a'));
-    const log = record(el, 'input', 'change', 'minnow-reject');
+    const log = record(el, 'input', 'change', 'gs-reject');
     pick(el, file('a'));
     el[statusTick]();
     await el.updateComplete;
@@ -682,11 +680,11 @@ describe('minnow-file-upload picking', () => {
 
   it('refuses files outside accept, over max-file-size, and past max-files', async () => {
     const el = await upload(
-      `<minnow-file-upload label="Docs" multiple accept=".pdf" max-file-size="10000000" max-files="2"></minnow-file-upload>`,
+      `<gs-file-upload label="Docs" multiple accept=".pdf" max-file-size="10000000" max-files="2"></gs-file-upload>`,
     );
-    const log = record(el, 'input', 'change', 'minnow-reject');
-    let detail: MinnowFileUploadRejectEventDetail | undefined;
-    el.addEventListener('minnow-reject', (e) => {
+    const log = record(el, 'input', 'change', 'gs-reject');
+    let detail: GsFileUploadRejectEventDetail | undefined;
+    el.addEventListener('gs-reject', (e) => {
       detail = e.detail;
     });
     pick(
@@ -699,7 +697,7 @@ describe('minnow-file-upload picking', () => {
     );
     await el.updateComplete;
     await expect(names(el)).to.equal('a.pdf,b.pdf');
-    await expect(log.join()).to.equal('input,change,minnow-reject');
+    await expect(log.join()).to.equal('input,change,gs-reject');
     await expect(detail!.rejected.map((r) => `${r.file.name}:${r.reason}`).join()).to.equal(
       'notes.txt:type,big.pdf:size,c.pdf:count',
     );
@@ -712,14 +710,12 @@ describe('minnow-file-upload picking', () => {
     await expect(text(part(el, 'status'))).to.equal(`2 files added. ${listed.join('. ')}`);
   });
 
-  it('fires only minnow-reject when nothing was added, and the next change clears the refusals', async () => {
-    const el = await upload(
-      `<minnow-file-upload label="Photo" accept="image/*"></minnow-file-upload>`,
-    );
-    const log = record(el, 'input', 'change', 'minnow-reject');
+  it('fires only gs-reject when nothing was added, and the next change clears the refusals', async () => {
+    const el = await upload(`<gs-file-upload label="Photo" accept="image/*"></gs-file-upload>`);
+    const log = record(el, 'input', 'change', 'gs-reject');
     pick(el, file('a.txt', 1, 'text/plain'));
     await el.updateComplete;
-    await expect(log.join()).to.equal('minnow-reject');
+    await expect(log.join()).to.equal('gs-reject');
     await expect(el.files.length).to.equal(0);
     await expect(el.shadowRoot!.querySelector('[part="rejections"]') !== null).to.equal(true);
     // The inner input doesn't keep the refused file.
@@ -731,7 +727,7 @@ describe('minnow-file-upload picking', () => {
 
   it('the formatters replace the status and rejection text', async () => {
     const el = await upload(
-      `<minnow-file-upload label="Docs" multiple accept=".pdf"></minnow-file-upload>`,
+      `<gs-file-upload label="Docs" multiple accept=".pdf"></gs-file-upload>`,
     );
     el.statusFormatter = (s) => (s.kind === 'added' ? `+${s.count}` : `${s.kind} ${s.name}`);
     el.rejectionFormatter = (f, reason, limit) => `${f.name}/${reason}/${limit}`;
@@ -746,7 +742,7 @@ describe('minnow-file-upload picking', () => {
   });
 
   it('announces a removal, emptying the region first so a repeat is announced', async () => {
-    const el = await upload(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     el.files = fileList('a', 'b');
     await el.updateComplete;
     el.shadowRoot!.querySelector<HTMLElement>('[part="remove"]')!.click();
@@ -758,14 +754,14 @@ describe('minnow-file-upload picking', () => {
   });
 
   it("re-dispatches the picker's cancel on the host", async () => {
-    const el = await upload(`<minnow-file-upload label="Photo"></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Photo"></gs-file-upload>`);
     const log = record(el, 'cancel');
     part(el, 'input').dispatchEvent(new Event('cancel', { bubbles: true }));
     await expect(log.join()).to.equal('cancel');
   });
 
   it('becomes user-invalid after the user removes the last file of a required field', async () => {
-    const el = await upload(`<minnow-file-upload label="Photo" required></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Photo" required></gs-file-upload>`);
     pick(el, file('a.png'));
     await el.updateComplete;
     await expect(part(el, 'button').getAttribute('aria-invalid')).to.equal('false');
@@ -776,10 +772,10 @@ describe('minnow-file-upload picking', () => {
 
   it('fires nothing for files set from code or a form reset', async () => {
     const form = await fixture<HTMLFormElement>(html`
-      <form><minnow-file-upload name="f" multiple></minnow-file-upload></form>
+      <form><gs-file-upload name="f" multiple></gs-file-upload></form>
     `);
-    const el = form.querySelector('minnow-file-upload')!;
-    const log = record(el, 'input', 'change', 'minnow-reject');
+    const el = form.querySelector('gs-file-upload')!;
+    const log = record(el, 'input', 'change', 'gs-reject');
     el.files = fileList('a');
     form.reset();
     await el.updateComplete;
@@ -787,9 +783,9 @@ describe('minnow-file-upload picking', () => {
   });
 });
 
-describe('minnow-file-upload dropping', () => {
+describe('gs-file-upload dropping', () => {
   it('shows the drag-over state across children and adds dropped files', async () => {
-    const el = await upload(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     const zone = part(el, 'drop-zone');
     const files = [file('a.pdf'), file('b.pdf')];
     await expect(drag(zone, 'dragenter', files).defaultPrevented).to.equal(true);
@@ -808,7 +804,7 @@ describe('minnow-file-upload dropping', () => {
   });
 
   it('leaving the panel ends the drag-over state', async () => {
-    const el = await upload(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     const zone = part(el, 'drop-zone');
     drag(zone, 'dragenter', [file('a')]);
     drag(zone, 'dragleave', [file('a')]);
@@ -817,9 +813,9 @@ describe('minnow-file-upload dropping', () => {
   });
 
   it('refuses several dropped files without multiple, with reason count', async () => {
-    const el = await upload(`<minnow-file-upload label="Photo"></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Photo"></gs-file-upload>`);
     let reasons = '';
-    el.addEventListener('minnow-reject', (e) => {
+    el.addEventListener('gs-reject', (e) => {
       reasons = e.detail.rejected.map((r) => r.reason).join();
     });
     drag(part(el, 'drop-zone'), 'drop', [file('a'), file('b')]);
@@ -828,7 +824,7 @@ describe('minnow-file-upload dropping', () => {
   });
 
   it('ignores drags of text, leaving them to the page', async () => {
-    const el = await upload(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     const zone = part(el, 'drop-zone');
     await expect(drag(zone, 'dragenter', [], true).defaultPrevented).to.equal(false);
     await expect(drag(zone, 'dragover', [], true).defaultPrevented).to.equal(false);
@@ -836,9 +832,7 @@ describe('minnow-file-upload dropping', () => {
   });
 
   it("while disabled, cancels the drop (so the browser doesn't open the file) and adds nothing", async () => {
-    const el = await upload(
-      `<minnow-file-upload label="Docs" multiple disabled></minnow-file-upload>`,
-    );
+    const el = await upload(`<gs-file-upload label="Docs" multiple disabled></gs-file-upload>`);
     const zone = part(el, 'drop-zone');
     drag(zone, 'dragenter', [file('a')]);
     await el.updateComplete;
@@ -849,9 +843,9 @@ describe('minnow-file-upload dropping', () => {
 
   it("doesn't move focus on a drop", async () => {
     const wrapper = await fixture<HTMLDivElement>(html`
-      <div><input id="other" /><minnow-file-upload label="Docs" multiple></minnow-file-upload></div>
+      <div><input id="other" /><gs-file-upload label="Docs" multiple></gs-file-upload></div>
     `);
-    const el = wrapper.querySelector('minnow-file-upload')!;
+    const el = wrapper.querySelector('gs-file-upload')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#other')!.focus();
     drag(part(el, 'drop-zone'), 'drop', [file('a')]);
@@ -864,7 +858,7 @@ describe('minnow-file-upload dropping', () => {
 // loaded for the whole block, CLAUDE.md section 5); one instance stays connected so WebKit
 // re-evaluates the shared stylesheet's media queries (section 5, shadow stylesheet media).
 
-describe('minnow-file-upload styling', () => {
+describe('gs-file-upload styling', () => {
   let keeper: HTMLElement;
 
   before(async () => {
@@ -875,7 +869,7 @@ describe('minnow-file-upload styling', () => {
     document.head.append(link);
     await loaded;
     document.body.style.lineHeight = '1.5';
-    keeper = document.createElement('minnow-file-upload');
+    keeper = document.createElement('gs-file-upload');
     keeper.setAttribute('label', 'Keeper');
     document.body.append(keeper);
   });
@@ -886,7 +880,7 @@ describe('minnow-file-upload styling', () => {
   });
 
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-minnow-theme');
+    document.documentElement.removeAttribute('data-gs-theme');
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
       () => undefined,
     );
@@ -915,10 +909,9 @@ describe('minnow-file-upload styling', () => {
   };
 
   /** Disables the transitions, so colors read final values (CLAUDE.md section 5). */
-  const still = (el: MinnowFileUpload) =>
-    el.style.setProperty('--minnow-motion-duration-short', '0s');
+  const still = (el: GsFileUpload) => el.style.setProperty('--gs-motion-duration-short', '0s');
 
-  const sized = async (markup: string, width = '40rem'): Promise<MinnowFileUpload> => {
+  const sized = async (markup: string, width = '40rem'): Promise<GsFileUpload> => {
     const el = await upload(`<div style="inline-size: ${width}">${markup}</div>`);
     still(el);
     await el.updateComplete;
@@ -926,15 +919,13 @@ describe('minnow-file-upload styling', () => {
   };
 
   it('draws the panel from the tokens: surface, a 3:1 border, the box radius', async () => {
-    const el = await sized(`<minnow-file-upload label="Docs"></minnow-file-upload>`);
+    const el = await sized(`<gs-file-upload label="Docs"></gs-file-upload>`);
     const zone = cs(part(el, 'drop-zone'));
-    await expect(zone.backgroundColor).to.equal(resolve('var(--minnow-color-surface)'));
-    await expect(zone.borderTopColor).to.equal(resolve('var(--minnow-color-border)'));
+    await expect(zone.backgroundColor).to.equal(resolve('var(--gs-color-surface)'));
+    await expect(zone.borderTopColor).to.equal(resolve('var(--gs-color-border)'));
     await expect(zone.borderTopStyle).to.equal('solid');
-    await expect(parseFloat(zone.borderTopWidth)).to.equal(length('var(--minnow-border-width)'));
-    await expect(parseFloat(zone.borderStartStartRadius)).to.equal(
-      length('var(--minnow-radius-box)'),
-    );
+    await expect(parseFloat(zone.borderTopWidth)).to.equal(length('var(--gs-border-width)'));
+    await expect(parseFloat(zone.borderStartStartRadius)).to.equal(length('var(--gs-radius-box)'));
   });
 
   it('keeps a minimum width in a shrink-to-fit parent, capped by a narrower container', async () => {
@@ -942,19 +933,19 @@ describe('minnow-file-upload styling', () => {
     // docs site's example frame) it was 0px wide.
     const centered = await upload(
       `<form style="display: flex; flex-direction: column; align-items: center; inline-size: 40rem">
-        <minnow-file-upload label="CV"></minnow-file-upload>
+        <gs-file-upload label="CV"></gs-file-upload>
       </form>`,
     );
     await centered.updateComplete;
     await expect(centered.getBoundingClientRect().width).to.equal(
-      length('var(--minnow-size-file-upload)'),
+      length('var(--gs-size-file-upload)'),
     );
-    centered.style.setProperty('--minnow-file-upload-min-inline-size', '300px');
+    centered.style.setProperty('--gs-file-upload-min-inline-size', '300px');
     await expect(centered.getBoundingClientRect().width).to.equal(300);
 
     const narrow = await upload(
       `<div style="display: flex; flex-direction: column; align-items: center; inline-size: 200px">
-        <minnow-file-upload label="CV"></minnow-file-upload>
+        <gs-file-upload label="CV"></gs-file-upload>
       </div>`,
     );
     await narrow.updateComplete;
@@ -962,10 +953,10 @@ describe('minnow-file-upload styling', () => {
   });
 
   it('component tokens win over the semantic fallbacks', async () => {
-    const el = await sized(`<minnow-file-upload label="Docs"></minnow-file-upload>`);
-    el.style.setProperty('--minnow-file-upload-zone-bg', 'rgb(1, 2, 3)');
-    el.style.setProperty('--minnow-file-upload-icon-tile-size', '50px');
-    el.style.setProperty('--minnow-button-bg', 'rgb(4, 5, 6)');
+    const el = await sized(`<gs-file-upload label="Docs"></gs-file-upload>`);
+    el.style.setProperty('--gs-file-upload-zone-bg', 'rgb(1, 2, 3)');
+    el.style.setProperty('--gs-file-upload-icon-tile-size', '50px');
+    el.style.setProperty('--gs-button-bg', 'rgb(4, 5, 6)');
     await expect(cs(part(el, 'drop-zone')).backgroundColor).to.equal('rgb(1, 2, 3)');
     await expect(part(el, 'icon').getBoundingClientRect().width).to.equal(50);
     await expect(cs(part(el, 'button')).backgroundColor).to.equal('rgb(4, 5, 6)');
@@ -974,7 +965,7 @@ describe('minnow-file-upload styling', () => {
   it('wide: icon, status and hint, then the button at the inline end, in both directions', async () => {
     for (const dir of ['ltr', 'rtl']) {
       const el = await sized(
-        `<minnow-file-upload label="Docs" hint="PDF" dir="${dir}"></minnow-file-upload>`,
+        `<gs-file-upload label="Docs" hint="PDF" dir="${dir}"></gs-file-upload>`,
       );
       const icon = part(el, 'icon').getBoundingClientRect();
       const text = part(el, 'drop-text').getBoundingClientRect();
@@ -989,20 +980,17 @@ describe('minnow-file-upload styling', () => {
   });
 
   it('narrow (under 30rem): the button sits under the status line and fills the width', async () => {
-    const el = await sized(
-      `<minnow-file-upload label="Docs" hint="PDF"></minnow-file-upload>`,
-      '20rem',
-    );
+    const el = await sized(`<gs-file-upload label="Docs" hint="PDF"></gs-file-upload>`, '20rem');
     const zone = part(el, 'drop-zone').getBoundingClientRect();
     const hint = part(el, 'hint').getBoundingClientRect();
     const button = part(el, 'button').getBoundingClientRect();
-    const padding = length('var(--minnow-space-4)');
+    const padding = length('var(--gs-space-4)');
     await expect(button.top >= hint.bottom).to.equal(true);
     await expect(Math.round(button.width)).to.equal(Math.round(zone.width - 2 * padding - 2));
   });
 
   it('no hint: the status line centers on the icon', async () => {
-    const el = await sized(`<minnow-file-upload label="Docs"></minnow-file-upload>`);
+    const el = await sized(`<gs-file-upload label="Docs"></gs-file-upload>`);
     const icon = part(el, 'icon').getBoundingClientRect();
     const text = part(el, 'drop-text').getBoundingClientRect();
     const mid = (r: DOMRect) => r.top + r.height / 2;
@@ -1010,14 +998,14 @@ describe('minnow-file-upload styling', () => {
   });
 
   it("the trigger is Button's primary look, 40px tall; remove targets are 24×24", async () => {
-    const el = await sized(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await sized(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     el.files = fileList('a.pdf');
     await el.updateComplete;
     const button = part(el, 'button');
-    await expect(cs(button).backgroundColor).to.equal(resolve('var(--minnow-color-action-bg)'));
-    await expect(cs(button).color).to.equal(resolve('var(--minnow-color-action-fg)'));
+    await expect(cs(button).backgroundColor).to.equal(resolve('var(--gs-color-action-bg)'));
+    await expect(cs(button).color).to.equal(resolve('var(--gs-color-action-fg)'));
     await expect(button.getBoundingClientRect().height).to.equal(
-      length('var(--minnow-size-control-min)'),
+      length('var(--gs-size-control-min)'),
     );
     const remove = part(el, 'remove').getBoundingClientRect();
     await expect(`${remove.width}x${remove.height}`).to.equal('24x24');
@@ -1026,27 +1014,24 @@ describe('minnow-file-upload styling', () => {
 
   it('secondary text reads the type roles: body-sm hint and error, caption sizes', async () => {
     const el = await sized(
-      `<minnow-file-upload label="Docs" hint="PDF" error="Bad" multiple></minnow-file-upload>`,
+      `<gs-file-upload label="Docs" hint="PDF" error="Bad" multiple></gs-file-upload>`,
     );
     el.files = fileList('a.pdf');
     await el.updateComplete;
-    const sm = length('var(--minnow-type-body-sm-font-size)');
-    const caption = length('var(--minnow-type-caption-font-size)');
+    const sm = length('var(--gs-type-body-sm-font-size)');
+    const caption = length('var(--gs-type-caption-font-size)');
     await expect(parseFloat(cs(part(el, 'hint')).fontSize)).to.equal(sm);
     await expect(parseFloat(cs(part(el, 'error')).fontSize)).to.equal(sm);
     await expect(parseFloat(cs(part(el, 'file-size')).fontSize)).to.equal(caption);
     await expect(parseFloat(cs(part(el, 'file-type')).fontSize)).to.equal(caption);
     // File names never go below 1rem.
     await expect(parseFloat(cs(part(el, 'file-name')).fontSize) >= 16).to.equal(true);
-    el.style.setProperty('--minnow-file-upload-hint-font-size', '20px');
+    el.style.setProperty('--gs-file-upload-hint-font-size', '20px');
     await expect(cs(part(el, 'hint')).fontSize).to.equal('20px');
   });
 
   it('long names wrap instead of overflowing', async () => {
-    const el = await sized(
-      `<minnow-file-upload label="Docs" multiple></minnow-file-upload>`,
-      '20rem',
-    );
+    const el = await sized(`<gs-file-upload label="Docs" multiple></gs-file-upload>`, '20rem');
     el.files = fileList(`${'a'.repeat(120)}.pdf`);
     await el.updateComplete;
     const name = part(el, 'file-name');
@@ -1057,68 +1042,64 @@ describe('minnow-file-upload styling', () => {
   });
 
   it('drag-over: selected fill and a strong edge, without moving the content', async () => {
-    const el = await sized(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await sized(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     const zone = part(el, 'drop-zone');
     const before = part(el, 'button').getBoundingClientRect().top;
     drag(zone, 'dragenter', [file('a')]);
     await el.updateComplete;
-    await expect(cs(zone).backgroundColor).to.equal(resolve('var(--minnow-color-selected-bg)'));
-    await expect(cs(zone).borderTopColor).to.equal(resolve('var(--minnow-color-action-bg)'));
-    await expect(cs(zone).outlineColor).to.equal(resolve('var(--minnow-color-action-bg)'));
+    await expect(cs(zone).backgroundColor).to.equal(resolve('var(--gs-color-selected-bg)'));
+    await expect(cs(zone).borderTopColor).to.equal(resolve('var(--gs-color-action-bg)'));
+    await expect(cs(zone).outlineColor).to.equal(resolve('var(--gs-color-action-bg)'));
     await expect(parseFloat(cs(zone).borderTopWidth) + parseFloat(cs(zone).outlineWidth)).to.equal(
-      length('var(--minnow-border-width-strong)'),
+      length('var(--gs-border-width-strong)'),
     );
-    await expect(cs(part(el, 'drop-text')).color).to.equal(
-      resolve('var(--minnow-color-selected-fg)'),
-    );
+    await expect(cs(part(el, 'drop-text')).color).to.equal(resolve('var(--gs-color-selected-fg)'));
     await expect(part(el, 'button').getBoundingClientRect().top).to.equal(before);
   });
 
   it('user-invalid: a strong danger edge', async () => {
-    const el = await sized(`<minnow-file-upload label="Docs" error="Bad"></minnow-file-upload>`);
+    const el = await sized(`<gs-file-upload label="Docs" error="Bad"></gs-file-upload>`);
     const zone = cs(part(el, 'drop-zone'));
-    await expect(zone.borderTopColor).to.equal(resolve('var(--minnow-color-danger-border)'));
-    await expect(zone.outlineColor).to.equal(resolve('var(--minnow-color-danger-border)'));
+    await expect(zone.borderTopColor).to.equal(resolve('var(--gs-color-danger-border)'));
+    await expect(zone.outlineColor).to.equal(resolve('var(--gs-color-danger-border)'));
     await expect(parseFloat(zone.outlineWidth) > 0).to.equal(true);
   });
 
   it('disabled: the disabled surface, a subtle edge, and disabled text', async () => {
-    const el = await sized(`<minnow-file-upload label="Docs" disabled></minnow-file-upload>`);
+    const el = await sized(`<gs-file-upload label="Docs" disabled></gs-file-upload>`);
     const zone = cs(part(el, 'drop-zone'));
-    await expect(zone.backgroundColor).to.equal(resolve('var(--minnow-color-disabled-bg)'));
-    await expect(zone.borderTopColor).to.equal(resolve('var(--minnow-color-border-subtle)'));
-    await expect(cs(part(el, 'label')).color).to.equal(resolve('var(--minnow-color-disabled-fg)'));
+    await expect(zone.backgroundColor).to.equal(resolve('var(--gs-color-disabled-bg)'));
+    await expect(zone.borderTopColor).to.equal(resolve('var(--gs-color-border-subtle)'));
+    await expect(cs(part(el, 'label')).color).to.equal(resolve('var(--gs-color-disabled-fg)'));
     await expect(cs(part(el, 'button')).backgroundColor).to.equal(
-      resolve('var(--minnow-color-disabled-bg)'),
+      resolve('var(--gs-color-disabled-bg)'),
     );
   });
 
   it('rejections: the danger background and text, with an icon', async () => {
-    const el = await sized(`<minnow-file-upload label="Docs" accept=".pdf"></minnow-file-upload>`);
+    const el = await sized(`<gs-file-upload label="Docs" accept=".pdf"></gs-file-upload>`);
     pick(el, file('a.txt'));
     await el.updateComplete;
     const row = part(el, 'rejections').querySelector('li')!;
-    await expect(cs(row).backgroundColor).to.equal(resolve('var(--minnow-color-danger-bg)'));
-    await expect(cs(row).color).to.equal(resolve('var(--minnow-color-danger-fg)'));
+    await expect(cs(row).backgroundColor).to.equal(resolve('var(--gs-color-danger-bg)'));
+    await expect(cs(row).color).to.equal(resolve('var(--gs-color-danger-fg)'));
     await expect(row.querySelector('svg') !== null).to.equal(true);
   });
 
   it('dark theme: the panel and text follow the tokens', async () => {
-    document.documentElement.setAttribute('data-minnow-theme', 'dark');
-    const el = await sized(`<minnow-file-upload label="Docs"></minnow-file-upload>`);
+    document.documentElement.setAttribute('data-gs-theme', 'dark');
+    const el = await sized(`<gs-file-upload label="Docs"></gs-file-upload>`);
     await expect(cs(part(el, 'drop-zone')).backgroundColor).to.equal(
-      resolve('var(--minnow-color-surface)'),
+      resolve('var(--gs-color-surface)'),
     );
-    await expect(cs(part(el, 'drop-text')).color).to.equal(resolve('var(--minnow-color-text)'));
+    await expect(cs(part(el, 'drop-text')).color).to.equal(resolve('var(--gs-color-text)'));
   });
 
   it('keyboard focus draws the ring on "Choose files" and on remove buttons', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`
-      <div>
-        <input id="before" /><minnow-file-upload label="Docs" multiple></minnow-file-upload>
-      </div>
+      <div><input id="before" /><gs-file-upload label="Docs" multiple></gs-file-upload></div>
     `);
-    const el = wrapper.querySelector('minnow-file-upload')!;
+    const el = wrapper.querySelector('gs-file-upload')!;
     el.files = fileList('a.pdf');
     await el.updateComplete;
     const before = wrapper.querySelector<HTMLInputElement>('#before')!;
@@ -1128,14 +1109,14 @@ describe('minnow-file-upload styling', () => {
     if (el.shadowRoot!.activeElement === null) return;
     const ring = (node: HTMLElement) =>
       `${cs(node).outlineStyle}:${cs(node).outlineColor}:${parseFloat(cs(node).outlineWidth)}`;
-    const expected = `solid:${resolve('var(--minnow-focus-ring-color)')}:${length('var(--minnow-focus-ring-width)')}`;
+    const expected = `solid:${resolve('var(--gs-focus-ring-color)')}:${length('var(--gs-focus-ring-width)')}`;
     await expect(ring(part(el, 'button'))).to.equal(expected);
     await sendKeys({ press: 'Tab' });
     await expect(ring(part(el, 'remove'))).to.equal(expected);
   });
 
   it('no ring after a mouse-style focus from script', async () => {
-    const el = await sized(`<minnow-file-upload label="Docs"></minnow-file-upload>`);
+    const el = await sized(`<gs-file-upload label="Docs"></gs-file-upload>`);
     part(el, 'button').focus({ focusVisible: false });
     if (part(el, 'button').matches(':focus-visible')) return;
     await expect(cs(part(el, 'button')).outlineStyle).to.equal('none');
@@ -1147,7 +1128,7 @@ describe('minnow-file-upload styling', () => {
       () => false,
     );
     if (!supported) return;
-    const el = await upload(`<minnow-file-upload label="Docs"></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs"></gs-file-upload>`);
     await expect(
       [
         cs(part(el, 'drop-zone')).transitionDuration,
@@ -1157,7 +1138,7 @@ describe('minnow-file-upload styling', () => {
   });
 
   it("eases the panel's border and fill with full motion", async () => {
-    const el = await upload(`<minnow-file-upload label="Docs"></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs"></gs-file-upload>`);
     await expect(cs(part(el, 'drop-zone')).transitionDuration).to.not.equal('0s');
   });
 
@@ -1167,7 +1148,7 @@ describe('minnow-file-upload styling', () => {
       () => false,
     );
     if (!supported || !matchMedia('(forced-colors: active)').matches) return;
-    const el = await sized(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await sized(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     el.files = fileList('a.pdf');
     await el.updateComplete;
     await expect(cs(part(el, 'drop-zone')).borderTopColor).to.equal(resolve('ButtonText'));
@@ -1182,17 +1163,17 @@ describe('minnow-file-upload styling', () => {
   it('passes axe in every state: light, dark, right to left, and narrow', async () => {
     for (const theme of ['light', 'dark']) {
       for (const dir of ['ltr', 'rtl']) {
-        document.documentElement.setAttribute('data-minnow-theme', theme);
+        document.documentElement.setAttribute('data-gs-theme', theme);
         const wrapper = await fixture<HTMLDivElement>(
-          html`<div style="background: var(--minnow-color-surface); padding: 1rem"></div>`,
+          html`<div style="background: var(--gs-color-surface); padding: 1rem"></div>`,
         );
         wrapper.dir = dir;
         wrapper.innerHTML = `
-          <minnow-file-upload label="Docs" hint="PDF" multiple accept=".pdf"></minnow-file-upload>
-          <minnow-file-upload label="Photo" error="Choose a photo"></minnow-file-upload>
-          <minnow-file-upload label="Disabled" disabled multiple></minnow-file-upload>
-          <div style="inline-size: 20rem"><minnow-file-upload label="Narrow" multiple></minnow-file-upload></div>`;
-        const all = [...wrapper.querySelectorAll('minnow-file-upload')];
+          <gs-file-upload label="Docs" hint="PDF" multiple accept=".pdf"></gs-file-upload>
+          <gs-file-upload label="Photo" error="Choose a photo"></gs-file-upload>
+          <gs-file-upload label="Disabled" disabled multiple></gs-file-upload>
+          <div style="inline-size: 20rem"><gs-file-upload label="Narrow" multiple></gs-file-upload></div>`;
+        const all = [...wrapper.querySelectorAll('gs-file-upload')];
         const [docs, , disabled, narrow] = all;
         all.forEach(still);
         for (const el of [docs, disabled, narrow]) el.files = fileList('report.pdf');
@@ -1211,9 +1192,9 @@ describe('minnow-file-upload styling', () => {
 // mapped to at least one test (the role/state and keyboard rows are covered above; see
 // file-upload.spec.md, "Stage 7 results").
 
-describe('minnow-file-upload properties and attributes', () => {
+describe('gs-file-upload properties and attributes', () => {
   it('reflects accept, multiple, capture, required, hide-label, error, and disabled', async () => {
-    const el = await upload(`<minnow-file-upload label="Docs"></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs"></gs-file-upload>`);
     el.accept = '.pdf';
     el.multiple = true;
     el.capture = 'environment';
@@ -1236,7 +1217,7 @@ describe('minnow-file-upload properties and attributes', () => {
   });
 
   it("doesn't reflect max-file-size or max-files set from code", async () => {
-    const el = await upload(`<minnow-file-upload label="Docs"></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs"></gs-file-upload>`);
     el.maxFileSize = 100;
     el.maxFiles = 2;
     await el.updateComplete;
@@ -1247,23 +1228,21 @@ describe('minnow-file-upload properties and attributes', () => {
 
   it('accepts a file exactly at max-file-size and refuses one byte over', async () => {
     const el = await upload(
-      `<minnow-file-upload label="Docs" multiple max-file-size="10"></minnow-file-upload>`,
+      `<gs-file-upload label="Docs" multiple max-file-size="10"></gs-file-upload>`,
     );
     pick(el, file('ten', 10), file('eleven', 11));
     await expect(names(el)).to.equal('ten');
   });
 
   it('ignores max-files without multiple: a pick still replaces the file', async () => {
-    const el = await upload(
-      `<minnow-file-upload label="Photo" max-files="3"></minnow-file-upload>`,
-    );
+    const el = await upload(`<gs-file-upload label="Photo" max-files="3"></gs-file-upload>`);
     pick(el, file('a'));
     pick(el, file('b'));
     await expect(names(el)).to.equal('b');
   });
 
   it("doesn't re-check chosen files when a limit or multiple changes", async () => {
-    const el = await upload(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     pick(el, file('a.txt', 50), file('b.txt', 50));
     el.accept = '.pdf';
     el.maxFileSize = 10;
@@ -1276,24 +1255,24 @@ describe('minnow-file-upload properties and attributes', () => {
 
   it('takes label text from the label slot over the attribute', async () => {
     const el = await upload(
-      `<minnow-file-upload label="Attribute"><b slot="label">Slotted</b></minnow-file-upload>`,
+      `<gs-file-upload label="Attribute"><b slot="label">Slotted</b></gs-file-upload>`,
     );
     await expect(triggerName(el)).to.equal('Slotted Choose file');
   });
 
   it('takes the hint from the hint slot over the attribute', async () => {
     const el = await upload(
-      `<minnow-file-upload label="Docs" hint="Attribute"><i slot="hint">Slotted hint</i></minnow-file-upload>`,
+      `<gs-file-upload label="Docs" hint="Attribute"><i slot="hint">Slotted hint</i></gs-file-upload>`,
     );
     await expect(description(el)[0]).to.equal('Slotted hint');
   });
 
   it('shows author drop-text and button slot content, whatever the state', async () => {
     const el = await upload(`
-      <minnow-file-upload label="Docs">
+      <gs-file-upload label="Docs">
         <span slot="drop-text">Drag your CV here</span>
         <span slot="button">Browse</span>
-      </minnow-file-upload>
+      </gs-file-upload>
     `);
     await expect(slotText(part(el, 'drop-text').querySelector('slot'))).to.equal(
       'Drag your CV here',
@@ -1305,7 +1284,7 @@ describe('minnow-file-upload properties and attributes', () => {
 
   it('renders every documented part', async () => {
     const el = await upload(
-      `<minnow-file-upload label="Docs" hint="PDF" error="Bad" multiple accept=".pdf"></minnow-file-upload>`,
+      `<gs-file-upload label="Docs" hint="PDF" error="Bad" multiple accept=".pdf"></gs-file-upload>`,
     );
     pick(el, file('a.pdf'), file('b.txt'));
     await el.updateComplete;
@@ -1343,13 +1322,13 @@ describe('minnow-file-upload properties and attributes', () => {
   });
 });
 
-describe('minnow-file-upload events', () => {
-  it('input is composed, change and cancel are not, minnow-reject is; none is cancelable', async () => {
+describe('gs-file-upload events', () => {
+  it('input is composed, change and cancel are not, gs-reject is; none is cancelable', async () => {
     const el = await upload(
-      `<minnow-file-upload label="Docs" multiple accept=".pdf"></minnow-file-upload>`,
+      `<gs-file-upload label="Docs" multiple accept=".pdf"></gs-file-upload>`,
     );
     const shapes: string[] = [];
-    for (const type of ['input', 'change', 'minnow-reject', 'cancel']) {
+    for (const type of ['input', 'change', 'gs-reject', 'cancel']) {
       el.addEventListener(type, (e) =>
         shapes.push(
           `${type}:${e.bubbles}:${e.composed}:${e.cancelable}:${e instanceof CustomEvent}`,
@@ -1359,12 +1338,12 @@ describe('minnow-file-upload events', () => {
     pick(el, file('a.pdf'), file('b.txt'));
     part(el, 'input').dispatchEvent(new Event('cancel', { bubbles: true }));
     await expect(shapes.join(' ')).to.equal(
-      'input:true:true:false:false change:true:false:false:false minnow-reject:true:true:false:true cancel:true:false:false:false',
+      'input:true:true:false:false change:true:false:false:false gs-reject:true:true:false:true cancel:true:false:false:false',
     );
   });
 
   it('files and validity are current when input fires', async () => {
-    const el = await upload(`<minnow-file-upload label="Photo" required></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Photo" required></gs-file-upload>`);
     let seen = '';
     el.addEventListener('input', () => {
       seen = `${el.files.length}:${el.validity.valid}:${el.value}`;
@@ -1375,9 +1354,9 @@ describe('minnow-file-upload events', () => {
 
   it('a click whose propagation a page stopped still opens the picker, after dispatch', async () => {
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div><minnow-file-upload label="Photo"></minnow-file-upload></div>`,
+      html`<div><gs-file-upload label="Photo"></gs-file-upload></div>`,
     );
-    const el = wrapper.querySelector('minnow-file-upload')!;
+    const el = wrapper.querySelector('gs-file-upload')!;
     await el.updateComplete;
     const picker = stubPicker(el);
     wrapper.addEventListener('click', (e) => e.stopPropagation());
@@ -1388,7 +1367,7 @@ describe('minnow-file-upload events', () => {
   });
 
   it("reconnecting doesn't double the host click forwarding or the picker", async () => {
-    const el = await upload(`<minnow-file-upload label="Photo"></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Photo"></gs-file-upload>`);
     const parent = el.parentElement!;
     el.remove();
     parent.append(el);
@@ -1400,7 +1379,7 @@ describe('minnow-file-upload events', () => {
   });
 
   it('disconnecting mid-drag ends the drag-over state', async () => {
-    const el = await upload(`<minnow-file-upload label="Docs" multiple></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Docs" multiple></gs-file-upload>`);
     drag(part(el, 'drop-zone'), 'dragenter', [file('a')]);
     await el.updateComplete;
     const parent = el.parentElement!;
@@ -1417,7 +1396,7 @@ describe('minnow-file-upload events', () => {
 
   it('announces each duplicate and each refusal in one message', async () => {
     const el = await upload(
-      `<minnow-file-upload label="Docs" multiple accept=".pdf"></minnow-file-upload>`,
+      `<gs-file-upload label="Docs" multiple accept=".pdf"></gs-file-upload>`,
     );
     pick(el, file('a.pdf'));
     pick(el, file('a.pdf'), file('c.txt'), file('d.pdf'));
@@ -1434,9 +1413,9 @@ describe('minnow-file-upload events', () => {
   });
 });
 
-describe('minnow-file-upload methods', () => {
+describe('gs-file-upload methods', () => {
   it("showPicker() opens the inner input's picker", async () => {
-    const el = await upload(`<minnow-file-upload label="Photo"></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Photo"></gs-file-upload>`);
     let opened = 0;
     (part(el, 'input') as HTMLInputElement).showPicker = () => {
       opened += 1;
@@ -1449,11 +1428,11 @@ describe('minnow-file-upload methods', () => {
     const wrapper = await fixture<HTMLDivElement>(html`
       <div>
         <input type="file" disabled />
-        <minnow-file-upload label="Photo" disabled></minnow-file-upload>
+        <gs-file-upload label="Photo" disabled></gs-file-upload>
       </div>
     `);
     const native = wrapper.querySelector('input')!;
-    const el = wrapper.querySelector('minnow-file-upload')!;
+    const el = wrapper.querySelector('gs-file-upload')!;
     await el.updateComplete;
     const outcome = (open: () => void): string => {
       try {
@@ -1482,7 +1461,7 @@ describe('minnow-file-upload methods', () => {
   });
 
   it('checkValidity() fires invalid and reportValidity() makes it user-invalid', async () => {
-    const el = await upload(`<minnow-file-upload label="Photo" required></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Photo" required></gs-file-upload>`);
     const log = record(el, 'invalid');
     await expect(el.checkValidity()).to.equal(false);
     await expect(log.join()).to.equal('invalid');
@@ -1492,7 +1471,7 @@ describe('minnow-file-upload methods', () => {
   });
 
   it('setCustomValidity() sets customError; an error attribute wins over it', async () => {
-    const el = await upload(`<minnow-file-upload label="Photo"></minnow-file-upload>`);
+    const el = await upload(`<gs-file-upload label="Photo"></gs-file-upload>`);
     el.setCustomValidity('Too blurry');
     await expect(`${el.validity.customError}:${el.validationMessage}`).to.equal('true:Too blurry');
     el.error = 'Wrong format';
@@ -1506,15 +1485,15 @@ describe('minnow-file-upload methods', () => {
   });
 });
 
-describe('minnow-file-upload form contract', () => {
+describe('gs-file-upload form contract', () => {
   it('submits nothing without a name, and nothing while disabled', async () => {
     const form = await fixture<HTMLFormElement>(html`
       <form>
-        <minnow-file-upload id="unnamed"></minnow-file-upload>
-        <minnow-file-upload id="off" name="off" disabled></minnow-file-upload>
+        <gs-file-upload id="unnamed"></gs-file-upload>
+        <gs-file-upload id="off" name="off" disabled></gs-file-upload>
       </form>
     `);
-    const [unnamed, off] = [...form.querySelectorAll('minnow-file-upload')];
+    const [unnamed, off] = [...form.querySelectorAll('gs-file-upload')];
     unnamed.files = fileList('a');
     off.files = fileList('b');
     await unnamed.updateComplete;
@@ -1525,10 +1504,10 @@ describe('minnow-file-upload form contract', () => {
   it('is barred from validation while disabled, itself or by a fieldset', async () => {
     const form = await fixture<HTMLFormElement>(html`
       <form>
-        <fieldset><minnow-file-upload name="f" required></minnow-file-upload></fieldset>
+        <fieldset><gs-file-upload name="f" required></gs-file-upload></fieldset>
       </form>
     `);
-    const el = form.querySelector('minnow-file-upload')!;
+    const el = form.querySelector('gs-file-upload')!;
     await el.updateComplete;
     await expect(`${el.willValidate}:${form.checkValidity()}`).to.equal('true:false');
     form.querySelector('fieldset')!.disabled = true;
@@ -1538,20 +1517,18 @@ describe('minnow-file-upload form contract', () => {
 
   it('exposes form and labels like a native control', async () => {
     const form = await fixture<HTMLFormElement>(html`
-      <form>
-        <label for="up">Outside</label><minnow-file-upload id="up" name="f"></minnow-file-upload>
-      </form>
+      <form><label for="up">Outside</label><gs-file-upload id="up" name="f"></gs-file-upload></form>
     `);
-    const el = form.querySelector('minnow-file-upload')!;
+    const el = form.querySelector('gs-file-upload')!;
     await expect(el.form === form).to.equal(true);
     await expect([...el.labels].map((l) => l.textContent).join()).to.equal('Outside');
   });
 
   it('a form reset clears refusals and user-invalid, and fires nothing', async () => {
     const form = await fixture<HTMLFormElement>(html`
-      <form><minnow-file-upload name="f" required accept=".pdf"></minnow-file-upload></form>
+      <form><gs-file-upload name="f" required accept=".pdf"></gs-file-upload></form>
     `);
-    const el = form.querySelector('minnow-file-upload')!;
+    const el = form.querySelector('gs-file-upload')!;
     await el.updateComplete;
     pick(el, file('a.txt'));
     form.checkValidity();

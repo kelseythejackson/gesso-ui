@@ -1,11 +1,11 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-listbox. Every value is a component token with a semantic fallback from
+ * Styles for gs-listbox. Every value is a component token with a semantic fallback from
  * src/tokens/tokens.css (CLAUDE.md section 4); system colors appear only as token values inside
  * the forced-colors block. Logical properties only.
  *
- * Layout: the label above the listbox; the listbox scrolls past `--minnow-listbox-max-block-size`
+ * Layout: the label above the listbox; the listbox scrolls past `--gs-listbox-max-block-size`
  * (decision L). Each option is a two-column grid: the check mark's column at inline-start (kept
  * empty on unselected options, so the text lines up), then the text.
  *
@@ -37,12 +37,12 @@ export const styles = css`
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: var(--minnow-listbox-gap, var(--minnow-space-2));
-    color: var(--minnow-listbox-fg, var(--minnow-color-text));
+    gap: var(--gs-listbox-gap, var(--gs-space-2));
+    color: var(--gs-listbox-fg, var(--gs-color-text));
   }
 
   [part='label'] {
-    font-weight: var(--minnow-font-weight-medium);
+    font-weight: var(--gs-font-weight-medium);
   }
 
   [part='label'][hidden] {
@@ -62,24 +62,24 @@ export const styles = css`
 
   [part='listbox'] {
     box-sizing: border-box;
-    max-block-size: var(--minnow-listbox-max-block-size, var(--minnow-size-listbox));
+    max-block-size: var(--gs-listbox-max-block-size, var(--gs-size-listbox));
     overflow-y: auto;
-    padding: var(--minnow-listbox-padding, var(--minnow-space-1));
+    padding: var(--gs-listbox-padding, var(--gs-space-1));
     border-style: solid;
-    border-width: var(--minnow-listbox-border-width, var(--minnow-border-width));
-    border-color: var(--minnow-listbox-border-color, var(--minnow-color-border));
-    border-radius: var(--minnow-listbox-radius, var(--minnow-radius-control));
-    background-color: var(--minnow-listbox-bg, var(--minnow-color-surface));
-    color: var(--minnow-listbox-fg, var(--minnow-color-text));
+    border-width: var(--gs-listbox-border-width, var(--gs-border-width));
+    border-color: var(--gs-listbox-border-color, var(--gs-color-border));
+    border-radius: var(--gs-listbox-radius, var(--gs-radius-control));
+    background-color: var(--gs-listbox-bg, var(--gs-color-surface));
+    color: var(--gs-listbox-fg, var(--gs-color-text));
     user-select: none;
   }
 
   /* Focus: replace the UA ring only where a visible replacement is drawn (CLAUDE.md 3.5). */
   [part='listbox']:focus-visible {
     outline-style: solid;
-    outline-width: var(--minnow-listbox-focus-ring-width, var(--minnow-focus-ring-width));
-    outline-color: var(--minnow-listbox-focus-ring-color, var(--minnow-focus-ring-color));
-    outline-offset: var(--minnow-listbox-focus-ring-offset, var(--minnow-focus-ring-offset));
+    outline-width: var(--gs-listbox-focus-ring-width, var(--gs-focus-ring-width));
+    outline-color: var(--gs-listbox-focus-ring-color, var(--gs-focus-ring-color));
+    outline-offset: var(--gs-listbox-focus-ring-offset, var(--gs-focus-ring-offset));
   }
 
   [part='listbox']:focus:not(:focus-visible) {
@@ -87,30 +87,30 @@ export const styles = css`
   }
 
   [part='group-label'] {
-    padding-block: var(--minnow-listbox-option-padding-block, var(--minnow-space-2));
-    padding-inline: var(--minnow-listbox-option-padding-inline, var(--minnow-space-3));
-    color: var(--minnow-listbox-group-label-fg, var(--minnow-color-text-subtle));
-    font-size: var(--minnow-font-size-sm);
-    font-weight: var(--minnow-font-weight-strong);
+    padding-block: var(--gs-listbox-option-padding-block, var(--gs-space-2));
+    padding-inline: var(--gs-listbox-option-padding-inline, var(--gs-space-3));
+    color: var(--gs-listbox-group-label-fg, var(--gs-color-text-subtle));
+    font-size: var(--gs-font-size-sm);
+    font-weight: var(--gs-font-weight-strong);
   }
 
   [part~='option'] {
     display: grid;
-    grid-template-columns: var(--minnow-control-size) 1fr;
+    grid-template-columns: var(--gs-control-size) 1fr;
     align-items: center;
-    column-gap: var(--minnow-space-2);
+    column-gap: var(--gs-space-2);
     box-sizing: border-box;
-    min-block-size: var(--minnow-listbox-option-min-size, var(--minnow-target-size-min));
-    padding-block: var(--minnow-listbox-option-padding-block, var(--minnow-space-2));
-    padding-inline: var(--minnow-listbox-option-padding-inline, var(--minnow-space-3));
-    border-radius: var(--minnow-listbox-radius, var(--minnow-radius-control));
+    min-block-size: var(--gs-listbox-option-min-size, var(--gs-target-size-min));
+    padding-block: var(--gs-listbox-option-padding-block, var(--gs-space-2));
+    padding-inline: var(--gs-listbox-option-padding-inline, var(--gs-space-3));
+    border-radius: var(--gs-listbox-radius, var(--gs-radius-control));
     cursor: pointer;
   }
 
   /* Text sits in the second column whether or not the check mark is there. */
   [part~='option'] > span:not([part]) {
     grid-column: 2;
-    min-inline-size: var(--minnow-space-0);
+    min-inline-size: var(--gs-space-0);
     overflow-wrap: anywhere;
   }
 
@@ -121,71 +121,67 @@ export const styles = css`
 
   [part='check'] svg {
     display: block;
-    inline-size: var(--minnow-control-size);
-    block-size: var(--minnow-control-size);
+    inline-size: var(--gs-control-size);
+    block-size: var(--gs-control-size);
   }
 
   [part~='option-selected'] {
-    background-color: var(--minnow-listbox-option-bg-selected, var(--minnow-color-selected-bg));
-    color: var(--minnow-listbox-option-fg-selected, var(--minnow-color-selected-fg));
+    background-color: var(--gs-listbox-option-bg-selected, var(--gs-color-selected-bg));
+    color: var(--gs-listbox-option-fg-selected, var(--gs-color-selected-fg));
   }
 
   /* Hover only on devices that hover, so touch does not leave a sticky outline. */
   @media (hover: hover) {
     :host(:not(:state(disabled))) [part~='option']:not([part~='option-disabled']):hover {
       outline-style: solid;
-      outline-width: var(--minnow-listbox-border-width, var(--minnow-border-width));
-      outline-color: var(--minnow-listbox-border-color-hover, var(--minnow-color-action-bg));
-      outline-offset: calc(-1 * var(--minnow-listbox-border-width, var(--minnow-border-width)));
+      outline-width: var(--gs-listbox-border-width, var(--gs-border-width));
+      outline-color: var(--gs-listbox-border-color-hover, var(--gs-color-action-bg));
+      outline-offset: calc(-1 * var(--gs-listbox-border-width, var(--gs-border-width)));
     }
   }
 
   /* The active option, while the listbox has focus: drawn after hover so it wins. */
   [part='listbox']:focus [part~='option-active'] {
     outline-style: solid;
-    outline-width: var(--minnow-listbox-focus-ring-width, var(--minnow-focus-ring-width));
-    outline-color: var(--minnow-listbox-focus-ring-color, var(--minnow-focus-ring-color));
-    outline-offset: calc(
-      -1 * var(--minnow-listbox-focus-ring-width, var(--minnow-focus-ring-width))
-    );
+    outline-width: var(--gs-listbox-focus-ring-width, var(--gs-focus-ring-width));
+    outline-color: var(--gs-listbox-focus-ring-color, var(--gs-focus-ring-color));
+    outline-offset: calc(-1 * var(--gs-listbox-focus-ring-width, var(--gs-focus-ring-width)));
   }
 
   [part~='option-disabled'] {
-    color: var(--minnow-listbox-fg-disabled, var(--minnow-color-disabled-fg));
+    color: var(--gs-listbox-fg-disabled, var(--gs-color-disabled-fg));
     cursor: default;
   }
 
   :host(:state(disabled)) [part='listbox'] {
-    border-color: var(--minnow-listbox-fg-disabled, var(--minnow-color-disabled-fg));
-    background-color: var(--minnow-listbox-bg-disabled, var(--minnow-color-disabled-bg));
-    color: var(--minnow-listbox-fg-disabled, var(--minnow-color-disabled-fg));
+    border-color: var(--gs-listbox-fg-disabled, var(--gs-color-disabled-fg));
+    background-color: var(--gs-listbox-bg-disabled, var(--gs-color-disabled-bg));
+    color: var(--gs-listbox-fg-disabled, var(--gs-color-disabled-fg));
   }
 
   :host(:state(disabled)) [part~='option'],
   :host(:state(disabled)) [part='label'],
   :host(:state(disabled)) [part='group-label'] {
-    color: var(--minnow-listbox-fg-disabled, var(--minnow-color-disabled-fg));
+    color: var(--gs-listbox-fg-disabled, var(--gs-color-disabled-fg));
     cursor: default;
   }
 
   /* System colors are set only as token values (CLAUDE.md section 4). */
   @media (forced-colors: active) {
     :host {
-      --minnow-listbox-border-color: CanvasText;
-      --minnow-listbox-border-color-hover: CanvasText;
-      --minnow-listbox-option-bg-selected: Highlight;
-      --minnow-listbox-option-fg-selected: HighlightText;
-      --minnow-listbox-focus-ring-color: CanvasText;
-      --minnow-listbox-fg-disabled: GrayText;
+      --gs-listbox-border-color: CanvasText;
+      --gs-listbox-border-color-hover: CanvasText;
+      --gs-listbox-option-bg-selected: Highlight;
+      --gs-listbox-option-fg-selected: HighlightText;
+      --gs-listbox-focus-ring-color: CanvasText;
+      --gs-listbox-fg-disabled: GrayText;
     }
 
     /* The active outline sits on a Highlight background when the option is also selected. */
     /* Drawn a ring's width further in, so it sits inside a selected option's Highlight
        background (contrast with Highlight) rather than at its edge against Canvas. */
     [part='listbox']:focus [part~='option-active'] {
-      outline-offset: calc(
-        -2 * var(--minnow-listbox-focus-ring-width, var(--minnow-focus-ring-width))
-      );
+      outline-offset: calc(-2 * var(--gs-listbox-focus-ring-width, var(--gs-focus-ring-width)));
     }
   }
 `;

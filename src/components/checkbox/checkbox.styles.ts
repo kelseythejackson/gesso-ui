@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-checkbox. Every value is a component token with a semantic fallback from
+ * Styles for gs-checkbox. Every value is a component token with a semantic fallback from
  * src/tokens/tokens.css (CLAUDE.md section 4); system colors appear only as token values
  * inside the forced-colors block. Logical properties only.
  *
@@ -11,8 +11,8 @@ import { css } from 'lit';
  * The native input is the box (`appearance: none`); the checkmark or dash is an SVG layered
  * over it in the same grid area, drawn with `currentColor` so forced colors keep it visible.
  *
- * Motion: the box's fill and border ease over `--minnow-motion-duration-short`, and the
- * checkmark draws in over `--minnow-motion-duration-medium` (a stroke-dashoffset transition
+ * Motion: the box's fill and border ease over `--gs-motion-duration-short`, and the
+ * checkmark draws in over `--gs-motion-duration-medium` (a stroke-dashoffset transition
  * started from `@starting-style`, since the mark goes from display: none; only while hovered
  * or focused, so nothing animates on page load). The motion tokens
  * are 0s under prefers-reduced-motion (src/tokens/tokens.css), so the mark simply appears.
@@ -30,11 +30,11 @@ export const styles = css`
     display: inline-grid;
     grid-template-areas: 'control label';
     align-items: center;
-    column-gap: var(--minnow-checkbox-gap, var(--minnow-space-2));
+    column-gap: var(--gs-checkbox-gap, var(--gs-space-2));
     box-sizing: border-box;
-    min-inline-size: var(--minnow-checkbox-min-size, var(--minnow-target-size-min));
-    min-block-size: var(--minnow-checkbox-min-size, var(--minnow-target-size-min));
-    color: var(--minnow-checkbox-fg, var(--minnow-color-text));
+    min-inline-size: var(--gs-checkbox-min-size, var(--gs-target-size-min));
+    min-block-size: var(--gs-checkbox-min-size, var(--gs-target-size-min));
+    color: var(--gs-checkbox-fg, var(--gs-color-text));
     cursor: pointer;
   }
 
@@ -42,30 +42,30 @@ export const styles = css`
   [part='indicator'] {
     grid-area: control;
     justify-self: center;
-    inline-size: var(--minnow-checkbox-size, var(--minnow-size-check));
-    block-size: var(--minnow-checkbox-size, var(--minnow-size-check));
+    inline-size: var(--gs-checkbox-size, var(--gs-size-check));
+    block-size: var(--gs-checkbox-size, var(--gs-size-check));
   }
 
   [part='control'] {
     appearance: none;
     box-sizing: border-box;
-    margin: var(--minnow-space-0);
-    border-width: var(--minnow-checkbox-border-width, var(--minnow-border-width));
+    margin: var(--gs-space-0);
+    border-width: var(--gs-checkbox-border-width, var(--gs-border-width));
     border-style: solid;
-    border-color: var(--minnow-checkbox-border-color, var(--minnow-color-border));
-    border-radius: var(--minnow-checkbox-radius, var(--minnow-radius-box));
-    background-color: var(--minnow-checkbox-bg, var(--minnow-color-surface));
+    border-color: var(--gs-checkbox-border-color, var(--gs-color-border));
+    border-radius: var(--gs-checkbox-radius, var(--gs-radius-box));
+    background-color: var(--gs-checkbox-bg, var(--gs-color-surface));
     cursor: inherit;
     transition-property: background-color, border-color;
-    transition-duration: var(--minnow-motion-duration-short);
-    transition-timing-function: var(--minnow-motion-easing);
+    transition-duration: var(--gs-motion-duration-short);
+    transition-timing-function: var(--gs-motion-easing);
   }
 
   /* Clicks pass through the indicator to the input. */
   [part='indicator'] {
     display: block;
     pointer-events: none;
-    color: var(--minnow-checkbox-indicator-color, var(--minnow-color-action-fg));
+    color: var(--gs-checkbox-indicator-color, var(--gs-color-action-fg));
   }
 
   [part='indicator'] svg {
@@ -94,8 +94,8 @@ export const styles = css`
     stroke-dasharray: 14;
     stroke-dashoffset: 0;
     transition-property: stroke-dashoffset;
-    transition-duration: var(--minnow-motion-duration-medium);
-    transition-timing-function: var(--minnow-motion-easing);
+    transition-duration: var(--gs-motion-duration-medium);
+    transition-timing-function: var(--gs-motion-easing);
   }
 
   /*
@@ -118,8 +118,8 @@ export const styles = css`
 
   :host(:state(checked)) [part='control'],
   :host(:state(indeterminate)) [part='control'] {
-    border-color: var(--minnow-checkbox-bg-checked, var(--minnow-color-action-bg));
-    background-color: var(--minnow-checkbox-bg-checked, var(--minnow-color-action-bg));
+    border-color: var(--gs-checkbox-bg-checked, var(--gs-color-action-bg));
+    background-color: var(--gs-checkbox-bg-checked, var(--gs-color-action-bg));
   }
 
   /* Hover only on devices that hover, so touch does not leave a sticky hover color. */
@@ -136,25 +136,22 @@ export const styles = css`
 
   @media (hover: hover) {
     [part='base']:hover [part='control'] {
-      border-color: var(--minnow-checkbox-border-color-hover, var(--minnow-color-action-bg));
+      border-color: var(--gs-checkbox-border-color-hover, var(--gs-color-action-bg));
     }
 
     :host(:state(checked)) [part='base']:hover [part='control'],
     :host(:state(indeterminate)) [part='base']:hover [part='control'] {
-      border-color: var(--minnow-checkbox-bg-checked-hover, var(--minnow-color-action-bg-hover));
-      background-color: var(
-        --minnow-checkbox-bg-checked-hover,
-        var(--minnow-color-action-bg-hover)
-      );
+      border-color: var(--gs-checkbox-bg-checked-hover, var(--gs-color-action-bg-hover));
+      background-color: var(--gs-checkbox-bg-checked-hover, var(--gs-color-action-bg-hover));
     }
   }
 
   /* Focus: replace the UA ring only where a visible replacement is drawn (CLAUDE.md 3.5). */
   [part='control']:focus-visible {
     outline-style: solid;
-    outline-width: var(--minnow-checkbox-focus-ring-width, var(--minnow-focus-ring-width));
-    outline-color: var(--minnow-checkbox-focus-ring-color, var(--minnow-focus-ring-color));
-    outline-offset: var(--minnow-checkbox-focus-ring-offset, var(--minnow-focus-ring-offset));
+    outline-width: var(--gs-checkbox-focus-ring-width, var(--gs-focus-ring-width));
+    outline-color: var(--gs-checkbox-focus-ring-color, var(--gs-focus-ring-color));
+    outline-offset: var(--gs-checkbox-focus-ring-offset, var(--gs-focus-ring-offset));
   }
 
   [part='control']:focus:not(:focus-visible) {
@@ -163,18 +160,18 @@ export const styles = css`
 
   /* Disabled: own attribute or a disabled ancestor. After the checked rules, so it wins. */
   :host(:state(disabled)) [part='base'] {
-    color: var(--minnow-checkbox-fg-disabled, var(--minnow-color-disabled-fg));
+    color: var(--gs-checkbox-fg-disabled, var(--gs-color-disabled-fg));
     cursor: not-allowed;
   }
 
   :host(:state(disabled)) [part='control'],
   :host(:state(disabled)) [part='base']:hover [part='control'] {
-    border-color: var(--minnow-checkbox-border-color-disabled, var(--minnow-color-disabled-fg));
-    background-color: var(--minnow-checkbox-bg-disabled, var(--minnow-color-disabled-bg));
+    border-color: var(--gs-checkbox-border-color-disabled, var(--gs-color-disabled-fg));
+    background-color: var(--gs-checkbox-bg-disabled, var(--gs-color-disabled-bg));
   }
 
   :host(:state(disabled)) [part='indicator'] {
-    color: var(--minnow-checkbox-fg-disabled, var(--minnow-color-disabled-fg));
+    color: var(--gs-checkbox-fg-disabled, var(--gs-color-disabled-fg));
   }
 
   /*
@@ -184,21 +181,21 @@ export const styles = css`
    */
   @media (forced-colors: active) {
     :host {
-      --minnow-checkbox-border-color: ButtonText;
-      --minnow-checkbox-border-color-hover: ButtonText;
-      --minnow-checkbox-bg: Canvas;
-      --minnow-checkbox-bg-checked: Canvas;
-      --minnow-checkbox-bg-checked-hover: Canvas;
-      --minnow-checkbox-indicator-color: CanvasText;
-      --minnow-checkbox-border-color-disabled: GrayText;
-      --minnow-checkbox-bg-disabled: Canvas;
-      --minnow-checkbox-fg-disabled: GrayText;
+      --gs-checkbox-border-color: ButtonText;
+      --gs-checkbox-border-color-hover: ButtonText;
+      --gs-checkbox-bg: Canvas;
+      --gs-checkbox-bg-checked: Canvas;
+      --gs-checkbox-bg-checked-hover: Canvas;
+      --gs-checkbox-indicator-color: CanvasText;
+      --gs-checkbox-border-color-disabled: GrayText;
+      --gs-checkbox-bg-disabled: Canvas;
+      --gs-checkbox-fg-disabled: GrayText;
     }
 
     /* The checked rule paints the border with the checked background; keep the edge. */
     :host(:state(checked):not(:state(disabled))) [part='control'],
     :host(:state(indeterminate):not(:state(disabled))) [part='control'] {
-      border-color: var(--minnow-checkbox-border-color);
+      border-color: var(--gs-checkbox-border-color);
     }
   }
 `;

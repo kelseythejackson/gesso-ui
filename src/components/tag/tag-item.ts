@@ -1,5 +1,5 @@
 /**
- * Package-internal contract between `<minnow-tag-group>` and `<minnow-tag>` (not public API;
+ * Package-internal contract between `<gs-tag-group>` and `<gs-tag>` (not public API;
  * tag.spec.md). Card's `feedArticle` is the model.
  *
  * `tag[tagItem]()` returns the tag's remove button when it can take focus (removable and enabled),
@@ -9,8 +9,8 @@
  * sets its own `listitem` role from its parent (Stage 4 results). Kept in its own module so the
  * group needn't import the tag's class (the tag module imports the group to register both).
  */
-export const tagItem = Symbol('minnow.tagItem');
-export const tagLabel = Symbol('minnow.tagLabel');
+export const tagItem = Symbol('gesso.tagItem');
+export const tagLabel = Symbol('gesso.tagLabel');
 
 /** A tag as the group sees it. */
 export interface TagItem extends HTMLElement {
@@ -18,7 +18,7 @@ export interface TagItem extends HTMLElement {
   [tagLabel](): string;
 }
 
-/** Whether `node` is a `<minnow-tag>` that has upgraded (it has the hook). */
+/** Whether `node` is a `<gs-tag>` that has upgraded (it has the hook). */
 export function isTagItem(node: Node): node is TagItem {
   return node instanceof HTMLElement && typeof (node as Partial<TagItem>)[tagItem] === 'function';
 }

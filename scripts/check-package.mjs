@@ -2,7 +2,7 @@
 // first, as prepack does). Packs the tarball, then:
 //
 // - lints it: publint (package.json and file layout), and arethetypeswrong for ESM consumers
-//   (Minnow is ESM only, so CommonJS resolution is not checked; the CSS exports have no types);
+//   (Gesso is ESM only, so CommonJS resolution is not checked; the CSS exports have no types);
 // - reads its files: nothing from tests, no declaration maps, every source map carries its
 //   source (src/ isn't published), and every export target is present;
 // - installs it in an empty project (Lit linked from this repository) and uses it there: it
@@ -40,7 +40,7 @@ const indent = (text) =>
     .map((l) => `    ${l}`)
     .join('\n');
 
-const work = mkdtempSync(join(tmpdir(), 'minnow-package-'));
+const work = mkdtempSync(join(tmpdir(), 'gs-package-'));
 try {
   // npm pack without scripts: the caller has built dist/ already.
   const packed = JSON.parse(
@@ -68,7 +68,7 @@ try {
   }
 
   console.log('== contents');
-  const pkgDir = join(work, 'project', 'node_modules', 'minnow');
+  const pkgDir = join(work, 'project', 'node_modules', 'gesso');
   mkdirSync(pkgDir, { recursive: true });
   run('tar', ['-xzf', tarball, '-C', pkgDir, '--strip-components=1']);
   {
@@ -107,11 +107,11 @@ try {
   writeFileSync(join(project, 'package.json'), '{ "type": "module", "private": true }\n');
   const componentExports = Object.entries(pkg.exports)
     .filter(([key, v]) => typeof v === 'object' && v.default && key !== '.' && key !== './localize')
-    .map(([key]) => `minnow/${key.slice(2)}`);
+    .map(([key]) => `gesso/${key.slice(2)}`);
 
   console.log('== use');
   {
-    const imports = ['minnow', 'minnow/localize', ...componentExports]
+    const imports = ['gesso', 'gesso/localize', ...componentExports]
       .map((s) => `await import(${JSON.stringify(s)});`)
       .join(' ');
     const { ok, out } = run(process.execPath, ['--input-type=module', '-e', imports], project);
@@ -123,11 +123,11 @@ try {
   }
   writeFileSync(
     join(project, 'app.ts'),
-    `import 'minnow/button';
-import type { MinnowButton } from 'minnow';
-import { registerTranslation } from 'minnow/localize';
+    `import 'gesso/button';
+import type { GsButton } from 'gesso';
+import { registerTranslation } from 'gesso/localize';
 
-const button: MinnowButton = document.createElement('minnow-button');
+const button: GsButton = document.createElement('gs-button');
 button.variant = 'primary';
 // @ts-expect-error: not one of Button's variants
 button.variant = 'ghost';
@@ -168,13 +168,13 @@ void registerTranslation;
       });
       return result.outputFiles[0].text;
     };
-    const one = await bundle(`import 'minnow/button';`);
-    const all = await bundle(`import 'minnow';`);
-    const unrelated = ['minnow-combobox', 'minnow-table', 'minnow-carousel', 'minnow-treegrid'];
+    const one = await bundle(`import 'gesso/button';`);
+    const all = await bundle(`import 'gesso';`);
+    const unrelated = ['gs-combobox', 'gs-table', 'gs-carousel', 'gs-treegrid'];
     const found = unrelated.filter((tag) => one.includes(tag));
     report(
-      `minnow/button bundles alone (${Math.round(one.length / 1024)} KB of ${Math.round(all.length / 1024)} KB, minified)`,
-      one.includes('minnow-button') && found.length === 0,
+      `gesso/button bundles alone (${Math.round(one.length / 1024)} KB of ${Math.round(all.length / 1024)} KB, minified)`,
+      one.includes('gs-button') && found.length === 0,
       found.length ? `    also bundled: ${found.join(', ')}` : '',
     );
   }

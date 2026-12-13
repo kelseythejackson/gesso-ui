@@ -1,13 +1,13 @@
 import { css } from 'lit';
 
 /**
- * Styles for `<minnow-badge>` (badge.spec.md, Tokens, with amendments V1–V3; badge.visual.md). Every
+ * Styles for `<gs-badge>` (badge.spec.md, Tokens, with amendments V1–V3; badge.visual.md). Every
  * value is a component token with a semantic fallback from src/tokens/tokens.css (CLAUDE.md
  * section 4); system colors appear only as token values inside the forced-colors block. Logical
  * properties only, except `translate`, which has no logical form and is mirrored with `:dir(rtl)`.
  *
- * Tones: each `variant` block sets the private `--_minnow-badge-tone-*` properties, soft and solid,
- * so the component tokens (`--minnow-badge-bg`, ...) still win. Unset is neutral. Info has no solid
+ * Tones: each `variant` block sets the private `--_gs-badge-tone-*` properties, soft and solid,
+ * so the component tokens (`--gs-badge-bg`, ...) still win. Unset is neutral. Info has no solid
  * tone: it uses `info-border` with `text-inverse` (badge.visual.md, assumption 5).
  *
  * Shape: one line of label-sm text (its own line height, not the page's: CLAUDE.md section 5,
@@ -16,7 +16,7 @@ import { css } from 'lit';
  * minimum width is the same height, so one character is a circle.
  *
  * Motion (decisions G, H; docs/guides/theming.md section 5, second exception): three runs of
- * `--minnow-motion-duration-loop`, then still. Reduced motion swaps both for a ring that fades in
+ * `--gs-motion-duration-loop`, then still. Reduced motion swaps both for a ring that fades in
  * place, 2px outside the badge (amendment V3), so nothing moves or scales.
  */
 export const styles = css`
@@ -24,11 +24,11 @@ export const styles = css`
     display: inline-flex;
     max-inline-size: 100%;
     vertical-align: middle;
-    --_minnow-badge-tone-bg: var(--minnow-color-surface-hover);
-    --_minnow-badge-tone-fg: var(--minnow-color-text);
-    --_minnow-badge-tone-solid-bg: var(--minnow-color-neutral-solid-bg);
-    --_minnow-badge-tone-solid-fg: var(--minnow-color-neutral-solid-fg);
-    --_minnow-badge-tone-ring: var(--minnow-color-border);
+    --_gs-badge-tone-bg: var(--gs-color-surface-hover);
+    --_gs-badge-tone-fg: var(--gs-color-text);
+    --_gs-badge-tone-solid-bg: var(--gs-color-neutral-solid-bg);
+    --_gs-badge-tone-solid-fg: var(--gs-color-neutral-solid-fg);
+    --_gs-badge-tone-ring: var(--gs-color-border);
   }
 
   :host([hidden]),
@@ -37,68 +37,65 @@ export const styles = css`
   }
 
   :host([variant='info']) {
-    --_minnow-badge-tone-bg: var(--minnow-color-info-bg);
-    --_minnow-badge-tone-fg: var(--minnow-color-info-fg);
-    --_minnow-badge-tone-solid-bg: var(--minnow-color-info-border);
-    --_minnow-badge-tone-solid-fg: var(--minnow-color-text-inverse);
-    --_minnow-badge-tone-ring: var(--minnow-color-info-border);
+    --_gs-badge-tone-bg: var(--gs-color-info-bg);
+    --_gs-badge-tone-fg: var(--gs-color-info-fg);
+    --_gs-badge-tone-solid-bg: var(--gs-color-info-border);
+    --_gs-badge-tone-solid-fg: var(--gs-color-text-inverse);
+    --_gs-badge-tone-ring: var(--gs-color-info-border);
   }
 
   :host([variant='success']) {
-    --_minnow-badge-tone-bg: var(--minnow-color-success-bg);
-    --_minnow-badge-tone-fg: var(--minnow-color-success-fg);
-    --_minnow-badge-tone-solid-bg: var(--minnow-color-success-solid-bg);
-    --_minnow-badge-tone-solid-fg: var(--minnow-color-success-solid-fg);
-    --_minnow-badge-tone-ring: var(--minnow-color-success-border);
+    --_gs-badge-tone-bg: var(--gs-color-success-bg);
+    --_gs-badge-tone-fg: var(--gs-color-success-fg);
+    --_gs-badge-tone-solid-bg: var(--gs-color-success-solid-bg);
+    --_gs-badge-tone-solid-fg: var(--gs-color-success-solid-fg);
+    --_gs-badge-tone-ring: var(--gs-color-success-border);
   }
 
   :host([variant='warning']) {
-    --_minnow-badge-tone-bg: var(--minnow-color-warning-bg);
-    --_minnow-badge-tone-fg: var(--minnow-color-warning-fg);
-    --_minnow-badge-tone-solid-bg: var(--minnow-color-warning-solid-bg);
-    --_minnow-badge-tone-solid-fg: var(--minnow-color-warning-solid-fg);
-    --_minnow-badge-tone-ring: var(--minnow-color-warning-border);
+    --_gs-badge-tone-bg: var(--gs-color-warning-bg);
+    --_gs-badge-tone-fg: var(--gs-color-warning-fg);
+    --_gs-badge-tone-solid-bg: var(--gs-color-warning-solid-bg);
+    --_gs-badge-tone-solid-fg: var(--gs-color-warning-solid-fg);
+    --_gs-badge-tone-ring: var(--gs-color-warning-border);
   }
 
   :host([variant='danger']) {
-    --_minnow-badge-tone-bg: var(--minnow-color-danger-bg);
-    --_minnow-badge-tone-fg: var(--minnow-color-danger-fg);
-    --_minnow-badge-tone-solid-bg: var(--minnow-color-danger-solid-bg);
-    --_minnow-badge-tone-solid-fg: var(--minnow-color-danger-solid-fg);
-    --_minnow-badge-tone-ring: var(--minnow-color-danger-border);
+    --_gs-badge-tone-bg: var(--gs-color-danger-bg);
+    --_gs-badge-tone-fg: var(--gs-color-danger-fg);
+    --_gs-badge-tone-solid-bg: var(--gs-color-danger-solid-bg);
+    --_gs-badge-tone-solid-fg: var(--gs-color-danger-solid-fg);
+    --_gs-badge-tone-ring: var(--gs-color-danger-border);
   }
 
   :host([solid]),
   :host([dot]) {
-    --_minnow-badge-tone-bg: var(--_minnow-badge-tone-solid-bg);
-    --_minnow-badge-tone-fg: var(--_minnow-badge-tone-solid-fg);
+    --_gs-badge-tone-bg: var(--_gs-badge-tone-solid-bg);
+    --_gs-badge-tone-fg: var(--_gs-badge-tone-solid-fg);
   }
 
   [part='base'] {
-    --_minnow-badge-border-width: var(--minnow-badge-border-width, var(--minnow-border-width));
-    --_minnow-badge-ring-offset: var(--minnow-badge-ring-offset, var(--minnow-focus-ring-offset));
-    --_minnow-badge-ring-width: calc(2 * var(--minnow-border-width));
+    --_gs-badge-border-width: var(--gs-badge-border-width, var(--gs-border-width));
+    --_gs-badge-ring-offset: var(--gs-badge-ring-offset, var(--gs-focus-ring-offset));
+    --_gs-badge-ring-width: calc(2 * var(--gs-border-width));
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--minnow-badge-gap, var(--minnow-space-1));
+    gap: var(--gs-badge-gap, var(--gs-space-1));
     box-sizing: border-box;
-    min-inline-size: calc(1lh + 2 * var(--_minnow-badge-border-width));
+    min-inline-size: calc(1lh + 2 * var(--_gs-badge-border-width));
     max-inline-size: 100%;
     padding-block: 0;
-    padding-inline: var(--minnow-badge-padding-inline, var(--minnow-space-1));
-    border: var(--_minnow-badge-border-width) solid var(--minnow-badge-border-color, transparent);
-    border-radius: var(
-      --minnow-badge-radius,
-      calc((1lh + 2 * var(--_minnow-badge-border-width)) / 2)
-    );
-    background-color: var(--minnow-badge-bg, var(--_minnow-badge-tone-bg));
-    color: var(--minnow-badge-fg, var(--_minnow-badge-tone-fg));
-    font-size: var(--minnow-badge-font-size, var(--minnow-type-label-sm-font-size));
-    line-height: var(--minnow-badge-line-height, var(--minnow-type-label-sm-line-height));
-    font-weight: var(--minnow-badge-font-weight, var(--minnow-type-label-sm-font-weight));
-    letter-spacing: var(--minnow-badge-letter-spacing, var(--minnow-type-label-sm-letter-spacing));
+    padding-inline: var(--gs-badge-padding-inline, var(--gs-space-1));
+    border: var(--_gs-badge-border-width) solid var(--gs-badge-border-color, transparent);
+    border-radius: var(--gs-badge-radius, calc((1lh + 2 * var(--_gs-badge-border-width)) / 2));
+    background-color: var(--gs-badge-bg, var(--_gs-badge-tone-bg));
+    color: var(--gs-badge-fg, var(--_gs-badge-tone-fg));
+    font-size: var(--gs-badge-font-size, var(--gs-type-label-sm-font-size));
+    line-height: var(--gs-badge-line-height, var(--gs-type-label-sm-line-height));
+    font-weight: var(--gs-badge-font-weight, var(--gs-type-label-sm-font-weight));
+    letter-spacing: var(--gs-badge-letter-spacing, var(--gs-type-label-sm-letter-spacing));
     font-variant-numeric: tabular-nums;
   }
 
@@ -132,11 +129,11 @@ export const styles = css`
 
   /* Dot: a small solid circle; its text is read, not shown (decision C). */
   :host([dot]) [part='base'] {
-    inline-size: var(--minnow-badge-dot-size, var(--minnow-space-2));
-    block-size: var(--minnow-badge-dot-size, var(--minnow-space-2));
+    inline-size: var(--gs-badge-dot-size, var(--gs-space-2));
+    block-size: var(--gs-badge-dot-size, var(--gs-space-2));
     min-inline-size: 0;
     padding: 0;
-    border-radius: var(--minnow-radius-full);
+    border-radius: var(--gs-radius-full);
   }
 
   :host([dot]) ::slotted([slot='start']),
@@ -160,36 +157,35 @@ export const styles = css`
   }
 
   :host([corner]) [part='base'] {
-    outline: var(--minnow-badge-corner-outline-width, calc(2 * var(--minnow-border-width))) solid
-      var(--minnow-badge-corner-outline-color, var(--minnow-color-surface));
+    outline: var(--gs-badge-corner-outline-width, calc(2 * var(--gs-border-width))) solid
+      var(--gs-badge-corner-outline-color, var(--gs-color-surface));
     outline-offset: 0;
   }
 
   /* The attention ring sits outside the badge by the ring offset (amendment V3). */
   [part='ring'] {
-    --_minnow-badge-ring-outset: calc(
-      var(--_minnow-badge-border-width) + var(--_minnow-badge-ring-offset) +
-        var(--_minnow-badge-ring-width)
+    --_gs-badge-ring-outset: calc(
+      var(--_gs-badge-border-width) + var(--_gs-badge-ring-offset) + var(--_gs-badge-ring-width)
     );
     position: absolute;
-    inset: calc(-1 * var(--_minnow-badge-ring-outset));
+    inset: calc(-1 * var(--_gs-badge-ring-outset));
     box-sizing: border-box;
-    border: var(--_minnow-badge-ring-width) solid
-      var(--minnow-badge-pulse-color, var(--_minnow-badge-tone-ring));
-    border-radius: var(--minnow-radius-full);
+    border: var(--_gs-badge-ring-width) solid
+      var(--gs-badge-pulse-color, var(--_gs-badge-tone-ring));
+    border-radius: var(--gs-radius-full);
     opacity: 0;
     pointer-events: none;
   }
 
   :host([attention='pulse']) [part='ring'] {
-    animation: minnow-badge-pulse var(--minnow-motion-duration-loop) var(--minnow-motion-easing) 3;
+    animation: gs-badge-pulse var(--gs-motion-duration-loop) var(--gs-motion-easing) 3;
   }
 
   :host([attention='bounce']) [part='base'] {
-    animation: minnow-badge-bounce var(--minnow-motion-duration-loop) 3;
+    animation: gs-badge-bounce var(--gs-motion-duration-loop) 3;
   }
 
-  @keyframes minnow-badge-pulse {
+  @keyframes gs-badge-pulse {
     from {
       scale: 1;
       opacity: 0.6;
@@ -201,13 +197,13 @@ export const styles = css`
   }
 
   /* Up with the motion easing, down with ease-in, still for the last third of each run. */
-  @keyframes minnow-badge-bounce {
+  @keyframes gs-badge-bounce {
     0% {
       transform: translateY(0);
-      animation-timing-function: var(--minnow-motion-easing);
+      animation-timing-function: var(--gs-motion-easing);
     }
     33% {
-      transform: translateY(calc(-1 * var(--minnow-badge-bounce-distance, var(--minnow-space-1))));
+      transform: translateY(calc(-1 * var(--gs-badge-bounce-distance, var(--gs-space-1))));
       animation-timing-function: ease-in;
     }
     66%,
@@ -216,7 +212,7 @@ export const styles = css`
     }
   }
 
-  @keyframes minnow-badge-fade {
+  @keyframes gs-badge-fade {
     0%,
     100% {
       opacity: 0;
@@ -232,22 +228,22 @@ export const styles = css`
     }
 
     :host([attention]) [part='ring'] {
-      animation: minnow-badge-fade var(--minnow-motion-duration-loop) ease-in-out 3;
+      animation: gs-badge-fade var(--gs-motion-duration-loop) ease-in-out 3;
     }
   }
 
   @media (forced-colors: active) {
     [part='base'] {
-      --minnow-badge-bg: Canvas;
-      --minnow-badge-fg: CanvasText;
-      --minnow-badge-border-color: CanvasText;
-      --minnow-badge-pulse-color: CanvasText;
-      --minnow-badge-corner-outline-color: Canvas;
+      --gs-badge-bg: Canvas;
+      --gs-badge-fg: CanvasText;
+      --gs-badge-border-color: CanvasText;
+      --gs-badge-pulse-color: CanvasText;
+      --gs-badge-corner-outline-color: Canvas;
       box-shadow: none;
     }
 
     :host([dot]) [part='base'] {
-      --minnow-badge-bg: CanvasText;
+      --gs-badge-bg: CanvasText;
       forced-color-adjust: none;
     }
   }

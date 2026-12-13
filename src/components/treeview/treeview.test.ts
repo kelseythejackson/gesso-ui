@@ -1,27 +1,27 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { MinnowTree, MinnowTreeItem } from './treeview.js';
+import { GsTree, GsTreeItem } from './treeview.js';
 import '../tooltip/tooltip.js';
 
 /** Renders markup in a wrapper and returns its first tree, rendered with its items. */
-async function tree(markup: string): Promise<MinnowTree> {
+async function tree(markup: string): Promise<GsTree> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('minnow-tree')!;
+  const el = wrapper.querySelector('gs-tree')!;
   await el.updateComplete;
   for (const item of el.items) await item.updateComplete;
   return el;
 }
 
-const FILES = `<minnow-tree label="Files">
-  <minnow-tree-item id="docs" open>
+const FILES = `<gs-tree label="Files">
+  <gs-tree-item id="docs" open>
     Documents
-    <minnow-tree-item id="report">Report.pdf</minnow-tree-item>
-    <minnow-tree-item id="archive" branch>Archive</minnow-tree-item>
-  </minnow-tree-item>
-  <minnow-tree-item id="notes">Notes.txt</minnow-tree-item>
-</minnow-tree>`;
+    <gs-tree-item id="report">Report.pdf</gs-tree-item>
+    <gs-tree-item id="archive" branch>Archive</gs-tree-item>
+  </gs-tree-item>
+  <gs-tree-item id="notes">Notes.txt</gs-tree-item>
+</gs-tree>`;
 
 // Sizes come from tokens: load them for the whole file (CLAUDE.md section 5, testing row).
 before(async () => {
@@ -33,13 +33,13 @@ before(async () => {
   await loaded;
 });
 
-describe('minnow-tree', () => {
+describe('gs-tree', () => {
   it('registers both elements, finds items in tree order, assigns labels and children, and has the approved defaults', async () => {
     const el = await tree(FILES);
-    await expect(customElements.get('minnow-tree') === MinnowTree).to.equal(true);
-    await expect(customElements.get('minnow-tree-item') === MinnowTreeItem).to.equal(true);
+    await expect(customElements.get('gs-tree') === GsTree).to.equal(true);
+    await expect(customElements.get('gs-tree-item') === GsTreeItem).to.equal(true);
     await expect(el.items.map((i) => i.id).join()).to.equal('docs,report,archive,notes');
-    const docs = el.querySelector<MinnowTreeItem>('#docs')!;
+    const docs = el.querySelector<GsTreeItem>('#docs')!;
     const label = docs.shadowRoot!.querySelector<HTMLSlotElement>('slot[name="label"]')!;
     const group = docs.shadowRoot!.querySelector<HTMLSlotElement>('slot[name="items"]')!;
     await expect(
@@ -61,9 +61,9 @@ describe('minnow-tree', () => {
         docs.open,
         docs.level,
         docs.isParent,
-        el.querySelector<MinnowTreeItem>('#report')!.level,
-        el.querySelector<MinnowTreeItem>('#archive')!.isParent,
-        el.querySelector<MinnowTreeItem>('#notes')!.isParent,
+        el.querySelector<GsTreeItem>('#report')!.level,
+        el.querySelector<GsTreeItem>('#archive')!.isParent,
+        el.querySelector<GsTreeItem>('#notes')!.isParent,
       ].join(),
     ).to.equal('none,0,true,1,true,2,true,false');
     el.selection = 'bogus' as never;
@@ -71,22 +71,22 @@ describe('minnow-tree', () => {
     el.collapseAll();
     await expect(docs.open).to.equal(false);
     el.expandAll();
-    await expect(`${docs.open} ${el.querySelector<MinnowTreeItem>('#archive')!.open}`).to.equal(
+    await expect(`${docs.open} ${el.querySelector<GsTreeItem>('#archive')!.open}`).to.equal(
       'true true',
     );
   });
 });
 
 const internalsOf = (el: Element) => (el as unknown as { internals: ElementInternals }).internals;
-const item = (el: MinnowTree, id: string) => el.querySelector<MinnowTreeItem>(`#${id}`)!;
+const item = (el: GsTree, id: string) => el.querySelector<GsTreeItem>(`#${id}`)!;
 /** Settles a tree after a change: its update, then every item's. */
-async function settle(el: MinnowTree) {
+async function settle(el: GsTree) {
   await new Promise((r) => setTimeout(r));
   await el.updateComplete;
   for (const i of el.items) await i.updateComplete;
 }
 /** "id:level/pos/size:expanded:selected" for each item. */
-const states = (el: MinnowTree) =>
+const states = (el: GsTree) =>
   el.items
     .map((i) => {
       const n = internalsOf(i);
@@ -94,7 +94,7 @@ const states = (el: MinnowTree) =>
     })
     .join(' ');
 
-describe('minnow-tree axe', () => {
+describe('gs-tree axe', () => {
   it('passes axe: none, single with a selection, multiple, a closed branch, disabled and busy items, labelledby', async () => {
     const cases: [string, string][] = [
       ['no selection', FILES],
@@ -125,7 +125,7 @@ describe('minnow-tree axe', () => {
 });
 
 // One test per row of the spec's "Roles, states, and properties" table.
-describe('minnow-tree roles, states, and properties table', () => {
+describe('gs-tree roles, states, and properties table', () => {
   it('Tree: role tree through internals; never role or aria-* attributes on any host', async () => {
     const el = await tree(FILES.replace('label="Files"', 'label="Files" selection="multiple"'));
     await settle(el);
@@ -233,7 +233,7 @@ describe('minnow-tree roles, states, and properties table', () => {
       'docs:1/1/2:true:- report:2/1/2:-:- archive:2/2/2:false:- notes:1/2/2:-:-',
     );
     item(el, 'archive').append(
-      Object.assign(document.createElement('minnow-tree-item'), { id: 'old', textContent: '2019' }),
+      Object.assign(document.createElement('gs-tree-item'), { id: 'old', textContent: '2019' }),
     );
     item(el, 'report').remove();
     await settle(el);
@@ -258,9 +258,7 @@ describe('minnow-tree roles, states, and properties table', () => {
   it('An item that gains children becomes a parent: a group, a chevron, and aria-expanded', async () => {
     const el = await tree(FILES);
     const notes = item(el, 'notes');
-    notes.append(
-      Object.assign(document.createElement('minnow-tree-item'), { textContent: 'Draft' }),
-    );
+    notes.append(Object.assign(document.createElement('gs-tree-item'), { textContent: 'Draft' }));
     await settle(el);
     await expect(
       `${notes.shadowRoot!.querySelector('[part="group"]') !== null} ${notes.shadowRoot!.querySelector('[part="chevron"]') !== null} ${internalsOf(notes).ariaExpanded}`,
@@ -269,24 +267,24 @@ describe('minnow-tree roles, states, and properties table', () => {
 });
 
 /** A bigger tree: three roots, nested branches, a disabled leaf. */
-const BIG = (attrs = '') => `<minnow-tree label="Garden" ${attrs}>
-  <minnow-tree-item id="fruit">Fruit
-    <minnow-tree-item id="apple">Apple</minnow-tree-item>
-    <minnow-tree-item id="berries">Berries
-      <minnow-tree-item id="blue">Blueberry</minnow-tree-item>
-      <minnow-tree-item id="rasp">Raspberry</minnow-tree-item>
-    </minnow-tree-item>
-    <minnow-tree-item id="cherry" disabled>Cherry</minnow-tree-item>
-  </minnow-tree-item>
-  <minnow-tree-item id="veg">Vegetables
-    <minnow-tree-item id="bean">Beans</minnow-tree-item>
-  </minnow-tree-item>
-  <minnow-tree-item id="herbs">Herbs</minnow-tree-item>
-</minnow-tree>`;
+const BIG = (attrs = '') => `<gs-tree label="Garden" ${attrs}>
+  <gs-tree-item id="fruit">Fruit
+    <gs-tree-item id="apple">Apple</gs-tree-item>
+    <gs-tree-item id="berries">Berries
+      <gs-tree-item id="blue">Blueberry</gs-tree-item>
+      <gs-tree-item id="rasp">Raspberry</gs-tree-item>
+    </gs-tree-item>
+    <gs-tree-item id="cherry" disabled>Cherry</gs-tree-item>
+  </gs-tree-item>
+  <gs-tree-item id="veg">Vegetables
+    <gs-tree-item id="bean">Beans</gs-tree-item>
+  </gs-tree-item>
+  <gs-tree-item id="herbs">Herbs</gs-tree-item>
+</gs-tree>`;
 
 const focused = () => (document.activeElement as HTMLElement | null)?.id || 'none';
 /** Presses each key and returns the focused item after each (and the open branches). */
-async function press(el: MinnowTree, keys: string[]): Promise<string> {
+async function press(el: GsTree, keys: string[]): Promise<string> {
   const out: string[] = [];
   for (const key of keys) {
     await sendKeys({ press: key });
@@ -295,23 +293,23 @@ async function press(el: MinnowTree, keys: string[]): Promise<string> {
   }
   return out.join(' ');
 }
-const openIds = (el: MinnowTree) =>
+const openIds = (el: GsTree) =>
   el.items
     .filter((i) => i.open)
     .map((i) => i.id)
     .join(',') || '∅';
-const selectedIds = (el: MinnowTree) => el.selectedItems.map((i) => i.id).join(',') || '∅';
-function log(el: MinnowTree): string[] {
+const selectedIds = (el: GsTree) => el.selectedItems.map((i) => i.id).join(',') || '∅';
+function log(el: GsTree): string[] {
   const out: string[] = [];
-  el.addEventListener('minnow-open', (e) => out.push(`open:${(e.target as HTMLElement).id}`));
-  el.addEventListener('minnow-close', (e) => out.push(`close:${(e.target as HTMLElement).id}`));
-  el.addEventListener('minnow-select', (e) =>
-    out.push(`select:${(e as unknown as CustomEvent<{ item: MinnowTreeItem }>).detail.item.id}`),
+  el.addEventListener('gs-open', (e) => out.push(`open:${(e.target as HTMLElement).id}`));
+  el.addEventListener('gs-close', (e) => out.push(`close:${(e.target as HTMLElement).id}`));
+  el.addEventListener('gs-select', (e) =>
+    out.push(`select:${(e as unknown as CustomEvent<{ item: GsTreeItem }>).detail.item.id}`),
   );
-  el.addEventListener('minnow-activate', (e) => out.push(`activate:${e.detail.item.id}`));
+  el.addEventListener('gs-activate', (e) => out.push(`activate:${e.detail.item.id}`));
   return out;
 }
-async function enter(el: MinnowTree) {
+async function enter(el: GsTree) {
   const wrapper = el.parentElement!;
   const before = document.createElement('input');
   before.setAttribute('aria-label', 'before');
@@ -322,7 +320,7 @@ async function enter(el: MinnowTree) {
   await settle(el);
 }
 
-describe('minnow-tree keyboard', () => {
+describe('gs-tree keyboard', () => {
   it('Tab: one stop, on the first item; with selection, on the selected item', async () => {
     const el = await tree(BIG());
     await settle(el);
@@ -391,7 +389,7 @@ describe('minnow-tree keyboard', () => {
     await expect(`${openIds(el)} ${events.join(' ')}`).to.equal('fruit,veg open:fruit open:veg');
   });
 
-  it('Enter: a parent opens and closes (events); an end node fires minnow-activate', async () => {
+  it('Enter: a parent opens and closes (events); an end node fires gs-activate', async () => {
     const el = await tree(BIG());
     await enter(el);
     const events = log(el);
@@ -399,15 +397,15 @@ describe('minnow-tree keyboard', () => {
     await expect(events.join(' ')).to.equal('open:fruit activate:apple close:fruit');
   });
 
-  it('a canceled minnow-before-open keeps the branch closed', async () => {
+  it('a canceled gs-before-open keeps the branch closed', async () => {
     const el = await tree(BIG());
     await enter(el);
-    el.addEventListener('minnow-before-open', (e) => e.preventDefault(), { once: true });
+    el.addEventListener('gs-before-open', (e) => e.preventDefault(), { once: true });
     await press(el, ['ArrowRight']);
     await expect(openIds(el)).to.equal('∅');
   });
 
-  it('single selection: Enter and Space select (selection doesn’t follow focus); minnow-select; disabled can’t be selected or activated', async () => {
+  it('single selection: Enter and Space select (selection doesn’t follow focus); gs-select; disabled can’t be selected or activated', async () => {
     const el = await tree(BIG('selection="single"'));
     await enter(el);
     const events = log(el);
@@ -448,7 +446,7 @@ describe('minnow-tree keyboard', () => {
   });
 });
 
-describe('minnow-tree focus and pointer', () => {
+describe('gs-tree focus and pointer', () => {
   afterEach(async () => {
     await resetMouse();
   });
@@ -530,7 +528,7 @@ describe('minnow-tree focus and pointer', () => {
   });
 });
 
-describe('minnow-tree styling', () => {
+describe('gs-tree styling', () => {
   afterEach(async () => {
     await emulateMedia({
       forcedColors: 'none',
@@ -565,8 +563,8 @@ describe('minnow-tree styling', () => {
     return (hi + 0.05) / (lo + 0.05);
   }
 
-  const row = (i: MinnowTreeItem) => i.shadowRoot!.querySelector<HTMLElement>('[part="row"]')!;
-  const labelLeft = (i: MinnowTreeItem) =>
+  const row = (i: GsTreeItem) => i.shadowRoot!.querySelector<HTMLElement>('[part="row"]')!;
+  const labelLeft = (i: GsTreeItem) =>
     i.shadowRoot!.querySelector('[part="label"]')!.getBoundingClientRect().left;
 
   it('rows are indented by level, at least 24px tall; end nodes’ labels line up with parents’ through the spacer', async () => {
@@ -583,7 +581,7 @@ describe('minnow-tree styling', () => {
     ).to.equal('24 24 0');
     for (const i of el.items)
       await expect(row(i).getBoundingClientRect().height >= 24, i.id).to.equal(true);
-    el.style.setProperty('--minnow-tree-indent', '10px');
+    el.style.setProperty('--gs-tree-indent', '10px');
     await expect(labelLeft(apple) - labelLeft(fruit)).to.equal(10);
   });
 
@@ -620,11 +618,9 @@ describe('minnow-tree styling', () => {
       await expect(plain === cs.backgroundColor, `${scheme} styled without selection`).to.equal(
         false,
       );
-      await expect(cs.backgroundColor, scheme).to.equal(
-        resolveColor('var(--minnow-color-action-bg)'),
-      );
+      await expect(cs.backgroundColor, scheme).to.equal(resolveColor('var(--gs-color-action-bg)'));
       await expect(
-        contrast(cs.backgroundColor, resolveColor('var(--minnow-color-surface)')) >= 3,
+        contrast(cs.backgroundColor, resolveColor('var(--gs-color-surface)')) >= 3,
         scheme,
       ).to.equal(true);
       await expect(contrast(cs.color, cs.backgroundColor) >= 4.5, scheme).to.equal(true);
@@ -647,7 +643,7 @@ describe('minnow-tree styling', () => {
     ).to.equal(true);
     const bg =
       getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)'
-        ? resolveColor('var(--minnow-color-surface)')
+        ? resolveColor('var(--gs-color-surface)')
         : getComputedStyle(el).backgroundColor;
     await expect(contrast(cs.outlineColor, bg) >= 3).to.equal(true);
   });
@@ -658,7 +654,7 @@ describe('minnow-tree styling', () => {
     await settle(el);
     const cherry = row(item(el, 'cherry'));
     await expect(`${getComputedStyle(cherry).color} ${getComputedStyle(cherry).cursor}`).to.equal(
-      `${resolveColor('var(--minnow-color-disabled-fg)')} default`,
+      `${resolveColor('var(--gs-color-disabled-fg)')} default`,
     );
     const herbsRow = row(item(el, 'herbs'));
     const box = herbsRow.getBoundingClientRect();
@@ -669,7 +665,7 @@ describe('minnow-tree styling', () => {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     if (!matchMedia('(hover: hover)').matches) return;
     await expect(getComputedStyle(herbsRow).backgroundColor).to.equal(
-      resolveColor('var(--minnow-color-surface-hover)'),
+      resolveColor('var(--gs-color-surface-hover)'),
     );
   });
 
@@ -699,7 +695,7 @@ describe('minnow-tree styling', () => {
   });
 });
 
-describe('minnow-tree properties, variants, and edges (Stage 7)', () => {
+describe('gs-tree properties, variants, and edges (Stage 7)', () => {
   it('reflection: selection, and the item’s open / selected / disabled / branch / busy; label and labelledby don’t', async () => {
     const el = await tree(BIG());
     el.selection = 'multiple';
@@ -716,10 +712,10 @@ describe('minnow-tree properties, variants, and edges (Stage 7)', () => {
     ).to.equal('multiple Garden true,true,true,true,true');
   });
 
-  it('events: minnow-select and minnow-activate are composed CustomEvents that bubble, not cancelable', async () => {
+  it('events: gs-select and gs-activate are composed CustomEvents that bubble, not cancelable', async () => {
     const el = await tree(BIG('selection="single"'));
     const seen: string[] = [];
-    for (const type of ['minnow-select', 'minnow-activate']) {
+    for (const type of ['gs-select', 'gs-activate']) {
       el.addEventListener(type, (e) =>
         seen.push(
           `${e.type}:${e instanceof CustomEvent}:${e.bubbles}:${e.composed}:${e.cancelable}`,
@@ -729,20 +725,20 @@ describe('minnow-tree properties, variants, and edges (Stage 7)', () => {
     await enter(el);
     await press(el, ['End', 'Enter']);
     await expect(seen.join(' ')).to.equal(
-      'minnow-select:true:true:true:false minnow-activate:true:true:true:false',
+      'gs-select:true:true:true:false gs-activate:true:true:true:false',
     );
   });
 
   it('lazy children: a branch opens (event), the page adds children while busy, then they are reachable with the right level', async () => {
     const el = await tree(BIG().replace('id="herbs"', 'id="herbs" branch'));
     await enter(el);
-    el.addEventListener('minnow-open', (e) => {
-      const target = e.target as MinnowTreeItem;
+    el.addEventListener('gs-open', (e) => {
+      const target = e.target as GsTreeItem;
       if (target.id !== 'herbs') return;
       target.busy = true;
       setTimeout(() => {
         target.append(
-          Object.assign(document.createElement('minnow-tree-item'), {
+          Object.assign(document.createElement('gs-tree-item'), {
             id: 'mint',
             textContent: 'Mint',
           }),
@@ -779,7 +775,7 @@ describe('minnow-tree properties, variants, and edges (Stage 7)', () => {
   it('Tab leaves the tree from any item; Shift + Tab returns to the item that had focus', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="before" />${BIG()}<input id="after" aria-label="after" />`;
-    const el = wrapper.querySelector('minnow-tree')!;
+    const el = wrapper.querySelector('gs-tree')!;
     await el.updateComplete;
     await settle(el);
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
@@ -818,11 +814,11 @@ describe('minnow-tree properties, variants, and edges (Stage 7)', () => {
     wrapper.innerHTML =
       BIG('selection="single"').replace(/id="/g, 'id="a-') +
       BIG('selection="single"').replace(/id="/g, 'id="b-');
-    const [a, b] = [...wrapper.querySelectorAll('minnow-tree')];
+    const [a, b] = [...wrapper.querySelectorAll('gs-tree')];
     await settle(a);
     await settle(b);
-    a.querySelector<MinnowTreeItem>('#a-herbs')!.selected = true;
-    b.querySelector<MinnowTreeItem>('#b-veg')!.selected = true;
+    a.querySelector<GsTreeItem>('#a-herbs')!.selected = true;
+    b.querySelector<GsTreeItem>('#b-veg')!.selected = true;
     await settle(a);
     await settle(b);
     await expect(

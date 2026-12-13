@@ -1,11 +1,11 @@
-# `minnow-menubar` specification
+# `gs-menubar` specification
 
 **Status:** Stage 8 done 2026-11-30 (documentation); Stage 9 plan and test page written 2026-11-30, manual pass pending (human tester)
 **Approval:** Kelsey Jackson, 2026-11-30, in chat: "Approve as drafted" (decisions A–P, each the
 recommended option). Requested the same day ("build the menubar"); backlog row 26, after Toolbar
-(25). It composes Menu Button's items (`minnow-menu-item`, `minnow-menu-group`, shared by design,
+(25). It composes Menu Button's items (`gs-menu-item`, `gs-menu-group`, shared by design,
 menu-button.spec.md decision B) and adds what Menu Button left out: submenus (menu-button decision
-A). Decision B needs a CLAUDE.md section 2 naming exception for `minnow-menu` (proposed in the
+A). Decision B needs a CLAUDE.md section 2 naming exception for `gs-menu` (proposed in the
 Stage 10 diff).
 
 Items marked **verify** were not confirmed by fetching the source or testing for this draft.
@@ -45,7 +45,7 @@ nested popovers, and Chromium's tree through CDP. Scripts: the session scratchpa
 | No link items                                                           | Site navigation is better served by a Disclosure (APG's own caution); as Menu Button decision A | Decision I        |
 | Parent items don't act; they only open their menu                       | APG asks authors to avoid items that both act and open a submenu                                | Decision H        |
 | A click outside closes every menu, focus staying where the click put it | Neither example describes it; platform menus and Menu Button do this                            | Decision F        |
-| Submenus only under a menubar in this version                           | Menu Button adopts `minnow-menu` later                                                          | Decision P        |
+| Submenus only under a menubar in this version                           | Menu Button adopts `gs-menu` later                                                              | Decision P        |
 
 ## Roles, states, and properties
 
@@ -94,12 +94,12 @@ APG notes: disabled items are focusable but can't be activated; separators aren'
 
 ## What Menu Button gives (menu-button.spec.md)
 
-- `minnow-menu-item` (`type` normal / checkbox / radio, `checked`, `disabled`, `value`,
+- `gs-menu-item` (`type` normal / checkbox / radio, `checked`, `disabled`, `value`,
   `keyshortcuts`; host roles through `ElementInternals`; `start` / `end` slots; Enter and Space
-  dispatch `click`) and `minnow-menu-group` (`label`): shared by design.
+  dispatch `click`) and `gs-menu-group` (`label`): shared by design.
 - In the menu button itself: the menu (a shadow `popover="manual"` with `role="menu"`, items
   slotted), the roving focus over items, type-ahead (`src/internal/type-ahead.ts`), the activation
-  order (close, focus the button, then the item's `click`, then `minnow-select` from a one-time
+  order (close, focus the button, then the item's `click`, then `gs-select` from a one-time
   `window` listener), Tab out of a top-layer menu (focus the button, then let Tab run), and the
   anchored popup (`src/internal/anchored-popup.ts`: `showAnchored()`, `data-placement`
   `block-end` / `inline-end` and so on, applied by shadow styles to `[popover]` elements).
@@ -126,62 +126,62 @@ bar` in the sibling structure), in all three engines: one listener on the menuba
 
 ## Flagged risks
 
-| Source (section 5 row or "new")            | Difficulty                                                                                                                                                                                  | Mitigation (Stage 2 decides)                                                                                                                                                        | Status                                                                                                       |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| new: submenu structure                     | A submenu inside its parent item enters the item's and the menu's names (**measured**)                                                                                                      | The submenu is the parent item's next sibling (APG), as a new light-DOM menu element with the `menu` role on its host; the item and menu are linked by element reflection           | Done (decision A; CDP clean, Stage 4)                                                                        |
-| new: a menu element                        | Menu Button's menu is a shadow element of the button; a submenu needs a menu that stands alone                                                                                              | A `minnow-menu` element (Stage 2): role `menu` through `ElementInternals`, `popover="manual"` on the host, anchored to its parent item; Menu Button could use it later for submenus | Done (`minnow-menu`, decision B; Stage 3–4)                                                                  |
-| Anchored popups                            | `anchoredPopupStyles` style `[popover]` elements in a shadow root; a host popover needs them on `:host`; Firefox mirrors an RTL popover in an LTR page; WebKit ignores `position-try-order` | Placement `block-end` (aligned to the start) from the menubar, `inline-end` from a submenu item, through the same `data-placement` rules under `:host`; the known defects apply     | Done in Chromium and WebKit; Firefox right-to-left mirrors menus (known defect, asserted in a test, Stage 6) |
-| new: nested popovers                       | Hiding a menu leaves its open submenu showing (**measured**)                                                                                                                                | Close the chain deepest first                                                                                                                                                       | Done (closed deepest first, at once; tested)                                                                 |
-| Menu Button (activation, Tab, focus)       | An item's action runs while focus is on a menu about to hide; Tab from a top-layer menu goes nowhere (**measured** again)                                                                   | Menu Button's order (close, focus the menubar item, then `click`, then `minnow-select`) and its Tab rule, moved to a shared module                                                  | Done (`src/internal/menu-activation.ts`; Tab rule; tested)                                                   |
-| Tabs / Toolbar (roving tabindex)           | One Tab stop across light-DOM item hosts                                                                                                                                                    | `src/internal/roving-tabindex.ts`; host-role items take `tabindex` themselves (`0` / `-1`), with no shadow host issue (section 5, All (roving over shadow hosts))                   | Done (`setRovingStop()` on the menubar's items; tested)                                                      |
-| new: hover                                 | Hover opens a submenu only while another is open; focus follows hover in two cases; WCAG 1.4.13 for content shown on hover                                                                  | As the examples; a click is needed to open the first submenu; hover moves focus only within open menus                                                                              | Done (decision F; pointer tests)                                                                             |
-| new: navigation menubars                   | APG cautions against menubars for site navigation; link items need the `menuitem` role on a link (Menu Button decision A left them out)                                                     | Stage 2: no link items (recommend a Disclosure navigation), or `href` on items                                                                                                      | Done (decision I: no link items; documented)                                                                 |
-| All (child upgrade order, slotted content) | Items and menus inserted with the menubar upgrade later                                                                                                                                     | `customElements.upgrade(this)`; read children in `willUpdate`; a `MutationObserver` for items and menus that come and go                                                            | Done (`customElements.upgrade`, `MutationObserver`; tested)                                                  |
-| All (testing)                              | CDP doesn't report `aria-posinset` / `aria-setsize`; `aria-haspopup` shows as `hasPopup`                                                                                                    | Assert the internals in the DOM; Stage 9 for announcements                                                                                                                          | Done (internals asserted; CDP in Stage 4; Stage 9 for announcements)                                         |
-| Toolbar                                    | A menubar inside a toolbar, or a toolbar's controls in a menu, fight over arrows                                                                                                            | Unsupported, documented (as nested composites in Toolbar)                                                                                                                           | Done (documented as unsupported)                                                                             |
-| Forced colors (Card row)                   | The focused item and the open parent item must stay visible                                                                                                                                 | System colors (Highlight for the focused item), `box-shadow: none` directly                                                                                                         | Done (Stage 6, tested)                                                                                       |
+| Source (section 5 row or "new")            | Difficulty                                                                                                                                                                                  | Mitigation (Stage 2 decides)                                                                                                                                                    | Status                                                                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| new: submenu structure                     | A submenu inside its parent item enters the item's and the menu's names (**measured**)                                                                                                      | The submenu is the parent item's next sibling (APG), as a new light-DOM menu element with the `menu` role on its host; the item and menu are linked by element reflection       | Done (decision A; CDP clean, Stage 4)                                                                        |
+| new: a menu element                        | Menu Button's menu is a shadow element of the button; a submenu needs a menu that stands alone                                                                                              | A `gs-menu` element (Stage 2): role `menu` through `ElementInternals`, `popover="manual"` on the host, anchored to its parent item; Menu Button could use it later for submenus | Done (`gs-menu`, decision B; Stage 3–4)                                                                      |
+| Anchored popups                            | `anchoredPopupStyles` style `[popover]` elements in a shadow root; a host popover needs them on `:host`; Firefox mirrors an RTL popover in an LTR page; WebKit ignores `position-try-order` | Placement `block-end` (aligned to the start) from the menubar, `inline-end` from a submenu item, through the same `data-placement` rules under `:host`; the known defects apply | Done in Chromium and WebKit; Firefox right-to-left mirrors menus (known defect, asserted in a test, Stage 6) |
+| new: nested popovers                       | Hiding a menu leaves its open submenu showing (**measured**)                                                                                                                                | Close the chain deepest first                                                                                                                                                   | Done (closed deepest first, at once; tested)                                                                 |
+| Menu Button (activation, Tab, focus)       | An item's action runs while focus is on a menu about to hide; Tab from a top-layer menu goes nowhere (**measured** again)                                                                   | Menu Button's order (close, focus the menubar item, then `click`, then `gs-select`) and its Tab rule, moved to a shared module                                                  | Done (`src/internal/menu-activation.ts`; Tab rule; tested)                                                   |
+| Tabs / Toolbar (roving tabindex)           | One Tab stop across light-DOM item hosts                                                                                                                                                    | `src/internal/roving-tabindex.ts`; host-role items take `tabindex` themselves (`0` / `-1`), with no shadow host issue (section 5, All (roving over shadow hosts))               | Done (`setRovingStop()` on the menubar's items; tested)                                                      |
+| new: hover                                 | Hover opens a submenu only while another is open; focus follows hover in two cases; WCAG 1.4.13 for content shown on hover                                                                  | As the examples; a click is needed to open the first submenu; hover moves focus only within open menus                                                                          | Done (decision F; pointer tests)                                                                             |
+| new: navigation menubars                   | APG cautions against menubars for site navigation; link items need the `menuitem` role on a link (Menu Button decision A left them out)                                                     | Stage 2: no link items (recommend a Disclosure navigation), or `href` on items                                                                                                  | Done (decision I: no link items; documented)                                                                 |
+| All (child upgrade order, slotted content) | Items and menus inserted with the menubar upgrade later                                                                                                                                     | `customElements.upgrade(this)`; read children in `willUpdate`; a `MutationObserver` for items and menus that come and go                                                        | Done (`customElements.upgrade`, `MutationObserver`; tested)                                                  |
+| All (testing)                              | CDP doesn't report `aria-posinset` / `aria-setsize`; `aria-haspopup` shows as `hasPopup`                                                                                                    | Assert the internals in the DOM; Stage 9 for announcements                                                                                                                      | Done (internals asserted; CDP in Stage 4; Stage 9 for announcements)                                         |
+| Toolbar                                    | A menubar inside a toolbar, or a toolbar's controls in a menu, fight over arrows                                                                                                            | Unsupported, documented (as nested composites in Toolbar)                                                                                                                       | Done (documented as unsupported)                                                                             |
+| Forced colors (Card row)                   | The focused item and the open parent item must stay visible                                                                                                                                 | System colors (Highlight for the focused item), `box-shadow: none` directly                                                                                                     | Done (Stage 6, tested)                                                                                       |
 
 ## Semantics placement decision (host roles, settled in Stage 2)
 
 - No native element is a menubar or menu, so CLAUDE.md 3.3's second branch: roles and states on
-  the hosts through `ElementInternals` (as `minnow-menu-item` already does): `menubar` on
-  `minnow-menubar`, `menu` on each submenu element, the item roles on `minnow-menu-item`.
+  the hosts through `ElementInternals` (as `gs-menu-item` already does): `menubar` on
+  `gs-menubar`, `menu` on each submenu element, the item roles on `gs-menu-item`.
 - Parent items link to their submenu with `ariaControlsElements`, and each submenu is labeled by
   its parent item with `ariaLabelledByElements` (siblings in the same tree, as Tabs' tab and panel).
 - Nothing on any host as `role` / `aria-*` attributes.
 
 ## API (approved 2026-11-30)
 
-Two new elements: `<minnow-menubar>` (class `MinnowMenubar`) and `<minnow-menu>` (class
-`MinnowMenu`, decision B), with Menu Button's `<minnow-menu-item>` and `<minnow-menu-group>`. An
-item opens a submenu when its next sibling is a `<minnow-menu>` (decision A).
+Two new elements: `<gs-menubar>` (class `GsMenubar`) and `<gs-menu>` (class
+`GsMenu`, decision B), with Menu Button's `<gs-menu-item>` and `<gs-menu-group>`. An
+item opens a submenu when its next sibling is a `<gs-menu>` (decision A).
 
 ```html
-<minnow-menubar label="Editor">
-  <minnow-menu-item>File</minnow-menu-item>
-  <minnow-menu>
-    <minnow-menu-item keyshortcuts="Control+N">New<span slot="end">Ctrl+N</span></minnow-menu-item>
-    <minnow-menu-item>Open recent</minnow-menu-item>
-    <minnow-menu>
-      <minnow-menu-item>Report.pdf</minnow-menu-item>
-      <minnow-menu-item>Budget.xlsx</minnow-menu-item>
-    </minnow-menu>
+<gs-menubar label="Editor">
+  <gs-menu-item>File</gs-menu-item>
+  <gs-menu>
+    <gs-menu-item keyshortcuts="Control+N">New<span slot="end">Ctrl+N</span></gs-menu-item>
+    <gs-menu-item>Open recent</gs-menu-item>
+    <gs-menu>
+      <gs-menu-item>Report.pdf</gs-menu-item>
+      <gs-menu-item>Budget.xlsx</gs-menu-item>
+    </gs-menu>
     <hr />
-    <minnow-menu-item>Export…</minnow-menu-item>
-  </minnow-menu>
-  <minnow-menu-item>View</minnow-menu-item>
-  <minnow-menu>
-    <minnow-menu-item type="checkbox" checked>Ruler</minnow-menu-item>
-    <minnow-menu-group label="Zoom">
-      <minnow-menu-item type="radio" checked>100%</minnow-menu-item>
-      <minnow-menu-item type="radio">200%</minnow-menu-item>
-    </minnow-menu-group>
-  </minnow-menu>
-  <minnow-menu-item>Help</minnow-menu-item>
-</minnow-menubar>
+    <gs-menu-item>Export…</gs-menu-item>
+  </gs-menu>
+  <gs-menu-item>View</gs-menu-item>
+  <gs-menu>
+    <gs-menu-item type="checkbox" checked>Ruler</gs-menu-item>
+    <gs-menu-group label="Zoom">
+      <gs-menu-item type="radio" checked>100%</gs-menu-item>
+      <gs-menu-item type="radio">200%</gs-menu-item>
+    </gs-menu-group>
+  </gs-menu>
+  <gs-menu-item>Help</gs-menu-item>
+</gs-menubar>
 ```
 
-### `<minnow-menubar>`
+### `<gs-menubar>`
 
 | Property      | Attribute     | Type                         | Default        | Reflects | Description                                                                                             |
 | ------------- | ------------- | ---------------------------- | -------------- | -------- | ------------------------------------------------------------------------------------------------------- |
@@ -192,7 +192,7 @@ item opens a submenu when its next sibling is a `<minnow-menu>` (decision A).
 Read-only: `items` (the menubar's own items, in order). Methods: `focus()` (the item that last had
 focus, else the first, decision K); `closeAll()` (closes every open menu, no events).
 
-### `<minnow-menu>`
+### `<gs-menu>`
 
 A menu that opens from the item just before it: from a menubar item, or from an item in another
 menu (a submenu). It follows CLAUDE.md section 6's open contract (decision L).
@@ -204,60 +204,60 @@ menu (a submenu). It follows CLAUDE.md section 6's open contract (decision L).
 
 Methods: `show()`, `hide()`, `toggle(force?)` (no events, no focus move).
 
-### `<minnow-menu-item>` (unchanged API)
+### `<gs-menu-item>` (unchanged API)
 
-As in Menu Button. When its next sibling is a `<minnow-menu>`, it's a parent item: it gains
+As in Menu Button. When its next sibling is a `<gs-menu>`, it's a parent item: it gains
 `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls` its menu (through its own
 `ElementInternals`, set by the menubar), and shows a chevron (`part="submenu-indicator"`, new,
-`aria-hidden`). A parent item opens its menu instead of firing `minnow-select` (decision H).
+`aria-hidden`). A parent item opens its menu instead of firing `gs-select` (decision H).
 
 ### Events
 
-| Event                                  | On                | Detail                     | Cancelable                                                      | Fired when                                                                                  |
-| -------------------------------------- | ----------------- | -------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `click` (native shape)                 | The item          | none                       | As native                                                       | The user activates an enabled item (pointer, Enter, Space), as in Menu Button               |
-| `minnow-select`                        | `minnow-menubar`  | `{ item, value, checked }` | No                                                              | After an item that isn't a parent is activated, once its `checked` has changed (decision G) |
-| `minnow-before-open` / `minnow-open`   | The `minnow-menu` | `{ open: true }`           | Yes / No                                                        | The user opens a menu (click, Enter, Space, an arrow key, hover while another is open)      |
-| `minnow-before-close` / `minnow-close` | The `minnow-menu` | `{ open: false }`          | Yes, except when focus is leaving or an item was activated / No | The user closes a menu (Escape, Left, Right, activating an item, Tab, a click outside)      |
+| Event                          | On            | Detail                     | Cancelable                                                      | Fired when                                                                                  |
+| ------------------------------ | ------------- | -------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `click` (native shape)         | The item      | none                       | As native                                                       | The user activates an enabled item (pointer, Enter, Space), as in Menu Button               |
+| `gs-select`                    | `gs-menubar`  | `{ item, value, checked }` | No                                                              | After an item that isn't a parent is activated, once its `checked` has changed (decision G) |
+| `gs-before-open` / `gs-open`   | The `gs-menu` | `{ open: true }`           | Yes / No                                                        | The user opens a menu (click, Enter, Space, an arrow key, hover while another is open)      |
+| `gs-before-close` / `gs-close` | The `gs-menu` | `{ open: false }`          | Yes, except when focus is leaving or an item was activated / No | The user closes a menu (Escape, Left, Right, activating an item, Tab, a click outside)      |
 
 Order for an activated item (as Menu Button, decision G): every open menu closes (deepest first,
-`minnow-before-close` / `minnow-close` on each, not cancelable), focus moves to the menubar item,
-then the item's `click` reaches the page's listeners, then `minnow-select`.
+`gs-before-close` / `gs-close` on each, not cancelable), focus moves to the menubar item,
+then the item's `click` reaches the page's listeners, then `gs-select`.
 
 ### Slots
 
-| Element          | Slot      | Purpose                                                                            |
-| ---------------- | --------- | ---------------------------------------------------------------------------------- |
-| `minnow-menubar` | (default) | `minnow-menu-item` elements, each optionally followed by its `minnow-menu`         |
-| `minnow-menu`    | (default) | `minnow-menu-item`, `minnow-menu-group`, `<hr>`, and nested `minnow-menu` elements |
+| Element      | Slot      | Purpose                                                                |
+| ------------ | --------- | ---------------------------------------------------------------------- |
+| `gs-menubar` | (default) | `gs-menu-item` elements, each optionally followed by its `gs-menu`     |
+| `gs-menu`    | (default) | `gs-menu-item`, `gs-menu-group`, `<hr>`, and nested `gs-menu` elements |
 
 ### Parts
 
-| Element            | Part                | Element                                           |
-| ------------------ | ------------------- | ------------------------------------------------- |
-| `minnow-menubar`   | `base`              | The row (or column) of items                      |
-| `minnow-menu`      | `base`              | The menu panel                                    |
-| `minnow-menu-item` | `submenu-indicator` | The chevron of a parent item (new; `aria-hidden`) |
+| Element        | Part                | Element                                           |
+| -------------- | ------------------- | ------------------------------------------------- |
+| `gs-menubar`   | `base`              | The row (or column) of items                      |
+| `gs-menu`      | `base`              | The menu panel                                    |
+| `gs-menu-item` | `submenu-indicator` | The chevron of a parent item (new; `aria-hidden`) |
 
 ### Tokens
 
-`<minnow-menu>` reads Menu Button's `--minnow-menu-*` tokens (background, border, radius, shadow,
-padding, offset, maximum height, separator, and every `--minnow-menu-item-*` token), so a theme
+`<gs-menu>` reads Menu Button's `--gs-menu-*` tokens (background, border, radius, shadow,
+padding, offset, maximum height, separator, and every `--gs-menu-item-*` token), so a theme
 for one covers both (decision M). New, for the bar, with semantic fallbacks:
-`--minnow-menubar-bg` (`--minnow-color-surface`), `--minnow-menubar-gap` (`--minnow-space-1`),
-`--minnow-menubar-padding` (`--minnow-space-1`), `--minnow-menubar-border-color`
-(`--minnow-color-border`), `--minnow-menubar-border-width` (`--minnow-border-width`),
-`--minnow-menubar-radius` (`--minnow-radius-box`), and `--minnow-menubar-item-bg-open` (an open
-parent item, `--minnow-color-surface-hover`).
+`--gs-menubar-bg` (`--gs-color-surface`), `--gs-menubar-gap` (`--gs-space-1`),
+`--gs-menubar-padding` (`--gs-space-1`), `--gs-menubar-border-color`
+(`--gs-color-border`), `--gs-menubar-border-width` (`--gs-border-width`),
+`--gs-menubar-radius` (`--gs-radius-box`), and `--gs-menubar-item-bg-open` (an open
+parent item, `--gs-color-surface-hover`).
 
 ### Semantics
 
-- `minnow-menubar`: `internals.role = 'menubar'`, `ariaOrientation = 'vertical'` only when
+- `gs-menubar`: `internals.role = 'menubar'`, `ariaOrientation = 'vertical'` only when
   vertical, the name from `label` or `labelledby` (element reflection).
-- `minnow-menu`: `internals.role = 'menu'`, labeled by its parent item
+- `gs-menu`: `internals.role = 'menu'`, labeled by its parent item
   (`ariaLabelledByElements`) unless `label` is set (`ariaLabel`); `popover="manual"` on the host.
 - Parent items: `ariaHasPopup = 'menu'`, `ariaExpanded`, `ariaControlsElements = [menu]` on the
-  item's internals, through a package-internal hook on `minnow-menu-item` (as Card's
+  item's internals, through a package-internal hook on `gs-menu-item` (as Card's
   `feedArticle`).
 - Roving tabindex on the menubar's items (`0` on one, `-1` on the rest); every menu item
   `tabindex="-1"` (Menu Button's rule). Nothing on any host as `role` / `aria-*` attributes.
@@ -273,19 +273,19 @@ and a disabled parent item doesn't open its menu (decision O).
 
 ## Stage 3 results (2026-11-30)
 
-- **Files:** `menubar.ts` (`MinnowMenubar`, registered as `minnow-menubar`; re-exports
-  `MinnowMenu`; imports Menu Button's item and group so one import registers them all), `menu.ts`
-  (`MinnowMenu`, registered as `minnow-menu`), `menubar.styles.ts` (host display and `[hidden]`;
+- **Files:** `menubar.ts` (`GsMenubar`, registered as `gs-menubar`; re-exports
+  `GsMenu`; imports Menu Button's item and group so one import registers them all), `menu.ts`
+  (`GsMenu`, registered as `gs-menu`), `menubar.styles.ts` (host display and `[hidden]`;
   a menu is hidden until `open`), `menubar.test.ts` (one smoke test). Exported from `src/index.ts`
-  (both classes and `MinnowMenubarOrientation`) and as `minnow/menubar` in `package.json`.
+  (both classes and `GsMenubarOrientation`) and as `gesso/menubar` in `package.json`.
 - **Classes:** every property in the API tables, typed, with JSDoc for the manifest (`@attr`,
   `@slot`, `@fires`, `@csspart`; `@cssprop` in Stage 6). Roles `menubar` and `menu` set through
-  `ElementInternals` in module-level functions. `minnow-menu` uses the shared
+  `ElementInternals` in module-level functions. `gs-menu` uses the shared
   `OpenContractMixin` (`open`, `show()`, `hide()`, `toggle()`). `items` returns the menubar's own
-  `minnow-menu-item` children; `closeAll()` hides every menu inside. Renders: `<div part="base">`
+  `gs-menu-item` children; `closeAll()` hides every menu inside. Renders: `<div part="base">`
   around the default slot in both.
 - **Checks:** `npm run typecheck`, ESLint clean; `npm run build` emits `dist/components/menubar/`;
-  the manifest lists `minnow-menubar` (3 attributes, `minnow-select`) and `minnow-menu` (2
+  the manifest lists `gs-menubar` (3 attributes, `gs-select`) and `gs-menu` (2
   attributes, the four open-contract events); the smoke test (both register and render, `items`
   skips menus, horizontal, a menu opens and `closeAll()` closes it) passes in Chromium, Firefox,
   and WebKit.
@@ -297,9 +297,9 @@ and a disabled parent item doesn't open its menu (decision O).
 - **Menu:** role `menu` (internals); `popover="manual"` on the host (set when it connects, unless
   the author set one); named by its parent item (`ariaLabelledByElements`), or by `label`
   (`ariaLabel`) when set. Its parent item is its previous sibling when that's a
-  `minnow-menu-item` (decision A), found again on every update, when it connects (moved), and when
+  `gs-menu-item` (decision A), found again on every update, when it connects (moved), and when
   the menubar's content changes (a `MutationObserver` on the menubar asks every menu to update).
-- **Parent items:** a package-internal hook on `minnow-menu-item`, `[submenuLink]({ menu, open })`
+- **Parent items:** a package-internal hook on `gs-menu-item`, `[submenuLink]({ menu, open })`
   (as Card's `feedArticle`), sets `ariaHasPopup = 'menu'`, `ariaExpanded`, and
   `ariaControlsElements = [menu]` on the item's internals, and shows a chevron
   (`part="submenu-indicator"`, `aria-hidden`; documented with `@csspart` on the item). A menu that
@@ -322,13 +322,13 @@ recent"` (parent, expanded) and `menu "Open recent"` › `menuitem "Report.pdf"`
 
 - **Shared module** (decision G): `src/internal/menu-activation.ts` holds `itemLabel()`
   (type-ahead labels), `toggleItem()` (a checkbox item toggles; a radio item checks and unchecks
-  the others in its group or menu), `dispatchSelect()`, and `selectAfterClick()` (`minnow-select`
+  the others in its group or menu), `dispatchSelect()`, and `selectAfterClick()` (`gs-select`
   from a one-time `window` listener, after every page `click` listener). Amended 2026-12-05
   (menu-button.spec.md decision N): `chooseAfterClick()` replaces `selectAfterClick()`; the toggle
-  and `minnow-select` wait for the page's listeners, a canceled click chooses nothing, and a
+  and `gs-select` wait for the page's listeners, a canceled click chooses nothing, and a
   stopped click is chosen just after it. Menu Button now uses it
   instead of its own copies; its 67 tests pass unchanged.
-- **Menu** (`minnow-menu`): a package-internal `[menuControl](next, { cancelable, quiet })` for
+- **Menu** (`gs-menu`): a package-internal `[menuControl](next, { cancelable, quiet })` for
   the menubar's user opens and closes (the open contract's events). The focus rule (CLAUDE.md
   3.5): a menu that closes with focus inside gives focus to its item, unless the close is quiet
   (a click outside or Tab). Anchored to its item with `showPopover({ source })`: below and aligned
@@ -353,7 +353,7 @@ recent"` (parent, expanded) and `menu "Open recent"` › `menuitem "Report.pdf"`
   disabled item's click is stopped; a parent item's click opens (or, on a menubar item, toggles)
   its menu and is otherwise left alone (decision H); another item toggles if checkable, then focus
   moves to its menubar item and every menu closes (not cancelable) before the item's own `click`
-  listeners run, then `minnow-select` fires on the menubar. Enter and Space dispatch `click`.
+  listeners run, then `gs-select` fires on the menubar. Enter and Space dispatch `click`.
 - **Pointer** (decision F): a click on a menubar item toggles its menu; while a menu is open,
   hovering another menubar item moves focus there and opens its menu; hovering an item in an open
   menu focuses it, closes other submenus, and opens its own; a press outside closes every menu
@@ -362,7 +362,7 @@ recent"` (parent, expanded) and `menu "Open recent"` › `menuitem "Report.pdf"`
   `tabindex="-1"`; focus leaving the menubar closes every menu (not cancelable); `focus()` focuses
   the stop.
 - **Tests:** 29 added (keyboard 22, pointer 7), covering every row of the Keyboard table, the
-  events (user actions only; a canceled `minnow-before-open`), the activation order, checkbox and
+  events (user actions only; a canceled `gs-before-open`), the activation order, checkbox and
   radio items, disabled items, right-to-left, vertical, modifiers, and the focus rule.
 - **Checks:** 45 Menubar tests pass in Chromium, Firefox, and WebKit (host-role items with
   `tabindex="0"` are Tab stops in WebKit, as Switch); the full suite passes (1621 in Chromium and
@@ -371,22 +371,22 @@ recent"` (parent, expanded) and `menu "Open recent"` › `menuitem "Report.pdf"`
 ## Stage 6 results (2026-11-30)
 
 - **Bar** (decision M): a wrapping row of items (a column when vertical) with
-  `--minnow-menubar-*` tokens: `bg`, `gap`, `padding`, `border-color`, `border-width`, `radius`
+  `--gs-menubar-*` tokens: `bg`, `gap`, `padding`, `border-color`, `border-width`, `radius`
   (the approved list), each with a semantic fallback; forced colors: border CanvasText, background
   Canvas.
-- **Menus** reuse Menu Button's `--minnow-menu-*` tokens: the same panel (padding, border,
-  corners, background, text, shadow), `<hr>` separators, `--minnow-menu-offset` from the item, and
-  scrolling within `--minnow-menu-max-block-size` (default: the space available on its side).
+- **Menus** reuse Menu Button's `--gs-menu-*` tokens: the same panel (padding, border,
+  corners, background, text, shadow), `<hr>` separators, `--gs-menu-offset` from the item, and
+  scrolling within `--gs-menu-max-block-size` (default: the space available on its side).
   Anchoring (Stage 5) puts a menubar item's menu below it, start-aligned, and a submenu to its
   item's inline end, top-aligned. Forced colors: edges CanvasText, `box-shadow: none` set directly.
   Menus size to their content (no minimum width: no semantic size token fits, and a raw value isn't
   allowed).
 - **Items** (Menu Button's styles, extended through two package-internal states):
   - `:state(expanded)`: an item whose menu is open keeps a background
-    (`--minnow-menubar-item-bg-open`, the seventh token) while focus is in its menu; in forced
+    (`--gs-menubar-item-bg-open`, the seventh token) while focus is in its menu; in forced
     colors, a CanvasText outline instead (backgrounds are forced).
   - `:state(in-row)` / `:state(in-bar)`, set by the menubar through a new hook,
-    `[barPlacement]('row' | 'column' | null)` on `minnow-menu-item`: a menubar item in a row has its
+    `[barPlacement]('row' | 'column' | null)` on `gs-menu-item`: a menubar item in a row has its
     focus bar along its block end instead of its inline start, and its chevron points down.
   - The submenu chevron (`part="submenu-indicator"`) sits at the inline end, mirrored in
     right-to-left.
@@ -407,9 +407,9 @@ recent"` (parent, expanded) and `menu "Open recent"` › `menuitem "Report.pdf"`
 
 - **Added (18):** properties and edges (14: defaults and which attributes reflect; `toggle(force)`
   and the `open` attribute; `closeAll()` without events; `focus()`; hidden items left out;
-  `minnow-select`'s detail; a stopped click stops `minnow-select` (since 2026-12-05: still chooses; a canceled click chooses nothing); a parent item's click fires none;
+  `gs-select`'s detail; a stopped click stops `gs-select` (since 2026-12-05: still chooses; a canceled click chooses nothing); a parent item's click fires none;
   focus leaving closes every menu; pressing a separator keeps focus; Escape inside a modal dialog
-  closes the menu, not the dialog; a canceled `minnow-before-close` keeps the menu open on Escape;
+  closes the menu, not the dialog; a canceled `gs-before-close` keeps the menu open on Escape;
   activation closes menus even when a listener cancels; a menu with no item before it still opens
   and takes `label`) and 4 axe runs (focus in an open submenu; checkbox and radio items in a group;
   right-to-left with a menu open; a disabled parent item).
@@ -435,11 +435,11 @@ recent"` (parent, expanded) and `menu "Open recent"` › `menuitem "Report.pdf"`
 
 - **JSDoc:** both elements document every attribute, property, slot, event, part, and token
   (`@attr`, `@prop` where needed, `@slot`, `@fires`, `@csspart`, `@cssprop`; the menu lists the
-  shared `--minnow-menu-*` tokens it reads); the item's new `submenu-indicator` part is on
-  `minnow-menu-item`. The hooks (`menuControl`, `submenuLink`, `barPlacement`) are `@internal`.
+  shared `--gs-menu-*` tokens it reads); the item's new `submenu-indicator` part is on
+  `gs-menu-item`. The hooks (`menuControl`, `submenuLink`, `barPlacement`) are `@internal`.
 - **`menubar.docs.md`:** usage (the next-sibling rule for menus), when to use a menubar rather than
   a Menu Button, a Toolbar, or a Disclosure of links, and 8 runnable examples (an editor menubar
-  with shortcut hints and separators; submenus; checkbox and radio items; `minnow-select`; disabled;
+  with shortcut hints and separators; submenus; checkbox and radio items; `gs-select`; disabled;
   vertical; right-to-left; tokens). Then the keyboard table, the API for both elements and the
   shared items, tokens, accessibility notes, known limits (the Firefox right-to-left defect, no
   links, parent items don't act, submenus only in a menubar, no shortcut to the menubar), and
@@ -452,7 +452,7 @@ recent"` (parent, expanded) and `menu "Open recent"` › `menuitem "Report.pdf"`
 - **Changeset:** `.changeset/menubar.md` (minor), noting the item's new part and the shared
   activation module.
 - **Checks:** `npm run docs:build` builds 37 pages (only the existing warnings); ESLint and
-  Prettier clean for Minnow's files.
+  Prettier clean for Gesso's files.
 
 ## Stage 10 checklist, dry run (2026-11-30)
 
@@ -461,26 +461,25 @@ This is not the Stage 10 review: Stage 9 is not done, so Stage 10 can't start (C
 
 Checks run: `npm test` twice, both 1650 in Chromium and WebKit, Firefox 1648 and the two native drag
 tests skipped (with Stage 7's runs, five clean runs after the one unexplained Firefox run, which
-didn't recur); `npm run typecheck` clean; `npm run lint` clean for Minnow's files (Prettier warns
-only about the two `.impeccable/` design-tool files); `npm run build` succeeds;
+didn't recur); `npm run typecheck` clean; `npm run lint` clean; `npm run build` succeeds;
 `npm run docs:manifest` gives the same file twice.
 
-| Checklist item (CLAUDE.md section 8)                                                | Status                    | Evidence or gap                                                                                                                                                                                                                                                                                                                                                          |
-| ----------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Spec links the APG pattern; deviations listed with reasons                          | Met                       | APG Menu and Menubar pattern and both examples (Editor, Navigation); four deviations settled in Stage 2; flagged risks brought up to date                                                                                                                                                                                                                                |
-| Semantics follow the placement rule; no unnecessary ARIA                            | Met                       | No native menubar or menu: roles and states on the hosts through `ElementInternals` (section 3.3's second branch); parent items linked to their menus by element reflection; nothing on any host (tested). Chromium's tree via CDP matches APG's structure                                                                                                               |
-| Every APG key is implemented and tested                                             | Met                       | Every row of the Keyboard table (Tab, Enter, Space, the four arrows in the bar and in menus, Home / End, type-ahead, Escape) with real key events in three engines, plus right-to-left, vertical, and modifiers                                                                                                                                                          |
-| Focus is visible, never lost, and restored where required                           | Met                       | Focused items show the selected colors and a bar; Escape and Left return to the opening item; activation focuses the menubar item before the action; a menu closed in code with focus inside gives focus to its item; Tab closes menus first (tested)                                                                                                                    |
-| axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met                       | 7 axe runs in three engines (closed, open with a submenu, vertical with a disabled item, focus in a submenu, checkable items in a group, right-to-left, a disabled parent)                                                                                                                                                                                               |
-| Screen reader results recorded for the full matrix                                  | **Open**                  | Stage 9: the plan and `demos/menubar-example.html` are ready; every result cell is empty. First record of how screen readers treat internals menubar and menu roles                                                                                                                                                                                                      |
-| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met (with a known defect) | 7 `--minnow-menubar-*` tokens and Menu Button's `--minnow-menu-*`; parts documented (base on both, the item's new `submenu-indicator`); forced colors tested; RTL correct in Chromium and WebKit, **Firefox mirrors right-to-left menus** (the known Anchored popups defect, asserted in a test and documented); motion only the items' easing (0s under reduced motion) |
-| Works in plain HTML with no framework; form behavior tested                         | Partly                    | Not form-associated (no value). The plain-HTML test page is run in Stage 9                                                                                                                                                                                                                                                                                               |
-| JSDoc complete; manifest regenerated; docs page has examples for all states         | Met                       | Both elements in `custom-elements.json`; 8 examples cover the editor menubar, submenus, checkable items, events, disabled, vertical, RTL, tokens                                                                                                                                                                                                                         |
-| No breaking change without a changelog entry                                        | Met                       | New components; `.changeset/menubar.md` (minor), which also notes `minnow-menu-item`'s new part and Menu Button's shared activation module (Menu Button's 67 tests unchanged)                                                                                                                                                                                            |
-| Section 5 updated with any new difficulty                                           | Met (fixed)               | Applied 2026-11-30 after the diff was approved: a Menubar row, Menubar in the Anchored popups row, the `minnow-menu` naming exception (section 2), and `minnow-menu` in the open contract list (section 6)                                                                                                                                                               |
+| Checklist item (CLAUDE.md section 8)                                                | Status                    | Evidence or gap                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------------------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spec links the APG pattern; deviations listed with reasons                          | Met                       | APG Menu and Menubar pattern and both examples (Editor, Navigation); four deviations settled in Stage 2; flagged risks brought up to date                                                                                                                                                                                                                        |
+| Semantics follow the placement rule; no unnecessary ARIA                            | Met                       | No native menubar or menu: roles and states on the hosts through `ElementInternals` (section 3.3's second branch); parent items linked to their menus by element reflection; nothing on any host (tested). Chromium's tree via CDP matches APG's structure                                                                                                       |
+| Every APG key is implemented and tested                                             | Met                       | Every row of the Keyboard table (Tab, Enter, Space, the four arrows in the bar and in menus, Home / End, type-ahead, Escape) with real key events in three engines, plus right-to-left, vertical, and modifiers                                                                                                                                                  |
+| Focus is visible, never lost, and restored where required                           | Met                       | Focused items show the selected colors and a bar; Escape and Left return to the opening item; activation focuses the menubar item before the action; a menu closed in code with focus inside gives focus to its item; Tab closes menus first (tested)                                                                                                            |
+| axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met                       | 7 axe runs in three engines (closed, open with a submenu, vertical with a disabled item, focus in a submenu, checkable items in a group, right-to-left, a disabled parent)                                                                                                                                                                                       |
+| Screen reader results recorded for the full matrix                                  | **Open**                  | Stage 9: the plan and `demos/menubar-example.html` are ready; every result cell is empty. First record of how screen readers treat internals menubar and menu roles                                                                                                                                                                                              |
+| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met (with a known defect) | 7 `--gs-menubar-*` tokens and Menu Button's `--gs-menu-*`; parts documented (base on both, the item's new `submenu-indicator`); forced colors tested; RTL correct in Chromium and WebKit, **Firefox mirrors right-to-left menus** (the known Anchored popups defect, asserted in a test and documented); motion only the items' easing (0s under reduced motion) |
+| Works in plain HTML with no framework; form behavior tested                         | Partly                    | Not form-associated (no value). The plain-HTML test page is run in Stage 9                                                                                                                                                                                                                                                                                       |
+| JSDoc complete; manifest regenerated; docs page has examples for all states         | Met                       | Both elements in `custom-elements.json`; 8 examples cover the editor menubar, submenus, checkable items, events, disabled, vertical, RTL, tokens                                                                                                                                                                                                                 |
+| No breaking change without a changelog entry                                        | Met                       | New components; `.changeset/menubar.md` (minor), which also notes `gs-menu-item`'s new part and Menu Button's shared activation module (Menu Button's 67 tests unchanged)                                                                                                                                                                                        |
+| Section 5 updated with any new difficulty                                           | Met (fixed)               | Applied 2026-11-30 after the diff was approved: a Menubar row, Menubar in the Anchored popups row, the `gs-menu` naming exception (section 2), and `gs-menu` in the open contract list (section 6)                                                                                                                                                               |
 
 **Also open for the reviewer to accept:** the package-internal hooks (`menuControl` on
-`minnow-menu`; `submenuLink` and `barPlacement` on `minnow-menu-item`); the shared
+`gs-menu`; `submenuLink` and `barPlacement` on `gs-menu-item`); the shared
 `src/internal/menu-activation.ts` (Menu Button now uses it); menus sized to their content (no
 minimum width, Stage 6); the Firefox right-to-left defect accepted as for Menu Button and Select.
 
@@ -505,7 +504,7 @@ which cannot run screen readers. Every "Actual" and "Result" cell is for the hum
 
 ### How to read "Expected"
 
-The roles and states are set through `ElementInternals` on Minnow's own elements, so these results
+The roles and states are set through `ElementInternals` on Gesso's own elements, so these results
 are the first record of how screen readers treat them. A row passes when the menubar's name and
 role are conveyed on entering it, each item's name, role, and state (has a submenu / collapsed /
 expanded, checked, unavailable) are spoken, a menu's name (its item) is spoken when it opens, and
@@ -633,12 +632,12 @@ Anchored popups; Stage 6). Others: <list, or "none">
 Approved as drafted on 2026-11-30: each decision below is the recommended option (bold).
 
 - **A. Where a submenu goes.** **As the next sibling of its parent item** (APG's structure; the
-  cleanest names, measured). Alternative: a wrapper element, `<minnow-submenu label="File">`,
+  cleanest names, measured). Alternative: a wrapper element, `<gs-submenu label="File">`,
   holding the item text and the menu (a new element, and the label is an attribute, not markup).
   Not offered: the menu inside its item (measured: it enters the item's name).
-- **B. The menu element.** **`<minnow-menu>`, with no parent name**, because Menu Button (submenus,
-  later) and a future context menu would share it, like `minnow-option` (needs a CLAUDE.md
-  section 2 naming exception, as `minnow-menu-item`). Alternative: `<minnow-menubar-menu>`.
+- **B. The menu element.** **`<gs-menu>`, with no parent name**, because Menu Button (submenus,
+  later) and a future context menu would share it, like `gs-option` (needs a CLAUDE.md
+  section 2 naming exception, as `gs-menu-item`). Alternative: `<gs-menubar-menu>`.
 - **C. Placement and orientation.** **A horizontal menubar opens menus below its items, aligned to
   their start; a vertical one, to the inline end; a submenu opens to the inline end of its item**;
   all follow the writing direction (Anchored popups row: Firefox mirrors an RTL popover in an LTR
@@ -653,34 +652,34 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
   outside closes every menu (focus stays where the click put it, as Menu Button decision G).
   Alternative: no hover behavior (clicks only).
 - **G. Activation.** **As Menu Button**: close every menu, focus the menubar item, then the item's
-  `click`, then `minnow-select` on the menubar; Space on a checkbox or radio item toggles without
+  `click`, then `gs-select` on the menubar; Space on a checkbox or radio item toggles without
   closing. Menu Button's activation code moves into a shared internal module both use.
 - **H. Parent items.** **A parent item only opens its menu** (no `click` action, no
-  `minnow-select`): APG asks authors to avoid items that both act and open a submenu. A menubar
+  `gs-select`): APG asks authors to avoid items that both act and open a submenu. A menubar
   item without a menu is activated like any item.
 - **I. Links.** **No link items** (Menu Button decision A): the docs send site navigation to a
-  Disclosure. Alternative: an `href` on `minnow-menu-item` that navigates on activation.
+  Disclosure. Alternative: an `href` on `gs-menu-item` that navigates on activation.
 - **J. Name and orientation.** **`label` or `labelledby` (as Toolbar), and `orientation`.**
 - **K. Focus memory.** **Tab returns to the menubar item that last had focus** (optional in APG,
   both examples do it).
-- **L. Open contract on each menu.** **`minnow-menu` follows section 6**: `open`, `show()`,
-  `hide()`, `toggle()`; cancelable `minnow-before-open` / `minnow-before-close` and
-  `minnow-open` / `minnow-close` on the menu for user actions; none for code. Opening a submenu in
+- **L. Open contract on each menu.** **`gs-menu` follows section 6**: `open`, `show()`,
+  `hide()`, `toggle()`; cancelable `gs-before-open` / `gs-before-close` and
+  `gs-open` / `gs-close` on the menu for user actions; none for code. Opening a submenu in
   code opens its ancestors; closing a menu closes its submenus. Alternative: no `open` API on menus
   (only the menubar's `closeAll()`).
-- **M. Tokens.** **Menus reuse Menu Button's `--minnow-menu-*` tokens; the bar gets
-  `--minnow-menubar-*`.** Alternative: separate `--minnow-menubar-menu-*` tokens.
+- **M. Tokens.** **Menus reuse Menu Button's `--gs-menu-*` tokens; the bar gets
+  `--gs-menubar-*`.** Alternative: separate `--gs-menubar-menu-*` tokens.
 - **N. Type-ahead.** **In the menubar and in menus** (both examples), with `src/internal/type-ahead.ts`.
 - **O. Disabled.** **Focusable, not activatable; a disabled parent item doesn't open its menu**
   (APG; Menu Button). No `disabled` on the menubar itself.
-- **P. Submenus in Menu Button.** **Not in this version**: `<minnow-menu>` inside a menu button's
+- **P. Submenus in Menu Button.** **Not in this version**: `<gs-menu>` inside a menu button's
   menu is unsupported until Menu Button adopts it. Alternative: add it now (Menu Button's menu
-  would have to change to host `<minnow-menu>` children).
+  would have to change to host `<gs-menu>` children).
 
 ## Amendment (2026-12-08): solid highlight, no bar
 
-A focused item, in a menu or in the bar, is now a solid highlight in the action colors (`--minnow-menu-item-bg-focus` / `-fg-focus` fall back to
-`--minnow-color-action-bg` / `-fg`): 5.5:1 against the surface in the light theme and 7.7:1 in
+A focused item, in a menu or in the bar, is now a solid highlight in the action colors (`--gs-menu-item-bg-focus` / `-fg-focus` fall back to
+`--gs-color-action-bg` / `-fg`): 5.5:1 against the surface in the light theme and 7.7:1 in
 dark, so it meets 3:1 and isn't shown by color alone. The bar at the inline-start edge is removed
-(requested by the maintainer), with Menu Button's `--minnow-menu-item-indicator-*` tokens, which were public tokens: a breaking change,
+(requested by the maintainer), with Menu Button's `--gs-menu-item-indicator-*` tokens, which were public tokens: a breaking change,
 recorded in the changelog. Forced colors are unchanged (Highlight / HighlightText).

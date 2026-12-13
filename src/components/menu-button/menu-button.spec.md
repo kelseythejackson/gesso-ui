@@ -1,4 +1,4 @@
-# `minnow-menu-button` specification
+# `gs-menu-button` specification
 
 **Status:** Stage 8 done (docs page with nine runnable examples; on the docs site); Stage 9 next
 **Approval:** Kelsey Jackson, 2026-11-29, in chat ("Approve as drafted"): all eleven Reviewer
@@ -54,7 +54,7 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 | Anchored popups                                       | The menu is a `popover="manual"` shown with `showAnchored()`; the three recorded engine defects apply (Firefox RTL mirroring, clipped anchors, `position-try-order` in WebKit)                                                  |
 | Select (Escape inside a modal dialog; with a tooltip) | Escape is consumed only while the menu is open; a tooltip on the button takes the first Escape                                                                                                                                  |
 | Open-state components (Select: focus leaving)         | Closing because focus leaves (Tab, a click elsewhere) is not cancelable                                                                                                                                                         |
-| Description controller                                | The button is the `[ariaTarget]()`, so a `<minnow-tooltip>` can describe an icon-only menu button                                                                                                                               |
+| Description controller                                | The button is the `[ariaTarget]()`, so a `<gs-tooltip>` can describe an icon-only menu button                                                                                                                                   |
 | Host-role controls (Switch)                           | Items have host roles through `ElementInternals`; a WebKit focus difference on host-role elements may apply (**verify**, Stage 5)                                                                                               |
 | Checkbox, Switch (keyboard activation as `click`)     | Enter and Space on an item dispatch `click` on it, as Switch does, so per-item `click` listeners work for keyboard users                                                                                                        |
 
@@ -64,29 +64,29 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
 | No submenus in this version; Right and Left do nothing                                          | Decision A. Submenus come with Menubar (backlog row 25), which needs them anyway; the APG says Right does nothing in a menu-button menu without submenus                                      | APG; backlog                          |
 | No link items in this version                                                                   | Decision A. Site navigation is better served by a disclosure with a list of links; a link item would need the `menuitem` role on a shadow `<a>`, which breaks the browser's link context menu | APG Navigation Disclosure; decision A |
-| Arrow keys wrap, and Home / End also work                                                       | The APG makes wrapping optional and describes Home / End "if wrapping is not supported"; its own examples do both. Minnow follows the examples                                                | APG examples                          |
+| Arrow keys wrap, and Home / End also work                                                       | The APG makes wrapping optional and describes Home / End "if wrapping is not supported"; its own examples do both. Gesso follows the examples                                                 | APG examples                          |
 | Clicking an item closes the menu, for checkbox and radio items too; Space on them doesn't close | Decision E. The APG describes keys only. Closing on click matches platform menus; Space keeps the APG's "toggle without closing"                                                              | Platform menus                        |
 | A click outside closes the menu; focus stays where the click put it                             | Decision G. Neither example describes it; it's how platform menus and Select behave                                                                                                           | Select decision K                     |
 
 ## Roles, states, and properties
 
-| Item           | Value(s)                                           | Set on                                                               | Driven by                      | Requirement   |
-| -------------- | -------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------ | ------------- |
-| Button role    | `button` (native)                                  | Shadow `<button part="base">`                                        | Native                         | APG           |
-| Has popup      | `aria-haspopup="menu"`                             | Shadow button                                                        | Always                         | APG           |
-| Expanded       | `aria-expanded="true"` / `"false"`                 | Shadow button                                                        | `open`                         | APG           |
-| Controls       | `aria-controls="menu"`                             | Shadow button (same tree)                                            | Always                         | APG, optional |
-| Button name    | The `button` slot's text, or `label`               | Shadow button: its content, or `aria-label`                          | Author                         | APG           |
-| Menu role      | `menu`                                             | Shadow `<div part="menu" popover="manual">`                          | Always                         | APG           |
-| Menu name      | The button's name                                  | `aria-labelledby="button"` on the menu (same tree)                   | Always                         | APG           |
-| Item role      | `menuitem`, `menuitemcheckbox`, or `menuitemradio` | Each `<minnow-menu-item>` host, through `ElementInternals`           | The item's `type` (decision C) | APG           |
-| Checked        | `aria-checked` `true` / `false`                    | Checkbox and radio item hosts (`internals.ariaChecked`)              | The item's `checked`           | APG           |
-| Disabled       | `aria-disabled="true"`; still focusable            | Item host (`internals.ariaDisabled`)                                 | The item's `disabled`          | APG           |
-| Item name      | The item's text content, without the `end` hint    | Item host (name from content); the hint's wrapper is `aria-hidden`   | Author; decision L             | APG           |
-| Key shortcut   | `aria-keyshortcuts`                                | Item host (`internals.ariaKeyShortcuts`)                             | The item's `keyshortcuts`      | ARIA          |
-| Group          | `group`, named by its `label`                      | `<minnow-menu-group>` host (`internals.role`, `internals.ariaLabel`) | Author (decision D)            | APG           |
-| Separator      | `separator` (native `<hr>`)                        | A slotted `<hr>`                                                     | Author                         | APG; native   |
-| Host semantics | No `role` / `aria-*` attributes on any host        | All three elements                                                   | CLAUDE.md 3.3                  |               |
+| Item           | Value(s)                                           | Set on                                                             | Driven by                      | Requirement   |
+| -------------- | -------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------ | ------------- |
+| Button role    | `button` (native)                                  | Shadow `<button part="base">`                                      | Native                         | APG           |
+| Has popup      | `aria-haspopup="menu"`                             | Shadow button                                                      | Always                         | APG           |
+| Expanded       | `aria-expanded="true"` / `"false"`                 | Shadow button                                                      | `open`                         | APG           |
+| Controls       | `aria-controls="menu"`                             | Shadow button (same tree)                                          | Always                         | APG, optional |
+| Button name    | The `button` slot's text, or `label`               | Shadow button: its content, or `aria-label`                        | Author                         | APG           |
+| Menu role      | `menu`                                             | Shadow `<div part="menu" popover="manual">`                        | Always                         | APG           |
+| Menu name      | The button's name                                  | `aria-labelledby="button"` on the menu (same tree)                 | Always                         | APG           |
+| Item role      | `menuitem`, `menuitemcheckbox`, or `menuitemradio` | Each `<gs-menu-item>` host, through `ElementInternals`             | The item's `type` (decision C) | APG           |
+| Checked        | `aria-checked` `true` / `false`                    | Checkbox and radio item hosts (`internals.ariaChecked`)            | The item's `checked`           | APG           |
+| Disabled       | `aria-disabled="true"`; still focusable            | Item host (`internals.ariaDisabled`)                               | The item's `disabled`          | APG           |
+| Item name      | The item's text content, without the `end` hint    | Item host (name from content); the hint's wrapper is `aria-hidden` | Author; decision L             | APG           |
+| Key shortcut   | `aria-keyshortcuts`                                | Item host (`internals.ariaKeyShortcuts`)                           | The item's `keyshortcuts`      | ARIA          |
+| Group          | `group`, named by its `label`                      | `<gs-menu-group>` host (`internals.role`, `internals.ariaLabel`)   | Author (decision D)            | APG           |
+| Separator      | `separator` (native `<hr>`)                        | A slotted `<hr>`                                                   | Author                         | APG; native   |
+| Host semantics | No `role` / `aria-*` attributes on any host        | All three elements                                                 | CLAUDE.md 3.3                  |               |
 
 ## Keyboard
 
@@ -117,7 +117,7 @@ Items marked **verify** were not confirmed by fetching the source or testing for
   its invoker, and focus returns there when the dialog closes.
 - **On close by Tab**, focus moves to the next element after the button (or before, with
   Shift+Tab). **verify** in Stage 5: the menu is in the top layer, so the browser's sequential
-  order from a focused item may not continue after the button; if it doesn't, Minnow moves focus
+  order from a focused item may not continue after the button; if it doesn't, Gesso moves focus
   to the button first and lets Tab continue from there.
 - **On close by a click outside**, focus stays where the click put it.
 - **Disabled menu button while open:** it closes, without events; focus follows CLAUDE.md 3.5's
@@ -127,19 +127,19 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 
 ## Flagged risks
 
-| Source (section 5 row or "new") | Difficulty                                                                                                                                        | Mitigation                                                                                                                                                              | Status     |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| Menu Button                     | Focus inside slotted items reports the outermost host as `document.activeElement`                                                                 | `deepActiveElement()`; items are the focus targets themselves (host `tabindex`), so the active element is usually the item                                              | Designed   |
-| new                             | `menu` in a shadow root with `menuitem` hosts in the light DOM: do screen readers treat slotted hosts as the menu's items (set size, position)?   | Tabs proved the same structure for `tablist` / `tab` (Chromium via CDP). Stage 4 reads the tree via CDP; Stage 9 checks "1 of 4" announcements                          | **verify** |
-| new                             | An item that opens a dialog: native `showModal()` records the focused item as the invoker, which is then hidden, so focus is lost on dialog close | Decision F: a capture `click` listener on the menu button closes the menu and focuses the button before the item's own listeners run. Stage 5 test with `minnow-dialog` | Designed   |
-| new                             | Tab from an item in a top-layer popover: where does sequential focus go?                                                                          | Focus rules, "On close by Tab"; measured in Stage 5                                                                                                                     | **verify** |
-| Anchored popups                 | Firefox RTL mirroring, clipped anchors, `position-try-order` in WebKit                                                                            | Inherited; tests assert the known defects, as Select's do                                                                                                               | Inherited  |
-| Select                          | Escape inside a modal dialog; a tooltip on the button                                                                                             | Consume Escape only while open; the tooltip takes the first Escape (Select's tests, repeated here)                                                                      | Inherited  |
-| Button (WebKit)                 | The trigger is skipped by Tab and not focused on click in Safari's defaults                                                                       | Match native; tests compare with a native button                                                                                                                        | Inherited  |
-| Host-role controls (Switch)     | WebKit focus quirks on host-role elements                                                                                                         | Items are only focused by script, never by Tab, so the Switch quirks shouldn't apply; Stage 5 checks                                                                    | **verify** |
-| new                             | Radio exclusivity across a group when items are separate hosts                                                                                    | `minnow-menu-button` unchecks the other radios in the same `minnow-menu-group` (or, with no group, in the menu) after a user check                                      | Designed   |
-| Forced colors                   | The focused item's background disappears                                                                                                          | Focused item: `Highlight` background and `HighlightText` color (system colors as token values), plus an outline                                                         | Designed   |
-| new                             | Touch: a long list in a short viewport                                                                                                            | The menu scrolls (`data-scroll` from the anchored popup), capped by `--minnow-popup-max-block-size`                                                                     | Designed   |
+| Source (section 5 row or "new") | Difficulty                                                                                                                                        | Mitigation                                                                                                                                                          | Status     |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Menu Button                     | Focus inside slotted items reports the outermost host as `document.activeElement`                                                                 | `deepActiveElement()`; items are the focus targets themselves (host `tabindex`), so the active element is usually the item                                          | Designed   |
+| new                             | `menu` in a shadow root with `menuitem` hosts in the light DOM: do screen readers treat slotted hosts as the menu's items (set size, position)?   | Tabs proved the same structure for `tablist` / `tab` (Chromium via CDP). Stage 4 reads the tree via CDP; Stage 9 checks "1 of 4" announcements                      | **verify** |
+| new                             | An item that opens a dialog: native `showModal()` records the focused item as the invoker, which is then hidden, so focus is lost on dialog close | Decision F: a capture `click` listener on the menu button closes the menu and focuses the button before the item's own listeners run. Stage 5 test with `gs-dialog` | Designed   |
+| new                             | Tab from an item in a top-layer popover: where does sequential focus go?                                                                          | Focus rules, "On close by Tab"; measured in Stage 5                                                                                                                 | **verify** |
+| Anchored popups                 | Firefox RTL mirroring, clipped anchors, `position-try-order` in WebKit                                                                            | Inherited; tests assert the known defects, as Select's do                                                                                                           | Inherited  |
+| Select                          | Escape inside a modal dialog; a tooltip on the button                                                                                             | Consume Escape only while open; the tooltip takes the first Escape (Select's tests, repeated here)                                                                  | Inherited  |
+| Button (WebKit)                 | The trigger is skipped by Tab and not focused on click in Safari's defaults                                                                       | Match native; tests compare with a native button                                                                                                                    | Inherited  |
+| Host-role controls (Switch)     | WebKit focus quirks on host-role elements                                                                                                         | Items are only focused by script, never by Tab, so the Switch quirks shouldn't apply; Stage 5 checks                                                                | **verify** |
+| new                             | Radio exclusivity across a group when items are separate hosts                                                                                    | `gs-menu-button` unchecks the other radios in the same `gs-menu-group` (or, with no group, in the menu) after a user check                                          | Designed   |
+| Forced colors                   | The focused item's background disappears                                                                                                          | Focused item: `Highlight` background and `HighlightText` color (system colors as token values), plus an outline                                                     | Designed   |
+| new                             | Touch: a long list in a short viewport                                                                                                            | The menu scrolls (`data-scroll` from the anchored popup), capped by `--gs-popup-max-block-size`                                                                     | Designed   |
 
 ## Semantics placement decision
 
@@ -158,7 +158,7 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 
 ## API
 
-### `minnow-menu-button`
+### `gs-menu-button`
 
 | Property   | Attribute  | Type                      | Default     | Reflects | Native equivalent   | Description                                                         |
 | ---------- | ---------- | ------------------------- | ----------- | -------- | ------------------- | ------------------------------------------------------------------- |
@@ -166,8 +166,8 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 | `disabled` | `disabled` | `boolean`                 | `false`     | Yes      | `button.disabled`   | Disables the button; closes the menu without events                 |
 | `label`    | `label`    | `string \| undefined`     | `undefined` | No       | none (`aria-label`) | The button's name when it shows only an icon                        |
 | `form`     | none       | `HTMLFormElement \| null` | n/a         | n/a      | `button.form`       | Read-only; form-associated with no value (decision M)               |
-| `variant`  | `variant`  | `MinnowButtonVariant`     | `'default'` | Yes      | none                | Button's appearance values (decision O)                             |
-| `size`     | `size`     | `MinnowButtonSize`        | `'m'`       | Yes      | none                | Button's sizes and aliases (decision O)                             |
+| `variant`  | `variant`  | `GsButtonVariant`         | `'default'` | Yes      | none                | Button's appearance values (decision O)                             |
+| `size`     | `size`     | `GsButtonSize`            | `'m'`       | Yes      | none                | Button's sizes and aliases (decision O)                             |
 | `pill`     | `pill`     | `boolean`                 | `false`     | Yes      | none                | Fully rounded ends (decision O)                                     |
 
 Methods: `show()`, `hide()`, `toggle(force?)` (open contract; no events, no focus move).
@@ -176,9 +176,9 @@ Methods: `show()`, `hide()`, `toggle(force?)` (open contract; no events, no focu
 Not included: submenus, link items, `placement`, a split button (an action plus a menu), context
 menus (Shift+F10).
 
-### `minnow-menu-item`
+### `gs-menu-item`
 
-Shared by Menu Button now and Menubar later, so it has no parent name, like `minnow-option`
+Shared by Menu Button now and Menubar later, so it has no parent name, like `gs-option`
 (decision B; needs a CLAUDE.md section 2 naming exception).
 
 | Property       | Attribute      | Type                                | Default    | Reflects | Description                                                                                                                                            |
@@ -186,10 +186,10 @@ Shared by Menu Button now and Menubar later, so it has no parent name, like `min
 | `type`         | `type`         | `'normal' \| 'checkbox' \| 'radio'` | `'normal'` | Yes      | The role: `menuitem`, `menuitemcheckbox`, or `menuitemradio` (decision C)                                                                              |
 | `checked`      | `checked`      | `boolean`                           | `false`    | Yes      | Checkbox and radio items only. Set by the user's activation; setting it in code fires nothing                                                          |
 | `disabled`     | `disabled`     | `boolean`                           | `false`    | Yes      | Focusable but can't be activated (APG)                                                                                                                 |
-| `value`        | `value`        | `string`                            | `''`       | No       | Identifies the item in `minnow-select`; defaults to nothing (authors can read the item instead)                                                        |
+| `value`        | `value`        | `string`                            | `''`       | No       | Identifies the item in `gs-select`; defaults to nothing (authors can read the item instead)                                                            |
 | `keyshortcuts` | `keyshortcuts` | `string`                            | `''`       | No       | The real shortcut, in `aria-keyshortcuts` syntax (`Control+R`), announced as the item's shortcut; empty leaves the `end` hint visual only (decision L) |
 
-### `minnow-menu-group`
+### `gs-menu-group`
 
 | Property | Attribute | Type     | Default | Description                                                                  |
 | -------- | --------- | -------- | ------- | ---------------------------------------------------------------------------- |
@@ -197,62 +197,62 @@ Shared by Menu Button now and Menubar later, so it has no parent name, like `min
 
 ### Events
 
-| Event                                  | On              | Detail                     | Cancelable                                                      | Fired when                                                                                         |
-| -------------------------------------- | --------------- | -------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `click` (native shape)                 | The item        | none                       | As native                                                       | The user activates an enabled item by pointer or keyboard (Enter, Space). Never for disabled items |
-| `minnow-select`                        | The menu button | `{ item, value, checked }` | No                                                              | After an item's activation, once its `checked` has changed (decision E)                            |
-| `minnow-before-open` / `minnow-open`   | The menu button | `{ open: true }`           | Yes / No                                                        | The user opens the menu (click, Enter, Space, Down, Up)                                            |
-| `minnow-before-close` / `minnow-close` | The menu button | `{ open: false }`          | Yes, except when focus is leaving or an item was activated / No | The user closes it: Escape, clicking the button, activating an item, Tab, a click outside          |
+| Event                          | On              | Detail                     | Cancelable                                                      | Fired when                                                                                         |
+| ------------------------------ | --------------- | -------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `click` (native shape)         | The item        | none                       | As native                                                       | The user activates an enabled item by pointer or keyboard (Enter, Space). Never for disabled items |
+| `gs-select`                    | The menu button | `{ item, value, checked }` | No                                                              | After an item's activation, once its `checked` has changed (decision E)                            |
+| `gs-before-open` / `gs-open`   | The menu button | `{ open: true }`           | Yes / No                                                        | The user opens the menu (click, Enter, Space, Down, Up)                                            |
+| `gs-before-close` / `gs-close` | The menu button | `{ open: false }`          | Yes, except when focus is leaving or an item was activated / No | The user closes it: Escape, clicking the button, activating an item, Tab, a click outside          |
 
-Order for an item activated with Enter or a click (decision F): `minnow-before-close`
-(not cancelable), the menu hides and the button is focused, `minnow-close`, then the item's
+Order for an item activated with Enter or a click (decision F): `gs-before-close`
+(not cancelable), the menu hides and the button is focused, `gs-close`, then the item's
 `click` reaches the page's listeners, then, unless one of them canceled it, the item's `checked`
-changes and `minnow-select` fires (decision N).
+changes and `gs-select` fires (decision N).
 
 ### Slots
 
-| Element              | Slot      | Purpose                                                                                                                    |
-| -------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `minnow-menu-button` | `button`  | The button's text (and an icon)                                                                                            |
-| `minnow-menu-button` | (default) | The menu: `minnow-menu-item`, `minnow-menu-group`, and `<hr>`                                                              |
-| `minnow-menu-item`   | (default) | The item's text                                                                                                            |
-| `minnow-menu-item`   | `start`   | An icon before the text (checkbox and radio items show their check mark here instead)                                      |
-| `minnow-menu-item`   | `end`     | A shortcut hint, such as "Ctrl+S". Shown but left out of the item's name; `keyshortcuts` announces a real one (decision L) |
-| `minnow-menu-group`  | (default) | Its items                                                                                                                  |
+| Element          | Slot      | Purpose                                                                                                                    |
+| ---------------- | --------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `gs-menu-button` | `button`  | The button's text (and an icon)                                                                                            |
+| `gs-menu-button` | (default) | The menu: `gs-menu-item`, `gs-menu-group`, and `<hr>`                                                                      |
+| `gs-menu-item`   | (default) | The item's text                                                                                                            |
+| `gs-menu-item`   | `start`   | An icon before the text (checkbox and radio items show their check mark here instead)                                      |
+| `gs-menu-item`   | `end`     | A shortcut hint, such as "Ctrl+S". Shown but left out of the item's name; `keyshortcuts` announces a real one (decision L) |
+| `gs-menu-group`  | (default) | Its items                                                                                                                  |
 
 ### Parts
 
-| Element              | Part        | Element                             |
-| -------------------- | ----------- | ----------------------------------- |
-| `minnow-menu-button` | `base`      | The `<button>`                      |
-| `minnow-menu-button` | `indicator` | The down chevron in the button      |
-| `minnow-menu-button` | `menu`      | The popover with `role="menu"`      |
-| `minnow-menu-item`   | `base`      | The row                             |
-| `minnow-menu-item`   | `check`     | The check mark (checkbox and radio) |
-| `minnow-menu-item`   | `end`       | Wraps the `end` slot; `aria-hidden` |
-| `minnow-menu-group`  | `base`      | The group                           |
-| `minnow-menu-group`  | `label`     | The visible group heading           |
+| Element          | Part        | Element                             |
+| ---------------- | ----------- | ----------------------------------- |
+| `gs-menu-button` | `base`      | The `<button>`                      |
+| `gs-menu-button` | `indicator` | The down chevron in the button      |
+| `gs-menu-button` | `menu`      | The popover with `role="menu"`      |
+| `gs-menu-item`   | `base`      | The row                             |
+| `gs-menu-item`   | `check`     | The check mark (checkbox and radio) |
+| `gs-menu-item`   | `end`       | Wraps the `end` slot; `aria-hidden` |
+| `gs-menu-group`  | `base`      | The group                           |
+| `gs-menu-group`  | `label`     | The visible group heading           |
 
 ### Tokens
 
-The button reuses Button's styles and tokens (`--minnow-button-*`), so a menu button looks like
+The button reuses Button's styles and tokens (`--gs-button-*`), so a menu button looks like
 a button (decision H). New component tokens, with semantic fallbacks:
 
-| Component token                     | Semantic fallback               | Used for                                  |
-| ----------------------------------- | ------------------------------- | ----------------------------------------- |
-| `--minnow-menu-bg`                  | `--minnow-color-surface`        | Menu background                           |
-| `--minnow-menu-fg`                  | `--minnow-color-text`           | Item text                                 |
-| `--minnow-menu-radius`              | `--minnow-radius-popup`         | Menu corners                              |
-| `--minnow-menu-shadow`              | `none` (amended 2026-12-05)     | Optional elevation; none in forced colors |
-| `--minnow-menu-padding`             | `--minnow-space-1`              | Space around the items                    |
-| `--minnow-menu-max-block-size`      | `--minnow-popup-max-block-size` | Tallest before it scrolls                 |
-| `--minnow-menu-item-padding-block`  | `--minnow-space-2`              | Item padding                              |
-| `--minnow-menu-item-padding-inline` | `--minnow-space-3`              | Item padding                              |
-| `--minnow-menu-item-bg-focus`       | `--minnow-color-surface-hover`  | Focused item background                   |
-| `--minnow-menu-item-fg-disabled`    | `--minnow-color-disabled-fg`    | Disabled item text                        |
-| `--minnow-menu-separator-color`     | `--minnow-color-border-subtle`  | `<hr>` color                              |
+| Component token                 | Semantic fallback           | Used for                                  |
+| ------------------------------- | --------------------------- | ----------------------------------------- |
+| `--gs-menu-bg`                  | `--gs-color-surface`        | Menu background                           |
+| `--gs-menu-fg`                  | `--gs-color-text`           | Item text                                 |
+| `--gs-menu-radius`              | `--gs-radius-popup`         | Menu corners                              |
+| `--gs-menu-shadow`              | `none` (amended 2026-12-05) | Optional elevation; none in forced colors |
+| `--gs-menu-padding`             | `--gs-space-1`              | Space around the items                    |
+| `--gs-menu-max-block-size`      | `--gs-popup-max-block-size` | Tallest before it scrolls                 |
+| `--gs-menu-item-padding-block`  | `--gs-space-2`              | Item padding                              |
+| `--gs-menu-item-padding-inline` | `--gs-space-3`              | Item padding                              |
+| `--gs-menu-item-bg-focus`       | `--gs-color-surface-hover`  | Focused item background                   |
+| `--gs-menu-item-fg-disabled`    | `--gs-color-disabled-fg`    | Disabled item text                        |
+| `--gs-menu-separator-color`     | `--gs-color-border-subtle`  | `<hr>` color                              |
 
-- Items are at least `--minnow-target-size-min` tall.
+- Items are at least `--gs-target-size-min` tall.
 - **Motion:** none; the menu opens instantly.
 - **Forced colors:** a `CanvasText` border on the menu; the focused item uses `Highlight` /
   `HighlightText`.
@@ -268,13 +268,13 @@ a button (decision H). New component tokens, with semantic fallbacks:
 - **Files:** `menu-button.ts`, `menu-item.ts`, `menu-group.ts`, `menu-button.styles.ts` (host
   display and `[hidden]` for each), and `menu-button.test.ts`.
 - **Registration:** importing `menu-button.ts` registers all three elements, like Tabs.
-  `src/index.ts` exports the classes and the `MinnowMenuItemType` and
-  `MinnowMenuSelectEventDetail` types; `package.json` has a `./menu-button` export.
-- **Classes:** the approved properties with their defaults and reflection. `MinnowMenuButton`
+  `src/index.ts` exports the classes and the `GsMenuItemType` and
+  `GsMenuSelectEventDetail` types; `package.json` has a `./menu-button` export.
+- **Classes:** the approved properties with their defaults and reflection. `GsMenuButton`
   takes `open`, `show()`, `hide()`, and `toggle()` from the open contract mixin. Renders are
   empty; JSDoc stubs list every slot, part, and event, and the manifest picks them up.
-- **CLAUDE.md:** section 2 gained the naming exception for `minnow-menu-item` and
-  `minnow-menu-group` (decision B), applied 2026-11-29 after the diff was approved.
+- **CLAUDE.md:** section 2 gained the naming exception for `gs-menu-item` and
+  `gs-menu-group` (decision B), applied 2026-11-29 after the diff was approved.
 - **Tests (2):** registration and defaults for all three, with nothing on any host; attributes
   read and reflected. Pass in Chromium, Firefox, and WebKit; typecheck, lint, and build pass.
 
@@ -282,18 +282,18 @@ a button (decision H). New component tokens, with semantic fallbacks:
 
 **Built:**
 
-- **`minnow-menu-button`:** a shadow `<button part="base" id="button" type="button">` with
+- **`gs-menu-button`:** a shadow `<button part="base" id="button" type="button">` with
   `aria-haspopup="menu"`, `aria-expanded`, `aria-controls="menu"`, and `aria-label` from
   `label`; the `button` slot and an `aria-hidden` chevron (`part="indicator"`). A shadow
   `<div part="menu" id="menu" role="menu" aria-labelledby="button" popover="manual">` with the
   default slot, shown with `showAnchored()` (block end, start-aligned, scrolling) while `open`.
   `open` never stays true while `disabled`; disabling closes it without events. The button is
   the `[ariaTarget]()`.
-- **`minnow-menu-item`:** role `menuitem` / `menuitemcheckbox` / `menuitemradio` from `type`
+- **`gs-menu-item`:** role `menuitem` / `menuitemcheckbox` / `menuitemradio` from `type`
   (an unknown type is `menuitem`), `ariaChecked` for checkbox and radio items, `ariaDisabled`,
   all through `ElementInternals` from a module function. Checkbox and radio items render an
   `aria-hidden` check mark (`part="check"`) in place of the `start` slot.
-- **`minnow-menu-group`:** role `group`, `ariaLabel` from `label`, and a visible heading
+- **`gs-menu-group`:** role `group`, `ariaLabel` from `label`, and a visible heading
   (`part="label"`) hidden from screen readers so the name isn't read twice.
 
 **Chromium's accessibility tree, via CDP** (generic, ignored, and text nodes omitted):
@@ -350,7 +350,7 @@ disabled. All pass in Chromium, Firefox, and WebKit; the full suite is 750 in ea
   focuses the button **before** the item's own listeners run. The choice waits for the page
   (decision N, amended 2026-12-05): from a one-time `window` listener, unless the click was
   canceled, it toggles a checkbox item, or checks a radio item and unchecks the others in its
-  group (or the menu, with no group), then fires `minnow-select`.
+  group (or the menu, with no group), then fires `gs-select`.
 - **Dismissal** (decision G): a capture `pointerdown` on the document while open closes the
   menu on a press outside, not cancelably, leaving focus where the press puts it; `focusout`
   to an element outside does the same. `mousedown` on the menu is prevented, so pressing a
@@ -369,25 +369,25 @@ disabled. All pass in Chromium, Firefox, and WebKit; the full suite is 750 in ea
   and every focus assertion passes in WebKit.
 - **Space on a plain item** closes the menu and focuses the button; the Space key-up then lands
   on the button and does not reopen the menu, in all three engines. Tested.
-- **Decision F with a real dialog:** an item whose `click` opens `<minnow-dialog>` hands focus
+- **Decision F with a real dialog:** an item whose `click` opens `<gs-dialog>` hands focus
   to the dialog; closing it returns focus to the menu button. Tested.
 
 **Changed from the draft:**
 
-- `minnow-select` was first dispatched from a bubble listener on the host, which ran before page
+- `gs-select` was first dispatched from a bubble listener on the host, which ran before page
   listeners added to the host itself, contradicting the documented order. It now fires from
   `window`. **Limit (for the docs):** a page listener that stops the click's propagation also
-  stops `minnow-select`. (Superseded 2026-12-05 by decision N: a stopped click is chosen just
+  stops `gs-select`. (Superseded 2026-12-05 by decision N: a stopped click is chosen just
   after it.)
-- The global `HTMLElementEventMap` already types `minnow-select` with Tabs' detail, so Menu
-  Button's detail type is exported (`MinnowMenuSelectEventDetail`) but not added to the map,
-  as Dialog does for `minnow-close`.
+- The global `HTMLElementEventMap` already types `gs-select` with Tabs' detail, so Menu
+  Button's detail type is exported (`GsMenuSelectEventDetail`) but not added to the map,
+  as Dialog does for `gs-close`.
 
 **Keyboard and focus test map (26 new tests, 39 in the file):**
 
 | Row                     | Tests                                                                                                                                                                                              |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Enter, Space (button)   | Enter opens…; Space opens…; a canceled `minnow-before-open`                                                                                                                                        |
+| Enter, Space (button)   | Enter opens…; Space opens…; a canceled `gs-before-open`                                                                                                                                            |
 | Down / Up (button)      | Down Arrow opens on the first item, Up Arrow on the last                                                                                                                                           |
 | Enter (item)            | Enter activates an item…; Enter on a checkbox item toggles it and closes                                                                                                                           |
 | Space (checkbox, radio) | Space toggles a checkbox item and checks a radio item without closing                                                                                                                              |
@@ -395,7 +395,7 @@ disabled. All pass in Chromium, Firefox, and WebKit; the full suite is 750 in ea
 | Down / Up (item)        | Down and Up move through items, wrapping, including disabled ones…                                                                                                                                 |
 | Home / End              | Home and End go to the first and last item                                                                                                                                                         |
 | Printable characters    | printable characters move to the next item starting with them…                                                                                                                                     |
-| Escape                  | Escape closes, focuses the button, and is consumed; a canceled `minnow-before-close`; inside a modal dialog                                                                                        |
+| Escape                  | Escape closes, focuses the button, and is consumed; a canceled `gs-before-close`; inside a modal dialog                                                                                            |
 | Tab / Shift+Tab         | Tab closes (not cancelably) and moves on from the button; Shift+Tab moves back                                                                                                                     |
 | Right / Left            | Right and Left do nothing                                                                                                                                                                          |
 | Focus rules             | a click opens…; clicking an item…; a click outside…; pressing on a separator…; `hide()` with focus on an item…; decision F with a dialog; disabled does nothing; radio exclusivity without a group |
@@ -407,8 +407,8 @@ All pass twice in Chromium, Firefox, and WebKit; the full suite is 776 in each e
 **Styles** (`menu-button.styles.ts`):
 
 - **Button:** Button's own stylesheet is applied first (decision H), so the button matches
-  `<minnow-button>` and every `--minnow-button-*` token themes it (tested against a
-  `minnow-button` in the same engine). The chevron (`part="indicator"`) flips while open.
+  `<gs-button>` and every `--gs-button-*` token themes it (tested against a
+  `gs-button` in the same engine). The chevron (`part="indicator"`) flips while open.
 - **Menu:** surface, subtle border, popup radius, raised shadow; below the button, aligned to
   its inline start, at least as wide (`data-match-anchor-width`, added in this stage).
 - **Items:** at least 24px tall; a hover color; the focused item gets the selected colors plus an
@@ -425,21 +425,21 @@ All pass twice in Chromium, Firefox, and WebKit; the full suite is 776 in each e
 
 **Departures from the approved token table (for the reviewer):**
 
-- **Menu height:** `--minnow-menu-max-block-size` defaults to the space available (`100dvh`,
-  capped by the anchored popup to the room on screen), not `--minnow-popup-max-block-size`
+- **Menu height:** `--gs-menu-max-block-size` defaults to the space available (`100dvh`,
+  capped by the anchored popup to the room on screen), not `--gs-popup-max-block-size`
   (20rem), which made a nine-item menu scroll in the browser check. Dialog made the same call.
-- **Focused item:** `--minnow-menu-item-bg-focus` falls back to `--minnow-color-selected-bg`, not
-  `--minnow-color-surface-hover`. The hover color is too close to the surface to be a focus
+- **Focused item:** `--gs-menu-item-bg-focus` falls back to `--gs-color-selected-bg`, not
+  `--gs-color-surface-hover`. The hover color is too close to the surface to be a focus
   indicator; the selected colors plus a bar at 3:1 or more are (tested).
-- **More tokens than the table:** `--minnow-menu-border-color`, `--minnow-menu-offset`,
-  `--minnow-menu-item-radius`, `--minnow-menu-item-bg-hover`, `--minnow-menu-item-fg-focus`,
-  `--minnow-menu-item-indicator-color`, `--minnow-menu-item-indicator-width`,
-  `--minnow-menu-item-hint-fg`, and `--minnow-menu-group-label-fg`, each with a semantic
+- **More tokens than the table:** `--gs-menu-border-color`, `--gs-menu-offset`,
+  `--gs-menu-item-radius`, `--gs-menu-item-bg-hover`, `--gs-menu-item-fg-focus`,
+  `--gs-menu-item-indicator-color`, `--gs-menu-item-indicator-width`,
+  `--gs-menu-item-hint-fg`, and `--gs-menu-group-label-fg`, each with a semantic
   fallback and documented with `@cssprop`.
 - The only values that aren't tokens are `100dvh` (a layout bound) and the chevron's
   `scaleY(-1)`.
 
-**Checked in the browser pane** (dark and light): the button next to a plain `minnow-button`
+**Checked in the browser pane** (dark and light): the button next to a plain `gs-button`
 matches; the focused item, the disabled item, the check marks, the separators, and the "Sort
 by" heading read clearly; the nine-item menu shows in full.
 
@@ -449,7 +449,7 @@ focus colors and a bar at 3:1 or more; disabled dimming; 24px targets, the separ
 heading; label alignment and the hint at the inline end; the height default and its token; RTL
 alignment and the bar at the inline start; reduced motion; forced colors. Two test fixes: the
 separator test now presses the group heading (the 1px `<hr>`'s rounded center landed on the next
-item), and the file registers `minnow-button` for the comparison. All pass twice in Chromium,
+item), and the file registers `gs-button` for the comparison. All pass twice in Chromium,
 Firefox, and WebKit; the full suite is 788 in each engine.
 
 ## Stage 7 results (2026-11-29)
@@ -459,9 +459,9 @@ Firefox, and WebKit; the full suite is 788 in each engine.
 - `toggle()` / `toggle(force)` open and close silently, without moving focus.
 - Escape on the button closes a menu opened in code.
 - Open, close, and select events bubble and are composed; only the before-events are cancelable,
-  and `minnow-before-close` isn't when an item is activated.
-- `minnow-select`'s detail for a plain item: its id, `value: ''`, `checked: false`.
-- The documented limit: a page listener that stops the click stops `minnow-select`, and the
+  and `gs-before-close` isn't when an item is activated.
+- `gs-select`'s detail for a plain item: its id, `value: ''`, `checked: false`.
+- The documented limit: a page listener that stops the click stops `gs-select`, and the
   leftover window listener ignores the next click.
 - Focus moved away in code closes the menu, not cancelably.
 - An item added while open is reachable; a hidden item is skipped.
@@ -471,7 +471,7 @@ Firefox, and WebKit; the full suite is 788 in each engine.
 - Removed while open, the menu leaves the top layer and outside presses no longer reach it;
   added back, it shows again.
 - Inside another component's shadow root: keys, focus, and Escape work.
-- A `<minnow-tooltip>` describes the button (`[ariaTarget]()`).
+- A `<gs-tooltip>` describes the button (`[ariaTarget]()`).
 - axe in the dark theme, RTL, with hints and `keyshortcuts`, with an unnamed group, and inside a
   modal dialog.
 
@@ -479,23 +479,23 @@ No defects found.
 
 **Test map:**
 
-| Spec row                                   | Tests                                                                                                                      |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Button role, has popup, expanded, controls | renders a native button that has a menu popup…; shows the menu while open, with aria-expanded…                             |
-| Button name                                | named by its slotted text; names an icon-only button by label; label changes                                               |
-| Menu role and name                         | renders the menu in the same tree, named by and linked to the button                                                       |
-| Item roles, checked, disabled              | gives items their roles and states…; updates item roles and states…; the check mark                                        |
-| Item name and key shortcut (decision L)    | leaves the end hint out of the name, and announces keyshortcuts only when set                                              |
-| Group, separator                           | gives groups the group role…; the separator line and group heading                                                         |
-| Host semantics                             | puts nothing on any host; the scaffold tests                                                                               |
-| Keyboard rows                              | the Stage 5 map, plus Escape on the button with a menu opened in code                                                      |
-| Focus rules                                | the Stage 5 map, plus focus moved away in code; `toggle()` doesn't move focus                                              |
-| Properties (`open`, `disabled`, `label`)   | approved defaults; reflection; opens from markup, never while disabled; `toggle()`; label changes                          |
-| Item properties                            | defaults and reflection; `type` / `checked` / `disabled` updates; `value` and `checked` in `minnow-select`; `keyshortcuts` |
-| Events                                     | event flags; the activation order; canceling open and close; `minnow-select` detail; stopped and canceled clicks           |
-| Edge cases                                 | items added or hidden while open; code radio checks; removal while open; inside a shadow root; a tooltip                   |
-| Styling (Stage 6)                          | the 12 styling tests                                                                                                       |
-| axe                                        | closed, open, icon-only, disabled; dark, RTL, hints, unnamed group, inside a dialog                                        |
+| Spec row                                   | Tests                                                                                                                  |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Button role, has popup, expanded, controls | renders a native button that has a menu popup…; shows the menu while open, with aria-expanded…                         |
+| Button name                                | named by its slotted text; names an icon-only button by label; label changes                                           |
+| Menu role and name                         | renders the menu in the same tree, named by and linked to the button                                                   |
+| Item roles, checked, disabled              | gives items their roles and states…; updates item roles and states…; the check mark                                    |
+| Item name and key shortcut (decision L)    | leaves the end hint out of the name, and announces keyshortcuts only when set                                          |
+| Group, separator                           | gives groups the group role…; the separator line and group heading                                                     |
+| Host semantics                             | puts nothing on any host; the scaffold tests                                                                           |
+| Keyboard rows                              | the Stage 5 map, plus Escape on the button with a menu opened in code                                                  |
+| Focus rules                                | the Stage 5 map, plus focus moved away in code; `toggle()` doesn't move focus                                          |
+| Properties (`open`, `disabled`, `label`)   | approved defaults; reflection; opens from markup, never while disabled; `toggle()`; label changes                      |
+| Item properties                            | defaults and reflection; `type` / `checked` / `disabled` updates; `value` and `checked` in `gs-select`; `keyshortcuts` |
+| Events                                     | event flags; the activation order; canceling open and close; `gs-select` detail; stopped and canceled clicks           |
+| Edge cases                                 | items added or hidden while open; code radio checks; removal while open; inside a shadow root; a tooltip               |
+| Styling (Stage 6)                          | the 12 styling tests                                                                                                   |
+| axe                                        | closed, open, icon-only, disabled; dark, RTL, hints, unnamed group, inside a dialog                                    |
 
 All pass three times in Chromium, Firefox, and WebKit; the full suite is 801 in each engine.
 
@@ -503,12 +503,12 @@ All pass three times in Chromium, Firefox, and WebKit; the full suite is 801 in 
 
 - **JSDoc:** checked against the regenerated manifest; every public property, method, event,
   slot, part, and custom property of the three elements has a description. The 21 `@cssprop`
-  tokens are documented on `minnow-menu-button`, where authors set them.
+  tokens are documented on `gs-menu-button`, where authors set them.
 - **`menu-button.docs.md`:** usage; when to use a menu button (and links for navigation); nine
   runnable examples (actions, checkbox and radio items in a group, shortcut hints with a disabled
   item, icons, an icon-only button with a tooltip, an item that opens a dialog, RTL, tokens,
   parts); listening for choices; API tables for all three elements; accessibility notes; known
-  limits (no submenus or links, a stopped click stops `minnow-select` (since changed, decision N), radio items checked in
+  limits (no submenus or links, a stopped click stops `gs-select` (since changed, decision N), radio items checked in
   code); do and don't.
 - **Site:** Menu Button joined the Actions group, with an illustration, and left the planned
   list; the home page says "Twelve built, twenty planned". `npm run docs:build` passes.
@@ -538,15 +538,15 @@ section 7). It runs the section 8 checklist early, to find gaps before the revie
 | Works in plain HTML with no framework; form behavior tested                         | Met (fixed) | Not form-associated. After the dry run: a test that the button never submits an enclosing form by click or Enter. The plain-HTML test page is run in Stage 9                                                                                                                                                                                                                                    |
 | JSDoc complete; manifest regenerated; docs page has examples for all states         | Met (fixed) | Regenerating changes nothing; every public item is described. After the dry run: a tenth example, a disabled menu button with a nearby reason; the Stage 9 test page was regenerated                                                                                                                                                                                                            |
 | No breaking change without a changelog entry                                        | Met (fixed) | Nothing existing changed. After the dry run: `.changeset/menu-button.md` (minor), and the missing `.changeset/dialog.md` (minor)                                                                                                                                                                                                                                                                |
-| Section 5 updated with any new difficulty                                           | Met (fixed) | Applied 2026-11-29 after the diff was approved: the Menu Button row (focus before an item's action, `minnow-select` from `window`, Tab from a top-layer menu), the Anchored popups row (the side with more room; Menu Button's height default), and a new All (event typing) row                                                                                                                |
+| Section 5 updated with any new difficulty                                           | Met (fixed) | Applied 2026-11-29 after the diff was approved: the Menu Button row (focus before an item's action, `gs-select` from `window`, Tab from a top-layer menu), the Anchored popups row (the side with more room; Menu Button's height default), and a new All (event typing) row                                                                                                                    |
 
 **Also open for the reviewer to accept:** the Stage 6 token-table departures (menu height,
 focus colors, nine extra tokens); the shared popup's side choice (Stage 8).
 
 ## Fixes from the 2026-12-05 Button audit
 
-Behavior fix, no API change: `variant` and `size` on `minnow-menu-button`, and `type` on
-`minnow-menu-item`, no longer reflect their defaults (Lit's `useDefault`). A menu button no longer
+Behavior fix, no API change: `variant` and `size` on `gs-menu-button`, and `type` on
+`gs-menu-item`, no longer reflect their defaults (Lit's `useDefault`). A menu button no longer
 gets `variant="default" size="m"`, a normal item no longer gets `type="normal"`, and an unknown
 `variant` or `size` stays as the author wrote it (tested; CLAUDE.md section 5, reflected
 properties).
@@ -692,7 +692,7 @@ Versions tested: iOS \_\_\_, device \_\_\_
 
 | Check              | How to check                                                                                                                                                                                    | Chrome | Edge | Firefox | Safari (macOS) | Safari (iOS) |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---- | ------- | -------------- | ------------ |
-| Rendering          | Each button looks like a Minnow button with a chevron that flips while open; menus have a border and shadow; separators, the "Sort by" heading, check marks, icons, and hints line up           |        |      |         |                |              |
+| Rendering          | Each button looks like a Gesso button with a chevron that flips while open; menus have a border and shadow; separators, the "Sort by" heading, check marks, icons, and hints line up            |        |      |         |                |              |
 | Placement          | Menus line up with the button's start edge and are at least as wide; a button near the bottom opens its menu above (the side with more room); a long menu scrolls only when the screen is short |        |      |         |                |              |
 | Keyboard           | Enter, Space, Down, Up open; arrows wrap; Home / End; type-ahead; Enter chooses and closes; Space toggles checkbox and radio items without closing; Escape closes; Tab closes and moves on      |        |      |         |                |              |
 | Focus              | The focused item shows the selected colors and a bar; after a choice or Escape, the button has a visible focus ring; a click outside leaves focus where you clicked                             |        |      |         |                |              |
@@ -717,25 +717,25 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
   - Alternative: action items only; checkbox and radio items later.
   - Alternative: add link items now (`href` on an item renders a shadow `<a>`).
 - **B. Element names.**
-  - **Recommended:** `minnow-menu-button`, `minnow-menu-item`, `minnow-menu-group`. The item and
-    group are shared with Menubar, so they have no parent name, like `minnow-option`. CLAUDE.md
+  - **Recommended:** `gs-menu-button`, `gs-menu-item`, `gs-menu-group`. The item and
+    group are shared with Menubar, so they have no parent name, like `gs-option`. CLAUDE.md
     section 2 gets a naming exception (shown as a diff first).
-  - Alternative: `minnow-menu-button-item` and `minnow-menu-button-group`; Menubar gets its own.
+  - Alternative: `gs-menu-button-item` and `gs-menu-button-group`; Menubar gets its own.
 - **C. Item kinds.**
-  - **Recommended:** one `minnow-menu-item` with `type="normal" | "checkbox" | "radio"`.
-  - Alternative: three elements (`minnow-menu-item`, `minnow-menu-item-checkbox`,
-    `minnow-menu-item-radio`).
+  - **Recommended:** one `gs-menu-item` with `type="normal" | "checkbox" | "radio"`.
+  - Alternative: three elements (`gs-menu-item`, `gs-menu-item-checkbox`,
+    `gs-menu-item-radio`).
 - **D. Radio groups.**
-  - **Recommended:** `<minnow-menu-group label="…">` (role `group`) scopes radio exclusivity and
+  - **Recommended:** `<gs-menu-group label="…">` (role `group`) scopes radio exclusivity and
     names the set; radios outside any group form one set for the menu. The label also shows as
     a small heading.
   - Alternative: groups only by separators, with no group element.
 - **E. Activation events and closing.**
   - **Recommended:** the item gets a native-shaped `click` (pointer and keyboard), and the menu
-    button fires `minnow-select` with `{ item, value, checked }`, so authors can listen per item
+    button fires `gs-select` with `{ item, value, checked }`, so authors can listen per item
     or once. Clicking any item closes the menu; Space on a checkbox or radio item toggles without
     closing.
-  - Alternative: `minnow-select` only, no keyboard `click`.
+  - Alternative: `gs-select` only, no keyboard `click`.
   - Alternative: checkbox and radio items stay open on click too.
 - **F. Focus before the action.**
   - **Recommended:** when an item is activated, the menu closes and the button is focused
@@ -749,8 +749,8 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
   - Alternative: only Escape and the button close it.
 - **H. The trigger's look.**
   - **Recommended:** a native `<button>` styled with Button's styles and tokens, plus a chevron
-    (`part="indicator"`), so it matches `minnow-button`.
-  - Alternative: render a `minnow-button` inside, which would put the button in a nested shadow
+    (`part="indicator"`), so it matches `gs-button`.
+  - Alternative: render a `gs-button` inside, which would put the button in a nested shadow
     root and break the same-tree `aria-labelledby` from the menu.
 - **I. Disabled items.**
   - **Recommended:** focusable and reached by the arrow keys and type-ahead (APG), announced as
@@ -782,10 +782,10 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
   - `el.click()` and a `<label for>` aimed at the host are forwarded to the inner button, so
     they open the menu.
   - The button opens or closes only if the page didn't cancel its `click`.
-  - An item's choice (its `checked` change and `minnow-select`) waits until the page's listeners
+  - An item's choice (its `checked` change and `gs-select`) waits until the page's listeners
     have seen the click, and a canceled click chooses nothing, as a canceled click leaves a
     native checkbox as it was. The menu still closes and focuses the button first (decision F).
-    A stopped click is chosen just after it, so `checked` and `minnow-select` always agree.
+    A stopped click is chosen just after it, so `checked` and `gs-select` always agree.
     Shared with Menubar in `chooseAfterClick()` (`src/internal/menu-activation.ts`).
 
 **Approved on 2026-12-05 ("Make variant, size and pill real attributes"):**
@@ -795,15 +795,15 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
   or warning. They are now real properties with Button's values, converters, and reflection
   (button.spec.md decisions 9, 11, and 12), sharing `BUTTON_VARIANTS` and `BUTTON_SIZES` from
   `src/components/button/button-appearance.ts` (so importing them doesn't register
-  `<minnow-button>`). They change only the button: the menu and its items look the same in
+  `<gs-button>`). They change only the button: the menu and its items look the same in
   every variant and size. The chevron follows the size's text size (12px at `xs` to 20px at
-  `xl`); at `m` it keeps `--minnow-control-size`. Unknown values show the default and warn, naming
-  `minnow-menu-button`. Recorded as an exception in CLAUDE.md section 6.
+  `xl`); at `m` it keeps `--gs-control-size`. Unknown values show the default and warn, naming
+  `gs-menu-button`. Recorded as an exception in CLAUDE.md section 6.
 
 ## Amendment (2026-12-08): solid highlight, no bar
 
-The focused item is now a solid highlight in the action colors (`--minnow-menu-item-bg-focus` / `-fg-focus` fall back to
-`--minnow-color-action-bg` / `-fg`): 5.5:1 against the surface in the light theme and 7.7:1 in
+The focused item is now a solid highlight in the action colors (`--gs-menu-item-bg-focus` / `-fg-focus` fall back to
+`--gs-color-action-bg` / `-fg`): 5.5:1 against the surface in the light theme and 7.7:1 in
 dark, so it meets 3:1 and isn't shown by color alone. The bar at the inline-start edge is removed
-(requested by the maintainer), with `--minnow-menu-item-indicator-color` and `-width`, which were public tokens: a breaking change,
+(requested by the maintainer), with `--gs-menu-item-indicator-color` and `-width`, which were public tokens: a breaking change,
 recorded in the changelog. A focused disabled item keeps the disabled text and shows a ring inside its edge in the focus color instead of the highlight. Forced colors are unchanged (Highlight / HighlightText).

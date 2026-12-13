@@ -2,40 +2,40 @@ import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
 import { deepActiveElement } from '../../internal/roving-tabindex.js';
-import { MinnowTreegrid, MinnowTreegridCell, MinnowTreegridRow } from './treegrid.js';
-import type { MinnowTreegridActivateEventDetail } from './treegrid.js';
+import { GsTreegrid, GsTreegridCell, GsTreegridRow } from './treegrid.js';
+import type { GsTreegridActivateEventDetail } from './treegrid.js';
 import '../button/button.js';
 import '../switch/switch.js';
 
 /** Renders markup in a wrapper and returns its first treegrid, rendered with its rows and cells. */
-async function treegrid(markup: string): Promise<MinnowTreegrid> {
+async function treegrid(markup: string): Promise<GsTreegrid> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('minnow-treegrid')!;
+  const el = wrapper.querySelector('gs-treegrid')!;
   await el.updateComplete;
-  for (const row of el.querySelectorAll('minnow-treegrid-row')) await row.updateComplete;
-  for (const cell of el.querySelectorAll('minnow-treegrid-cell')) await cell.updateComplete;
+  for (const row of el.querySelectorAll('gs-treegrid-row')) await row.updateComplete;
+  for (const cell of el.querySelectorAll('gs-treegrid-cell')) await cell.updateComplete;
   return el;
 }
 
-const INBOX = `<minnow-treegrid label="Inbox">
-  <minnow-treegrid-row id="head" header>
-    <minnow-treegrid-cell>Subject</minnow-treegrid-cell>
-    <minnow-treegrid-cell>From</minnow-treegrid-cell>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row id="thread" open>
-    <minnow-treegrid-cell id="subject" row-header>Treegrids are awesome</minnow-treegrid-cell>
-    <minnow-treegrid-cell><a href="mailto:ana@example.com">Ana</a></minnow-treegrid-cell>
-    <minnow-treegrid-row id="reply">
-      <minnow-treegrid-cell row-header>Re: Treegrids are awesome</minnow-treegrid-cell>
-      <minnow-treegrid-cell>Ben</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row id="older" branch>
-    <minnow-treegrid-cell row-header>Older thread</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Cy</minnow-treegrid-cell>
-  </minnow-treegrid-row>
-</minnow-treegrid>`;
+const INBOX = `<gs-treegrid label="Inbox">
+  <gs-treegrid-row id="head" header>
+    <gs-treegrid-cell>Subject</gs-treegrid-cell>
+    <gs-treegrid-cell>From</gs-treegrid-cell>
+  </gs-treegrid-row>
+  <gs-treegrid-row id="thread" open>
+    <gs-treegrid-cell id="subject" row-header>Treegrids are awesome</gs-treegrid-cell>
+    <gs-treegrid-cell><a href="mailto:ana@example.com">Ana</a></gs-treegrid-cell>
+    <gs-treegrid-row id="reply">
+      <gs-treegrid-cell row-header>Re: Treegrids are awesome</gs-treegrid-cell>
+      <gs-treegrid-cell>Ben</gs-treegrid-cell>
+    </gs-treegrid-row>
+  </gs-treegrid-row>
+  <gs-treegrid-row id="older" branch>
+    <gs-treegrid-cell row-header>Older thread</gs-treegrid-cell>
+    <gs-treegrid-cell>Cy</gs-treegrid-cell>
+  </gs-treegrid-row>
+</gs-treegrid>`;
 
 // Sizes come from tokens: load them for the whole file (CLAUDE.md section 5, testing row).
 before(async () => {
@@ -47,19 +47,19 @@ before(async () => {
   await loaded;
 });
 
-describe('minnow-treegrid', () => {
+describe('gs-treegrid', () => {
   it('registers its elements, finds rows in tree order, assigns cells and child rows, and has the approved defaults', async () => {
     const el = await treegrid(INBOX);
-    await expect(customElements.get('minnow-treegrid') === MinnowTreegrid).to.equal(true);
-    await expect(customElements.get('minnow-treegrid-row') === MinnowTreegridRow).to.equal(true);
-    await expect(customElements.get('minnow-treegrid-cell') === MinnowTreegridCell).to.equal(true);
+    await expect(customElements.get('gs-treegrid') === GsTreegrid).to.equal(true);
+    await expect(customElements.get('gs-treegrid-row') === GsTreegridRow).to.equal(true);
+    await expect(customElements.get('gs-treegrid-cell') === GsTreegridCell).to.equal(true);
 
     // Body rows in tree order; the header row is left out (decision J).
     await expect(el.rows.map((r) => r.id).join()).to.equal('thread,reply,older');
     await expect(el.visibleRows.map((r) => r.id).join()).to.equal('thread,reply,older');
 
     // Cells go to the shadow row, child rows to the group (decision B).
-    const thread = el.querySelector<MinnowTreegridRow>('#thread')!;
+    const thread = el.querySelector<GsTreegridRow>('#thread')!;
     const root = thread.shadowRoot!;
     const cellSlot = root.querySelector<HTMLSlotElement>('[part="row"] slot')!;
     const rowSlot = root.querySelector<HTMLSlotElement>('[part="group"] slot')!;
@@ -74,14 +74,14 @@ describe('minnow-treegrid', () => {
 
     // Levels, parents, and cells.
     await expect(thread.level).to.equal(1);
-    await expect(el.querySelector<MinnowTreegridRow>('#reply')!.level).to.equal(2);
+    await expect(el.querySelector<GsTreegridRow>('#reply')!.level).to.equal(2);
     await expect(thread.isParent).to.equal(true);
-    await expect(el.querySelector<MinnowTreegridRow>('#older')!.isParent).to.equal(true);
-    await expect(el.querySelector<MinnowTreegridRow>('#reply')!.isParent).to.equal(false);
-    await expect(el.querySelector<MinnowTreegridRow>('#head')!.isParent).to.equal(false);
+    await expect(el.querySelector<GsTreegridRow>('#older')!.isParent).to.equal(true);
+    await expect(el.querySelector<GsTreegridRow>('#reply')!.isParent).to.equal(false);
+    await expect(el.querySelector<GsTreegridRow>('#head')!.isParent).to.equal(false);
     await expect(thread.cells.length).to.equal(2);
     await expect(thread.rows.length).to.equal(1);
-    await expect(el.querySelector<MinnowTreegridCell>('#subject')!.rowHeader).to.equal(true);
+    await expect(el.querySelector<GsTreegridCell>('#subject')!.rowHeader).to.equal(true);
 
     // Defaults; `selection` falls back to none.
     await expect(el.selection).to.equal('none');
@@ -91,7 +91,7 @@ describe('minnow-treegrid', () => {
     el.selection = 'multiple';
     await el.updateComplete;
     await expect(el.getAttribute('selection')).to.equal('multiple');
-    const reply = el.querySelector<MinnowTreegridRow>('#reply')!;
+    const reply = el.querySelector<GsTreegridRow>('#reply')!;
     for (const key of ['open', 'selected', 'disabled', 'branch', 'busy', 'header'] as const) {
       await expect(reply[key]).to.equal(false);
     }
@@ -103,30 +103,30 @@ describe('minnow-treegrid', () => {
     await expect(root.querySelector('[part="group"]')!.hasAttribute('hidden')).to.equal(true);
     el.expandAll();
     await thread.updateComplete;
-    await expect(thread.open && el.querySelector<MinnowTreegridRow>('#older')!.open).to.equal(true);
+    await expect(thread.open && el.querySelector<GsTreegridRow>('#older')!.open).to.equal(true);
     await expect(root.querySelector('[part="group"]')!.hasAttribute('hidden')).to.equal(false);
 
     // Columns line up across levels (decision K, subgrid).
     const left = (sel: string) => Math.round(el.querySelector(sel)!.getBoundingClientRect().left);
-    await expect(left('#reply > minnow-treegrid-cell:nth-of-type(2)')).to.equal(
-      left('#thread > minnow-treegrid-cell:nth-of-type(2)'),
+    await expect(left('#reply > gs-treegrid-cell:nth-of-type(2)')).to.equal(
+      left('#thread > gs-treegrid-cell:nth-of-type(2)'),
     );
   });
 });
 
 const internalsOf = (el: Element) => (el as unknown as { internals: ElementInternals }).internals;
-const rowOf = (el: MinnowTreegrid, id: string) => el.querySelector<MinnowTreegridRow>(`#${id}`)!;
+const rowOf = (el: GsTreegrid, id: string) => el.querySelector<GsTreegridRow>(`#${id}`)!;
 /** The shadow element carrying a row's `row` role and states (decision B). */
-const shadowRow = (row: MinnowTreegridRow) => row.shadowRoot!.querySelector('[part="row"]')!;
+const shadowRow = (row: GsTreegridRow) => row.shadowRoot!.querySelector('[part="row"]')!;
 /** Settles a treegrid after a change: its update, then every row's and cell's. */
-async function settle(el: MinnowTreegrid) {
+async function settle(el: GsTreegrid) {
   await new Promise((r) => setTimeout(r));
   await el.updateComplete;
-  for (const row of el.querySelectorAll('minnow-treegrid-row')) await row.updateComplete;
-  for (const cell of el.querySelectorAll('minnow-treegrid-cell')) await cell.updateComplete;
+  for (const row of el.querySelectorAll('gs-treegrid-row')) await row.updateComplete;
+  for (const cell of el.querySelectorAll('gs-treegrid-cell')) await cell.updateComplete;
 }
 /** "id:level/pos/size:expanded:selected" for each body row, from its shadow row. */
-const states = (el: MinnowTreegrid) =>
+const states = (el: GsTreegrid) =>
   el.rows
     .map((r) => {
       const s = shadowRow(r);
@@ -135,7 +135,7 @@ const states = (el: MinnowTreegrid) =>
     })
     .join(' ');
 
-describe('minnow-treegrid axe', () => {
+describe('gs-treegrid axe', () => {
   it('passes axe: none, single with a selection, multiple, a closed branch, disabled and busy rows, labelledby', async () => {
     const cases: [string, string][] = [
       ['no selection', INBOX],
@@ -166,12 +166,12 @@ describe('minnow-treegrid axe', () => {
 });
 
 // One test per row of the spec's "Roles, states, and properties" table.
-describe('minnow-treegrid roles, states, and properties table', () => {
+describe('gs-treegrid roles, states, and properties table', () => {
   it('Treegrid: role treegrid through internals; never role or aria-* attributes on any host', async () => {
     const el = await treegrid(INBOX.replace('label="Inbox"', 'label="Inbox" selection="multiple"'));
     await settle(el);
     await expect(internalsOf(el).role).to.equal('treegrid');
-    const hosts = [el, ...el.querySelectorAll('minnow-treegrid-row, minnow-treegrid-cell')];
+    const hosts = [el, ...el.querySelectorAll('gs-treegrid-row, gs-treegrid-cell')];
     const sprouted = hosts.flatMap((h) =>
       h.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-')),
     );
@@ -195,7 +195,7 @@ describe('minnow-treegrid roles, states, and properties table', () => {
   it('Row: role row on the shadow row; the row host has no role (decision B)', async () => {
     const el = await treegrid(INBOX);
     await settle(el);
-    for (const row of el.querySelectorAll('minnow-treegrid-row')) {
+    for (const row of el.querySelectorAll('gs-treegrid-row')) {
       await expect(shadowRow(row).getAttribute('role'), row.id).to.equal('row');
       await expect(internalsOf(row).role ?? null, row.id).to.equal(null);
     }
@@ -320,9 +320,9 @@ describe('minnow-treegrid roles, states, and properties table', () => {
     const el = await treegrid(INBOX);
     await settle(el);
     const reply = rowOf(el, 'reply');
-    const child = document.createElement('minnow-treegrid-row');
+    const child = document.createElement('gs-treegrid-row');
     child.innerHTML =
-      '<minnow-treegrid-cell>New</minnow-treegrid-cell><minnow-treegrid-cell>Dee</minnow-treegrid-cell>';
+      '<gs-treegrid-cell>New</gs-treegrid-cell><gs-treegrid-cell>Dee</gs-treegrid-cell>';
     reply.append(child);
     await settle(el);
     await reply.updateComplete;
@@ -335,60 +335,60 @@ describe('minnow-treegrid roles, states, and properties table', () => {
 });
 
 // Keyboard and focus (Stage 5): a header row, three columns, a closed branch, widgets in cells.
-const MAIL = (attrs = '') => `<minnow-treegrid label="Mail" ${attrs}>
-  <minnow-treegrid-row id="head" header>
-    <minnow-treegrid-cell>Subject</minnow-treegrid-cell>
-    <minnow-treegrid-cell>From</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Actions</minnow-treegrid-cell>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row id="a" open>
-    <minnow-treegrid-cell>Alpha</minnow-treegrid-cell>
-    <minnow-treegrid-cell><a id="a-link" href="#ana">Ana</a></minnow-treegrid-cell>
-    <minnow-treegrid-cell><button id="a-reply">Reply</button> <button id="a-archive">Archive</button></minnow-treegrid-cell>
-    <minnow-treegrid-row id="a1">
-      <minnow-treegrid-cell>Alpha one</minnow-treegrid-cell>
-      <minnow-treegrid-cell>Ben</minnow-treegrid-cell>
-      <minnow-treegrid-cell><button id="a1-reply">Reply</button></minnow-treegrid-cell>
-    </minnow-treegrid-row>
-    <minnow-treegrid-row id="a2">
-      <minnow-treegrid-cell>Alpha two</minnow-treegrid-cell>
-      <minnow-treegrid-cell>Cy</minnow-treegrid-cell>
-      <minnow-treegrid-cell></minnow-treegrid-cell>
-    </minnow-treegrid-row>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row id="b">
-    <minnow-treegrid-cell>Bravo</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Di</minnow-treegrid-cell>
-    <minnow-treegrid-cell></minnow-treegrid-cell>
-    <minnow-treegrid-row id="b1">
-      <minnow-treegrid-cell>Bravo one</minnow-treegrid-cell>
-      <minnow-treegrid-cell>Ed</minnow-treegrid-cell>
-      <minnow-treegrid-cell></minnow-treegrid-cell>
-    </minnow-treegrid-row>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row id="c">
-    <minnow-treegrid-cell>Charlie</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Flo</minnow-treegrid-cell>
-    <minnow-treegrid-cell></minnow-treegrid-cell>
-  </minnow-treegrid-row>
-</minnow-treegrid>`;
+const MAIL = (attrs = '') => `<gs-treegrid label="Mail" ${attrs}>
+  <gs-treegrid-row id="head" header>
+    <gs-treegrid-cell>Subject</gs-treegrid-cell>
+    <gs-treegrid-cell>From</gs-treegrid-cell>
+    <gs-treegrid-cell>Actions</gs-treegrid-cell>
+  </gs-treegrid-row>
+  <gs-treegrid-row id="a" open>
+    <gs-treegrid-cell>Alpha</gs-treegrid-cell>
+    <gs-treegrid-cell><a id="a-link" href="#ana">Ana</a></gs-treegrid-cell>
+    <gs-treegrid-cell><button id="a-reply">Reply</button> <button id="a-archive">Archive</button></gs-treegrid-cell>
+    <gs-treegrid-row id="a1">
+      <gs-treegrid-cell>Alpha one</gs-treegrid-cell>
+      <gs-treegrid-cell>Ben</gs-treegrid-cell>
+      <gs-treegrid-cell><button id="a1-reply">Reply</button></gs-treegrid-cell>
+    </gs-treegrid-row>
+    <gs-treegrid-row id="a2">
+      <gs-treegrid-cell>Alpha two</gs-treegrid-cell>
+      <gs-treegrid-cell>Cy</gs-treegrid-cell>
+      <gs-treegrid-cell></gs-treegrid-cell>
+    </gs-treegrid-row>
+  </gs-treegrid-row>
+  <gs-treegrid-row id="b">
+    <gs-treegrid-cell>Bravo</gs-treegrid-cell>
+    <gs-treegrid-cell>Di</gs-treegrid-cell>
+    <gs-treegrid-cell></gs-treegrid-cell>
+    <gs-treegrid-row id="b1">
+      <gs-treegrid-cell>Bravo one</gs-treegrid-cell>
+      <gs-treegrid-cell>Ed</gs-treegrid-cell>
+      <gs-treegrid-cell></gs-treegrid-cell>
+    </gs-treegrid-row>
+  </gs-treegrid-row>
+  <gs-treegrid-row id="c">
+    <gs-treegrid-cell>Charlie</gs-treegrid-cell>
+    <gs-treegrid-cell>Flo</gs-treegrid-cell>
+    <gs-treegrid-cell></gs-treegrid-cell>
+  </gs-treegrid-row>
+</gs-treegrid>`;
 
 /** Where focus is: `row:<id>`, `cell:<row id>:<column>`, a widget's id, or the element's id. */
 function focused(): string {
   const active = deepActiveElement();
   if (!active) return 'none';
   const root = active.getRootNode();
-  if (root instanceof ShadowRoot && root.host instanceof MinnowTreegridRow) {
+  if (root instanceof ShadowRoot && root.host instanceof GsTreegridRow) {
     return `row:${root.host.id}`;
   }
-  if (active instanceof MinnowTreegridCell) {
-    const row = active.parentElement as MinnowTreegridRow;
+  if (active instanceof GsTreegridCell) {
+    const row = active.parentElement as GsTreegridRow;
     return `cell:${row.id}:${row.cells.indexOf(active)}`;
   }
   return active.id || document.activeElement?.id || active.localName;
 }
 /** Presses each key and returns where focus is after each. */
-async function press(el: MinnowTreegrid, keys: string[]): Promise<string> {
+async function press(el: GsTreegrid, keys: string[]): Promise<string> {
   const out: string[] = [];
   for (const key of keys) {
     await sendKeys({ press: key });
@@ -398,7 +398,7 @@ async function press(el: MinnowTreegrid, keys: string[]): Promise<string> {
   return out.join(' ');
 }
 /** Tabs into the treegrid from an input placed before it. */
-async function enter(el: MinnowTreegrid) {
+async function enter(el: GsTreegrid) {
   const before = document.createElement('input');
   before.setAttribute('aria-label', 'before');
   el.before(before);
@@ -407,21 +407,21 @@ async function enter(el: MinnowTreegrid) {
   before.remove();
   await settle(el);
 }
-const openIds = (el: MinnowTreegrid) =>
+const openIds = (el: GsTreegrid) =>
   el.rows
     .filter((r) => r.open)
     .map((r) => r.id)
     .join(',') || '∅';
-const selectedIds = (el: MinnowTreegrid) => el.selectedRows.map((r) => r.id).join(',') || '∅';
-function log(el: MinnowTreegrid): string[] {
+const selectedIds = (el: GsTreegrid) => el.selectedRows.map((r) => r.id).join(',') || '∅';
+function log(el: GsTreegrid): string[] {
   const out: string[] = [];
-  el.addEventListener('minnow-open', (e) => out.push(`open:${(e.target as HTMLElement).id}`));
-  el.addEventListener('minnow-close', (e) => out.push(`close:${(e.target as HTMLElement).id}`));
-  el.addEventListener('minnow-select', (e) =>
-    out.push(`select:${(e as unknown as CustomEvent<{ row: MinnowTreegridRow }>).detail.row.id}`),
+  el.addEventListener('gs-open', (e) => out.push(`open:${(e.target as HTMLElement).id}`));
+  el.addEventListener('gs-close', (e) => out.push(`close:${(e.target as HTMLElement).id}`));
+  el.addEventListener('gs-select', (e) =>
+    out.push(`select:${(e as unknown as CustomEvent<{ row: GsTreegridRow }>).detail.row.id}`),
   );
-  el.addEventListener('minnow-activate', (e) => {
-    const { row, cell } = (e as unknown as CustomEvent<MinnowTreegridActivateEventDetail>).detail;
+  el.addEventListener('gs-activate', (e) => {
+    const { row, cell } = (e as unknown as CustomEvent<GsTreegridActivateEventDetail>).detail;
     out.push(`activate:${row.id}:${cell ? row.cells.indexOf(cell) : '-'}`);
   });
   return out;
@@ -446,7 +446,7 @@ async function tabReachesLinks(): Promise<boolean> {
   return reached;
 }
 
-describe('minnow-treegrid keyboard', () => {
+describe('gs-treegrid keyboard', () => {
   afterEach(async () => {
     await resetMouse();
   });
@@ -456,7 +456,7 @@ describe('minnow-treegrid keyboard', () => {
     await settle(el);
     await enter(el);
     await expect(focused()).to.equal('row:a');
-    const stops = [...el.querySelectorAll('minnow-treegrid-row')].map(
+    const stops = [...el.querySelectorAll('gs-treegrid-row')].map(
       (r) => `${r.id}=${r.rowElement?.getAttribute('tabindex') ?? '-'}`,
     );
     await expect(stops.join(' ')).to.equal('head=- a=0 a1=-1 a2=-1 b=-1 b1=-1 c=-1');
@@ -480,14 +480,14 @@ describe('minnow-treegrid keyboard', () => {
     );
     await enter(el);
     if (await tabReachesLinks()) {
-      el.querySelector<MinnowTreegridRow>('#a')!.focus();
+      el.querySelector<GsTreegridRow>('#a')!.focus();
       await expect(await press(el, ['Tab', 'Tab', 'Tab', 'Tab'])).to.equal(
         'a-link a-reply a-archive after',
       );
       await expect(await press(el, ['Shift+Tab', 'Shift+Tab'])).to.equal('a-archive a-reply');
     }
     // Moving to row a1 swaps which widgets are in the Tab order.
-    el.querySelector<MinnowTreegridRow>('#a')!.focus();
+    el.querySelector<GsTreegridRow>('#a')!.focus();
     await press(el, ['ArrowDown']);
     await expect(['a-link', 'a-reply', 'a-archive', 'a1-reply'].map(tabindex).join()).to.equal(
       '-1,-1,-1,-',
@@ -505,7 +505,7 @@ describe('minnow-treegrid keyboard', () => {
     const el = await treegrid(MAIL());
     const events = log(el);
     await settle(el);
-    el.querySelector<MinnowTreegridRow>('#b')!.focus();
+    el.querySelector<GsTreegridRow>('#b')!.focus();
     await settle(el);
     await expect(await press(el, ['ArrowRight'])).to.equal('row:b');
     await expect(`${openIds(el)} ${events.join(' ')}`).to.equal('a,b open:b');
@@ -513,7 +513,7 @@ describe('minnow-treegrid keyboard', () => {
       await press(el, ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight']),
     ).to.equal('cell:b:0 cell:b:1 cell:b:2 cell:b:2');
     // A leaf row goes straight into its first cell.
-    el.querySelector<MinnowTreegridRow>('#c')!.focus();
+    el.querySelector<GsTreegridRow>('#c')!.focus();
     await expect(await press(el, ['ArrowRight'])).to.equal('cell:c:0');
   });
 
@@ -521,13 +521,13 @@ describe('minnow-treegrid keyboard', () => {
     const el = await treegrid(MAIL());
     const events = log(el);
     await settle(el);
-    el.querySelector<MinnowTreegridRow>('#a2')!.focus();
+    el.querySelector<GsTreegridRow>('#a2')!.focus();
     await settle(el);
     await expect(await press(el, ['ArrowLeft', 'ArrowLeft', 'ArrowLeft'])).to.equal(
       'row:a row:a row:a',
     );
     await expect(`${openIds(el)} ${events.join(' ')}`).to.equal('∅ close:a');
-    el.querySelector<MinnowTreegridRow>('#c')!.focus();
+    el.querySelector<GsTreegridRow>('#c')!.focus();
     await expect(
       await press(el, ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft']),
     ).to.equal('cell:c:0 cell:c:1 cell:c:0 row:c row:c');
@@ -537,7 +537,7 @@ describe('minnow-treegrid keyboard', () => {
     const el = await treegrid(MAIL());
     el.dir = 'rtl';
     await settle(el);
-    el.querySelector<MinnowTreegridRow>('#b')!.focus();
+    el.querySelector<GsTreegridRow>('#b')!.focus();
     await expect(
       await press(el, ['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowRight']),
     ).to.equal('row:b cell:b:0 cell:b:1 cell:b:0 row:b');
@@ -566,7 +566,7 @@ describe('minnow-treegrid keyboard', () => {
     // From a widget, the arrows still move between cells.
     await expect(await press(el, ['ArrowDown', 'ArrowLeft'])).to.equal('a1-reply cell:a1:1');
     // A cell with one widget isn't focusable itself; one with none or several is.
-    const cells = el.querySelector<MinnowTreegridRow>('#a')!.cells;
+    const cells = el.querySelector<GsTreegridRow>('#a')!.cells;
     await expect(cells.map((c) => c.getAttribute('tabindex') ?? '-').join()).to.equal('-1,-,-1');
   });
 
@@ -574,9 +574,9 @@ describe('minnow-treegrid keyboard', () => {
     const rows = Array.from(
       { length: 30 },
       (_, i) =>
-        `<minnow-treegrid-row id="r${i}"><minnow-treegrid-cell>Row ${i}</minnow-treegrid-cell><minnow-treegrid-cell>${i}</minnow-treegrid-cell></minnow-treegrid-row>`,
+        `<gs-treegrid-row id="r${i}"><gs-treegrid-cell>Row ${i}</gs-treegrid-cell><gs-treegrid-cell>${i}</gs-treegrid-cell></gs-treegrid-row>`,
     ).join('');
-    const el = await treegrid(`<minnow-treegrid label="Many">${rows}</minnow-treegrid>`);
+    const el = await treegrid(`<gs-treegrid label="Many">${rows}</gs-treegrid>`);
     await settle(el);
     const base = el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
     base.style.maxBlockSize = '10rem';
@@ -598,9 +598,9 @@ describe('minnow-treegrid keyboard', () => {
   it('Home / End: rows to the first / last visible row; cells to the first / last cell in the row', async () => {
     const el = await treegrid(MAIL());
     await settle(el);
-    el.querySelector<MinnowTreegridRow>('#a2')!.focus();
+    el.querySelector<GsTreegridRow>('#a2')!.focus();
     await expect(await press(el, ['End', 'Home'])).to.equal('row:c row:a');
-    el.querySelector<MinnowTreegridRow>('#c')!.focus();
+    el.querySelector<GsTreegridRow>('#c')!.focus();
     await expect(await press(el, ['ArrowRight', 'End', 'Home'])).to.equal(
       'cell:c:0 cell:c:2 cell:c:0',
     );
@@ -609,19 +609,19 @@ describe('minnow-treegrid keyboard', () => {
   it('Control + Home / End: rows to the first / last row; cells to the same column in the first / last row', async () => {
     const el = await treegrid(MAIL());
     await settle(el);
-    el.querySelector<MinnowTreegridRow>('#b')!.focus();
+    el.querySelector<GsTreegridRow>('#b')!.focus();
     await expect(await press(el, ['Control+End', 'Control+Home'])).to.equal('row:c row:a');
-    el.querySelector<MinnowTreegridRow>('#c')!.focus();
+    el.querySelector<GsTreegridRow>('#c')!.focus();
     await expect(
       await press(el, ['ArrowRight', 'ArrowRight', 'Control+Home', 'Control+End']),
     ).to.equal('cell:c:0 cell:c:1 a-link cell:c:1');
   });
 
-  it('Enter: a parent opens and closes; a leaf fires minnow-activate (with the cell on a cell); a widget keeps its own Enter; a disabled leaf does nothing', async () => {
+  it('Enter: a parent opens and closes; a leaf fires gs-activate (with the cell on a cell); a widget keeps its own Enter; a disabled leaf does nothing', async () => {
     const el = await treegrid(MAIL().replace('id="c"', 'id="c" disabled'));
     const events = log(el);
     await settle(el);
-    el.querySelector<MinnowTreegridRow>('#a')!.focus();
+    el.querySelector<GsTreegridRow>('#a')!.focus();
     await press(el, ['Enter', 'Enter']);
     await expect(events.join(' ')).to.equal('close:a open:a');
     events.length = 0;
@@ -632,7 +632,7 @@ describe('minnow-treegrid keyboard', () => {
     el.querySelector('#a1-reply')!.addEventListener('click', () => clicked++);
     await press(el, ['End', 'Enter']);
     await expect(`${focused()} ${clicked} ${events.join(' ')}`).to.equal('a1-reply 1 ');
-    el.querySelector<MinnowTreegridRow>('#c')!.focus();
+    el.querySelector<GsTreegridRow>('#c')!.focus();
     await press(el, ['Enter']);
     await expect(events.length).to.equal(0);
   });
@@ -641,7 +641,7 @@ describe('minnow-treegrid keyboard', () => {
     const el = await treegrid(MAIL('selection="single"'));
     const events = log(el);
     await settle(el);
-    el.querySelector<MinnowTreegridRow>('#c')!.focus();
+    el.querySelector<GsTreegridRow>('#c')!.focus();
     await press(el, ['Enter']);
     await expect(`${selectedIds(el)} ${events.join(' ')}`).to.equal('c select:c activate:c:-');
   });
@@ -650,14 +650,14 @@ describe('minnow-treegrid keyboard', () => {
     let el = await treegrid(MAIL('selection="single"'));
     let events = log(el);
     await settle(el);
-    el.querySelector<MinnowTreegridRow>('#b')!.focus();
+    el.querySelector<GsTreegridRow>('#b')!.focus();
     await press(el, ['Space', 'ArrowDown', 'ArrowRight', 'Space']);
     await expect(`${selectedIds(el)} ${events.join(' ')}`).to.equal('c select:b select:c');
 
     el = await treegrid(MAIL('selection="multiple"'));
     events = log(el);
     await settle(el);
-    el.querySelector<MinnowTreegridRow>('#a1')!.focus();
+    el.querySelector<GsTreegridRow>('#a1')!.focus();
     await press(el, ['Space', 'ArrowRight', 'Space', 'ArrowDown', 'Shift+Space', 'Shift+Space']);
     await expect(`${selectedIds(el)} ${events.join(' ')}`).to.equal(
       'a2 select:a1 select:a1 select:a2',
@@ -672,7 +672,7 @@ describe('minnow-treegrid keyboard', () => {
   it('multiple selection keys on rows: Shift + Down / Up, Shift + Space (range), Control + A, Control + Shift + End', async () => {
     const el = await treegrid(MAIL('selection="multiple"'));
     await settle(el);
-    el.querySelector<MinnowTreegridRow>('#a')!.focus();
+    el.querySelector<GsTreegridRow>('#a')!.focus();
     await press(el, ['Space', 'Shift+ArrowDown']);
     await expect(selectedIds(el)).to.equal('a,a1');
     await press(el, ['ArrowDown', 'ArrowDown', 'Shift+Space']);
@@ -681,13 +681,13 @@ describe('minnow-treegrid keyboard', () => {
     await expect(selectedIds(el)).to.equal('a,a1,a2,b,b1,c');
     await press(el, ['Control+a']);
     await expect(selectedIds(el)).to.equal('∅');
-    el.querySelector<MinnowTreegridRow>('#a2')!.focus();
+    el.querySelector<GsTreegridRow>('#a2')!.focus();
     await press(el, ['Control+Shift+End']);
     await expect(`${focused()} ${selectedIds(el)}`).to.equal('row:c a2,b,c');
   });
 });
 
-describe('minnow-treegrid focus rules and pointer', () => {
+describe('gs-treegrid focus rules and pointer', () => {
   afterEach(async () => {
     await resetMouse();
   });
@@ -695,20 +695,20 @@ describe('minnow-treegrid focus rules and pointer', () => {
   it('closing a branch with focus inside it moves focus to its row (code and keys)', async () => {
     const el = await treegrid(MAIL());
     await settle(el);
-    el.querySelector<MinnowTreegridRow>('#a2')!.focus();
+    el.querySelector<GsTreegridRow>('#a2')!.focus();
     await press(el, ['ArrowRight']);
-    el.querySelector<MinnowTreegridRow>('#a')!.hide();
+    el.querySelector<GsTreegridRow>('#a')!.hide();
     await settle(el);
     await expect(focused()).to.equal('row:a');
     await expect(
-      el.querySelector<MinnowTreegridRow>('#a')!.rowElement!.getAttribute('tabindex'),
+      el.querySelector<GsTreegridRow>('#a')!.rowElement!.getAttribute('tabindex'),
     ).to.equal('0');
   });
 
   it('a removed focused row gives focus to the row now in its place', async () => {
     const el = await treegrid(MAIL());
     await settle(el);
-    el.querySelector<MinnowTreegridRow>('#b')!.focus();
+    el.querySelector<GsTreegridRow>('#b')!.focus();
     await settle(el);
     el.querySelector('#b')!.remove();
     await settle(el);
@@ -720,7 +720,7 @@ describe('minnow-treegrid focus rules and pointer', () => {
     const el = await treegrid(MAIL('selection="multiple"'));
     const events = log(el);
     await settle(el);
-    const b = el.querySelector<MinnowTreegridRow>('#b')!;
+    const b = el.querySelector<GsTreegridRow>('#b')!;
     await clickOn(b.cells[1]);
     await settle(el);
     await expect(`${focused()} ${selectedIds(el)}`).to.equal('cell:b:1 b');
@@ -728,7 +728,7 @@ describe('minnow-treegrid focus rules and pointer', () => {
     await settle(el);
     await expect(`${openIds(el)} ${selectedIds(el)}`).to.equal('a,b b');
     await sendKeys({ down: 'Shift' });
-    await clickOn(el.querySelector<MinnowTreegridRow>('#c')!.cells[0]);
+    await clickOn(el.querySelector<GsTreegridRow>('#c')!.cells[0]);
     await sendKeys({ up: 'Shift' });
     await settle(el);
     await expect(selectedIds(el)).to.equal('b,b1,c');
@@ -741,7 +741,7 @@ describe('minnow-treegrid focus rules and pointer', () => {
   it('a click on a cell holding one widget focuses the widget', async () => {
     const el = await treegrid(MAIL());
     await settle(el);
-    const cell = el.querySelector<MinnowTreegridRow>('#a')!.cells[1];
+    const cell = el.querySelector<GsTreegridRow>('#a')!.cells[1];
     const link = cell.querySelector('a')!;
     const box = cell.getBoundingClientRect();
     const linkBox = link.getBoundingClientRect();
@@ -758,7 +758,7 @@ describe('minnow-treegrid focus rules and pointer', () => {
   });
 });
 
-describe('minnow-treegrid styling', () => {
+describe('gs-treegrid styling', () => {
   afterEach(async () => {
     await emulateMedia({
       forcedColors: 'none',
@@ -793,9 +793,9 @@ describe('minnow-treegrid styling', () => {
     return (hi + 0.05) / (lo + 0.05);
   }
 
-  const contentLeft = (row: MinnowTreegridRow) =>
+  const contentLeft = (row: GsTreegridRow) =>
     row.cells[0].shadowRoot!.querySelector('[part="content"]')!.getBoundingClientRect().left;
-  const toggleSvg = (row: MinnowTreegridRow) =>
+  const toggleSvg = (row: GsTreegridRow) =>
     row.cells[0].shadowRoot!.querySelector<SVGElement>('[part="toggle"] svg')!;
 
   it('rows are at least 24px tall; first cells indent by level, leaves line up through the spacer; the indent token applies', async () => {
@@ -808,7 +808,7 @@ describe('minnow-treegrid styling', () => {
     for (const row of el.visibleRows) {
       await expect(row.rowElement!.getBoundingClientRect().height >= 24, row.id).to.equal(true);
     }
-    el.style.setProperty('--minnow-treegrid-indent', '10px');
+    el.style.setProperty('--gs-treegrid-indent', '10px');
     await expect(contentLeft(a1) - contentLeft(a)).to.equal(10);
   });
 
@@ -816,7 +816,7 @@ describe('minnow-treegrid styling', () => {
     await emulateMedia({ reducedMotion: 'reduce' });
     const el = await treegrid(MAIL());
     await settle(el);
-    const b = el.querySelector<MinnowTreegridRow>('#b')!;
+    const b = el.querySelector<GsTreegridRow>('#b')!;
     const box = b.cells[0].shadowRoot!.querySelector('[part="toggle"]')!.getBoundingClientRect();
     await expect(box.width >= 24 && box.height >= 24).to.equal(true);
     await expect(getComputedStyle(toggleSvg(b)).transform).to.equal('none');
@@ -835,8 +835,8 @@ describe('minnow-treegrid styling', () => {
   it('the header row: the header background and strong text; body rows have a border', async () => {
     const el = await treegrid(MAIL());
     await settle(el);
-    const head = getComputedStyle(el.querySelector<MinnowTreegridRow>('#head')!.rowElement!);
-    await expect(head.backgroundColor).to.equal(resolveColor('var(--minnow-color-surface-raised)'));
+    const head = getComputedStyle(el.querySelector<GsTreegridRow>('#head')!.rowElement!);
+    await expect(head.backgroundColor).to.equal(resolveColor('var(--gs-color-surface-raised)'));
     await expect(Number(head.fontWeight) >= 600).to.equal(true);
     const body = getComputedStyle(el.rows[0].rowElement!);
     await expect(
@@ -849,7 +849,7 @@ describe('minnow-treegrid styling', () => {
       await emulateMedia({ colorScheme: scheme });
       const el = await treegrid(MAIL().replace('id="c"', 'id="c" selected'));
       await settle(el);
-      const c = el.querySelector<MinnowTreegridRow>('#c')!.rowElement!;
+      const c = el.querySelector<GsTreegridRow>('#c')!.rowElement!;
       const plain = getComputedStyle(c).backgroundColor;
       el.selection = 'single';
       await settle(el);
@@ -858,17 +858,15 @@ describe('minnow-treegrid styling', () => {
       await expect(plain === cs.backgroundColor, `${scheme} styled without selection`).to.equal(
         false,
       );
-      await expect(cs.backgroundColor, scheme).to.equal(
-        resolveColor('var(--minnow-color-action-bg)'),
-      );
+      await expect(cs.backgroundColor, scheme).to.equal(resolveColor('var(--gs-color-action-bg)'));
       await expect(
-        contrast(cs.backgroundColor, resolveColor('var(--minnow-color-surface)')) >= 3,
+        contrast(cs.backgroundColor, resolveColor('var(--gs-color-surface)')) >= 3,
         scheme,
       ).to.equal(true);
       await expect(contrast(cs.color, cs.backgroundColor) >= 4.5, scheme).to.equal(true);
       // Cells take the row's text color.
       await expect(
-        getComputedStyle(el.querySelector<MinnowTreegridRow>('#c')!.cells[1]).color,
+        getComputedStyle(el.querySelector<GsTreegridRow>('#c')!.cells[1]).color,
         scheme,
       ).to.equal(cs.color);
       await expect(bar.content, scheme).to.equal('none');
@@ -882,7 +880,7 @@ describe('minnow-treegrid styling', () => {
     const a = el.rows[0];
     const rowCs = getComputedStyle(a.rowElement!);
     await expect(rowCs.outlineStyle).to.equal('solid');
-    const surface = resolveColor('var(--minnow-color-surface)');
+    const surface = resolveColor('var(--gs-color-surface)');
     await expect(contrast(rowCs.outlineColor, surface) >= 3).to.equal(true);
     await press(el, ['ArrowRight']);
     const cell = a.cells[0];
@@ -897,11 +895,11 @@ describe('minnow-treegrid styling', () => {
   it('hover tints a body row; disabled rows use the disabled color', async () => {
     const el = await treegrid(MAIL().replace('id="b"', 'id="b" disabled'));
     await settle(el);
-    const b = el.querySelector<MinnowTreegridRow>('#b')!;
+    const b = el.querySelector<GsTreegridRow>('#b')!;
     await expect(getComputedStyle(b.cells[1]).color).to.equal(
-      resolveColor('var(--minnow-color-disabled-fg)'),
+      resolveColor('var(--gs-color-disabled-fg)'),
     );
-    const c = el.querySelector<MinnowTreegridRow>('#c')!.rowElement!;
+    const c = el.querySelector<GsTreegridRow>('#c')!.rowElement!;
     const box = c.getBoundingClientRect();
     await sendMouse({
       type: 'move',
@@ -910,7 +908,7 @@ describe('minnow-treegrid styling', () => {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     if (!matchMedia('(hover: hover)').matches) return;
     await expect(getComputedStyle(c).backgroundColor).to.equal(
-      resolveColor('var(--minnow-color-surface-hover)'),
+      resolveColor('var(--gs-color-surface-hover)'),
     );
   });
 
@@ -918,7 +916,7 @@ describe('minnow-treegrid styling', () => {
     const el = await treegrid(MAIL().replace('id="c"', 'id="c" branch busy'));
     await settle(el);
     const busy = el
-      .querySelector<MinnowTreegridRow>('#c')!
+      .querySelector<GsTreegridRow>('#c')!
       .cells[0].shadowRoot!.querySelector<HTMLElement>('[part="busy"]')!;
     await expect(
       `${busy.getAttribute('aria-hidden')} ${getComputedStyle(busy).animationName} ${busy.getBoundingClientRect().width > 0}`,
@@ -940,7 +938,7 @@ describe('minnow-treegrid styling', () => {
 
   it('max-block-size: the base scrolls once capped', async () => {
     const el = await treegrid(MAIL());
-    el.style.setProperty('--minnow-treegrid-max-block-size', '5rem');
+    el.style.setProperty('--gs-treegrid-max-block-size', '5rem');
     await settle(el);
     const base = el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
     await expect(
@@ -957,8 +955,8 @@ describe('minnow-treegrid styling', () => {
         .replace('id="b"', 'id="b" disabled'),
     );
     await settle(el);
-    const sel = getComputedStyle(el.querySelector<MinnowTreegridRow>('#c')!.rowElement!);
-    const disabled = getComputedStyle(el.querySelector<MinnowTreegridRow>('#b')!.rowElement!);
+    const sel = getComputedStyle(el.querySelector<GsTreegridRow>('#c')!.rowElement!);
+    const disabled = getComputedStyle(el.querySelector<GsTreegridRow>('#b')!.rowElement!);
     await expect(`${sel.backgroundColor}|${sel.color}|${disabled.color}`).to.equal(
       ['Highlight', 'HighlightText', 'GrayText'].map(resolveColor).join('|'),
     );
@@ -968,8 +966,8 @@ describe('minnow-treegrid styling', () => {
   });
 });
 
-describe('minnow-treegrid properties, variants, and edges (Stage 7)', () => {
-  const row = (el: MinnowTreegrid, id: string) => el.querySelector<MinnowTreegridRow>(`#${id}`)!;
+describe('gs-treegrid properties, variants, and edges (Stage 7)', () => {
+  const row = (el: GsTreegrid, id: string) => el.querySelector<GsTreegridRow>(`#${id}`)!;
 
   it("reflection: selection, the row's open / selected / disabled / branch / busy / header, and the cell's row-header; label and labelledby don't", async () => {
     const el = await treegrid(MAIL());
@@ -990,10 +988,10 @@ describe('minnow-treegrid properties, variants, and edges (Stage 7)', () => {
     ).to.equal('multiple Mail null true,true,true,true,true,true true');
   });
 
-  it('events: minnow-select and minnow-activate are composed CustomEvents that bubble, not cancelable; the before-events are cancelable', async () => {
+  it('events: gs-select and gs-activate are composed CustomEvents that bubble, not cancelable; the before-events are cancelable', async () => {
     const el = await treegrid(MAIL('selection="single"'));
     const seen: string[] = [];
-    for (const type of ['minnow-select', 'minnow-activate', 'minnow-before-open', 'minnow-open']) {
+    for (const type of ['gs-select', 'gs-activate', 'gs-before-open', 'gs-open']) {
       el.addEventListener(type, (e) =>
         seen.push(`${type}:${e instanceof CustomEvent}/${e.bubbles}/${e.composed}/${e.cancelable}`),
       );
@@ -1004,13 +1002,13 @@ describe('minnow-treegrid properties, variants, and edges (Stage 7)', () => {
     row(el, 'b').focus();
     await press(el, ['ArrowRight']);
     await expect(seen.join(' ')).to.equal(
-      'minnow-select:true/true/true/false minnow-activate:true/true/true/false minnow-before-open:true/true/true/true minnow-open:true/true/true/false',
+      'gs-select:true/true/true/false gs-activate:true/true/true/false gs-before-open:true/true/true/true gs-open:true/true/true/false',
     );
   });
 
-  it('a canceled minnow-before-open keeps the row closed and focus where it was', async () => {
+  it('a canceled gs-before-open keeps the row closed and focus where it was', async () => {
     const el = await treegrid(MAIL());
-    el.addEventListener('minnow-before-open', (e) => e.preventDefault());
+    el.addEventListener('gs-before-open', (e) => e.preventDefault());
     await settle(el);
     row(el, 'b').focus();
     await expect(await press(el, ['ArrowRight'])).to.equal('row:b');
@@ -1025,14 +1023,14 @@ describe('minnow-treegrid properties, variants, and edges (Stage 7)', () => {
     const el = await treegrid(MAIL().replace('id="c"', 'id="c" branch'));
     await settle(el);
     const c = row(el, 'c');
-    el.addEventListener('minnow-open', (e) => {
-      const target = e.target as MinnowTreegridRow;
+    el.addEventListener('gs-open', (e) => {
+      const target = e.target as GsTreegridRow;
       target.busy = true;
       setTimeout(() => {
-        const child = document.createElement('minnow-treegrid-row');
+        const child = document.createElement('gs-treegrid-row');
         child.id = 'c1';
         child.innerHTML =
-          '<minnow-treegrid-cell>Loaded</minnow-treegrid-cell><minnow-treegrid-cell>Gil</minnow-treegrid-cell><minnow-treegrid-cell></minnow-treegrid-cell>';
+          '<gs-treegrid-cell>Loaded</gs-treegrid-cell><gs-treegrid-cell>Gil</gs-treegrid-cell><gs-treegrid-cell></gs-treegrid-cell>';
         target.append(child);
         target.busy = false;
       }, 20);
@@ -1095,33 +1093,33 @@ describe('minnow-treegrid properties, variants, and edges (Stage 7)', () => {
     await expect(selectedIds(el)).to.equal('c');
   });
 
-  it('columns: one per cell of the first row, or --minnow-treegrid-columns', async () => {
+  it('columns: one per cell of the first row, or --gs-treegrid-columns', async () => {
     const el = await treegrid(MAIL());
     await settle(el);
     const base = el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
     await expect(getComputedStyle(base).gridTemplateColumns.split(' ').length).to.equal(3);
-    el.style.setProperty('--minnow-treegrid-columns', '200px 100px 100px');
+    el.style.setProperty('--gs-treegrid-columns', '200px 100px 100px');
     await expect(getComputedStyle(base).gridTemplateColumns).to.equal('200px 100px 100px');
   });
 
-  it("widgets: Minnow controls and an author tabindex take part; a disabled button doesn't count; the header row takes no focus", async () => {
+  it("widgets: Gesso controls and an author tabindex take part; a disabled button doesn't count; the header row takes no focus", async () => {
     const el = await treegrid(
       MAIL()
         .replace(
-          '<minnow-treegrid-cell>Ben</minnow-treegrid-cell>',
-          '<minnow-treegrid-cell><minnow-switch id="sw" label="Flag"></minnow-switch></minnow-treegrid-cell>',
+          '<gs-treegrid-cell>Ben</gs-treegrid-cell>',
+          '<gs-treegrid-cell><gs-switch id="sw" label="Flag"></gs-switch></gs-treegrid-cell>',
         )
         .replace(
-          '<minnow-treegrid-cell>Cy</minnow-treegrid-cell>',
-          '<minnow-treegrid-cell><minnow-button id="mb">Open</minnow-button></minnow-treegrid-cell>',
+          '<gs-treegrid-cell>Cy</gs-treegrid-cell>',
+          '<gs-treegrid-cell><gs-button id="mb">Open</gs-button></gs-treegrid-cell>',
         )
         .replace(
-          '<minnow-treegrid-cell>Di</minnow-treegrid-cell>',
-          '<minnow-treegrid-cell><span id="own" tabindex="0">Di</span></minnow-treegrid-cell>',
+          '<gs-treegrid-cell>Di</gs-treegrid-cell>',
+          '<gs-treegrid-cell><span id="own" tabindex="0">Di</span></gs-treegrid-cell>',
         )
         .replace(
-          '<minnow-treegrid-cell>Flo</minnow-treegrid-cell>',
-          '<minnow-treegrid-cell><button id="off" disabled>Off</button></minnow-treegrid-cell>',
+          '<gs-treegrid-cell>Flo</gs-treegrid-cell>',
+          '<gs-treegrid-cell><button id="off" disabled>Off</button></gs-treegrid-cell>',
         ),
     );
     await settle(el);
@@ -1135,7 +1133,7 @@ describe('minnow-treegrid properties, variants, and edges (Stage 7)', () => {
     row(el, 'b').focus();
     await settle(el);
     await expect(['sw', 'mb', 'own'].map(tab).join()).to.equal('-1,-1,0');
-    // Arrows reach the Minnow controls in place of their cells.
+    // Arrows reach the Gesso controls in place of their cells.
     row(el, 'a1').focus();
     await expect(await press(el, ['ArrowRight', 'ArrowRight', 'ArrowDown'])).to.equal(
       'cell:a1:0 sw mb',
@@ -1169,7 +1167,7 @@ describe('minnow-treegrid properties, variants, and edges (Stage 7)', () => {
       'beforeend',
       MAIL('selection="single"').replace(/id="([a-z0-9-]+)"/g, 'id="z-$1"'),
     );
-    const second = wrapper.querySelectorAll('minnow-treegrid')[1];
+    const second = wrapper.querySelectorAll('gs-treegrid')[1];
     await settle(first);
     await settle(second);
     row(first, 'c').focus();

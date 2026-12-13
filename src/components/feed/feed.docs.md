@@ -1,9 +1,9 @@
 # Feed
 
-`<minnow-feed>` is a stream of articles that loads more as people read: reviews, posts, search
+`<gs-feed>` is a stream of articles that loads more as people read: reviews, posts, search
 results. It implements the
 [WAI-ARIA APG Feed pattern](https://www.w3.org/WAI/ARIA/apg/patterns/feed/): each
-`<minnow-card>` inside becomes an article with its position, screen readers can move from
+`<gs-card>` inside becomes an article with its position, screen readers can move from
 article to article, and keyboard users get Page Down and Page Up between articles and Control +
 End to jump past the feed. The feed doesn't fetch anything: it tells you when the reader is near
 the end, and you append the next cards.
@@ -12,29 +12,29 @@ Specification and design decisions: [`feed.spec.md`](./feed.spec.md).
 
 ```html
 <!-- example: hero -->
-<div class="mn-stack mn-width--full">
+<div class="gs-stack gs-width--full">
   <h3 id="hero-feed-title">Community posts</h3>
-  <minnow-feed labelledby="hero-feed-title" complete>
-    <minnow-card>
-      <div class="mn-cluster mn-gap--2 mn-align--center">
-        <minnow-avatar initials="GH"></minnow-avatar>
+  <gs-feed labelledby="hero-feed-title" complete>
+    <gs-card>
+      <div class="gs-cluster gs-gap--2 gs-align--center">
+        <gs-avatar initials="GH"></gs-avatar>
         <span>Grace Hopper</span>
-        <span class="mn-fg--subtle mn-text--sm">2 h</span>
+        <span class="gs-fg--subtle gs-text--sm">2 h</span>
       </div>
       <h4 slot="heading">Our first catch from the new pontoon</h4>
       <p>Two mackerel and a lot of seaweed. The new lights make night fishing easy.</p>
-    </minnow-card>
-    <minnow-card>
-      <div class="mn-cluster mn-gap--2 mn-align--center">
-        <minnow-avatar initials="SR"></minnow-avatar>
+    </gs-card>
+    <gs-card>
+      <div class="gs-cluster gs-gap--2 gs-align--center">
+        <gs-avatar initials="SR"></gs-avatar>
         <span>Sam Rivera</span>
-        <span class="mn-fg--subtle mn-text--sm">Yesterday</span>
+        <span class="gs-fg--subtle gs-text--sm">Yesterday</span>
       </div>
       <h4 slot="heading">Lost and found: blue boat hook</h4>
       <p>Left on pontoon C near berth 12. It is in the harbour office.</p>
-    </minnow-card>
-  </minnow-feed>
-  <p class="mn-fg--subtle mn-text--sm">You’re all caught up.</p>
+    </gs-card>
+  </gs-feed>
+  <p class="gs-fg--subtle gs-text--sm">You’re all caught up.</p>
 </div>
 ```
 
@@ -43,22 +43,22 @@ Specification and design decisions: [`feed.spec.md`](./feed.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/feed'; // registers <minnow-feed> and <minnow-card>
+import 'gesso/feed'; // registers <gs-feed> and <gs-card>
 ```
 
 ```html
 <h2 id="reviews-title">Restaurant reviews</h2>
-<minnow-feed labelledby="reviews-title">
-  <minnow-card>
+<gs-feed labelledby="reviews-title">
+  <gs-card>
     <h3 slot="heading">Trattoria Nonna</h3>
     <p>Crisp crust, slow service, worth the wait.</p>
-  </minnow-card>
+  </gs-card>
   <!-- more cards -->
-</minnow-feed>
+</gs-feed>
 ```
 
 Put the feed's title before it and point `labelledby` at it: a feed holds only articles, so the
-title can't go inside. Every child is a `<minnow-card>` with a heading; the feed makes each one an
+title can't go inside. Every child is a `<gs-card>` with a heading; the feed makes each one an
 article, numbers it, and describes it by its body.
 
 ### Feed or a list of cards?
@@ -79,30 +79,30 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 
 ```html
 <!-- example: default -->
-<div class="mn-stack mn-width--full">
+<div class="gs-stack gs-width--full">
   <h3 id="feed-default-title">Reviews of Penzance Harbour</h3>
-  <minnow-feed labelledby="feed-default-title" complete>
-    <minnow-card>
-      <div class="mn-cluster mn-gap--2 mn-align--center">
-        <minnow-avatar initials="AM"></minnow-avatar>
+  <gs-feed labelledby="feed-default-title" complete>
+    <gs-card>
+      <div class="gs-cluster gs-gap--2 gs-align--center">
+        <gs-avatar initials="AM"></gs-avatar>
         <span>Ada Moreno</span>
-        <span class="mn-fg--subtle mn-text--sm">3 December</span>
+        <span class="gs-fg--subtle gs-text--sm">3 December</span>
       </div>
       <h4 slot="heading">Friendly and well run</h4>
       <p aria-label="5 out of 5 stars">★★★★★</p>
       <p>Helpful staff on the radio, and clean showers.</p>
-    </minnow-card>
-    <minnow-card>
-      <div class="mn-cluster mn-gap--2 mn-align--center">
-        <minnow-avatar initials="KT"></minnow-avatar>
+    </gs-card>
+    <gs-card>
+      <div class="gs-cluster gs-gap--2 gs-align--center">
+        <gs-avatar initials="KT"></gs-avatar>
         <span>Kai Tanaka</span>
-        <span class="mn-fg--subtle mn-text--sm">28 November</span>
+        <span class="gs-fg--subtle gs-text--sm">28 November</span>
       </div>
       <h4 slot="heading">Busy in August</h4>
       <p aria-label="4 out of 5 stars">★★★★☆</p>
       <p>Book early; the visitor pontoon fills by noon.</p>
-    </minnow-card>
-  </minnow-feed>
+    </gs-card>
+  </gs-feed>
 </div>
 ```
 
@@ -111,37 +111,37 @@ says nothing more will load, so each article reads as "1 of 3".
 
 ### Loading more
 
-Listen for `minnow-load`, fetch, and append the new cards inside `updateArticles()`, which marks
+Listen for `gs-load`, fetch, and append the new cards inside `updateArticles()`, which marks
 the feed busy while they arrive (so screen readers wait for the whole batch) and always clears it.
 Set `complete` when there's nothing left. Give people a "Load more" button after the feed too, so
 the page after it can always be reached.
 
 ```html
 <!-- example: loading -->
-<div class="mn-stack mn-width--full">
+<div class="gs-stack gs-width--full">
   <h3 id="feed-loading-title">Latest posts</h3>
-  <minnow-feed id="post-feed" labelledby="feed-loading-title" load-threshold="1">
-    <minnow-card>
-      <div class="mn-cluster mn-gap--2 mn-align--center">
-        <minnow-avatar initials="GH"></minnow-avatar>
+  <gs-feed id="post-feed" labelledby="feed-loading-title" load-threshold="1">
+    <gs-card>
+      <div class="gs-cluster gs-gap--2 gs-align--center">
+        <gs-avatar initials="GH"></gs-avatar>
         <span>Grace Hopper</span>
-        <span class="mn-fg--subtle mn-text--sm">2 h</span>
+        <span class="gs-fg--subtle gs-text--sm">2 h</span>
       </div>
       <h4 slot="heading">Lamp posts fixed on pontoon C</h4>
       <p>The night watch says all six are working again.</p>
-    </minnow-card>
-    <minnow-card>
-      <div class="mn-cluster mn-gap--2 mn-align--center">
-        <minnow-avatar initials="SR"></minnow-avatar>
+    </gs-card>
+    <gs-card>
+      <div class="gs-cluster gs-gap--2 gs-align--center">
+        <gs-avatar initials="SR"></gs-avatar>
         <span>Sam Rivera</span>
-        <span class="mn-fg--subtle mn-text--sm">5 h</span>
+        <span class="gs-fg--subtle gs-text--sm">5 h</span>
       </div>
       <h4 slot="heading">Crane bookings open</h4>
       <p>Book a winter lift-out from the harbour office.</p>
-    </minnow-card>
-  </minnow-feed>
-  <p id="post-status" role="status" class="mn-fg--subtle mn-text--sm"></p>
-  <div><minnow-button id="post-more">Load more</minnow-button></div>
+    </gs-card>
+  </gs-feed>
+  <p id="post-status" role="status" class="gs-fg--subtle gs-text--sm"></p>
+  <div><gs-button id="post-more">Load more</gs-button></div>
 </div>
 
 <script>
@@ -167,12 +167,12 @@ the page after it can always be reached.
     await postFeed.updateArticles(async () => {
       await new Promise((resolve) => setTimeout(resolve, 600)); // a stand-in for fetch()
       for (const [initials, name, when, title, text] of morePosts.splice(0, 2)) {
-        const card = document.createElement('minnow-card');
+        const card = document.createElement('gs-card');
         card.innerHTML = `
-          <div class="mn-cluster mn-gap--2 mn-align--center">
-            <minnow-avatar initials="${initials}"></minnow-avatar>
+          <div class="gs-cluster gs-gap--2 gs-align--center">
+            <gs-avatar initials="${initials}"></gs-avatar>
             <span>${name}</span>
-            <span class="mn-fg--subtle mn-text--sm">${when}</span>
+            <span class="gs-fg--subtle gs-text--sm">${when}</span>
           </div>
           <h4 slot="heading">${title}</h4>
           <p>${text}</p>`;
@@ -187,7 +187,7 @@ the page after it can always be reached.
     postMore.hidden = postFeed.complete;
   }
 
-  postFeed.addEventListener('minnow-load', loadPosts);
+  postFeed.addEventListener('gs-load', loadPosts);
   postMore.addEventListener('click', loadPosts);
 </script>
 ```
@@ -205,34 +205,29 @@ even before they've all loaded. Without it, the count is unknown until `complete
 
 ```html
 <!-- example: total -->
-<div class="mn-stack mn-width--full">
-  <minnow-input
-    type="search"
-    label="Search the harbour"
-    hide-label
-    value="winter berth"
-  ></minnow-input>
-  <p class="mn-fg--subtle mn-text--sm">120 results</p>
-  <minnow-feed label="Search results" total="120">
-    <minnow-card>
-      <div class="mn-cluster mn-gap--2 mn-align--center">
-        <minnow-avatar initials="HO"></minnow-avatar>
+<div class="gs-stack gs-width--full">
+  <gs-input type="search" label="Search the harbour" hide-label value="winter berth"></gs-input>
+  <p class="gs-fg--subtle gs-text--sm">120 results</p>
+  <gs-feed label="Search results" total="120">
+    <gs-card>
+      <div class="gs-cluster gs-gap--2 gs-align--center">
+        <gs-avatar initials="HO"></gs-avatar>
         <span>Harbour office</span>
-        <span class="mn-fg--subtle mn-text--sm">Guide</span>
+        <span class="gs-fg--subtle gs-text--sm">Guide</span>
       </div>
       <h4 slot="heading">Winter berthing rates</h4>
       <p>Lower nightly prices from 1 November to 31 March.</p>
-    </minnow-card>
-    <minnow-card>
-      <div class="mn-cluster mn-gap--2 mn-align--center">
-        <minnow-avatar initials="HO"></minnow-avatar>
+    </gs-card>
+    <gs-card>
+      <div class="gs-cluster gs-gap--2 gs-align--center">
+        <gs-avatar initials="HO"></gs-avatar>
         <span>Harbour office</span>
-        <span class="mn-fg--subtle mn-text--sm">Guide</span>
+        <span class="gs-fg--subtle gs-text--sm">Guide</span>
       </div>
       <h4 slot="heading">Lifting out for the winter</h4>
       <p>Book the crane two weeks ahead.</p>
-    </minnow-card>
-  </minnow-feed>
+    </gs-card>
+  </gs-feed>
 </div>
 ```
 
@@ -245,22 +240,22 @@ from Card's tokens.
 <!-- example: theming -->
 <style>
   .compact-feed {
-    --minnow-feed-gap: var(--minnow-space-2);
-    --minnow-card-padding: var(--minnow-space-4);
-    --minnow-card-focus-ring-color: var(--minnow-color-blue-600);
+    --gs-feed-gap: var(--gs-space-2);
+    --gs-card-padding: var(--gs-space-4);
+    --gs-card-focus-ring-color: var(--gs-color-blue-600);
   }
 </style>
 <div>
-  <minnow-feed class="compact-feed" label="Notifications" complete>
-    <minnow-card
+  <gs-feed class="compact-feed" label="Notifications" complete>
+    <gs-card
       ><h4 slot="heading">Build passed</h4>
-      <p>main, 2 minutes ago.</p></minnow-card
+      <p>main, 2 minutes ago.</p></gs-card
     >
-    <minnow-card
+    <gs-card
       ><h4 slot="heading">New comment</h4>
-      <p>On "Feed docs", 5 minutes ago.</p></minnow-card
+      <p>On "Feed docs", 5 minutes ago.</p></gs-card
     >
-  </minnow-feed>
+  </gs-feed>
 </div>
 ```
 
@@ -286,19 +281,19 @@ A text field or slider inside an article keeps Page Up and Page Down for itself.
 The Custom Elements Manifest (`custom-elements.json`, from `npm run docs:manifest`) is the
 complete reference. Summary:
 
-| Property        | Attribute        | Type           | Default | Description                                                     |
-| --------------- | ---------------- | -------------- | ------- | --------------------------------------------------------------- |
-| `labelledby`    | `labelledby`     | `string`       | none    | ID of the visible title before the feed.                        |
-| `label`         | `label`          | `string`       | none    | Name when there is no visible title.                            |
-| `total`         | `total`          | `number`       | none    | The total number of articles, when known.                       |
-| `complete`      | `complete`       | `boolean`      | `false` | No more articles will load.                                     |
-| `busy`          | `busy`           | `boolean`      | `false` | Articles are being added or removed.                            |
-| `loadThreshold` | `load-threshold` | `number`       | `2`     | How near the end focus or scrolling must be to ask for more.    |
-| `articles`      | none             | `MinnowCard[]` | `[]`    | Read-only: the cards, in order.                                 |
-| `setSize`       | none             | `number`       | `-1`    | Read-only: each article's set size (`total`, the count, or −1). |
+| Property        | Attribute        | Type       | Default | Description                                                     |
+| --------------- | ---------------- | ---------- | ------- | --------------------------------------------------------------- |
+| `labelledby`    | `labelledby`     | `string`   | none    | ID of the visible title before the feed.                        |
+| `label`         | `label`          | `string`   | none    | Name when there is no visible title.                            |
+| `total`         | `total`          | `number`   | none    | The total number of articles, when known.                       |
+| `complete`      | `complete`       | `boolean`  | `false` | No more articles will load.                                     |
+| `busy`          | `busy`           | `boolean`  | `false` | Articles are being added or removed.                            |
+| `loadThreshold` | `load-threshold` | `number`   | `2`     | How near the end focus or scrolling must be to ask for more.    |
+| `articles`      | none             | `GsCard[]` | `[]`    | Read-only: the cards, in order.                                 |
+| `setSize`       | none             | `number`   | `-1`    | Read-only: each article's set size (`total`, the count, or −1). |
 
 Method: `updateArticles(change)` runs your change with `busy` set and always clears it. Event:
-`minnow-load` (`detail: { loaded }`), fired by the reader's focus, keys, or scrolling near the end.
+`gs-load` (`detail: { loaded }`), fired by the reader's focus, keys, or scrolling near the end.
 Slot: the cards.
 
 ## Accessibility notes
@@ -317,7 +312,7 @@ Slot: the cards.
 
 ## Known limits
 
-- **Cards only**: put other content in a `<minnow-card>`. Other children aren't numbered and get
+- **Cards only**: put other content in a `<gs-card>`. Other children aren't numbered and get
   one console warning.
 - **No nested feeds** (comments inside a post as their own feed) yet.
 - **No unloading** of old articles; for very long feeds, remove them yourself (focus is kept).

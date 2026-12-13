@@ -1,6 +1,6 @@
 # Input
 
-`<minnow-input>` is a single-line text field for forms: text, email, URL, phone number, password,
+`<gs-input>` is a single-line text field for forms: text, email, URL, phone number, password,
 or search. A native `<input>` does the typing, so every key, the right mobile keyboard, and
 spellcheck work as usual. Input adds what you'd otherwise wire up by hand: a label, hint, and
 error message connected for screen readers, errors that appear only once the user has had a
@@ -11,30 +11,30 @@ Specification and design decisions: [`input.spec.md`](./input.spec.md).
 ```html
 <!-- example: hero -->
 <form
-  class="mn-stack mn-gap--3 mn-align--stretch mn-nowrap mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-align--stretch gs-nowrap gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
   onsubmit="event.preventDefault()"
 >
-  <div class="mn-split mn-align--baseline">
+  <div class="gs-split gs-align--baseline">
     <strong>Contact</strong>
-    <span class="mn-fg--subtle mn-text--sm">Step 2 of 3</span>
+    <span class="gs-fg--subtle gs-text--sm">Step 2 of 3</span>
   </div>
-  <minnow-input
+  <gs-input
     name="email"
     type="email"
     autocomplete="email"
     value="ada@example.com"
     hint="We’ll send your receipt here."
     label="Email"
-  ></minnow-input>
-  <minnow-input
+  ></gs-input>
+  <gs-input
     name="phone"
     type="tel"
     autocomplete="tel"
     hint="Only for delivery problems."
     label="Phone (optional)"
-  ></minnow-input>
-  <div><minnow-button variant="primary" type="submit">Continue to payment</minnow-button></div>
+  ></gs-input>
+  <div><gs-button variant="primary" type="submit">Continue to payment</gs-button></div>
 </form>
 ```
 
@@ -43,18 +43,18 @@ Specification and design decisions: [`input.spec.md`](./input.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/input'; // registers <minnow-input>
+import 'gesso/input'; // registers <gs-input>
 ```
 
 ```html
-<minnow-input
+<gs-input
   name="email"
   type="email"
   autocomplete="email"
   hint="We'll send your receipt here."
   label="Email"
 >
-</minnow-input>
+</gs-input>
 ```
 
 Give the field a visible label with the `label` attribute, or with the `label` slot when it needs
@@ -80,15 +80,15 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 
 ```html
 <!-- example: default -->
-<div class="mn-stack">
-  <minnow-input
+<div class="gs-stack">
+  <gs-input
     name="email"
     type="email"
     autocomplete="email"
     hint="We'll send your receipt here."
     label="Email"
   >
-  </minnow-input>
+  </gs-input>
 </div>
 ```
 
@@ -100,17 +100,17 @@ focus ring, and the error look the same in each.
 
 ```html
 <!-- example: variants -->
-<div class="mn-stack">
-  <minnow-input name="v-outlined" label="Outlined" hint="The default"> </minnow-input>
-  <minnow-input name="v-filled" variant="filled" label="Filled"> </minnow-input>
-  <minnow-input name="v-underlined" variant="underlined" label="Underlined"> </minnow-input>
-  <minnow-input
+<div class="gs-stack">
+  <gs-input name="v-outlined" label="Outlined" hint="The default"> </gs-input>
+  <gs-input name="v-filled" variant="filled" label="Filled"> </gs-input>
+  <gs-input name="v-underlined" variant="underlined" label="Underlined"> </gs-input>
+  <gs-input
     name="v-error"
     variant="underlined"
     label="Underlined, with an error"
     error="Enter a city."
   >
-  </minnow-input>
+  </gs-input>
 </div>
 ```
 
@@ -125,10 +125,9 @@ like one, `tel` brings up the number pad.
 
 ```html
 <!-- example: types -->
-<div class="mn-stack">
-  <minnow-input type="url" name="site" placeholder="https://example.com" label="Website">
-  </minnow-input>
-  <minnow-input type="tel" name="phone" autocomplete="tel" label="Phone number"> </minnow-input>
+<div class="gs-stack">
+  <gs-input type="url" name="site" placeholder="https://example.com" label="Website"> </gs-input>
+  <gs-input type="tel" name="phone" autocomplete="tel" label="Phone number"> </gs-input>
 </div>
 ```
 
@@ -139,8 +138,8 @@ readers hear whether it's pressed. Add `no-reveal` to leave it out.
 
 ```html
 <!-- example: password -->
-<div class="mn-stack">
-  <minnow-input
+<div class="gs-stack">
+  <gs-input
     type="password"
     name="password"
     autocomplete="new-password"
@@ -148,7 +147,7 @@ readers hear whether it's pressed. Add `no-reveal` to leave it out.
     hint="At least 12 characters."
     label="New password"
   >
-  </minnow-input>
+  </gs-input>
 </div>
 ```
 
@@ -159,8 +158,8 @@ With an icon and no visible label, set `label` and `hide-label`.
 
 ```html
 <!-- example: search -->
-<div class="mn-stack">
-  <minnow-input type="search" label="Search the docs" hide-label value="tabs">
+<div class="gs-stack">
+  <gs-input type="search" label="Search the docs" hide-label value="tabs">
     <svg
       slot="start"
       aria-hidden="true"
@@ -174,7 +173,7 @@ With an icon and no visible label, set `label` and `hide-label`.
       <circle cx="7" cy="7" r="4.5" />
       <path d="M10.5 10.5 14 14" />
     </svg>
-  </minnow-input>
+  </gs-input>
 </div>
 ```
 
@@ -187,15 +186,15 @@ belongs in the label too.
 ```html
 <!-- example: adornments -->
 <div
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>List an item</strong>
-  <minnow-input name="title" value="Folding bicycle, barely used" label="Title"></minnow-input>
-  <minnow-input name="price" value="42.50" inputmode="decimal" label="Price (US dollars)">
+  <gs-input name="title" value="Folding bicycle, barely used" label="Title"></gs-input>
+  <gs-input name="price" value="42.50" inputmode="decimal" label="Price (US dollars)">
     <span slot="start" aria-hidden="true">$</span>
     <span slot="end" aria-hidden="true">USD</span>
-  </minnow-input>
+  </gs-input>
 </div>
 ```
 
@@ -207,9 +206,9 @@ type and goes away when it's fixed. Press Submit with the fields empty.
 
 ```html
 <!-- example: validation -->
-<form class="mn-stack" id="signup-form">
-  <minnow-input name="name" required autocomplete="name" label="Full name"> </minnow-input>
-  <minnow-input
+<form class="gs-stack" id="signup-form">
+  <gs-input name="name" required autocomplete="name" label="Full name"> </gs-input>
+  <gs-input
     name="postcode"
     required
     pattern="[0-9]{5}"
@@ -217,8 +216,8 @@ type and goes away when it's fixed. Press Submit with the fields empty.
     hint="Five digits."
     label="ZIP code"
   >
-  </minnow-input>
-  <minnow-button type="submit">Submit</minnow-button>
+  </gs-input>
+  <gs-button type="submit">Submit</gs-button>
   <p id="signup-status" role="status"></p>
 </form>
 
@@ -240,8 +239,8 @@ is read with the field, and keeps the form from submitting until you clear it.
 
 ```html
 <!-- example: error -->
-<div class="mn-stack">
-  <minnow-input
+<div class="gs-stack">
+  <gs-input
     id="username-input"
     name="username"
     value="kelly"
@@ -249,8 +248,8 @@ is read with the field, and keeps the form from submitting until you clear it.
     hint="Letters and numbers only."
     label="Username"
   >
-  </minnow-input>
-  <minnow-button id="username-check">Check availability</minnow-button>
+  </gs-input>
+  <gs-button id="username-check">Check availability</gs-button>
 </div>
 
 <script>
@@ -273,20 +272,14 @@ focused and aren't submitted.
 ```html
 <!-- example: states -->
 <div
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Account</strong>
-  <minnow-input name="account" value="ACC-2041" readonly label="Account number"></minnow-input>
-  <div class="mn-stack mn-gap--1">
-    <minnow-input
-      name="plan"
-      value="Team"
-      disabled
-      hint="Change your plan in Billing."
-      label="Plan"
-    >
-    </minnow-input>
+  <gs-input name="account" value="ACC-2041" readonly label="Account number"></gs-input>
+  <div class="gs-stack gs-gap--1">
+    <gs-input name="plan" value="Team" disabled hint="Change your plan in Billing." label="Plan">
+    </gs-input>
     <a href="#">Go to Billing</a>
   </div>
 </div>
@@ -298,17 +291,17 @@ focused and aren't submitted.
 <!-- example: theming -->
 <style>
   .rounded-input {
-    --minnow-input-radius: var(--minnow-radius-full);
-    --minnow-input-padding-inline: var(--minnow-space-4);
-    --minnow-input-border-color-hover: var(--minnow-color-blue-600);
+    --gs-input-radius: var(--gs-radius-full);
+    --gs-input-padding-inline: var(--gs-space-4);
+    --gs-input-border-color-hover: var(--gs-color-blue-600);
   }
 </style>
-<div class="mn-stack">
-  <minnow-input class="rounded-input" name="coupon" label="Coupon code"> </minnow-input>
+<div class="gs-stack">
+  <gs-input class="rounded-input" name="coupon" label="Coupon code"> </gs-input>
 </div>
 ```
 
-`--minnow-input-filled-bg` sets the `filled` background, and `--minnow-input-underline-width` the
+`--gs-input-filled-bg` sets the `filled` background, and `--gs-input-underline-width` the
 bottom edge of `filled` and `underlined`.
 
 Keep the field's edge at 3:1 against the page and the placeholder at 4.5:1 against the field. In
@@ -378,7 +371,7 @@ Events: `input` and `change`, shaped like a native input's. Slots: `label`, `hin
 - **No `list` suggestions** (`<datalist>`); a combobox will cover suggestions.
 - **No character counter** yet.
 - **`SubmitEvent.submitter`** is the default button when Enter clicks a native submit button.
-  It's `null` when the default button is a `<minnow-button>` (its inner button can't be the
+  It's `null` when the default button is a `<gs-button>` (its inner button can't be the
   submitter) or when there's no submit button, as natively.
 
 ## Do and don't

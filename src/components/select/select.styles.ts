@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-select. Every value is a component token with a semantic fallback from
+ * Styles for gs-select. Every value is a component token with a semantic fallback from
  * src/tokens/tokens.css (CLAUDE.md section 4); system colors appear only as token values
  * inside the forced-colors block. Logical properties only. Positioning of the listbox comes
  * from `anchoredPopupStyles` (src/internal/anchored-popup.ts), applied before these styles,
@@ -19,7 +19,7 @@ import { css } from 'lit';
  * The active option is a solid highlight in the action colors, 3:1 or more against the list, so
  * it is not shown by color alone (amended 2026-12-08: it was a tint plus a bar at the start).
  *
- * Motion: only the combobox border eases, over `--minnow-motion-duration-short` (0s under
+ * Motion: only the combobox border eases, over `--gs-motion-duration-short` (0s under
  * prefers-reduced-motion). Moving the active option is never animated, so keyboard movement
  * is instant.
  *
@@ -39,12 +39,12 @@ export const styles = css`
     display: inline-flex;
     flex-direction: column;
     align-items: stretch;
-    gap: var(--minnow-select-gap, var(--minnow-space-2));
-    color: var(--minnow-select-fg, var(--minnow-color-text));
+    gap: var(--gs-select-gap, var(--gs-space-2));
+    color: var(--gs-select-fg, var(--gs-color-text));
   }
 
   [part='label'] {
-    font-weight: var(--minnow-font-weight-medium);
+    font-weight: var(--gs-font-weight-medium);
   }
 
   [part='label'][hidden] {
@@ -65,28 +65,28 @@ export const styles = css`
   [part='trigger'] {
     display: flex;
     align-items: center;
-    gap: var(--minnow-select-gap, var(--minnow-space-2));
+    gap: var(--gs-select-gap, var(--gs-space-2));
     box-sizing: border-box;
-    min-block-size: var(--minnow-select-min-size, var(--minnow-size-control-min));
-    min-inline-size: var(--minnow-select-min-size, var(--minnow-target-size-min));
-    padding-block: var(--minnow-select-padding-block, var(--minnow-space-1));
-    padding-inline: var(--minnow-select-padding-inline, var(--minnow-space-3));
+    min-block-size: var(--gs-select-min-size, var(--gs-size-control-min));
+    min-inline-size: var(--gs-select-min-size, var(--gs-target-size-min));
+    padding-block: var(--gs-select-padding-block, var(--gs-space-1));
+    padding-inline: var(--gs-select-padding-inline, var(--gs-space-3));
     border-style: solid;
-    border-width: var(--minnow-select-border-width, var(--minnow-border-width));
-    border-color: var(--minnow-select-border-color, var(--minnow-color-border));
-    border-radius: var(--minnow-select-radius, var(--minnow-radius-control));
-    background-color: var(--minnow-select-bg, var(--minnow-color-surface));
-    color: var(--minnow-select-fg, var(--minnow-color-text));
+    border-width: var(--gs-select-border-width, var(--gs-border-width));
+    border-color: var(--gs-select-border-color, var(--gs-color-border));
+    border-radius: var(--gs-select-radius, var(--gs-radius-control));
+    background-color: var(--gs-select-bg, var(--gs-color-surface));
+    color: var(--gs-select-fg, var(--gs-color-text));
     cursor: pointer;
     user-select: none;
     transition-property: border-color;
-    transition-duration: var(--minnow-motion-duration-short);
-    transition-timing-function: var(--minnow-motion-easing);
+    transition-duration: var(--gs-motion-duration-short);
+    transition-timing-function: var(--gs-motion-easing);
   }
 
   [part='value'] {
     flex: 1;
-    min-inline-size: var(--minnow-space-0);
+    min-inline-size: var(--gs-space-0);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -95,8 +95,8 @@ export const styles = css`
   [part='icon'] {
     display: inline-flex;
     flex: none;
-    inline-size: var(--minnow-select-icon-size, var(--minnow-control-size));
-    block-size: var(--minnow-select-icon-size, var(--minnow-control-size));
+    inline-size: var(--gs-select-icon-size, var(--gs-control-size));
+    block-size: var(--gs-select-icon-size, var(--gs-control-size));
   }
 
   [part='icon'] svg {
@@ -108,27 +108,27 @@ export const styles = css`
   /* Hover only on devices that hover, so touch does not leave a sticky hover color. */
   @media (hover: hover) {
     :host(:not(:state(disabled))) [part='trigger']:hover {
-      border-color: var(--minnow-select-border-color-hover, var(--minnow-color-action-bg));
+      border-color: var(--gs-select-border-color-hover, var(--gs-color-action-bg));
     }
 
     [part~='option']:not([part~='option-disabled']):hover {
       outline-style: solid;
-      outline-width: var(--minnow-select-border-width, var(--minnow-border-width));
-      outline-color: var(--minnow-select-border-color-hover, var(--minnow-color-action-bg));
-      outline-offset: calc(-1 * var(--minnow-select-border-width, var(--minnow-border-width)));
+      outline-width: var(--gs-select-border-width, var(--gs-border-width));
+      outline-color: var(--gs-select-border-color-hover, var(--gs-color-action-bg));
+      outline-offset: calc(-1 * var(--gs-select-border-width, var(--gs-border-width)));
     }
   }
 
   :host([open]) [part='trigger'] {
-    border-color: var(--minnow-select-border-color-hover, var(--minnow-color-action-bg));
+    border-color: var(--gs-select-border-color-hover, var(--gs-color-action-bg));
   }
 
   /* Focus: replace the UA ring only where a visible replacement is drawn (CLAUDE.md 3.5). */
   [part='trigger']:focus-visible {
     outline-style: solid;
-    outline-width: var(--minnow-select-focus-ring-width, var(--minnow-focus-ring-width));
-    outline-color: var(--minnow-select-focus-ring-color, var(--minnow-focus-ring-color));
-    outline-offset: var(--minnow-select-focus-ring-offset, var(--minnow-focus-ring-offset));
+    outline-width: var(--gs-select-focus-ring-width, var(--gs-focus-ring-width));
+    outline-color: var(--gs-select-focus-ring-color, var(--gs-focus-ring-color));
+    outline-offset: var(--gs-select-focus-ring-offset, var(--gs-focus-ring-offset));
   }
 
   [part='trigger']:focus:not(:focus-visible) {
@@ -136,31 +136,31 @@ export const styles = css`
   }
 
   :host(:state(disabled)) [part='trigger'] {
-    border-color: var(--minnow-select-fg-disabled, var(--minnow-color-disabled-fg));
-    background-color: var(--minnow-select-bg-disabled, var(--minnow-color-disabled-bg));
-    color: var(--minnow-select-fg-disabled, var(--minnow-color-disabled-fg));
+    border-color: var(--gs-select-fg-disabled, var(--gs-color-disabled-fg));
+    background-color: var(--gs-select-bg-disabled, var(--gs-color-disabled-bg));
+    color: var(--gs-select-fg-disabled, var(--gs-color-disabled-fg));
     cursor: default;
   }
 
   :host(:state(disabled)) [part='label'] {
-    color: var(--minnow-select-fg-disabled, var(--minnow-color-disabled-fg));
+    color: var(--gs-select-fg-disabled, var(--gs-color-disabled-fg));
   }
 
   [part='listbox'] {
-    --_minnow-popup-max-block-size: var(
-      --minnow-select-listbox-max-block-size,
-      var(--minnow-popup-max-block-size)
+    --_gs-popup-max-block-size: var(
+      --gs-select-listbox-max-block-size,
+      var(--gs-popup-max-block-size)
     );
     box-sizing: border-box;
-    margin-block-start: var(--minnow-select-listbox-offset, var(--minnow-space-1));
-    padding: var(--minnow-select-listbox-padding, var(--minnow-space-1));
+    margin-block-start: var(--gs-select-listbox-offset, var(--gs-space-1));
+    padding: var(--gs-select-listbox-padding, var(--gs-space-1));
     border-style: solid;
-    border-width: var(--minnow-select-border-width, var(--minnow-border-width));
-    border-color: var(--minnow-select-listbox-border-color, var(--minnow-color-border-subtle));
-    border-radius: var(--minnow-select-listbox-radius, var(--minnow-radius-popup));
-    background-color: var(--minnow-select-listbox-bg, var(--minnow-color-surface));
-    color: var(--minnow-select-fg, var(--minnow-color-text));
-    box-shadow: var(--minnow-select-listbox-shadow, var(--minnow-shadow-raised));
+    border-width: var(--gs-select-border-width, var(--gs-border-width));
+    border-color: var(--gs-select-listbox-border-color, var(--gs-color-border-subtle));
+    border-radius: var(--gs-select-listbox-radius, var(--gs-radius-popup));
+    background-color: var(--gs-select-listbox-bg, var(--gs-color-surface));
+    color: var(--gs-select-fg, var(--gs-color-text));
+    box-shadow: var(--gs-select-listbox-shadow, var(--gs-shadow-raised));
     font: inherit;
     letter-spacing: inherit;
   }
@@ -170,12 +170,12 @@ export const styles = css`
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--minnow-select-gap, var(--minnow-space-2));
+    gap: var(--gs-select-gap, var(--gs-space-2));
     box-sizing: border-box;
-    min-block-size: var(--minnow-select-min-size, var(--minnow-target-size-min));
-    padding-block: var(--minnow-select-padding-block, var(--minnow-space-2));
-    padding-inline: var(--minnow-select-padding-inline, var(--minnow-space-3));
-    border-radius: var(--minnow-select-option-radius, var(--minnow-radius-control));
+    min-block-size: var(--gs-select-min-size, var(--gs-target-size-min));
+    padding-block: var(--gs-select-padding-block, var(--gs-space-2));
+    padding-inline: var(--gs-select-padding-inline, var(--gs-space-3));
+    border-radius: var(--gs-select-option-radius, var(--gs-radius-control));
     cursor: pointer;
   }
 
@@ -187,25 +187,25 @@ export const styles = css`
 
   /* The active option: a solid highlight in the action colors, 3:1 or more against the list. */
   [part~='option-active'] {
-    background-color: var(--minnow-select-option-bg-active, var(--minnow-color-action-bg));
-    color: var(--minnow-select-option-fg-active, var(--minnow-color-action-fg));
+    background-color: var(--gs-select-option-bg-active, var(--gs-color-action-bg));
+    color: var(--gs-select-option-fg-active, var(--gs-color-action-fg));
   }
 
   [part~='option-disabled'] {
-    color: var(--minnow-select-fg-disabled, var(--minnow-color-disabled-fg));
+    color: var(--gs-select-fg-disabled, var(--gs-color-disabled-fg));
     cursor: default;
   }
 
   /* System colors are set only as token values (CLAUDE.md section 4). */
   @media (forced-colors: active) {
     :host {
-      --minnow-select-border-color: ButtonText;
-      --minnow-select-border-color-hover: ButtonText;
-      --minnow-select-option-bg-active: Highlight;
-      --minnow-select-option-fg-active: HighlightText;
-      --minnow-select-listbox-border-color: CanvasText;
-      --minnow-select-fg-disabled: GrayText;
-      --minnow-select-listbox-shadow: none;
+      --gs-select-border-color: ButtonText;
+      --gs-select-border-color-hover: ButtonText;
+      --gs-select-option-bg-active: Highlight;
+      --gs-select-option-fg-active: HighlightText;
+      --gs-select-listbox-border-color: CanvasText;
+      --gs-select-fg-disabled: GrayText;
+      --gs-select-listbox-shadow: none;
     }
   }
 `;

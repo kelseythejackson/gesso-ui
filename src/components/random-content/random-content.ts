@@ -13,7 +13,7 @@ export { rotationTick };
 export const RANDOM_CONTENT_MODES = ['unique', 'random', 'sequence'] as const;
 
 /** `unique` (default), `random`, or `sequence`. Behavior, not appearance. */
-export type MinnowRandomContentMode = (typeof RANDOM_CONTENT_MODES)[number];
+export type GsRandomContentMode = (typeof RANDOM_CONTENT_MODES)[number];
 
 /** How newly shown items enter after a change. `start` / `end` follow the writing direction. */
 export const RANDOM_CONTENT_ANIMATIONS = [
@@ -26,14 +26,14 @@ export const RANDOM_CONTENT_ANIMATIONS = [
 ] as const;
 
 /** `none` (default), `fade`, `fade-up`, `fade-down`, `fade-start`, or `fade-end`. */
-export type MinnowRandomContentAnimation = (typeof RANDOM_CONTENT_ANIMATIONS)[number];
+export type GsRandomContentAnimation = (typeof RANDOM_CONTENT_ANIMATIONS)[number];
 
 /**
- * Detail of `minnow-select` on Random Content. The event name is already declared in
+ * Detail of `gs-select` on Random Content. The event name is already declared in
  * `HTMLElementEventMap` by Tabs, so only the detail type is exported (CLAUDE.md section 5, event
  * typing).
  */
-export interface MinnowRandomContentSelectEventDetail {
+export interface GsRandomContentSelectEventDetail {
   /** The newly shown items, in document order. */
   items: Element[];
   /** Index of the first of them among the eligible children. */
@@ -66,7 +66,7 @@ function parseDuration(value: string): number {
  * and end follow the item's direction. `null` for the plain fade.
  */
 function entranceTranslate(
-  animation: MinnowRandomContentAnimation,
+  animation: GsRandomContentAnimation,
   distance: string,
   rtl: boolean,
 ): string | null {
@@ -118,14 +118,14 @@ function warnIndex(index: number, length: number): void {
   if (warned.index) return;
   warned.index = true;
   console.warn(
-    `<minnow-random-content>: selected-index ${index} is out of range (${length} items); ignored.`,
+    `<gs-random-content>: selected-index ${index} is out of range (${length} items); ignored.`,
   );
 }
 
 function warnCount(count: unknown): void {
   if (warned.count) return;
   warned.count = true;
-  console.warn(`<minnow-random-content>: count "${String(count)}" is not a number; showing 1.`);
+  console.warn(`<gs-random-content>: count "${String(count)}" is not a number; showing 1.`);
 }
 
 /** Forgets the once-per-page warnings. Tests only. */
@@ -134,10 +134,10 @@ export function resetRandomContentWarnings(): void {
   warned.count = false;
 }
 
-/** Dispatches `minnow-select` (a module-level helper, so the manifest names the event). */
-function dispatchSelect(host: HTMLElement, detail: MinnowRandomContentSelectEventDetail): void {
+/** Dispatches `gs-select` (a module-level helper, so the manifest names the event). */
+function dispatchSelect(host: HTMLElement, detail: GsRandomContentSelectEventDetail): void {
   host.dispatchEvent(
-    new CustomEvent<MinnowRandomContentSelectEventDetail>('minnow-select', {
+    new CustomEvent<GsRandomContentSelectEventDetail>('gs-select', {
       detail,
       bubbles: true,
       composed: true,
@@ -163,18 +163,18 @@ function dispatchSelect(host: HTMLElement, detail: MinnowRandomContentSelectEven
  * @attr {'none' | 'fade' | 'fade-up' | 'fade-down' | 'fade-start' | 'fade-end'} animation - How newly shown items enter after a change. Default `none`. Reflects.
  * @attr {number} selected-index - Index of the first shown item. Setting it shows that item instead of the mode's choice.
  *
- * @fires {CustomEvent<MinnowRandomContentSelectEventDetail>} minnow-select - The first choice is shown (`cause: 'initial'`, once), or automatic rotation shows a new set (`cause: 'rotation'`). `detail: { items, index, cause }`.
+ * @fires {CustomEvent<GsRandomContentSelectEventDetail>} gs-select - The first choice is shown (`cause: 'initial'`, once), or automatic rotation shows a new set (`cause: 'rotation'`). `detail: { items, index, cause }`.
  *
  * @slot - Two or more interchangeable items. Only the chosen ones are rendered.
  *
  * @csspart base - Root, around the slot that holds the chosen items; `display: contents`.
  *
- * @cssprop --minnow-random-content-animation-duration - Entrance animation length; 0s skips it. Falls back to `--minnow-motion-duration-medium`.
- * @cssprop --minnow-random-content-animation-easing - Entrance animation easing. Falls back to `--minnow-motion-easing`.
- * @cssprop --minnow-random-content-animation-distance - How far a directional animation travels. Falls back to `--minnow-space-2`.
+ * @cssprop --gs-random-content-animation-duration - Entrance animation length; 0s skips it. Falls back to `--gs-motion-duration-medium`.
+ * @cssprop --gs-random-content-animation-easing - Entrance animation easing. Falls back to `--gs-motion-easing`.
+ * @cssprop --gs-random-content-animation-distance - How far a directional animation travels. Falls back to `--gs-space-2`.
  */
-@customElement('minnow-random-content')
-export class MinnowRandomContent extends LitElement {
+@customElement('gs-random-content')
+export class GsRandomContent extends LitElement {
   static override styles = styles;
 
   /** Chosen items are assigned to the slot by script, so the author's elements get no attribute. */
@@ -190,9 +190,9 @@ export class MinnowRandomContent extends LitElement {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('minnow-random-content', RANDOM_CONTENT_MODES, 'unique', 'mode'),
+    converter: variantConverter('gs-random-content', RANDOM_CONTENT_MODES, 'unique', 'mode'),
   })
-  mode: MinnowRandomContentMode = 'unique';
+  mode: GsRandomContentMode = 'unique';
 
   /** Moves to the next set every `interval`. The page must provide a pause control (decision N). */
   @property({ type: Boolean, reflect: true }) autoplay = false;
@@ -205,13 +205,13 @@ export class MinnowRandomContent extends LitElement {
     reflect: true,
     useDefault: true,
     converter: variantConverter(
-      'minnow-random-content',
+      'gs-random-content',
       RANDOM_CONTENT_ANIMATIONS,
       'none',
       'animation',
     ),
   })
-  animation: MinnowRandomContentAnimation = 'none';
+  animation: GsRandomContentAnimation = 'none';
 
   /**
    * Index of the set's first item among `items`; `-1` until chosen or with no items. Setting it
@@ -259,7 +259,7 @@ export class MinnowRandomContent extends LitElement {
   /** A `selected-index` given before the first choice. */
   private requestedIndex: number | undefined;
 
-  /** The first choice is waiting for its `minnow-select` (`cause: 'initial'`, decision J2). */
+  /** The first choice is waiting for its `gs-select` (`cause: 'initial'`, decision J2). */
   private initialPending = false;
 
   /**
@@ -344,7 +344,7 @@ export class MinnowRandomContent extends LitElement {
     this.rotation.tick();
   }
 
-  /** One rotation step: the next set by `mode`, then `minnow-select` with `cause: 'rotation'`. */
+  /** One rotation step: the next set by `mode`, then `gs-select` with `cause: 'rotation'`. */
   private advanceRotation(): void {
     const added = this.next();
     if (added.length === 0) return;
@@ -440,7 +440,7 @@ export class MinnowRandomContent extends LitElement {
   /**
    * Focus after a change hid the focused item (decision C, amended 2026-12-06): the first
    * focusable element of the shown items; if they have none, the first shown item itself, with a
-   * `tabindex="-1"` that Minnow writes and removes again on `blur`. Not the host: it is
+   * `tabindex="-1"` that Gesso writes and removes again on `blur`. Not the host: it is
    * `display: contents`, which can't take focus in Chromium, Firefox, or WebKit (measured).
    */
   private focusIncoming(): void {
@@ -474,13 +474,12 @@ export class MinnowRandomContent extends LitElement {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const style = getComputedStyle(this);
     const duration = parseDuration(
-      style.getPropertyValue('--_minnow-random-content-animation-duration'),
+      style.getPropertyValue('--_gs-random-content-animation-duration'),
     );
     if (!(duration > 0)) return;
-    const easing =
-      style.getPropertyValue('--_minnow-random-content-animation-easing').trim() || 'ease';
+    const easing = style.getPropertyValue('--_gs-random-content-animation-easing').trim() || 'ease';
     const distance =
-      style.getPropertyValue('--_minnow-random-content-animation-distance').trim() || '0px';
+      style.getPropertyValue('--_gs-random-content-animation-distance').trim() || '0px';
     for (const item of items) {
       const itemStyle = getComputedStyle(item);
       // `offset: 0`: a lone keyframe without one is the end keyframe, which would fade the item out.
@@ -587,6 +586,6 @@ export class MinnowRandomContent extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-random-content': MinnowRandomContent;
+    'gs-random-content': GsRandomContent;
   }
 }

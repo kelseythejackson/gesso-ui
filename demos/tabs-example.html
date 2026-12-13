@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1rem;
@@ -55,73 +55,73 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <minnow-tabs class="mn-max-width--xl" label="Product details">
-          <minnow-tab slot="tab">Overview</minnow-tab>
-          <minnow-tab slot="tab">Specs</minnow-tab>
-          <minnow-tab slot="tab">Reviews</minnow-tab>
-          <minnow-tab-panel>
+        <gs-tabs class="gs-max-width--xl" label="Product details">
+          <gs-tab slot="tab">Overview</gs-tab>
+          <gs-tab slot="tab">Specs</gs-tab>
+          <gs-tab slot="tab">Reviews</gs-tab>
+          <gs-tab-panel>
             <p>A lightweight jacket for wind and light rain.</p>
-          </minnow-tab-panel>
-          <minnow-tab-panel>
+          </gs-tab-panel>
+          <gs-tab-panel>
             <p>Weight 280 g. Packs into its own pocket.</p>
-          </minnow-tab-panel>
-          <minnow-tab-panel>
+          </gs-tab-panel>
+          <gs-tab-panel>
             <p>4.6 out of 5, from 212 reviews.</p>
-          </minnow-tab-panel>
-        </minnow-tabs>
+          </gs-tab-panel>
+        </gs-tabs>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: labelledby</h2>
-        <section class="mn-max-width--xl">
+        <section class="gs-max-width--xl">
           <h3 id="plan-title" style="margin-block: 0 0.5rem">Choose a plan</h3>
-          <minnow-tabs labelledby="plan-title">
-            <minnow-tab slot="tab">Monthly</minnow-tab>
-            <minnow-tab slot="tab" selected>Yearly</minnow-tab>
-            <minnow-tab-panel><p>€9 a month, cancel any time.</p></minnow-tab-panel>
-            <minnow-tab-panel><p>€90 a year: two months free.</p></minnow-tab-panel>
-          </minnow-tabs>
+          <gs-tabs labelledby="plan-title">
+            <gs-tab slot="tab">Monthly</gs-tab>
+            <gs-tab slot="tab" selected>Yearly</gs-tab>
+            <gs-tab-panel><p>€9 a month, cancel any time.</p></gs-tab-panel>
+            <gs-tab-panel><p>€90 a year: two months free.</p></gs-tab-panel>
+          </gs-tabs>
         </section>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: manual</h2>
-        <minnow-tabs class="mn-max-width--xl" label="Reports" activation="manual">
-          <minnow-tab slot="tab">Daily</minnow-tab>
-          <minnow-tab slot="tab">Weekly</minnow-tab>
-          <minnow-tab slot="tab">Monthly</minnow-tab>
-          <minnow-tab-panel><p>Today's sales and visits.</p></minnow-tab-panel>
-          <minnow-tab-panel><p>This week compared with last week.</p></minnow-tab-panel>
-          <minnow-tab-panel><p>This month by day.</p></minnow-tab-panel>
-        </minnow-tabs>
+        <gs-tabs class="gs-max-width--xl" label="Reports" activation="manual">
+          <gs-tab slot="tab">Daily</gs-tab>
+          <gs-tab slot="tab">Weekly</gs-tab>
+          <gs-tab slot="tab">Monthly</gs-tab>
+          <gs-tab-panel><p>Today's sales and visits.</p></gs-tab-panel>
+          <gs-tab-panel><p>This week compared with last week.</p></gs-tab-panel>
+          <gs-tab-panel><p>This month by day.</p></gs-tab-panel>
+        </gs-tabs>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: vertical</h2>
-        <minnow-tabs class="mn-max-width--xl" label="Settings" orientation="vertical">
-          <minnow-tab slot="tab">General</minnow-tab>
-          <minnow-tab slot="tab">Privacy</minnow-tab>
-          <minnow-tab slot="tab">Notifications</minnow-tab>
-          <minnow-tab-panel><p>Language, region, and time zone.</p></minnow-tab-panel>
-          <minnow-tab-panel><p>Who can see your profile.</p></minnow-tab-panel>
-          <minnow-tab-panel><p>Email and push messages.</p></minnow-tab-panel>
-        </minnow-tabs>
+        <gs-tabs class="gs-max-width--xl" label="Settings" orientation="vertical">
+          <gs-tab slot="tab">General</gs-tab>
+          <gs-tab slot="tab">Privacy</gs-tab>
+          <gs-tab slot="tab">Notifications</gs-tab>
+          <gs-tab-panel><p>Language, region, and time zone.</p></gs-tab-panel>
+          <gs-tab-panel><p>Who can see your profile.</p></gs-tab-panel>
+          <gs-tab-panel><p>Email and push messages.</p></gs-tab-panel>
+        </gs-tabs>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: disabled</h2>
-        <div class="mn-max-width--xl">
-          <minnow-tabs label="Order">
-            <minnow-tab slot="tab">Items</minnow-tab>
-            <minnow-tab slot="tab">Delivery</minnow-tab>
-            <minnow-tab slot="tab" disabled>Invoice</minnow-tab>
-            <minnow-tab-panel><p>Two items in your order.</p></minnow-tab-panel>
-            <minnow-tab-panel><p>Arrives Thursday.</p></minnow-tab-panel>
-            <minnow-tab-panel><p>Available once the order ships.</p></minnow-tab-panel>
-          </minnow-tabs>
+        <div class="gs-max-width--xl">
+          <gs-tabs label="Order">
+            <gs-tab slot="tab">Items</gs-tab>
+            <gs-tab slot="tab">Delivery</gs-tab>
+            <gs-tab slot="tab" disabled>Invoice</gs-tab>
+            <gs-tab-panel><p>Two items in your order.</p></gs-tab-panel>
+            <gs-tab-panel><p>Arrives Thursday.</p></gs-tab-panel>
+            <gs-tab-panel><p>Available once the order ships.</p></gs-tab-panel>
+          </gs-tabs>
           <p style="font-size: 0.875em">The invoice is available once the order ships.</p>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: adornments</h2>
-        <minnow-tabs class="mn-max-width--xl" label="Mail">
-          <minnow-tab slot="tab">
+        <gs-tabs class="gs-max-width--xl" label="Mail">
+          <gs-tab slot="tab">
             <svg
               slot="start"
               aria-hidden="true"
@@ -134,61 +134,61 @@
             </svg>
             Inbox
             <span slot="end">(3)</span>
-          </minnow-tab>
-          <minnow-tab slot="tab" label="Starred">
+          </gs-tab>
+          <gs-tab slot="tab" label="Starred">
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
               <path d="M8 1.5l2 4.2 4.6.6-3.4 3.2.9 4.5L8 11.8 3.9 14l.9-4.5L1.4 6.3 6 5.7z" />
             </svg>
-          </minnow-tab>
-          <minnow-tab-panel><p>Three unread messages.</p></minnow-tab-panel>
-          <minnow-tab-panel><p>No starred messages.</p></minnow-tab-panel>
-        </minnow-tabs>
+          </gs-tab>
+          <gs-tab-panel><p>Three unread messages.</p></gs-tab-panel>
+          <gs-tab-panel><p>No starred messages.</p></gs-tab-panel>
+        </gs-tabs>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <minnow-tabs class="mn-max-width--xl" label="تفاصيل المنتج">
-            <minnow-tab slot="tab">نظرة عامة</minnow-tab>
-            <minnow-tab slot="tab">المواصفات</minnow-tab>
-            <minnow-tab-panel><p>سترة خفيفة للرياح والمطر الخفيف.</p></minnow-tab-panel>
-            <minnow-tab-panel><p>الوزن ٢٨٠ غراماً.</p></minnow-tab-panel>
-          </minnow-tabs>
+          <gs-tabs class="gs-max-width--xl" label="تفاصيل المنتج">
+            <gs-tab slot="tab">نظرة عامة</gs-tab>
+            <gs-tab slot="tab">المواصفات</gs-tab>
+            <gs-tab-panel><p>سترة خفيفة للرياح والمطر الخفيف.</p></gs-tab-panel>
+            <gs-tab-panel><p>الوزن ٢٨٠ غراماً.</p></gs-tab-panel>
+          </gs-tabs>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .bold-tabs {
-            --minnow-tab-indicator-width: 4px;
-            --minnow-tab-padding-inline: 1rem;
-            --minnow-tabs-gap: 0.5rem;
-            --minnow-tab-panel-padding: 1.5rem 0.5rem;
+            --gs-tab-indicator-width: 4px;
+            --gs-tab-padding-inline: 1rem;
+            --gs-tabs-gap: 0.5rem;
+            --gs-tab-panel-padding: 1.5rem 0.5rem;
           }
         </style>
-        <minnow-tabs class="bold-tabs mn-max-width--xl" label="Plans">
-          <minnow-tab slot="tab">Starter</minnow-tab>
-          <minnow-tab slot="tab">Team</minnow-tab>
-          <minnow-tab-panel><p>One person, unlimited projects.</p></minnow-tab-panel>
-          <minnow-tab-panel><p>Up to ten people.</p></minnow-tab-panel>
-        </minnow-tabs>
+        <gs-tabs class="bold-tabs gs-max-width--xl" label="Plans">
+          <gs-tab slot="tab">Starter</gs-tab>
+          <gs-tab slot="tab">Team</gs-tab>
+          <gs-tab-panel><p>One person, unlimited projects.</p></gs-tab-panel>
+          <gs-tab-panel><p>Up to ten people.</p></gs-tab-panel>
+        </gs-tabs>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-parts</h2>
         <style>
           .boxed-tabs::part(panels) {
-            border: 1px solid var(--minnow-color-border-subtle);
+            border: 1px solid var(--gs-color-border-subtle);
             border-block-start: none;
           }
           .boxed-tabs::part(tablist) {
-            border-block-end-color: var(--minnow-color-border);
+            border-block-end-color: var(--gs-color-border);
           }
         </style>
-        <minnow-tabs class="boxed-tabs mn-max-width--xl" label="Account">
-          <minnow-tab slot="tab">Profile</minnow-tab>
-          <minnow-tab slot="tab">Security</minnow-tab>
-          <minnow-tab-panel><p>Name and photo.</p></minnow-tab-panel>
-          <minnow-tab-panel><p>Password and two-step sign-in.</p></minnow-tab-panel>
-        </minnow-tabs>
+        <gs-tabs class="boxed-tabs gs-max-width--xl" label="Account">
+          <gs-tab slot="tab">Profile</gs-tab>
+          <gs-tab slot="tab">Security</gs-tab>
+          <gs-tab-panel><p>Name and photo.</p></gs-tab-panel>
+          <gs-tab-panel><p>Password and two-step sign-in.</p></gs-tab-panel>
+        </gs-tabs>
       </div>
     </main>
   </body>

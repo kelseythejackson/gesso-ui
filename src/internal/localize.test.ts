@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { languageOf, lookup, registerTranslation } from './localize.js';
-import type { MinnowTranslation } from './localize.js';
+import type { GsTranslation } from './localize.js';
 import '../components/breadcrumb/breadcrumb.js';
 import '../components/carousel/carousel.js';
 import '../components/combobox/combobox.js';
@@ -16,7 +16,7 @@ import '../components/spinbutton/spinbutton.js';
 import '../components/table/table.js';
 
 /** A complete French translation, as the docs' example. */
-const FRENCH: MinnowTranslation = {
+const FRENCH: GsTranslation = {
   $code: 'fr',
   $name: 'Français',
   breadcrumb: "Fil d'Ariane",
@@ -114,18 +114,18 @@ describe('locale registry', () => {
     ).to.equal('Schließen|Löschen|Copy');
   });
 
-  it('is shared on globalThis, so every copy of Minnow on a page uses one registry', async () => {
+  it('is shared on globalThis, so every copy of Gesso on a page uses one registry', async () => {
     const shared = (
       globalThis as unknown as Record<symbol, { translations: Map<string, unknown> }>
-    )[Symbol.for('minnow.translations')];
+    )[Symbol.for('gesso.translations')];
     await expect(['en', 'fr'].every((code) => shared.translations.has(code))).to.equal(true);
   });
 
   it('elements update when <html lang> changes and when a translation is registered', async () => {
     const wrap = await fixture<HTMLDivElement>(
-      html`<div><minnow-dialog label="Settings" open>Body</minnow-dialog></div>`,
+      html`<div><gs-dialog label="Settings" open>Body</gs-dialog></div>`,
     );
-    const dialog = wrap.querySelector('minnow-dialog')!;
+    const dialog = wrap.querySelector('gs-dialog')!;
     await settle(wrap);
     await expect(label(dialog, '[part="close-button"]')).to.equal('Close');
     document.documentElement.lang = 'fr';
@@ -154,8 +154,8 @@ describe('locale registry: every component', () => {
 
   it('Breadcrumb: the landmark name', async () => {
     const wrap = await inFrench(
-      `<minnow-breadcrumb id="a"><minnow-breadcrumb-item href="/">Accueil</minnow-breadcrumb-item></minnow-breadcrumb>
-       <minnow-breadcrumb id="b" label="Chemin"><minnow-breadcrumb-item href="/">Accueil</minnow-breadcrumb-item></minnow-breadcrumb>`,
+      `<gs-breadcrumb id="a"><gs-breadcrumb-item href="/">Accueil</gs-breadcrumb-item></gs-breadcrumb>
+       <gs-breadcrumb id="b" label="Chemin"><gs-breadcrumb-item href="/">Accueil</gs-breadcrumb-item></gs-breadcrumb>`,
     );
     await expect(
       `${label(wrap.querySelector('#a')!, 'nav')}|${label(wrap.querySelector('#b')!, 'nav')}`,
@@ -164,14 +164,14 @@ describe('locale registry: every component', () => {
 
   it('Carousel: role descriptions, button names, the picker, and unnamed slides', async () => {
     const wrap = await inFrench(
-      `<minnow-carousel label="Nouveautés" picker="tabs" next-label="Suivante">
-         <minnow-carousel-slide>Un</minnow-carousel-slide>
-         <minnow-carousel-slide>Deux</minnow-carousel-slide>
-       </minnow-carousel>`,
+      `<gs-carousel label="Nouveautés" picker="tabs" next-label="Suivante">
+         <gs-carousel-slide>Un</gs-carousel-slide>
+         <gs-carousel-slide>Deux</gs-carousel-slide>
+       </gs-carousel>`,
     );
-    const el = wrap.querySelector('minnow-carousel')!;
+    const el = wrap.querySelector('gs-carousel')!;
     const internals = (n: Element) => (n as unknown as { internals: ElementInternals }).internals;
-    const slide = el.querySelectorAll('minnow-carousel-slide')[0];
+    const slide = el.querySelectorAll('gs-carousel-slide')[0];
     await expect(
       [
         internals(el).ariaRoleDescription,
@@ -188,9 +188,9 @@ describe('locale registry: every component', () => {
 
   it('Combobox: the restrict message and the results status', async () => {
     const wrap = await inFrench(
-      `<minnow-combobox label="Pays" restrict><minnow-option>France</minnow-option></minnow-combobox>`,
+      `<gs-combobox label="Pays" restrict><gs-option>France</gs-option></gs-combobox>`,
     );
-    const el = wrap.querySelector('minnow-combobox') as unknown as HTMLElement & {
+    const el = wrap.querySelector('gs-combobox') as unknown as HTMLElement & {
       resultsText(n: number): string;
     };
     await expect(`${el.resultsText(0)}|${el.resultsText(3)}`).to.equal(
@@ -206,7 +206,7 @@ describe('locale registry: every component', () => {
 
   it('Copy Button: the name with no label, and the status after a copy', async () => {
     const wrap = await inFrench(
-      `<minnow-copy-button id="a" value="x"></minnow-copy-button><minnow-copy-button id="b" value="x" copied-label="C'est copié"></minnow-copy-button>`,
+      `<gs-copy-button id="a" value="x"></gs-copy-button><gs-copy-button id="b" value="x" copied-label="C'est copié"></gs-copy-button>`,
     );
     const a = wrap.querySelector('#a')!;
     const b = wrap.querySelector('#b')!;
@@ -230,21 +230,21 @@ describe('locale registry: every component', () => {
   });
 
   it('Dialog and Alert Dialog: the close button', async () => {
-    const wrap = await inFrench(`<minnow-dialog label="Réglages" open>Corps</minnow-dialog>`);
-    const dialog = wrap.querySelector('minnow-dialog')!;
+    const wrap = await inFrench(`<gs-dialog label="Réglages" open>Corps</gs-dialog>`);
+    const dialog = wrap.querySelector('gs-dialog')!;
     await expect(label(dialog, '[part="close-button"]')).to.equal('Fermer');
     dialog.removeAttribute('open');
-    wrap.innerHTML = `<minnow-alert-dialog label="Supprimer ?" open close-label="Annuler">Message</minnow-alert-dialog>`;
+    wrap.innerHTML = `<gs-alert-dialog label="Supprimer ?" open close-label="Annuler">Message</gs-alert-dialog>`;
     await settle(wrap);
-    const alert = wrap.querySelector('minnow-alert-dialog')!;
+    const alert = wrap.querySelector('gs-alert-dialog')!;
     await expect(label(alert, '[part="close-button"]')).to.equal('Annuler');
     alert.removeAttribute('open');
   });
 
   it('Input: the show-password and clear buttons', async () => {
     const wrap = await inFrench(
-      `<minnow-input id="p" type="password" label="Mot de passe"></minnow-input>
-       <minnow-input id="s" type="search" label="Recherche" value="chats"></minnow-input>`,
+      `<gs-input id="p" type="password" label="Mot de passe"></gs-input>
+       <gs-input id="s" type="search" label="Recherche" value="chats"></gs-input>`,
     );
     await expect(
       `${label(wrap.querySelector('#p')!, '[part="reveal-button"]')}|${label(wrap.querySelector('#s')!, '[part="clear-button"]')}`,
@@ -253,13 +253,13 @@ describe('locale registry: every component', () => {
 
   it('Link: the new-tab, external, and download hints', async () => {
     const wrap = await inFrench(
-      `<minnow-link id="t"><a href="https://example.com/" target="_blank">Source</a></minnow-link>
-       <minnow-link id="e" external><a href="https://example.org/">Ailleurs</a></minnow-link>
-       <minnow-link id="d" file-info="PDF, 2 Mo"><a href="/g.pdf" download>Guide</a></minnow-link>
-       <minnow-link id="o" new-tab-label="(nouvel onglet)"><a href="https://example.com/" target="_blank">Autre</a></minnow-link>`,
+      `<gs-link id="t"><a href="https://example.com/" target="_blank">Source</a></gs-link>
+       <gs-link id="e" external><a href="https://example.org/">Ailleurs</a></gs-link>
+       <gs-link id="d" file-info="PDF, 2 Mo"><a href="/g.pdf" download>Guide</a></gs-link>
+       <gs-link id="o" new-tab-label="(nouvel onglet)"><a href="https://example.com/" target="_blank">Autre</a></gs-link>`,
     );
     const hint = (id: string) =>
-      wrap.querySelector(`#${id} [data-minnow-link-hint-text]`)!.textContent.trim();
+      wrap.querySelector(`#${id} [data-gs-link-hint-text]`)!.textContent.trim();
     await expect(['t', 'e', 'd', 'o'].map(hint).join('|')).to.equal(
       '(s’ouvre dans un nouvel onglet)|(site externe)|(téléchargement) (PDF, 2 Mo)|(nouvel onglet)',
     );
@@ -267,9 +267,9 @@ describe('locale registry: every component', () => {
 
   it('Multi-Thumb Slider: the thumbs’ own words', async () => {
     const wrap = await inFrench(
-      `<minnow-multi-thumb-slider label="Prix" lower-label="Plancher"></minnow-multi-thumb-slider>`,
+      `<gs-multi-thumb-slider label="Prix" lower-label="Plancher"></gs-multi-thumb-slider>`,
     );
-    const el = wrap.querySelector('minnow-multi-thumb-slider')!;
+    const el = wrap.querySelector('gs-multi-thumb-slider')!;
     await expect(
       `${shadow(el, '#lower-word').textContent}|${shadow(el, '#upper-word').textContent}`,
     ).to.equal('Plancher|Maximum');
@@ -277,7 +277,7 @@ describe('locale registry: every component', () => {
 
   it('Progress: the name with no label', async () => {
     const wrap = await inFrench(
-      `<minnow-progress id="a"></minnow-progress><minnow-progress id="b" label="Envoi" hide-label></minnow-progress>`,
+      `<gs-progress id="a"></gs-progress><gs-progress id="b" label="Envoi" hide-label></gs-progress>`,
     );
     const native = (id: string) => shadow(wrap.querySelector(id)!, 'progress');
     await expect(
@@ -286,8 +286,8 @@ describe('locale registry: every component', () => {
   });
 
   it('Spinbutton: the − and + buttons', async () => {
-    const wrap = await inFrench(`<minnow-spinbutton label="Quantité"></minnow-spinbutton>`);
-    const el = wrap.querySelector('minnow-spinbutton')!;
+    const wrap = await inFrench(`<gs-spinbutton label="Quantité"></gs-spinbutton>`);
+    const el = wrap.querySelector('gs-spinbutton')!;
     await expect(
       `${label(el, '[part="decrement-button"]')}|${label(el, '[part="increment-button"]')}`,
     ).to.equal('Diminuer|Augmenter');
@@ -295,9 +295,9 @@ describe('locale registry: every component', () => {
 
   it('Table: the status after a sort', async () => {
     const wrap = await inFrench(
-      `<minnow-table><table><caption>Gens</caption><thead><tr><th data-sort>Âge</th></tr></thead><tbody><tr><td>3</td></tr><tr><td>1</td></tr></tbody></table></minnow-table>`,
+      `<gs-table><table><caption>Gens</caption><thead><tr><th data-sort>Âge</th></tr></thead><tbody><tr><td>3</td></tr><tr><td>1</td></tr></tbody></table></gs-table>`,
     );
-    const el = wrap.querySelector('minnow-table')!;
+    const el = wrap.querySelector('gs-table')!;
     (wrap.querySelector('th button') as HTMLButtonElement).click();
     await settle(wrap);
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));

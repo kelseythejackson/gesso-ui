@@ -1,55 +1,55 @@
 # Tabs
 
-`<minnow-tabs>` shows one panel at a time, chosen by a row of tabs. It implements the
+`<gs-tabs>` shows one panel at a time, chosen by a row of tabs. It implements the
 [WAI-ARIA APG Tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/): the tabs form one
 tablist that keyboard users enter with a single Tab press and move through with the arrow keys,
 and screen readers announce each tab's position and whether it is selected. Put
-`<minnow-tab>` elements in the `tab` slot and `<minnow-tab-panel>` elements in the default slot;
+`<gs-tab>` elements in the `tab` slot and `<gs-tab-panel>` elements in the default slot;
 the first tab shows the first panel, and so on.
 
 Specification and design decisions: [`tabs.spec.md`](./tabs.spec.md).
 
 ```html
 <!-- example: hero -->
-<section class="mn-stack mn-gap--3 mn-width--full">
-  <div class="mn-stack mn-gap--1">
+<section class="gs-stack gs-gap--3 gs-width--full">
+  <div class="gs-stack gs-gap--1">
     <h3 style="margin: 0">Order 1042</h3>
-    <span class="mn-fg--subtle mn-text--sm">Placed 2 December · Paid by card</span>
+    <span class="gs-fg--subtle gs-text--sm">Placed 2 December · Paid by card</span>
   </div>
-  <minnow-tabs label="Order 1042">
-    <minnow-tab slot="tab">Summary</minnow-tab>
-    <minnow-tab slot="tab" selected>Items <span slot="end">(3)</span></minnow-tab>
-    <minnow-tab slot="tab">Delivery</minnow-tab>
-    <minnow-tab-panel><p>3 items, $125.00 with free delivery.</p></minnow-tab-panel>
-    <minnow-tab-panel>
-      <ul class="mn-reset-list mn-stack mn-gap--3">
-        <li class="mn-split mn-align--center">
-          <span class="mn-cluster mn-gap--3 mn-align--center">
+  <gs-tabs label="Order 1042">
+    <gs-tab slot="tab">Summary</gs-tab>
+    <gs-tab slot="tab" selected>Items <span slot="end">(3)</span></gs-tab>
+    <gs-tab slot="tab">Delivery</gs-tab>
+    <gs-tab-panel><p>3 items, $125.00 with free delivery.</p></gs-tab-panel>
+    <gs-tab-panel>
+      <ul class="gs-reset-list gs-stack gs-gap--3">
+        <li class="gs-split gs-align--center">
+          <span class="gs-cluster gs-gap--3 gs-align--center">
             <span
-              class="mn-rounded--md"
-              style="inline-size: 2.5rem; block-size: 2.5rem; background: var(--minnow-color-warning-bg)"
+              class="gs-rounded--md"
+              style="inline-size: 2.5rem; block-size: 2.5rem; background: var(--gs-color-warning-bg)"
               aria-hidden="true"
             ></span>
             Rain jacket
           </span>
           <span>$89.00</span>
         </li>
-        <li class="mn-split mn-align--center">
-          <span class="mn-cluster mn-gap--3 mn-align--center">
+        <li class="gs-split gs-align--center">
+          <span class="gs-cluster gs-gap--3 gs-align--center">
             <span
-              class="mn-rounded--md"
-              style="inline-size: 2.5rem; block-size: 2.5rem; background: var(--minnow-color-info-bg)"
+              class="gs-rounded--md"
+              style="inline-size: 2.5rem; block-size: 2.5rem; background: var(--gs-color-info-bg)"
               aria-hidden="true"
             ></span>
             Wool socks
           </span>
           <span>$14.00</span>
         </li>
-        <li class="mn-split mn-align--center">
-          <span class="mn-cluster mn-gap--3 mn-align--center">
+        <li class="gs-split gs-align--center">
+          <span class="gs-cluster gs-gap--3 gs-align--center">
             <span
-              class="mn-rounded--md"
-              style="inline-size: 2.5rem; block-size: 2.5rem; background: var(--minnow-color-success-bg)"
+              class="gs-rounded--md"
+              style="inline-size: 2.5rem; block-size: 2.5rem; background: var(--gs-color-success-bg)"
               aria-hidden="true"
             ></span>
             Water bottle
@@ -57,9 +57,9 @@ Specification and design decisions: [`tabs.spec.md`](./tabs.spec.md).
           <span>$22.00</span>
         </li>
       </ul>
-    </minnow-tab-panel>
-    <minnow-tab-panel><p>Arrives Thursday by standard post.</p></minnow-tab-panel>
-  </minnow-tabs>
+    </gs-tab-panel>
+    <gs-tab-panel><p>Arrives Thursday by standard post.</p></gs-tab-panel>
+  </gs-tabs>
 </section>
 ```
 
@@ -68,16 +68,16 @@ Specification and design decisions: [`tabs.spec.md`](./tabs.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/tabs'; // registers <minnow-tabs>, <minnow-tab>, and <minnow-tab-panel>
+import 'gesso/tabs'; // registers <gs-tabs>, <gs-tab>, and <gs-tab-panel>
 ```
 
 ```html
-<minnow-tabs label="Product details">
-  <minnow-tab slot="tab">Overview</minnow-tab>
-  <minnow-tab slot="tab">Specs</minnow-tab>
-  <minnow-tab-panel>About this product.</minnow-tab-panel>
-  <minnow-tab-panel>Size and weight.</minnow-tab-panel>
-</minnow-tabs>
+<gs-tabs label="Product details">
+  <gs-tab slot="tab">Overview</gs-tab>
+  <gs-tab slot="tab">Specs</gs-tab>
+  <gs-tab-panel>About this product.</gs-tab-panel>
+  <gs-tab-panel>Size and weight.</gs-tab-panel>
+</gs-tabs>
 ```
 
 Name the set with `label`, or with `labelledby` pointing at a visible heading. Tabs and panels
@@ -105,25 +105,25 @@ The arrow keys move between tabs and select them; Tab moves on to the panel.
 
 ```html
 <!-- example: default -->
-<section class="mn-stack mn-gap--3 mn-width--full">
-  <div class="mn-stack mn-gap--1">
+<section class="gs-stack gs-gap--3 gs-width--full">
+  <div class="gs-stack gs-gap--1">
     <h3 style="margin: 0">Lightweight rain jacket</h3>
     <span>$89.00</span>
   </div>
-  <minnow-tabs label="Product details">
-    <minnow-tab slot="tab">Overview</minnow-tab>
-    <minnow-tab slot="tab">Specs</minnow-tab>
-    <minnow-tab slot="tab">Reviews (12)</minnow-tab>
-    <minnow-tab-panel>
+  <gs-tabs label="Product details">
+    <gs-tab slot="tab">Overview</gs-tab>
+    <gs-tab slot="tab">Specs</gs-tab>
+    <gs-tab slot="tab">Reviews (12)</gs-tab>
+    <gs-tab-panel>
       <p>A lightweight jacket for wind and light rain. Packs into its own pocket.</p>
-    </minnow-tab-panel>
-    <minnow-tab-panel>
+    </gs-tab-panel>
+    <gs-tab-panel>
       <p>Weight 280 g. Recycled nylon shell. Taped seams.</p>
-    </minnow-tab-panel>
-    <minnow-tab-panel>
+    </gs-tab-panel>
+    <gs-tab-panel>
       <p>4.6 out of 5, from 12 reviews.</p>
-    </minnow-tab-panel>
-  </minnow-tabs>
+    </gs-tab-panel>
+  </gs-tabs>
 </section>
 ```
 
@@ -134,8 +134,8 @@ screen readers. For a tab that shows only an icon, give it a `label`.
 
 ```html
 <!-- example: adornments -->
-<minnow-tabs label="Mail">
-  <minnow-tab slot="tab">
+<gs-tabs label="Mail">
+  <gs-tab slot="tab">
     <svg
       slot="start"
       aria-hidden="true"
@@ -148,15 +148,15 @@ screen readers. For a tab that shows only an icon, give it a `label`.
     </svg>
     Inbox
     <span slot="end">(3)</span>
-  </minnow-tab>
-  <minnow-tab slot="tab" label="Starred">
+  </gs-tab>
+  <gs-tab slot="tab" label="Starred">
     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
       <path d="M8 1.5l2 4.2 4.6.6-3.4 3.2.9 4.5L8 11.8 3.9 14l.9-4.5L1.4 6.3 6 5.7z" />
     </svg>
-  </minnow-tab>
-  <minnow-tab-panel><p>Three unread messages.</p></minnow-tab-panel>
-  <minnow-tab-panel><p>No starred messages.</p></minnow-tab-panel>
-</minnow-tabs>
+  </gs-tab>
+  <gs-tab-panel><p>Three unread messages.</p></gs-tab-panel>
+  <gs-tab-panel><p>No starred messages.</p></gs-tab-panel>
+</gs-tabs>
 ```
 
 ### Vertical
@@ -166,31 +166,31 @@ them. It suits settings pages with several sections.
 
 ```html
 <!-- example: vertical -->
-<minnow-tabs label="Settings" orientation="vertical" class="mn-width--full">
-  <minnow-tab slot="tab">General</minnow-tab>
-  <minnow-tab slot="tab">Privacy</minnow-tab>
-  <minnow-tab slot="tab">Notifications</minnow-tab>
-  <minnow-tab-panel>
-    <div class="mn-stack mn-gap--3">
-      <minnow-select name="language" label="Language">
-        <minnow-option selected>English (UK)</minnow-option>
-        <minnow-option>English (US)</minnow-option>
-        <minnow-option>Français</minnow-option>
-      </minnow-select>
-      <minnow-select name="time-zone" label="Time zone">
-        <minnow-option selected>London (GMT)</minnow-option>
-        <minnow-option>Paris (CET)</minnow-option>
-        <minnow-option>New York (EST)</minnow-option>
-      </minnow-select>
+<gs-tabs label="Settings" orientation="vertical" class="gs-width--full">
+  <gs-tab slot="tab">General</gs-tab>
+  <gs-tab slot="tab">Privacy</gs-tab>
+  <gs-tab slot="tab">Notifications</gs-tab>
+  <gs-tab-panel>
+    <div class="gs-stack gs-gap--3">
+      <gs-select name="language" label="Language">
+        <gs-option selected>English (UK)</gs-option>
+        <gs-option>English (US)</gs-option>
+        <gs-option>Français</gs-option>
+      </gs-select>
+      <gs-select name="time-zone" label="Time zone">
+        <gs-option selected>London (GMT)</gs-option>
+        <gs-option>Paris (CET)</gs-option>
+        <gs-option>New York (EST)</gs-option>
+      </gs-select>
     </div>
-  </minnow-tab-panel>
-  <minnow-tab-panel>
-    <minnow-switch name="profile-public" label="Show my boat on the berth map"></minnow-switch>
-  </minnow-tab-panel>
-  <minnow-tab-panel>
-    <minnow-switch name="tide-alerts" checked label="Tide alerts by email"></minnow-switch>
-  </minnow-tab-panel>
-</minnow-tabs>
+  </gs-tab-panel>
+  <gs-tab-panel>
+    <gs-switch name="profile-public" label="Show my boat on the berth map"></gs-switch>
+  </gs-tab-panel>
+  <gs-tab-panel>
+    <gs-switch name="tide-alerts" checked label="Tide alerts by email"></gs-switch>
+  </gs-tab-panel>
+</gs-tabs>
 ```
 
 ### Named by a heading
@@ -200,28 +200,28 @@ When the tabs have a visible title, point `labelledby` at it instead of repeatin
 ```html
 <!-- example: labelledby -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <h3 id="plan-title" style="margin: 0">Choose a plan</h3>
-  <minnow-tabs labelledby="plan-title">
-    <minnow-tab slot="tab">Monthly</minnow-tab>
-    <minnow-tab slot="tab" selected>Yearly</minnow-tab>
-    <minnow-tab-panel>
-      <div class="mn-stack mn-gap--2">
-        <p><span class="mn-text--2xl mn-weight--strong">€9</span> a month</p>
-        <p class="mn-fg--subtle">Cancel any time.</p>
-        <div><minnow-button variant="primary">Choose Monthly</minnow-button></div>
+  <gs-tabs labelledby="plan-title">
+    <gs-tab slot="tab">Monthly</gs-tab>
+    <gs-tab slot="tab" selected>Yearly</gs-tab>
+    <gs-tab-panel>
+      <div class="gs-stack gs-gap--2">
+        <p><span class="gs-text--2xl gs-weight--strong">€9</span> a month</p>
+        <p class="gs-fg--subtle">Cancel any time.</p>
+        <div><gs-button variant="primary">Choose Monthly</gs-button></div>
       </div>
-    </minnow-tab-panel>
-    <minnow-tab-panel>
-      <div class="mn-stack mn-gap--2">
-        <p><span class="mn-text--2xl mn-weight--strong">€90</span> a year</p>
-        <p class="mn-fg--subtle">Two months free compared with monthly.</p>
-        <div><minnow-button variant="primary">Choose Yearly</minnow-button></div>
+    </gs-tab-panel>
+    <gs-tab-panel>
+      <div class="gs-stack gs-gap--2">
+        <p><span class="gs-text--2xl gs-weight--strong">€90</span> a year</p>
+        <p class="gs-fg--subtle">Two months free compared with monthly.</p>
+        <div><gs-button variant="primary">Choose Yearly</gs-button></div>
       </div>
-    </minnow-tab-panel>
-  </minnow-tabs>
+    </gs-tab-panel>
+  </gs-tabs>
 </section>
 ```
 
@@ -235,14 +235,14 @@ tabs without waiting.
 
 ```html
 <!-- example: manual -->
-<minnow-tabs label="Reports" activation="manual">
-  <minnow-tab slot="tab">Daily</minnow-tab>
-  <minnow-tab slot="tab">Weekly</minnow-tab>
-  <minnow-tab slot="tab">Monthly</minnow-tab>
-  <minnow-tab-panel><p>Today's sales and visits.</p></minnow-tab-panel>
-  <minnow-tab-panel><p>This week compared with last week.</p></minnow-tab-panel>
-  <minnow-tab-panel><p>This month by day.</p></minnow-tab-panel>
-</minnow-tabs>
+<gs-tabs label="Reports" activation="manual">
+  <gs-tab slot="tab">Daily</gs-tab>
+  <gs-tab slot="tab">Weekly</gs-tab>
+  <gs-tab slot="tab">Monthly</gs-tab>
+  <gs-tab-panel><p>Today's sales and visits.</p></gs-tab-panel>
+  <gs-tab-panel><p>This week compared with last week.</p></gs-tab-panel>
+  <gs-tab-panel><p>This month by day.</p></gs-tab-panel>
+</gs-tabs>
 ```
 
 ### Disabled tab
@@ -253,14 +253,14 @@ be selected. Say why somewhere nearby.
 ```html
 <!-- example: disabled -->
 <div>
-  <minnow-tabs label="Order">
-    <minnow-tab slot="tab">Items</minnow-tab>
-    <minnow-tab slot="tab">Delivery</minnow-tab>
-    <minnow-tab slot="tab" disabled>Invoice</minnow-tab>
-    <minnow-tab-panel><p>Two items in your order.</p></minnow-tab-panel>
-    <minnow-tab-panel><p>Arrives Thursday.</p></minnow-tab-panel>
-    <minnow-tab-panel><p>Available once the order ships.</p></minnow-tab-panel>
-  </minnow-tabs>
+  <gs-tabs label="Order">
+    <gs-tab slot="tab">Items</gs-tab>
+    <gs-tab slot="tab">Delivery</gs-tab>
+    <gs-tab slot="tab" disabled>Invoice</gs-tab>
+    <gs-tab-panel><p>Two items in your order.</p></gs-tab-panel>
+    <gs-tab-panel><p>Arrives Thursday.</p></gs-tab-panel>
+    <gs-tab-panel><p>Available once the order ships.</p></gs-tab-panel>
+  </gs-tabs>
   <p style="font-size: 0.875em">The invoice is available once the order ships.</p>
 </div>
 ```
@@ -271,23 +271,23 @@ be selected. Say why somewhere nearby.
 <!-- example: theming-tokens -->
 <style>
   .bold-tabs {
-    --minnow-tab-indicator-width: 2px;
-    --minnow-tab-padding-inline: 1rem;
-    --minnow-tabs-gap: 0.5rem;
-    --minnow-tab-panel-padding: 1.5rem 0.5rem;
+    --gs-tab-indicator-width: 2px;
+    --gs-tab-padding-inline: 1rem;
+    --gs-tabs-gap: 0.5rem;
+    --gs-tab-panel-padding: 1.5rem 0.5rem;
   }
 </style>
-<minnow-tabs class="bold-tabs" label="Plans">
-  <minnow-tab slot="tab">Starter</minnow-tab>
-  <minnow-tab slot="tab">Team</minnow-tab>
-  <minnow-tab-panel><p>One person, unlimited projects.</p></minnow-tab-panel>
-  <minnow-tab-panel><p>Up to ten people.</p></minnow-tab-panel>
-</minnow-tabs>
+<gs-tabs class="bold-tabs" label="Plans">
+  <gs-tab slot="tab">Starter</gs-tab>
+  <gs-tab slot="tab">Team</gs-tab>
+  <gs-tab-panel><p>One person, unlimited projects.</p></gs-tab-panel>
+  <gs-tab-panel><p>Up to ten people.</p></gs-tab-panel>
+</gs-tabs>
 ```
 
 When you change colors, check that both selected and unselected tab text still have at least
 4.5:1 against what is behind them (the selected tab's key, and the track), and that the selected
-tab's edge (`--minnow-tab-indicator-color`) keeps 3:1 against the track (`--minnow-tabs-bg`).
+tab's edge (`--gs-tab-indicator-color`) keeps 3:1 against the track (`--gs-tabs-bg`).
 
 ### Theming with parts
 
@@ -295,25 +295,25 @@ tab's edge (`--minnow-tab-indicator-color`) keeps 3:1 against the track (`--minn
 <!-- example: theming-parts -->
 <style>
   .boxed-tabs::part(panels) {
-    border: 1px solid var(--minnow-color-border-subtle);
+    border: 1px solid var(--gs-color-border-subtle);
     border-block-start: none;
   }
   .boxed-tabs::part(tablist) {
-    border-block-end-color: var(--minnow-color-border);
+    border-block-end-color: var(--gs-color-border);
   }
 </style>
-<minnow-tabs class="boxed-tabs" label="Account">
-  <minnow-tab slot="tab">Profile</minnow-tab>
-  <minnow-tab slot="tab">Security</minnow-tab>
-  <minnow-tab-panel><p>Name and photo.</p></minnow-tab-panel>
-  <minnow-tab-panel><p>Password and two-step sign-in.</p></minnow-tab-panel>
-</minnow-tabs>
+<gs-tabs class="boxed-tabs" label="Account">
+  <gs-tab slot="tab">Profile</gs-tab>
+  <gs-tab slot="tab">Security</gs-tab>
+  <gs-tab-panel><p>Name and photo.</p></gs-tab-panel>
+  <gs-tab-panel><p>Password and two-step sign-in.</p></gs-tab-panel>
+</gs-tabs>
 ```
 
 ### Listening for changes
 
-`minnow-select` fires after the user selects a tab and its panel is shown;
-`minnow-before-select` fires before, and canceling it keeps the current tab. Selecting in code
+`gs-select` fires after the user selects a tab and its panel is shown;
+`gs-before-select` fires before, and canceling it keeps the current tab. Selecting in code
 (setting a tab's `selected`) fires neither.
 
 You can also veto a selection by canceling the tab's `click` (`event.preventDefault()`), as on
@@ -322,11 +322,11 @@ a [Button](/components/button/); a page `click` listener on the tab still reads 
 select.
 
 ```js
-const tabs = document.querySelector('minnow-tabs');
-tabs.addEventListener('minnow-select', (event) => {
+const tabs = document.querySelector('gs-tabs');
+tabs.addEventListener('gs-select', (event) => {
   console.log('Selected:', event.detail.index, event.detail.tab.textContent.trim());
 });
-tabs.addEventListener('minnow-before-select', (event) => {
+tabs.addEventListener('gs-before-select', (event) => {
   if (formHasUnsavedChanges()) event.preventDefault(); // stay on this tab
 });
 ```
@@ -334,7 +334,7 @@ tabs.addEventListener('minnow-before-select', (event) => {
 ## API
 
 The Custom Elements Manifest (`custom-elements.json`, from `npm run docs:manifest`) is the
-complete reference. Summary for `<minnow-tabs>`:
+complete reference. Summary for `<gs-tabs>`:
 
 | Property        | Attribute     | Type                         | Default        | Description                                                                                   |
 | --------------- | ------------- | ---------------------------- | -------------- | --------------------------------------------------------------------------------------------- |
@@ -344,10 +344,10 @@ complete reference. Summary for `<minnow-tabs>`:
 | `labelledby`    | `labelledby`  | `string`                     | none           | ID of a visible element that names the tablist. Wins over `label`.                            |
 | `selectedIndex` | none          | `number`                     | read-only      | Index of the selected tab, or -1.                                                             |
 
-Events: `minnow-before-select` (cancelable) and `minnow-select`, both with
+Events: `gs-before-select` (cancelable) and `gs-select`, both with
 `detail: { tab, index }`.
 
-## API: minnow-tab
+## API: gs-tab
 
 | Property   | Attribute  | Type      | Default | Description                                      |
 | ---------- | ---------- | --------- | ------- | ------------------------------------------------ |
@@ -355,7 +355,7 @@ Events: `minnow-before-select` (cancelable) and `minnow-select`, both with
 | `disabled` | `disabled` | `boolean` | `false` | Can be focused but not selected. Reflects.       |
 | `label`    | `label`    | `string`  | none    | Name for an icon-only tab; replaces the content. |
 
-## API: minnow-tab-panel
+## API: gs-tab-panel
 
 No properties. The default slot holds the panel's content.
 
@@ -381,8 +381,8 @@ No properties. The default slot holds the panel's content.
   so make sure people can see and fix any field that fails validation.
 - **Removing a tab** that has focus moves focus to the tab that replaces it. If you remove the
   last tab, move focus somewhere sensible first.
-- **Colors:** the tablist is a track (`--minnow-tabs-bg`) and the selected tab a raised key
-  (`--minnow-tab-bg-selected`); tab text uses the text tokens. Panels paint no background of their
+- **Colors:** the tablist is a track (`--gs-tabs-bg`) and the selected tab a raised key
+  (`--gs-tab-bg-selected`); tab text uses the text tokens. Panels paint no background of their
   own: they use the page's background and text color, like text does.
 - **Safari:** with default settings Safari leaves links out of the Tab order, so Tab may skip a
   panel's links there. The tabs and panels themselves are always reachable.

@@ -1,11 +1,11 @@
 import { css } from 'lit';
 
 /**
- * Styles for `<minnow-icon>` (icon.spec.md, Tokens and Theming, with amendment V4;
+ * Styles for `<gs-icon>` (icon.spec.md, Tokens and Theming, with amendment V4;
  * icon.visual.md sections 2–4 and 7). Every value is a component token with a semantic fallback
  * from src/tokens/tokens.css (CLAUDE.md section 4); `currentColor` is a keyword, not a raw value.
  *
- * Size: a square of `--minnow-icon-size` (1em, so it follows the text), never squeezed in a row.
+ * Size: a square of `--gs-icon-size` (1em, so it follows the text), never squeezed in a row.
  * The drawing fills the box; a loading or failed icon keeps the empty box.
  *
  * Right-to-left (decision G): `scale: -1 1` on `base` for `mirror` and for the directional
@@ -17,13 +17,13 @@ import { css } from 'lit';
  */
 export const styles = css`
   :host {
-    --_minnow-icon-size: var(--minnow-icon-size, var(--minnow-size-icon));
+    --_gs-icon-size: var(--gs-icon-size, var(--gs-size-icon));
     display: inline-block;
     flex-shrink: 0;
-    inline-size: var(--_minnow-icon-size);
-    block-size: var(--_minnow-icon-size);
-    color: var(--minnow-icon-color, currentColor);
-    vertical-align: var(--minnow-icon-vertical-align, var(--minnow-space-icon-baseline));
+    inline-size: var(--_gs-icon-size);
+    block-size: var(--_gs-icon-size);
+    color: var(--gs-icon-color, currentColor);
+    vertical-align: var(--gs-icon-vertical-align, var(--gs-space-icon-baseline));
   }
 
   :host([hidden]) {
@@ -45,7 +45,7 @@ export const styles = css`
 
   /* Built-in drawings only: files keep their own stroke (decision K). */
   .builtin [part='svg'] {
-    stroke-width: var(--minnow-icon-stroke-width, var(--minnow-stroke-width-icon));
+    stroke-width: var(--gs-icon-stroke-width, var(--gs-stroke-width-icon));
   }
 
   :host(:dir(rtl)[mirror]) [part='base'],

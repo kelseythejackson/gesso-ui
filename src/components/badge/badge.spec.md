@@ -1,4 +1,4 @@
-# `minnow-badge` specification
+# `gs-badge` specification
 
 **Status:** Stages 3–8 built 2026-12-07 (Stage 2 API and Stage 2b visual spec with amendments
 V1–V3 approved); Stage 9 (cross-browser and screen reader verification) next. The
@@ -20,8 +20,8 @@ the competitive review.
   ("Beta", "Overdue"), or a dot meaning "new". It does nothing when pressed.
 - Items marked **measured** were run on 2026-12-07 with Playwright 1.65 in Chromium, Firefox, and
   WebKit, with axe-core from `node_modules` (scripts: the session scratchpad, `badge-probe.mjs`
-  against the built `minnow-button`, and `badge-probe2.mjs` with a stand-in element rendering the
-  proposed shadow structure). Not Minnow badge code.
+  against the built `gs-button`, and `badge-probe2.mjs` with a stand-in element rendering the
+  proposed shadow structure). Not Gesso badge code.
 - Read: CLAUDE.md, `docs/backlog.md`, `docs/templates/component.spec.md`, `tag.spec.md` and
   `tag.ts` (tone converter, neutral default), `docs/text-field-type-variant.plan.md` section 3,
   `docs/guides/theming.md` section 5, `src/internal/variant.ts`, `src/internal/localize.ts`,
@@ -32,8 +32,8 @@ the competitive review.
 
 |                 |                                                                                                                                                                                                                                                                                                              |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Element         | `minnow-badge`                                                                                                                                                                                                                                                                                               |
-| Class           | `MinnowBadge`                                                                                                                                                                                                                                                                                                |
+| Element         | `gs-badge`                                                                                                                                                                                                                                                                                                   |
+| Class           | `GsBadge`                                                                                                                                                                                                                                                                                                    |
 | APG pattern     | None. A badge is static text; [WCAG 1.4.1 Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) and 1.4.11 govern it                                                                                                                                                                  |
 | Native element  | None with these semantics beyond a `<span>`. The gap it fills (CLAUDE.md section 1): capped, locale-formatted counts with the full value read, a screen reader text that replaces the shown text, dots that are never color alone, corner placement, and bounded attention motion, in one consistent element |
 | Form-associated | No                                                                                                                                                                                                                                                                                                           |
@@ -52,7 +52,7 @@ alone.
 **Non-goals**
 
 - Removable or fixed keyword labels. That's Tag (row 41; fixed tags are its decision G).
-- Anything pressable (filter chips, toggles). Use `minnow-button` with `aria-pressed`, Checkbox,
+- Anything pressable (filter chips, toggles). Use `gs-button` with `aria-pressed`, Checkbox,
   or Listbox.
 - Announcing a changed count. The page announces it if it matters (Accessibility analysis).
 - Attention motion that keeps going. Pulse and bounce run three times and stop (decision H).
@@ -76,12 +76,12 @@ alone.
 
 No APG pattern to deviate from. What the component deliberately doesn't do:
 
-| Not done                    | Reason                                                                                                                          | Source / evidence |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| No role, no live region     | A badge is text in its container's flow; a status role on every badge would announce changes the user didn't cause              | WCAG 4.1.3 intent |
-| No keys, not focusable      | Nothing to operate                                                                                                              | CLAUDE.md 3.4     |
-| No endless motion           | Motion over 5 s that starts on its own needs a pause control (2.2.2); three runs stop at 4.5 s (decision H)                     | WCAG 2.2.2        |
-| Doesn't position its target | Minnow writes nothing on the author's element; a corner badge needs the page to make its target a containing block (decision L) | CLAUDE.md 3.3     |
+| Not done                    | Reason                                                                                                                         | Source / evidence |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
+| No role, no live region     | A badge is text in its container's flow; a status role on every badge would announce changes the user didn't cause             | WCAG 4.1.3 intent |
+| No keys, not focusable      | Nothing to operate                                                                                                             | CLAUDE.md 3.4     |
+| No endless motion           | Motion over 5 s that starts on its own needs a pause control (2.2.2); three runs stop at 4.5 s (decision H)                    | WCAG 2.2.2        |
+| Doesn't position its target | Gesso writes nothing on the author's element; a corner badge needs the page to make its target a containing block (decision L) | CLAUDE.md 3.3     |
 
 ## Roles, states, and properties
 
@@ -121,10 +121,10 @@ control's keys alone.
   13.90:1 light. All from the `tokens.css` header; Stage 7 asserts them.
 - **Text spacing (1.4.12) and zoom:** no fixed heights; size comes from line height and padding.
 - **Updates:** a changed count is not announced. When it matters, the page announces it with
-  `minnow-alert polite` or its own status region; the docs show both. Attention motion is never the
+  `gs-alert polite` or its own status region; the docs show both. Attention motion is never the
   only sign of a change.
 - **Motion (2.2.2, 2.3.1, 2.3.3):** pulse and bounce stop within 5 seconds (three runs of
-  `--minnow-motion-duration-loop`, 1.5 s: 4.5 s); one cycle per 1.5 s is far under three flashes a
+  `--gs-motion-duration-loop`, 1.5 s: 4.5 s); one cycle per 1.5 s is far under three flashes a
   second. Under `prefers-reduced-motion: reduce` neither moves nor scales: both fade the ring in and
   out in place. This is the second exception to "nothing moves on its own" (`docs/guides/theming.md`
   section 5, decision G, applied 2026-12-07).
@@ -140,7 +140,7 @@ control's keys alone.
 | All (testing, shadow stylesheet media)    | WebKit keeps an old `prefers-reduced-motion` result for a shared sheet whose shadow roots are all gone                                      | The reduced-motion tests keep one badge connected for the whole file                                                                                                                   | Open (Stage 7)                           |
 | All (reflected properties)                | A non-null default (`max` 99) reflected from the constructor rewrites the author's attribute                                                | `useDefault: true` for `max`; `count`, `label`, `variant`, `attention` start `undefined`                                                                                               | Open (Stage 3)                           |
 | Forced colors (all components)            | WebKit's emulation keeps author colors; `box-shadow` computes to `none`                                                                     | The edge is a transparent border that forced colors draw; the ring is a border, not a shadow; dot `forced-color-adjust: none` with `CanvasText`, checked where `CSS.supports()` has it | Measured in Chromium, Firefox (stand-in) |
-| Button (sizes)                            | A child of `minnow-button` must not grow it; the page's line height leaks in                                                                | The badge uses the label-sm line height (1.25), not `inherit`; test in each button size under `line-height: 2`                                                                         | Open (Stage 7)                           |
+| Button (sizes)                            | A child of `gs-button` must not grow it; the page's line height leaks in                                                                    | The badge uses the label-sm line height (1.25), not `inherit`; test in each button size under `line-height: 2`                                                                         | Open (Stage 7)                           |
 | New                                       | Text rendered from `count` is in the shadow root, so `innerText`, find-in-page, and copy-paste miss it (**measured**: `innerText` "Inbox ") | Documented; a page that needs the number in light DOM writes it as content and caps it itself                                                                                          | Docs                                     |
 | New                                       | A corner badge inside an `overflow: hidden` box is clipped; its target must be positioned                                                   | Docs: `position: relative` on the target, outside any clipping box                                                                                                                     | Docs                                     |
 | New                                       | `translate` has no logical form                                                                                                             | The corner offset is mirrored with `:host(:dir(rtl))`; tested both ways                                                                                                                | Open                                     |
@@ -212,27 +212,27 @@ None. Native events pass through as from any element; a badge fires nothing of i
 
 ### Tokens
 
-Every token falls back to a semantic token; the tone blocks set private `--_minnow-badge-tone-*`
+Every token falls back to a semantic token; the tone blocks set private `--_gs-badge-tone-*`
 properties, so the component tokens still win.
 
-| Component token                                                                  | Semantic fallback                                                                            | Used for                        | Forced-colors value          |
-| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------- | ---------------------------- |
-| `--minnow-badge-bg`                                                              | `--minnow-color-surface-hover`; tone `-bg`; with `solid`, `*-solid-bg` (info: `info-border`) | Fill                            | `Canvas` (dot: `CanvasText`) |
-| `--minnow-badge-fg`                                                              | `--minnow-color-text`; tone `-fg`; with `solid`, `*-solid-fg` (info: `text-inverse`)         | Text                            | `CanvasText`                 |
-| `--minnow-badge-border-color`                                                    | `transparent`                                                                                | Edge (drawn by forced colors)   | `CanvasText`                 |
-| `--minnow-badge-border-width`                                                    | `--minnow-border-width`                                                                      | Edge                            | —                            |
-| `--minnow-badge-radius`                                                          | Half the one-line height (amendment V1)                                                      | Corners                         | —                            |
-| `--minnow-badge-padding-inline`                                                  | `--minnow-space-1`                                                                           | Inline padding                  | —                            |
-| `--minnow-badge-gap`                                                             | `--minnow-space-1`                                                                           | Between icon and text           | —                            |
-| `--minnow-badge-font-size` / `-line-height` / `-font-weight` / `-letter-spacing` | `--minnow-type-label-sm-*`                                                                   | Type (CLAUDE.md section 4)      | —                            |
-| `--minnow-badge-dot-size`                                                        | `--minnow-space-2`                                                                           | Dot diameter                    | —                            |
-| `--minnow-badge-pulse-color`                                                     | Tone `*-border`; neutral `--minnow-color-border`                                             | Ring                            | `CanvasText`                 |
-| `--minnow-badge-bounce-distance`                                                 | `--minnow-space-1`                                                                           | Hop height                      | —                            |
-| `--minnow-badge-ring-offset`                                                     | `--minnow-focus-ring-offset`                                                                 | Ring gap outside the badge (V3) | —                            |
-| `--minnow-badge-corner-outline-color`                                            | `--minnow-color-surface`                                                                     | Corner outline (V2)             | `Canvas`                     |
-| `--minnow-badge-corner-outline-width`                                            | 2 × `--minnow-border-width`                                                                  | Corner outline (V2)             | —                            |
+| Component token                                                              | Semantic fallback                                                                        | Used for                        | Forced-colors value          |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------- | ---------------------------- |
+| `--gs-badge-bg`                                                              | `--gs-color-surface-hover`; tone `-bg`; with `solid`, `*-solid-bg` (info: `info-border`) | Fill                            | `Canvas` (dot: `CanvasText`) |
+| `--gs-badge-fg`                                                              | `--gs-color-text`; tone `-fg`; with `solid`, `*-solid-fg` (info: `text-inverse`)         | Text                            | `CanvasText`                 |
+| `--gs-badge-border-color`                                                    | `transparent`                                                                            | Edge (drawn by forced colors)   | `CanvasText`                 |
+| `--gs-badge-border-width`                                                    | `--gs-border-width`                                                                      | Edge                            | —                            |
+| `--gs-badge-radius`                                                          | Half the one-line height (amendment V1)                                                  | Corners                         | —                            |
+| `--gs-badge-padding-inline`                                                  | `--gs-space-1`                                                                           | Inline padding                  | —                            |
+| `--gs-badge-gap`                                                             | `--gs-space-1`                                                                           | Between icon and text           | —                            |
+| `--gs-badge-font-size` / `-line-height` / `-font-weight` / `-letter-spacing` | `--gs-type-label-sm-*`                                                                   | Type (CLAUDE.md section 4)      | —                            |
+| `--gs-badge-dot-size`                                                        | `--gs-space-2`                                                                           | Dot diameter                    | —                            |
+| `--gs-badge-pulse-color`                                                     | Tone `*-border`; neutral `--gs-color-border`                                             | Ring                            | `CanvasText`                 |
+| `--gs-badge-bounce-distance`                                                 | `--gs-space-1`                                                                           | Hop height                      | —                            |
+| `--gs-badge-ring-offset`                                                     | `--gs-focus-ring-offset`                                                                 | Ring gap outside the badge (V3) | —                            |
+| `--gs-badge-corner-outline-color`                                            | `--gs-color-surface`                                                                     | Corner outline (V2)             | `Canvas`                     |
+| `--gs-badge-corner-outline-width`                                            | 2 × `--gs-border-width`                                                                  | Corner outline (V2)             | —                            |
 
-Motion reads `--minnow-motion-duration-loop` and `--minnow-motion-easing` directly (no component
+Motion reads `--gs-motion-duration-loop` and `--gs-motion-easing` directly (no component
 duration tokens, `docs/guides/theming.md` section 5). No new semantic tokens.
 
 ### Form behavior
@@ -241,19 +241,19 @@ Not form-associated: a badge has no value.
 
 ## Attention motion (decisions G, H, K, M)
 
-|                 | `attention="pulse"`                                                                  | `attention="bounce"`                                                                    |
-| --------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| What moves      | The `ring` part, a border twice the edge width, scaling 1 → 1.6 while fading 0.6 → 0 | The `base` part, `transform: translateY()` by `--minnow-badge-bounce-distance` and back |
-| Duration, count | `--minnow-motion-duration-loop` (1.5 s) × 3 = 4.5 s, then stops                      | The same                                                                                |
-| Easing          | `--minnow-motion-easing`                                                             | The same going up, `ease-in` coming down; still for the last third of each cycle        |
-| With `corner`   | The ring follows the badge                                                           | `transform` on `base` adds to the host's corner `translate`                             |
-| Reduced motion  | The ring stays at scale 1 and fades in and out, three times                          | Nothing moves; the ring fades instead                                                   |
-| Forced colors   | The ring is a border, drawn in `CanvasText`                                          | Unaffected                                                                              |
+|                 | `attention="pulse"`                                                                  | `attention="bounce"`                                                                |
+| --------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| What moves      | The `ring` part, a border twice the edge width, scaling 1 → 1.6 while fading 0.6 → 0 | The `base` part, `transform: translateY()` by `--gs-badge-bounce-distance` and back |
+| Duration, count | `--gs-motion-duration-loop` (1.5 s) × 3 = 4.5 s, then stops                          | The same                                                                            |
+| Easing          | `--gs-motion-easing`                                                                 | The same going up, `ease-in` coming down; still for the last third of each cycle    |
+| With `corner`   | The ring follows the badge                                                           | `transform` on `base` adds to the host's corner `translate`                         |
+| Reduced motion  | The ring stays at scale 1 and fades in and out, three times                          | Nothing moves; the ring fades instead                                               |
+| Forced colors   | The ring is a border, drawn in `CanvasText`                                          | Unaffected                                                                          |
 
 - Runs when the badge connects with `attention`, when `attention` changes, and on
   `replayAttention()` (the Web Animations API on the shadow parts: `cancel()` then `play()`).
   Nothing else restarts it: a changed `count` doesn't, so the page decides what's news.
-- `mn-loading` doesn't stop it (that gate covers the short and medium durations only).
+- `gs-loading` doesn't stop it (that gate covers the short and medium durations only).
 - Vertical writing modes: `translateY` moves physically up, along the line in vertical text.
   Accepted.
 
@@ -261,11 +261,11 @@ Not form-associated: a badge has no value.
 
 `badge.visual.md` open items 1–3, approved in chat ("Approve 1–3").
 
-| #   | Amendment                                                                                                                                                                                                                                    | Why                                                                                     |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| V1  | Long text wraps inside the badge (`max-inline-size: 100%`); `--minnow-badge-radius` falls back to half the one-line height instead of `--minnow-radius-full`, so one line is a pill and wrapped text has rounded corners. Counts never wrap. | WCAG 1.4.10 at 320px                                                                    |
-| V2  | A `corner` badge draws an outline in the page color (`--minnow-badge-corner-outline-color` → `--minnow-color-surface`, `-width` → 2 × `--minnow-border-width`), with `outline`, not a shadow, so forced colors keep it.                      | Danger on a primary button is 1.08:1 light, 1.44:1 dark without it; 5.08 / 5.94 with it |
-| V3  | The attention ring sits `--minnow-badge-ring-offset` (→ `--minnow-focus-ring-offset`, 2px) outside the badge.                                                                                                                                | On the edge, the reduced-motion fade is invisible on a solid badge                      |
+| #   | Amendment                                                                                                                                                                                                                            | Why                                                                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| V1  | Long text wraps inside the badge (`max-inline-size: 100%`); `--gs-badge-radius` falls back to half the one-line height instead of `--gs-radius-full`, so one line is a pill and wrapped text has rounded corners. Counts never wrap. | WCAG 1.4.10 at 320px                                                                    |
+| V2  | A `corner` badge draws an outline in the page color (`--gs-badge-corner-outline-color` → `--gs-color-surface`, `-width` → 2 × `--gs-border-width`), with `outline`, not a shadow, so forced colors keep it.                          | Danger on a primary button is 1.08:1 light, 1.44:1 dark without it; 5.08 / 5.94 with it |
+| V3  | The attention ring sits `--gs-badge-ring-offset` (→ `--gs-focus-ring-offset`, 2px) outside the badge.                                                                                                                                | On the edge, the reduced-motion fade is invisible on a solid badge                      |
 
 ## Lifecycle and reactivity
 
@@ -279,7 +279,7 @@ Not form-associated: a badge has no value.
 - Locale: the count is formatted with `Intl.NumberFormat` for the element's language
   (`LocalizeController`); the overflow text is the new `badgeOverflow` term, with
   `overflowFormatter` overriding it (CLAUDE.md section 6, "Built-in text"). Added to
-  `MinnowTranslationTerms`, the English, and `docs/localization.spec.md`.
+  `GsTranslationTerms`, the English, and `docs/localization.spec.md`.
 - `disconnectedCallback`: nothing to release (no listeners, observers, or timers).
 
 ## Theming, right-to-left, and motion
@@ -302,7 +302,7 @@ Not form-associated: a badge has no value.
   properties, `1lh`, Web Animations API. All in the supported engines (**verify** each at Stage 3
   against Baseline).
 - Before definition: slotted text shows as plain inline text; a `count` shows nothing. The docs'
-  no-JS recipe hides undefined badges (`minnow-badge:not(:defined)`), and recommend slotted text
+  no-JS recipe hides undefined badges (`gs-badge:not(:defined)`), and recommend slotted text
   when the number must show without JavaScript.
 
 ## Decisions carried over from A–H
@@ -327,12 +327,12 @@ Not form-associated: a badge has no value.
 | Automatic corner placement inside a button | The badge would have to style its parent; an explicit `corner` works on any element         |
 | Positioning the target for the author      | Writing `position` onto the author's element is not approved light-DOM writing (decision L) |
 | `size` attribute                           | No `size` attribute without a CLAUDE.md exception (section 6); type tokens size it          |
-| Extra hues beyond the tones                | The tone vocabulary covers meaning; decorative hues go through `--minnow-badge-bg` / `-fg`  |
+| Extra hues beyond the tones                | The tone vocabulary covers meaning; decorative hues go through `--gs-badge-bg` / `-fg`      |
 | An `offset` for the corner                 | `translate` on the host or `::part(base)` covers it; revisit if Stage 2b needs it           |
 
 ## Open questions for the reviewer
 
-1. **Decision I: element model.** Recommendation: `minnow-badge`, a generic host with a shadow root
+1. **Decision I: element model.** Recommendation: `gs-badge`, a generic host with a shadow root
    holding the shown text, the read text, and the ring; no role, not focusable, no events.
    Alternative: render nothing in the shadow root and style the light DOM, which can't do `count`
    or `label` without writing into the author's markup.
@@ -363,7 +363,7 @@ size interaction remain to verify.
 ## Build results (Stages 3–8, 2026-12-07)
 
 - **Files:** `badge.ts`, `badge.styles.ts`, `badge.test.ts` (31 tests, passing in Chromium,
-  Firefox, and WebKit), `badge.docs.md`; `minnow/badge` export; `badgeOverflow` locale term; docs
+  Firefox, and WebKit), `badge.docs.md`; `gesso/badge` export; `badgeOverflow` locale term; docs
   site entry (Content group).
 - **Names (Chromium, CDP, measured):** "Inbox 3", "Inbox 125 unread" (`count` 125 with `label`),
   "Inbox 125" (capped, no `label`), "Messages new" (dot with content), "Chat 2 unread" (`label`
@@ -377,7 +377,7 @@ size interaction remain to verify.
 - **Styles match `badge.visual.md`:** 19.5px tall under `line-height: 2`, one character a 19.5px
   circle, radius 9.75px, 8px dot, ring 4px outside the badge (2px offset plus 2px ring), corner
   outline 2px in `surface`, corner centered on the corner in both directions; a badge in a
-  `minnow-button` doesn't change its height. No differences to record.
+  `gs-button` doesn't change its height. No differences to record.
 - **Not automated:** Firefox and WebKit names, VoiceOver and NVDA reading, a real Windows Contrast
   theme, and Safari's reduced-motion re-evaluation with no badge on the page (Stage 9).
 

@@ -1,14 +1,14 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys } from '@web/test-runner-commands';
-import { MinnowFeed, type MinnowLoadEventDetail } from './feed.js';
-import { MinnowCard } from '../card/card.js';
+import { GsFeed, type GsLoadEventDetail } from './feed.js';
+import { GsCard } from '../card/card.js';
 import '../button/button.js';
 
-describe('minnow-feed (scaffold)', () => {
+describe('gs-feed (scaffold)', () => {
   it('registers, renders a slot, and has the defaults', async () => {
-    const el = await fixture<MinnowFeed>(html`<minnow-feed></minnow-feed>`);
-    await expect(customElements.get('minnow-feed') === MinnowFeed).to.equal(true);
+    const el = await fixture<GsFeed>(html`<gs-feed></gs-feed>`);
+    await expect(customElements.get('gs-feed') === GsFeed).to.equal(true);
     await expect(el.shadowRoot?.querySelector('[part="base"] slot') !== null).to.equal(true);
     await expect([el.complete, el.busy, el.loadThreshold, el.articles.length].join()).to.equal(
       'false,false,2,0',
@@ -19,15 +19,8 @@ describe('minnow-feed (scaffold)', () => {
   });
 
   it('reads its attributes', async () => {
-    const el = await fixture<MinnowFeed>(html`
-      <minnow-feed
-        label="News"
-        labelledby="t"
-        total="40"
-        complete
-        busy
-        load-threshold="5"
-      ></minnow-feed>
+    const el = await fixture<GsFeed>(html`
+      <gs-feed label="News" labelledby="t" total="40" complete busy load-threshold="5"></gs-feed>
     `);
     await expect(
       [el.label, el.labelledby, el.total, el.complete, el.busy, el.loadThreshold].join(),
@@ -41,26 +34,26 @@ describe('minnow-feed (scaffold)', () => {
     const warnings: string[] = [];
     const original = console.warn;
     console.warn = (msg: unknown) => warnings.push(String(msg));
-    const el = await fixture<MinnowFeed>(html`
-      <minnow-feed>
-        <minnow-card id="a"><h2 slot="heading">A</h2></minnow-card>
+    const el = await fixture<GsFeed>(html`
+      <gs-feed>
+        <gs-card id="a"><h2 slot="heading">A</h2></gs-card>
         <p>not a card</p>
-        <minnow-card id="b"><h2 slot="heading">B</h2></minnow-card>
-      </minnow-feed>
+        <gs-card id="b"><h2 slot="heading">B</h2></gs-card>
+      </gs-feed>
     `);
     console.warn = original;
-    await expect(warnings.filter((w) => w.startsWith('minnow-feed')).length).to.equal(1);
+    await expect(warnings.filter((w) => w.startsWith('gs-feed')).length).to.equal(1);
     await expect(el.articles.map((c) => c.id).join()).to.equal('a,b');
-    await expect(el.articles.every((c) => c instanceof MinnowCard)).to.equal(true);
+    await expect(el.articles.every((c) => c instanceof GsCard)).to.equal(true);
   });
 
   it('updateArticles sets busy during the change and always clears it', async () => {
-    const el = await fixture<MinnowFeed>(html`<minnow-feed></minnow-feed>`);
+    const el = await fixture<GsFeed>(html`<gs-feed></gs-feed>`);
     let during = false;
     await el.updateArticles(async () => {
       during = el.busy;
       await new Promise((r) => setTimeout(r));
-      el.append(document.createElement('minnow-card'));
+      el.append(document.createElement('gs-card'));
     });
     await expect([during, el.busy, el.articles.length].join()).to.equal('true,false,1');
     let threw = false;
@@ -81,22 +74,19 @@ const parts = (els: Element[] | readonly Element[] | null | undefined) =>
   (els ?? []).map((e) => e.id || e.localName).join('+');
 
 function card(id: string, extra = ''): string {
-  return `<minnow-card id="${id}" ${extra}><h3 slot="heading" id="${id}-h">Place ${id}</h3><p id="${id}-p">Good food</p><minnow-button slot="actions">Save</minnow-button></minnow-card>`;
+  return `<gs-card id="${id}" ${extra}><h3 slot="heading" id="${id}-h">Place ${id}</h3><p id="${id}-p">Good food</p><gs-button slot="actions">Save</gs-button></gs-card>`;
 }
 
-async function feed(
-  markup: string,
-  title = '<h2 id="feed-title">Reviews</h2>',
-): Promise<MinnowFeed> {
+async function feed(markup: string, title = '<h2 id="feed-title">Reviews</h2>'): Promise<GsFeed> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = `${title}${markup}`;
-  const el = wrapper.querySelector('minnow-feed')!;
+  const el = wrapper.querySelector('gs-feed')!;
   await el.updateComplete;
   return el;
 }
 
 /** Each card's role, position, set size, name, description, and tabindex. */
-function articles(el: MinnowFeed): string {
+function articles(el: GsFeed): string {
   return el.articles
     .map((c) => {
       const i = internalsOf(c);
@@ -113,9 +103,9 @@ function articles(el: MinnowFeed): string {
     .join(' ');
 }
 
-describe('minnow-feed semantics', () => {
+describe('gs-feed semantics', () => {
   it('the host is a feed named by labelledby, not busy', async () => {
-    const el = await feed(`<minnow-feed labelledby="feed-title">${card('a')}</minnow-feed>`);
+    const el = await feed(`<gs-feed labelledby="feed-title">${card('a')}</gs-feed>`);
     const i = internalsOf(el);
     await expect(
       [i.role, parts(i.ariaLabelledByElements), i.ariaLabel, i.ariaBusy].join('|'),
@@ -123,7 +113,7 @@ describe('minnow-feed semantics', () => {
   });
 
   it('label names it when there is no labelledby; labelledby wins', async () => {
-    const el = await feed(`<minnow-feed label="Latest reviews">${card('a')}</minnow-feed>`, '');
+    const el = await feed(`<gs-feed label="Latest reviews">${card('a')}</gs-feed>`, '');
     await expect(internalsOf(el).ariaLabel).to.equal('Latest reviews');
     el.labelledby = 'nope';
     await el.updateComplete;
@@ -132,7 +122,7 @@ describe('minnow-feed semantics', () => {
 
   it('each card is an article: position, unknown set size, named by its heading, described by its body, tabindex 0', async () => {
     const el = await feed(
-      `<minnow-feed labelledby="feed-title">${card('a')}${card('b')}${card('c')}</minnow-feed>`,
+      `<gs-feed labelledby="feed-title">${card('a')}${card('b')}${card('c')}</gs-feed>`,
     );
     await expect(articles(el)).to.equal(
       'a:article:1:-1:a-h:a-p:0 b:article:2:-1:b-h:b-p:0 c:article:3:-1:c-h:c-p:0',
@@ -140,9 +130,7 @@ describe('minnow-feed semantics', () => {
   });
 
   it('set size: total when set, else the loaded count once complete', async () => {
-    const el = await feed(
-      `<minnow-feed labelledby="feed-title">${card('a')}${card('b')}</minnow-feed>`,
-    );
+    const el = await feed(`<gs-feed labelledby="feed-title">${card('a')}${card('b')}</gs-feed>`);
     el.complete = true;
     await el.updateComplete;
     await expect(el.articles.map((c) => internalsOf(c).ariaSetSize).join()).to.equal('2,2');
@@ -152,7 +140,7 @@ describe('minnow-feed semantics', () => {
   });
 
   it('renumbers when cards are added at the start or the end', async () => {
-    const el = await feed(`<minnow-feed labelledby="feed-title">${card('b')}</minnow-feed>`);
+    const el = await feed(`<gs-feed labelledby="feed-title">${card('b')}</gs-feed>`);
     const tmp = document.createElement('div');
     tmp.innerHTML = card('a') + card('c');
     el.prepend(tmp.firstElementChild!);
@@ -166,7 +154,7 @@ describe('minnow-feed semantics', () => {
 
   it('a card that leaves the feed gets its own state back', async () => {
     const el = await feed(
-      `<minnow-feed labelledby="feed-title">${card('a')}${card('b', 'article tabindex="-1"')}</minnow-feed>`,
+      `<gs-feed labelledby="feed-title">${card('a')}${card('b', 'article tabindex="-1"')}</gs-feed>`,
     );
     const [a, b] = el.articles;
     await expect([a.getAttribute('tabindex'), b.getAttribute('tabindex')].join()).to.equal('0,-1');
@@ -192,7 +180,7 @@ describe('minnow-feed semantics', () => {
   });
 
   it('busy sets aria-busy, and updateArticles clears it', async () => {
-    const el = await feed(`<minnow-feed labelledby="feed-title">${card('a')}</minnow-feed>`);
+    const el = await feed(`<gs-feed labelledby="feed-title">${card('a')}</gs-feed>`);
     let during = '';
     await el.updateArticles(async () => {
       await el.updateComplete;
@@ -207,19 +195,17 @@ describe('minnow-feed semantics', () => {
     const original = console.warn;
     console.warn = (msg: unknown) => warnings.push(String(msg));
     try {
-      await feed(
-        `<minnow-feed labelledby="feed-title">${card('a')}<p>Loose text</p></minnow-feed>`,
-      );
-      await feed(`<minnow-feed labelledby="feed-title"><p>Again</p></minnow-feed>`);
+      await feed(`<gs-feed labelledby="feed-title">${card('a')}<p>Loose text</p></gs-feed>`);
+      await feed(`<gs-feed labelledby="feed-title"><p>Again</p></gs-feed>`);
     } finally {
       console.warn = original;
     }
     // The scaffold test above already logged the page's one warning.
-    await expect(warnings.filter((w) => w.startsWith('minnow-feed')).length).to.equal(0);
+    await expect(warnings.filter((w) => w.startsWith('gs-feed')).length).to.equal(0);
   });
 
   it('no role or aria attributes on the feed host or the cards', async () => {
-    const el = await feed(`<minnow-feed labelledby="feed-title">${card('a')}</minnow-feed>`);
+    const el = await feed(`<gs-feed labelledby="feed-title">${card('a')}</gs-feed>`);
     const attrs = [el, ...el.articles].flatMap((e) =>
       e.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-')),
     );
@@ -227,17 +213,17 @@ describe('minnow-feed semantics', () => {
   });
 });
 
-describe('minnow-feed axe', () => {
+describe('gs-feed axe', () => {
   it('passes: a named feed of three cards', async () => {
     const el = await feed(
-      `<minnow-feed labelledby="feed-title">${card('a')}${card('b')}${card('c')}</minnow-feed>`,
+      `<gs-feed labelledby="feed-title">${card('a')}${card('b')}${card('c')}</gs-feed>`,
     );
     await expect(el.parentElement).to.be.accessible();
   });
 
   it('passes: complete with a total, busy', async () => {
     const el = await feed(
-      `<minnow-feed label="Reviews" total="3" complete busy>${card('a')}${card('b')}${card('c')}</minnow-feed>`,
+      `<gs-feed label="Reviews" total="3" complete busy>${card('a')}${card('b')}${card('c')}</gs-feed>`,
       '',
     );
     await expect(el.parentElement).to.be.accessible();
@@ -254,17 +240,17 @@ function active(): string {
 async function page(markup: string) {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('minnow-feed')!;
+  const el = wrapper.querySelector('gs-feed')!;
   await el.updateComplete;
   return { wrapper, el };
 }
 
 const three = `<button id="before-1">B1</button><button id="before-2">B2</button>
   <h2 id="feed-title">Reviews</h2>
-  <minnow-feed labelledby="feed-title">${card('a')}${card('b')}${card('c')}</minnow-feed>
+  <gs-feed labelledby="feed-title">${card('a')}${card('b')}${card('c')}</gs-feed>
   <button id="after-1">A1</button><button id="after-2">A2</button>`;
 
-describe('minnow-feed keyboard', () => {
+describe('gs-feed keyboard', () => {
   it('Page Down and Page Up move focus between articles', async () => {
     const { el } = await page(three);
     el.articles[0].focus();
@@ -312,11 +298,11 @@ describe('minnow-feed keyboard', () => {
     await expect(active()).to.equal('before-2');
   });
 
-  it('Control + End reaches a Minnow component after the feed (focus delegated inside it)', async () => {
+  it('Control + End reaches a Gesso component after the feed (focus delegated inside it)', async () => {
     const { el } = await page(
-      `<minnow-feed label="Reviews">${card('a')}</minnow-feed><minnow-button id="mb">Next page</minnow-button>`,
+      `<gs-feed label="Reviews">${card('a')}</gs-feed><gs-button id="mb">Next page</gs-button>`,
     );
-    await customElements.whenDefined('minnow-button');
+    await customElements.whenDefined('gs-button');
     el.articles[0].focus();
     await sendKeys({ press: 'Control+End' });
     await expect(active()).to.equal('mb>button');
@@ -324,7 +310,7 @@ describe('minnow-feed keyboard', () => {
 
   it('a text field in an article keeps Page Up / Page Down', async () => {
     const { el } = await page(
-      `<minnow-feed label="Reviews">${card('a').replace('<p id="a-p">Good food</p>', '<p id="a-p"><input id="note" aria-label="Note" value="x"></p>')}${card('b')}</minnow-feed>`,
+      `<gs-feed label="Reviews">${card('a').replace('<p id="a-p">Good food</p>', '<p id="a-p"><input id="note" aria-label="Note" value="x"></p>')}${card('b')}</gs-feed>`,
     );
     el.querySelector<HTMLInputElement>('#note')!.focus();
     await sendKeys({ press: 'PageDown' });
@@ -334,9 +320,9 @@ describe('minnow-feed keyboard', () => {
   it('a widget that handles Page keys keeps them (a slider in an article)', async () => {
     await import('../slider/slider.js');
     const { el } = await page(
-      `<minnow-feed label="Reviews">${card('a').replace('<p id="a-p">Good food</p>', '<p id="a-p"><minnow-slider id="sl" label="Rating" value="50"></minnow-slider></p>')}${card('b')}</minnow-feed>`,
+      `<gs-feed label="Reviews">${card('a').replace('<p id="a-p">Good food</p>', '<p id="a-p"><gs-slider id="sl" label="Rating" value="50"></gs-slider></p>')}${card('b')}</gs-feed>`,
     );
-    const slider = el.querySelector('minnow-slider')!;
+    const slider = el.querySelector('gs-slider')!;
     await slider.updateComplete;
     slider.focus();
     await sendKeys({ press: 'PageUp' });
@@ -345,28 +331,28 @@ describe('minnow-feed keyboard', () => {
 
   it('Tab reaches each article, then what is inside it', async () => {
     const { wrapper } = await page(
-      `<button id="start">S</button><minnow-feed label="Reviews">${card('a')}${card('b')}</minnow-feed>`,
+      `<button id="start">S</button><gs-feed label="Reviews">${card('a')}${card('b')}</gs-feed>`,
     );
-    await customElements.whenDefined('minnow-button');
+    await customElements.whenDefined('gs-button');
     wrapper.querySelector<HTMLButtonElement>('#start')!.focus();
     const seen: string[] = [];
     for (let i = 0; i < 2; i++) {
       await sendKeys({ press: 'Tab' });
       seen.push(active());
     }
-    // The card, then its Save button (a minnow-button; Safari's defaults skip buttons).
+    // The card, then its Save button (a gs-button; Safari's defaults skip buttons).
     await expect(seen[0]).to.equal('a');
   });
 });
 
-describe('minnow-feed loading', () => {
-  it('fires minnow-load once when focus reaches the last articles, with the loaded count', async () => {
+describe('gs-feed loading', () => {
+  it('fires gs-load once when focus reaches the last articles, with the loaded count', async () => {
     const { el } = await page(
-      `<minnow-feed label="Reviews" load-threshold="1">${card('a')}${card('b')}${card('c')}</minnow-feed>`,
+      `<gs-feed label="Reviews" load-threshold="1">${card('a')}${card('b')}${card('c')}</gs-feed>`,
     );
     const loads: number[] = [];
-    el.addEventListener('minnow-load', (e) =>
-      loads.push((e as CustomEvent<MinnowLoadEventDetail>).detail.loaded),
+    el.addEventListener('gs-load', (e) =>
+      loads.push((e as CustomEvent<GsLoadEventDetail>).detail.loaded),
     );
     el.articles[0].focus();
     el.articles[1].focus();
@@ -379,10 +365,10 @@ describe('minnow-feed loading', () => {
 
   it('fires again only after more articles arrive', async () => {
     const { el } = await page(
-      `<minnow-feed label="Reviews" load-threshold="1">${card('a')}${card('b')}</minnow-feed>`,
+      `<gs-feed label="Reviews" load-threshold="1">${card('a')}${card('b')}</gs-feed>`,
     );
     let loads = 0;
-    el.addEventListener('minnow-load', () => loads++);
+    el.addEventListener('gs-load', () => loads++);
     el.articles[1].focus();
     const tmp = document.createElement('div');
     tmp.innerHTML = card('c');
@@ -396,11 +382,9 @@ describe('minnow-feed loading', () => {
 
   it('Page Down on the last article asks for more', async () => {
     // Busy while focus arrives, so focusing doesn't ask; then Page Down does.
-    const { el } = await page(
-      `<minnow-feed label="Reviews" busy>${card('a')}${card('b')}</minnow-feed>`,
-    );
+    const { el } = await page(`<gs-feed label="Reviews" busy>${card('a')}${card('b')}</gs-feed>`);
     let loads = 0;
-    el.addEventListener('minnow-load', () => loads++);
+    el.addEventListener('gs-load', () => loads++);
     el.articles[1].focus();
     el.busy = false;
     await el.updateComplete;
@@ -410,11 +394,9 @@ describe('minnow-feed loading', () => {
   });
 
   it('never fires while busy or once complete', async () => {
-    const { el } = await page(
-      `<minnow-feed label="Reviews" busy>${card('a')}${card('b')}</minnow-feed>`,
-    );
+    const { el } = await page(`<gs-feed label="Reviews" busy>${card('a')}${card('b')}</gs-feed>`);
     let loads = 0;
-    el.addEventListener('minnow-load', () => loads++);
+    el.addEventListener('gs-load', () => loads++);
     el.articles[1].focus();
     el.busy = false;
     el.complete = true;
@@ -427,9 +409,9 @@ describe('minnow-feed loading', () => {
   it('does not fire just because the end is in view when the page loads', async () => {
     let loads = 0;
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.addEventListener('minnow-load', () => loads++);
-    wrapper.innerHTML = `<minnow-feed label="Reviews">${card('a')}</minnow-feed>`;
-    await wrapper.querySelector('minnow-feed')!.updateComplete;
+    wrapper.addEventListener('gs-load', () => loads++);
+    wrapper.innerHTML = `<gs-feed label="Reviews">${card('a')}</gs-feed>`;
+    await wrapper.querySelector('gs-feed')!.updateComplete;
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     await expect(loads).to.equal(0);
   });
@@ -437,9 +419,9 @@ describe('minnow-feed loading', () => {
   it('fires when the user scrolls the end into view', async () => {
     let loads = 0;
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.addEventListener('minnow-load', () => loads++);
-    wrapper.innerHTML = `<minnow-feed label="Reviews">${card('a')}</minnow-feed>`;
-    await wrapper.querySelector('minnow-feed')!.updateComplete;
+    wrapper.addEventListener('gs-load', () => loads++);
+    wrapper.innerHTML = `<gs-feed label="Reviews">${card('a')}</gs-feed>`;
+    await wrapper.querySelector('gs-feed')!.updateComplete;
     window.dispatchEvent(new Event('scroll'));
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     await new Promise((r) => setTimeout(r, 50));
@@ -447,7 +429,7 @@ describe('minnow-feed loading', () => {
   });
 });
 
-describe('minnow-feed focus when articles are removed', () => {
+describe('gs-feed focus when articles are removed', () => {
   it("moves focus to the article now in the removed one's place", async () => {
     const { el } = await page(three);
     el.articles[1].focus();
@@ -465,7 +447,7 @@ describe('minnow-feed focus when articles are removed', () => {
   });
 });
 
-describe('minnow-feed styling', () => {
+describe('gs-feed styling', () => {
   before(async () => {
     if (document.querySelector('link[data-test-tokens]')) return;
     const link = document.createElement('link');
@@ -478,7 +460,7 @@ describe('minnow-feed styling', () => {
   });
 
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-minnow-theme');
+    document.documentElement.removeAttribute('data-gs-theme');
     await emulateMedia({ forcedColors: 'none' }).catch(() => undefined);
   });
 
@@ -522,7 +504,7 @@ describe('minnow-feed styling', () => {
 
   it('articles are stacked with the feed gap', async () => {
     const { el } = await page(
-      `<minnow-feed label="Reviews" style="--minnow-feed-gap: 20px">${card('a')}${card('b')}</minnow-feed>`,
+      `<gs-feed label="Reviews" style="--gs-feed-gap: 20px">${card('a')}${card('b')}</gs-feed>`,
     );
     const [a, b] = el.articles.map((c) => c.getBoundingClientRect());
     await expect(Math.round(b.top - a.bottom)).to.equal(20);
@@ -531,22 +513,20 @@ describe('minnow-feed styling', () => {
   it('a card focused with the keyboard draws a ring at 3:1, in light and dark', async () => {
     const results: string[] = [];
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-minnow-theme', theme);
-      const { el } = await page(`<minnow-feed label="Reviews">${card('a')}</minnow-feed>`);
+      document.documentElement.setAttribute('data-gs-theme', theme);
+      const { el } = await page(`<gs-feed label="Reviews">${card('a')}</gs-feed>`);
       const cardEl = el.articles[0];
       await tabTo(cardEl);
       const cs = getComputedStyle(base(cardEl));
       results.push(
-        `${theme}:${document.activeElement === cardEl}:${cs.outlineStyle}:${contrast(cs.outlineColor, resolve('var(--minnow-color-surface)')) >= 3}`,
+        `${theme}:${document.activeElement === cardEl}:${cs.outlineStyle}:${contrast(cs.outlineColor, resolve('var(--gs-color-surface)')) >= 3}`,
       );
     }
     await expect(results.join(' ')).to.equal('light:true:solid:true dark:true:solid:true');
   });
 
   it('no ring when the card is not focused, or outside a feed', async () => {
-    const { el } = await page(
-      `<minnow-feed label="Reviews">${card('a')}</minnow-feed>${card('z')}`,
-    );
+    const { el } = await page(`<gs-feed label="Reviews">${card('a')}</gs-feed>${card('z')}`);
     const outside = document.querySelector<HTMLElement>('#z')!;
     await expect(
       [
@@ -558,7 +538,7 @@ describe('minnow-feed styling', () => {
 
   it('the ring takes the card focus-ring tokens', async () => {
     const { el } = await page(
-      `<minnow-feed label="Reviews">${card('a', 'style="--minnow-card-focus-ring-color: rgb(1, 2, 3)"')}</minnow-feed>`,
+      `<gs-feed label="Reviews">${card('a', 'style="--gs-card-focus-ring-color: rgb(1, 2, 3)"')}</gs-feed>`,
     );
     await tabTo(el.articles[0]);
     await expect(getComputedStyle(base(el.articles[0])).outlineColor).to.equal('rgb(1, 2, 3)');
@@ -570,7 +550,7 @@ describe('minnow-feed styling', () => {
       () => false,
     );
     if (!supported || !matchMedia('(forced-colors: active)').matches) return;
-    const { el } = await page(`<minnow-feed label="Reviews">${card('a')}</minnow-feed>`);
+    const { el } = await page(`<gs-feed label="Reviews">${card('a')}</gs-feed>`);
     await tabTo(el.articles[0]);
     await expect(getComputedStyle(base(el.articles[0])).outlineColor).to.equal(
       resolve('Highlight'),
@@ -579,9 +559,9 @@ describe('minnow-feed styling', () => {
 
   it('passes axe with a focused article, in light and dark', async () => {
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-minnow-theme', theme);
+      document.documentElement.setAttribute('data-gs-theme', theme);
       const { wrapper, el } = await page(
-        `<div style="background: var(--minnow-color-surface); padding: 1rem"><h2 id="feed-title">Reviews</h2><minnow-feed labelledby="feed-title">${card('a')}${card('b')}</minnow-feed></div>`,
+        `<div style="background: var(--gs-color-surface); padding: 1rem"><h2 id="feed-title">Reviews</h2><gs-feed labelledby="feed-title">${card('a')}${card('b')}</gs-feed></div>`,
       );
       el.articles[0].focus();
       await expect(wrapper).to.be.accessible();
@@ -589,15 +569,13 @@ describe('minnow-feed styling', () => {
   });
 });
 
-describe('minnow-feed API and edge cases', () => {
-  it('minnow-load is a composed, bubbling CustomEvent with the loaded count', async () => {
+describe('gs-feed API and edge cases', () => {
+  it('gs-load is a composed, bubbling CustomEvent with the loaded count', async () => {
     const { wrapper, el } = await page(
-      `<minnow-feed label="R" load-threshold="1">${card('a')}</minnow-feed>`,
+      `<gs-feed label="R" load-threshold="1">${card('a')}</gs-feed>`,
     );
-    const events: CustomEvent<MinnowLoadEventDetail>[] = [];
-    wrapper.addEventListener('minnow-load', (e) =>
-      events.push(e as CustomEvent<MinnowLoadEventDetail>),
-    );
+    const events: CustomEvent<GsLoadEventDetail>[] = [];
+    wrapper.addEventListener('gs-load', (e) => events.push(e as CustomEvent<GsLoadEventDetail>));
     el.articles[0].focus();
     const e = events[0];
     await expect(
@@ -607,7 +585,7 @@ describe('minnow-feed API and edge cases', () => {
 
   it('changing label or labelledby renames the feed', async () => {
     const { el } = await page(
-      `<h2 id="t1">First</h2><h2 id="t2">Second</h2><minnow-feed labelledby="t1">${card('a')}</minnow-feed>`,
+      `<h2 id="t1">First</h2><h2 id="t2">Second</h2><gs-feed labelledby="t1">${card('a')}</gs-feed>`,
     );
     const i = internalsOf(el);
     const before = parts(i.ariaLabelledByElements);
@@ -624,10 +602,10 @@ describe('minnow-feed API and edge cases', () => {
 
   it('load-threshold sets how near the end focus must be', async () => {
     const { el } = await page(
-      `<minnow-feed label="R" load-threshold="3">${card('a')}${card('b')}${card('c')}${card('d')}</minnow-feed>`,
+      `<gs-feed label="R" load-threshold="3">${card('a')}${card('b')}${card('c')}${card('d')}</gs-feed>`,
     );
     let loads = 0;
-    el.addEventListener('minnow-load', () => loads++);
+    el.addEventListener('gs-load', () => loads++);
     el.articles[0].focus();
     const atFirst = loads;
     el.articles[1].focus();
@@ -636,8 +614,8 @@ describe('minnow-feed API and edge cases', () => {
 
   it('a card moved to another feed is numbered there and keeps its article state', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-feed id="f1" label="One">${card('a')}${card('b')}</minnow-feed><minnow-feed id="f2" label="Two">${card('c')}</minnow-feed>`;
-    const [f1, f2] = wrapper.querySelectorAll('minnow-feed');
+    wrapper.innerHTML = `<gs-feed id="f1" label="One">${card('a')}${card('b')}</gs-feed><gs-feed id="f2" label="Two">${card('c')}</gs-feed>`;
+    const [f1, f2] = wrapper.querySelectorAll('gs-feed');
     await Promise.all([f1.updateComplete, f2.updateComplete]);
     const moved = f1.articles[0];
     f2.append(moved);
@@ -660,8 +638,8 @@ describe('minnow-feed API and edge cases', () => {
     // Feeds hear about child changes in the order they were created, so the new feed (created
     // first) numbers the card before the old one notices it left.
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-feed id="f1" label="One">${card('a')}</minnow-feed><minnow-feed id="f2" label="Two">${card('b')}${card('c')}</minnow-feed>`;
-    const [f1, f2] = wrapper.querySelectorAll('minnow-feed');
+    wrapper.innerHTML = `<gs-feed id="f1" label="One">${card('a')}</gs-feed><gs-feed id="f2" label="Two">${card('b')}${card('c')}</gs-feed>`;
+    const [f1, f2] = wrapper.querySelectorAll('gs-feed');
     await Promise.all([f1.updateComplete, f2.updateComplete]);
     const moved = f2.articles[0];
     f1.append(moved);
@@ -675,9 +653,7 @@ describe('minnow-feed API and edge cases', () => {
   });
 
   it('a feed removed from the page and put back keeps numbering its cards', async () => {
-    const { wrapper, el } = await page(
-      `<minnow-feed label="R">${card('a')}${card('b')}</minnow-feed>`,
-    );
+    const { wrapper, el } = await page(`<gs-feed label="R">${card('a')}${card('b')}</gs-feed>`);
     el.remove();
     wrapper.append(el);
     const tmp = document.createElement('div');
@@ -691,23 +667,23 @@ describe('minnow-feed API and edge cases', () => {
   it('cards parsed before the feed is defined are upgraded and numbered', async () => {
     // Markup inserted in one go: the feed connects before its cards upgrade (CLAUDE.md 5).
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-feed label="R">${card('a')}${card('b')}</minnow-feed>`;
-    const el = wrapper.querySelector('minnow-feed')!;
+    wrapper.innerHTML = `<gs-feed label="R">${card('a')}${card('b')}</gs-feed>`;
+    const el = wrapper.querySelector('gs-feed')!;
     await el.updateComplete;
     await expect(el.articles.map((c) => internalsOf(c).ariaPosInSet).join()).to.equal('1,2');
   });
 
   it('an empty feed passes axe (it fills as articles load)', async () => {
     const { wrapper } = await page(
-      `<h2 id="t">Reviews</h2><minnow-feed labelledby="t" busy></minnow-feed>`,
+      `<h2 id="t">Reviews</h2><gs-feed labelledby="t" busy></gs-feed>`,
     );
     await expect(wrapper).to.be.accessible();
   });
 
   it('passes axe right-to-left', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div dir="rtl" lang="ar"></div>`);
-    wrapper.innerHTML = `<h2 id="t">مراجعات</h2><minnow-feed labelledby="t"><minnow-card><h3 slot="heading">مطعم</h3><p>طعام جيد</p></minnow-card></minnow-feed>`;
-    await wrapper.querySelector('minnow-feed')!.updateComplete;
+    wrapper.innerHTML = `<h2 id="t">مراجعات</h2><gs-feed labelledby="t"><gs-card><h3 slot="heading">مطعم</h3><p>طعام جيد</p></gs-card></gs-feed>`;
+    await wrapper.querySelector('gs-feed')!.updateComplete;
     await expect(wrapper).to.be.accessible();
   });
 });

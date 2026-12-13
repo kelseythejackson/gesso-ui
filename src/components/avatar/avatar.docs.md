@@ -1,6 +1,6 @@
 # Avatar
 
-`<minnow-avatar>` is a small round (or rounded-square) picture of a person, a team, or an account.
+`<gs-avatar>` is a small round (or rounded-square) picture of a person, a team, or an account.
 It shows a photo when there is one, the person's initials while the photo loads or when there
 isn't one, and a person icon when there are no initials. It can carry a [Badge](/components/badge/)
 for a presence dot or an unread count.
@@ -16,46 +16,46 @@ Specification and design decisions: [`avatar.spec.md`](./avatar.spec.md). Visual
 ```html
 <!-- example: hero -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Crew of Sea Otter</strong>
-  <ul class="mn-reset-list mn-stack mn-gap--3">
-    <li class="mn-cluster mn-gap--3 mn-align--center">
-      <minnow-avatar
+  <ul class="gs-reset-list gs-stack gs-gap--3">
+    <li class="gs-cluster gs-gap--3 gs-align--center">
+      <gs-avatar
         label="Ada Moreno"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23cfe5da'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%231f6f52'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23c68863'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%233b2a20'/%3E%3C/svg%3E"
       >
-        <minnow-badge slot="badge" dot variant="success" label="Online"></minnow-badge>
-      </minnow-avatar>
-      <div class="mn-stack mn-gap--1" style="flex: 1">
+        <gs-badge slot="badge" dot variant="success" label="Online"></gs-badge>
+      </gs-avatar>
+      <div class="gs-stack gs-gap--1" style="flex: 1">
         <span>Ada Moreno</span>
-        <span class="mn-fg--subtle mn-text--sm">Skipper</span>
+        <span class="gs-fg--subtle gs-text--sm">Skipper</span>
       </div>
     </li>
-    <li class="mn-cluster mn-gap--3 mn-align--center">
-      <minnow-avatar label="Sam Rivera">
-        <minnow-badge slot="badge" variant="danger" solid count="3" label="3 unread"></minnow-badge>
-      </minnow-avatar>
-      <div class="mn-stack mn-gap--1" style="flex: 1">
+    <li class="gs-cluster gs-gap--3 gs-align--center">
+      <gs-avatar label="Sam Rivera">
+        <gs-badge slot="badge" variant="danger" solid count="3" label="3 unread"></gs-badge>
+      </gs-avatar>
+      <div class="gs-stack gs-gap--1" style="flex: 1">
         <span>Sam Rivera</span>
-        <span class="mn-fg--subtle mn-text--sm">Mate</span>
+        <span class="gs-fg--subtle gs-text--sm">Mate</span>
       </div>
     </li>
-    <li class="mn-cluster mn-gap--3 mn-align--center">
-      <minnow-avatar
+    <li class="gs-cluster gs-gap--3 gs-align--center">
+      <gs-avatar
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23dbe3f4'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%233451a1'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23f1c9a5'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%231d1d1f'/%3E%3C/svg%3E"
-      ></minnow-avatar>
-      <div class="mn-stack mn-gap--1" style="flex: 1">
+      ></gs-avatar>
+      <div class="gs-stack gs-gap--1" style="flex: 1">
         <span>Kai Tanaka</span>
-        <span class="mn-fg--subtle mn-text--sm">Crew</span>
+        <span class="gs-fg--subtle gs-text--sm">Crew</span>
       </div>
     </li>
-    <li class="mn-cluster mn-gap--3 mn-align--center">
-      <minnow-avatar initials="HO" shape="square"></minnow-avatar>
-      <div class="mn-stack mn-gap--1" style="flex: 1">
+    <li class="gs-cluster gs-gap--3 gs-align--center">
+      <gs-avatar initials="HO" shape="square"></gs-avatar>
+      <div class="gs-stack gs-gap--1" style="flex: 1">
         <span>Harbour office</span>
-        <span class="mn-fg--subtle mn-text--sm">Contact</span>
+        <span class="gs-fg--subtle gs-text--sm">Contact</span>
       </div>
     </li>
   </ul>
@@ -67,11 +67,11 @@ Specification and design decisions: [`avatar.spec.md`](./avatar.spec.md). Visual
 With a bundler:
 
 ```js
-import 'minnow/avatar'; // registers <minnow-avatar>
+import 'gesso/avatar'; // registers <gs-avatar>
 ```
 
 ```html
-<minnow-avatar label="Ana Silva" src="/people/ana-silva.jpg"></minnow-avatar>
+<gs-avatar label="Ana Silva" src="/people/ana-silva.jpg"></gs-avatar>
 ```
 
 Until the photo loads, and if it fails, the avatar shows "AS", taken from `label`. Screen readers
@@ -80,8 +80,8 @@ read "Ana Silva, image" in every case.
 ### Avatar or something else?
 
 - **Avatar** for a person's or team's picture that needs a fallback, initials, or a badge.
-- **A native `<img>`** with the [frame utilities](/utilities/#frame) (`mn-frame mn-frame--1x1
-mn-rounded--full`) for a round picture that will always load and needs no fallback.
+- **A native `<img>`** with the [frame utilities](/utilities/#frame) (`gs-frame gs-frame--1x1
+gs-rounded--full`) for a round picture that will always load and needs no fallback.
 - **[Badge](/components/badge/)** on its own for a status with no picture.
 
 ### Plain HTML setup
@@ -102,32 +102,32 @@ choose them yourself.
 ```html
 <!-- example: initials -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Comments</strong>
-  <ul class="mn-reset-list mn-stack mn-gap--3">
-    <li class="mn-cluster mn-gap--3 mn-align--center">
-      <minnow-avatar label="Ana Silva"></minnow-avatar>
-      <div class="mn-stack mn-gap--1" style="flex: 1">
+  <ul class="gs-reset-list gs-stack gs-gap--3">
+    <li class="gs-cluster gs-gap--3 gs-align--center">
+      <gs-avatar label="Ana Silva"></gs-avatar>
+      <div class="gs-stack gs-gap--1" style="flex: 1">
         <span>Ana Silva · 2 h</span>
-        <span class="mn-fg--subtle mn-text--sm"
+        <span class="gs-fg--subtle gs-text--sm"
           >Can we move to berth C14 for the extra length?</span
         >
       </div>
     </li>
-    <li class="mn-cluster mn-gap--3 mn-align--center">
-      <minnow-avatar label="Bo Li"></minnow-avatar>
-      <div class="mn-stack mn-gap--1" style="flex: 1">
+    <li class="gs-cluster gs-gap--3 gs-align--center">
+      <gs-avatar label="Bo Li"></gs-avatar>
+      <div class="gs-stack gs-gap--1" style="flex: 1">
         <span>Bo Li · 1 h</span>
-        <span class="mn-fg--subtle mn-text--sm">C14 is free from Friday.</span>
+        <span class="gs-fg--subtle gs-text--sm">C14 is free from Friday.</span>
       </div>
     </li>
-    <li class="mn-cluster mn-gap--3 mn-align--center">
-      <minnow-avatar label="María José García" initials="MJ"></minnow-avatar>
-      <div class="mn-stack mn-gap--1" style="flex: 1">
+    <li class="gs-cluster gs-gap--3 gs-align--center">
+      <gs-avatar label="María José García" initials="MJ"></gs-avatar>
+      <div class="gs-stack gs-gap--1" style="flex: 1">
         <span>María José García · now</span>
-        <span class="mn-fg--subtle mn-text--sm">Thanks, booked.</span>
+        <span class="gs-fg--subtle gs-text--sm">Thanks, booked.</span>
       </div>
     </li>
   </ul>
@@ -145,29 +145,29 @@ shape.
 
 ```html
 <!-- example: photos -->
-<section class="mn-stack mn-gap--3 mn-width--full">
+<section class="gs-stack gs-gap--3 gs-width--full">
   <strong>Harbour team</strong>
-  <ul class="mn-grid mn-grid--cols-3 mn-gap--3 mn-reset-list" role="list">
-    <li class="mn-stack mn-gap--1 mn-align--center">
-      <minnow-avatar
+  <ul class="gs-grid gs-grid--cols-3 gs-gap--3 gs-reset-list" role="list">
+    <li class="gs-stack gs-gap--1 gs-align--center">
+      <gs-avatar
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23f4e3d0'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%238a4b2a'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23e8b896'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%239a9a9a'/%3E%3C/svg%3E"
-        style="--minnow-avatar-size: 64px"
-      ></minnow-avatar>
-      <span>Grace Hopper</span><span class="mn-fg--subtle mn-text--sm">Harbour master</span>
+        style="--gs-avatar-size: 64px"
+      ></gs-avatar>
+      <span>Grace Hopper</span><span class="gs-fg--subtle gs-text--sm">Harbour master</span>
     </li>
-    <li class="mn-stack mn-gap--1 mn-align--center">
-      <minnow-avatar
+    <li class="gs-stack gs-gap--1 gs-align--center">
+      <gs-avatar
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23e6e0f4'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%235a3f9a'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23a86f4c'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%232a1d14'/%3E%3C/svg%3E"
-        style="--minnow-avatar-size: 64px"
-      ></minnow-avatar>
-      <span>Tom Ellis</span><span class="mn-fg--subtle mn-text--sm">Dock hand</span>
+        style="--gs-avatar-size: 64px"
+      ></gs-avatar>
+      <span>Tom Ellis</span><span class="gs-fg--subtle gs-text--sm">Dock hand</span>
     </li>
-    <li class="mn-stack mn-gap--1 mn-align--center">
-      <minnow-avatar
+    <li class="gs-stack gs-gap--1 gs-align--center">
+      <gs-avatar
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23f4dbe0'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%23a13451'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23f1c9a5'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%23b3542a'/%3E%3C/svg%3E"
-        style="--minnow-avatar-size: 64px"
-      ></minnow-avatar>
-      <span>Lena Park</span><span class="mn-fg--subtle mn-text--sm">Office</span>
+        style="--gs-avatar-size: 64px"
+      ></gs-avatar>
+      <span>Lena Park</span><span class="gs-fg--subtle gs-text--sm">Office</span>
     </li>
   </ul>
 </section>
@@ -184,26 +184,26 @@ workspaces.
 ```html
 <!-- example: shapes -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Your clubs</strong>
-  <ul class="mn-reset-list mn-stack mn-gap--3">
-    <li class="mn-cluster mn-gap--3 mn-align--center">
-      <minnow-avatar initials="PS" shape="square"></minnow-avatar>
-      <div class="mn-stack mn-gap--1" style="flex: 1">
+  <ul class="gs-reset-list gs-stack gs-gap--3">
+    <li class="gs-cluster gs-gap--3 gs-align--center">
+      <gs-avatar initials="PS" shape="square"></gs-avatar>
+      <div class="gs-stack gs-gap--1" style="flex: 1">
         <span>Penzance Sailing Club</span>
-        <span class="mn-fg--subtle mn-text--sm">312 members</span>
+        <span class="gs-fg--subtle gs-text--sm">312 members</span>
       </div>
     </li>
-    <li class="mn-cluster mn-gap--3 mn-align--center">
-      <minnow-avatar
+    <li class="gs-cluster gs-gap--3 gs-align--center">
+      <gs-avatar
         shape="square"
         src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 80 80%27%3E%3Crect width=%2780%27 height=%2780%27 fill=%27%231e2a44%27/%3E%3Ccircle cx=%2740%27 cy=%2736%27 r=%2714%27 fill=%27%23f4c542%27/%3E%3Crect y=%2756%27 width=%2780%27 height=%2724%27 fill=%27%23233a5a%27/%3E%3C/svg%3E"
-      ></minnow-avatar>
-      <div class="mn-stack mn-gap--1" style="flex: 1">
+      ></gs-avatar>
+      <div class="gs-stack gs-gap--1" style="flex: 1">
         <span>Night watch</span>
-        <span class="mn-fg--subtle mn-text--sm">Team · 6 people</span>
+        <span class="gs-fg--subtle gs-text--sm">Team · 6 people</span>
       </div>
     </li>
   </ul>
@@ -212,21 +212,21 @@ workspaces.
 
 ### Sizes
 
-The size comes from `--minnow-avatar-size` (40px by default). Initials and the icon scale with it;
+The size comes from `--gs-avatar-size` (40px by default). Initials and the icon scale with it;
 initials never go below 12px.
 
 ```html
 <!-- example: sizes -->
-<p class="mn-cluster">
-  <minnow-avatar label="Ana Silva" style="--minnow-avatar-size: 24px"></minnow-avatar>
-  <minnow-avatar label="Ana Silva" style="--minnow-avatar-size: 32px"></minnow-avatar>
-  <minnow-avatar label="Ana Silva"></minnow-avatar>
-  <minnow-avatar label="Ana Silva" style="--minnow-avatar-size: 56px"></minnow-avatar>
-  <minnow-avatar
+<p class="gs-cluster">
+  <gs-avatar label="Ana Silva" style="--gs-avatar-size: 24px"></gs-avatar>
+  <gs-avatar label="Ana Silva" style="--gs-avatar-size: 32px"></gs-avatar>
+  <gs-avatar label="Ana Silva"></gs-avatar>
+  <gs-avatar label="Ana Silva" style="--gs-avatar-size: 56px"></gs-avatar>
+  <gs-avatar
     label="Ana Silva"
-    style="--minnow-avatar-size: 80px"
+    style="--gs-avatar-size: 80px"
     src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23cfe5da'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%231f6f52'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23c68863'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%233b2a20'/%3E%3C/svg%3E"
-  ></minnow-avatar>
+  ></gs-avatar>
 </p>
 ```
 
@@ -239,39 +239,39 @@ and give a dot words with `label`. The badge is read after the avatar's name ("A
 ```html
 <!-- example: presence-and-counts -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Messages</strong>
-  <ul class="mn-reset-list mn-stack mn-gap--3">
-    <li class="mn-cluster mn-gap--3 mn-align--center">
-      <minnow-avatar
+  <ul class="gs-reset-list gs-stack gs-gap--3">
+    <li class="gs-cluster gs-gap--3 gs-align--center">
+      <gs-avatar
         label="Grace Hopper"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23f4e3d0'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%238a4b2a'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23e8b896'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%239a9a9a'/%3E%3C/svg%3E"
       >
-        <minnow-badge slot="badge" dot variant="success" label="Online"></minnow-badge>
-      </minnow-avatar>
-      <div class="mn-stack mn-gap--1" style="flex: 1">
+        <gs-badge slot="badge" dot variant="success" label="Online"></gs-badge>
+      </gs-avatar>
+      <div class="gs-stack gs-gap--1" style="flex: 1">
         <span>Grace Hopper</span>
-        <span class="mn-fg--subtle mn-text--sm">Lamps are fixed</span>
+        <span class="gs-fg--subtle gs-text--sm">Lamps are fixed</span>
       </div>
     </li>
-    <li class="mn-cluster mn-gap--3 mn-align--center">
-      <minnow-avatar label="Night watch" initials="NW" shape="square">
-        <minnow-badge slot="badge" dot variant="warning" label="Away"></minnow-badge>
-      </minnow-avatar>
-      <div class="mn-stack mn-gap--1" style="flex: 1">
+    <li class="gs-cluster gs-gap--3 gs-align--center">
+      <gs-avatar label="Night watch" initials="NW" shape="square">
+        <gs-badge slot="badge" dot variant="warning" label="Away"></gs-badge>
+      </gs-avatar>
+      <div class="gs-stack gs-gap--1" style="flex: 1">
         <span>Night watch</span>
-        <span class="mn-fg--subtle mn-text--sm">Gate code changed</span>
+        <span class="gs-fg--subtle gs-text--sm">Gate code changed</span>
       </div>
     </li>
-    <li class="mn-cluster mn-gap--3 mn-align--center">
-      <minnow-avatar label="Bo Li">
-        <minnow-badge slot="badge" variant="danger" solid count="2" label="2 unread"></minnow-badge>
-      </minnow-avatar>
-      <div class="mn-stack mn-gap--1" style="flex: 1">
+    <li class="gs-cluster gs-gap--3 gs-align--center">
+      <gs-avatar label="Bo Li">
+        <gs-badge slot="badge" variant="danger" solid count="2" label="2 unread"></gs-badge>
+      </gs-avatar>
+      <div class="gs-stack gs-gap--1" style="flex: 1">
         <span>Bo Li</span>
-        <span class="mn-fg--subtle mn-text--sm">See you Friday</span>
+        <span class="gs-fg--subtle gs-text--sm">See you Friday</span>
       </div>
     </li>
   </ul>
@@ -289,7 +289,7 @@ icon: a robot for a bot account, a building for a company. `label` still names t
 
 ```html
 <!-- example: your-own-icon -->
-<minnow-avatar label="Build bot">
+<gs-avatar label="Build bot">
   <svg
     slot="icon"
     aria-hidden="true"
@@ -302,7 +302,7 @@ icon: a robot for a bot account, a building for a company. `label` still names t
     <rect x="3" y="5" width="10" height="8" rx="2" />
     <path d="M8 2.5V5M6 9h.01M10 9h.01" />
   </svg>
-</minnow-avatar>
+</gs-avatar>
 ```
 
 ### When the photo fails
@@ -312,9 +312,9 @@ or `initials`, a person icon is shown instead.
 
 ```html
 <!-- example: when-the-photo-fails -->
-<p class="mn-cluster">
-  <minnow-avatar label="Ana Silva" src="https://example.invalid/ana.jpg"></minnow-avatar>
-  <minnow-avatar src="https://example.invalid/unknown.jpg"></minnow-avatar>
+<p class="gs-cluster">
+  <gs-avatar label="Ana Silva" src="https://example.invalid/ana.jpg"></gs-avatar>
+  <gs-avatar src="https://example.invalid/unknown.jpg"></gs-avatar>
 </p>
 ```
 
@@ -326,17 +326,17 @@ When the name is written beside the avatar, leave `label` off, so the name isn't
 ```html
 <!-- example: decorative-next-to-a-name -->
 <article
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Harbour notice</strong>
-  <div class="mn-cluster mn-gap--2 mn-align--center">
-    <minnow-avatar
+  <div class="gs-cluster gs-gap--2 gs-align--center">
+    <gs-avatar
       initials="AS"
       src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23cfe5da'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%231f6f52'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23c68863'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%233b2a20'/%3E%3C/svg%3E"
-    ></minnow-avatar>
+    ></gs-avatar>
     <span>Ana Silva</span>
-    <span class="mn-fg--subtle mn-text--sm">· 3 December</span>
+    <span class="gs-fg--subtle gs-text--sm">· 3 December</span>
   </div>
   <p>The fuel dock closes at 16:00 on Sunday for maintenance.</p>
 </article>
@@ -346,55 +346,55 @@ When the name is written beside the avatar, leave `label` off, so the name isn't
 
 Wrap the avatar to make it do something. The avatar's `label` becomes part of the control's name,
 so write it to read well there ("Account: Ana Silva"). Inside a [Button](/components/button/), set
-`--minnow-avatar-size: 1.5em` so the button keeps its height at every size.
+`--gs-avatar-size: 1.5em` so the button keeps its height at every size.
 
 ```html
 <!-- example: in-a-link-or-a-button -->
 <header
-  class="mn-split mn-align--center mn-border mn-rounded--md mn-width--full"
+  class="gs-split gs-align--center gs-border gs-rounded--md gs-width--full"
   style="padding: 0.75rem 1rem"
 >
   <strong>Harbourline</strong>
-  <div class="mn-cluster mn-gap--2 mn-align--center">
-    <a href="#profile" class="mn-rounded--full">
-      <minnow-avatar
+  <div class="gs-cluster gs-gap--2 gs-align--center">
+    <a href="#profile" class="gs-rounded--full">
+      <gs-avatar
         label="Profile: Ana Silva"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23cfe5da'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%231f6f52'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23c68863'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%233b2a20'/%3E%3C/svg%3E"
-      ></minnow-avatar>
+      ></gs-avatar>
     </a>
-    <minnow-button size="s">
-      <minnow-avatar
-        style="--minnow-avatar-size: 1.5em"
+    <gs-button size="s">
+      <gs-avatar
+        style="--gs-avatar-size: 1.5em"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23dbe3f4'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%233451a1'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23f1c9a5'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%231d1d1f'/%3E%3C/svg%3E"
-      ></minnow-avatar>
+      ></gs-avatar>
       Kai
-    </minnow-button>
-    <minnow-button>
-      <minnow-avatar
+    </gs-button>
+    <gs-button>
+      <gs-avatar
         slot="start"
         label="Account: Ana Silva"
-        style="--minnow-avatar-size: 1.5em"
-      ></minnow-avatar>
-    </minnow-button>
+        style="--gs-avatar-size: 1.5em"
+      ></gs-avatar>
+    </gs-button>
   </div>
 </header>
 ```
 
 In the second button the name is written out, so the avatar is decorative. The link draws its
-focus ring around the avatar; give it a full radius (`mn-rounded--full`) so the ring follows the
+focus ring around the avatar; give it a full radius (`gs-rounded--full`) so the ring follows the
 circle.
 
 ### Following the load
 
 The avatar fires `load` and `error` when its photo loads or fails, like a native `<img>` (they
 don't bubble). `status` is `empty`, `loading`, `loaded`, or `error`, and the same names are
-custom states for CSS (`minnow-avatar:state(error)`).
+custom states for CSS (`gs-avatar:state(error)`).
 
 ```html
 <!-- example: following-the-load -->
-<minnow-avatar id="watched" label="Bo Li"></minnow-avatar>
-<minnow-button id="load-photo">Load the photo</minnow-button>
-<minnow-button id="break-photo">Load a broken photo</minnow-button>
+<gs-avatar id="watched" label="Bo Li"></gs-avatar>
+<gs-button id="load-photo">Load the photo</gs-button>
+<gs-button id="break-photo">Load a broken photo</gs-button>
 <p id="load-status" role="status">Status: empty</p>
 <script>
   const avatar = document.querySelector('#watched');
@@ -432,36 +432,36 @@ overlapping circles stay apart.
     padding: 0;
   }
   .people li + li {
-    margin-inline-start: calc(-1 * var(--minnow-space-2));
+    margin-inline-start: calc(-1 * var(--gs-space-2));
   }
-  .people minnow-avatar {
-    --minnow-avatar-border-color: var(--minnow-color-surface);
-    --minnow-avatar-border-width: 2px;
+  .people gs-avatar {
+    --gs-avatar-border-color: var(--gs-color-surface);
+    --gs-avatar-border-width: 2px;
   }
 </style>
 <section
-  class="mn-cluster mn-gap--3 mn-align--center mn-border mn-rounded--md mn-width--full"
+  class="gs-cluster gs-gap--3 gs-align--center gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <ul class="people" role="list" aria-label="Crew aboard">
     <li>
-      <minnow-avatar
+      <gs-avatar
         label="Ada Moreno"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23cfe5da'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%231f6f52'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23c68863'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%233b2a20'/%3E%3C/svg%3E"
-      ></minnow-avatar>
+      ></gs-avatar>
     </li>
     <li>
-      <minnow-avatar
+      <gs-avatar
         label="Kai Tanaka"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23dbe3f4'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%233451a1'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23f1c9a5'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%231d1d1f'/%3E%3C/svg%3E"
-      ></minnow-avatar>
+      ></gs-avatar>
     </li>
-    <li><minnow-avatar label="Sam Rivera"></minnow-avatar></li>
-    <li><minnow-avatar label="3 more people" initials="+3"></minnow-avatar></li>
+    <li><gs-avatar label="Sam Rivera"></gs-avatar></li>
+    <li><gs-avatar label="3 more people" initials="+3"></gs-avatar></li>
   </ul>
-  <div class="mn-stack mn-gap--1">
+  <div class="gs-stack gs-gap--1">
     <strong>Sea Otter · 6 aboard</strong>
-    <span class="mn-fg--subtle mn-text--sm">Leaving 06:00 Saturday</span>
+    <span class="gs-fg--subtle gs-text--sm">Leaving 06:00 Saturday</span>
   </div>
 </section>
 ```
@@ -472,37 +472,37 @@ Initials are upper-cased for the avatar's language (Turkish "i" becomes "İ").
 
 ```html
 <!-- example: languages-and-right-to-left -->
-<p class="mn-cluster">
-  <minnow-avatar lang="tr" label="ilkay ışık"></minnow-avatar>
-  <minnow-avatar lang="zh" label="李小龙"></minnow-avatar>
+<p class="gs-cluster">
+  <gs-avatar lang="tr" label="ilkay ışık"></gs-avatar>
+  <gs-avatar lang="zh" label="李小龙"></gs-avatar>
   <span dir="rtl" lang="ar">
-    <minnow-avatar label="ليلى حسن">
-      <minnow-badge slot="badge" dot variant="success" label="متصلة"></minnow-badge>
-    </minnow-avatar>
+    <gs-avatar label="ليلى حسن">
+      <gs-badge slot="badge" dot variant="success" label="متصلة"></gs-badge>
+    </gs-avatar>
   </span>
 </p>
 ```
 
 ### Theming with tokens
 
-To give each person a color, set `--minnow-avatar-bg` and `--minnow-avatar-fg` per avatar, and
+To give each person a color, set `--gs-avatar-bg` and `--gs-avatar-fg` per avatar, and
 check that the initials keep 4.5:1 against the fill.
 
 ```html
 <!-- example: theming-with-tokens -->
 <style>
   .avatar-green {
-    --minnow-avatar-bg: var(--minnow-color-success-bg);
-    --minnow-avatar-fg: var(--minnow-color-success-fg);
+    --gs-avatar-bg: var(--gs-color-success-bg);
+    --gs-avatar-fg: var(--gs-color-success-fg);
   }
   .avatar-blue {
-    --minnow-avatar-bg: var(--minnow-color-info-bg);
-    --minnow-avatar-fg: var(--minnow-color-info-fg);
+    --gs-avatar-bg: var(--gs-color-info-bg);
+    --gs-avatar-fg: var(--gs-color-info-fg);
   }
 </style>
-<p class="mn-cluster">
-  <minnow-avatar class="avatar-green" label="Ana Silva"></minnow-avatar>
-  <minnow-avatar class="avatar-blue" label="Bo Li"></minnow-avatar>
+<p class="gs-cluster">
+  <gs-avatar class="avatar-green" label="Ana Silva"></gs-avatar>
+  <gs-avatar class="avatar-blue" label="Bo Li"></gs-avatar>
 </p>
 ```
 
@@ -528,7 +528,7 @@ complete reference. Summary:
 | `status`         | none             | read-only              |            | `'empty' \| 'loading' \| 'loaded' \| 'error'`; read it after `updateComplete`. |
 
 Events: `load` and `error` (`Event`, not bubbling, as native). Slots: `icon` (replaces initials from
-`label` and the person icon), `badge` (one `minnow-badge`). Parts: `base`, `image`, `initials`, `icon`, `badge`. Custom
+`label` and the person icon), `badge` (one `gs-badge`). Parts: `base`, `image`, `initials`, `icon`, `badge`. Custom
 states: `:state(empty)`, `:state(loading)`, `:state(loaded)`, `:state(error)`.
 
 ## Accessibility notes
@@ -556,7 +556,7 @@ states: `:state(empty)`, `:state(loading)`, `:state(loaded)`, `:state(error)`.
 - **No `sizes`, `crossorigin`, or `decoding`;** avatars are a fixed size, so density `srcset` is
   enough.
 - **Before the script loads,** nothing shows. Reserve the space so the page doesn't shift:
-  `minnow-avatar:not(:defined) { display: inline-block; inline-size: var(--minnow-avatar-size, 2.5rem); aspect-ratio: 1; }`
+  `gs-avatar:not(:defined) { display: inline-block; inline-size: var(--gs-avatar-size, 2.5rem); aspect-ratio: 1; }`
 - **No group element:** a row of avatars is a list with the recipe above.
 - **A slotted icon must be hidden** (`aria-hidden="true"`): a decorative avatar can't hide slotted
   content for you in every browser.
@@ -566,7 +566,7 @@ states: `:state(empty)`, `:state(loading)`, `:state(loaded)`, `:state(error)`.
 - **Do** give `label` the person's or team's name, and leave it off when the name is written beside
   the avatar.
 - **Do** write a link's or icon button's avatar `label` to read as the control's name.
-- **Do** set `--minnow-avatar-size: 1.5em` for an avatar inside a button.
+- **Do** set `--gs-avatar-size: 1.5em` for an avatar inside a button.
 - **Don't** make the avatar itself pressable with a click listener: wrap it in a link or button.
 - **Don't** use color to tell people apart without their names or initials.
 - **Don't** put a count on an avatar smaller than 40px.

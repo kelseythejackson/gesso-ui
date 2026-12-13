@@ -17,7 +17,7 @@ const statusLabels: Record<string, string> = {
   experimental: 'Experimental',
   deprecated: 'Deprecated',
 };
-// The status pill is a <minnow-badge> in the shared tones; the words say the status.
+// The status pill is a <gs-badge> in the shared tones; the words say the status.
 const statusTones: Record<string, string> = {
   stable: 'success',
   beta: 'info',
@@ -40,11 +40,11 @@ const status = facts?.status;
       <p class="docs-page-header__crumb">Components / {meta.group}</p>
       <h1 id="_top">{entry.data.title}</h1>
       <p class="docs-page-header__meta">
-        <code class="docs-page-header__tag">&lt;{meta.tag ?? `minnow-${meta.name}`}&gt;</code>
+        <code class="docs-page-header__tag">&lt;{meta.tag ?? `gs-${meta.name}`}&gt;</code>
         {status && (
           <a class="docs-status" href={`/get-started/#component-status`}>
-            <span class="mn-visually-hidden">Status: </span>
-            <minnow-badge variant={statusTones[status]}>{statusLabels[status]}</minnow-badge>
+            <span class="gs-visually-hidden">Status: </span>
+            <gs-badge variant={statusTones[status]}>{statusLabels[status]}</gs-badge>
           </a>
         )}
         <span class="docs-page-header__pill">{meta.group}</span>

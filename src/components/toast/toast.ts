@@ -23,7 +23,7 @@ import {
   type ToastTimerState,
 } from './toast-item.js';
 import { styles } from './toast.styles.js';
-// Registers `<minnow-toast-region>` with the toast, so `minnow/toast` defines both
+// Registers `<gs-toast-region>` with the toast, so `gesso/toast` defines both
 // (toast.spec.md, Summary).
 import './toast-region.js';
 
@@ -31,35 +31,35 @@ import './toast-region.js';
 export const TOAST_VARIANTS = ['info', 'success', 'warning', 'danger'] as const;
 
 /** `info`, `success`, `warning`, or `danger`; `undefined` (no attribute) is neutral. */
-export type MinnowToastVariant = (typeof TOAST_VARIANTS)[number];
+export type GsToastVariant = (typeof TOAST_VARIANTS)[number];
 
 /** What closed the toast. Closing from code (`hide()`) fires nothing. */
-export type MinnowToastCloseCause = 'close-button' | 'escape' | 'timeout';
+export type GsToastCloseCause = 'close-button' | 'escape' | 'timeout';
 
 /**
- * Detail of a toast's `minnow-before-close` and `minnow-close`. The event names are declared in
+ * Detail of a toast's `gs-before-close` and `gs-close`. The event names are declared in
  * `HTMLElementEventMap` by Disclosure (CLAUDE.md section 5, event typing).
  */
-export interface MinnowToastCloseEventDetail {
+export interface GsToastCloseEventDetail {
   open: false;
-  cause: MinnowToastCloseCause;
+  cause: GsToastCloseCause;
 }
 
 /**
  * Builds the close button's name from the toast's text (its heading, else its message);
  * `undefined` uses the term.
  */
-export type MinnowToastCloseFormatter = (text: string) => string | undefined;
+export type GsToastCloseFormatter = (text: string) => string | undefined;
 
 /** The `variant` converter: missing is neutral; unknown reads as neutral and warns once. */
-const variantAttribute: ComplexAttributeConverter<MinnowToastVariant | undefined> = {
-  fromAttribute(value: string | null): MinnowToastVariant | undefined {
+const variantAttribute: ComplexAttributeConverter<GsToastVariant | undefined> = {
+  fromAttribute(value: string | null): GsToastVariant | undefined {
     if (value === null) return undefined;
-    if ((TOAST_VARIANTS as readonly string[]).includes(value)) return value as MinnowToastVariant;
-    warnUnknownVariant('minnow-toast', value, TOAST_VARIANTS, 'neutral');
+    if ((TOAST_VARIANTS as readonly string[]).includes(value)) return value as GsToastVariant;
+    warnUnknownVariant('gs-toast', value, TOAST_VARIANTS, 'neutral');
     return undefined;
   },
-  toAttribute(value: MinnowToastVariant | undefined): string | null {
+  toAttribute(value: GsToastVariant | undefined): string | null {
     return value ?? null;
   },
 };
@@ -76,15 +76,15 @@ const MIN_RESUME = 1000;
  */
 function dispatchClose(
   toast: HTMLElement,
-  type: 'minnow-before-close' | 'minnow-close',
-  cause: MinnowToastCloseCause,
+  type: 'gs-before-close' | 'gs-close',
+  cause: GsToastCloseCause,
 ): boolean {
   return toast.dispatchEvent(
-    new CustomEvent<MinnowToastCloseEventDetail>(type, {
+    new CustomEvent<GsToastCloseEventDetail>(type, {
       detail: { open: false, cause },
       bubbles: true,
       composed: true,
-      cancelable: type === 'minnow-before-close',
+      cancelable: type === 'gs-before-close',
     }),
   );
 }
@@ -114,7 +114,7 @@ const closeIcon = html`<svg
 </svg>`;
 
 /**
- * A short notification in a `<minnow-toast-region>`. Its message is announced through a live
+ * A short notification in a `<gs-toast-region>`. Its message is announced through a live
  * region (`status`, or `alert` when `assertive`); it closes after `duration` unless it has actions,
  * and its timer pauses while the pointer or focus is in the region or the page is hidden. There is
  * no WAI-ARIA APG pattern for toasts (toast.spec.md, Deviations).
@@ -126,8 +126,8 @@ const closeIcon = html`<svg
  * @attr {boolean} assertive - Announces with `role="alert"`, interrupting, instead of `status`. For failures only. Reflects.
  * @attr {number} duration - Milliseconds shown before closing, counted while not paused. 1–4999 become 5000; `0` stays until closed. Ignored while the `actions` slot has content.
  *
- * @fires {CustomEvent<MinnowToastCloseEventDetail>} minnow-before-close - Before the close button, Escape, or the timer closes it. Cancelable: the toast stays open.
- * @fires {CustomEvent<MinnowToastCloseEventDetail>} minnow-close - After it has closed and rendered.
+ * @fires {CustomEvent<GsToastCloseEventDetail>} gs-before-close - Before the close button, Escape, or the timer closes it. Cancelable: the toast stays open.
+ * @fires {CustomEvent<GsToastCloseEventDetail>} gs-close - After it has closed and rendered.
  *
  * @slot - The message: text and inline markup, no controls.
  * @slot heading - A short title, read before the message.
@@ -145,27 +145,27 @@ const closeIcon = html`<svg
  * @cssstate paused - Its timer is paused: the pointer or focus is in its region (or in the toast, outside a region), or the page is hidden.
  * @cssstate queued - Open, but waiting behind its region's `max`; not drawn until its turn.
  *
- * @cssprop --minnow-toast-bg - Background. Falls back to `--minnow-color-surface-raised`, or the variant's `--minnow-color-<tone>-bg`; `Canvas` in forced colors.
- * @cssprop --minnow-toast-fg - Text. Falls back to `--minnow-color-text`, or the variant's `--minnow-color-<tone>-fg`; `CanvasText` in forced colors.
- * @cssprop --minnow-toast-border-color - Edge. Falls back to `--minnow-color-border`, or the variant's `--minnow-color-<tone>-border`; `CanvasText` in forced colors.
- * @cssprop --minnow-toast-icon-color - Icon. Falls back to the variant's `--minnow-color-<tone>-icon`; `CanvasText` in forced colors.
- * @cssprop --minnow-toast-radius - Corners. Falls back to `--minnow-radius-panel`.
- * @cssprop --minnow-toast-shadow - Elevation. Falls back to `--minnow-shadow-raised`; none in forced colors.
- * @cssprop --minnow-toast-padding - Inner spacing. Falls back to `--minnow-space-4`.
- * @cssprop --minnow-toast-gap - Between the icon, text, and close button, and above the actions. Falls back to `--minnow-space-3`.
- * @cssprop --minnow-toast-heading-font-size - Heading size. Falls back to `--minnow-type-label-md-font-size`.
- * @cssprop --minnow-toast-heading-line-height - Heading line height. Falls back to `--minnow-type-label-md-line-height`.
- * @cssprop --minnow-toast-heading-font-weight - Heading weight. Falls back to `--minnow-type-label-md-font-weight`.
- * @cssprop --minnow-toast-heading-letter-spacing - Heading letter spacing. Falls back to `--minnow-type-label-md-letter-spacing`.
- * @cssprop --minnow-toast-close-color - The ×. Falls back to `--minnow-toast-fg`; `ButtonText` in forced colors.
- * @cssprop --minnow-toast-close-bg-hover - The close button's fill on hover and press. Falls back to `--minnow-toast-fg`; `Highlight` in forced colors.
- * @cssprop --minnow-toast-close-color-hover - The × on hover and press. Falls back to `--minnow-toast-bg`; `HighlightText` in forced colors.
- * @cssprop --minnow-toast-close-size - The close button's size. Falls back to `--minnow-target-size-min` (24px), and is never smaller.
- * @cssprop --minnow-toast-focus-ring-color - The close button's focus ring. Falls back to `--minnow-focus-ring-color`.
- * @cssprop --minnow-toast-motion-duration - Fade and slide in, fade out. Falls back to `--minnow-motion-duration-medium`, which reduced motion sets to 0.
+ * @cssprop --gs-toast-bg - Background. Falls back to `--gs-color-surface-raised`, or the variant's `--gs-color-<tone>-bg`; `Canvas` in forced colors.
+ * @cssprop --gs-toast-fg - Text. Falls back to `--gs-color-text`, or the variant's `--gs-color-<tone>-fg`; `CanvasText` in forced colors.
+ * @cssprop --gs-toast-border-color - Edge. Falls back to `--gs-color-border`, or the variant's `--gs-color-<tone>-border`; `CanvasText` in forced colors.
+ * @cssprop --gs-toast-icon-color - Icon. Falls back to the variant's `--gs-color-<tone>-icon`; `CanvasText` in forced colors.
+ * @cssprop --gs-toast-radius - Corners. Falls back to `--gs-radius-panel`.
+ * @cssprop --gs-toast-shadow - Elevation. Falls back to `--gs-shadow-raised`; none in forced colors.
+ * @cssprop --gs-toast-padding - Inner spacing. Falls back to `--gs-space-4`.
+ * @cssprop --gs-toast-gap - Between the icon, text, and close button, and above the actions. Falls back to `--gs-space-3`.
+ * @cssprop --gs-toast-heading-font-size - Heading size. Falls back to `--gs-type-label-md-font-size`.
+ * @cssprop --gs-toast-heading-line-height - Heading line height. Falls back to `--gs-type-label-md-line-height`.
+ * @cssprop --gs-toast-heading-font-weight - Heading weight. Falls back to `--gs-type-label-md-font-weight`.
+ * @cssprop --gs-toast-heading-letter-spacing - Heading letter spacing. Falls back to `--gs-type-label-md-letter-spacing`.
+ * @cssprop --gs-toast-close-color - The ×. Falls back to `--gs-toast-fg`; `ButtonText` in forced colors.
+ * @cssprop --gs-toast-close-bg-hover - The close button's fill on hover and press. Falls back to `--gs-toast-fg`; `Highlight` in forced colors.
+ * @cssprop --gs-toast-close-color-hover - The × on hover and press. Falls back to `--gs-toast-bg`; `HighlightText` in forced colors.
+ * @cssprop --gs-toast-close-size - The close button's size. Falls back to `--gs-target-size-min` (24px), and is never smaller.
+ * @cssprop --gs-toast-focus-ring-color - The close button's focus ring. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --gs-toast-motion-duration - Fade and slide in, fade out. Falls back to `--gs-motion-duration-medium`, which reduced motion sets to 0.
  */
-@customElement('minnow-toast')
-export class MinnowToast extends LitElement {
+@customElement('gs-toast')
+export class GsToast extends LitElement {
   static override styles = styles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -219,7 +219,7 @@ export class MinnowToast extends LitElement {
   @property({ type: Boolean, reflect: true }) open = false;
 
   /** Tone, appearance only: `info`, `success`, `warning`, `danger`, or `undefined` (neutral). */
-  @property({ reflect: true, converter: variantAttribute }) variant: MinnowToastVariant | undefined;
+  @property({ reflect: true, converter: variantAttribute }) variant: GsToastVariant | undefined;
 
   /** Announces with `role="alert"` instead of `status`. */
   @property({ type: Boolean, reflect: true }) assertive = false;
@@ -231,7 +231,7 @@ export class MinnowToast extends LitElement {
    * Builds the close button's whole name from the toast's text, overriding the `closeToast` term
    * (English: "Close: Message sent"). `undefined` until set.
    */
-  @property({ attribute: false }) closeFormatter: MinnowToastCloseFormatter | undefined;
+  @property({ attribute: false }) closeFormatter: GsToastCloseFormatter | undefined;
 
   /**
    * Opens the toast; if it is already shown, its message is announced again and its timer starts
@@ -375,19 +375,19 @@ export class MinnowToast extends LitElement {
   }
 
   /**
-   * The user, Escape, or the timer asks to close: `minnow-before-close` (cancelable), then the
-   * close, rendered, then `minnow-close`. Canceled, a timed toast waits a whole `duration` again.
+   * The user, Escape, or the timer asks to close: `gs-before-close` (cancelable), then the
+   * close, rendered, then `gs-close`. Canceled, a timed toast waits a whole `duration` again.
    */
-  private requestClose(cause: MinnowToastCloseCause): boolean {
+  private requestClose(cause: GsToastCloseCause): boolean {
     if (!this.open) return false;
-    if (!dispatchClose(this, 'minnow-before-close', cause)) {
+    if (!dispatchClose(this, 'gs-before-close', cause)) {
       this.restartTimer();
       return false;
     }
     this.open = false;
-    // Render now, so `minnow-close` listeners see the toast closed and focus moved.
+    // Render now, so `gs-close` listeners see the toast closed and focus moved.
     this.performUpdate();
-    dispatchClose(this, 'minnow-close', cause);
+    dispatchClose(this, 'gs-close', cause);
     return true;
   }
 
@@ -575,6 +575,6 @@ export class MinnowToast extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-toast': MinnowToast;
+    'gs-toast': GsToast;
   }
 }

@@ -1,8 +1,8 @@
 /*
- * Minnow style utilities (src/utilities/utilities.spec.md; CLAUDE.md section 1, "Utility
- * classes"). Plain CSS: `mn-<utility>[--<modifier>][@<breakpoint>]`, values from tokens only, one
+ * Gesso style utilities (src/utilities/utilities.spec.md; CLAUDE.md section 1, "Utility
+ * classes"). Plain CSS: `gs-<utility>[--<modifier>][@<breakpoint>]`, values from tokens only, one
  * class of specificity (prose styles its descendants through :where(), so any class of yours
- * wins). `!important` appears only in mn-visually-hidden, which must win over any display or size
+ * wins). `!important` appears only in gs-visually-hidden, which must win over any display or size
  * rule.
  *
  * Breakpoints, mobile first: sm 40em, md 48em, lg 64em, xl 80em. Responsive variants exist for
@@ -11,112 +11,112 @@
 
 /* ---- Color: background first (it sets a readable text color too), then text ---- */
 
-.mn-bg--surface {
-  background-color: var(--minnow-color-surface);
-  color: var(--minnow-color-text);
+.gs-bg--surface {
+  background-color: var(--gs-color-surface);
+  color: var(--gs-color-text);
 }
 
-.mn-bg--raised {
-  background-color: var(--minnow-color-surface-raised);
-  color: var(--minnow-color-text);
+.gs-bg--raised {
+  background-color: var(--gs-color-surface-raised);
+  color: var(--gs-color-text);
 }
 
-.mn-bg--inverse {
-  background-color: var(--minnow-color-surface-inverse);
-  color: var(--minnow-color-text-inverse);
+.gs-bg--inverse {
+  background-color: var(--gs-color-surface-inverse);
+  color: var(--gs-color-text-inverse);
 }
 
-.mn-bg--selected {
-  background-color: var(--minnow-color-selected-bg);
-  color: var(--minnow-color-selected-fg);
+.gs-bg--selected {
+  background-color: var(--gs-color-selected-bg);
+  color: var(--gs-color-selected-fg);
 }
 
-.mn-bg--info {
-  background-color: var(--minnow-color-info-bg);
-  color: var(--minnow-color-info-fg);
+.gs-bg--info {
+  background-color: var(--gs-color-info-bg);
+  color: var(--gs-color-info-fg);
 }
 
-.mn-bg--success {
-  background-color: var(--minnow-color-success-bg);
-  color: var(--minnow-color-success-fg);
+.gs-bg--success {
+  background-color: var(--gs-color-success-bg);
+  color: var(--gs-color-success-fg);
 }
 
-.mn-bg--warning {
-  background-color: var(--minnow-color-warning-bg);
-  color: var(--minnow-color-warning-fg);
+.gs-bg--warning {
+  background-color: var(--gs-color-warning-bg);
+  color: var(--gs-color-warning-fg);
 }
 
-.mn-bg--danger {
-  background-color: var(--minnow-color-danger-bg);
-  color: var(--minnow-color-danger-fg);
+.gs-bg--danger {
+  background-color: var(--gs-color-danger-bg);
+  color: var(--gs-color-danger-fg);
 }
 
-.mn-fg--default {
-  color: var(--minnow-color-text);
+.gs-fg--default {
+  color: var(--gs-color-text);
 }
 
-.mn-fg--subtle {
-  color: var(--minnow-color-text-subtle);
+.gs-fg--subtle {
+  color: var(--gs-color-text-subtle);
 }
 
-.mn-fg--inverse {
-  color: var(--minnow-color-text-inverse);
+.gs-fg--inverse {
+  color: var(--gs-color-text-inverse);
 }
 
-.mn-fg--link {
-  color: var(--minnow-color-link);
+.gs-fg--link {
+  color: var(--gs-color-link);
 }
 
-.mn-fg--info {
-  color: var(--minnow-color-info-icon);
+.gs-fg--info {
+  color: var(--gs-color-info-icon);
 }
 
-.mn-fg--success {
-  color: var(--minnow-color-success-icon);
+.gs-fg--success {
+  color: var(--gs-color-success-icon);
 }
 
-.mn-fg--warning {
-  color: var(--minnow-color-warning-icon);
+.gs-fg--warning {
+  color: var(--gs-color-warning-icon);
 }
 
-.mn-fg--danger {
-  color: var(--minnow-color-danger-icon);
+.gs-fg--danger {
+  color: var(--gs-color-danger-icon);
 }
 
-.mn-border {
-  border: var(--minnow-border-width) solid var(--minnow-color-border);
+.gs-border {
+  border: var(--gs-border-width) solid var(--gs-color-border);
 }
 
-.mn-border--subtle {
-  border-color: var(--minnow-color-border-subtle);
+.gs-border--subtle {
+  border-color: var(--gs-color-border-subtle);
 }
 
-.mn-border--strong {
-  border-color: var(--minnow-color-text);
+.gs-border--strong {
+  border-color: var(--gs-color-text);
 }
 
-.mn-border--info {
-  border-color: var(--minnow-color-info-border);
+.gs-border--info {
+  border-color: var(--gs-color-info-border);
 }
 
-.mn-border--success {
-  border-color: var(--minnow-color-success-border);
+.gs-border--success {
+  border-color: var(--gs-color-success-border);
 }
 
-.mn-border--warning {
-  border-color: var(--minnow-color-warning-border);
+.gs-border--warning {
+  border-color: var(--gs-color-warning-border);
 }
 
-.mn-border--danger {
-  border-color: var(--minnow-color-danger-border);
+.gs-border--danger {
+  border-color: var(--gs-color-danger-border);
 }
 
 /* ---- Native resets: remove the browser's chrome, never the semantics or the focus ring ---- */
 
-.mn-reset-button {
+.gs-reset-button {
   appearance: none;
-  margin: var(--minnow-space-0);
-  padding: var(--minnow-space-0);
+  margin: var(--gs-space-0);
+  padding: var(--gs-space-0);
   border: none;
   background: none;
   color: inherit;
@@ -126,10 +126,10 @@
   cursor: pointer;
 }
 
-.mn-reset-input {
+.gs-reset-input {
   appearance: none;
-  margin: var(--minnow-space-0);
-  padding: var(--minnow-space-0);
+  margin: var(--gs-space-0);
+  padding: var(--gs-space-0);
   border: none;
   background: none;
   color: inherit;
@@ -137,355 +137,355 @@
   letter-spacing: inherit;
 }
 
-:where(.mn-reset-button, .mn-reset-input):focus-visible {
-  outline: var(--minnow-focus-ring-width) solid var(--minnow-focus-ring-color);
-  outline-offset: var(--minnow-focus-ring-offset);
+:where(.gs-reset-button, .gs-reset-input):focus-visible {
+  outline: var(--gs-focus-ring-width) solid var(--gs-focus-ring-color);
+  outline-offset: var(--gs-focus-ring-offset);
 }
 
-.mn-reset-list {
-  margin: var(--minnow-space-0);
-  padding-inline-start: var(--minnow-space-0);
+.gs-reset-list {
+  margin: var(--gs-space-0);
+  padding-inline-start: var(--gs-space-0);
   list-style: none;
 }
 
-.mn-reset-fieldset {
-  margin: var(--minnow-space-0);
-  padding: var(--minnow-space-0);
+.gs-reset-fieldset {
+  margin: var(--gs-space-0);
+  padding: var(--gs-space-0);
   min-inline-size: 0;
   border: none;
 }
 
-:where(.mn-reset-fieldset > legend) {
-  padding: var(--minnow-space-0);
+:where(.gs-reset-fieldset > legend) {
+  padding: var(--gs-space-0);
 }
 
 /* ---- Prose: long-form defaults for descendants, all at zero specificity (:where) ---- */
 
-.mn-prose {
-  max-inline-size: var(--minnow-measure);
-  line-height: var(--minnow-line-height-normal);
+.gs-prose {
+  max-inline-size: var(--gs-measure);
+  line-height: var(--gs-line-height-normal);
 }
 
-:where(.mn-prose > *) {
-  margin-block: var(--minnow-space-0);
+:where(.gs-prose > *) {
+  margin-block: var(--gs-space-0);
 }
 
-:where(.mn-prose > * + *) {
-  margin-block-start: var(--minnow-space-4);
+:where(.gs-prose > * + *) {
+  margin-block-start: var(--gs-space-4);
 }
 
-:where(.mn-prose > * + :is(h1, h2, h3)) {
-  margin-block-start: var(--minnow-space-8);
+:where(.gs-prose > * + :is(h1, h2, h3)) {
+  margin-block-start: var(--gs-space-8);
 }
 
-:where(.mn-prose :is(h1, h2, h3, h4, h5, h6)) {
-  font-weight: var(--minnow-font-weight-strong);
-  line-height: var(--minnow-line-height-tight);
+:where(.gs-prose :is(h1, h2, h3, h4, h5, h6)) {
+  font-weight: var(--gs-font-weight-strong);
+  line-height: var(--gs-line-height-tight);
 }
 
-:where(.mn-prose h1) {
-  font-size: var(--minnow-font-size-3xl);
+:where(.gs-prose h1) {
+  font-size: var(--gs-font-size-3xl);
 }
 
-:where(.mn-prose h2) {
-  font-size: var(--minnow-font-size-2xl);
+:where(.gs-prose h2) {
+  font-size: var(--gs-font-size-2xl);
 }
 
-:where(.mn-prose h3) {
-  font-size: var(--minnow-font-size-xl);
+:where(.gs-prose h3) {
+  font-size: var(--gs-font-size-xl);
 }
 
-:where(.mn-prose h4) {
-  font-size: var(--minnow-font-size-lg);
+:where(.gs-prose h4) {
+  font-size: var(--gs-font-size-lg);
 }
 
-:where(.mn-prose h5) {
-  font-size: var(--minnow-font-size-md);
+:where(.gs-prose h5) {
+  font-size: var(--gs-font-size-md);
 }
 
-:where(.mn-prose h6) {
-  font-size: var(--minnow-font-size-md);
+:where(.gs-prose h6) {
+  font-size: var(--gs-font-size-md);
 }
 
-:where(.mn-prose :is(ul, ol)) {
-  padding-inline-start: var(--minnow-space-6);
+:where(.gs-prose :is(ul, ol)) {
+  padding-inline-start: var(--gs-space-6);
 }
 
-:where(.mn-prose li + li) {
-  margin-block-start: var(--minnow-space-1);
+:where(.gs-prose li + li) {
+  margin-block-start: var(--gs-space-1);
 }
 
-:where(.mn-prose a) {
-  color: var(--minnow-color-link);
+:where(.gs-prose a) {
+  color: var(--gs-color-link);
   text-decoration-line: underline;
 }
 
-:where(.mn-prose a:visited) {
-  color: var(--minnow-color-link-visited);
+:where(.gs-prose a:visited) {
+  color: var(--gs-color-link-visited);
 }
 
-:where(.mn-prose a:focus-visible) {
-  outline: var(--minnow-focus-ring-width) solid var(--minnow-focus-ring-color);
-  outline-offset: var(--minnow-focus-ring-offset);
+:where(.gs-prose a:focus-visible) {
+  outline: var(--gs-focus-ring-width) solid var(--gs-focus-ring-color);
+  outline-offset: var(--gs-focus-ring-offset);
 }
 
-:where(.mn-prose :is(code, kbd, samp)) {
-  font-family: var(--minnow-font-family-code);
-  font-size: var(--minnow-font-size-sm);
+:where(.gs-prose :is(code, kbd, samp)) {
+  font-family: var(--gs-font-family-code);
+  font-size: var(--gs-font-size-sm);
 }
 
-:where(.mn-prose :not(pre) > code) {
-  padding-inline: var(--minnow-space-1);
-  border-radius: var(--minnow-radius-sm);
-  background-color: var(--minnow-color-surface-raised);
+:where(.gs-prose :not(pre) > code) {
+  padding-inline: var(--gs-space-1);
+  border-radius: var(--gs-radius-sm);
+  background-color: var(--gs-color-surface-raised);
 }
 
-:where(.mn-prose pre) {
+:where(.gs-prose pre) {
   overflow-x: auto;
-  padding: var(--minnow-space-4);
-  border-radius: var(--minnow-radius-md);
-  background-color: var(--minnow-color-surface-raised);
-  line-height: var(--minnow-line-height-normal);
+  padding: var(--gs-space-4);
+  border-radius: var(--gs-radius-md);
+  background-color: var(--gs-color-surface-raised);
+  line-height: var(--gs-line-height-normal);
 }
 
-:where(.mn-prose blockquote) {
-  padding-inline-start: var(--minnow-space-4);
-  border-inline-start: var(--minnow-indicator-width) solid var(--minnow-color-border);
-  color: var(--minnow-color-text-subtle);
+:where(.gs-prose blockquote) {
+  padding-inline-start: var(--gs-space-4);
+  border-inline-start: var(--gs-indicator-width) solid var(--gs-color-border);
+  color: var(--gs-color-text-subtle);
 }
 
-:where(.mn-prose table) {
+:where(.gs-prose table) {
   border-collapse: collapse;
 }
 
-:where(.mn-prose :is(th, td)) {
-  padding-block: var(--minnow-space-2);
-  padding-inline: var(--minnow-space-3);
-  border-block-end: var(--minnow-border-width) solid var(--minnow-color-border-subtle);
+:where(.gs-prose :is(th, td)) {
+  padding-block: var(--gs-space-2);
+  padding-inline: var(--gs-space-3);
+  border-block-end: var(--gs-border-width) solid var(--gs-color-border-subtle);
   text-align: start;
 }
 
-:where(.mn-prose :is(img, video)) {
+:where(.gs-prose :is(img, video)) {
   max-inline-size: 100%;
   block-size: auto;
 }
 
-:where(.mn-prose hr) {
+:where(.gs-prose hr) {
   border: none;
-  border-block-start: var(--minnow-border-width) solid var(--minnow-color-border-subtle);
+  border-block-start: var(--gs-border-width) solid var(--gs-color-border-subtle);
 }
 
 /* ---- FOUC and FOUCE ----
-   mn-defined: undefined custom elements inside it are hidden (space kept) until registered.
-   mn-loading on <html>: component motion is off while the page loads; a short script removes the
+   gs-defined: undefined custom elements inside it are hidden (space kept) until registered.
+   gs-loading on <html>: component motion is off while the page loads; a short script removes the
    class on load (see the docs). The durations are set on <body>, which the tokens' :root rule
    doesn't touch, so this works at zero specificity whatever the stylesheet order. */
 
-:where(.mn-defined) :not(:defined) {
+:where(.gs-defined) :not(:defined) {
   visibility: hidden;
 }
 
-:where(.mn-loading) body {
-  --minnow-motion-duration-short: var(--minnow-scale-duration-0);
-  --minnow-motion-duration-medium: var(--minnow-scale-duration-0);
+:where(.gs-loading) body {
+  --gs-motion-duration-short: var(--gs-scale-duration-0);
+  --gs-motion-duration-medium: var(--gs-scale-duration-0);
 }
 
 /* ---- Rounding ---- */
 
-.mn-rounded--none {
-  border-radius: var(--minnow-radius-none);
+.gs-rounded--none {
+  border-radius: var(--gs-radius-none);
 }
 
-.mn-rounded--sm {
-  border-radius: var(--minnow-radius-sm);
+.gs-rounded--sm {
+  border-radius: var(--gs-radius-sm);
 }
 
-.mn-rounded--md {
-  border-radius: var(--minnow-radius-md);
+.gs-rounded--md {
+  border-radius: var(--gs-radius-md);
 }
 
-.mn-rounded--lg {
-  border-radius: var(--minnow-radius-lg);
+.gs-rounded--lg {
+  border-radius: var(--gs-radius-lg);
 }
 
-.mn-rounded--full {
-  border-radius: var(--minnow-radius-full);
+.gs-rounded--full {
+  border-radius: var(--gs-radius-full);
 }
 
-.mn-rounded--box {
-  border-radius: var(--minnow-radius-box);
+.gs-rounded--box {
+  border-radius: var(--gs-radius-box);
 }
 
-.mn-rounded--control {
-  border-radius: var(--minnow-radius-control);
+.gs-rounded--control {
+  border-radius: var(--gs-radius-control);
 }
 
-.mn-rounded--popup {
-  border-radius: var(--minnow-radius-popup);
+.gs-rounded--popup {
+  border-radius: var(--gs-radius-popup);
 }
 
 /* ---- Type roles: size, line height, weight, and letter spacing together ---- */
 
-.mn-type--display-lg {
-  font-size: var(--minnow-type-display-lg-font-size);
-  line-height: var(--minnow-type-display-lg-line-height);
-  font-weight: var(--minnow-type-display-lg-font-weight);
-  letter-spacing: var(--minnow-type-display-lg-letter-spacing);
+.gs-type--display-lg {
+  font-size: var(--gs-type-display-lg-font-size);
+  line-height: var(--gs-type-display-lg-line-height);
+  font-weight: var(--gs-type-display-lg-font-weight);
+  letter-spacing: var(--gs-type-display-lg-letter-spacing);
 }
 
-.mn-type--display-md {
-  font-size: var(--minnow-type-display-md-font-size);
-  line-height: var(--minnow-type-display-md-line-height);
-  font-weight: var(--minnow-type-display-md-font-weight);
-  letter-spacing: var(--minnow-type-display-md-letter-spacing);
+.gs-type--display-md {
+  font-size: var(--gs-type-display-md-font-size);
+  line-height: var(--gs-type-display-md-line-height);
+  font-weight: var(--gs-type-display-md-font-weight);
+  letter-spacing: var(--gs-type-display-md-letter-spacing);
 }
 
-.mn-type--headline-lg {
-  font-size: var(--minnow-type-headline-lg-font-size);
-  line-height: var(--minnow-type-headline-lg-line-height);
-  font-weight: var(--minnow-type-headline-lg-font-weight);
-  letter-spacing: var(--minnow-type-headline-lg-letter-spacing);
+.gs-type--headline-lg {
+  font-size: var(--gs-type-headline-lg-font-size);
+  line-height: var(--gs-type-headline-lg-line-height);
+  font-weight: var(--gs-type-headline-lg-font-weight);
+  letter-spacing: var(--gs-type-headline-lg-letter-spacing);
 }
 
-.mn-type--headline-md {
-  font-size: var(--minnow-type-headline-md-font-size);
-  line-height: var(--minnow-type-headline-md-line-height);
-  font-weight: var(--minnow-type-headline-md-font-weight);
-  letter-spacing: var(--minnow-type-headline-md-letter-spacing);
+.gs-type--headline-md {
+  font-size: var(--gs-type-headline-md-font-size);
+  line-height: var(--gs-type-headline-md-line-height);
+  font-weight: var(--gs-type-headline-md-font-weight);
+  letter-spacing: var(--gs-type-headline-md-letter-spacing);
 }
 
-.mn-type--headline-sm {
-  font-size: var(--minnow-type-headline-sm-font-size);
-  line-height: var(--minnow-type-headline-sm-line-height);
-  font-weight: var(--minnow-type-headline-sm-font-weight);
-  letter-spacing: var(--minnow-type-headline-sm-letter-spacing);
+.gs-type--headline-sm {
+  font-size: var(--gs-type-headline-sm-font-size);
+  line-height: var(--gs-type-headline-sm-line-height);
+  font-weight: var(--gs-type-headline-sm-font-weight);
+  letter-spacing: var(--gs-type-headline-sm-letter-spacing);
 }
 
-.mn-type--title-md {
-  font-size: var(--minnow-type-title-md-font-size);
-  line-height: var(--minnow-type-title-md-line-height);
-  font-weight: var(--minnow-type-title-md-font-weight);
-  letter-spacing: var(--minnow-type-title-md-letter-spacing);
+.gs-type--title-md {
+  font-size: var(--gs-type-title-md-font-size);
+  line-height: var(--gs-type-title-md-line-height);
+  font-weight: var(--gs-type-title-md-font-weight);
+  letter-spacing: var(--gs-type-title-md-letter-spacing);
 }
 
-.mn-type--title-sm {
-  font-size: var(--minnow-type-title-sm-font-size);
-  line-height: var(--minnow-type-title-sm-line-height);
-  font-weight: var(--minnow-type-title-sm-font-weight);
-  letter-spacing: var(--minnow-type-title-sm-letter-spacing);
+.gs-type--title-sm {
+  font-size: var(--gs-type-title-sm-font-size);
+  line-height: var(--gs-type-title-sm-line-height);
+  font-weight: var(--gs-type-title-sm-font-weight);
+  letter-spacing: var(--gs-type-title-sm-letter-spacing);
 }
 
-.mn-type--body-lg {
-  font-size: var(--minnow-type-body-lg-font-size);
-  line-height: var(--minnow-type-body-lg-line-height);
-  font-weight: var(--minnow-type-body-lg-font-weight);
-  letter-spacing: var(--minnow-type-body-lg-letter-spacing);
+.gs-type--body-lg {
+  font-size: var(--gs-type-body-lg-font-size);
+  line-height: var(--gs-type-body-lg-line-height);
+  font-weight: var(--gs-type-body-lg-font-weight);
+  letter-spacing: var(--gs-type-body-lg-letter-spacing);
 }
 
-.mn-type--body-md {
-  font-size: var(--minnow-type-body-md-font-size);
-  line-height: var(--minnow-type-body-md-line-height);
-  font-weight: var(--minnow-type-body-md-font-weight);
-  letter-spacing: var(--minnow-type-body-md-letter-spacing);
+.gs-type--body-md {
+  font-size: var(--gs-type-body-md-font-size);
+  line-height: var(--gs-type-body-md-line-height);
+  font-weight: var(--gs-type-body-md-font-weight);
+  letter-spacing: var(--gs-type-body-md-letter-spacing);
 }
 
-.mn-type--body-sm {
-  font-size: var(--minnow-type-body-sm-font-size);
-  line-height: var(--minnow-type-body-sm-line-height);
-  font-weight: var(--minnow-type-body-sm-font-weight);
-  letter-spacing: var(--minnow-type-body-sm-letter-spacing);
+.gs-type--body-sm {
+  font-size: var(--gs-type-body-sm-font-size);
+  line-height: var(--gs-type-body-sm-line-height);
+  font-weight: var(--gs-type-body-sm-font-weight);
+  letter-spacing: var(--gs-type-body-sm-letter-spacing);
 }
 
-.mn-type--label-md {
-  font-size: var(--minnow-type-label-md-font-size);
-  line-height: var(--minnow-type-label-md-line-height);
-  font-weight: var(--minnow-type-label-md-font-weight);
-  letter-spacing: var(--minnow-type-label-md-letter-spacing);
+.gs-type--label-md {
+  font-size: var(--gs-type-label-md-font-size);
+  line-height: var(--gs-type-label-md-line-height);
+  font-weight: var(--gs-type-label-md-font-weight);
+  letter-spacing: var(--gs-type-label-md-letter-spacing);
 }
 
-.mn-type--label-sm {
-  font-size: var(--minnow-type-label-sm-font-size);
-  line-height: var(--minnow-type-label-sm-line-height);
-  font-weight: var(--minnow-type-label-sm-font-weight);
-  letter-spacing: var(--minnow-type-label-sm-letter-spacing);
+.gs-type--label-sm {
+  font-size: var(--gs-type-label-sm-font-size);
+  line-height: var(--gs-type-label-sm-line-height);
+  font-weight: var(--gs-type-label-sm-font-weight);
+  letter-spacing: var(--gs-type-label-sm-letter-spacing);
 }
 
-.mn-type--caption {
-  font-size: var(--minnow-type-caption-font-size);
-  line-height: var(--minnow-type-caption-line-height);
-  font-weight: var(--minnow-type-caption-font-weight);
-  letter-spacing: var(--minnow-type-caption-letter-spacing);
+.gs-type--caption {
+  font-size: var(--gs-type-caption-font-size);
+  line-height: var(--gs-type-caption-line-height);
+  font-weight: var(--gs-type-caption-font-weight);
+  letter-spacing: var(--gs-type-caption-letter-spacing);
 }
 
 /* ---- Text ---- */
 
-.mn-text--xs {
-  font-size: var(--minnow-font-size-xs);
+.gs-text--xs {
+  font-size: var(--gs-font-size-xs);
 }
 
-.mn-text--sm {
-  font-size: var(--minnow-font-size-sm);
+.gs-text--sm {
+  font-size: var(--gs-font-size-sm);
 }
 
-.mn-text--md {
-  font-size: var(--minnow-font-size-md);
+.gs-text--md {
+  font-size: var(--gs-font-size-md);
 }
 
-.mn-text--lg {
-  font-size: var(--minnow-font-size-lg);
+.gs-text--lg {
+  font-size: var(--gs-font-size-lg);
 }
 
-.mn-text--xl {
-  font-size: var(--minnow-font-size-xl);
+.gs-text--xl {
+  font-size: var(--gs-font-size-xl);
 }
 
-.mn-text--2xl {
-  font-size: var(--minnow-font-size-2xl);
+.gs-text--2xl {
+  font-size: var(--gs-font-size-2xl);
 }
 
-.mn-text--3xl {
-  font-size: var(--minnow-font-size-3xl);
+.gs-text--3xl {
+  font-size: var(--gs-font-size-3xl);
 }
 
-.mn-weight--normal {
-  font-weight: var(--minnow-font-weight-normal);
+.gs-weight--normal {
+  font-weight: var(--gs-font-weight-normal);
 }
 
-.mn-weight--strong {
-  font-weight: var(--minnow-font-weight-strong);
+.gs-weight--strong {
+  font-weight: var(--gs-font-weight-strong);
 }
 
-.mn-leading--tight {
-  line-height: var(--minnow-line-height-tight);
+.gs-leading--tight {
+  line-height: var(--gs-line-height-tight);
 }
 
-.mn-leading--normal {
-  line-height: var(--minnow-line-height-normal);
+.gs-leading--normal {
+  line-height: var(--gs-line-height-normal);
 }
 
-.mn-leading--loose {
-  line-height: var(--minnow-line-height-loose);
+.gs-leading--loose {
+  line-height: var(--gs-line-height-loose);
 }
 
-.mn-tracking--tight {
-  letter-spacing: var(--minnow-letter-spacing-tight);
+.gs-tracking--tight {
+  letter-spacing: var(--gs-letter-spacing-tight);
 }
 
-.mn-tracking--normal {
-  letter-spacing: var(--minnow-letter-spacing-normal);
+.gs-tracking--normal {
+  letter-spacing: var(--gs-letter-spacing-normal);
 }
 
-.mn-tracking--wide {
-  letter-spacing: var(--minnow-letter-spacing-wide);
+.gs-tracking--wide {
+  letter-spacing: var(--gs-letter-spacing-wide);
 }
 
-.mn-truncate {
+.gs-truncate {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.mn-clamp--2 {
+.gs-clamp--2 {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -493,7 +493,7 @@
   line-clamp: 2;
 }
 
-.mn-clamp--3 {
+.gs-clamp--3 {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -501,7 +501,7 @@
   line-clamp: 3;
 }
 
-.mn-clamp--4 {
+.gs-clamp--4 {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -509,23 +509,23 @@
   line-clamp: 4;
 }
 
-.mn-text-align--start {
+.gs-text-align--start {
   text-align: start;
 }
 
-.mn-text-align--center {
+.gs-text-align--center {
   text-align: center;
 }
 
-.mn-text-align--end {
+.gs-text-align--end {
   text-align: end;
 }
 
 /* ---- Visually hidden: out of sight, still read by screen readers. --focusable shows while it or
    something in it has focus (skip links). !important so no display or size rule undoes it. ---- */
 
-.mn-visually-hidden,
-.mn-visually-hidden--focusable:where(:not(:focus, :focus-within)) {
+.gs-visually-hidden,
+.gs-visually-hidden--focusable:where(:not(:focus, :focus-within)) {
   position: absolute !important;
   inline-size: 1px !important;
   block-size: 1px !important;
@@ -540,115 +540,115 @@
 /* ---- Responsive variants: mobile first, each breakpoint and up ---- */
 
 @media (min-width: 40em) {
-  .mn-type--display-lg\@sm {
-    font-size: var(--minnow-type-display-lg-font-size);
-    line-height: var(--minnow-type-display-lg-line-height);
-    font-weight: var(--minnow-type-display-lg-font-weight);
-    letter-spacing: var(--minnow-type-display-lg-letter-spacing);
+  .gs-type--display-lg\@sm {
+    font-size: var(--gs-type-display-lg-font-size);
+    line-height: var(--gs-type-display-lg-line-height);
+    font-weight: var(--gs-type-display-lg-font-weight);
+    letter-spacing: var(--gs-type-display-lg-letter-spacing);
   }
-  .mn-type--display-md\@sm {
-    font-size: var(--minnow-type-display-md-font-size);
-    line-height: var(--minnow-type-display-md-line-height);
-    font-weight: var(--minnow-type-display-md-font-weight);
-    letter-spacing: var(--minnow-type-display-md-letter-spacing);
+  .gs-type--display-md\@sm {
+    font-size: var(--gs-type-display-md-font-size);
+    line-height: var(--gs-type-display-md-line-height);
+    font-weight: var(--gs-type-display-md-font-weight);
+    letter-spacing: var(--gs-type-display-md-letter-spacing);
   }
-  .mn-type--headline-lg\@sm {
-    font-size: var(--minnow-type-headline-lg-font-size);
-    line-height: var(--minnow-type-headline-lg-line-height);
-    font-weight: var(--minnow-type-headline-lg-font-weight);
-    letter-spacing: var(--minnow-type-headline-lg-letter-spacing);
+  .gs-type--headline-lg\@sm {
+    font-size: var(--gs-type-headline-lg-font-size);
+    line-height: var(--gs-type-headline-lg-line-height);
+    font-weight: var(--gs-type-headline-lg-font-weight);
+    letter-spacing: var(--gs-type-headline-lg-letter-spacing);
   }
-  .mn-type--headline-md\@sm {
-    font-size: var(--minnow-type-headline-md-font-size);
-    line-height: var(--minnow-type-headline-md-line-height);
-    font-weight: var(--minnow-type-headline-md-font-weight);
-    letter-spacing: var(--minnow-type-headline-md-letter-spacing);
+  .gs-type--headline-md\@sm {
+    font-size: var(--gs-type-headline-md-font-size);
+    line-height: var(--gs-type-headline-md-line-height);
+    font-weight: var(--gs-type-headline-md-font-weight);
+    letter-spacing: var(--gs-type-headline-md-letter-spacing);
   }
-  .mn-type--headline-sm\@sm {
-    font-size: var(--minnow-type-headline-sm-font-size);
-    line-height: var(--minnow-type-headline-sm-line-height);
-    font-weight: var(--minnow-type-headline-sm-font-weight);
-    letter-spacing: var(--minnow-type-headline-sm-letter-spacing);
+  .gs-type--headline-sm\@sm {
+    font-size: var(--gs-type-headline-sm-font-size);
+    line-height: var(--gs-type-headline-sm-line-height);
+    font-weight: var(--gs-type-headline-sm-font-weight);
+    letter-spacing: var(--gs-type-headline-sm-letter-spacing);
   }
-  .mn-type--title-md\@sm {
-    font-size: var(--minnow-type-title-md-font-size);
-    line-height: var(--minnow-type-title-md-line-height);
-    font-weight: var(--minnow-type-title-md-font-weight);
-    letter-spacing: var(--minnow-type-title-md-letter-spacing);
+  .gs-type--title-md\@sm {
+    font-size: var(--gs-type-title-md-font-size);
+    line-height: var(--gs-type-title-md-line-height);
+    font-weight: var(--gs-type-title-md-font-weight);
+    letter-spacing: var(--gs-type-title-md-letter-spacing);
   }
-  .mn-type--title-sm\@sm {
-    font-size: var(--minnow-type-title-sm-font-size);
-    line-height: var(--minnow-type-title-sm-line-height);
-    font-weight: var(--minnow-type-title-sm-font-weight);
-    letter-spacing: var(--minnow-type-title-sm-letter-spacing);
+  .gs-type--title-sm\@sm {
+    font-size: var(--gs-type-title-sm-font-size);
+    line-height: var(--gs-type-title-sm-line-height);
+    font-weight: var(--gs-type-title-sm-font-weight);
+    letter-spacing: var(--gs-type-title-sm-letter-spacing);
   }
-  .mn-type--body-lg\@sm {
-    font-size: var(--minnow-type-body-lg-font-size);
-    line-height: var(--minnow-type-body-lg-line-height);
-    font-weight: var(--minnow-type-body-lg-font-weight);
-    letter-spacing: var(--minnow-type-body-lg-letter-spacing);
+  .gs-type--body-lg\@sm {
+    font-size: var(--gs-type-body-lg-font-size);
+    line-height: var(--gs-type-body-lg-line-height);
+    font-weight: var(--gs-type-body-lg-font-weight);
+    letter-spacing: var(--gs-type-body-lg-letter-spacing);
   }
-  .mn-type--body-md\@sm {
-    font-size: var(--minnow-type-body-md-font-size);
-    line-height: var(--minnow-type-body-md-line-height);
-    font-weight: var(--minnow-type-body-md-font-weight);
-    letter-spacing: var(--minnow-type-body-md-letter-spacing);
+  .gs-type--body-md\@sm {
+    font-size: var(--gs-type-body-md-font-size);
+    line-height: var(--gs-type-body-md-line-height);
+    font-weight: var(--gs-type-body-md-font-weight);
+    letter-spacing: var(--gs-type-body-md-letter-spacing);
   }
-  .mn-type--body-sm\@sm {
-    font-size: var(--minnow-type-body-sm-font-size);
-    line-height: var(--minnow-type-body-sm-line-height);
-    font-weight: var(--minnow-type-body-sm-font-weight);
-    letter-spacing: var(--minnow-type-body-sm-letter-spacing);
+  .gs-type--body-sm\@sm {
+    font-size: var(--gs-type-body-sm-font-size);
+    line-height: var(--gs-type-body-sm-line-height);
+    font-weight: var(--gs-type-body-sm-font-weight);
+    letter-spacing: var(--gs-type-body-sm-letter-spacing);
   }
-  .mn-type--label-md\@sm {
-    font-size: var(--minnow-type-label-md-font-size);
-    line-height: var(--minnow-type-label-md-line-height);
-    font-weight: var(--minnow-type-label-md-font-weight);
-    letter-spacing: var(--minnow-type-label-md-letter-spacing);
+  .gs-type--label-md\@sm {
+    font-size: var(--gs-type-label-md-font-size);
+    line-height: var(--gs-type-label-md-line-height);
+    font-weight: var(--gs-type-label-md-font-weight);
+    letter-spacing: var(--gs-type-label-md-letter-spacing);
   }
-  .mn-type--label-sm\@sm {
-    font-size: var(--minnow-type-label-sm-font-size);
-    line-height: var(--minnow-type-label-sm-line-height);
-    font-weight: var(--minnow-type-label-sm-font-weight);
-    letter-spacing: var(--minnow-type-label-sm-letter-spacing);
+  .gs-type--label-sm\@sm {
+    font-size: var(--gs-type-label-sm-font-size);
+    line-height: var(--gs-type-label-sm-line-height);
+    font-weight: var(--gs-type-label-sm-font-weight);
+    letter-spacing: var(--gs-type-label-sm-letter-spacing);
   }
-  .mn-type--caption\@sm {
-    font-size: var(--minnow-type-caption-font-size);
-    line-height: var(--minnow-type-caption-line-height);
-    font-weight: var(--minnow-type-caption-font-weight);
-    letter-spacing: var(--minnow-type-caption-letter-spacing);
+  .gs-type--caption\@sm {
+    font-size: var(--gs-type-caption-font-size);
+    line-height: var(--gs-type-caption-line-height);
+    font-weight: var(--gs-type-caption-font-weight);
+    letter-spacing: var(--gs-type-caption-letter-spacing);
   }
-  .mn-text--xs\@sm {
-    font-size: var(--minnow-font-size-xs);
+  .gs-text--xs\@sm {
+    font-size: var(--gs-font-size-xs);
   }
-  .mn-text--sm\@sm {
-    font-size: var(--minnow-font-size-sm);
+  .gs-text--sm\@sm {
+    font-size: var(--gs-font-size-sm);
   }
-  .mn-text--md\@sm {
-    font-size: var(--minnow-font-size-md);
+  .gs-text--md\@sm {
+    font-size: var(--gs-font-size-md);
   }
-  .mn-text--lg\@sm {
-    font-size: var(--minnow-font-size-lg);
+  .gs-text--lg\@sm {
+    font-size: var(--gs-font-size-lg);
   }
-  .mn-text--xl\@sm {
-    font-size: var(--minnow-font-size-xl);
+  .gs-text--xl\@sm {
+    font-size: var(--gs-font-size-xl);
   }
-  .mn-text--2xl\@sm {
-    font-size: var(--minnow-font-size-2xl);
+  .gs-text--2xl\@sm {
+    font-size: var(--gs-font-size-2xl);
   }
-  .mn-text--3xl\@sm {
-    font-size: var(--minnow-font-size-3xl);
+  .gs-text--3xl\@sm {
+    font-size: var(--gs-font-size-3xl);
   }
-  .mn-text-align--start\@sm {
+  .gs-text-align--start\@sm {
     text-align: start;
   }
-  .mn-text-align--center\@sm {
+  .gs-text-align--center\@sm {
     text-align: center;
   }
-  .mn-text-align--end\@sm {
+  .gs-text-align--end\@sm {
     text-align: end;
   }
-  .mn-visually-hidden\@sm {
+  .gs-visually-hidden\@sm {
     position: absolute !important;
     inline-size: 1px !important;
     block-size: 1px !important;
@@ -662,115 +662,115 @@
 }
 
 @media (min-width: 48em) {
-  .mn-type--display-lg\@md {
-    font-size: var(--minnow-type-display-lg-font-size);
-    line-height: var(--minnow-type-display-lg-line-height);
-    font-weight: var(--minnow-type-display-lg-font-weight);
-    letter-spacing: var(--minnow-type-display-lg-letter-spacing);
+  .gs-type--display-lg\@md {
+    font-size: var(--gs-type-display-lg-font-size);
+    line-height: var(--gs-type-display-lg-line-height);
+    font-weight: var(--gs-type-display-lg-font-weight);
+    letter-spacing: var(--gs-type-display-lg-letter-spacing);
   }
-  .mn-type--display-md\@md {
-    font-size: var(--minnow-type-display-md-font-size);
-    line-height: var(--minnow-type-display-md-line-height);
-    font-weight: var(--minnow-type-display-md-font-weight);
-    letter-spacing: var(--minnow-type-display-md-letter-spacing);
+  .gs-type--display-md\@md {
+    font-size: var(--gs-type-display-md-font-size);
+    line-height: var(--gs-type-display-md-line-height);
+    font-weight: var(--gs-type-display-md-font-weight);
+    letter-spacing: var(--gs-type-display-md-letter-spacing);
   }
-  .mn-type--headline-lg\@md {
-    font-size: var(--minnow-type-headline-lg-font-size);
-    line-height: var(--minnow-type-headline-lg-line-height);
-    font-weight: var(--minnow-type-headline-lg-font-weight);
-    letter-spacing: var(--minnow-type-headline-lg-letter-spacing);
+  .gs-type--headline-lg\@md {
+    font-size: var(--gs-type-headline-lg-font-size);
+    line-height: var(--gs-type-headline-lg-line-height);
+    font-weight: var(--gs-type-headline-lg-font-weight);
+    letter-spacing: var(--gs-type-headline-lg-letter-spacing);
   }
-  .mn-type--headline-md\@md {
-    font-size: var(--minnow-type-headline-md-font-size);
-    line-height: var(--minnow-type-headline-md-line-height);
-    font-weight: var(--minnow-type-headline-md-font-weight);
-    letter-spacing: var(--minnow-type-headline-md-letter-spacing);
+  .gs-type--headline-md\@md {
+    font-size: var(--gs-type-headline-md-font-size);
+    line-height: var(--gs-type-headline-md-line-height);
+    font-weight: var(--gs-type-headline-md-font-weight);
+    letter-spacing: var(--gs-type-headline-md-letter-spacing);
   }
-  .mn-type--headline-sm\@md {
-    font-size: var(--minnow-type-headline-sm-font-size);
-    line-height: var(--minnow-type-headline-sm-line-height);
-    font-weight: var(--minnow-type-headline-sm-font-weight);
-    letter-spacing: var(--minnow-type-headline-sm-letter-spacing);
+  .gs-type--headline-sm\@md {
+    font-size: var(--gs-type-headline-sm-font-size);
+    line-height: var(--gs-type-headline-sm-line-height);
+    font-weight: var(--gs-type-headline-sm-font-weight);
+    letter-spacing: var(--gs-type-headline-sm-letter-spacing);
   }
-  .mn-type--title-md\@md {
-    font-size: var(--minnow-type-title-md-font-size);
-    line-height: var(--minnow-type-title-md-line-height);
-    font-weight: var(--minnow-type-title-md-font-weight);
-    letter-spacing: var(--minnow-type-title-md-letter-spacing);
+  .gs-type--title-md\@md {
+    font-size: var(--gs-type-title-md-font-size);
+    line-height: var(--gs-type-title-md-line-height);
+    font-weight: var(--gs-type-title-md-font-weight);
+    letter-spacing: var(--gs-type-title-md-letter-spacing);
   }
-  .mn-type--title-sm\@md {
-    font-size: var(--minnow-type-title-sm-font-size);
-    line-height: var(--minnow-type-title-sm-line-height);
-    font-weight: var(--minnow-type-title-sm-font-weight);
-    letter-spacing: var(--minnow-type-title-sm-letter-spacing);
+  .gs-type--title-sm\@md {
+    font-size: var(--gs-type-title-sm-font-size);
+    line-height: var(--gs-type-title-sm-line-height);
+    font-weight: var(--gs-type-title-sm-font-weight);
+    letter-spacing: var(--gs-type-title-sm-letter-spacing);
   }
-  .mn-type--body-lg\@md {
-    font-size: var(--minnow-type-body-lg-font-size);
-    line-height: var(--minnow-type-body-lg-line-height);
-    font-weight: var(--minnow-type-body-lg-font-weight);
-    letter-spacing: var(--minnow-type-body-lg-letter-spacing);
+  .gs-type--body-lg\@md {
+    font-size: var(--gs-type-body-lg-font-size);
+    line-height: var(--gs-type-body-lg-line-height);
+    font-weight: var(--gs-type-body-lg-font-weight);
+    letter-spacing: var(--gs-type-body-lg-letter-spacing);
   }
-  .mn-type--body-md\@md {
-    font-size: var(--minnow-type-body-md-font-size);
-    line-height: var(--minnow-type-body-md-line-height);
-    font-weight: var(--minnow-type-body-md-font-weight);
-    letter-spacing: var(--minnow-type-body-md-letter-spacing);
+  .gs-type--body-md\@md {
+    font-size: var(--gs-type-body-md-font-size);
+    line-height: var(--gs-type-body-md-line-height);
+    font-weight: var(--gs-type-body-md-font-weight);
+    letter-spacing: var(--gs-type-body-md-letter-spacing);
   }
-  .mn-type--body-sm\@md {
-    font-size: var(--minnow-type-body-sm-font-size);
-    line-height: var(--minnow-type-body-sm-line-height);
-    font-weight: var(--minnow-type-body-sm-font-weight);
-    letter-spacing: var(--minnow-type-body-sm-letter-spacing);
+  .gs-type--body-sm\@md {
+    font-size: var(--gs-type-body-sm-font-size);
+    line-height: var(--gs-type-body-sm-line-height);
+    font-weight: var(--gs-type-body-sm-font-weight);
+    letter-spacing: var(--gs-type-body-sm-letter-spacing);
   }
-  .mn-type--label-md\@md {
-    font-size: var(--minnow-type-label-md-font-size);
-    line-height: var(--minnow-type-label-md-line-height);
-    font-weight: var(--minnow-type-label-md-font-weight);
-    letter-spacing: var(--minnow-type-label-md-letter-spacing);
+  .gs-type--label-md\@md {
+    font-size: var(--gs-type-label-md-font-size);
+    line-height: var(--gs-type-label-md-line-height);
+    font-weight: var(--gs-type-label-md-font-weight);
+    letter-spacing: var(--gs-type-label-md-letter-spacing);
   }
-  .mn-type--label-sm\@md {
-    font-size: var(--minnow-type-label-sm-font-size);
-    line-height: var(--minnow-type-label-sm-line-height);
-    font-weight: var(--minnow-type-label-sm-font-weight);
-    letter-spacing: var(--minnow-type-label-sm-letter-spacing);
+  .gs-type--label-sm\@md {
+    font-size: var(--gs-type-label-sm-font-size);
+    line-height: var(--gs-type-label-sm-line-height);
+    font-weight: var(--gs-type-label-sm-font-weight);
+    letter-spacing: var(--gs-type-label-sm-letter-spacing);
   }
-  .mn-type--caption\@md {
-    font-size: var(--minnow-type-caption-font-size);
-    line-height: var(--minnow-type-caption-line-height);
-    font-weight: var(--minnow-type-caption-font-weight);
-    letter-spacing: var(--minnow-type-caption-letter-spacing);
+  .gs-type--caption\@md {
+    font-size: var(--gs-type-caption-font-size);
+    line-height: var(--gs-type-caption-line-height);
+    font-weight: var(--gs-type-caption-font-weight);
+    letter-spacing: var(--gs-type-caption-letter-spacing);
   }
-  .mn-text--xs\@md {
-    font-size: var(--minnow-font-size-xs);
+  .gs-text--xs\@md {
+    font-size: var(--gs-font-size-xs);
   }
-  .mn-text--sm\@md {
-    font-size: var(--minnow-font-size-sm);
+  .gs-text--sm\@md {
+    font-size: var(--gs-font-size-sm);
   }
-  .mn-text--md\@md {
-    font-size: var(--minnow-font-size-md);
+  .gs-text--md\@md {
+    font-size: var(--gs-font-size-md);
   }
-  .mn-text--lg\@md {
-    font-size: var(--minnow-font-size-lg);
+  .gs-text--lg\@md {
+    font-size: var(--gs-font-size-lg);
   }
-  .mn-text--xl\@md {
-    font-size: var(--minnow-font-size-xl);
+  .gs-text--xl\@md {
+    font-size: var(--gs-font-size-xl);
   }
-  .mn-text--2xl\@md {
-    font-size: var(--minnow-font-size-2xl);
+  .gs-text--2xl\@md {
+    font-size: var(--gs-font-size-2xl);
   }
-  .mn-text--3xl\@md {
-    font-size: var(--minnow-font-size-3xl);
+  .gs-text--3xl\@md {
+    font-size: var(--gs-font-size-3xl);
   }
-  .mn-text-align--start\@md {
+  .gs-text-align--start\@md {
     text-align: start;
   }
-  .mn-text-align--center\@md {
+  .gs-text-align--center\@md {
     text-align: center;
   }
-  .mn-text-align--end\@md {
+  .gs-text-align--end\@md {
     text-align: end;
   }
-  .mn-visually-hidden\@md {
+  .gs-visually-hidden\@md {
     position: absolute !important;
     inline-size: 1px !important;
     block-size: 1px !important;
@@ -784,115 +784,115 @@
 }
 
 @media (min-width: 64em) {
-  .mn-type--display-lg\@lg {
-    font-size: var(--minnow-type-display-lg-font-size);
-    line-height: var(--minnow-type-display-lg-line-height);
-    font-weight: var(--minnow-type-display-lg-font-weight);
-    letter-spacing: var(--minnow-type-display-lg-letter-spacing);
+  .gs-type--display-lg\@lg {
+    font-size: var(--gs-type-display-lg-font-size);
+    line-height: var(--gs-type-display-lg-line-height);
+    font-weight: var(--gs-type-display-lg-font-weight);
+    letter-spacing: var(--gs-type-display-lg-letter-spacing);
   }
-  .mn-type--display-md\@lg {
-    font-size: var(--minnow-type-display-md-font-size);
-    line-height: var(--minnow-type-display-md-line-height);
-    font-weight: var(--minnow-type-display-md-font-weight);
-    letter-spacing: var(--minnow-type-display-md-letter-spacing);
+  .gs-type--display-md\@lg {
+    font-size: var(--gs-type-display-md-font-size);
+    line-height: var(--gs-type-display-md-line-height);
+    font-weight: var(--gs-type-display-md-font-weight);
+    letter-spacing: var(--gs-type-display-md-letter-spacing);
   }
-  .mn-type--headline-lg\@lg {
-    font-size: var(--minnow-type-headline-lg-font-size);
-    line-height: var(--minnow-type-headline-lg-line-height);
-    font-weight: var(--minnow-type-headline-lg-font-weight);
-    letter-spacing: var(--minnow-type-headline-lg-letter-spacing);
+  .gs-type--headline-lg\@lg {
+    font-size: var(--gs-type-headline-lg-font-size);
+    line-height: var(--gs-type-headline-lg-line-height);
+    font-weight: var(--gs-type-headline-lg-font-weight);
+    letter-spacing: var(--gs-type-headline-lg-letter-spacing);
   }
-  .mn-type--headline-md\@lg {
-    font-size: var(--minnow-type-headline-md-font-size);
-    line-height: var(--minnow-type-headline-md-line-height);
-    font-weight: var(--minnow-type-headline-md-font-weight);
-    letter-spacing: var(--minnow-type-headline-md-letter-spacing);
+  .gs-type--headline-md\@lg {
+    font-size: var(--gs-type-headline-md-font-size);
+    line-height: var(--gs-type-headline-md-line-height);
+    font-weight: var(--gs-type-headline-md-font-weight);
+    letter-spacing: var(--gs-type-headline-md-letter-spacing);
   }
-  .mn-type--headline-sm\@lg {
-    font-size: var(--minnow-type-headline-sm-font-size);
-    line-height: var(--minnow-type-headline-sm-line-height);
-    font-weight: var(--minnow-type-headline-sm-font-weight);
-    letter-spacing: var(--minnow-type-headline-sm-letter-spacing);
+  .gs-type--headline-sm\@lg {
+    font-size: var(--gs-type-headline-sm-font-size);
+    line-height: var(--gs-type-headline-sm-line-height);
+    font-weight: var(--gs-type-headline-sm-font-weight);
+    letter-spacing: var(--gs-type-headline-sm-letter-spacing);
   }
-  .mn-type--title-md\@lg {
-    font-size: var(--minnow-type-title-md-font-size);
-    line-height: var(--minnow-type-title-md-line-height);
-    font-weight: var(--minnow-type-title-md-font-weight);
-    letter-spacing: var(--minnow-type-title-md-letter-spacing);
+  .gs-type--title-md\@lg {
+    font-size: var(--gs-type-title-md-font-size);
+    line-height: var(--gs-type-title-md-line-height);
+    font-weight: var(--gs-type-title-md-font-weight);
+    letter-spacing: var(--gs-type-title-md-letter-spacing);
   }
-  .mn-type--title-sm\@lg {
-    font-size: var(--minnow-type-title-sm-font-size);
-    line-height: var(--minnow-type-title-sm-line-height);
-    font-weight: var(--minnow-type-title-sm-font-weight);
-    letter-spacing: var(--minnow-type-title-sm-letter-spacing);
+  .gs-type--title-sm\@lg {
+    font-size: var(--gs-type-title-sm-font-size);
+    line-height: var(--gs-type-title-sm-line-height);
+    font-weight: var(--gs-type-title-sm-font-weight);
+    letter-spacing: var(--gs-type-title-sm-letter-spacing);
   }
-  .mn-type--body-lg\@lg {
-    font-size: var(--minnow-type-body-lg-font-size);
-    line-height: var(--minnow-type-body-lg-line-height);
-    font-weight: var(--minnow-type-body-lg-font-weight);
-    letter-spacing: var(--minnow-type-body-lg-letter-spacing);
+  .gs-type--body-lg\@lg {
+    font-size: var(--gs-type-body-lg-font-size);
+    line-height: var(--gs-type-body-lg-line-height);
+    font-weight: var(--gs-type-body-lg-font-weight);
+    letter-spacing: var(--gs-type-body-lg-letter-spacing);
   }
-  .mn-type--body-md\@lg {
-    font-size: var(--minnow-type-body-md-font-size);
-    line-height: var(--minnow-type-body-md-line-height);
-    font-weight: var(--minnow-type-body-md-font-weight);
-    letter-spacing: var(--minnow-type-body-md-letter-spacing);
+  .gs-type--body-md\@lg {
+    font-size: var(--gs-type-body-md-font-size);
+    line-height: var(--gs-type-body-md-line-height);
+    font-weight: var(--gs-type-body-md-font-weight);
+    letter-spacing: var(--gs-type-body-md-letter-spacing);
   }
-  .mn-type--body-sm\@lg {
-    font-size: var(--minnow-type-body-sm-font-size);
-    line-height: var(--minnow-type-body-sm-line-height);
-    font-weight: var(--minnow-type-body-sm-font-weight);
-    letter-spacing: var(--minnow-type-body-sm-letter-spacing);
+  .gs-type--body-sm\@lg {
+    font-size: var(--gs-type-body-sm-font-size);
+    line-height: var(--gs-type-body-sm-line-height);
+    font-weight: var(--gs-type-body-sm-font-weight);
+    letter-spacing: var(--gs-type-body-sm-letter-spacing);
   }
-  .mn-type--label-md\@lg {
-    font-size: var(--minnow-type-label-md-font-size);
-    line-height: var(--minnow-type-label-md-line-height);
-    font-weight: var(--minnow-type-label-md-font-weight);
-    letter-spacing: var(--minnow-type-label-md-letter-spacing);
+  .gs-type--label-md\@lg {
+    font-size: var(--gs-type-label-md-font-size);
+    line-height: var(--gs-type-label-md-line-height);
+    font-weight: var(--gs-type-label-md-font-weight);
+    letter-spacing: var(--gs-type-label-md-letter-spacing);
   }
-  .mn-type--label-sm\@lg {
-    font-size: var(--minnow-type-label-sm-font-size);
-    line-height: var(--minnow-type-label-sm-line-height);
-    font-weight: var(--minnow-type-label-sm-font-weight);
-    letter-spacing: var(--minnow-type-label-sm-letter-spacing);
+  .gs-type--label-sm\@lg {
+    font-size: var(--gs-type-label-sm-font-size);
+    line-height: var(--gs-type-label-sm-line-height);
+    font-weight: var(--gs-type-label-sm-font-weight);
+    letter-spacing: var(--gs-type-label-sm-letter-spacing);
   }
-  .mn-type--caption\@lg {
-    font-size: var(--minnow-type-caption-font-size);
-    line-height: var(--minnow-type-caption-line-height);
-    font-weight: var(--minnow-type-caption-font-weight);
-    letter-spacing: var(--minnow-type-caption-letter-spacing);
+  .gs-type--caption\@lg {
+    font-size: var(--gs-type-caption-font-size);
+    line-height: var(--gs-type-caption-line-height);
+    font-weight: var(--gs-type-caption-font-weight);
+    letter-spacing: var(--gs-type-caption-letter-spacing);
   }
-  .mn-text--xs\@lg {
-    font-size: var(--minnow-font-size-xs);
+  .gs-text--xs\@lg {
+    font-size: var(--gs-font-size-xs);
   }
-  .mn-text--sm\@lg {
-    font-size: var(--minnow-font-size-sm);
+  .gs-text--sm\@lg {
+    font-size: var(--gs-font-size-sm);
   }
-  .mn-text--md\@lg {
-    font-size: var(--minnow-font-size-md);
+  .gs-text--md\@lg {
+    font-size: var(--gs-font-size-md);
   }
-  .mn-text--lg\@lg {
-    font-size: var(--minnow-font-size-lg);
+  .gs-text--lg\@lg {
+    font-size: var(--gs-font-size-lg);
   }
-  .mn-text--xl\@lg {
-    font-size: var(--minnow-font-size-xl);
+  .gs-text--xl\@lg {
+    font-size: var(--gs-font-size-xl);
   }
-  .mn-text--2xl\@lg {
-    font-size: var(--minnow-font-size-2xl);
+  .gs-text--2xl\@lg {
+    font-size: var(--gs-font-size-2xl);
   }
-  .mn-text--3xl\@lg {
-    font-size: var(--minnow-font-size-3xl);
+  .gs-text--3xl\@lg {
+    font-size: var(--gs-font-size-3xl);
   }
-  .mn-text-align--start\@lg {
+  .gs-text-align--start\@lg {
     text-align: start;
   }
-  .mn-text-align--center\@lg {
+  .gs-text-align--center\@lg {
     text-align: center;
   }
-  .mn-text-align--end\@lg {
+  .gs-text-align--end\@lg {
     text-align: end;
   }
-  .mn-visually-hidden\@lg {
+  .gs-visually-hidden\@lg {
     position: absolute !important;
     inline-size: 1px !important;
     block-size: 1px !important;
@@ -906,115 +906,115 @@
 }
 
 @media (min-width: 80em) {
-  .mn-type--display-lg\@xl {
-    font-size: var(--minnow-type-display-lg-font-size);
-    line-height: var(--minnow-type-display-lg-line-height);
-    font-weight: var(--minnow-type-display-lg-font-weight);
-    letter-spacing: var(--minnow-type-display-lg-letter-spacing);
+  .gs-type--display-lg\@xl {
+    font-size: var(--gs-type-display-lg-font-size);
+    line-height: var(--gs-type-display-lg-line-height);
+    font-weight: var(--gs-type-display-lg-font-weight);
+    letter-spacing: var(--gs-type-display-lg-letter-spacing);
   }
-  .mn-type--display-md\@xl {
-    font-size: var(--minnow-type-display-md-font-size);
-    line-height: var(--minnow-type-display-md-line-height);
-    font-weight: var(--minnow-type-display-md-font-weight);
-    letter-spacing: var(--minnow-type-display-md-letter-spacing);
+  .gs-type--display-md\@xl {
+    font-size: var(--gs-type-display-md-font-size);
+    line-height: var(--gs-type-display-md-line-height);
+    font-weight: var(--gs-type-display-md-font-weight);
+    letter-spacing: var(--gs-type-display-md-letter-spacing);
   }
-  .mn-type--headline-lg\@xl {
-    font-size: var(--minnow-type-headline-lg-font-size);
-    line-height: var(--minnow-type-headline-lg-line-height);
-    font-weight: var(--minnow-type-headline-lg-font-weight);
-    letter-spacing: var(--minnow-type-headline-lg-letter-spacing);
+  .gs-type--headline-lg\@xl {
+    font-size: var(--gs-type-headline-lg-font-size);
+    line-height: var(--gs-type-headline-lg-line-height);
+    font-weight: var(--gs-type-headline-lg-font-weight);
+    letter-spacing: var(--gs-type-headline-lg-letter-spacing);
   }
-  .mn-type--headline-md\@xl {
-    font-size: var(--minnow-type-headline-md-font-size);
-    line-height: var(--minnow-type-headline-md-line-height);
-    font-weight: var(--minnow-type-headline-md-font-weight);
-    letter-spacing: var(--minnow-type-headline-md-letter-spacing);
+  .gs-type--headline-md\@xl {
+    font-size: var(--gs-type-headline-md-font-size);
+    line-height: var(--gs-type-headline-md-line-height);
+    font-weight: var(--gs-type-headline-md-font-weight);
+    letter-spacing: var(--gs-type-headline-md-letter-spacing);
   }
-  .mn-type--headline-sm\@xl {
-    font-size: var(--minnow-type-headline-sm-font-size);
-    line-height: var(--minnow-type-headline-sm-line-height);
-    font-weight: var(--minnow-type-headline-sm-font-weight);
-    letter-spacing: var(--minnow-type-headline-sm-letter-spacing);
+  .gs-type--headline-sm\@xl {
+    font-size: var(--gs-type-headline-sm-font-size);
+    line-height: var(--gs-type-headline-sm-line-height);
+    font-weight: var(--gs-type-headline-sm-font-weight);
+    letter-spacing: var(--gs-type-headline-sm-letter-spacing);
   }
-  .mn-type--title-md\@xl {
-    font-size: var(--minnow-type-title-md-font-size);
-    line-height: var(--minnow-type-title-md-line-height);
-    font-weight: var(--minnow-type-title-md-font-weight);
-    letter-spacing: var(--minnow-type-title-md-letter-spacing);
+  .gs-type--title-md\@xl {
+    font-size: var(--gs-type-title-md-font-size);
+    line-height: var(--gs-type-title-md-line-height);
+    font-weight: var(--gs-type-title-md-font-weight);
+    letter-spacing: var(--gs-type-title-md-letter-spacing);
   }
-  .mn-type--title-sm\@xl {
-    font-size: var(--minnow-type-title-sm-font-size);
-    line-height: var(--minnow-type-title-sm-line-height);
-    font-weight: var(--minnow-type-title-sm-font-weight);
-    letter-spacing: var(--minnow-type-title-sm-letter-spacing);
+  .gs-type--title-sm\@xl {
+    font-size: var(--gs-type-title-sm-font-size);
+    line-height: var(--gs-type-title-sm-line-height);
+    font-weight: var(--gs-type-title-sm-font-weight);
+    letter-spacing: var(--gs-type-title-sm-letter-spacing);
   }
-  .mn-type--body-lg\@xl {
-    font-size: var(--minnow-type-body-lg-font-size);
-    line-height: var(--minnow-type-body-lg-line-height);
-    font-weight: var(--minnow-type-body-lg-font-weight);
-    letter-spacing: var(--minnow-type-body-lg-letter-spacing);
+  .gs-type--body-lg\@xl {
+    font-size: var(--gs-type-body-lg-font-size);
+    line-height: var(--gs-type-body-lg-line-height);
+    font-weight: var(--gs-type-body-lg-font-weight);
+    letter-spacing: var(--gs-type-body-lg-letter-spacing);
   }
-  .mn-type--body-md\@xl {
-    font-size: var(--minnow-type-body-md-font-size);
-    line-height: var(--minnow-type-body-md-line-height);
-    font-weight: var(--minnow-type-body-md-font-weight);
-    letter-spacing: var(--minnow-type-body-md-letter-spacing);
+  .gs-type--body-md\@xl {
+    font-size: var(--gs-type-body-md-font-size);
+    line-height: var(--gs-type-body-md-line-height);
+    font-weight: var(--gs-type-body-md-font-weight);
+    letter-spacing: var(--gs-type-body-md-letter-spacing);
   }
-  .mn-type--body-sm\@xl {
-    font-size: var(--minnow-type-body-sm-font-size);
-    line-height: var(--minnow-type-body-sm-line-height);
-    font-weight: var(--minnow-type-body-sm-font-weight);
-    letter-spacing: var(--minnow-type-body-sm-letter-spacing);
+  .gs-type--body-sm\@xl {
+    font-size: var(--gs-type-body-sm-font-size);
+    line-height: var(--gs-type-body-sm-line-height);
+    font-weight: var(--gs-type-body-sm-font-weight);
+    letter-spacing: var(--gs-type-body-sm-letter-spacing);
   }
-  .mn-type--label-md\@xl {
-    font-size: var(--minnow-type-label-md-font-size);
-    line-height: var(--minnow-type-label-md-line-height);
-    font-weight: var(--minnow-type-label-md-font-weight);
-    letter-spacing: var(--minnow-type-label-md-letter-spacing);
+  .gs-type--label-md\@xl {
+    font-size: var(--gs-type-label-md-font-size);
+    line-height: var(--gs-type-label-md-line-height);
+    font-weight: var(--gs-type-label-md-font-weight);
+    letter-spacing: var(--gs-type-label-md-letter-spacing);
   }
-  .mn-type--label-sm\@xl {
-    font-size: var(--minnow-type-label-sm-font-size);
-    line-height: var(--minnow-type-label-sm-line-height);
-    font-weight: var(--minnow-type-label-sm-font-weight);
-    letter-spacing: var(--minnow-type-label-sm-letter-spacing);
+  .gs-type--label-sm\@xl {
+    font-size: var(--gs-type-label-sm-font-size);
+    line-height: var(--gs-type-label-sm-line-height);
+    font-weight: var(--gs-type-label-sm-font-weight);
+    letter-spacing: var(--gs-type-label-sm-letter-spacing);
   }
-  .mn-type--caption\@xl {
-    font-size: var(--minnow-type-caption-font-size);
-    line-height: var(--minnow-type-caption-line-height);
-    font-weight: var(--minnow-type-caption-font-weight);
-    letter-spacing: var(--minnow-type-caption-letter-spacing);
+  .gs-type--caption\@xl {
+    font-size: var(--gs-type-caption-font-size);
+    line-height: var(--gs-type-caption-line-height);
+    font-weight: var(--gs-type-caption-font-weight);
+    letter-spacing: var(--gs-type-caption-letter-spacing);
   }
-  .mn-text--xs\@xl {
-    font-size: var(--minnow-font-size-xs);
+  .gs-text--xs\@xl {
+    font-size: var(--gs-font-size-xs);
   }
-  .mn-text--sm\@xl {
-    font-size: var(--minnow-font-size-sm);
+  .gs-text--sm\@xl {
+    font-size: var(--gs-font-size-sm);
   }
-  .mn-text--md\@xl {
-    font-size: var(--minnow-font-size-md);
+  .gs-text--md\@xl {
+    font-size: var(--gs-font-size-md);
   }
-  .mn-text--lg\@xl {
-    font-size: var(--minnow-font-size-lg);
+  .gs-text--lg\@xl {
+    font-size: var(--gs-font-size-lg);
   }
-  .mn-text--xl\@xl {
-    font-size: var(--minnow-font-size-xl);
+  .gs-text--xl\@xl {
+    font-size: var(--gs-font-size-xl);
   }
-  .mn-text--2xl\@xl {
-    font-size: var(--minnow-font-size-2xl);
+  .gs-text--2xl\@xl {
+    font-size: var(--gs-font-size-2xl);
   }
-  .mn-text--3xl\@xl {
-    font-size: var(--minnow-font-size-3xl);
+  .gs-text--3xl\@xl {
+    font-size: var(--gs-font-size-3xl);
   }
-  .mn-text-align--start\@xl {
+  .gs-text-align--start\@xl {
     text-align: start;
   }
-  .mn-text-align--center\@xl {
+  .gs-text-align--center\@xl {
     text-align: center;
   }
-  .mn-text-align--end\@xl {
+  .gs-text-align--end\@xl {
     text-align: end;
   }
-  .mn-visually-hidden\@xl {
+  .gs-visually-hidden\@xl {
     position: absolute !important;
     inline-size: 1px !important;
     block-size: 1px !important;

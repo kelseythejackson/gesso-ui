@@ -1,6 +1,6 @@
 # Command Palette
 
-`<minnow-command-palette>` is a searchable list of commands in a modal dialog. People open it,
+`<gs-command-palette>` is a searchable list of commands in a modal dialog. People open it,
 type a few letters, and press Enter to run a command, without leaving the keyboard. It puts the
 [WAI-ARIA APG Combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) (a field
 with a list that is always shown) inside the
@@ -8,36 +8,36 @@ with a list that is always shown) inside the
 the same native `<dialog>` as [Dialog](/components/dialog/): while it is open the page behind
 can't be clicked, focused, or read by screen readers, and Escape closes it.
 
-Commands are `<minnow-command-palette-item>` elements, optionally in
-`<minnow-command-palette-group>` elements with a heading. Each item can have an icon, a
+Commands are `<gs-command-palette-item>` elements, optionally in
+`<gs-command-palette-group>` elements with a heading. Each item can have an icon, a
 description, and a shortcut hint, written as markup.
 
 Specification and design decisions: [`command-palette.spec.md`](./command-palette.spec.md).
 
 ```html
 <!-- example: hero -->
-<minnow-button id="hero-open">Commands</minnow-button>
+<gs-button id="hero-open">Commands</gs-button>
 
-<minnow-command-palette id="hero-palette" label="Commands">
-  <minnow-command-palette-group label="File">
-    <minnow-command-palette-item>
-      <minnow-icon slot="start" name="upload"></minnow-icon>
+<gs-command-palette id="hero-palette" label="Commands">
+  <gs-command-palette-group label="File">
+    <gs-command-palette-item>
+      <gs-icon slot="start" name="upload"></gs-icon>
       Open file
       <span slot="description">Choose a file from your computer</span>
-    </minnow-command-palette-item>
-    <minnow-command-palette-item>
-      <minnow-icon slot="start" name="download"></minnow-icon>
+    </gs-command-palette-item>
+    <gs-command-palette-item>
+      <gs-icon slot="start" name="download"></gs-icon>
       Export
       <span slot="description">Save a copy as a PDF</span>
-    </minnow-command-palette-item>
-  </minnow-command-palette-group>
-  <minnow-command-palette-group label="Edit">
-    <minnow-command-palette-item>
-      <minnow-icon slot="start" name="copy"></minnow-icon>
+    </gs-command-palette-item>
+  </gs-command-palette-group>
+  <gs-command-palette-group label="Edit">
+    <gs-command-palette-item>
+      <gs-icon slot="start" name="copy"></gs-icon>
       Copy link
-    </minnow-command-palette-item>
-  </minnow-command-palette-group>
-</minnow-command-palette>
+    </gs-command-palette-item>
+  </gs-command-palette-group>
+</gs-command-palette>
 
 <script>
   document
@@ -51,20 +51,20 @@ Specification and design decisions: [`command-palette.spec.md`](./command-palett
 With a bundler:
 
 ```js
-import 'minnow/command-palette'; // registers the palette, its items, and its groups
+import 'gesso/command-palette'; // registers the palette, its items, and its groups
 ```
 
 ```html
-<minnow-button id="open-commands">Commands</minnow-button>
+<gs-button id="open-commands">Commands</gs-button>
 
-<minnow-command-palette id="commands">
-  <minnow-command-palette-item value="new">New document</minnow-command-palette-item>
-  <minnow-command-palette-item value="open">Open…</minnow-command-palette-item>
-</minnow-command-palette>
+<gs-command-palette id="commands">
+  <gs-command-palette-item value="new">New document</gs-command-palette-item>
+  <gs-command-palette-item value="open">Open…</gs-command-palette-item>
+</gs-command-palette>
 ```
 
 Open it from code with `show()`. When someone chooses an item, the palette closes, focus goes
-back to the element that opened it, and then the item fires `minnow-select`, which bubbles to the
+back to the element that opened it, and then the item fires `gs-select`, which bubbles to the
 palette with the item's `value`. Run the command there.
 
 The palette has no built-in shortcut to open it. If you add one (Ctrl + K is common), keep a
@@ -97,22 +97,22 @@ highlight, Enter runs it, and Escape or a click outside closes the palette.
 
 ```html
 <!-- example: default -->
-<minnow-button id="default-open">Commands</minnow-button>
+<gs-button id="default-open">Commands</gs-button>
 <p id="default-result" role="status"></p>
 
-<minnow-command-palette id="default-palette">
-  <minnow-command-palette-item value="new">New document</minnow-command-palette-item>
-  <minnow-command-palette-item value="open">Open…</minnow-command-palette-item>
-  <minnow-command-palette-item value="print">Print</minnow-command-palette-item>
-  <minnow-command-palette-item value="theme">Switch theme</minnow-command-palette-item>
-  <minnow-command-palette-item value="help">Keyboard shortcuts</minnow-command-palette-item>
-</minnow-command-palette>
+<gs-command-palette id="default-palette">
+  <gs-command-palette-item value="new">New document</gs-command-palette-item>
+  <gs-command-palette-item value="open">Open…</gs-command-palette-item>
+  <gs-command-palette-item value="print">Print</gs-command-palette-item>
+  <gs-command-palette-item value="theme">Switch theme</gs-command-palette-item>
+  <gs-command-palette-item value="help">Keyboard shortcuts</gs-command-palette-item>
+</gs-command-palette>
 
 <script>
   {
     const palette = document.querySelector('#default-palette');
     document.querySelector('#default-open').addEventListener('click', () => palette.show());
-    palette.addEventListener('minnow-select', (event) => {
+    palette.addEventListener('gs-select', (event) => {
       document.querySelector('#default-result').textContent = `Ran: ${event.detail.value}`;
     });
   }
@@ -137,43 +137,43 @@ arrow keys, and never chosen; `disabled` on a group disables all its items.
 
 ```html
 <!-- example: rich -->
-<minnow-button id="rich-open">Commands</minnow-button>
+<gs-button id="rich-open">Commands</gs-button>
 <p id="rich-result" role="status"></p>
 
-<minnow-command-palette id="rich-palette" label="Commands">
-  <minnow-command-palette-group label="File">
-    <minnow-command-palette-item value="open" keywords="load browse" keyshortcuts="Control+O">
-      <minnow-icon slot="start" name="upload"></minnow-icon>
+<gs-command-palette id="rich-palette" label="Commands">
+  <gs-command-palette-group label="File">
+    <gs-command-palette-item value="open" keywords="load browse" keyshortcuts="Control+O">
+      <gs-icon slot="start" name="upload"></gs-icon>
       Open file
       <span slot="description">Choose a file from your computer</span>
       <kbd slot="end" dir="ltr">Ctrl O</kbd>
-    </minnow-command-palette-item>
-    <minnow-command-palette-item value="export" keyshortcuts="Control+Shift+E">
-      <minnow-icon slot="start" name="download"></minnow-icon>
+    </gs-command-palette-item>
+    <gs-command-palette-item value="export" keyshortcuts="Control+Shift+E">
+      <gs-icon slot="start" name="download"></gs-icon>
       Export
       <span slot="description">Save a copy as a PDF</span>
       <kbd slot="end" dir="ltr">Ctrl Shift E</kbd>
-    </minnow-command-palette-item>
-    <minnow-command-palette-item value="share" disabled>
-      <minnow-icon slot="start" name="new-tab"></minnow-icon>
+    </gs-command-palette-item>
+    <gs-command-palette-item value="share" disabled>
+      <gs-icon slot="start" name="new-tab"></gs-icon>
       Share
       <span slot="description">Sign in to share</span>
-    </minnow-command-palette-item>
-  </minnow-command-palette-group>
-  <minnow-command-palette-group label="Edit">
-    <minnow-command-palette-item value="copy" keywords="duplicate" keyshortcuts="Control+C">
-      <minnow-icon slot="start" name="copy"></minnow-icon>
+    </gs-command-palette-item>
+  </gs-command-palette-group>
+  <gs-command-palette-group label="Edit">
+    <gs-command-palette-item value="copy" keywords="duplicate" keyshortcuts="Control+C">
+      <gs-icon slot="start" name="copy"></gs-icon>
       Copy
       <kbd slot="end" dir="ltr">Ctrl C</kbd>
-    </minnow-command-palette-item>
-  </minnow-command-palette-group>
-</minnow-command-palette>
+    </gs-command-palette-item>
+  </gs-command-palette-group>
+</gs-command-palette>
 
 <script>
   {
     const palette = document.querySelector('#rich-palette');
     document.querySelector('#rich-open').addEventListener('click', () => palette.show());
-    palette.addEventListener('minnow-select', (event) => {
+    palette.addEventListener('gs-select', (event) => {
       document.querySelector('#rich-result').textContent = `Ran: ${event.detail.value}`;
     });
   }
@@ -191,20 +191,20 @@ and the `footer` slot shows hints or links under the list.
 
 ```html
 <!-- example: label-footer -->
-<minnow-button id="footer-open">Jump to</minnow-button>
+<gs-button id="footer-open">Jump to</gs-button>
 
-<minnow-command-palette id="footer-palette" label="Jump to a project" show-label>
+<gs-command-palette id="footer-palette" label="Jump to a project" show-label>
   <svg slot="start" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
     <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5" />
     <path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.5" />
   </svg>
-  <minnow-command-palette-item>Website redesign</minnow-command-palette-item>
-  <minnow-command-palette-item>Annual report</minnow-command-palette-item>
-  <minnow-command-palette-item>Mobile app</minnow-command-palette-item>
+  <gs-command-palette-item>Website redesign</gs-command-palette-item>
+  <gs-command-palette-item>Annual report</gs-command-palette-item>
+  <gs-command-palette-item>Mobile app</gs-command-palette-item>
   <p slot="footer">
     <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close
   </p>
-</minnow-command-palette>
+</gs-command-palette>
 
 <script>
   document
@@ -222,13 +222,13 @@ readers and browsers use. Keep the visible button.
 
 ```html
 <!-- example: hotkey -->
-<minnow-button id="hotkey-open">Search commands <kbd dir="ltr">Ctrl K</kbd></minnow-button>
+<gs-button id="hotkey-open">Search commands <kbd dir="ltr">Ctrl K</kbd></gs-button>
 
-<minnow-command-palette id="hotkey-palette">
-  <minnow-command-palette-item>Go to dashboard</minnow-command-palette-item>
-  <minnow-command-palette-item>Go to settings</minnow-command-palette-item>
-  <minnow-command-palette-item>Sign out</minnow-command-palette-item>
-</minnow-command-palette>
+<gs-command-palette id="hotkey-palette">
+  <gs-command-palette-item>Go to dashboard</gs-command-palette-item>
+  <gs-command-palette-item>Go to settings</gs-command-palette-item>
+  <gs-command-palette-item>Sign out</gs-command-palette-item>
+</gs-command-palette>
 
 <script>
   {
@@ -250,23 +250,23 @@ readers and browsers use. Keep the visible button.
 
 ### Navigate to a page
 
-An item can't be a link (a list option isn't one). Navigate in `minnow-select` instead.
+An item can't be a link (a list option isn't one). Navigate in `gs-select` instead.
 
 ```html
 <!-- example: navigate -->
-<minnow-button id="nav-open">Go to…</minnow-button>
+<gs-button id="nav-open">Go to…</gs-button>
 
-<minnow-command-palette id="nav-palette" label="Go to page">
-  <minnow-command-palette-item value="#pricing">Pricing</minnow-command-palette-item>
-  <minnow-command-palette-item value="#docs">Documentation</minnow-command-palette-item>
-  <minnow-command-palette-item value="#contact">Contact</minnow-command-palette-item>
-</minnow-command-palette>
+<gs-command-palette id="nav-palette" label="Go to page">
+  <gs-command-palette-item value="#pricing">Pricing</gs-command-palette-item>
+  <gs-command-palette-item value="#docs">Documentation</gs-command-palette-item>
+  <gs-command-palette-item value="#contact">Contact</gs-command-palette-item>
+</gs-command-palette>
 
 <script>
   {
     const palette = document.querySelector('#nav-palette');
     document.querySelector('#nav-open').addEventListener('click', () => palette.show());
-    palette.addEventListener('minnow-select', (event) => {
+    palette.addEventListener('gs-select', (event) => {
       location.hash = event.detail.value;
     });
   }
@@ -275,7 +275,7 @@ An item can't be a link (a list option isn't one). Navigate in `minnow-select` i
 
 ### Results from a server
 
-Set `filter` to `null` to show the items as you give them, and replace them in `minnow-search`,
+Set `filter` to `null` to show the items as you give them, and replace them in `gs-search`,
 which fires after each change to the text (not while an input method is composing). Set
 `loading` while a request is on its way: the list is marked busy, a line moves under the field,
 and screen readers hear "Loading". When `loading` turns off, they hear how many results there
@@ -283,12 +283,12 @@ are. Here a short delay stands in for the request.
 
 ```html
 <!-- example: server -->
-<minnow-button id="server-open">Find a person</minnow-button>
+<gs-button id="server-open">Find a person</gs-button>
 <p id="server-result" role="status"></p>
 
-<minnow-command-palette id="server-palette" label="Find a person" placeholder="Type a name…">
+<gs-command-palette id="server-palette" label="Find a person" placeholder="Type a name…">
   <p slot="empty">No one by that name.</p>
-</minnow-command-palette>
+</gs-command-palette>
 
 <script>
   {
@@ -299,7 +299,7 @@ are. Here a short delay stands in for the request.
       palette.replaceChildren(
         empty,
         ...names.map((name) =>
-          Object.assign(document.createElement('minnow-command-palette-item'), {
+          Object.assign(document.createElement('gs-command-palette-item'), {
             textContent: name,
           }),
         ),
@@ -307,7 +307,7 @@ are. Here a short delay stands in for the request.
     palette.filter = null;
     show(people);
     let request = 0;
-    palette.addEventListener('minnow-search', (event) => {
+    palette.addEventListener('gs-search', (event) => {
       const text = event.detail.query.trim().toLowerCase();
       const id = ++request;
       palette.loading = true;
@@ -323,7 +323,7 @@ are. Here a short delay stands in for the request.
       show(people); // each opening starts with an empty field
       palette.show();
     });
-    palette.addEventListener('minnow-select', (event) => {
+    palette.addEventListener('gs-select', (event) => {
       document.querySelector('#server-result').textContent = `Chose ${event.detail.value}`;
     });
   }
@@ -339,14 +339,14 @@ them, so the list doesn't jump as people type. This one matches anywhere in the 
 
 ```html
 <!-- example: custom-filter -->
-<minnow-button id="filter-open">Colors</minnow-button>
+<gs-button id="filter-open">Colors</gs-button>
 
-<minnow-command-palette id="filter-palette" label="Colors">
-  <minnow-command-palette-item>Light blue</minnow-command-palette-item>
-  <minnow-command-palette-item>Dark blue</minnow-command-palette-item>
-  <minnow-command-palette-item>Sea green</minnow-command-palette-item>
-  <minnow-command-palette-item>Forest green</minnow-command-palette-item>
-</minnow-command-palette>
+<gs-command-palette id="filter-palette" label="Colors">
+  <gs-command-palette-item>Light blue</gs-command-palette-item>
+  <gs-command-palette-item>Dark blue</gs-command-palette-item>
+  <gs-command-palette-item>Sea green</gs-command-palette-item>
+  <gs-command-palette-item>Forest green</gs-command-palette-item>
+</gs-command-palette>
 
 <script>
   {
@@ -360,23 +360,23 @@ them, so the list doesn't jump as people type. This one matches anywhere in the 
 
 ### A command that asks a question (steps)
 
-To show a second list after a choice, cancel `minnow-before-close`: the palette stays open, and
-`minnow-select` still fires. Replace the items, clear `query`, and change `label` and
+To show a second list after a choice, cancel `gs-before-close`: the palette stays open, and
+`gs-select` still fires. Replace the items, clear `query`, and change `label` and
 `placeholder` to say what is being chosen. Backspace in an empty field going back a step is
 yours to add, as here.
 
 ```html
 <!-- example: steps -->
-<minnow-button id="steps-open">Commands</minnow-button>
+<gs-button id="steps-open">Commands</gs-button>
 <p id="steps-result" role="status"></p>
 
-<minnow-command-palette id="steps-palette" label="Commands"></minnow-command-palette>
+<gs-command-palette id="steps-palette" label="Commands"></gs-command-palette>
 
 <script>
   {
     const palette = document.querySelector('#steps-palette');
     const item = (text, value = text) =>
-      Object.assign(document.createElement('minnow-command-palette-item'), {
+      Object.assign(document.createElement('gs-command-palette-item'), {
         textContent: text,
         value,
       });
@@ -391,10 +391,10 @@ yours to add, as here.
       palette.query = '';
     };
     go('commands');
-    palette.addEventListener('minnow-before-close', (event) => {
+    palette.addEventListener('gs-before-close', (event) => {
       if (step === 'commands' && event.detail.returnValue === 'theme') event.preventDefault();
     });
-    palette.addEventListener('minnow-select', (event) => {
+    palette.addEventListener('gs-select', (event) => {
       if (step === 'commands' && event.detail.value === 'theme') return go('themes');
       document.querySelector('#steps-result').textContent = `Chose ${event.detail.value}`;
     });
@@ -411,8 +411,8 @@ yours to add, as here.
 </script>
 ```
 
-Reset the steps when it opens, not in `minnow-close`: `minnow-select` is dispatched on the
-chosen item after the palette closes, so an item removed in `minnow-close` never sends it.
+Reset the steps when it opens, not in `gs-close`: `gs-select` is dispatched on the
+chosen item after the palette closes, so an item removed in `gs-close` never sends it.
 
 Changing `label` changes the name, which screen readers read when focus enters the field again;
 the results status ("3 results") tells them the list changed.
@@ -424,13 +424,13 @@ text and the highlight instead, with the text selected so typing replaces it.
 
 ```html
 <!-- example: keep-query -->
-<minnow-button id="keep-open">Recent search</minnow-button>
+<gs-button id="keep-open">Recent search</gs-button>
 
-<minnow-command-palette id="keep-palette" keep-query>
-  <minnow-command-palette-item>Invoices</minnow-command-palette-item>
-  <minnow-command-palette-item>Invites</minnow-command-palette-item>
-  <minnow-command-palette-item>Inventory</minnow-command-palette-item>
-</minnow-command-palette>
+<gs-command-palette id="keep-palette" keep-query>
+  <gs-command-palette-item>Invoices</gs-command-palette-item>
+  <gs-command-palette-item>Invites</gs-command-palette-item>
+  <gs-command-palette-item>Inventory</gs-command-palette-item>
+</gs-command-palette>
 
 <script>
   document
@@ -448,15 +448,15 @@ Every word the palette adds can be changed: its name (`label`), the placeholder,
 
 ```html
 <!-- example: localized -->
-<minnow-button id="ar-open">الأوامر</minnow-button>
+<gs-button id="ar-open">الأوامر</gs-button>
 
 <div dir="rtl" lang="ar">
-  <minnow-command-palette id="ar-palette" label="الأوامر" placeholder="ابحث في الأوامر…">
-    <minnow-command-palette-item value="new">مستند جديد</minnow-command-palette-item>
-    <minnow-command-palette-item value="print">طباعة</minnow-command-palette-item>
-    <minnow-command-palette-item value="settings">الإعدادات</minnow-command-palette-item>
+  <gs-command-palette id="ar-palette" label="الأوامر" placeholder="ابحث في الأوامر…">
+    <gs-command-palette-item value="new">مستند جديد</gs-command-palette-item>
+    <gs-command-palette-item value="print">طباعة</gs-command-palette-item>
+    <gs-command-palette-item value="settings">الإعدادات</gs-command-palette-item>
     <p slot="empty">لا توجد نتائج</p>
-  </minnow-command-palette>
+  </gs-command-palette>
 </div>
 
 <script>
@@ -474,7 +474,7 @@ The page behind is inert but can still scroll. To stop that, add this to your pa
 works because `open` reflects on the element.
 
 ```css
-:root:has(minnow-command-palette[open]) {
+:root:has(gs-command-palette[open]) {
   overflow: hidden;
 }
 ```
@@ -484,7 +484,7 @@ works because `open` reflects on the element.
 Until the script defines the elements, the items' text shows in the page. Hide it:
 
 ```css
-minnow-command-palette:not(:defined) {
+gs-command-palette:not(:defined) {
   display: none;
 }
 ```
@@ -498,20 +498,20 @@ over. Set palette tokens to change only the palette.
 <!-- example: theming-tokens -->
 <style>
   .themed-palette {
-    --minnow-command-palette-inline-size: 40rem;
-    --minnow-command-palette-radius: 1rem;
-    --minnow-command-palette-field-radius: 0.75rem;
-    --minnow-command-palette-item-bg-active: #1c43b3;
-    --minnow-command-palette-item-fg-active: #ffffff;
+    --gs-command-palette-inline-size: 40rem;
+    --gs-command-palette-radius: 1rem;
+    --gs-command-palette-field-radius: 0.75rem;
+    --gs-command-palette-item-bg-active: #1c43b3;
+    --gs-command-palette-item-fg-active: #ffffff;
   }
 </style>
-<minnow-button id="themed-open">Commands</minnow-button>
+<gs-button id="themed-open">Commands</gs-button>
 
-<minnow-command-palette id="themed-palette" class="themed-palette">
-  <minnow-command-palette-item>New document</minnow-command-palette-item>
-  <minnow-command-palette-item>Open…</minnow-command-palette-item>
-  <minnow-command-palette-item>Print</minnow-command-palette-item>
-</minnow-command-palette>
+<gs-command-palette id="themed-palette" class="themed-palette">
+  <gs-command-palette-item>New document</gs-command-palette-item>
+  <gs-command-palette-item>Open…</gs-command-palette-item>
+  <gs-command-palette-item>Print</gs-command-palette-item>
+</gs-command-palette>
 
 <script>
   document
@@ -535,13 +535,13 @@ that the field's edge, the focus ring, and the highlighted item's bar meet 3:1.
     font-style: italic;
   }
 </style>
-<minnow-button id="parts-open">Commands</minnow-button>
+<gs-button id="parts-open">Commands</gs-button>
 
-<minnow-command-palette id="parts-palette" class="tall-palette">
-  <minnow-command-palette-item>New document</minnow-command-palette-item>
-  <minnow-command-palette-item>Open…</minnow-command-palette-item>
+<gs-command-palette id="parts-palette" class="tall-palette">
+  <gs-command-palette-item>New document</gs-command-palette-item>
+  <gs-command-palette-item>Open…</gs-command-palette-item>
   <p slot="footer">Tip: type a few letters of any word.</p>
-</minnow-command-palette>
+</gs-command-palette>
 
 <script>
   document
@@ -554,16 +554,16 @@ that the field's edge, the focus ring, and the highlighted item's bar meet 3:1.
 
 Focus stays in the field the whole time the palette is open.
 
-| Key                       | Action                                                                                   |
-| ------------------------- | ---------------------------------------------------------------------------------------- |
-| Typing                    | Narrows the list; the first enabled match is highlighted                                 |
-| Down Arrow                | Highlights the next enabled item, wrapping to the first                                  |
-| Up Arrow                  | Highlights the previous enabled item, wrapping to the last                               |
-| Enter                     | Runs the highlighted item: the palette closes, focus returns, then `minnow-select` fires |
-| Escape                    | Closes the palette; focus returns to what opened it                                      |
-| Tab / Shift + Tab         | Moves between the field and any focusable footer content; never reaches the page behind  |
-| Left / Right / Home / End | Move the cursor in the field; the highlight stays                                        |
-| Backspace / Delete        | Edit the text; the list narrows again and its first match is highlighted                 |
+| Key                       | Action                                                                                  |
+| ------------------------- | --------------------------------------------------------------------------------------- |
+| Typing                    | Narrows the list; the first enabled match is highlighted                                |
+| Down Arrow                | Highlights the next enabled item, wrapping to the first                                 |
+| Up Arrow                  | Highlights the previous enabled item, wrapping to the last                              |
+| Enter                     | Runs the highlighted item: the palette closes, focus returns, then `gs-select` fires    |
+| Escape                    | Closes the palette; focus returns to what opened it                                     |
+| Tab / Shift + Tab         | Moves between the field and any focusable footer content; never reaches the page behind |
+| Left / Right / Home / End | Move the cursor in the field; the highlight stays                                       |
+| Backspace / Delete        | Edit the text; the list narrows again and its first match is highlighted                |
 
 Disabled items are skipped. A click on an item runs it, as Enter does; the field keeps focus.
 
@@ -576,18 +576,18 @@ Generated from `custom-elements.json` (`npm run docs:manifest`) on the docs site
   `activeItem`, `returnValue`.
 - **Methods:** `show()`, `hide()`, `toggle(force?)` (no events), `requestClose(returnValue?)`
   (as a user close), `focus()` (the field, while open).
-- **Events:** `minnow-search` (`{ query }`), `minnow-before-close` and `minnow-close`
-  (`{ open, returnValue }`), and `minnow-select` (`{ item, value }`, from the item).
+- **Events:** `gs-search` (`{ query }`), `gs-before-close` and `gs-close`
+  (`{ open, returnValue }`), and `gs-select` (`{ item, value }`, from the item).
 - **Slots:** default (items and groups), `label`, `start`, `empty`, `footer`.
 - **Parts:** `dialog`, `base`, `label`, `field`, `start`, `input`, `listbox`, `empty`,
   `progress`, `footer`, `status`.
 
-## API: minnow-command-palette-item
+## API: gs-command-palette-item
 
 Attributes `value`, `keywords`, `keyshortcuts`, `disabled`; slots default, `start`,
 `description`, `end`; parts `base`, `start`, `label`, `description`, `end`.
 
-## API: minnow-command-palette-group
+## API: gs-command-palette-group
 
 Attributes `label`, `disabled`; slots default and `label`; parts `base`, `label`.
 
@@ -604,7 +604,7 @@ Attributes `label`, `disabled`; slots default and `label`; parts `base`, `label`
 - **Results status:** a second after people stop typing, a polite status says how many results
   there are ("5 results", "No results"), or "Loading" while `loading` is set. Change the words
   with `resultsFormatter`.
-- **Choosing:** the palette closes and focus returns before `minnow-select` fires, so a command
+- **Choosing:** the palette closes and focus returns before `gs-select` fires, so a command
   that opens a dialog or moves focus works as expected.
 - **Every command elsewhere too.** A palette is a shortcut. People who don't know it exists, and
   people without JavaScript, need each command somewhere else on the page.
@@ -627,10 +627,10 @@ Attributes `label`, `disabled`; slots default and `label`; parts `base`, `label`
   hide items but not reorder them.
 - **No built-in steps.** For a command that asks a question, use the recipe above.
 - **No built-in shortcut** to open it, and item shortcuts aren't bound; the page owns its keys.
-- **Items can't be links.** Navigate in `minnow-select`.
+- **Items can't be links.** Navigate in `gs-select`.
 - **No invoker attributes.** `commandfor` and `popovertarget` don't open it yet; call `show()`.
 - **Removing an open palette** from the page closes it without events.
-- **Don't remove items in `minnow-close`.** `minnow-select` comes after it and is dispatched on
+- **Don't remove items in `gs-close`.** `gs-select` comes after it and is dispatched on
   the chosen item, so a removed item's event never reaches the palette or the page.
 - **Firefox and Safari** haven't yet been checked with screen readers for the highlighted item.
 

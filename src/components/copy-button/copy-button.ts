@@ -8,14 +8,14 @@ import { ariaTarget } from '../../internal/describedby-controller.js';
 import { toolbarItem, type ToolbarItemHandle } from '../../internal/toolbar-item.js';
 import { styles } from './copy-button.styles.js';
 
-/** Detail of the `minnow-copy` event. */
-export interface MinnowCopyEventDetail {
+/** Detail of the `gs-copy` event. */
+export interface GsCopyEventDetail {
   /** The text written to the clipboard. */
   value: string;
 }
 
-/** Detail of the `minnow-copy-error` event. */
-export interface MinnowCopyErrorEventDetail {
+/** Detail of the `gs-copy-error` event. */
+export interface GsCopyErrorEventDetail {
   /** Why copying failed: the clipboard's rejection, or an `Error` when there was nothing to copy. */
   error: unknown;
 }
@@ -48,7 +48,7 @@ const ERROR_ICON = icon(
 );
 
 /**
- * True for elements whose text is their `value`: native form controls and `<minnow-input>`,
+ * True for elements whose text is their `value`: native form controls and `<gs-input>`,
  * whose text lives in its shadow root (its light-DOM text is the label and hint).
  */
 function hasValue(el: Element): el is Element & { value: string } {
@@ -56,8 +56,7 @@ function hasValue(el: Element): el is Element & { value: string } {
     el instanceof HTMLInputElement ||
     el instanceof HTMLTextAreaElement ||
     el instanceof HTMLSelectElement ||
-    (el.localName === 'minnow-input' &&
-      typeof (el as Element & { value?: unknown }).value === 'string')
+    (el.localName === 'gs-input' && typeof (el as Element & { value?: unknown }).value === 'string')
   );
 }
 
@@ -84,32 +83,32 @@ function hasValue(el: Element): el is Element & { value: string } {
  * @prop {string} name - Has no effect. The button joins its form only so a disabled `<fieldset>` can disable it, and it never sends a value.
  * @prop {HTMLFormElement | null} form - The form this button belongs to, or `null`. Nothing is submitted.
  *
- * @fires {CustomEvent<MinnowCopyEventDetail>} minnow-copy - The user copied text. `detail: { value: string }`.
- * @fires {CustomEvent<MinnowCopyErrorEventDetail>} minnow-copy-error - The user's copy failed. `detail: { error: unknown }`.
+ * @fires {CustomEvent<GsCopyEventDetail>} gs-copy - The user copied text. `detail: { value: string }`.
+ * @fires {CustomEvent<GsCopyErrorEventDetail>} gs-copy-error - The user's copy failed. `detail: { error: unknown }`.
  *
  * @csspart base - The native `<button>`.
  * @csspart icon - Container for whichever icon is showing.
  * @csspart label - Container for the default slot; hidden when empty.
  * @csspart status - The `role="status"` live region. Visually hidden by default.
  *
- * @cssprop --minnow-copy-button-bg - Background. Falls back to `--minnow-color-surface-key` (none in a toolbar).
- * @cssprop --minnow-copy-button-shadow - An optional shadow. None by default, and always none in forced colors.
- * @cssprop --minnow-copy-button-shadow-active - An optional shadow while pressed. None by default.
- * @cssprop --minnow-copy-button-bg-hover - Background on hover. Falls back to `--minnow-color-surface-hover`.
- * @cssprop --minnow-copy-button-fg - Text and `currentColor` icon color. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-copy-button-fg-disabled - Text and icon color when disabled. Falls back to `--minnow-color-disabled-fg`.
- * @cssprop --minnow-copy-button-border-width - Edge width. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-copy-button-border-color - Edge color. Falls back to `--minnow-color-border-subtle` (none in a toolbar); `ButtonBorder` in forced colors.
- * @cssprop --minnow-copy-button-radius - Corner radius. Falls back to `--minnow-radius-button`.
- * @cssprop --minnow-copy-button-padding-block - Block padding. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-copy-button-padding-inline - Inline padding. Falls back to `--minnow-space-3`.
- * @cssprop --minnow-copy-button-gap - Space between icon and label. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-copy-button-icon-size - Icon width and height. Defaults to `1em`.
- * @cssprop --minnow-copy-button-min-size - Minimum block and inline size (24×24 CSS px target). Falls back to `--minnow-target-size-min` (`--minnow-size-control-min`, 40px, in a toolbar).
- * @cssprop --minnow-copy-button-focus-ring-color - Focus outline color. Falls back to `--minnow-focus-ring-color`.
+ * @cssprop --gs-copy-button-bg - Background. Falls back to `--gs-color-surface-key` (none in a toolbar).
+ * @cssprop --gs-copy-button-shadow - An optional shadow. None by default, and always none in forced colors.
+ * @cssprop --gs-copy-button-shadow-active - An optional shadow while pressed. None by default.
+ * @cssprop --gs-copy-button-bg-hover - Background on hover. Falls back to `--gs-color-surface-hover`.
+ * @cssprop --gs-copy-button-fg - Text and `currentColor` icon color. Falls back to `--gs-color-text`.
+ * @cssprop --gs-copy-button-fg-disabled - Text and icon color when disabled. Falls back to `--gs-color-disabled-fg`.
+ * @cssprop --gs-copy-button-border-width - Edge width. Falls back to `--gs-border-width`.
+ * @cssprop --gs-copy-button-border-color - Edge color. Falls back to `--gs-color-border-subtle` (none in a toolbar); `ButtonBorder` in forced colors.
+ * @cssprop --gs-copy-button-radius - Corner radius. Falls back to `--gs-radius-button`.
+ * @cssprop --gs-copy-button-padding-block - Block padding. Falls back to `--gs-space-1`.
+ * @cssprop --gs-copy-button-padding-inline - Inline padding. Falls back to `--gs-space-3`.
+ * @cssprop --gs-copy-button-gap - Space between icon and label. Falls back to `--gs-space-2`.
+ * @cssprop --gs-copy-button-icon-size - Icon width and height. Defaults to `1em`.
+ * @cssprop --gs-copy-button-min-size - Minimum block and inline size (24×24 CSS px target). Falls back to `--gs-target-size-min` (`--gs-size-control-min`, 40px, in a toolbar).
+ * @cssprop --gs-copy-button-focus-ring-color - Focus outline color. Falls back to `--gs-focus-ring-color`.
  */
-@customElement('minnow-copy-button')
-export class MinnowCopyButton extends FormAssociatedMixin(LitElement) {
+@customElement('gs-copy-button')
+export class GsCopyButton extends FormAssociatedMixin(LitElement) {
   static override styles = styles;
 
   /** Focus goes to the inner native `<button>`: one tab stop, no host `tabindex`. */
@@ -128,7 +127,7 @@ export class MinnowCopyButton extends FormAssociatedMixin(LitElement) {
 
   /**
    * ID of the element to copy from, in the button's own tree. Copies the `value` of an
-   * `input`, `textarea`, `select`, or `minnow-input`, and the `textContent` of anything else.
+   * `input`, `textarea`, `select`, or `gs-input`, and the `textContent` of anything else.
    */
   @property() from = '';
 
@@ -152,7 +151,7 @@ export class MinnowCopyButton extends FormAssociatedMixin(LitElement) {
 
   /**
    * @internal Package-internal hook for the description controller
-   * (src/internal/describedby-controller.ts): descriptions such as a `minnow-tooltip` attach to
+   * (src/internal/describedby-controller.ts): descriptions such as a `gs-tooltip` attach to
    * the inner native button, which is the element with the button role.
    */
   [ariaTarget](): Element | null {
@@ -268,11 +267,11 @@ export class MinnowCopyButton extends FormAssociatedMixin(LitElement) {
     const text = this.textToCopy();
 
     if (!text) {
-      this.fail(attempt, new Error('minnow-copy-button: there is nothing to copy.'));
+      this.fail(attempt, new Error('gs-copy-button: there is nothing to copy.'));
       return;
     }
     if (!navigator.clipboard?.writeText) {
-      this.fail(attempt, new Error('minnow-copy-button: the clipboard is not available here.'));
+      this.fail(attempt, new Error('gs-copy-button: the clipboard is not available here.'));
       return;
     }
     navigator.clipboard.writeText(text).then(
@@ -294,7 +293,7 @@ export class MinnowCopyButton extends FormAssociatedMixin(LitElement) {
     if (attempt !== this.attempt) return;
     this.showFeedback(attempt, 'copied', this.copiedLabel ?? this.localize.term('copied'));
     this.dispatchEvent(
-      new CustomEvent<MinnowCopyEventDetail>('minnow-copy', {
+      new CustomEvent<GsCopyEventDetail>('gs-copy', {
         detail: { value },
         bubbles: true,
         composed: true,
@@ -306,7 +305,7 @@ export class MinnowCopyButton extends FormAssociatedMixin(LitElement) {
     if (attempt !== this.attempt) return;
     this.showFeedback(attempt, 'error', this.errorLabel ?? this.localize.term('copyFailed'));
     this.dispatchEvent(
-      new CustomEvent<MinnowCopyErrorEventDetail>('minnow-copy-error', {
+      new CustomEvent<GsCopyErrorEventDetail>('gs-copy-error', {
         detail: { error },
         bubbles: true,
         composed: true,
@@ -356,7 +355,7 @@ export class MinnowCopyButton extends FormAssociatedMixin(LitElement) {
     if (warned.name || !this.isConnected || this.label || this.hasLabel) return;
     warned.name = true;
     console.warn(
-      'minnow-copy-button: this button has no text and no label, so it is called just "Copy". ' +
+      'gs-copy-button: this button has no text and no label, so it is called just "Copy". ' +
         'Add text, or a label that says what it copies ("Copy install command").',
       this,
     );
@@ -365,10 +364,10 @@ export class MinnowCopyButton extends FormAssociatedMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-copy-button': MinnowCopyButton;
+    'gs-copy-button': GsCopyButton;
   }
   interface HTMLElementEventMap {
-    'minnow-copy': CustomEvent<MinnowCopyEventDetail>;
-    'minnow-copy-error': CustomEvent<MinnowCopyErrorEventDetail>;
+    'gs-copy': CustomEvent<GsCopyEventDetail>;
+    'gs-copy-error': CustomEvent<GsCopyErrorEventDetail>;
   }
 }

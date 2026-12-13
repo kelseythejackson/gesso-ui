@@ -41,7 +41,7 @@ function textFor(value: number | null): string {
 /**
  * A number field with increase and decrease buttons, that takes part in forms. Implements the
  * WAI-ARIA APG Spinbutton pattern with a native `<input type="number">` in its shadow root, in
- * the same field as `<minnow-input>` (label, hint, error, adornments). Minnow adds Home, End,
+ * the same field as `<gs-input>` (label, hint, error, adornments). Gesso adds Home, End,
  * Page Up, and Page Down, named buttons, words for the value, and a field that ignores the mouse
  * wheel.
  *
@@ -87,36 +87,36 @@ function textFor(value: number | null): string {
  * @csspart error - The error message with its icon; shown only while there is an error.
  * @csspart error-icon - The error's icon, so the error is not shown by color alone.
  *
- * Each token falls back to the matching `--minnow-input-*` token, then Input's semantic fallback, so a theme for Input covers this field too.
+ * Each token falls back to the matching `--gs-input-*` token, then Input's semantic fallback, so a theme for Input covers this field too.
  *
- * @cssprop --minnow-spinbutton-inline-size - The field's width. Falls back to `--minnow-size-spinbutton` (10rem).
- * @cssprop --minnow-spinbutton-bg - Field background. Falls back to `--minnow-input-bg`, then `--minnow-color-surface`.
- * @cssprop --minnow-spinbutton-fg - Typed number and label. Falls back to `--minnow-input-fg`, then `--minnow-color-text`.
- * @cssprop --minnow-spinbutton-placeholder-fg - Placeholder text. Falls back to `--minnow-input-placeholder-fg`, then `--minnow-color-text-subtle`.
- * @cssprop --minnow-spinbutton-border-color - Field edge (3:1 against the page). Falls back to `--minnow-input-border-color`, then `--minnow-color-border`.
- * @cssprop --minnow-spinbutton-border-color-hover - Field edge on hover. Falls back to `--minnow-input-border-color-hover`, then `--minnow-color-action-bg`.
- * @cssprop --minnow-spinbutton-border-color-invalid - Field edge while an error is shown. Falls back to `--minnow-input-border-color-invalid`, then `--minnow-color-danger-border`.
- * @cssprop --minnow-spinbutton-border-width - Field edge width. Falls back to `--minnow-input-border-width`, then `--minnow-border-width`.
- * @cssprop --minnow-spinbutton-radius - Field and button corners. Falls back to `--minnow-input-radius`; without either, the field uses `--minnow-radius-control` and its buttons `--minnow-radius-button`.
- * @cssprop --minnow-spinbutton-padding-inline - Field inline padding. Falls back to `--minnow-input-padding-inline`, then `--minnow-space-3`.
- * @cssprop --minnow-spinbutton-padding-block - Field block padding. Falls back to `--minnow-input-padding-block`, then `--minnow-space-1`.
- * @cssprop --minnow-spinbutton-gap - Space between label, field, hint, and error, and inside the field. Falls back to `--minnow-input-gap`, then `--minnow-space-2`.
- * @cssprop --minnow-spinbutton-min-size - Minimum field height and button size. Falls back to `--minnow-input-min-size`, then `--minnow-size-control-min` (40px) for the field and `--minnow-target-size-min` (24 × 24) for its buttons.
- * @cssprop --minnow-spinbutton-font-size - The number; never below 16px. Falls back to `--minnow-input-font-size`, then `--minnow-font-size-md`.
- * @cssprop --minnow-spinbutton-icon-size - The − / + and error icons. Falls back to `--minnow-input-icon-size`, then `--minnow-control-size`.
- * @cssprop --minnow-spinbutton-hint-fg - Hint text and adornments. Falls back to `--minnow-input-hint-fg`, then `--minnow-color-text-subtle`.
- * @cssprop --minnow-spinbutton-error-fg - Error text and icon. Falls back to `--minnow-input-error-fg`, then `--minnow-color-danger-icon`.
- * @cssprop --minnow-spinbutton-bg-disabled - Disabled field background. Falls back to `--minnow-input-bg-disabled`, then `--minnow-color-disabled-bg`.
- * @cssprop --minnow-spinbutton-fg-disabled - Disabled text and edge, and unavailable buttons. Falls back to `--minnow-input-fg-disabled`, then `--minnow-color-disabled-fg`.
- * @cssprop --minnow-spinbutton-bg-readonly - Read-only field background. Falls back to `--minnow-input-bg-readonly`, then `--minnow-color-surface-raised`.
- * @cssprop --minnow-spinbutton-button-fg - The − / + buttons. Falls back to `--minnow-input-fg`, then `--minnow-color-text`.
- * @cssprop --minnow-spinbutton-button-bg-hover - The buttons on hover. Falls back to `--minnow-input-button-bg-hover`, then `--minnow-color-surface-hover`.
- * @cssprop --minnow-spinbutton-focus-ring-color - Focus ring color. Falls back to `--minnow-input-focus-ring-color`, then `--minnow-focus-ring-color`.
- * @cssprop --minnow-spinbutton-focus-ring-width - Focus ring width. Falls back to `--minnow-input-focus-ring-width`, then `--minnow-focus-ring-width`.
- * @cssprop --minnow-spinbutton-focus-ring-offset - Focus ring offset. Falls back to `--minnow-input-focus-ring-offset`, then `--minnow-focus-ring-offset`.
+ * @cssprop --gs-spinbutton-inline-size - The field's width. Falls back to `--gs-size-spinbutton` (10rem).
+ * @cssprop --gs-spinbutton-bg - Field background. Falls back to `--gs-input-bg`, then `--gs-color-surface`.
+ * @cssprop --gs-spinbutton-fg - Typed number and label. Falls back to `--gs-input-fg`, then `--gs-color-text`.
+ * @cssprop --gs-spinbutton-placeholder-fg - Placeholder text. Falls back to `--gs-input-placeholder-fg`, then `--gs-color-text-subtle`.
+ * @cssprop --gs-spinbutton-border-color - Field edge (3:1 against the page). Falls back to `--gs-input-border-color`, then `--gs-color-border`.
+ * @cssprop --gs-spinbutton-border-color-hover - Field edge on hover. Falls back to `--gs-input-border-color-hover`, then `--gs-color-action-bg`.
+ * @cssprop --gs-spinbutton-border-color-invalid - Field edge while an error is shown. Falls back to `--gs-input-border-color-invalid`, then `--gs-color-danger-border`.
+ * @cssprop --gs-spinbutton-border-width - Field edge width. Falls back to `--gs-input-border-width`, then `--gs-border-width`.
+ * @cssprop --gs-spinbutton-radius - Field and button corners. Falls back to `--gs-input-radius`; without either, the field uses `--gs-radius-control` and its buttons `--gs-radius-button`.
+ * @cssprop --gs-spinbutton-padding-inline - Field inline padding. Falls back to `--gs-input-padding-inline`, then `--gs-space-3`.
+ * @cssprop --gs-spinbutton-padding-block - Field block padding. Falls back to `--gs-input-padding-block`, then `--gs-space-1`.
+ * @cssprop --gs-spinbutton-gap - Space between label, field, hint, and error, and inside the field. Falls back to `--gs-input-gap`, then `--gs-space-2`.
+ * @cssprop --gs-spinbutton-min-size - Minimum field height and button size. Falls back to `--gs-input-min-size`, then `--gs-size-control-min` (40px) for the field and `--gs-target-size-min` (24 × 24) for its buttons.
+ * @cssprop --gs-spinbutton-font-size - The number; never below 16px. Falls back to `--gs-input-font-size`, then `--gs-font-size-md`.
+ * @cssprop --gs-spinbutton-icon-size - The − / + and error icons. Falls back to `--gs-input-icon-size`, then `--gs-control-size`.
+ * @cssprop --gs-spinbutton-hint-fg - Hint text and adornments. Falls back to `--gs-input-hint-fg`, then `--gs-color-text-subtle`.
+ * @cssprop --gs-spinbutton-error-fg - Error text and icon. Falls back to `--gs-input-error-fg`, then `--gs-color-danger-icon`.
+ * @cssprop --gs-spinbutton-bg-disabled - Disabled field background. Falls back to `--gs-input-bg-disabled`, then `--gs-color-disabled-bg`.
+ * @cssprop --gs-spinbutton-fg-disabled - Disabled text and edge, and unavailable buttons. Falls back to `--gs-input-fg-disabled`, then `--gs-color-disabled-fg`.
+ * @cssprop --gs-spinbutton-bg-readonly - Read-only field background. Falls back to `--gs-input-bg-readonly`, then `--gs-color-surface-raised`.
+ * @cssprop --gs-spinbutton-button-fg - The − / + buttons. Falls back to `--gs-input-fg`, then `--gs-color-text`.
+ * @cssprop --gs-spinbutton-button-bg-hover - The buttons on hover. Falls back to `--gs-input-button-bg-hover`, then `--gs-color-surface-hover`.
+ * @cssprop --gs-spinbutton-focus-ring-color - Focus ring color. Falls back to `--gs-input-focus-ring-color`, then `--gs-focus-ring-color`.
+ * @cssprop --gs-spinbutton-focus-ring-width - Focus ring width. Falls back to `--gs-input-focus-ring-width`, then `--gs-focus-ring-width`.
+ * @cssprop --gs-spinbutton-focus-ring-offset - Focus ring offset. Falls back to `--gs-input-focus-ring-offset`, then `--gs-focus-ring-offset`.
  */
-@customElement('minnow-spinbutton')
-export class MinnowSpinbutton extends TextFieldMixin(FormControlMixin(LitElement)) {
+@customElement('gs-spinbutton')
+export class GsSpinbutton extends TextFieldMixin(FormControlMixin(LitElement)) {
   static override styles = styles;
 
   /** Focus goes to the inner native field: one tab stop, no host `tabindex`. */
@@ -212,7 +212,7 @@ export class MinnowSpinbutton extends TextFieldMixin(FormControlMixin(LitElement
     return this.fieldInput;
   }
 
-  /** @internal The element a `<minnow-tooltip>` describes (description controller). */
+  /** @internal The element a `<gs-tooltip>` describes (description controller). */
   [ariaTarget](): Element | null {
     return this.input;
   }
@@ -556,6 +556,6 @@ export class MinnowSpinbutton extends TextFieldMixin(FormControlMixin(LitElement
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-spinbutton': MinnowSpinbutton;
+    'gs-spinbutton': GsSpinbutton;
   }
 }

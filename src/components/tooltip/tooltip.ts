@@ -12,10 +12,10 @@ import {
 import { styles } from './tooltip.styles.js';
 
 /**
- * Values accepted by `MinnowTooltip.placement`: `top` and `bottom` are the block sides; `start`
+ * Values accepted by `GsTooltip.placement`: `top` and `bottom` are the block sides; `start`
  * and `end` are the inline sides and follow the writing direction.
  */
-export type MinnowTooltipPlacement = 'top' | 'bottom' | 'start' | 'end';
+export type GsTooltipPlacement = 'top' | 'bottom' | 'start' | 'end';
 
 /**
  * Sets the host's role. A module function rather than an assignment in the constructor, which
@@ -26,7 +26,7 @@ function setTooltipRole(internals: ElementInternals): void {
 }
 
 /** The open tooltip, if any: one at a time (spec, B9). */
-const registry: { open: MinnowTooltip | null } = { open: null };
+const registry: { open: GsTooltip | null } = { open: null };
 
 /** The focused element, looking inside shadow roots. */
 function deepActiveElement(): Element | null {
@@ -35,7 +35,7 @@ function deepActiveElement(): Element | null {
   return el;
 }
 
-/** Whether a trigger is disabled (native `disabled`, or a Minnow control's `disabled`). */
+/** Whether a trigger is disabled (native `disabled`, or a Gesso control's `disabled`). */
 function isDisabled(trigger: Element): boolean {
   return (
     trigger.matches(':disabled') || (trigger as Partial<{ disabled: boolean }>).disabled === true
@@ -59,26 +59,26 @@ function isDisabled(trigger: Element): boolean {
  *
  * @slot - The tooltip text. Text and inline phrasing only; no links, buttons, or form controls.
  *
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-before-open - A hover or keyboard focus is about to open it. Cancelable. `detail: { open: true }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-before-close - Pointer leave, blur, Escape, or another tooltip opening is about to close it. Cancelable, except for Escape. `detail: { open: false }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-open - The user opened it; it is shown and positioned. `detail: { open: true }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-close - The user closed it. `detail: { open: false }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-before-open - A hover or keyboard focus is about to open it. Cancelable. `detail: { open: true }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-before-close - Pointer leave, blur, Escape, or another tooltip opening is about to close it. Cancelable, except for Escape. `detail: { open: false }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-open - The user opened it; it is shown and positioned. `detail: { open: true }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-close - The user closed it. `detail: { open: false }`.
  *
  * @csspart base - The visible tooltip box, in the top layer.
  *
- * @cssprop --minnow-tooltip-bg - Background. Falls back to `--minnow-color-surface-inverse`.
- * @cssprop --minnow-tooltip-fg - Text. Falls back to `--minnow-color-text-inverse`.
- * @cssprop --minnow-tooltip-border-width - Border width. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-tooltip-border-color - Border color (3:1 against the page). Falls back to `--minnow-color-surface-inverse`.
- * @cssprop --minnow-tooltip-radius - Corners. Falls back to `--minnow-radius-box`.
- * @cssprop --minnow-tooltip-padding-block - Block padding. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-tooltip-padding-inline - Inline padding. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-tooltip-offset - Gap between the trigger and the tooltip. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-tooltip-max-inline-size - Line length before the text wraps. Falls back to `--minnow-popup-max-inline-size`.
- * @cssprop --minnow-tooltip-shadow - Elevation. Falls back to `--minnow-shadow-raised`; none in forced colors.
+ * @cssprop --gs-tooltip-bg - Background. Falls back to `--gs-color-surface-inverse`.
+ * @cssprop --gs-tooltip-fg - Text. Falls back to `--gs-color-text-inverse`.
+ * @cssprop --gs-tooltip-border-width - Border width. Falls back to `--gs-border-width`.
+ * @cssprop --gs-tooltip-border-color - Border color (3:1 against the page). Falls back to `--gs-color-surface-inverse`.
+ * @cssprop --gs-tooltip-radius - Corners. Falls back to `--gs-radius-box`.
+ * @cssprop --gs-tooltip-padding-block - Block padding. Falls back to `--gs-space-1`.
+ * @cssprop --gs-tooltip-padding-inline - Inline padding. Falls back to `--gs-space-2`.
+ * @cssprop --gs-tooltip-offset - Gap between the trigger and the tooltip. Falls back to `--gs-space-1`.
+ * @cssprop --gs-tooltip-max-inline-size - Line length before the text wraps. Falls back to `--gs-popup-max-inline-size`.
+ * @cssprop --gs-tooltip-shadow - Elevation. Falls back to `--gs-shadow-raised`; none in forced colors.
  */
-@customElement('minnow-tooltip')
-export class MinnowTooltip extends OpenContractMixin(LitElement) {
+@customElement('gs-tooltip')
+export class GsTooltip extends OpenContractMixin(LitElement) {
   static override styles = [anchoredPopupStyles, styles];
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -131,7 +131,7 @@ export class MinnowTooltip extends OpenContractMixin(LitElement) {
   }
 
   /** Preferred side of the trigger. `start` and `end` follow the writing direction. Flips when there is no room. */
-  @property({ reflect: true }) placement: MinnowTooltipPlacement = 'top';
+  @property({ reflect: true }) placement: GsTooltipPlacement = 'top';
 
   /** Milliseconds a pointer must rest on the trigger before the tooltip opens. */
   @property({ type: Number, attribute: 'hover-delay' }) hoverDelay = 500;
@@ -197,7 +197,7 @@ export class MinnowTooltip extends OpenContractMixin(LitElement) {
   }
 
   /**
-   * What the tooltip points at: the one element it describes (a Minnow control's inner button,
+   * What the tooltip points at: the one element it describes (a Gesso control's inner button,
    * field, or range, from its `[ariaTarget]()` hook) when that has a box, else the trigger. A
    * host can be wider than its control (stretched in a flex column, or a label above a field),
    * and the tooltip would center on empty space. Several targets (Multi-Thumb Slider's two
@@ -331,7 +331,7 @@ export class MinnowTooltip extends OpenContractMixin(LitElement) {
 
   /**
    * Links the trigger's description target to this tooltip (spec, "Description controller"),
-   * whether or not the tooltip is visible. A Minnow trigger that has not rendered yet is linked
+   * whether or not the tooltip is visible. A Gesso trigger that has not rendered yet is linked
    * once it has.
    */
   private linkTrigger(): void {
@@ -387,6 +387,6 @@ export class MinnowTooltip extends OpenContractMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-tooltip': MinnowTooltip;
+    'gs-tooltip': GsTooltip;
   }
 }

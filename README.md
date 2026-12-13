@@ -1,4 +1,4 @@
-# Minnow
+# Gesso
 
 Accessible web components built with [Lit](https://lit.dev). They're standard custom elements,
 so they work in plain HTML and in any framework. Each one follows a
@@ -10,12 +10,12 @@ See the [documentation](#documentation) for the full list of components.
 ## Install
 
 ```sh
-npm install minnow
+npm install gesso
 ```
 
-Minnow's only runtime dependency is Lit, which npm installs with it.
+Gesso's only runtime dependency is Lit, which npm installs with it.
 
-Minnow isn't on npm yet. Until it is, build it from this repository: `npm install`, then
+Gesso isn't on npm yet. Until it is, build it from this repository: `npm install`, then
 `npm run build:cdn`.
 
 ## Use in plain HTML
@@ -29,17 +29,17 @@ and one script, and serve your project folder with any static server (`npx http-
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Minnow in plain HTML</title>
-    <link rel="stylesheet" href="/node_modules/minnow/dist/cdn/tokens.css" />
+    <title>Gesso in plain HTML</title>
+    <link rel="stylesheet" href="/node_modules/gesso/dist/cdn/tokens.css" />
     <!-- Every element, in one file: -->
-    <script type="module" src="/node_modules/minnow/dist/cdn/minnow.js"></script>
+    <script type="module" src="/node_modules/gesso/dist/cdn/gesso.js"></script>
   </head>
   <body>
     <main>
-      <h1>Minnow in plain HTML</h1>
+      <h1>Gesso in plain HTML</h1>
       <form>
-        <minnow-input name="name" label="Name"></minnow-input>
-        <minnow-button type="submit">Save</minnow-button>
+        <gs-input name="name" label="Name"></gs-input>
+        <gs-button type="submit">Save</gs-button>
       </form>
     </main>
   </body>
@@ -50,7 +50,7 @@ Or load only what the page uses: `dist/cdn/autoloader.js` imports each element's
 first time its tag appears in the document, including elements added later:
 
 ```html
-<script type="module" src="/node_modules/minnow/dist/cdn/autoloader.js"></script>
+<script type="module" src="/node_modules/gesso/dist/cdn/autoloader.js"></script>
 ```
 
 It exports `ready` (a promise for the elements on the page when it loaded) and `discover(root)`
@@ -60,17 +60,17 @@ Components still work without the tokens, but have no default styling.
 
 ## Use from a CDN
 
-Once Minnow is published to npm, the same files come from any npm CDN. Pin a version:
+Once Gesso is published to npm, the same files come from any npm CDN. Pin a version:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/minnow@0.1.0/dist/cdn/tokens.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gesso@0.1.0/dist/cdn/tokens.css" />
 <script
   type="module"
-  src="https://cdn.jsdelivr.net/npm/minnow@0.1.0/dist/cdn/autoloader.js"
+  src="https://cdn.jsdelivr.net/npm/gesso@0.1.0/dist/cdn/autoloader.js"
 ></script>
 ```
 
-`https://cdn.jsdelivr.net/npm/minnow@0.1.0` on its own serves `dist/cdn/minnow.js` (the
+`https://cdn.jsdelivr.net/npm/gesso@0.1.0` on its own serves `dist/cdn/gesso.js` (the
 `jsdelivr` and `unpkg` fields in `package.json`).
 
 ## Use with a bundler
@@ -79,16 +79,16 @@ With Vite, Rollup, webpack, esbuild, or any bundler that understands package `ex
 
 ```ts
 // Register every component:
-import 'minnow';
+import 'gesso';
 
 // Or register only what you use:
-import 'minnow/button';
+import 'gesso/button';
 
 // Types are included:
-import type { MinnowButton } from 'minnow';
+import type { GsButton } from 'gesso';
 ```
 
-Include the tokens once in your CSS, for example `@import 'minnow/tokens.css';`, or set your
+Include the tokens once in your CSS, for example `@import 'gesso/tokens.css';`, or set your
 own values for the same custom properties.
 
 Importing a component module registers its element, so these modules are listed in
@@ -97,9 +97,9 @@ Importing a component module registers its element, so these modules are listed 
 ## Package contents
 
 - `dist/`: ES modules and TypeScript declarations.
-- `dist/cdn/`: the no-build files: `minnow.js` (everything, with Lit), `autoloader.js`, one module
+- `dist/cdn/`: the no-build files: `gesso.js` (everything, with Lit), `autoloader.js`, one module
   per element in `components/` with shared `chunks/`, and copies of the tokens and utility CSS.
-- `src/tokens/tokens.css`: design tokens (`minnow/tokens.css`).
+- `src/tokens/tokens.css`: design tokens (`gesso/tokens.css`).
 - `custom-elements.json`: the [Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest),
   referenced by the `customElements` field for editors and documentation tools.
 

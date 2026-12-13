@@ -1,9 +1,9 @@
-# `minnow-accordion` specification
+# `gs-accordion` specification
 
 **Status:** Stage 8 done; Stage 9 test plan written (screen reader and cross-browser tables below), waiting for the manual runs
 **Approval:** Kelsey Jackson, 2026-11-29, in chat ("Approve as drafted"): all six Reviewer
 decisions, A–F, as recommended. Decision A was then changed the same day, at Kelsey Jackson's
-request ("go with `accordion-item`"): items are `<minnow-accordion-item>`, so CLAUDE.md needs no
+request ("go with `accordion-item`"): items are `<gs-accordion-item>`, so CLAUDE.md needs no
 naming exception.
 
 Items marked **verify** were not confirmed by fetching the source or testing for this draft
@@ -26,7 +26,7 @@ Items marked **verify** were not confirmed by fetching the source or testing for
   - The page warns that the example is not production code.
 - **Composes Disclosure** (CLAUDE.md section 9; `disclosure.spec.md`, "Accordion readiness",
   decision J). Each accordion section is a disclosure: a button that shows and hides a panel,
-  following Minnow's open contract (CLAUDE.md section 6).
+  following Gesso's open contract (CLAUDE.md section 6).
 - Native element: none for the accordion as a whole.
   - `<details name="…">` groups make an exclusive accordion natively. They can't put the button
     inside a heading (`summary` can't be inside a heading), and `name` groups only work within
@@ -34,7 +34,7 @@ Items marked **verify** were not confirmed by fetching the source or testing for
   - Disclosure's spec already compared the two and chose a shadow `<button aria-expanded>`
     (`disclosure.spec.md`, decisions A and B). Accordion inherits that.
   - The Accordion docs will say when native `<details name>` is enough: no headings needed and
-    no Minnow styling.
+    no Gesso styling.
 
 ### What the pattern says
 
@@ -60,8 +60,8 @@ From `disclosure.ts`, `disclosure.spec.md`, and `open-contract.ts`:
   section 5, "Tabs, Accordion").
 - The open contract:
   - `open` (reflects), and `show()` / `hide()` / `toggle()`.
-  - Cancelable `minnow-before-open` / `minnow-before-close`, then `minnow-open` /
-    `minnow-close`, for user actions only.
+  - Cancelable `gs-before-open` / `gs-before-close`, then `gs-open` /
+    `gs-close`, for user actions only.
   - Focus moves to the button when its content closes with focus inside.
 - Find-in-page reveals closed content (`beforematch` opens it, as a user action).
 - What Disclosure lacks for Accordion, planned as additive (decision J):
@@ -83,8 +83,8 @@ From `disclosure.ts`, `disclosure.spec.md`, and `open-contract.ts`:
 
 | Item                  | Value(s)                                                                                    | Set on                                                            | Driven by                                                                                       | Requirement                                |
 | --------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Accordion host        | none (generic)                                                                              | `minnow-accordion` host                                           | Never a role; the APG gives the container none                                                  | APG                                        |
-| Item                  | Each direct `<minnow-accordion-item>` child (a `MinnowDisclosure` subclass)                 | Light DOM                                                         | Author markup (decision A)                                                                      | n/a                                        |
+| Accordion host        | none (generic)                                                                              | `gs-accordion` host                                               | Never a role; the APG gives the container none                                                  | APG                                        |
+| Item                  | Each direct `<gs-accordion-item>` child (a `GsDisclosure` subclass)                         | Light DOM                                                         | Author markup (decision A)                                                                      | n/a                                        |
 | Heading               | role `heading`, `aria-level` 1–6                                                            | New shadow `<div part="heading">` around each disclosure's button | Disclosure's new `headingLevel`, set by the accordion from its own `heading-level` (decision B) | APG: button inside a heading               |
 | Header button         | `button`; `aria-expanded`; `aria-controls="content"`                                        | Disclosure's shadow `<button part="button">`                      | `open`                                                                                          | APG                                        |
 | Button name           | The disclosure's `summary` slot, or its `label`                                             | Shadow `<button>`                                                 | Author                                                                                          | APG                                        |
@@ -127,7 +127,7 @@ shadow root.
 | new                             | The sibling closed by an exclusive open: does it fire events?                                                               | Decision C                                                                                                                                                                                            | Decision   |
 | new                             | Find-in-page in an exclusive accordion opens the matching item and must close the open one                                  | `beforematch` already opens through the open contract (a user action), so the exclusive close follows the same path. Firefox is testable; Chromium and WebKit are Stage 9 (section 5, Disclosure row) | Designed   |
 | new                             | `region` on many panels multiplies landmarks                                                                                | Opt-in (decision D); the docs give the APG's "about 6" guidance                                                                                                                                       | Docs       |
-| Open-state components           | Lit renders asynchronously; the open contract flushes renders before events                                                 | Disclosure's `requestOpen()`. The exclusive close runs from the opening item's `minnow-before-open` / `minnow-open`, synchronously                                                                    | Inherited  |
+| Open-state components           | Lit renders asynchronously; the open contract flushes renders before events                                                 | Disclosure's `requestOpen()`. The exclusive close runs from the opening item's `gs-before-open` / `gs-open`, synchronously                                                                            | Inherited  |
 | Button, button-based widgets    | WebKit leaves buttons out of the Tab order by default                                                                       | As Disclosure: tests compare with native buttons in the same engine                                                                                                                                   | Inherited  |
 | Card (heading warnings)         | Missing heading levels harm the outline                                                                                     | `heading-level` defaults to 3 (decision B); the docs explain how to choose it                                                                                                                         | Decision   |
 
@@ -150,7 +150,7 @@ shadow root.
 
 ## API
 
-### `minnow-accordion` properties and attributes
+### `gs-accordion` properties and attributes
 
 | Property        | Attribute        | Type                         | Default | Reflects | Native equivalent       | Description                                                                                                                                           |
 | --------------- | ---------------- | ---------------------------- | ------- | -------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -163,17 +163,17 @@ No methods: authors open and close items through each item's `open`, `show()`, `
 and `toggle()`. Not included: an "always one open" mode (decision E), `disabled` items
 (Disclosure has none, decision K there), arrow keys, and expand-all or collapse-all.
 
-### `minnow-accordion-item` (decision A)
+### `gs-accordion-item` (decision A)
 
-`MinnowAccordionItem` extends `MinnowDisclosure` and registers as `minnow-accordion-item`
-(CLAUDE.md section 2: `minnow-<parent>-<child>`). It has everything Disclosure has:
+`GsAccordionItem` extends `GsDisclosure` and registers as `gs-accordion-item`
+(CLAUDE.md section 2: `gs-<parent>-<child>`). It has everything Disclosure has:
 
 - the `summary` and default slots
 - `label`, `open`, `show()`, `hide()`, and `toggle()`
 - the open contract's events
 - find-in-page reveal
-- Disclosure's parts and `--minnow-disclosure-*` tokens: it is a disclosure, so it is themed as
-  one, and there are no `--minnow-accordion-item-*` tokens
+- Disclosure's parts and `--gs-disclosure-*` tokens: it is a disclosure, so it is themed as
+  one, and there are no `--gs-accordion-item-*` tokens
 - the two additions below
 
 What differs from a standalone disclosure:
@@ -182,10 +182,10 @@ What differs from a standalone disclosure:
 - it takes part in its accordion's exclusive mode (decision C) and regions (decision D)
 - the docs describe it on the Accordion page, not as a component of its own
 
-Outside an accordion it behaves exactly like a `<minnow-disclosure>`, with no heading unless
-`heading-level` is set. The docs say to use `<minnow-disclosure>` there.
+Outside an accordion it behaves exactly like a `<gs-disclosure>`, with no heading unless
+`heading-level` is set. The docs say to use `<gs-disclosure>` there.
 
-### `minnow-disclosure` additions (additive; Disclosure decision J; inherited by items)
+### `gs-disclosure` additions (additive; Disclosure decision J; inherited by items)
 
 | Property        | Attribute        | Type                                      | Default     | Reflects | Description                                                                                                                  |
 | --------------- | ---------------- | ----------------------------------------- | ----------- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -193,27 +193,27 @@ Outside an accordion it behaves exactly like a `<minnow-disclosure>`, with no he
 | `region`        | `region`         | `boolean`                                 | `false`     | Yes      | While open, the content container is a native `<section>` landmark named by the button                                       |
 | `iconPlacement` | `icon-placement` | `'end' \| 'start' \| undefined`           | `undefined` | Yes      | The icon before the summary (unset or `start`) or after it (`end`). Set by an accordion on its items (amendment, 2026-12-02) |
 
-A new token, `--minnow-disclosure-button-inline-size` (default `auto`), sets the button's
+A new token, `--gs-disclosure-button-inline-size` (default `auto`), sets the button's
 width (added in Stage 6). A new part, `heading`, is the heading wrapper. It is rendered only when `headingLevel` is set.
-An accordion applies its `heading-level` and `regions` to its direct `<minnow-accordion-item>`
+An accordion applies its `heading-level` and `regions` to its direct `<gs-accordion-item>`
 children. An item's own attribute, if the author wrote one, wins (decision B).
 
 ### Events
 
 Accordion fires no events of its own. Each item fires the open contract's events, and
-they bubble through the accordion (`minnow-before-open`, `minnow-open`, `minnow-before-close`,
-`minnow-close`, all with `detail: { open }`).
+they bubble through the accordion (`gs-before-open`, `gs-open`, `gs-before-close`,
+`gs-close`, all with `detail: { open }`).
 
 - **Exclusive close (decision C, recommended):** the item that closes because another opened
-  fires `minnow-close`, since a user action caused it. It fires no `minnow-before-close`: the
-  user's open can already be canceled at the opening item's `minnow-before-open`.
+  fires `gs-close`, since a user action caused it. It fires no `gs-before-close`: the
+  user's open can already be canceled at the opening item's `gs-before-open`.
 - Code changes fire nothing, including the exclusive close they cause.
 
 ### Slots
 
-| Slot      | Purpose                                       | Notes                                                                      |
-| --------- | --------------------------------------------- | -------------------------------------------------------------------------- |
-| (default) | The items: `<minnow-accordion-item>` elements | Other children render but aren't coordinated; the docs say not to use them |
+| Slot      | Purpose                                   | Notes                                                                      |
+| --------- | ----------------------------------------- | -------------------------------------------------------------------------- |
+| (default) | The items: `<gs-accordion-item>` elements | Other children render but aren't coordinated; the docs say not to use them |
 
 ### Parts
 
@@ -225,19 +225,19 @@ Items keep Disclosure's parts (`base`, `heading`, `button`, `icon`, `summary`, `
 
 ### Tokens
 
-| Component token                   | Semantic fallback              | Used for                                         |
-| --------------------------------- | ------------------------------ | ------------------------------------------------ |
-| `--minnow-accordion-border-width` | `--minnow-border-width`        | Edge and dividers                                |
-| `--minnow-accordion-border-color` | `--minnow-color-border-subtle` | Edge and dividers; `CanvasText` in forced colors |
-| `--minnow-accordion-radius`       | `--minnow-radius-box`          | Outer corners                                    |
-| `--minnow-accordion-bg`           | `--minnow-color-surface`       | Background                                       |
+| Component token               | Semantic fallback          | Used for                                         |
+| ----------------------------- | -------------------------- | ------------------------------------------------ |
+| `--gs-accordion-border-width` | `--gs-border-width`        | Edge and dividers                                |
+| `--gs-accordion-border-color` | `--gs-color-border-subtle` | Edge and dividers; `CanvasText` in forced colors |
+| `--gs-accordion-radius`       | `--gs-radius-box`          | Outer corners                                    |
+| `--gs-accordion-bg`           | `--gs-color-surface`       | Background                                       |
 
 The headers and panels use Disclosure's tokens. The accordion sets defaults on its slotted
-items from its own stylesheet (`::slotted(minnow-accordion-item) { --minnow-disclosure-…: … }`),
+items from its own stylesheet (`::slotted(gs-accordion-item) { --gs-disclosure-…: … }`),
 so an author's value on an item or the page still wins.
 
 - **Look:** a bordered box with a divider between items, and full-width headers. (Corrected in
-  Stage 6: a button sizes to its content, so Disclosure gains `--minnow-disclosure-button-inline-size`,
+  Stage 6: a button sizes to its content, so Disclosure gains `--gs-disclosure-button-inline-size`,
   which the accordion sets to `100%`.)
 - **Motion:** none of its own. Opening and closing animate through Disclosure (disclosure.spec.md,
   amendment M1–M7, 2026-12-01).
@@ -252,21 +252,21 @@ so an author's value on an item or the page still wins.
 ## Stage 3 results (2026-11-29)
 
 - **`accordion.ts`:**
-  - `MinnowAccordion` with `headingLevel` (default 3), `exclusive`, and `regions` (both
+  - `GsAccordion` with `headingLevel` (default 3), `exclusive`, and `regions` (both
     reflect).
   - JSDoc for its slot, part, and four tokens.
   - An empty render; coordination and the `base` part arrive in Stage 4.
-- **`accordion-item.ts`:** `MinnowAccordionItem extends MinnowDisclosure`, registered as
-  `minnow-accordion-item` (decision A), with no members of its own yet. `accordion.ts` imports
+- **`accordion-item.ts`:** `GsAccordionItem extends GsDisclosure`, registered as
+  `gs-accordion-item` (decision A), with no members of its own yet. `accordion.ts` imports
   it, so one import registers both.
 - **`accordion.styles.ts`:** only the host's `display` and `[hidden]`.
 - **Disclosure** gains `headingLevel` (`heading-level`, 1–6, unset by default) and `region`
-  (reflects), plus the exported `MinnowHeadingLevel` type. They are typed but not rendered yet;
+  (reflects), plus the exported `GsHeadingLevel` type. They are typed but not rendered yet;
   the heading and region arrive in Stage 4. Its existing tests still pass.
-- **Package:** the `minnow/accordion` export, and `MinnowAccordion`, `MinnowAccordionItem`, and
-  `MinnowHeadingLevel` exported from `src/index.ts`. The manifest shows `minnow-accordion-item`
-  inheriting `open`, `label`, `heading-level`, and `region` from `MinnowDisclosure`.
-- **Smoke tests (3):** both registrations and the item being a `MinnowDisclosure`, the approved
+- **Package:** the `gesso/accordion` export, and `GsAccordion`, `GsAccordionItem`, and
+  `GsHeadingLevel` exported from `src/index.ts`. The manifest shows `gs-accordion-item`
+  inheriting `open`, `label`, `heading-level`, and `region` from `GsDisclosure`.
+- **Smoke tests (3):** both registrations and the item being a `GsDisclosure`, the approved
   defaults, attribute parsing and reflection, nothing on the accordion host, and Disclosure's new
   properties. They pass in Chromium, Firefox, and WebKit; the full suite is 568 in each engine.
   Typecheck, build, and lint pass.
@@ -293,7 +293,7 @@ keeps the heading from changing the button's look (`margin: 0`, `font: inherit`)
 
 **Accordion coordination:**
 
-- **Heading level:** applied to each direct `<minnow-accordion-item>` without its own
+- **Heading level:** applied to each direct `<gs-accordion-item>` without its own
   `heading-level` attribute. The property doesn't reflect, so an author's attribute is never
   confused with the accordion's.
 - **Regions:** `regions` turns on `region` for items that lack it, and the accordion remembers
@@ -303,11 +303,11 @@ keeps the heading from changing the button's look (`margin: 0`, `font: inherit`)
   `region`, with old values) re-applies these to items added later and enforces exclusivity for
   code changes. The item that code just opened wins; otherwise the first open item in document
   order stays open.
-- **User opens (decision C):** the item closed by a user's open fires `minnow-close` and no
+- **User opens (decision C):** the item closed by a user's open fires `gs-close` and no
   before-event, from a package-internal `closeForSibling()` on the item.
   `open-contract.ts` now exports its `dispatchOpenEvent` helper for this.
-- **Event order:** listeners hear the opened item's `minnow-open` before the other item's
-  `minnow-close`. A first version closed the sibling from the accordion's own `minnow-open`
+- **Event order:** listeners hear the opened item's `gs-open` before the other item's
+  `gs-close`. A first version closed the sibling from the accordion's own `gs-open`
   listener, which ran first and put the close in the middle of the open. Now the item tells its
   parent through a package-internal symbol hook (`siblingOpened`) after its own `requestOpen()`
   has finished. That also covers find-in-page reveals, and avoids a circular import.
@@ -382,20 +382,20 @@ What the Tab comparison saw:
 
 ## Stage 6 results (2026-11-29)
 
-**Styles** (`accordion.styles.ts`): every value is a `--minnow-accordion-*` token with its
+**Styles** (`accordion.styles.ts`): every value is a `--gs-accordion-*` token with its
 semantic fallback, or a Disclosure token set on the items. Logical properties only.
 
-- **The box:** an edge, `--minnow-radius-box` corners, and the surface background.
-- **Dividers:** `::slotted(minnow-accordion-item:not(:first-child))` draws an edge above every
+- **The box:** an edge, `--gs-radius-box` corners, and the surface background.
+- **Dividers:** `::slotted(gs-accordion-item:not(:first-child))` draws an edge above every
   item but the first.
-- **Item defaults** (`::slotted(minnow-accordion-item)`, set as Disclosure tokens, so a value on
+- **Item defaults** (`::slotted(gs-accordion-item)`, set as Disclosure tokens, so a value on
   an item or the page wins; tested):
   - full-width headers
-  - `--minnow-space-3` / `--minnow-space-4` padding, and `--minnow-space-4` panel padding
-  - square corners (`--minnow-radius-none`)
+  - `--gs-space-3` / `--gs-space-4` padding, and `--gs-space-4` panel padding
+  - square corners (`--gs-radius-none`)
   - a focus ring drawn inside the button
 - **Outer corners:** the first header, and the last while closed, take the box's inner radius,
-  through the private `--_minnow-accordion-inner-radius` (Select's `--_minnow-` convention). So
+  through the private `--_gs-accordion-inner-radius` (Select's `--_gs-` convention). So
   the hover color stays inside the rounded corners without clipping the panels, which would hurt
   reflow.
 - **Focus ring:** a negative offset (`-(ring width + ring offset)`) keeps the ring inside the
@@ -403,13 +403,13 @@ semantic fallback, or a Disclosure token set on the items. Logical properties on
 
 **Correction to Stage 2:** the spec said Disclosure's button "already fills its row". It doesn't:
 a `<button>` sizes to its content even as a flex container (measured: 117px in a 782px item).
-Disclosure gains one additive token, `--minnow-disclosure-button-inline-size` (default `auto`, so
+Disclosure gains one additive token, `--gs-disclosure-button-inline-size` (default `auto`, so
 standalone disclosures don't change), which the accordion sets to `100%`.
 
 | State         | Light (Ink)                                               | Dark (Ink) | How it differs                                               |
 | ------------- | --------------------------------------------------------- | ---------- | ------------------------------------------------------------ |
-| Header, rest  | `--minnow-color-text` on the surface, 18.73:1             | 17.33:1    | n/a                                                          |
-| Header, hover | Disclosure's `--minnow-color-surface-hover`               | Same token | Background, inside the box's corners                         |
+| Header, rest  | `--gs-color-text` on the surface, 18.73:1                 | 17.33:1    | n/a                                                          |
+| Header, hover | Disclosure's `--gs-color-surface-hover`                   | Same token | Background, inside the box's corners                         |
 | Focus-visible | 2px ring inside the header, 18.73:1 against the box       | 17.33:1    | Outline; the UA ring is removed only where this one is drawn |
 | Open / closed | Disclosure's icon: down when open, inline-end when closed | Same       | Icon direction, not color                                    |
 
@@ -462,15 +462,15 @@ runs in a row.
 
 **Role, state, and property table → tests**
 
-| Row             | Tests                                                                                                                                             |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Accordion host  | No role, `aria-*`, or `tabindex` on either host; never focusable                                                                                  |
-| Item            | Direct `<minnow-accordion-item>` children only; other children render but aren't coordinated; an item outside an accordion acts like a disclosure |
-| Heading         | Native `h3` by default with the button as its only element; levels applied, followed, and overridden; invalid falls back to 3; items added later  |
-| Header button   | `aria-expanded`, `aria-controls`, `id`; named by the summary; `label` on a standalone disclosure                                                  |
-| Panel           | Closed panels skipped by Tab; `hidden="until-found"` reveal via `beforematch`                                                                     |
-| Region          | Opt-in, named by the button, an author's own kept; on a standalone disclosure                                                                     |
-| `aria-disabled` | Not used (decision E)                                                                                                                             |
+| Row             | Tests                                                                                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Accordion host  | No role, `aria-*`, or `tabindex` on either host; never focusable                                                                                 |
+| Item            | Direct `<gs-accordion-item>` children only; other children render but aren't coordinated; an item outside an accordion acts like a disclosure    |
+| Heading         | Native `h3` by default with the button as its only element; levels applied, followed, and overridden; invalid falls back to 3; items added later |
+| Header button   | `aria-expanded`, `aria-controls`, `id`; named by the summary; `label` on a standalone disclosure                                                 |
+| Panel           | Closed panels skipped by Tab; `hidden="until-found"` reveal via `beforematch`                                                                    |
+| Region          | Opt-in, named by the button, an author's own kept; on a standalone disclosure                                                                    |
+| `aria-disabled` | Not used (decision E)                                                                                                                            |
 
 **Keyboard table → tests:** Enter and Space (open, close, exclusive close, focus stays, no
 scroll) and Tab / Shift+Tab (equal to native markup in each engine); see Stage 5.
@@ -483,7 +483,7 @@ scroll) and Tab / Shift+Tab (equal to native markup in each engine); see Stage 5
 | `exclusive`      | Reflects; user opens close the other with events; canceled opens; code, methods, markup, and turning it on are silent; nested accordions |
 | `regions`        | Reflects; opt-in; undoes only its own                                                                                                    |
 | Code changes     | Setting the accordion's properties fires nothing                                                                                         |
-| Item events      | Bubble through the accordion in order; the sibling's `minnow-close` has `{ open: false }`, bubbles, composed, not cancelable             |
+| Item events      | Bubble through the accordion in order; the sibling's `gs-close` has `{ open: false }`, bubbles, composed, not cancelable                 |
 | Item methods     | `show()`, `toggle()`, `hide()` in an exclusive accordion, silent                                                                         |
 | Find-in-page     | A reveal in an exclusive accordion opens the match and closes the other, with events                                                     |
 | Lifecycle        | Items and the accordion removed and added again keep working                                                                             |
@@ -503,11 +503,11 @@ outside an accordion.
   - Listening for changes (script).
   - Both APIs, accessibility notes, known limits (including the insertion difference from
     native), and do and don't.
-- **Docs generator:** a section headed `## API: minnow-<tag>` is now generated from that tag's
+- **Docs generator:** a section headed `## API: gs-<tag>` is now generated from that tag's
   manifest entry, as `## API` already was, so a page can document a sub-element.
-  `minnow-accordion-item`'s API is generated this way.
-- **JSDoc and manifest:** regenerated. All 9 public items of `minnow-accordion` and all 30 of
-  `minnow-accordion-item` (inherited from Disclosure) appear on the built page; all 10 examples
+  `gs-accordion-item`'s API is generated this way.
+- **JSDoc and manifest:** regenerated. All 9 public items of `gs-accordion` and all 30 of
+  `gs-accordion-item` (inherited from Disclosure) appear on the built page; all 10 examples
   render live. Package-internal API (`closeForSibling`, the `siblingOpened` hook) stays out of the
   manifest.
 - **Disclosure:**
@@ -522,8 +522,8 @@ outside an accordion.
   - It is removed from Planned, and the home page says "Nine built, four planned".
   - `.changeset/accordion.md` (minor) covers Accordion and the Disclosure additions.
 - **Checked in the browser pane:**
-  - On the live page, opening "Pay by bank transfer" closed "Pay by card", with `minnow-open`
-    then `minnow-close`, and the headers are `h3`.
+  - On the live page, opening "Pay by bank transfer" closed "Pay by card", with `gs-open`
+    then `gs-close`, and the headers are `h3`.
   - axe reports nothing from the accordion, only Starlight's two known items: its header search
     button, and duplicate region names on code blocks.
 - **Found and fixed site-wide:** at a narrow width the Accordion page scrolled sideways by about
@@ -592,18 +592,18 @@ section 7). It runs the section 8 checklist early, to find gaps before the revie
 **Also open for the review:**
 
 - **For the reviewer to accept:**
-  - decision A changed to `<minnow-accordion-item>`
+  - decision A changed to `<gs-accordion-item>`
   - native headings, from the Stage 4 measurement
   - the insertion difference from native `<details name>` (Stage 4)
   - `100%` for the header width
-  - the new Disclosure token `--minnow-disclosure-button-inline-size`
+  - the new Disclosure token `--gs-disclosure-button-inline-size`
 - **Flagged risks table:** seven rows still say "Designed", "Decision", or "Docs" although they
   are now built and tested. The **verify** row (headings through a shadow root in every screen
   reader) waits for Stage 9.
 - **Disclosure's decision K hook** (an `aria-disabled` header) is still unbuilt, by Accordion
   decision E.
 - **Tooling:** regenerating `custom-elements.json` is not deterministic. The analyzer sometimes
-  tags `minnow-accordion-item`'s inherited members with `inheritedFrom`, and sometimes doesn't,
+  tags `gs-accordion-item`'s inherited members with `inheritedFrom`, and sometimes doesn't,
   depending on module order (the copy button's dry run saw module order change too). The content
   the docs use is the same, but the file churns between runs.
 
@@ -749,22 +749,22 @@ Defects and workarounds: <list, or "none">
 
 ## Found later (2026-11-29, slotchange audit)
 
-Markup inserted in one go connects `<minnow-accordion>` before its items are upgraded, so the
+Markup inserted in one go connects `<gs-accordion>` before its items are upgraded, so the
 first `syncItems()` found none: right after the insertion, `exclusive` hadn't closed the extra
 open item and `heading-level` hadn't reached the items. Fixed: `connectedCallback` calls
-`customElements.upgrade(this)` first. Test: "minnow-accordion read right after insertion".
+`customElements.upgrade(this)` first. Test: "gs-accordion read right after insertion".
 
 ## Reviewer decisions
 
 Approved as drafted on 2026-11-29: each decision below is the recommended option (bold).
 
-- **A. Items are `<minnow-accordion-item>` elements.** _Changed 2026-11-29 by Kelsey Jackson
+- **A. Items are `<gs-accordion-item>` elements.** _Changed 2026-11-29 by Kelsey Jackson
   from the drafted recommendation._
-  - **Chosen:** a `minnow-accordion-item` that extends `MinnowDisclosure`. It follows CLAUDE.md
+  - **Chosen:** a `gs-accordion-item` that extends `GsDisclosure`. It follows CLAUDE.md
     section 2's naming rule, so no exception is needed. It inherits Disclosure's API, parts, and
     tokens rather than duplicating them, and the Accordion docs page documents it.
-  - Drafted recommendation, not taken: plain `<minnow-disclosure>` items, with a CLAUDE.md
-    naming exception like `minnow-option`'s.
+  - Drafted recommendation, not taken: plain `<gs-disclosure>` items, with a CLAUDE.md
+    naming exception like `gs-option`'s.
 - **B. Heading level.**
   - **Recommended:** `heading-level` on the accordion, default `3` as in the APG example,
     applied to every item. An item's own `heading-level` wins.
@@ -775,7 +775,7 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
   - **Recommended:** an `exclusive` attribute, default off, because several panels open at
     once is easier for most users.
   - When on, opening one item closes the open one, for code changes too, as native
-    `<details name>` does. The item closed by a user's open fires `minnow-close` but no
+    `<details name>` does. The item closed by a user's open fires `gs-close` but no
     before-event. Code changes fire nothing.
   - Alternative: the closed sibling fires nothing (Disclosure decision J's first sketch), so
     listeners never hear that it closed.
@@ -808,7 +808,7 @@ the API.
 | #   | Question               | Proposed                                                                                                                                                                                                                                                                                                                  | Alternative                                                                                                                                               |
 | --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | P1  | Attribute              | **`icon-placement`** (`iconPlacement`), values **`end` \| `start`**, logical, so `end` is the left in right-to-left. Reflects, because the styles read it (`:host([icon-placement='end'])`, CLAUDE.md section 6). Its own attribute, not a `variant` value: placement is its own axis (section 6, one attribute per axis) | `icon-position`; or physical `left` \| `right` (would not mirror)                                                                                         |
-| P2  | Where it lives         | **On the accordion, applied to its direct items**, as `heading-level` is (decision B): an item's own `icon-placement`, if the author wrote one, wins. Also on `minnow-disclosure` (inherited by items), so a standalone disclosure can use it                                                                             | Accordion only, with no attribute on items or disclosures                                                                                                 |
+| P2  | Where it lives         | **On the accordion, applied to its direct items**, as `heading-level` is (decision B): an item's own `icon-placement`, if the author wrote one, wins. Also on `gs-disclosure` (inherited by items), so a standalone disclosure can use it                                                                                 | Accordion only, with no attribute on items or disclosures                                                                                                 |
 | P3  | Defaults               | **Accordion: `end`. Standalone disclosure: `start`, unchanged.** A full-width accordion header reads title first, then the state at the edge. A disclosure button sizes to its content, so the icon at its start stays next to the text, like a native `<details>` marker, and the docs site's "Code" bars don't change   | `end` for both, which changes every standalone disclosure too; or keep `start` for both, which doesn't do what was asked                                  |
 | P4  | Icon shapes at the end | **Unchanged:** closed points to inline-end, open points down, in both placements. One rule for the state, no new paths, and the Stage 9 scripts' wording still holds                                                                                                                                                      | At the end: down when closed and up when open, a common pattern for end chevrons. Needs a fourth path and per-placement rules                             |
 | P5  | How it's drawn         | **CSS only.** The `icon` part keeps its place in the shadow DOM (it is `aria-hidden`, so order isn't read); `:host([icon-placement='end'])` gives it `order: 1` and the `summary` part `flex: 1`, so the icon sits at the button's end however short the title is. Logical properties throughout, so it mirrors in RTL    | Render the icon before or after the summary from the template (two DOM orders to test)                                                                    |
@@ -852,7 +852,7 @@ Built as approved, P1–P7, with these details:
   because the item never renders it.
 - **Warnings:** `warnUnknownVariant()` and `variantConverter()` in `src/internal/variant.ts` take
   the attribute's name (default `variant`), counted per element and attribute. `ICON_PLACEMENTS`
-  and `MinnowIconPlacement` live there; the type is exported from `minnow`.
+  and `GsIconPlacement` live there; the type is exported from `gesso`.
 - **Tests** (`accordion.test.ts`, `variant.test.ts`): the default end, start, and RTL positions
   measured against the button's padding edges; a standalone disclosure at start and at end; item
   attributes from markup, set later, and removed; items added later; the accordion changing;

@@ -1,4 +1,4 @@
-# `minnow-alert-dialog` specification
+# `gs-alert-dialog` specification
 
 **Status:** Stage 8 done (docs page with seven runnable examples; on the docs site); Stage 9 next
 **Approval:** Kelsey Jackson, 2026-11-29, in chat ("Approve as drafted"): all eight Reviewer
@@ -27,7 +27,7 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 - Native element: `<dialog>` with `showModal()`, as in Dialog. ARIA in HTML allows
   `role="alertdialog"` on `<dialog>` (**verify** that Chromium exposes it as a modal
   `alertdialog`, Stage 4); MDN doesn't say.
-- Builds on: `minnow-dialog` (everything modal: top layer, inertness, Escape, focus on open and
+- Builds on: `gs-dialog` (everything modal: top layer, inertness, Escape, focus on open and
   close, `method="dialog"` forms) and Alert (the backlog's live-region foundation, here through
   the role's own alert behavior).
 
@@ -47,8 +47,8 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 | Row                            | What it means here                                                                                      |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | Dialog                         | Everything: focus trap and inertness, naming from a slotted heading, initial focus with slotted content |
-| Open-state components (Dialog) | Escape's `cancel` isn't cancelable without prior user activation; `minnow-before-close` reports it      |
-| Button                         | `method="dialog"` across the shadow boundary; a Minnow submit button gives no `returnValue`             |
+| Open-state components (Dialog) | Escape's `cancel` isn't cancelable without prior user activation; `gs-before-close` reports it          |
+| Button                         | `method="dialog"` across the shadow boundary; a Gesso submit button gives no `returnValue`              |
 | Description controller (all)   | The description is a same-tree reference inside the shadow root, not the controller                     |
 
 ## Deviations
@@ -73,10 +73,10 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 
 ## Keyboard
 
-| Key             | Action                                                                                                     | Provided by     |
-| --------------- | ---------------------------------------------------------------------------------------------------------- | --------------- |
-| Tab / Shift+Tab | Moves through the dialog's controls; never reaches the page behind (Dialog's approved deviation)           | Native modal    |
-| Escape          | Closes it, as a user action with an empty `returnValue` (a cancelable `minnow-before-close` where allowed) | Native `cancel` |
+| Key             | Action                                                                                                 | Provided by     |
+| --------------- | ------------------------------------------------------------------------------------------------------ | --------------- |
+| Tab / Shift+Tab | Moves through the dialog's controls; never reaches the page behind (Dialog's approved deviation)       | Native modal    |
+| Escape          | Closes it, as a user action with an empty `returnValue` (a cancelable `gs-before-close` where allowed) | Native `cancel` |
 
 ## Focus rules
 
@@ -104,7 +104,7 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 
 ## API
 
-`minnow-alert-dialog` has Dialog's API without `light-dismiss`:
+`gs-alert-dialog` has Dialog's API without `light-dismiss`:
 
 | Property        | Attribute         | Type                  | Default     | Reflects | Description                                  |
 | --------------- | ----------------- | --------------------- | ----------- | -------- | -------------------------------------------- |
@@ -116,43 +116,43 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 
 Methods: `show()`, `hide()`, `toggle(force?)`, `requestClose(returnValue?)`.
 
-Events: `minnow-before-close` (cancelable where the platform allows) and `minnow-close`, with
+Events: `gs-before-close` (cancelable where the platform allows) and `gs-close`, with
 `{ open: false, returnValue }`; no open events (Dialog decision G).
 
 Slots: `heading`, the default slot (the message, which becomes the description), and `footer`
 (the responses). Parts: as Dialog (`dialog`, `header`, `heading`, `close-button`, `body`,
 `footer`).
 
-Tokens: Dialog's `--minnow-dialog-*` tokens (decision G), so both dialogs theme together.
+Tokens: Dialog's `--gs-dialog-*` tokens (decision G), so both dialogs theme together.
 
 Form behavior: not form-associated; a slotted `<form method="dialog">` closes it, as Dialog.
 
 ## Stage 3 results (2026-11-29)
 
 - **Decision A, the shared base:** Dialog's code moved, unchanged in behavior, into
-  `src/components/dialog/dialog-base.ts` (`MinnowDialogBase`, `@internal`, not registered, not
+  `src/components/dialog/dialog-base.ts` (`GsDialogBase`, `@internal`, not registered, not
   exported from the package). It has four protected hooks: `closedByValue()`, `dialogRole`,
-  `describedByBody`, and `initialFocusSlots`. `MinnowDialog` now extends it and adds only
-  `light-dismiss` (through `closedByValue()`); `MinnowDialogCloseEventDetail` is re-exported
+  `describedByBody`, and `initialFocusSlots`. `GsDialog` now extends it and adds only
+  `light-dismiss` (through `closedByValue()`); `GsDialogCloseEventDetail` is re-exported
   from `dialog.ts`. Two small changes in the base: the body wrapper has `id="body"` (for the
   alert dialog's description), and the name warning is once per page **per element type**
-  (`minnow-dialog` and `minnow-alert-dialog` each warn once).
+  (`gs-dialog` and `gs-alert-dialog` each warn once).
 - **Proof that Dialog didn't change:** its 57 tests and Menu Button's 67 (which open a dialog
   from an item) pass unchanged, twice, in all three engines; Dialog's manifest entry has the
   same attributes, public members, events, slots, parts, and custom properties as before. The
   new hooks are listed as protected, which the docs generator leaves out.
 - **Fixed during the stage:** the first extraction copied Dialog's `@customElement` decorator
   twice, so the element was defined twice and both test files failed to import; removed.
-- **`minnow-alert-dialog`:** `src/components/alert-dialog/alert-dialog.ts` extends the base with
+- **`gs-alert-dialog`:** `src/components/alert-dialog/alert-dialog.ts` extends the base with
   no overrides yet; JSDoc stubs for its slots, parts, events, and tokens. `src/index.ts` exports
-  `MinnowAlertDialog`; `package.json` has an `./alert-dialog` export.
+  `GsAlertDialog`; `package.json` has an `./alert-dialog` export.
 - **Tests (2):** registration and defaults, no `lightDismiss` property, nothing on the host; the
   attributes read and reflected, and a `light-dismiss` attribute leaving `closedby` at
   `closerequest`. Pass in Chromium, Firefox, and WebKit; typecheck, lint, and build pass.
 
 ## Stage 4 results (2026-11-29)
 
-**Built:** `MinnowAlertDialog` overrides two of the base's hooks: `dialogRole` returns
+**Built:** `GsAlertDialog` overrides two of the base's hooks: `dialogRole` returns
 `alertdialog`, and `describedByBody` is `true`, so the shadow `<dialog>` gets
 `role="alertdialog"` and `aria-describedby="body"` (the default slot's wrapper, same tree). Name,
 modality, and everything else come from the base, unchanged.
@@ -176,8 +176,8 @@ alertdialog "Discard notes?" desc="Your notes will be deleted. You can't undo th
   key events.
 
 **Tests (8 new, 10 in the file):** the name warning once per page, separate from
-`minnow-dialog`; the role and modality; the name from the heading and the description from the
-slotted message (same-tree IDs); `label`; the page behind inert; `minnow-dialog` still has no role
+`gs-dialog`; the role and modality; the name from the heading and the description from the
+slotted message (same-tree IDs); `label`; the page behind inert; `gs-dialog` still has no role
 and no description; nothing on the host; axe open with a heading, with `label`, and without a
 close button. All pass in Chromium, Firefox, and WebKit.
 
@@ -199,7 +199,7 @@ Chromium, Firefox, and WebKit. The focused dialog in the Stage 4 CDP run came fr
 | Tab / Shift+Tab      | never reach the page behind (Dialog's approved native behavior)                                                                                    |
 | Escape               | closes as a user action with an empty `returnValue`; focus returns to the opener                                                                   |
 | No light dismiss (C) | a click on the backdrop never closes it                                                                                                            |
-| Close paths          | the close button; a `method="dialog"` form with the submitter's value; `requestClose(value)`, and a canceled `minnow-before-close`                 |
+| Close paths          | the close button; a `method="dialog"` form with the submitter's value; `requestClose(value)`, and a canceled `gs-before-close`                     |
 | Focus on close       | returns to the opener (Escape, `requestClose`)                                                                                                     |
 
 All pass twice in Chromium, Firefox, and WebKit.
@@ -207,7 +207,7 @@ All pass twice in Chromium, Firefox, and WebKit.
 ## Stage 6 results (2026-11-29)
 
 **Styles:** none of its own. The base's `static styles` are Dialog's (decision G), so the alert
-dialog looks like `<minnow-dialog>` and every `--minnow-dialog-*` token restyles both. Its JSDoc
+dialog looks like `<gs-dialog>` and every `--gs-dialog-*` token restyles both. Its JSDoc
 lists all 11 Dialog tokens; a sentence placed after the `@csspart` tags first landed in the
 `footer` part's description in the manifest, so it moved to the class description.
 
@@ -220,21 +220,21 @@ Focus landed on the dialog itself instead of Cancel:
    opened right away rendered its footer `hidden` (its controls couldn't take focus) and had no
    `aria-labelledby` yet. Now the base reads the slot content from its light-DOM children in
    `willUpdate`, before every render; `slotchange` just asks for a render.
-2. **A footer `<minnow-button>` hadn't rendered its inner button yet.** Focusing it failed. Now,
+2. **A footer `<gs-button>` hadn't rendered its inner button yet.** Focusing it failed. Now,
    when no candidate takes focus and some candidate is a Lit element that hasn't rendered,
    `focusInitial()` waits for those to render and tries once more, unless focus has moved on from
    the dialog itself in the meantime.
 
-Regression tests: inserted and opened in the same task, `minnow-alert-dialog` and
-`minnow-dialog` each focus the footer control and are named by the heading; a footer
-`minnow-button` that hasn't rendered yet still takes focus. Each failed in all three engines
+Regression tests: inserted and opened in the same task, `gs-alert-dialog` and
+`gs-dialog` each focus the footer control and are named by the heading; a footer
+`gs-button` that hasn't rendered yet still takes focus. Each failed in all three engines
 before its fix. Dialog's 57 and Menu Button's 67 tests still pass.
 
 **Checked in the browser pane:** the alert dialog matches a dialog's look; opened in the same
-task as it was inserted, with Minnow buttons, Cancel has focus and its ring.
+task as it was inserted, with Gesso buttons, Cancel has focus and its ring.
 
-**Styling tests (6):** the same box, colors, radius, width, and shadow as `minnow-dialog`; a
-`--minnow-dialog-*` token restyles it; 4.5:1 text in light and dark; RTL puts the close button at
+**Styling tests (6):** the same box, colors, radius, width, and shadow as `gs-dialog`; a
+`--gs-dialog-*` token restyles it; 4.5:1 text in light and dark; RTL puts the close button at
 the inline end; forced colors give a `CanvasText` border and no shadow; no motion. With the 3
 regression tests, 28 in the file, all passing in Chromium, Firefox, and WebKit; the full suite is
 860 in each engine.
@@ -252,7 +252,7 @@ regression tests, 28 in the file, all passing in Chromium, Firefox, and WebKit; 
   modally again.
 - Inside another component's shadow root: initial focus on Cancel, and focus returns to an
   opener in that root.
-- Stacked on a `minnow-dialog`: Escape closes only the alert dialog, and focus returns to the
+- Stacked on a `gs-dialog`: Escape closes only the alert dialog, and focus returns to the
   dialog's Delete button.
 - axe in the dark theme, RTL, with a `method="dialog"` form, and with a long message.
 
@@ -266,7 +266,7 @@ No defects found.
 | Name                           | named by its heading; `label`; a heading added later; the name warning; inserted and opened in one task       |
 | Description                    | described by its message, same tree; the message changing while open                                          |
 | Close button                   | the close button closes it; no close button (axe); focus falls back to it with no other control               |
-| Host semantics                 | puts nothing on the host; `minnow-dialog` keeps no role or description                                        |
+| Host semantics                 | puts nothing on the host; `gs-dialog` keeps no role or description                                            |
 | Tab / Shift+Tab                | never reach the page behind                                                                                   |
 | Escape                         | closes with an empty `returnValue`; stacked on a dialog                                                       |
 | Initial focus (D)              | the four focus cases; the two same-task cases (Stage 6)                                                       |
@@ -282,7 +282,7 @@ All pass three times in Chromium, Firefox, and WebKit; the full suite is 867 in 
 ## Stage 8 results (2026-11-29)
 
 - **JSDoc:** checked against the regenerated manifest; every public item is described, with the
-  shared ones marked as inherited from `MinnowDialogBase`. The 11 Dialog tokens are listed.
+  shared ones marked as inherited from `GsDialogBase`. The 11 Dialog tokens are listed.
 - **`alert-dialog.docs.md`:** usage; Alert Dialog, Dialog, or Alert; seven runnable examples
   (a destructive confirmation, acknowledging an error, confirming by typing in a
   `method="dialog"` form, opening from a menu item, `label` without a heading, RTL, theming with
@@ -295,7 +295,7 @@ All pass three times in Chromium, Firefox, and WebKit; the full suite is 867 in 
   returning focus to the opener; the form blocks a wrong name, then closes with "delete"; the menu
   example focuses the dialog's Cancel and returns focus to the menu button; the `label` example
   is named and has the `alertdialog` role. The console's only errors were three stale
-  "minnow-dialog already defined" entries from Vite hot reloads during Stage 3 (their module URLs
+  "gs-dialog already defined" entries from Vite hot reloads during Stage 3 (their module URLs
   carry the old reload timestamps; after a fresh load both elements are registered correctly).
 
 ## Stage 10 checklist, dry run (2026-11-29)
@@ -483,15 +483,15 @@ Defects and workarounds: <list, or "none">
 Approved as drafted on 2026-11-29: each decision below is the recommended option (bold).
 
 - **A. One element or an option on Dialog, and how code is shared.**
-  - **Recommended:** a separate `<minnow-alert-dialog>`. Dialog's behavior moves into an
-    internal base class (`src/components/dialog/dialog-base.ts`, not exported); `minnow-dialog`
-    adds `light-dismiss`, and `minnow-alert-dialog` adds the role, the description, and its
+  - **Recommended:** a separate `<gs-alert-dialog>`. Dialog's behavior moves into an
+    internal base class (`src/components/dialog/dialog-base.ts`, not exported); `gs-dialog`
+    adds `light-dismiss`, and `gs-alert-dialog` adds the role, the description, and its
     focus order. No change to Dialog's public API; its tests must pass unchanged.
-  - Alternative: an `alert` attribute on `minnow-dialog` that switches the role, which keeps one
+  - Alternative: an `alert` attribute on `gs-dialog` that switches the role, which keeps one
     element but leaves `light-dismiss` and the focus order to the author.
-  - Alternative: subclass `MinnowDialog` directly, which inherits `light-dismiss`.
+  - Alternative: subclass `GsDialog` directly, which inherits `light-dismiss`.
 - **B. Element name.**
-  - **Recommended:** `minnow-alert-dialog` (the APG name, hyphenated), in
+  - **Recommended:** `gs-alert-dialog` (the APG name, hyphenated), in
     `src/components/alert-dialog/`.
 - **C. Dismissal.**
   - **Recommended:** Escape and the close button close it (an empty `returnValue`); no light
@@ -513,7 +513,7 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
   - Alternative: hidden by default, which would need a positive `close-button` attribute and
     differ from Dialog.
 - **G. Tokens.**
-  - **Recommended:** reuse Dialog's tokens; no `--minnow-alert-dialog-*` tokens.
+  - **Recommended:** reuse Dialog's tokens; no `--gs-alert-dialog-*` tokens.
   - Alternative: separate component tokens.
 - **H. Variant.**
   - **Recommended:** none in this version; no tone or icon. A destructive action is shown by the

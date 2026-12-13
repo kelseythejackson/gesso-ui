@@ -14,7 +14,7 @@ import {
   scrollOptionIntoView,
 } from '../../internal/listbox-model.js';
 import {
-  MinnowOption,
+  GsOption,
   OPTION_CHANGE_EVENT,
   optionInternals,
   optionText,
@@ -27,7 +27,7 @@ import {
 } from '../../internal/toolbar-item.js';
 import { styles } from './select.styles.js';
 
-export { MinnowOption };
+export { GsOption };
 
 /**
  * Dispatches the native-shaped value events after a user commit (spec, decision G): `input`
@@ -38,9 +38,9 @@ function dispatchValueEvents(host: HTMLElement): void {
   host.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-/** The options of a select: its `minnow-option` children, in tree order. */
-function optionsOf(host: Element): MinnowOption[] {
-  return Array.from(host.children).filter((c): c is MinnowOption => c instanceof MinnowOption);
+/** The options of a select: its `gs-option` children, in tree order. */
+function optionsOf(host: Element): GsOption[] {
+  return Array.from(host.children).filter((c): c is GsOption => c instanceof GsOption);
 }
 
 /**
@@ -51,7 +51,7 @@ function optionsOf(host: Element): MinnowOption[] {
  *
  * @summary Select. Spec: src/components/select/select.spec.md
  *
- * @slot - `minnow-option` elements. Data only: hidden and mirrored into the list. Other content is ignored.
+ * @slot - `gs-option` elements. Data only: hidden and mirrored into the list. Other content is ignored.
  * @slot label - Visible label, for markup; wins over the `label` attribute. Names the select and its list; clicking it focuses the select without opening it.
  *
  * @attr {boolean} open - Whether the list is shown. Reflects. Stays `false` while disabled.
@@ -73,10 +73,10 @@ function optionsOf(host: Element): MinnowOption[] {
  *
  * @fires {Event} input - The user committed a different option. Native-shaped `Event` (bubbles, composed).
  * @fires {Event} change - The user committed a different option, after `input`. Native-shaped `Event` (bubbles, not composed).
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-before-open - The user is about to open the list. Cancelable. `detail: { open: true }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-before-close - The user is about to close the list. Cancelable, except when focus is leaving (Tab or focus loss). `detail: { open: false }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-open - The user opened the list; it is shown with the active option in view. `detail: { open: true }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-close - The user closed the list; after `input` and `change` when a commit changed the value. `detail: { open: false }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-before-open - The user is about to open the list. Cancelable. `detail: { open: true }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-before-close - The user is about to close the list. Cancelable, except when focus is leaving (Tab or focus loss). `detail: { open: false }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-open - The user opened the list; it is shown with the active option in view. `detail: { open: true }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-close - The user closed the list; after `input` and `change` when a commit changed the value. `detail: { open: false }`.
  *
  * @csspart base - Root; wraps the label, the combobox, and the list.
  * @csspart label - The visible label (`<label>` around the `label` slot). Hidden when the slot is empty.
@@ -86,35 +86,35 @@ function optionsOf(host: Element): MinnowOption[] {
  * @csspart listbox - The list of options, shown in the top layer next to the combobox.
  * @csspart option - Each option. Also `option-active` (the active option while the list is open), `option-selected` (the current value; shows a check mark), and `option-disabled`.
  *
- * @cssprop --minnow-select-bg - Combobox background. Falls back to `--minnow-color-surface`.
- * @cssprop --minnow-select-fg - Combobox, label, and list text, and the icon. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-select-border-color - Combobox border (3:1 against the page). Falls back to `--minnow-color-border`.
- * @cssprop --minnow-select-border-color-hover - Combobox border on hover and while open; hovered option outline. Falls back to `--minnow-color-action-bg`.
- * @cssprop --minnow-select-border-width - Combobox and list border width. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-select-radius - Combobox corners. Falls back to `--minnow-radius-control`.
- * @cssprop --minnow-select-padding-inline - Combobox and option inline padding. Falls back to `--minnow-space-3`.
- * @cssprop --minnow-select-padding-block - Combobox and option block padding. Falls back to `--minnow-space-1` for the combobox (`--minnow-size-control-min` sets its height) and `--minnow-space-2` for options.
- * @cssprop --minnow-select-gap - Space between label and combobox, and between value and icon. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-select-min-size - Minimum block size of the combobox and each option. The combobox falls back to `--minnow-size-control-min` (40px), each option to `--minnow-target-size-min` (24×24 CSS px target).
- * @cssprop --minnow-select-icon-size - Icon size. Falls back to `--minnow-control-size`.
- * @cssprop --minnow-select-bg-disabled - Combobox background when disabled. Falls back to `--minnow-color-disabled-bg`.
- * @cssprop --minnow-select-fg-disabled - Combobox text, border, and icon, and the label, when disabled; disabled option text. Falls back to `--minnow-color-disabled-fg`.
- * @cssprop --minnow-select-listbox-bg - List background. Falls back to `--minnow-color-surface`.
- * @cssprop --minnow-select-listbox-border-color - List border; CanvasText in forced colors. Falls back to `--minnow-color-border-subtle`.
- * @cssprop --minnow-select-listbox-radius - List corners. Falls back to `--minnow-radius-popup`.
- * @cssprop --minnow-select-listbox-padding - Space between the list edge and the options. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-select-listbox-shadow - List elevation; none in forced colors. Falls back to `--minnow-shadow-raised`.
- * @cssprop --minnow-select-listbox-max-block-size - List height before it scrolls; never taller than the space available. Falls back to `--minnow-popup-max-block-size`.
- * @cssprop --minnow-select-listbox-offset - Gap between the combobox and the list, so the focus ring stays visible. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-select-option-bg-active - Active option background. Falls back to `--minnow-color-action-bg`.
- * @cssprop --minnow-select-option-fg-active - Active option text. Falls back to `--minnow-color-action-fg`.
- * @cssprop --minnow-select-option-radius - Option corners. Falls back to `--minnow-radius-control`.
- * @cssprop --minnow-select-focus-ring-color - Focus outline color. Falls back to `--minnow-focus-ring-color`.
- * @cssprop --minnow-select-focus-ring-width - Focus outline width. Falls back to `--minnow-focus-ring-width`.
- * @cssprop --minnow-select-focus-ring-offset - Focus outline offset. Falls back to `--minnow-focus-ring-offset`.
+ * @cssprop --gs-select-bg - Combobox background. Falls back to `--gs-color-surface`.
+ * @cssprop --gs-select-fg - Combobox, label, and list text, and the icon. Falls back to `--gs-color-text`.
+ * @cssprop --gs-select-border-color - Combobox border (3:1 against the page). Falls back to `--gs-color-border`.
+ * @cssprop --gs-select-border-color-hover - Combobox border on hover and while open; hovered option outline. Falls back to `--gs-color-action-bg`.
+ * @cssprop --gs-select-border-width - Combobox and list border width. Falls back to `--gs-border-width`.
+ * @cssprop --gs-select-radius - Combobox corners. Falls back to `--gs-radius-control`.
+ * @cssprop --gs-select-padding-inline - Combobox and option inline padding. Falls back to `--gs-space-3`.
+ * @cssprop --gs-select-padding-block - Combobox and option block padding. Falls back to `--gs-space-1` for the combobox (`--gs-size-control-min` sets its height) and `--gs-space-2` for options.
+ * @cssprop --gs-select-gap - Space between label and combobox, and between value and icon. Falls back to `--gs-space-2`.
+ * @cssprop --gs-select-min-size - Minimum block size of the combobox and each option. The combobox falls back to `--gs-size-control-min` (40px), each option to `--gs-target-size-min` (24×24 CSS px target).
+ * @cssprop --gs-select-icon-size - Icon size. Falls back to `--gs-control-size`.
+ * @cssprop --gs-select-bg-disabled - Combobox background when disabled. Falls back to `--gs-color-disabled-bg`.
+ * @cssprop --gs-select-fg-disabled - Combobox text, border, and icon, and the label, when disabled; disabled option text. Falls back to `--gs-color-disabled-fg`.
+ * @cssprop --gs-select-listbox-bg - List background. Falls back to `--gs-color-surface`.
+ * @cssprop --gs-select-listbox-border-color - List border; CanvasText in forced colors. Falls back to `--gs-color-border-subtle`.
+ * @cssprop --gs-select-listbox-radius - List corners. Falls back to `--gs-radius-popup`.
+ * @cssprop --gs-select-listbox-padding - Space between the list edge and the options. Falls back to `--gs-space-1`.
+ * @cssprop --gs-select-listbox-shadow - List elevation; none in forced colors. Falls back to `--gs-shadow-raised`.
+ * @cssprop --gs-select-listbox-max-block-size - List height before it scrolls; never taller than the space available. Falls back to `--gs-popup-max-block-size`.
+ * @cssprop --gs-select-listbox-offset - Gap between the combobox and the list, so the focus ring stays visible. Falls back to `--gs-space-1`.
+ * @cssprop --gs-select-option-bg-active - Active option background. Falls back to `--gs-color-action-bg`.
+ * @cssprop --gs-select-option-fg-active - Active option text. Falls back to `--gs-color-action-fg`.
+ * @cssprop --gs-select-option-radius - Option corners. Falls back to `--gs-radius-control`.
+ * @cssprop --gs-select-focus-ring-color - Focus outline color. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --gs-select-focus-ring-width - Focus outline width. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --gs-select-focus-ring-offset - Focus outline offset. Falls back to `--gs-focus-ring-offset`.
  */
-@customElement('minnow-select')
-export class MinnowSelect extends OpenContractMixin(FormControlMixin(LitElement)) {
+@customElement('gs-select')
+export class GsSelect extends OpenContractMixin(FormControlMixin(LitElement)) {
   static override styles = [anchoredPopupStyles, styles];
 
   /** Focus goes to the inner combobox: one tab stop, no host `tabindex`. */
@@ -177,7 +177,7 @@ export class MinnowSelect extends OpenContractMixin(FormControlMixin(LitElement)
   }
 
   /** The options, in tree order. */
-  protected get options(): MinnowOption[] {
+  protected get options(): GsOption[] {
     return optionsOf(this);
   }
 
@@ -199,7 +199,7 @@ export class MinnowSelect extends OpenContractMixin(FormControlMixin(LitElement)
     return this.renderRoot?.querySelector<HTMLSelectElement>('select') ?? null;
   }
 
-  /** @internal Description target for `<minnow-tooltip>` (spec, decision R): the combobox. */
+  /** @internal Description target for `<gs-tooltip>` (spec, decision R): the combobox. */
   [ariaTarget](): Element | null {
     return this.trigger;
   }
@@ -382,9 +382,9 @@ export class MinnowSelect extends OpenContractMixin(FormControlMixin(LitElement)
   }
 
   /**
-   * Commits option `index` and closes (spec, Keyboard; decision O). `minnow-before-close` is
+   * Commits option `index` and closes (spec, Keyboard; decision O). `gs-before-close` is
    * not cancelable when focus is leaving (Tab, focus loss). The value changes, `input` and
-   * `change` fire only if it is a different, enabled option (decision G), then `minnow-close`.
+   * `change` fire only if it is a different, enabled option (decision G), then `gs-close`.
    * A canceled close commits nothing.
    */
   private commit(index: number, leaving: boolean): void {
@@ -410,7 +410,7 @@ export class MinnowSelect extends OpenContractMixin(FormControlMixin(LitElement)
     );
   }
 
-  /** Set while in a `<minnow-toolbar>` (toolbar.spec.md, decision I). */
+  /** Set while in a `<gs-toolbar>` (toolbar.spec.md, decision I). */
   private toolbarOrientation: ToolbarContext['orientation'] | undefined = undefined;
 
   /**
@@ -633,6 +633,6 @@ export class MinnowSelect extends OpenContractMixin(FormControlMixin(LitElement)
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-select': MinnowSelect;
+    'gs-select': GsSelect;
   }
 }

@@ -7,14 +7,14 @@ import { planned } from '../data/components.mjs';
 import Illustration from './Illustration.astro';
 ---
 
-<ol class="minnow-planned">
+<ol class="gs-planned">
   {
     planned.map((p) => (
       <li>
-        <div class="minnow-planned__art">
+        <div class="gs-planned__art">
           <Illustration name={p.name} />
         </div>
-        <div class="minnow-planned__text">
+        <div class="gs-planned__text">
           <strong>{p.title}</strong>
           <span>{p.note}.</span>
           <span>Pattern: {p.url ? <a href={p.url}>{p.pattern}</a> : p.pattern}</span>

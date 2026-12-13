@@ -1,10 +1,10 @@
 # Tag
 
-`<minnow-tag>` is a short label for a value: an applied filter, a keyword on a record, a recipient
-chosen in a form. A tag can have a "Remove" button. Put tags in a `<minnow-tag-group>`, which makes
+`<gs-tag>` is a short label for a value: an applied filter, a keyword on a record, a recipient
+chosen in a form. A tag can have a "Remove" button. Put tags in a `<gs-tag-group>`, which makes
 them a named list, moves focus to a sensible place when one is removed, and says what was removed.
 
-The tag doesn't remove itself. Its remove button fires `minnow-remove`, and your page removes the
+The tag doesn't remove itself. Its remove button fires `gs-remove`, and your page removes the
 tag, so it works with any framework that owns its own markup.
 
 Specification and design decisions: [`tag.spec.md`](./tag.spec.md). Visual specification:
@@ -13,25 +13,25 @@ Specification and design decisions: [`tag.spec.md`](./tag.spec.md). Visual speci
 ```html
 <!-- example: hero -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-stack mn-gap--1">
+  <div class="gs-stack gs-gap--1">
     <strong>Berth request #2041</strong>
-    <span class="mn-fg--subtle mn-text--sm">Sea Otter · 10 m · 12–14 December</span>
+    <span class="gs-fg--subtle gs-text--sm">Sea Otter · 10 m · 12–14 December</span>
   </div>
-  <minnow-tag-group id="hero-tags" label="Labels">
-    <minnow-tag removable value="review" variant="info">Needs review</minnow-tag>
-    <minnow-tag removable value="long" variant="warning">Over 12 m</minnow-tag>
-    <minnow-tag removable value="power">Power hookup</minnow-tag>
-    <minnow-tag removable value="paid" variant="success">Paid</minnow-tag>
-    <minnow-tag removable value="rejected" variant="danger">Rejected before</minnow-tag>
-  </minnow-tag-group>
+  <gs-tag-group id="hero-tags" label="Labels">
+    <gs-tag removable value="review" variant="info">Needs review</gs-tag>
+    <gs-tag removable value="long" variant="warning">Over 12 m</gs-tag>
+    <gs-tag removable value="power">Power hookup</gs-tag>
+    <gs-tag removable value="paid" variant="success">Paid</gs-tag>
+    <gs-tag removable value="rejected" variant="danger">Rejected before</gs-tag>
+  </gs-tag-group>
 </section>
 <script>
   document
     .querySelector('#hero-tags')
-    .addEventListener('minnow-remove', (event) => event.target.remove());
+    .addEventListener('gs-remove', (event) => event.target.remove());
 </script>
 ```
 
@@ -40,37 +40,37 @@ Specification and design decisions: [`tag.spec.md`](./tag.spec.md). Visual speci
 With a bundler:
 
 ```js
-import 'minnow/tag'; // registers <minnow-tag> and <minnow-tag-group>
+import 'gesso/tag'; // registers <gs-tag> and <gs-tag-group>
 ```
 
 ```html
 <h2 id="filters-heading">Filters</h2>
-<minnow-tag-group aria-labelledby="filters-heading">
-  <minnow-tag removable value="color-red">Color: red</minnow-tag>
-  <minnow-tag removable value="size-m">Size: M</minnow-tag>
-</minnow-tag-group>
+<gs-tag-group aria-labelledby="filters-heading">
+  <gs-tag removable value="color-red">Color: red</gs-tag>
+  <gs-tag removable value="size-m">Size: M</gs-tag>
+</gs-tag-group>
 <script>
   document
-    .querySelector('minnow-tag-group')
-    .addEventListener('minnow-remove', (event) => event.target.remove());
+    .querySelector('gs-tag-group')
+    .addEventListener('gs-remove', (event) => event.target.remove());
 </script>
 ```
 
 Name every group: point `aria-labelledby` at a visible heading, or give it a `label` when there is
 none. Screen reader users hear "Filters, list, 2 items".
 
-In a framework, remove the item from your data in the `minnow-remove` handler, and let the
+In a framework, remove the item from your data in the `gs-remove` handler, and let the
 framework take the tag out. The group sees it leave and moves focus either way:
 
 ```jsx
 // React 19
-<minnow-tag
+<gs-tag
   removable
   value={f.id}
-  onminnow-remove={() => setFilters((all) => all.filter((x) => x.id !== f.id))}
+  ongs-remove={() => setFilters((all) => all.filter((x) => x.id !== f.id))}
 >
   {f.label}
-</minnow-tag>
+</gs-tag>
 ```
 
 ### Tag or something else?
@@ -98,23 +98,23 @@ removable tag goes, focus moves to the group itself.
 
 ```html
 <!-- example: default -->
-<div class="mn-stack mn-gap--3 mn-width--full">
-  <minnow-input type="search" label="Search berths" hide-label value="berth"></minnow-input>
-  <div class="mn-stack mn-gap--2">
+<div class="gs-stack gs-gap--3 gs-width--full">
+  <gs-input type="search" label="Search berths" hide-label value="berth"></gs-input>
+  <div class="gs-stack gs-gap--2">
     <h3 id="applied">Applied filters</h3>
-    <minnow-tag-group id="applied-filter-tags" aria-labelledby="applied">
-      <minnow-tag removable value="pontoon-c">Pontoon: C</minnow-tag>
-      <minnow-tag removable value="length">Length: 10–12 m</minnow-tag>
-      <minnow-tag removable value="power">Shore power</minnow-tag>
-      <minnow-tag removable value="under-120">Under $120</minnow-tag>
-    </minnow-tag-group>
+    <gs-tag-group id="applied-filter-tags" aria-labelledby="applied">
+      <gs-tag removable value="pontoon-c">Pontoon: C</gs-tag>
+      <gs-tag removable value="length">Length: 10–12 m</gs-tag>
+      <gs-tag removable value="power">Shore power</gs-tag>
+      <gs-tag removable value="under-120">Under $120</gs-tag>
+    </gs-tag-group>
   </div>
-  <p class="mn-fg--subtle mn-text--sm">9 berths match</p>
+  <p class="gs-fg--subtle gs-text--sm">9 berths match</p>
 </div>
 <script>
   document
     .querySelector('#applied-filter-tags')
-    .addEventListener('minnow-remove', (event) => event.target.remove());
+    .addEventListener('gs-remove', (event) => event.target.remove());
 </script>
 ```
 
@@ -128,16 +128,16 @@ group can mix fixed and removable tags; Tab skips the fixed ones.
 ```html
 <!-- example: fixed -->
 <article
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Arriving at night</strong>
   <p>Leading lights, the channel, and who to call after the office closes.</p>
-  <minnow-tag-group label="Topics">
-    <minnow-tag>Night arrival</minnow-tag>
-    <minnow-tag>Navigation</minnow-tag>
-    <minnow-tag>Safety</minnow-tag>
-  </minnow-tag-group>
+  <gs-tag-group label="Topics">
+    <gs-tag>Night arrival</gs-tag>
+    <gs-tag>Navigation</gs-tag>
+    <gs-tag>Safety</gs-tag>
+  </gs-tag-group>
 </article>
 ```
 
@@ -150,44 +150,44 @@ readers, so the text must say what the tone means (WCAG 1.4.1).
 ```html
 <!-- example: tones -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <ul class="mn-reset-list mn-stack mn-gap--2">
-    <li class="mn-split mn-align--center">
-      <div class="mn-stack mn-gap--1">
+  <ul class="gs-reset-list gs-stack gs-gap--2">
+    <li class="gs-split gs-align--center">
+      <div class="gs-stack gs-gap--1">
         <span>Order 1042</span>
-        <span class="mn-fg--subtle mn-text--sm">Sam Rivera</span>
+        <span class="gs-fg--subtle gs-text--sm">Sam Rivera</span>
       </div>
-      <minnow-tag variant="success">Paid</minnow-tag>
+      <gs-tag variant="success">Paid</gs-tag>
     </li>
-    <li class="mn-split mn-align--center">
-      <div class="mn-stack mn-gap--1">
+    <li class="gs-split gs-align--center">
+      <div class="gs-stack gs-gap--1">
         <span>Order 1043</span>
-        <span class="mn-fg--subtle mn-text--sm">Ada Moreno</span>
+        <span class="gs-fg--subtle gs-text--sm">Ada Moreno</span>
       </div>
-      <minnow-tag variant="info">In review</minnow-tag>
+      <gs-tag variant="info">In review</gs-tag>
     </li>
-    <li class="mn-split mn-align--center">
-      <div class="mn-stack mn-gap--1">
+    <li class="gs-split gs-align--center">
+      <div class="gs-stack gs-gap--1">
         <span>Order 1044</span>
-        <span class="mn-fg--subtle mn-text--sm">Kai Tanaka</span>
+        <span class="gs-fg--subtle gs-text--sm">Kai Tanaka</span>
       </div>
-      <minnow-tag variant="warning">Ships late</minnow-tag>
+      <gs-tag variant="warning">Ships late</gs-tag>
     </li>
-    <li class="mn-split mn-align--center">
-      <div class="mn-stack mn-gap--1">
+    <li class="gs-split gs-align--center">
+      <div class="gs-stack gs-gap--1">
         <span>Order 1045</span>
-        <span class="mn-fg--subtle mn-text--sm">Grace Hopper</span>
+        <span class="gs-fg--subtle gs-text--sm">Grace Hopper</span>
       </div>
-      <minnow-tag variant="danger">Payment failed</minnow-tag>
+      <gs-tag variant="danger">Payment failed</gs-tag>
     </li>
-    <li class="mn-split mn-align--center">
-      <div class="mn-stack mn-gap--1">
+    <li class="gs-split gs-align--center">
+      <div class="gs-stack gs-gap--1">
         <span>Order 1046</span>
-        <span class="mn-fg--subtle mn-text--sm">Tom Ellis</span>
+        <span class="gs-fg--subtle gs-text--sm">Tom Ellis</span>
       </div>
-      <minnow-tag>Draft</minnow-tag>
+      <gs-tag>Draft</gs-tag>
     </li>
   </ul>
 </section>
@@ -201,18 +201,18 @@ readers with `aria-hidden="true"`; it isn't part of the remove button's name eit
 ```html
 <!-- example: icon -->
 <form
-  class="mn-stack mn-gap--3 mn-align--stretch mn-nowrap mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-align--stretch gs-nowrap gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
   onsubmit="event.preventDefault()"
 >
-  <div class="mn-cluster mn-gap--2 mn-align--center">
+  <div class="gs-cluster gs-gap--2 gs-align--center">
     <span id="to-label">To</span>
-    <minnow-tag-group aria-labelledby="to-label" id="recipients">
-      <minnow-tag removable value="grace">
-        <minnow-icon slot="start" name="person"></minnow-icon>
+    <gs-tag-group aria-labelledby="to-label" id="recipients">
+      <gs-tag removable value="grace">
+        <gs-icon slot="start" name="person"></gs-icon>
         Grace Hopper
-      </minnow-tag>
-      <minnow-tag removable value="office" variant="info">
+      </gs-tag>
+      <gs-tag removable value="office" variant="info">
         <svg
           slot="start"
           aria-hidden="true"
@@ -226,17 +226,17 @@ readers with `aria-hidden="true"`; it isn't part of the remove button's name eit
           <path d="M1 14a4.5 4.5 0 0 1 9 0zM9.5 14a4 4 0 0 1 5.5-3.7V14z" />
         </svg>
         Harbour office
-      </minnow-tag>
-    </minnow-tag-group>
+      </gs-tag>
+    </gs-tag-group>
   </div>
-  <span class="mn-fg--subtle mn-text--sm">Subject: Late arrival, Sea Otter</span>
+  <span class="gs-fg--subtle gs-text--sm">Subject: Late arrival, Sea Otter</span>
   <p>We expect to reach the harbour around 23:00…</p>
-  <div><minnow-button type="submit" variant="primary">Send</minnow-button></div>
+  <div><gs-button type="submit" variant="primary">Send</gs-button></div>
 </form>
 <script>
   document
     .querySelector('#recipients')
-    .addEventListener('minnow-remove', (event) => event.target.remove());
+    .addEventListener('gs-remove', (event) => event.target.remove());
 </script>
 ```
 
@@ -247,11 +247,11 @@ disabled button does. If a tag's button may be disabled while it has focus, move
 
 ```html
 <!-- example: disabled -->
-<minnow-tag-group label="Team">
-  <minnow-tag removable>Design</minnow-tag>
-  <minnow-tag removable disabled>Owner (can't be removed)</minnow-tag>
-  <minnow-tag removable>Engineering</minnow-tag>
-</minnow-tag-group>
+<gs-tag-group label="Team">
+  <gs-tag removable>Design</gs-tag>
+  <gs-tag removable disabled>Owner (can't be removed)</gs-tag>
+  <gs-tag removable>Engineering</gs-tag>
+</gs-tag-group>
 ```
 
 Say why it can't be removed in the text, as this example does, or leave `removable` off.
@@ -264,13 +264,13 @@ they've moved elsewhere, focus stays where they put it. The removal is announced
 
 ```html
 <!-- example: confirm -->
-<minnow-tag-group label="Saved searches" id="saved">
-  <minnow-tag removable value="1">Red shoes</minnow-tag>
-  <minnow-tag removable value="2">Garden chairs</minnow-tag>
-  <minnow-tag removable value="3">Desk lamps</minnow-tag>
-</minnow-tag-group>
+<gs-tag-group label="Saved searches" id="saved">
+  <gs-tag removable value="1">Red shoes</gs-tag>
+  <gs-tag removable value="2">Garden chairs</gs-tag>
+  <gs-tag removable value="3">Desk lamps</gs-tag>
+</gs-tag-group>
 <script>
-  document.querySelector('#saved').addEventListener('minnow-remove', (event) => {
+  document.querySelector('#saved').addEventListener('gs-remove', (event) => {
     const tag = event.target;
     if (!confirm(`Delete the saved search “${tag.textContent.trim()}”?`)) return;
     // A pretend server call, half a second long.
@@ -288,15 +288,15 @@ translation instead ([Localization](/localization/)).
 
 ```html
 <!-- example: words -->
-<minnow-tag-group label="Keywords" id="kw">
-  <minnow-tag removable remove-label="Remove keyword Beta" value="beta">Beta</minnow-tag>
-  <minnow-tag removable remove-label="Remove keyword Release" value="release">Release</minnow-tag>
-</minnow-tag-group>
+<gs-tag-group label="Keywords" id="kw">
+  <gs-tag removable remove-label="Remove keyword Beta" value="beta">Beta</gs-tag>
+  <gs-tag removable remove-label="Remove keyword Release" value="release">Release</gs-tag>
+</gs-tag-group>
 <script>
   {
     const kw = document.querySelector('#kw');
     kw.statusFormatter = (label) => `Keyword ${label} removed`;
-    kw.addEventListener('minnow-remove', (event) => event.target.remove());
+    kw.addEventListener('gs-remove', (event) => event.target.remove());
   }
 </script>
 ```
@@ -309,16 +309,16 @@ Keep tags short anyway: a few words.
 ```html
 <!-- example: narrow -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md"
   style="inline-size: 16rem; max-inline-size: 100%; padding: 1rem"
 >
   <strong>Filters</strong>
-  <minnow-tag-group label="Categories">
-    <minnow-tag removable>Mooring lines, fenders and deck fittings</minnow-tag>
-    <minnow-tag removable>Lighting</minnow-tag>
-    <minnow-tag>Sale</minnow-tag>
-  </minnow-tag-group>
-  <minnow-button variant="primary">Show 24 products</minnow-button>
+  <gs-tag-group label="Categories">
+    <gs-tag removable>Mooring lines, fenders and deck fittings</gs-tag>
+    <gs-tag removable>Lighting</gs-tag>
+    <gs-tag>Sale</gs-tag>
+  </gs-tag-group>
+  <gs-button variant="primary">Show 24 products</gs-button>
 </section>
 ```
 
@@ -326,26 +326,26 @@ Keep tags short anyway: a few words.
 
 Every color, size, and gap is a token. Tokens set on a tag win over its tone, so a theme can
 recolor one tag or all of them. The remove button never gets smaller than 24×24, whatever
-`--minnow-tag-remove-size` says.
+`--gs-tag-remove-size` says.
 
 ```html
 <!-- example: theming-tokens -->
 <style>
   .roomy-tags {
-    --minnow-tag-group-gap: var(--minnow-space-3);
-    --minnow-tag-padding-inline: var(--minnow-space-3);
-    --minnow-tag-radius: var(--minnow-radius-box);
+    --gs-tag-group-gap: var(--gs-space-3);
+    --gs-tag-padding-inline: var(--gs-space-3);
+    --gs-tag-radius: var(--gs-radius-box);
   }
   .brand-tag {
-    --minnow-tag-bg: var(--minnow-color-action-bg);
-    --minnow-tag-fg: var(--minnow-color-action-fg);
-    --minnow-tag-border-color: var(--minnow-color-action-bg);
+    --gs-tag-bg: var(--gs-color-action-bg);
+    --gs-tag-fg: var(--gs-color-action-fg);
+    --gs-tag-border-color: var(--gs-color-action-bg);
   }
 </style>
-<minnow-tag-group class="roomy-tags" label="Themed">
-  <minnow-tag removable>Roomy</minnow-tag>
-  <minnow-tag removable class="brand-tag">Brand colors</minnow-tag>
-</minnow-tag-group>
+<gs-tag-group class="roomy-tags" label="Themed">
+  <gs-tag removable>Roomy</gs-tag>
+  <gs-tag removable class="brand-tag">Brand colors</gs-tag>
+</gs-tag-group>
 ```
 
 Check contrast when you change colors: text 4.5:1 against the tag's background, and the focus
@@ -356,10 +356,10 @@ ring 3:1.
 Each enabled remove button is one Tab stop; there are no arrow keys (the group is a list, not a
 widget). Fixed and disabled tags aren't Tab stops.
 
-| Key                        | Action                                                                     |
-| -------------------------- | -------------------------------------------------------------------------- |
-| Tab / Shift + Tab          | To the next or previous remove button                                      |
-| Enter or Space on a button | Fires `minnow-remove`; once your page removes the tag, focus moves (above) |
+| Key                        | Action                                                                 |
+| -------------------------- | ---------------------------------------------------------------------- |
+| Tab / Shift + Tab          | To the next or previous remove button                                  |
+| Enter or Space on a button | Fires `gs-remove`; once your page removes the tag, focus moves (above) |
 
 Safari doesn't move to buttons with Tab unless "Press Tab to highlight each item on a webpage" is
 on (or Option + Tab is used); the remove buttons behave as native buttons do there.
@@ -369,27 +369,27 @@ on (or Option + Tab is used); the remove buttons behave as native buttons do the
 The Custom Elements Manifest (`custom-elements.json`, from `npm run docs:manifest`) is the
 complete reference. Summary:
 
-| Property      | Attribute      | Type                                           | Default | Description                                                       |
-| ------------- | -------------- | ---------------------------------------------- | ------- | ----------------------------------------------------------------- |
-| `removable`   | `removable`    | `boolean`                                      | `false` | Shows the remove button. Reflects.                                |
-| `disabled`    | `disabled`     | `boolean`                                      | `false` | Turns off the remove button and dims the tag. Reflects.           |
-| `variant`     | `variant`      | `'info' \| 'success' \| 'warning' \| 'danger'` | none    | Tone, appearance only; none is neutral. Reflects.                 |
-| `value`       | `value`        | `string`                                       | `''`    | Your identifier, sent in `minnow-remove`. Not shown or announced. |
-| `removeLabel` | `remove-label` | `string`                                       | none    | The remove button's whole name, instead of "Remove <text>".       |
+| Property      | Attribute      | Type                                           | Default | Description                                                   |
+| ------------- | -------------- | ---------------------------------------------- | ------- | ------------------------------------------------------------- |
+| `removable`   | `removable`    | `boolean`                                      | `false` | Shows the remove button. Reflects.                            |
+| `disabled`    | `disabled`     | `boolean`                                      | `false` | Turns off the remove button and dims the tag. Reflects.       |
+| `variant`     | `variant`      | `'info' \| 'success' \| 'warning' \| 'danger'` | none    | Tone, appearance only; none is neutral. Reflects.             |
+| `value`       | `value`        | `string`                                       | `''`    | Your identifier, sent in `gs-remove`. Not shown or announced. |
+| `removeLabel` | `remove-label` | `string`                                       | none    | The remove button's whole name, instead of "Remove <text>".   |
 
-Method: `focus()` focuses the remove button (nothing on a fixed tag). Event: `minnow-remove`
+Method: `focus()` focuses the remove button (nothing on a fixed tag). Event: `gs-remove`
 (`detail.value`; bubbles; not cancelable), after `click`, unless a `click` listener called
 `preventDefault()`. Slots: default (the text), `start` (an icon). Parts: `base`, `start`, `label`,
 `remove`, `remove-icon`. Custom state: `:state(in-group)`.
 
-## API: minnow-tag-group
+## API: gs-tag-group
 
 | Property          | Attribute | Type                                     | Default | Description                                                     |
 | ----------------- | --------- | ---------------------------------------- | ------- | --------------------------------------------------------------- |
 | `label`           | `label`   | `string`                                 | `''`    | The list's name, not shown. Prefer `aria-labelledby` a heading. |
 | `statusFormatter` | none      | `(label: string) => string \| undefined` | none    | Words the "removed" announcement for this group.                |
 
-Slot: default (`<minnow-tag>` elements). Part: `base`.
+Slot: default (`<gs-tag>` elements). Part: `base`.
 
 ## Accessibility notes
 
@@ -397,9 +397,9 @@ Slot: default (`<minnow-tag>` elements). Part: `base`.
   A tag outside a group has no role of its own.
 - **Remove buttons** are native buttons named "Remove" and the tag's text ("Remove Color: red"),
   so several buttons are told apart. The × is hidden from screen readers.
-- **Focus is kept:** after a removal your page makes in response to `minnow-remove`, focus moves to
+- **Focus is kept:** after a removal your page makes in response to `gs-remove`, focus moves to
   the next tag's remove button, else the previous one's, else the group. A tag removed by code
-  with no `minnow-remove` moves nothing.
+  with no `gs-remove` moves nothing.
 - **The removal is announced** politely ("Color: red removed"), just after focus moves.
 - **Targets** are 24×24 or larger, with 8px between tags.
 - **Tones** aren't announced and disappear in forced colors: put the meaning in the text.
@@ -420,7 +420,7 @@ Slot: default (`<minnow-tag>` elements). Part: `base`.
 ## Do and don't
 
 - **Do** name every group, with a visible heading where you can.
-- **Do** remove the tag (or its data) in your `minnow-remove` handler; nothing happens otherwise.
+- **Do** remove the tag (or its data) in your `gs-remove` handler; nothing happens otherwise.
 - **Do** keep tag text short and unique within a group, so "Remove …" names are told apart.
 - **Do** say what a tone means in the text.
 - **Don't** put links, buttons, or other controls inside a tag.

@@ -29,11 +29,11 @@ export interface TreegridCellState {
 
 /**
  * @internal
- * Package-internal hook (not public API) for `<minnow-treegrid-row>`: the row tells each cell
+ * Package-internal hook (not public API) for `<gs-treegrid-row>`: the row tells each cell
  * whether it is a column header and, for its first cell, its depth and whether it is a parent or
  * busy (decisions J, L).
  */
-export const treegridCellState = Symbol('minnow.treegridCellState');
+export const treegridCellState = Symbol('gesso.treegridCellState');
 
 const NO_STATE: TreegridCellState = {
   header: false,
@@ -45,7 +45,7 @@ const NO_STATE: TreegridCellState = {
 };
 
 /**
- * One cell of a `<minnow-treegrid-row>`. A `gridcell` through `ElementInternals`; a `rowheader`
+ * One cell of a `<gs-treegrid-row>`. A `gridcell` through `ElementInternals`; a `rowheader`
  * with `row-header`. Cells in the header row are column headers (decision J). A row's first cell
  * draws the row's indent, its chevron (parents) or a spacer (leaves), and its busy indicator.
  *
@@ -61,8 +61,8 @@ const NO_STATE: TreegridCellState = {
  * @csspart busy - The loading indicator (the first cell of a busy row).
  * @csspart content - The cell's content.
  */
-@customElement('minnow-treegrid-cell')
-export class MinnowTreegridCell extends LitElement {
+@customElement('gs-treegrid-cell')
+export class GsTreegridCell extends LitElement {
   static override styles = cellStyles;
 
   /** The row's header cell (`rowheader`, decision J). */
@@ -135,6 +135,6 @@ export class MinnowTreegridCell extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-treegrid-cell': MinnowTreegridCell;
+    'gs-treegrid-cell': GsTreegridCell;
   }
 }

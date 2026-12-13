@@ -3,7 +3,7 @@ import type { PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { OpenContractMixin } from '../../internal/open-contract.js';
 import { deepActiveElement } from '../../internal/roving-tabindex.js';
-import { MinnowMenuItem, submenuLink } from '../menu-button/menu-item.js';
+import { GsMenuItem, submenuLink } from '../menu-button/menu-item.js';
 import { menuStyles } from './menubar.styles.js';
 
 /**
@@ -16,12 +16,12 @@ function setMenuRole(internals: ElementInternals): void {
 
 /**
  * @internal
- * Package-internal hook (not public API) for `<minnow-menubar>`: opens or closes the menu as a
+ * Package-internal hook (not public API) for `<gs-menubar>`: opens or closes the menu as a
  * user action (the open contract's events; `cancelable` false when focus is leaving or an item was
  * activated), or closes it quietly (a click outside: focus stays where the click put it). Returns
  * whether the change happened.
  */
-export const menuControl = Symbol('minnow.menuControl');
+export const menuControl = Symbol('gesso.menuControl');
 
 /** Whether `node` is inside `container`, through shadow roots. */
 function composedContains(container: Node, node: Node | null): boolean {
@@ -32,39 +32,39 @@ function composedContains(container: Node, node: Node | null): boolean {
 }
 
 /**
- * A menu that opens from the item just before it: from a `<minnow-menubar>` item, or from an item
+ * A menu that opens from the item just before it: from a `<gs-menubar>` item, or from an item
  * in another menu (a submenu). The submenu is its parent item's next sibling, as APG describes
  * (menubar.spec.md, decision A). Shared later with Menu Button and context menus, so it has no
  * parent name (decision B). Follows the open contract (CLAUDE.md section 6, decision L).
  *
  * @summary Menu (a menubar's submenu). Spec: src/components/menubar/menubar.spec.md
  *
- * @slot - `minnow-menu-item`, `minnow-menu-group`, `<hr>`, and nested `minnow-menu` elements.
+ * @slot - `gs-menu-item`, `gs-menu-group`, `<hr>`, and nested `gs-menu` elements.
  *
  * @attr {boolean} open - Whether the menu shows. Opening it also opens the menus it sits in; closing it closes its submenus.
  * @attr {string} label - The menu's name when its parent item's text isn't enough (it is named by that item otherwise).
  *
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-before-open - The user is opening the menu. Cancelable. `detail: { open: true }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-open - The user opened the menu. `detail: { open: true }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-before-close - The user is closing the menu. Cancelable, except when focus is leaving or an item was activated. `detail: { open: false }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-close - The user closed the menu. `detail: { open: false }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-before-open - The user is opening the menu. Cancelable. `detail: { open: true }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-open - The user opened the menu. `detail: { open: true }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-before-close - The user is closing the menu. Cancelable, except when focus is leaving or an item was activated. `detail: { open: false }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-close - The user closed the menu. `detail: { open: false }`.
  *
  * @csspart base - The menu panel.
  *
  * Menu Button's menu tokens, shared (decision M):
  *
- * @cssprop --minnow-menu-bg - Menu background. Falls back to `--minnow-color-surface`.
- * @cssprop --minnow-menu-fg - Item text. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-menu-border-color - Menu edge. Falls back to `--minnow-color-border-subtle`; `CanvasText` in forced colors.
- * @cssprop --minnow-menu-radius - Menu corners. Falls back to `--minnow-radius-popup`.
- * @cssprop --minnow-menu-shadow - An optional elevation shadow. None by default, and always none in forced colors.
- * @cssprop --minnow-menu-padding - Space around the items. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-menu-offset - Gap between the item and the menu. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-menu-max-block-size - Tallest the menu gets before it scrolls. Defaults to the space available.
- * @cssprop --minnow-menu-separator-color - The `<hr>` line. Falls back to `--minnow-color-border-subtle`.
+ * @cssprop --gs-menu-bg - Menu background. Falls back to `--gs-color-surface`.
+ * @cssprop --gs-menu-fg - Item text. Falls back to `--gs-color-text`.
+ * @cssprop --gs-menu-border-color - Menu edge. Falls back to `--gs-color-border-subtle`; `CanvasText` in forced colors.
+ * @cssprop --gs-menu-radius - Menu corners. Falls back to `--gs-radius-popup`.
+ * @cssprop --gs-menu-shadow - An optional elevation shadow. None by default, and always none in forced colors.
+ * @cssprop --gs-menu-padding - Space around the items. Falls back to `--gs-space-1`.
+ * @cssprop --gs-menu-offset - Gap between the item and the menu. Falls back to `--gs-space-1`.
+ * @cssprop --gs-menu-max-block-size - Tallest the menu gets before it scrolls. Defaults to the space available.
+ * @cssprop --gs-menu-separator-color - The `<hr>` line. Falls back to `--gs-color-border-subtle`.
  */
-@customElement('minnow-menu')
-export class MinnowMenu extends OpenContractMixin(LitElement) {
+@customElement('gs-menu')
+export class GsMenu extends OpenContractMixin(LitElement) {
   static override styles = menuStyles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -73,7 +73,7 @@ export class MinnowMenu extends OpenContractMixin(LitElement) {
   @property() label?: string;
 
   /** The item this menu opens from: the item just before it (decision A), or `null`. */
-  private parentItem: MinnowMenuItem | null = null;
+  private parentItem: GsMenuItem | null = null;
 
   constructor() {
     super();
@@ -97,10 +97,10 @@ export class MinnowMenu extends OpenContractMixin(LitElement) {
     }
   }
 
-  /** The item this menu opens from (its previous sibling, when that is a `minnow-menu-item`). */
-  private get trigger(): MinnowMenuItem | null {
+  /** The item this menu opens from (its previous sibling, when that is a `gs-menu-item`). */
+  private get trigger(): GsMenuItem | null {
     const before = this.previousElementSibling;
-    return before instanceof MinnowMenuItem ? before : null;
+    return before instanceof GsMenuItem ? before : null;
   }
 
   override connectedCallback(): void {
@@ -157,7 +157,7 @@ export class MinnowMenu extends OpenContractMixin(LitElement) {
   private syncOpen(): void {
     if (!this.isConnected) return;
     if (this.open) {
-      const outer = this.parentElement?.closest('minnow-menu');
+      const outer = this.parentElement?.closest('gs-menu');
       if (outer && !outer.open) {
         outer.open = true;
         // The outer menu shows first, so this one stacks above it in the top layer.
@@ -167,7 +167,7 @@ export class MinnowMenu extends OpenContractMixin(LitElement) {
       this.showSelf();
     } else {
       // Deepest first, at once: a hidden popover leaves its submenus showing (Stage 1).
-      for (const inner of [...this.querySelectorAll('minnow-menu')].reverse()) {
+      for (const inner of [...this.querySelectorAll('gs-menu')].reverse()) {
         inner.open = false;
         if (inner.matches(':popover-open')) inner.hidePopover();
       }
@@ -182,10 +182,9 @@ export class MinnowMenu extends OpenContractMixin(LitElement) {
   private showSelf(): void {
     if (!this.open || !this.isConnected || this.matches(':popover-open')) return;
     const trigger = this.trigger;
-    const container = trigger?.parentElement?.closest('minnow-menu, minnow-menubar');
+    const container = trigger?.parentElement?.closest('gs-menu, gs-menubar');
     const side =
-      container?.localName === 'minnow-menu' ||
-      container?.getAttribute('orientation') === 'vertical';
+      container?.localName === 'gs-menu' || container?.getAttribute('orientation') === 'vertical';
     if (side) this.internals.states.add('side');
     else this.internals.states.delete('side');
     if (trigger) this.showPopover({ source: trigger });
@@ -199,6 +198,6 @@ export class MinnowMenu extends OpenContractMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-menu': MinnowMenu;
+    'gs-menu': GsMenu;
   }
 }

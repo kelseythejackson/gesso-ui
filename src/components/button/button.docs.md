@@ -1,6 +1,6 @@
 # Button
 
-`<minnow-button>` performs an action, submits or resets a form, or toggles a pressed state. It
+`<gs-button>` performs an action, submits or resets a form, or toggles a pressed state. It
 implements the [WAI-ARIA APG Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
 with a native `<button>` inside its shadow root, so the browser provides the button role,
 keyboard activation (Enter and Space), focus, and the disabled state.
@@ -9,9 +9,9 @@ Specification and design decisions: [`button.spec.md`](./button.spec.md).
 
 ```html
 <!-- example: hero -->
-<form class="mn-cluster mn-align--end" onsubmit="event.preventDefault()">
-  <minnow-input label="Display name" value="Ada Moreno" name="display-name"></minnow-input>
-  <minnow-button variant="primary" type="submit">Save changes</minnow-button>
+<form class="gs-cluster gs-align--end" onsubmit="event.preventDefault()">
+  <gs-input label="Display name" value="Ada Moreno" name="display-name"></gs-input>
+  <gs-button variant="primary" type="submit">Save changes</gs-button>
 </form>
 ```
 
@@ -20,11 +20,11 @@ Specification and design decisions: [`button.spec.md`](./button.spec.md).
 With a bundler:
 
 ```js
-import 'minnow'; // registers <minnow-button>
+import 'gesso'; // registers <gs-button>
 ```
 
 ```html
-<minnow-button>Save</minnow-button>
+<gs-button>Save</gs-button>
 ```
 
 ### Plain HTML setup
@@ -42,12 +42,12 @@ cue, so say what the button does in its label ("Delete project", not "OK").
 
 ```html
 <!-- example: variants -->
-<div class="mn-cluster">
-  <minnow-button>Save draft</minnow-button>
-  <minnow-button variant="primary">Publish</minnow-button>
-  <minnow-button variant="success">Mark as paid</minnow-button>
-  <minnow-button variant="warning">Retry upload</minnow-button>
-  <minnow-button variant="danger">Delete project</minnow-button>
+<div class="gs-cluster">
+  <gs-button>Save draft</gs-button>
+  <gs-button variant="primary">Publish</gs-button>
+  <gs-button variant="success">Mark as paid</gs-button>
+  <gs-button variant="warning">Retry upload</gs-button>
+  <gs-button variant="danger">Delete project</gs-button>
 </div>
 ```
 
@@ -60,12 +60,12 @@ stays at the 24px minimum target; use it only where space is tight.
 
 ```html
 <!-- example: sizes -->
-<div class="mn-cluster">
-  <minnow-button size="xs">Extra small</minnow-button>
-  <minnow-button size="s">Small</minnow-button>
-  <minnow-button>Medium</minnow-button>
-  <minnow-button size="l">Large</minnow-button>
-  <minnow-button size="xl">Extra large</minnow-button>
+<div class="gs-cluster">
+  <gs-button size="xs">Extra small</gs-button>
+  <gs-button size="s">Small</gs-button>
+  <gs-button>Medium</gs-button>
+  <gs-button size="l">Large</gs-button>
+  <gs-button size="xl">Extra large</gs-button>
 </div>
 ```
 
@@ -75,13 +75,13 @@ stays at the 24px minimum target; use it only where space is tight.
 
 ```html
 <!-- example: pill -->
-<div class="mn-cluster">
-  <minnow-avatar initials="AM"></minnow-avatar>
-  <div class="mn-stack mn-gap--0">
+<div class="gs-cluster">
+  <gs-avatar initials="AM"></gs-avatar>
+  <div class="gs-stack gs-gap--0">
     <strong>Ada Moreno</strong>
-    <span class="mn-fg--subtle mn-text--sm">Harbour master, Westhaven</span>
+    <span class="gs-fg--subtle gs-text--sm">Harbour master, Westhaven</span>
   </div>
-  <minnow-button pill>Follow</minnow-button>
+  <gs-button pill>Follow</gs-button>
 </div>
 ```
 
@@ -93,18 +93,18 @@ with `aria-hidden="true"`.
 ```html
 <!-- example: icon-only -->
 <div
-  class="mn-split mn-nowrap mn-align--start mn-border mn-rounded--md mn-width--full"
+  class="gs-split gs-nowrap gs-align--start gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-stack mn-gap--1">
+  <div class="gs-stack gs-gap--1">
     <strong>Berth B12 is booked</strong>
-    <span class="mn-fg--subtle">Arrive after 14:00 and check in at the harbour office.</span>
+    <span class="gs-fg--subtle">Arrive after 14:00 and check in at the harbour office.</span>
   </div>
-  <minnow-button label="Close" size="s">
+  <gs-button label="Close" size="s">
     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
       <path d="M3.3 2.3 8 7l4.7-4.7 1 1L9 8l4.7 4.7-1 1L8 9l-4.7 4.7-1-1L7 8 2.3 3.3z" />
     </svg>
-  </minnow-button>
+  </gs-button>
 </div>
 ```
 
@@ -115,8 +115,8 @@ meaningful text in a slot (such as a count) is part of the accessible name.
 
 ```html
 <!-- example: slots -->
-<div class="mn-cluster">
-  <minnow-button>
+<div class="gs-cluster">
+  <gs-button>
     <svg
       slot="start"
       aria-hidden="true"
@@ -131,28 +131,28 @@ meaningful text in a slot (such as a count) is part of the accessible name.
       <path d="M8 3v10M3 8h10" />
     </svg>
     New message
-  </minnow-button>
-  <minnow-button>
+  </gs-button>
+  <gs-button>
     Inbox
-    <minnow-badge slot="end" count="3" label="3 unread"></minnow-badge>
-  </minnow-button>
+    <gs-badge slot="end" count="3" label="3 unread"></gs-badge>
+  </gs-button>
 </div>
 ```
 
 ### Toggle button
 
 Add `toggle` to make a two-state button. Activation flips `pressed` and fires
-`minnow-toggle`. Keep the label the same in both states ("Mute", not "Mute"/"Unmute"); the
+`gs-toggle`. Keep the label the same in both states ("Mute", not "Mute"/"Unmute"); the
 pressed state is announced separately.
 
 ```html
 <!-- example: toggle -->
-<div class="mn-stack mn-gap--2 mn-border mn-rounded--md" style="padding: 1rem 1.25rem">
+<div class="gs-stack gs-gap--2 gs-border gs-rounded--md" style="padding: 1rem 1.25rem">
   <strong>Morning tide</strong>
-  <span class="mn-fg--subtle mn-text--sm">Harbour sounds · 1:24 / 3:42</span>
-  <minnow-progress label="Played" hide-label value="38" max="100"></minnow-progress>
-  <div class="mn-cluster">
-    <minnow-button toggle id="mute">
+  <span class="gs-fg--subtle gs-text--sm">Harbour sounds · 1:24 / 3:42</span>
+  <gs-progress label="Played" hide-label value="38" max="100"></gs-progress>
+  <div class="gs-cluster">
+    <gs-button toggle id="mute">
       <svg
         slot="start"
         aria-hidden="true"
@@ -167,18 +167,18 @@ pressed state is announced separately.
         <path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" />
       </svg>
       Mute
-    </minnow-button>
-    <span id="status" class="mn-fg--subtle">Sound on</span>
+    </gs-button>
+    <span id="status" class="gs-fg--subtle">Sound on</span>
   </div>
 </div>
 <script>
-  document.querySelector('#mute').addEventListener('minnow-toggle', (event) => {
+  document.querySelector('#mute').addEventListener('gs-toggle', (event) => {
     document.querySelector('#status').textContent = event.detail.pressed ? 'Muted' : 'Sound on';
   });
 </script>
 ```
 
-Setting `pressed` in code updates the state but does not fire `minnow-toggle`.
+Setting `pressed` in code updates the state but does not fire `gs-toggle`.
 
 Inside a [Toolbar](/components/toolbar/), a button with no `variant` is quiet: no fill until
 hovered, icons in the subtle text color, and a pressed toggle in the solid action color.
@@ -187,7 +187,7 @@ hovered, icons in the subtle text color, and a pressed toggle in the solid actio
 
 ```html
 <!-- example: toggle-disabled -->
-<minnow-button toggle pressed disabled>Bold</minnow-button>
+<gs-button toggle pressed disabled>Bold</gs-button>
 ```
 
 ### Plain action
@@ -196,15 +196,15 @@ hovered, icons in the subtle text color, and a pressed toggle in the solid actio
 
 ```html
 <!-- example: default -->
-<div class="mn-stack mn-gap--2">
-  <div class="mn-cluster">
-    <div class="mn-stack mn-gap--0">
+<div class="gs-stack gs-gap--2">
+  <div class="gs-cluster">
+    <div class="gs-stack gs-gap--0">
       <strong>Mooring line, 12 m</strong>
-      <span class="mn-fg--subtle">€48.00</span>
+      <span class="gs-fg--subtle">€48.00</span>
     </div>
-    <minnow-button id="add-line">Add to basket</minnow-button>
+    <gs-button id="add-line">Add to basket</gs-button>
   </div>
-  <p id="basket" class="mn-fg--subtle" style="margin: 0">Basket: empty</p>
+  <p id="basket" class="gs-fg--subtle" style="margin: 0">Basket: empty</p>
 </div>
 <script>
   let items = 0;
@@ -223,11 +223,11 @@ enable it as soon as the reason goes away.
 
 ```html
 <!-- example: disabled -->
-<div class="mn-stack mn-gap--2">
-  <minnow-checkbox id="accept-terms">I accept the berth terms</minnow-checkbox>
-  <div class="mn-cluster">
-    <minnow-button id="book-berth" variant="primary" disabled>Book berth</minnow-button>
-    <span id="book-reason" class="mn-fg--subtle">Accept the terms to book.</span>
+<div class="gs-stack gs-gap--2">
+  <gs-checkbox id="accept-terms">I accept the berth terms</gs-checkbox>
+  <div class="gs-cluster">
+    <gs-button id="book-berth" variant="primary" disabled>Book berth</gs-button>
+    <span id="book-reason" class="gs-fg--subtle">Accept the terms to book.</span>
   </div>
 </div>
 <script>
@@ -250,11 +250,11 @@ native buttons. Buttons inside the fieldset's first `<legend>` stay enabled.
   <fieldset disabled>
     <legend>Shipping</legend>
     <div
-      class="mn-flex mn-flex--column mn-flex--row@md mn-align--end mn-justify--between mn-gap--4"
+      class="gs-flex gs-flex--column gs-flex--row@md gs-align--end gs-justify--between gs-gap--4"
       style="inline-size: 100%"
     >
-      <minnow-input name="address" autocomplete="street-address" label="Address"></minnow-input>
-      <minnow-button type="submit">Ship</minnow-button>
+      <gs-input name="address" autocomplete="street-address" label="Address"></gs-input>
+      <gs-button type="submit">Ship</gs-button>
     </div>
   </fieldset>
 </form>
@@ -268,13 +268,13 @@ Set component tokens on the element or any ancestor. See `docs/guides/theming.md
 <!-- example: theming-tokens -->
 <style>
   .brand {
-    --minnow-button-bg: #4338ca;
-    --minnow-button-bg-hover: #3730a3;
-    --minnow-button-bg-active: #312e81;
-    --minnow-button-fg: #ffffff;
+    --gs-button-bg: #4338ca;
+    --gs-button-bg-hover: #3730a3;
+    --gs-button-bg-active: #312e81;
+    --gs-button-fg: #ffffff;
   }
 </style>
-<minnow-button class="brand">Upgrade</minnow-button>
+<gs-button class="brand">Upgrade</gs-button>
 ```
 
 When you change colors, check that text still meets 4.5:1 against every background you set.
@@ -286,12 +286,12 @@ Use `::part` for properties no token covers.
 ```html
 <!-- example: theming-parts -->
 <style>
-  minnow-button.caps::part(label) {
+  gs-button.caps::part(label) {
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
 </style>
-<minnow-button class="caps">Continue</minnow-button>
+<gs-button class="caps">Continue</gs-button>
 ```
 
 ## API
@@ -317,15 +317,15 @@ complete reference. Summary:
 
 ### Events
 
-| Event           | Detail                 | Fired when                                                               |
-| --------------- | ---------------------- | ------------------------------------------------------------------------ |
-| `minnow-toggle` | `{ pressed: boolean }` | The user activates a `toggle` button. Bubbles, composed, not cancelable. |
+| Event       | Detail                 | Fired when                                                               |
+| ----------- | ---------------------- | ------------------------------------------------------------------------ |
+| `gs-toggle` | `{ pressed: boolean }` | The user activates a `toggle` button. Bubbles, composed, not cancelable. |
 
 Native `click`, `focus`, `blur`, and `keydown` pass through unchanged. `click` does not reach
 listeners while the button is disabled. As on a native button, `preventDefault()` on `click`
 cancels the toggle and the form action, and `el.click()` (or an external `<label for>`)
 activates the button. Page `click` listeners run before the toggle, so they read the old
-`pressed`; `minnow-toggle` comes after it.
+`pressed`; `gs-toggle` comes after it.
 
 ### Slots
 
@@ -346,32 +346,32 @@ activates the button. Page `click` listeners run before the toggle, so they read
 
 ### CSS custom properties
 
-| Token                                  | Falls back to                                                                                 |
-| -------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `--minnow-button-bg`                   | the variant's `--minnow-color-<tone>-solid-bg` (`--minnow-color-action-bg` for primary)       |
-| `--minnow-button-bg-hover`             | the variant's `-solid-bg-hover`                                                               |
-| `--minnow-button-bg-active`            | the variant's `-solid-bg-pressed`                                                             |
-| `--minnow-button-bg-pressed`           | the variant's `-solid-bg-pressed`                                                             |
-| `--minnow-button-fg`                   | the variant's `-solid-fg`                                                                     |
-| `--minnow-button-fg-pressed`           | `--minnow-button-fg`, then the variant's text color (`--minnow-color-action-fg` in a toolbar) |
-| `--minnow-button-bg-disabled`          | `--minnow-color-disabled-bg`                                                                  |
-| `--minnow-button-fg-disabled`          | `--minnow-color-disabled-fg`                                                                  |
-| `--minnow-button-padding-block`        | `--minnow-space-1` (none at `xs`)                                                             |
-| `--minnow-button-padding-inline`       | the size's (`--minnow-space-4` at `m`)                                                        |
-| `--minnow-button-gap`                  | the size's (`--minnow-space-2` at `m`)                                                        |
-| `--minnow-button-font-size`            | the size's (`--minnow-font-size-xs` to `-xl`; the page's at `m`)                              |
-| `--minnow-button-line-height`          | `--minnow-type-label-md-line-height` (1.25), not the page's                                   |
-| `--minnow-button-radius`               | `--minnow-radius-button`                                                                      |
-| `--minnow-button-font-weight`          | `--minnow-font-weight-medium`                                                                 |
-| `--minnow-button-border-width`         | `--minnow-border-width`                                                                       |
-| `--minnow-button-border-color`         | `transparent`                                                                                 |
-| `--minnow-button-border-color-pressed` | the variant's text color                                                                      |
-| `--minnow-button-focus-ring-color`     | `--minnow-focus-ring-color`                                                                   |
-| `--minnow-button-focus-ring-width`     | `--minnow-focus-ring-width`                                                                   |
-| `--minnow-button-focus-ring-offset`    | `--minnow-focus-ring-offset`                                                                  |
-| `--minnow-button-min-size`             | the size's (`--minnow-size-control-xs` to `-xl`; `--minnow-size-control-min` at `m`)          |
-| `--minnow-button-shadow`               | `none`                                                                                        |
-| `--minnow-button-shadow-active`        | `none`                                                                                        |
+| Token                              | Falls back to                                                                         |
+| ---------------------------------- | ------------------------------------------------------------------------------------- |
+| `--gs-button-bg`                   | the variant's `--gs-color-<tone>-solid-bg` (`--gs-color-action-bg` for primary)       |
+| `--gs-button-bg-hover`             | the variant's `-solid-bg-hover`                                                       |
+| `--gs-button-bg-active`            | the variant's `-solid-bg-pressed`                                                     |
+| `--gs-button-bg-pressed`           | the variant's `-solid-bg-pressed`                                                     |
+| `--gs-button-fg`                   | the variant's `-solid-fg`                                                             |
+| `--gs-button-fg-pressed`           | `--gs-button-fg`, then the variant's text color (`--gs-color-action-fg` in a toolbar) |
+| `--gs-button-bg-disabled`          | `--gs-color-disabled-bg`                                                              |
+| `--gs-button-fg-disabled`          | `--gs-color-disabled-fg`                                                              |
+| `--gs-button-padding-block`        | `--gs-space-1` (none at `xs`)                                                         |
+| `--gs-button-padding-inline`       | the size's (`--gs-space-4` at `m`)                                                    |
+| `--gs-button-gap`                  | the size's (`--gs-space-2` at `m`)                                                    |
+| `--gs-button-font-size`            | the size's (`--gs-font-size-xs` to `-xl`; the page's at `m`)                          |
+| `--gs-button-line-height`          | `--gs-type-label-md-line-height` (1.25), not the page's                               |
+| `--gs-button-radius`               | `--gs-radius-button`                                                                  |
+| `--gs-button-font-weight`          | `--gs-font-weight-medium`                                                             |
+| `--gs-button-border-width`         | `--gs-border-width`                                                                   |
+| `--gs-button-border-color`         | `transparent`                                                                         |
+| `--gs-button-border-color-pressed` | the variant's text color                                                              |
+| `--gs-button-focus-ring-color`     | `--gs-focus-ring-color`                                                               |
+| `--gs-button-focus-ring-width`     | `--gs-focus-ring-width`                                                               |
+| `--gs-button-focus-ring-offset`    | `--gs-focus-ring-offset`                                                              |
+| `--gs-button-min-size`             | the size's (`--gs-size-control-xs` to `-xl`; `--gs-size-control-min` at `m`)          |
+| `--gs-button-shadow`               | `none`                                                                                |
+| `--gs-button-shadow-active`        | `none`                                                                                |
 
 ## Accessibility notes
 
@@ -379,9 +379,9 @@ activates the button. Page `click` listeners run before the toggle, so they read
   keys are added.
 - **Accessible name:** the slotted content, or `label` when set. `label` replaces the content
   name, so use it for icon-only buttons, not to add extra words. An `aria-label` or
-  `aria-labelledby` attribute on `<minnow-button>` itself is not used; use `label`.
-- **Descriptions:** an `aria-describedby` on `<minnow-button>` is not forwarded. Use
-  `<minnow-tooltip>`, which describes the inner button.
+  `aria-labelledby` attribute on `<gs-button>` itself is not used; use `label`.
+- **Descriptions:** an `aria-describedby` on `<gs-button>` is not forwarded. Use
+  `<gs-tooltip>`, which describes the inner button.
 - **Toggle buttons:** keep the label constant; screen readers announce "pressed" / "not
   pressed" (exact wording varies by screen reader).
 - **Disabled buttons leave the tab order.** If a focused button becomes disabled, browsers may
@@ -390,28 +390,28 @@ activates the button. Page `click` listeners run before the toggle, so they read
   into it; closing a dialog returns focus to the button that opened it; a button that does not
   change context (Apply, Recalculate) keeps focus.
 - **Safari:** by default, Safari leaves buttons out of the Tab order and does not focus them on
-  click. `<minnow-button>` behaves exactly like a native `<button>` in this respect.
+  click. `<gs-button>` behaves exactly like a native `<button>` in this respect.
 - **Forced colors** (e.g. Windows Contrast themes): the button gets a visible border, pressed
   toggles use the system highlight color, disabled text uses `GrayText`, and any theme shadow is
   removed.
 - **Flat by default.** Hover, pressed, and disabled each change the background, and a pressed
   toggle adds an inner ring, so no state depends on a shadow. A theme can add one with
-  `--minnow-button-shadow` and `--minnow-button-shadow-active`.
-- **Size:** at least 40px tall by default (`--minnow-size-control-min`), so buttons line up with
-  text fields and selects. If you lower `--minnow-button-min-size`, keep it at 24×24 CSS px or
+  `--gs-button-shadow` and `--gs-button-shadow-active`.
+- **Size:** at least 40px tall by default (`--gs-size-control-min`), so buttons line up with
+  text fields and selects. If you lower `--gs-button-min-size`, keep it at 24×24 CSS px or
   more (WCAG 2.5.8).
 - **Reduced motion:** color changes are instant instead of easing.
 
 ## Form notes and known limits
 
-- `event.submitter` is `null` when a `<minnow-button>` submits a form; read the button's
+- `event.submitter` is `null` when a `<gs-button>` submits a form; read the button's
   `name`/`value` from the form data instead.
 - `formaction`, `formmethod`, `formenctype`, `formnovalidate`, and `formtarget` are not
   supported. Neither are `popovertarget`, `command`, or `commandfor`.
 - **Pressing Enter in a native text field** submits a form only when the form has a native
-  submit button (or a single field, depending on the browser). Minnow's text-entry components
-  (Input, Spinbutton, Combobox) submit through `<minnow-button type="submit">` themselves.
-- A `click` listener on `window` added before the page loads Minnow runs before the button acts,
+  submit button (or a single field, depending on the browser). Gesso's text-entry components
+  (Input, Spinbutton, Combobox) submit through `<gs-button type="submit">` themselves.
+- A `click` listener on `window` added before the page loads Gesso runs before the button acts,
   so its `preventDefault()` still cancels; one added later on `window` runs after, too late to
   cancel. Listeners on the button or any ancestor element always run in time.
 
@@ -420,9 +420,9 @@ activates the button. Page `click` listeners run before the toggle, so they read
 | Do                                                               | Don't                                                         |
 | ---------------------------------------------------------------- | ------------------------------------------------------------- |
 | Use `type="submit"` for buttons that submit a form.              | Rely on a default submit type; it is `"button"`.              |
-| Use `label` for icon-only buttons and `aria-hidden` on the icon. | Put `aria-label` on `<minnow-button>`; it is not forwarded.   |
+| Use `label` for icon-only buttons and `aria-hidden` on the icon. | Put `aria-label` on `<gs-button>`; it is not forwarded.       |
 | Keep a toggle's label the same when it is pressed.               | Change "Mute" to "Unmute" and also use `toggle`.              |
-| Use a link (`<a href>`) to navigate.                             | Use `<minnow-button>` to go to another page.                  |
+| Use a link (`<a href>`) to navigate.                             | Use `<gs-button>` to go to another page.                      |
 | Move focus before disabling a focused button.                    | Disable the focused button and leave focus on the page body.  |
 | Theme with tokens, then `::part`.                                | Style internals with selectors that pierce the shadow root.   |
 | Check text contrast after changing color tokens.                 | Set background tokens without checking the text against them. |

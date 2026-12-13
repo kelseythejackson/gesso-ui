@@ -1,15 +1,15 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse, resetMouse } from '@web/test-runner-commands';
-import { MinnowInput } from './input.js';
+import { GsInput } from './input.js';
 import '../button/button.js';
 import { resetVariantWarnings } from '../../internal/variant.js';
 
-describe('minnow-input (scaffold)', () => {
+describe('gs-input (scaffold)', () => {
   it('registers, renders, and has the native defaults', async () => {
-    const el = await fixture<MinnowInput>(html`<minnow-input></minnow-input>`);
-    await expect(customElements.get('minnow-input') === MinnowInput).to.equal(true);
-    expect(el).to.be.instanceOf(MinnowInput);
+    const el = await fixture<GsInput>(html`<gs-input></gs-input>`);
+    await expect(customElements.get('gs-input') === GsInput).to.equal(true);
+    expect(el).to.be.instanceOf(GsInput);
     await expect(el.shadowRoot?.querySelector('[part="base"]') !== null).to.equal(true);
     await expect(
       [el.type, el.value, el.defaultValue, el.name, el.pattern, el.placeholder, el.error].join(),
@@ -26,8 +26,8 @@ describe('minnow-input (scaffold)', () => {
   });
 
   it('reads its attributes; unknown types and bad lengths fall back like native', async () => {
-    const el = await fixture<MinnowInput>(html`
-      <minnow-input
+    const el = await fixture<GsInput>(html`
+      <gs-input
         type="EMAIL"
         value="a@b.c"
         minlength="2"
@@ -35,18 +35,18 @@ describe('minnow-input (scaffold)', () => {
         readonly
         required
         error="Taken"
-      ></minnow-input>
+      ></gs-input>
     `);
     await expect([el.type, el.defaultValue, el.value, el.minLength, el.maxLength].join()).to.equal(
       'email,a@b.c,a@b.c,2,-1',
     );
     await expect([el.readOnly, el.required, el.error].join()).to.equal('true,true,Taken');
-    el.type = 'number' as MinnowInput['type'];
+    el.type = 'number' as GsInput['type'];
     await expect(el.type).to.equal('text');
   });
 
   it('value follows defaultValue until it is set, then stays (native)', async () => {
-    const el = await fixture<MinnowInput>(html`<minnow-input value="a"></minnow-input>`);
+    const el = await fixture<GsInput>(html`<gs-input value="a"></gs-input>`);
     el.defaultValue = 'b';
     await expect(el.value).to.equal('b');
     el.value = 'c';
@@ -56,33 +56,32 @@ describe('minnow-input (scaffold)', () => {
   });
 
   it('writes no empty attributes for empty string properties', async () => {
-    const el = await fixture<MinnowInput>(html`<minnow-input></minnow-input>`);
+    const el = await fixture<GsInput>(html`<gs-input></gs-input>`);
     const written = ['value', 'pattern', 'placeholder', 'autocomplete', 'error', 'minlength'];
     await expect(written.filter((a) => el.hasAttribute(a)).join()).to.equal('');
   });
 });
 
-const inner = (el: MinnowInput) =>
-  el.shadowRoot!.querySelector<HTMLInputElement>('[part="input"]')!;
-const part = (el: MinnowInput, name: string) =>
+const inner = (el: GsInput) => el.shadowRoot!.querySelector<HTMLInputElement>('[part="input"]')!;
+const part = (el: GsInput, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`);
 /** Ids of the input's description elements, by part name. */
-const describedBy = (el: MinnowInput) =>
+const describedBy = (el: GsInput) =>
   (inner(el).ariaDescribedByElements ?? [])
     .map((e) => e.getAttribute('part') ?? e.localName)
     .join();
 
-async function field(markup: string): Promise<MinnowInput> {
+async function field(markup: string): Promise<GsInput> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('minnow-input')!;
+  const el = wrapper.querySelector('gs-input')!;
   await el.updateComplete;
   return el;
 }
 
-describe('minnow-input semantics', () => {
+describe('gs-input semantics', () => {
   it('renders a native input of the right type; search is a searchbox', async () => {
-    const el = await field(`<minnow-input type="search"></minnow-input>`);
+    const el = await field(`<gs-input type="search"></gs-input>`);
     await expect([inner(el).localName, inner(el).type].join()).to.equal('input,search');
     el.type = 'email';
     await el.updateComplete;
@@ -90,7 +89,7 @@ describe('minnow-input semantics', () => {
   });
 
   it('is named by the label slot through a shadow <label for>', async () => {
-    const el = await field(`<minnow-input><span slot="label">Email</span></minnow-input>`);
+    const el = await field(`<gs-input><span slot="label">Email</span></gs-input>`);
     const label = part(el, 'label') as HTMLLabelElement;
     await expect([label.htmlFor, label.hidden, label.control === inner(el)].join()).to.equal(
       'input,false,true',
@@ -99,7 +98,7 @@ describe('minnow-input semantics', () => {
   });
 
   it('the label attribute is the visible label (the slot’s fallback); with neither, the label is hidden', async () => {
-    const el = await field(`<minnow-input label="Search the docs"></minnow-input>`);
+    const el = await field(`<gs-input label="Search the docs"></gs-input>`);
     const label = part(el, 'label')! as HTMLLabelElement;
     await expect(
       [
@@ -109,13 +108,13 @@ describe('minnow-input semantics', () => {
         inner(el).hasAttribute('aria-label'),
       ].join(),
     ).to.equal('false,Search the docs,true,false');
-    const bare = await field(`<minnow-input></minnow-input>`);
+    const bare = await field(`<gs-input></gs-input>`);
     await expect(part(bare, 'label')!.hidden).to.equal(true);
   });
 
   it('the label slot wins over the attribute; hide-label hides the label but keeps it', async () => {
     const el = await field(
-      `<minnow-input label="Ignored" hide-label><span slot="label">Email</span></minnow-input>`,
+      `<gs-input label="Ignored" hide-label><span slot="label">Email</span></gs-input>`,
     );
     const label = part(el, 'label')!;
     const slot = label.querySelector('slot')!;
@@ -133,7 +132,7 @@ describe('minnow-input semantics', () => {
   });
 
   it('is described by the hint, and the hint is left out when empty', async () => {
-    const el = await field(`<minnow-input><span slot="label">Name</span></minnow-input>`);
+    const el = await field(`<gs-input><span slot="label">Name</span></gs-input>`);
     await expect(describedBy(el)).to.equal('');
     const hint = document.createElement('span');
     hint.slot = 'hint';
@@ -147,7 +146,7 @@ describe('minnow-input semantics', () => {
 
   it('an error attribute is shown, described after the hint, and blocks submission', async () => {
     const el = await field(
-      `<minnow-input name="u" error="That name is taken"><span slot="label">Username</span><span slot="hint">Letters only</span></minnow-input>`,
+      `<gs-input name="u" error="That name is taken"><span slot="label">Username</span><span slot="hint">Letters only</span></gs-input>`,
     );
     const error = part(el, 'error')!;
     await expect([error.hidden, error.textContent.trim()].join()).to.equal(
@@ -167,7 +166,7 @@ describe('minnow-input semantics', () => {
   });
 
   it('a required empty field is not invalid until a submission or a committed edit', async () => {
-    const el = await field(`<minnow-input required><span slot="label">City</span></minnow-input>`);
+    const el = await field(`<gs-input required><span slot="label">City</span></gs-input>`);
     await expect(
       [inner(el).getAttribute('aria-invalid'), part(el, 'error')!.hidden].join(),
     ).to.equal('false,true');
@@ -185,7 +184,7 @@ describe('minnow-input semantics', () => {
   });
 
   it('host says aria-invalid false until user-invalid; no role or aria on the host', async () => {
-    const el = await field(`<minnow-input required label="City"></minnow-input>`);
+    const el = await field(`<gs-input required label="City"></gs-input>`);
     const internals = (el as unknown as { internals: ElementInternals }).internals;
     await expect(internals.ariaInvalid).to.equal('false');
     const attrs = el.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-'));
@@ -194,7 +193,7 @@ describe('minnow-input semantics', () => {
 
   it('passes disabled, readonly, required, lengths, pattern, placeholder, autocomplete', async () => {
     const el = await field(
-      `<minnow-input disabled readonly required minlength="2" maxlength="9" pattern="[a-z]+" placeholder="e.g. oslo" autocomplete="address-level2"></minnow-input>`,
+      `<gs-input disabled readonly required minlength="2" maxlength="9" pattern="[a-z]+" placeholder="e.g. oslo" autocomplete="address-level2"></gs-input>`,
     );
     const i = inner(el);
     await expect(
@@ -214,8 +213,8 @@ describe('minnow-input semantics', () => {
 
   it('a disabled fieldset disables the input', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<form><fieldset disabled><minnow-input label="A"></minnow-input></fieldset></form>`;
-    const el = wrapper.querySelector('minnow-input')!;
+    wrapper.innerHTML = `<form><fieldset disabled><gs-input label="A"></gs-input></fieldset></form>`;
+    const el = wrapper.querySelector('gs-input')!;
     await el.updateComplete;
     await expect(inner(el).disabled).to.equal(true);
     wrapper.querySelector('fieldset')!.disabled = false;
@@ -226,7 +225,7 @@ describe('minnow-input semantics', () => {
 
   it('forwards inputmode, enterkeyhint, spellcheck, autocapitalize, autocorrect', async () => {
     const el = await field(
-      `<minnow-input inputmode="numeric" enterkeyhint="search" spellcheck="false" autocapitalize="off" autocorrect="off"></minnow-input>`,
+      `<gs-input inputmode="numeric" enterkeyhint="search" spellcheck="false" autocapitalize="off" autocorrect="off"></gs-input>`,
     );
     const i = inner(el);
     const names = ['inputmode', 'enterkeyhint', 'spellcheck', 'autocapitalize', 'autocorrect'];
@@ -239,7 +238,7 @@ describe('minnow-input semantics', () => {
   });
 
   it('password: a show-password toggle with aria-pressed; no-reveal removes it', async () => {
-    const el = await field(`<minnow-input type="password" label="Password"></minnow-input>`);
+    const el = await field(`<gs-input type="password" label="Password"></gs-input>`);
     const button = part(el, 'reveal-button') as HTMLButtonElement;
     await expect(
       [button.getAttribute('aria-label'), button.getAttribute('aria-pressed'), button.type].join(),
@@ -258,43 +257,43 @@ describe('minnow-input semantics', () => {
 
   it('search: a clear button named by clear-label, only while there is a value', async () => {
     const el = await field(
-      `<minnow-input type="search" label="Search" clear-label="Clear search"></minnow-input>`,
+      `<gs-input type="search" label="Search" clear-label="Clear search"></gs-input>`,
     );
     await expect(part(el, 'clear-button') === null).to.equal(true);
-    el.value = 'minnow';
+    el.value = 'gesso';
     await el.updateComplete;
     await expect(part(el, 'clear-button')!.getAttribute('aria-label')).to.equal('Clear search');
   });
 
   it('keeps a tooltip description after its own', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-input id="t-in"><span slot="label">Code</span><span slot="hint">6 digits</span></minnow-input>
-      <minnow-tooltip for="t-in">From the text message</minnow-tooltip>`;
+    wrapper.innerHTML = `<gs-input id="t-in"><span slot="label">Code</span><span slot="hint">6 digits</span></gs-input>
+      <gs-tooltip for="t-in">From the text message</gs-tooltip>`;
     await import('../tooltip/tooltip.js');
-    const el = wrapper.querySelector('minnow-input')!;
+    const el = wrapper.querySelector('gs-input')!;
     await el.updateComplete;
     await new Promise((r) => requestAnimationFrame(r));
     el.error = 'Wrong code';
     await el.updateComplete;
-    await expect(describedBy(el)).to.equal('hint,error,minnow-tooltip');
+    await expect(describedBy(el)).to.equal('hint,error,gs-tooltip');
   });
 });
 
-describe('minnow-input axe', () => {
+describe('gs-input axe', () => {
   const variants: Array<[string, string]> = [
-    ['label slot', `<minnow-input><span slot="label">Email</span></minnow-input>`],
-    ['label attribute', `<minnow-input label="Search"></minnow-input>`],
+    ['label slot', `<gs-input><span slot="label">Email</span></gs-input>`],
+    ['label attribute', `<gs-input label="Search"></gs-input>`],
     [
       'hint and error',
-      `<minnow-input error="Required"><span slot="label">Name</span><span slot="hint">Full name</span></minnow-input>`,
+      `<gs-input error="Required"><span slot="label">Name</span><span slot="hint">Full name</span></gs-input>`,
     ],
-    ['disabled', `<minnow-input disabled value="x"><span slot="label">Name</span></minnow-input>`],
-    ['readonly', `<minnow-input readonly value="x"><span slot="label">Name</span></minnow-input>`],
-    ['password', `<minnow-input type="password"><span slot="label">Password</span></minnow-input>`],
-    ['search with value', `<minnow-input type="search" value="q" label="Search"></minnow-input>`],
+    ['disabled', `<gs-input disabled value="x"><span slot="label">Name</span></gs-input>`],
+    ['readonly', `<gs-input readonly value="x"><span slot="label">Name</span></gs-input>`],
+    ['password', `<gs-input type="password"><span slot="label">Password</span></gs-input>`],
+    ['search with value', `<gs-input type="search" value="q" label="Search"></gs-input>`],
     [
       'adornments',
-      `<minnow-input><span slot="label">Price</span><span slot="start" aria-hidden="true">$</span><span slot="end">USD</span></minnow-input>`,
+      `<gs-input><span slot="label">Price</span><span slot="start" aria-hidden="true">$</span><span slot="end">USD</span></gs-input>`,
     ],
   ];
   for (const [name, markup] of variants) {
@@ -322,15 +321,15 @@ async function buttonsTabbable(): Promise<boolean> {
   return document.activeElement?.localName === 'button';
 }
 
-describe('minnow-input keyboard', () => {
+describe('gs-input keyboard', () => {
   afterEach(async () => {
     await resetMouse();
   });
 
   it('Tab: one stop for the field; the clear button is skipped', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<input id="before" /><minnow-input type="search" value="q" label="Search"></minnow-input><input id="after" />`;
-    const el = wrapper.querySelector('minnow-input')!;
+    wrapper.innerHTML = `<input id="before" /><gs-input type="search" value="q" label="Search"></gs-input><input id="after" />`;
+    const el = wrapper.querySelector('gs-input')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -344,8 +343,8 @@ describe('minnow-input keyboard', () => {
   it('Tab: the show-password button is its own stop, like a native button', async () => {
     const tabbable = await buttonsTabbable();
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<input id="before" /><minnow-input type="password" label="Password"></minnow-input><input id="after" />`;
-    const el = wrapper.querySelector('minnow-input')!;
+    wrapper.innerHTML = `<input id="before" /><gs-input type="password" label="Password"></gs-input><input id="after" />`;
+    const el = wrapper.querySelector('gs-input')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     const stops: string[] = [];
@@ -359,7 +358,7 @@ describe('minnow-input keyboard', () => {
   });
 
   it('typing edits the value and fires input; leaving after an edit fires change', async () => {
-    const el = await field(`<minnow-input label="Name"></minnow-input><button id="out">x</button>`);
+    const el = await field(`<gs-input label="Name"></gs-input><button id="out">x</button>`);
     const events: string[] = [];
     el.addEventListener('input', () => events.push(`input:${el.value}`));
     el.addEventListener('change', (e) => events.push(`change:${el.value}:${e.composed}`));
@@ -372,14 +371,14 @@ describe('minnow-input keyboard', () => {
   });
 
   it('Home, End, and Shift+arrows select text natively', async () => {
-    const el = await field(`<minnow-input label="Name" value="minnow"></minnow-input>`);
+    const el = await field(`<gs-input label="Name" value="gesso"></gs-input>`);
     el.focus();
     await sendKeys({ press: 'End' });
     await sendKeys({ press: 'Shift+ArrowLeft' });
     await sendKeys({ press: 'Shift+ArrowLeft' });
-    await expect([el.selectionStart, el.selectionEnd].join()).to.equal('4,6');
+    await expect([el.selectionStart, el.selectionEnd].join()).to.equal('3,5');
     el.setSelectionRange(0, 3);
-    await expect(inner(el).value.slice(el.selectionStart!, el.selectionEnd!)).to.equal('min');
+    await expect(inner(el).value.slice(el.selectionStart!, el.selectionEnd!)).to.equal('ges');
   });
 
   describe('Enter (implicit submission)', () => {
@@ -393,35 +392,34 @@ describe('minnow-input keyboard', () => {
         const submitter = e.submitter;
         submits.push(submitter ? submitter.id || submitter.localName : 'none');
       });
-      const el = wrapper.querySelector('minnow-input')!;
+      const el = wrapper.querySelector('gs-input')!;
       await el.updateComplete;
       return { el, submits, formEl };
     }
 
     it('clicks the default button', async () => {
       const { el, submits } = await form(
-        `<minnow-input name="q" label="Q"></minnow-input><button id="go">Go</button><button id="second">2</button>`,
+        `<gs-input name="q" label="Q"></gs-input><button id="go">Go</button><button id="second">2</button>`,
       );
       el.focus();
       await sendKeys({ press: 'Enter' });
       await expect(submits.join()).to.equal('go');
     });
 
-    it('clicks a <minnow-button type="submit"> default button (its inner button)', async () => {
+    it('clicks a <gs-button type="submit"> default button (its inner button)', async () => {
       const { el, submits, formEl } = await form(
-        `<minnow-input name="q" label="Q"></minnow-input><minnow-button type="submit">Go</minnow-button>`,
+        `<gs-input name="q" label="Q"></gs-input><gs-button type="submit">Go</gs-button>`,
       );
-      await (
-        formEl.querySelector('minnow-button') as unknown as { updateComplete: Promise<unknown> }
-      ).updateComplete;
+      await (formEl.querySelector('gs-button') as unknown as { updateComplete: Promise<unknown> })
+        .updateComplete;
       el.focus();
       await sendKeys({ press: 'Enter' });
-      // A <minnow-button> submits with requestSubmit(), so the event's submitter is null.
+      // A <gs-button> submits with requestSubmit(), so the event's submitter is null.
       await expect(submits.join()).to.equal('none');
     });
 
     it('submits a form whose only field it is, with no submit button', async () => {
-      const { el, submits } = await form(`<minnow-input name="q" label="Q"></minnow-input>`);
+      const { el, submits } = await form(`<gs-input name="q" label="Q"></gs-input>`);
       el.focus();
       await sendKeys({ press: 'Enter' });
       await expect(submits.join()).to.equal('none');
@@ -429,7 +427,7 @@ describe('minnow-input keyboard', () => {
 
     it('does nothing in a form of two fields with no submit button (native)', async () => {
       const { el, submits } = await form(
-        `<minnow-input name="a" label="A"></minnow-input><input name="b" aria-label="B" />`,
+        `<gs-input name="a" label="A"></gs-input><input name="b" aria-label="B" />`,
       );
       el.focus();
       await sendKeys({ press: 'Enter' });
@@ -438,7 +436,7 @@ describe('minnow-input keyboard', () => {
 
     it('does nothing when the default button is disabled', async () => {
       const { el, submits } = await form(
-        `<minnow-input name="a" label="A"></minnow-input><button disabled>Go</button>`,
+        `<gs-input name="a" label="A"></gs-input><button disabled>Go</button>`,
       );
       el.focus();
       await sendKeys({ press: 'Enter' });
@@ -447,7 +445,7 @@ describe('minnow-input keyboard', () => {
 
     it('a page listener that cancels Enter keeps the form from submitting', async () => {
       const { el, submits } = await form(
-        `<minnow-input name="q" label="Q"></minnow-input><button>Go</button>`,
+        `<gs-input name="q" label="Q"></gs-input><button>Go</button>`,
       );
       el.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') e.preventDefault();
@@ -458,7 +456,7 @@ describe('minnow-input keyboard', () => {
     });
 
     it('does nothing while composing text (IME)', async () => {
-      const { el, submits } = await form(`<minnow-input name="q" label="Q"></minnow-input>`);
+      const { el, submits } = await form(`<gs-input name="q" label="Q"></gs-input>`);
       inner(el).dispatchEvent(
         new KeyboardEvent('keydown', {
           key: 'Enter',
@@ -474,9 +472,7 @@ describe('minnow-input keyboard', () => {
 
   describe('Escape (type="search")', () => {
     it('clears the value, fires input then change, and keeps focus', async () => {
-      const el = await field(
-        `<minnow-input type="search" label="Search" value="tabs"></minnow-input>`,
-      );
+      const el = await field(`<gs-input type="search" label="Search" value="tabs"></gs-input>`);
       const events: string[] = [];
       el.addEventListener('input', () => events.push('input'));
       el.addEventListener('change', () => events.push('change'));
@@ -493,7 +489,7 @@ describe('minnow-input keyboard', () => {
     });
 
     it('is not consumed when the field is already empty, so a dialog can close', async () => {
-      const el = await field(`<minnow-input type="search" label="Search"></minnow-input>`);
+      const el = await field(`<gs-input type="search" label="Search"></gs-input>`);
       let prevented: boolean | null = null;
       el.addEventListener('keydown', (e) => {
         queueMicrotask(() => (prevented = e.defaultPrevented));
@@ -504,7 +500,7 @@ describe('minnow-input keyboard', () => {
     });
 
     it('does nothing in other types', async () => {
-      const el = await field(`<minnow-input label="Name" value="kept"></minnow-input>`);
+      const el = await field(`<gs-input label="Name" value="kept"></gs-input>`);
       el.focus();
       await sendKeys({ press: 'Escape' });
       await expect(el.value).to.equal('kept');
@@ -523,16 +519,14 @@ describe('minnow-input keyboard', () => {
 
     it('a click on a decorative adornment focuses the input', async () => {
       const el = await field(
-        `<minnow-input label="Price"><span slot="start" aria-hidden="true" style="padding: 8px">$</span></minnow-input>`,
+        `<gs-input label="Price"><span slot="start" aria-hidden="true" style="padding: 8px">$</span></gs-input>`,
       );
       await clickCenter(el.querySelector('[slot="start"]')!);
       await expect(focused()).to.equal('input');
     });
 
     it('the clear button keeps focus in the field', async () => {
-      const el = await field(
-        `<minnow-input type="search" label="Search" value="q"></minnow-input>`,
-      );
+      const el = await field(`<gs-input type="search" label="Search" value="q"></gs-input>`);
       el.focus();
       await clickCenter(part(el, 'clear-button')!);
       await el.updateComplete;
@@ -541,7 +535,7 @@ describe('minnow-input keyboard', () => {
 
     it('the show-password button keeps focus and the caret', async () => {
       const el = await field(
-        `<minnow-input type="password" label="Password" value="secret"></minnow-input>`,
+        `<gs-input type="password" label="Password" value="secret"></gs-input>`,
       );
       el.focus();
       el.setSelectionRange(2, 2);
@@ -552,7 +546,7 @@ describe('minnow-input keyboard', () => {
   });
 });
 
-describe('minnow-input styling', () => {
+describe('gs-input styling', () => {
   before(async () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -563,7 +557,7 @@ describe('minnow-input styling', () => {
   });
 
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-minnow-theme');
+    document.documentElement.removeAttribute('data-gs-theme');
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
       () => undefined,
     );
@@ -597,15 +591,15 @@ describe('minnow-input styling', () => {
   }
 
   const cs = (el: Element) => getComputedStyle(el);
-  const placeholderColor = (el: MinnowInput) => getComputedStyle(inner(el), '::placeholder').color;
+  const placeholderColor = (el: GsInput) => getComputedStyle(inner(el), '::placeholder').color;
 
   it('meets contrast in light and dark: text, placeholder, hint, error, edges, focus ring', async () => {
     const results: string[] = [];
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-minnow-theme', theme);
-      const page = resolve('var(--minnow-color-surface)');
+      document.documentElement.setAttribute('data-gs-theme', theme);
+      const page = resolve('var(--gs-color-surface)');
       const el = await field(
-        `<minnow-input placeholder="e.g. Oslo" error="Required"><span slot="label">City</span><span slot="hint">Where you live</span></minnow-input>`,
+        `<gs-input placeholder="e.g. Oslo" error="Required"><span slot="label">City</span><span slot="hint">Where you live</span></gs-input>`,
       );
       const fieldBox = part(el, 'field')!;
       const bg = cs(fieldBox).backgroundColor;
@@ -620,7 +614,7 @@ describe('minnow-input styling', () => {
       el.error = '';
       await el.updateComplete;
       check('edge', cs(fieldBox).borderTopColor, page, 3);
-      check('focus ring', resolve('var(--minnow-focus-ring-color)'), page, 3);
+      check('focus ring', resolve('var(--gs-focus-ring-color)'), page, 3);
     }
     const failing = results.filter((r) => {
       const [value, min] = r.split(' ').pop()!.split('/').map(Number);
@@ -630,50 +624,43 @@ describe('minnow-input styling', () => {
   });
 
   it('the field and its buttons are at least 24 x 24', async () => {
-    const el = await field(`<minnow-input type="password" label="Password"></minnow-input>`);
+    const el = await field(`<gs-input type="password" label="Password"></gs-input>`);
     const f = part(el, 'field')!.getBoundingClientRect();
     const b = part(el, 'reveal-button')!.getBoundingClientRect();
     await expect([f.height >= 24, b.width >= 24, b.height >= 24].join()).to.equal('true,true,true');
   });
 
   it('the field draws the focus ring while the input has focus', async () => {
-    const el = await field(`<minnow-input label="Name"></minnow-input>`);
+    const el = await field(`<gs-input label="Name"></gs-input>`);
     const before = cs(part(el, 'field')!).outlineStyle;
     el.focus();
     const ring = cs(part(el, 'field')!);
     await expect([before, ring.outlineStyle, parseFloat(ring.outlineWidth) >= 2].join()).to.equal(
       'none,solid,true',
     );
-    await expect(ring.outlineColor).to.equal(resolve('var(--minnow-focus-ring-color)'));
+    await expect(ring.outlineColor).to.equal(resolve('var(--gs-focus-ring-color)'));
   });
 
   it('read-only, disabled, and user-invalid look different from the default', async () => {
     // No easing, so each color is read at its end value.
     const el = await field(
-      `<minnow-input label="Name" value="x" style="--minnow-motion-duration-short: 0s"></minnow-input>`,
+      `<gs-input label="Name" value="x" style="--gs-motion-duration-short: 0s"></gs-input>`,
     );
     const fieldBox = part(el, 'field')!;
     const base = [cs(fieldBox).backgroundColor, cs(fieldBox).borderTopColor].join();
     el.readOnly = true;
     await el.updateComplete;
-    await expect(cs(fieldBox).backgroundColor).to.equal(
-      resolve('var(--minnow-color-surface-raised)'),
-    );
+    await expect(cs(fieldBox).backgroundColor).to.equal(resolve('var(--gs-color-surface-raised)'));
     el.readOnly = false;
     el.disabled = true;
     await el.updateComplete;
     await expect([cs(fieldBox).backgroundColor, cs(fieldBox).borderTopColor].join()).to.equal(
-      [
-        resolve('var(--minnow-color-disabled-bg)'),
-        resolve('var(--minnow-color-disabled-fg)'),
-      ].join(),
+      [resolve('var(--gs-color-disabled-bg)'), resolve('var(--gs-color-disabled-fg)')].join(),
     );
     el.disabled = false;
     el.error = 'Wrong';
     await el.updateComplete;
-    await expect(cs(fieldBox).borderTopColor).to.equal(
-      resolve('var(--minnow-color-danger-border)'),
-    );
+    await expect(cs(fieldBox).borderTopColor).to.equal(resolve('var(--gs-color-danger-border)'));
     el.error = '';
     await el.updateComplete;
     await expect([cs(fieldBox).backgroundColor, cs(fieldBox).borderTopColor].join()).to.equal(base);
@@ -681,16 +668,16 @@ describe('minnow-input styling', () => {
 
   it('typed text never goes below 16px, even if the token is set smaller', async () => {
     const el = await field(
-      `<minnow-input label="Name" style="--minnow-input-font-size: 0.75rem"></minnow-input>`,
+      `<gs-input label="Name" style="--gs-input-font-size: 0.75rem"></gs-input>`,
     );
     await expect(cs(inner(el)).fontSize).to.equal('16px');
-    el.style.setProperty('--minnow-input-font-size', '1.25rem');
+    el.style.setProperty('--gs-input-font-size', '1.25rem');
     await expect(cs(inner(el)).fontSize).to.equal('20px');
   });
 
   it('takes its colors from tokens', async () => {
     const el = await field(
-      `<minnow-input label="Name" style="--minnow-input-bg: rgb(1, 2, 3); --minnow-input-border-color: rgb(4, 5, 6)"></minnow-input>`,
+      `<gs-input label="Name" style="--gs-input-bg: rgb(1, 2, 3); --gs-input-border-color: rgb(4, 5, 6)"></gs-input>`,
     );
     const f = cs(part(el, 'field')!);
     await expect([f.backgroundColor, f.borderTopColor].join()).to.equal(
@@ -702,8 +689,8 @@ describe('minnow-input styling', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div dir="rtl" style="inline-size: 20rem"></div>`,
     );
-    wrapper.innerHTML = `<minnow-input label="Price"><span slot="start">$</span><span slot="end">USD</span></minnow-input>`;
-    const el = wrapper.querySelector('minnow-input')!;
+    wrapper.innerHTML = `<gs-input label="Price"><span slot="start">$</span><span slot="end">USD</span></gs-input>`;
+    const el = wrapper.querySelector('gs-input')!;
     await el.updateComplete;
     const start = part(el, 'start')!.getBoundingClientRect();
     const end = part(el, 'end')!.getBoundingClientRect();
@@ -712,8 +699,8 @@ describe('minnow-input styling', () => {
 
   it('fits a narrow container (reflow): nothing wider than the host', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div style="inline-size: 10rem"></div>`);
-    wrapper.innerHTML = `<minnow-input type="search" value="a long query" error="This message is long enough to wrap onto several lines"><span slot="label">Search</span><span slot="start" aria-hidden="true">Q</span></minnow-input>`;
-    const el = wrapper.querySelector('minnow-input')!;
+    wrapper.innerHTML = `<gs-input type="search" value="a long query" error="This message is long enough to wrap onto several lines"><span slot="label">Search</span><span slot="start" aria-hidden="true">Q</span></gs-input>`;
+    const el = wrapper.querySelector('gs-input')!;
     await el.updateComplete;
     const host = el.getBoundingClientRect();
     const parts = ['field', 'error', 'clear-button'].map((n) =>
@@ -730,7 +717,7 @@ describe('minnow-input styling', () => {
       () => false,
     );
     if (!supported) return;
-    const el = await field(`<minnow-input label="Name"></minnow-input>`);
+    const el = await field(`<gs-input label="Name"></gs-input>`);
     await expect(cs(part(el, 'field')!).transitionDuration).to.equal('0s');
   });
 
@@ -740,7 +727,7 @@ describe('minnow-input styling', () => {
       () => false,
     );
     if (!supported || !matchMedia('(forced-colors: active)').matches) return;
-    const el = await field(`<minnow-input label="Name" error="Wrong"></minnow-input>`);
+    const el = await field(`<gs-input label="Name" error="Wrong"></gs-input>`);
     const f = cs(part(el, 'field')!);
     await expect([f.borderTopStyle, cs(part(el, 'error-icon')!).color].join()).to.equal(
       ['solid', resolve('CanvasText')].join(),
@@ -750,12 +737,12 @@ describe('minnow-input styling', () => {
   });
 });
 
-describe('minnow-input forms and validity', () => {
+describe('gs-input forms and validity', () => {
   async function inForm(markup: string) {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<form>${markup}</form>`;
     const form = wrapper.querySelector('form')!;
-    const el = form.querySelector('minnow-input')!;
+    const el = form.querySelector('gs-input')!;
     await el.updateComplete;
     return { form, el };
   }
@@ -765,7 +752,7 @@ describe('minnow-input forms and validity', () => {
       .join('&');
 
   it('submits name=value, including an empty value (native)', async () => {
-    const { form, el } = await inForm(`<minnow-input name="city" label="City"></minnow-input>`);
+    const { form, el } = await inForm(`<gs-input name="city" label="City"></gs-input>`);
     await expect(entries(form)).to.equal('city=');
     el.value = 'Oslo';
     await el.updateComplete;
@@ -774,17 +761,17 @@ describe('minnow-input forms and validity', () => {
 
   it('submits nothing without a name or while disabled; read-only is submitted', async () => {
     const { form } = await inForm(
-      `<minnow-input label="A" value="a"></minnow-input>
-       <minnow-input name="b" label="B" value="b" disabled></minnow-input>
-       <minnow-input name="c" label="C" value="c" readonly></minnow-input>`,
+      `<gs-input label="A" value="a"></gs-input>
+       <gs-input name="b" label="B" value="b" disabled></gs-input>
+       <gs-input name="c" label="C" value="c" readonly></gs-input>`,
     );
-    await form.querySelector<MinnowInput>('[name="c"]')!.updateComplete;
+    await form.querySelector<GsInput>('[name="c"]')!.updateComplete;
     await expect(entries(form)).to.equal('c=c');
   });
 
   it('form reset restores the default value and clears the error state', async () => {
     const { form, el } = await inForm(
-      `<minnow-input name="q" value="start" required label="Q"></minnow-input>`,
+      `<gs-input name="q" value="start" required label="Q"></gs-input>`,
     );
     el.value = '';
     el.checkValidity(); // user-invalid, as after a submission
@@ -798,14 +785,14 @@ describe('minnow-input forms and validity', () => {
   });
 
   it('restores a saved value (formStateRestoreCallback)', async () => {
-    const { el } = await inForm(`<minnow-input name="q" label="Q"></minnow-input>`);
+    const { el } = await inForm(`<gs-input name="q" label="Q"></gs-input>`);
     el.formStateRestoreCallback('restored');
     await el.updateComplete;
     await expect([el.value, inner(el).value].join()).to.equal('restored,restored');
   });
 
   it('reports type, pattern, and length errors from the native input', async () => {
-    const { el } = await inForm(`<minnow-input type="email" label="Email"></minnow-input>`);
+    const { el } = await inForm(`<gs-input type="email" label="Email"></gs-input>`);
     el.value = 'not an email';
     await el.updateComplete;
     await expect(el.validity.typeMismatch).to.equal(true);
@@ -830,7 +817,7 @@ describe('minnow-input forms and validity', () => {
 
   it('a submission with an invalid field fires invalid on the host and shows the message', async () => {
     const { form, el } = await inForm(
-      `<minnow-input name="q" required label="Q"></minnow-input><button>Go</button>`,
+      `<gs-input name="q" required label="Q"></gs-input><button>Go</button>`,
     );
     let invalid = 0;
     el.addEventListener('invalid', () => invalid++);
@@ -845,7 +832,7 @@ describe('minnow-input forms and validity', () => {
   });
 
   it('setCustomValidity works, and an error attribute wins over it', async () => {
-    const { el } = await inForm(`<minnow-input name="q" label="Q"></minnow-input>`);
+    const { el } = await inForm(`<gs-input name="q" label="Q"></gs-input>`);
     el.setCustomValidity('From script');
     await expect([el.validity.customError, el.validationMessage].join()).to.equal(
       'true,From script',
@@ -861,7 +848,7 @@ describe('minnow-input forms and validity', () => {
   });
 
   it('disabled and read-only fields are not validated', async () => {
-    const { el } = await inForm(`<minnow-input required disabled label="Q"></minnow-input>`);
+    const { el } = await inForm(`<gs-input required disabled label="Q"></gs-input>`);
     await expect([el.willValidate, el.checkValidity()].join()).to.equal('false,true');
     el.disabled = false;
     el.readOnly = true;
@@ -871,8 +858,8 @@ describe('minnow-input forms and validity', () => {
 
   it('labels and form are the platform ones; an external <label for> focuses the field', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<form><label for="ext">Outside label</label><minnow-input id="ext"></minnow-input></form>`;
-    const el = wrapper.querySelector('minnow-input')!;
+    wrapper.innerHTML = `<form><label for="ext">Outside label</label><gs-input id="ext"></gs-input></form>`;
+    const el = wrapper.querySelector('gs-input')!;
     await el.updateComplete;
     await expect([el.labels.length, el.form === wrapper.querySelector('form')].join()).to.equal(
       '1,true',
@@ -882,7 +869,7 @@ describe('minnow-input forms and validity', () => {
   });
 
   it('fires no events when value, type, or error change in code', async () => {
-    const el = await field(`<minnow-input type="search" label="Q"></minnow-input>`);
+    const el = await field(`<gs-input type="search" label="Q"></gs-input>`);
     const events: string[] = [];
     for (const name of ['input', 'change', 'invalid'])
       el.addEventListener(name, () => events.push(name));
@@ -894,7 +881,7 @@ describe('minnow-input forms and validity', () => {
   });
 
   it('setRangeText replaces text and updates value without events', async () => {
-    const el = await field(`<minnow-input label="Q" value="hello world"></minnow-input>`);
+    const el = await field(`<gs-input label="Q" value="hello world"></gs-input>`);
     let events = 0;
     el.addEventListener('input', () => events++);
     el.setRangeText('there', 6, 11);
@@ -906,7 +893,7 @@ describe('minnow-input forms and validity', () => {
   });
 
   it('works after being moved in the document', async () => {
-    const el = await field(`<minnow-input label="Q" value="kept" required></minnow-input>`);
+    const el = await field(`<gs-input label="Q" value="kept" required></gs-input>`);
     const other = document.createElement('div');
     document.body.append(other);
     other.append(el);
@@ -916,7 +903,7 @@ describe('minnow-input forms and validity', () => {
   });
 });
 
-describe('minnow-input axe, more variants', () => {
+describe('gs-input axe, more variants', () => {
   before(async () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -927,49 +914,47 @@ describe('minnow-input axe, more variants', () => {
   });
 
   afterEach(() => {
-    document.documentElement.removeAttribute('data-minnow-theme');
+    document.documentElement.removeAttribute('data-gs-theme');
   });
 
   it('passes with a browser error shown (user-invalid required field)', async () => {
-    const el = await field(`<minnow-input required><span slot="label">City</span></minnow-input>`);
+    const el = await field(`<gs-input required><span slot="label">City</span></gs-input>`);
     el.checkValidity();
     await el.updateComplete;
     await expect(el.parentElement).to.be.accessible();
   });
 
   it('passes in the dark theme: placeholder, hint, error, disabled', async () => {
-    document.documentElement.setAttribute('data-minnow-theme', 'dark');
+    document.documentElement.setAttribute('data-gs-theme', 'dark');
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div style="background: var(--minnow-color-surface); padding: 1rem"></div>`,
+      html`<div style="background: var(--gs-color-surface); padding: 1rem"></div>`,
     );
-    wrapper.innerHTML = `<minnow-input placeholder="e.g. Oslo" error="Required"><span slot="label">City</span><span slot="hint">Where you live</span></minnow-input>
-      <minnow-input disabled value="x"><span slot="label">Disabled</span></minnow-input>`;
-    await wrapper.querySelector('minnow-input')!.updateComplete;
+    wrapper.innerHTML = `<gs-input placeholder="e.g. Oslo" error="Required"><span slot="label">City</span><span slot="hint">Where you live</span></gs-input>
+      <gs-input disabled value="x"><span slot="label">Disabled</span></gs-input>`;
+    await wrapper.querySelector('gs-input')!.updateComplete;
     await expect(wrapper).to.be.accessible();
   });
 
   it('passes right-to-left with adornments', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div dir="rtl" lang="ar"></div>`);
-    wrapper.innerHTML = `<minnow-input value="٤٢"><span slot="label">السعر</span><span slot="end">ر.س</span></minnow-input>`;
-    await wrapper.querySelector('minnow-input')!.updateComplete;
+    wrapper.innerHTML = `<gs-input value="٤٢"><span slot="label">السعر</span><span slot="end">ر.س</span></gs-input>`;
+    await wrapper.querySelector('gs-input')!.updateComplete;
     await expect(wrapper).to.be.accessible();
   });
 
   it('passes for every type', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = ['text', 'email', 'url', 'tel', 'password', 'search']
-      .map(
-        (t) => `<minnow-input type="${t}" value="v"><span slot="label">${t}</span></minnow-input>`,
-      )
+      .map((t) => `<gs-input type="${t}" value="v"><span slot="label">${t}</span></gs-input>`)
       .join('');
-    await Promise.all([...wrapper.querySelectorAll('minnow-input')].map((e) => e.updateComplete));
+    await Promise.all([...wrapper.querySelectorAll('gs-input')].map((e) => e.updateComplete));
     await expect(wrapper).to.be.accessible();
   });
 });
 
-describe('minnow-input hint attribute', () => {
+describe('gs-input hint attribute', () => {
   it('the hint attribute is the visible hint (the slot’s fallback) and describes the control', async () => {
-    const el = await field(`<minnow-input label="A" hint="Use whole numbers"></minnow-input>`);
+    const el = await field(`<gs-input label="A" hint="Use whole numbers"></gs-input>`);
     await expect(
       [part(el, 'hint')!.hidden, part(el, 'hint')!.textContent?.trim(), describedBy(el)].join('|'),
     ).to.equal('false|Use whole numbers|hint');
@@ -977,7 +962,7 @@ describe('minnow-input hint attribute', () => {
 
   it('the hint slot wins over the attribute; with neither, there is no hint', async () => {
     const el = await field(
-      `<minnow-input label="A" hint="Ignored"><span slot="hint">From the slot</span></minnow-input>`,
+      `<gs-input label="A" hint="Ignored"><span slot="hint">From the slot</span></gs-input>`,
     );
     const slot = part(el, 'hint')!.querySelector('slot')!;
     await expect(
@@ -986,12 +971,12 @@ describe('minnow-input hint attribute', () => {
         .map((n) => n.textContent)
         .join(),
     ).to.equal('From the slot');
-    const bare = await field(`<minnow-input label="B"></minnow-input>`);
+    const bare = await field(`<gs-input label="B"></gs-input>`);
     await expect([part(bare, 'hint')!.hidden, describedBy(bare)].join('|')).to.equal('true|');
   });
 
   it('setting hint later adds the hint and its description; clearing it removes both', async () => {
-    const el = await field(`<minnow-input label="A"></minnow-input>`);
+    const el = await field(`<gs-input label="A"></gs-input>`);
     el.hint = 'Later';
     await el.updateComplete;
     const added = [part(el, 'hint')!.hidden, describedBy(el)].join('|');
@@ -1003,7 +988,7 @@ describe('minnow-input hint attribute', () => {
   });
 });
 
-describe('minnow-input variants', () => {
+describe('gs-input variants', () => {
   const original = console.warn;
   let warnings: string[] = [];
 
@@ -1024,7 +1009,7 @@ describe('minnow-input variants', () => {
 
   afterEach(async () => {
     console.warn = original;
-    document.documentElement.removeAttribute('data-minnow-theme');
+    document.documentElement.removeAttribute('data-gs-theme');
     await emulateMedia({ forcedColors: 'none' }).catch(() => undefined);
   });
 
@@ -1055,7 +1040,7 @@ describe('minnow-input variants', () => {
   }
 
   /** The field's four edge widths (top, right, bottom, left), its background, and corners. */
-  function look(el: MinnowInput): string {
+  function look(el: GsInput): string {
     const f = cs(part(el, 'field')!);
     return [
       f.borderTopWidth,
@@ -1070,7 +1055,7 @@ describe('minnow-input variants', () => {
   }
 
   it('defaults to outlined and reflects; reads filled and underlined', async () => {
-    const el = await field(`<minnow-input label="Name"></minnow-input>`);
+    const el = await field(`<gs-input label="Name"></gs-input>`);
     await expect([el.variant, el.getAttribute('variant')].join()).to.equal('outlined,outlined');
     el.variant = 'filled';
     await el.updateComplete;
@@ -1081,45 +1066,45 @@ describe('minnow-input variants', () => {
   });
 
   it('an unknown value reads and looks like outlined, and warns once per page', async () => {
-    const outlined = await field(`<minnow-input label="A"></minnow-input>`);
-    const odd = await field(`<minnow-input label="B" variant="boxed"></minnow-input>`);
-    await field(`<minnow-input label="C" variant="dotted"></minnow-input>`);
+    const outlined = await field(`<gs-input label="A"></gs-input>`);
+    const odd = await field(`<gs-input label="B" variant="boxed"></gs-input>`);
+    await field(`<gs-input label="C" variant="dotted"></gs-input>`);
     await expect(odd.variant).to.equal('outlined');
     await expect(look(odd)).to.equal(look(outlined));
     await expect(warnings.length).to.equal(1);
-    await expect(warnings[0].startsWith('<minnow-input>: unknown variant "boxed"')).to.equal(true);
+    await expect(warnings[0].startsWith('<gs-input>: unknown variant "boxed"')).to.equal(true);
   });
 
   it('outlined: a full border on every side, the control radius, inline padding', async () => {
-    const el = await field(`<minnow-input label="Name"></minnow-input>`);
-    const w = resolve('var(--minnow-border-width)', 'border-top-width');
+    const el = await field(`<gs-input label="Name"></gs-input>`);
+    const w = resolve('var(--gs-border-width)', 'border-top-width');
     const f = cs(part(el, 'field')!);
     await expect(
       [f.borderTopWidth, f.borderRightWidth, f.borderBottomWidth, f.borderLeftWidth].join(),
     ).to.equal([w, w, w, w].join());
-    await expect(f.backgroundColor).to.equal(resolve('var(--minnow-color-surface)'));
+    await expect(f.backgroundColor).to.equal(resolve('var(--gs-color-surface)'));
     await expect(f.borderBottomLeftRadius).to.equal(
-      resolve('var(--minnow-radius-control)', 'border-top-left-radius'),
+      resolve('var(--gs-radius-control)', 'border-top-left-radius'),
     );
   });
 
   it('filled: raised background, a strong bottom edge only, square bottom corners', async () => {
-    const el = await field(`<minnow-input label="Name" variant="filled"></minnow-input>`);
+    const el = await field(`<gs-input label="Name" variant="filled"></gs-input>`);
     const f = cs(part(el, 'field')!);
-    const strong = resolve('var(--minnow-border-width-strong)', 'border-top-width');
+    const strong = resolve('var(--gs-border-width-strong)', 'border-top-width');
     await expect(
       [f.borderTopWidth, f.borderRightWidth, f.borderBottomWidth, f.borderLeftWidth].join(),
     ).to.equal(['0px', '0px', strong, '0px'].join());
-    await expect(f.backgroundColor).to.equal(resolve('var(--minnow-color-surface-raised)'));
+    await expect(f.backgroundColor).to.equal(resolve('var(--gs-color-surface-raised)'));
     await expect([f.borderTopLeftRadius === '0px', f.borderBottomLeftRadius].join()).to.equal(
       'false,0px',
     );
   });
 
   it('underlined: no background, corners, or inline padding; a strong bottom edge only', async () => {
-    const el = await field(`<minnow-input label="Name" variant="underlined"></minnow-input>`);
+    const el = await field(`<gs-input label="Name" variant="underlined"></gs-input>`);
     const f = cs(part(el, 'field')!);
-    const strong = resolve('var(--minnow-border-width-strong)', 'border-top-width');
+    const strong = resolve('var(--gs-border-width-strong)', 'border-top-width');
     await expect(
       [f.borderTopWidth, f.borderRightWidth, f.borderBottomWidth, f.borderLeftWidth].join(),
     ).to.equal(['0px', '0px', strong, '0px'].join());
@@ -1130,7 +1115,7 @@ describe('minnow-input variants', () => {
 
   it('component tokens restyle a variant', async () => {
     const el = await field(
-      `<minnow-input label="Name" variant="filled" style="--minnow-input-filled-bg: rgb(1, 2, 3); --minnow-input-underline-width: 3px"></minnow-input>`,
+      `<gs-input label="Name" variant="filled" style="--gs-input-filled-bg: rgb(1, 2, 3); --gs-input-underline-width: 3px"></gs-input>`,
     );
     const f = cs(part(el, 'field')!);
     await expect([f.backgroundColor, f.borderBottomWidth].join()).to.equal('rgb(1, 2, 3),3px');
@@ -1140,7 +1125,7 @@ describe('minnow-input variants', () => {
     const seen: Record<string, string[]> = {};
     for (const variant of VARIANTS) {
       const el = await field(
-        `<minnow-input label="Name" variant="${variant}" style="--minnow-motion-duration-short: 0s"></minnow-input>`,
+        `<gs-input label="Name" variant="${variant}" style="--gs-motion-duration-short: 0s"></gs-input>`,
       );
       const f = part(el, 'field')!;
       const states: string[] = [];
@@ -1161,15 +1146,13 @@ describe('minnow-input variants', () => {
     // Background at rest differs by variant; every state rule after it is shared.
     await expect(seen.filled.join('|')).to.equal(seen.outlined.join('|'));
     await expect(seen.underlined.join('|')).to.equal(seen.outlined.join('|'));
-    await expect(seen.outlined[1]).to.equal(
-      `${resolve('var(--minnow-color-danger-border)')} error`,
-    );
+    await expect(seen.outlined[1]).to.equal(`${resolve('var(--gs-color-danger-border)')} error`);
   });
 
   it('the focus ring is the same in every variant', async () => {
     const rings: string[] = [];
     for (const variant of VARIANTS) {
-      const el = await field(`<minnow-input label="Name" variant="${variant}"></minnow-input>`);
+      const el = await field(`<gs-input label="Name" variant="${variant}"></gs-input>`);
       el.focus();
       const f = cs(part(el, 'field')!);
       rings.push([f.outlineStyle, f.outlineWidth, f.outlineColor].join(' '));
@@ -1181,11 +1164,11 @@ describe('minnow-input variants', () => {
   it('the bottom edge meets 3:1 against the page, and text 4.5:1 on the field, light and dark', async () => {
     const results: string[] = [];
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-minnow-theme', theme);
-      const page = resolve('var(--minnow-color-surface)');
+      document.documentElement.setAttribute('data-gs-theme', theme);
+      const page = resolve('var(--gs-color-surface)');
       for (const variant of VARIANTS) {
         const el = await field(
-          `<minnow-input label="Name" variant="${variant}" placeholder="e.g. Ada" style="--minnow-motion-duration-short: 0s"></minnow-input>`,
+          `<gs-input label="Name" variant="${variant}" placeholder="e.g. Ada" style="--gs-motion-duration-short: 0s"></gs-input>`,
         );
         const f = cs(part(el, 'field')!);
         const bg = variant === 'underlined' ? page : f.backgroundColor;
@@ -1214,31 +1197,31 @@ describe('minnow-input variants', () => {
     );
     if (!supported || !matchMedia('(forced-colors: active)').matches) return;
     for (const variant of VARIANTS) {
-      const el = await field(`<minnow-input label="Name" variant="${variant}"></minnow-input>`);
+      const el = await field(`<gs-input label="Name" variant="${variant}"></gs-input>`);
       const f = cs(part(el, 'field')!);
       await expect(
         `${variant} ${f.borderBottomStyle} ${parseFloat(f.borderBottomWidth) > 0}`,
       ).to.equal(`${variant} solid true`);
     }
-    const filled = await field(`<minnow-input label="Name" variant="filled"></minnow-input>`);
+    const filled = await field(`<gs-input label="Name" variant="filled"></gs-input>`);
     await expect(cs(part(filled, 'field')!).backgroundColor).to.equal(resolve('Field'));
   });
 
   it('passes axe in every variant: rest, error, read-only, disabled; light, dark, and RTL', async () => {
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-minnow-theme', theme);
+      document.documentElement.setAttribute('data-gs-theme', theme);
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div style="background: var(--minnow-color-surface); padding: 1rem"></div>`,
+        html`<div style="background: var(--gs-color-surface); padding: 1rem"></div>`,
       );
       wrapper.innerHTML = VARIANTS.map(
         (v) => `
-          <minnow-input variant="${v}" label="${v}" hint="A hint"></minnow-input>
-          <minnow-input variant="${v}" label="${v} error" error="Required"></minnow-input>
-          <minnow-input variant="${v}" label="${v} read-only" readonly value="x"></minnow-input>
-          <minnow-input variant="${v}" label="${v} disabled" disabled value="x"></minnow-input>
-          <div dir="rtl"><minnow-input variant="${v}" label="${v} rtl" value="٤٢"></minnow-input></div>`,
+          <gs-input variant="${v}" label="${v}" hint="A hint"></gs-input>
+          <gs-input variant="${v}" label="${v} error" error="Required"></gs-input>
+          <gs-input variant="${v}" label="${v} read-only" readonly value="x"></gs-input>
+          <gs-input variant="${v}" label="${v} disabled" disabled value="x"></gs-input>
+          <div dir="rtl"><gs-input variant="${v}" label="${v} rtl" value="٤٢"></gs-input></div>`,
       ).join('');
-      await Promise.all([...wrapper.querySelectorAll('minnow-input')].map((e) => e.updateComplete));
+      await Promise.all([...wrapper.querySelectorAll('gs-input')].map((e) => e.updateComplete));
       await expect(wrapper).to.be.accessible();
     }
   });

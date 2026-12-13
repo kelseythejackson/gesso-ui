@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1rem;
@@ -55,30 +55,30 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: variants</h2>
-        <div class="mn-stack mn-gap--3 mn-max-width--xl">
-          <minnow-alert>
+        <div class="gs-stack gs-gap--3 gs-max-width--xl">
+          <gs-alert>
             <span slot="heading">Update available</span>
             Version 2.4 is ready to install.
-          </minnow-alert>
-          <minnow-alert variant="success" polite>Your changes were saved.</minnow-alert>
-          <minnow-alert variant="warning">
+          </gs-alert>
+          <gs-alert variant="success" polite>Your changes were saved.</gs-alert>
+          <gs-alert variant="warning">
             <span slot="heading">Storage almost full</span>
             You have used 92% of your space.
-          </minnow-alert>
-          <minnow-alert variant="danger">
+          </gs-alert>
+          <gs-alert variant="danger">
             <span slot="heading">Couldn't save</span>
             Check your connection and try again.
-          </minnow-alert>
+          </gs-alert>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: insert</h2>
-        <minnow-button id="save-button">Save</minnow-button>
-        <div class="mn-max-width--xl" id="save-messages" style="margin-block-start: 0.75rem"></div>
+        <gs-button id="save-button">Save</gs-button>
+        <div class="gs-max-width--xl" id="save-messages" style="margin-block-start: 0.75rem"></div>
 
         <script>
           document.querySelector('#save-button').addEventListener('click', () => {
-            const alert = document.createElement('minnow-alert');
+            const alert = document.createElement('gs-alert');
             alert.variant = 'danger';
             alert.textContent = "Couldn't save: the server didn't respond. Try again in a minute.";
             document.querySelector('#save-messages').replaceChildren(alert);
@@ -87,16 +87,16 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: polite</h2>
-        <minnow-button id="sync-button">Sync now</minnow-button>
-        <minnow-alert
-          class="mn-max-width--xl"
+        <gs-button id="sync-button">Sync now</gs-button>
+        <gs-alert
+          class="gs-max-width--xl"
           id="sync-status"
           variant="success"
           polite
           style="margin-block-start: 0.75rem"
         >
           Last synced at 09:41.
-        </minnow-alert>
+        </gs-alert>
 
         <script>
           document.querySelector('#sync-button').addEventListener('click', () => {
@@ -107,15 +107,15 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: announce</h2>
-        <minnow-button id="retry-button">Try again</minnow-button>
-        <minnow-alert
-          class="mn-max-width--xl"
+        <gs-button id="retry-button">Try again</gs-button>
+        <gs-alert
+          class="gs-max-width--xl"
           id="retry-alert"
           variant="danger"
           style="margin-block-start: 0.75rem"
         >
           Still offline. Check your connection.
-        </minnow-alert>
+        </gs-alert>
 
         <script>
           document
@@ -125,11 +125,11 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: dismiss</h2>
-        <div class="mn-cluster mn-gap--3 mn-align--start mn-max-width--xl" id="notice">
-          <minnow-alert polite style="flex: 1"
-            >Maintenance is planned for Sunday, 02:00–04:00.</minnow-alert
+        <div class="gs-cluster gs-gap--3 gs-align--start gs-max-width--xl" id="notice">
+          <gs-alert polite style="flex: 1"
+            >Maintenance is planned for Sunday, 02:00–04:00.</gs-alert
           >
-          <minnow-button id="notice-dismiss">Dismiss</minnow-button>
+          <gs-button id="notice-dismiss">Dismiss</gs-button>
         </div>
         <p><a href="#" id="after-notice">Next link on the page</a></p>
 
@@ -142,7 +142,7 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: icon</h2>
-        <minnow-alert class="mn-max-width--xl">
+        <gs-alert class="gs-max-width--xl">
           <svg
             slot="icon"
             aria-hidden="true"
@@ -158,27 +158,27 @@
             />
           </svg>
           You have 3 new notifications.
-        </minnow-alert>
+        </gs-alert>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
-        <div class="mn-max-width--xl" dir="rtl" lang="ar">
-          <minnow-alert variant="success" polite>تم حفظ التغييرات.</minnow-alert>
+        <div class="gs-max-width--xl" dir="rtl" lang="ar">
+          <gs-alert variant="success" polite>تم حفظ التغييرات.</gs-alert>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .banner-alert {
-            --minnow-alert-radius: 0;
-            --minnow-alert-padding: 0.75rem 1.5rem;
-            --minnow-alert-border-color: transparent;
+            --gs-alert-radius: 0;
+            --gs-alert-padding: 0.75rem 1.5rem;
+            --gs-alert-border-color: transparent;
           }
         </style>
-        <minnow-alert class="banner-alert" variant="warning">
+        <gs-alert class="banner-alert" variant="warning">
           <span slot="heading">Scheduled maintenance</span>
           The service will be read-only on Sunday from 02:00 to 04:00.
-        </minnow-alert>
+        </gs-alert>
       </div>
     </main>
   </body>

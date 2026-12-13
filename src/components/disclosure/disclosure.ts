@@ -2,16 +2,16 @@ import { LitElement, html, nothing } from 'lit';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import { customElement, property } from 'lit/decorators.js';
 import type { PropertyValues } from 'lit';
-import { OpenContractMixin, type MinnowOpenEventDetail } from '../../internal/open-contract.js';
+import { OpenContractMixin, type GsOpenEventDetail } from '../../internal/open-contract.js';
 import { ICON_PLACEMENTS, warnUnknownVariant } from '../../internal/variant.js';
-import type { MinnowIconPlacement } from '../../internal/variant.js';
+import type { GsIconPlacement } from '../../internal/variant.js';
 import { styles } from './disclosure.styles.js';
 
-export type { MinnowOpenEventDetail } from '../../internal/open-contract.js';
-export type { MinnowIconPlacement } from '../../internal/variant.js';
+export type { GsOpenEventDetail } from '../../internal/open-contract.js';
+export type { GsIconPlacement } from '../../internal/variant.js';
 
 /** Values accepted by `headingLevel`. */
-export type MinnowHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+export type GsHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 /** The content container's two tags: a plain `div`, or a `section` landmark with `region`. */
 const DIV = unsafeStatic('div');
@@ -24,17 +24,17 @@ const HEADING_TAGS = new Map(
 
 /**
  * Shows and hides content with a button. Implements the WAI-ARIA APG Disclosure pattern with a
- * native `<button aria-expanded>` in its shadow root, and establishes Minnow's open contract.
+ * native `<button aria-expanded>` in its shadow root, and establishes Gesso's open contract.
  *
  * @summary Disclosure. Spec: src/components/disclosure/disclosure.spec.md
  *
  * @slot summary - The button's label. Phrasing content only.
  * @slot - The content that is shown and hidden.
  *
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-before-open - The user is about to open it. Cancelable. `detail: { open: true }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-before-close - The user is about to close it. Cancelable. `detail: { open: false }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-open - The user opened it; the content is rendered. `detail: { open: true }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-close - The user closed it. `detail: { open: false }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-before-open - The user is about to open it. Cancelable. `detail: { open: true }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-before-close - The user is about to close it. Cancelable. `detail: { open: false }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-open - The user opened it; the content is rendered. `detail: { open: true }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-close - The user closed it. `detail: { open: false }`.
  *
  * @csspart base - Root; wraps the button and the content.
  * @csspart heading - The native heading (`h1`–`h6`) around the button, when `heading-level` is set.
@@ -43,26 +43,26 @@ const HEADING_TAGS = new Map(
  * @csspart summary - Container for the `summary` slot.
  * @csspart content - The container that is shown and hidden (a `<section>` with `region`); the button's `aria-controls` target.
  *
- * @cssprop --minnow-disclosure-fg - Button text and icon. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-disclosure-bg - Button background. Transparent by default.
- * @cssprop --minnow-disclosure-bg-hover - Button background on hover. Falls back to `--minnow-color-surface-hover`.
- * @cssprop --minnow-disclosure-radius - Button corners. Falls back to `--minnow-radius-button`.
- * @cssprop --minnow-disclosure-font-weight - Summary weight. Falls back to `--minnow-font-weight-strong`.
- * @cssprop --minnow-disclosure-padding-block - Button block padding. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-disclosure-padding-inline - Button inline padding. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-disclosure-gap - Space between the icon and the summary. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-disclosure-icon-size - Icon size. Falls back to `--minnow-control-size`.
- * @cssprop --minnow-disclosure-content-padding - Content padding while open. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-disclosure-button-inline-size - Width of the button. Defaults to `auto` (the width of its content); an accordion sets `100%`.
- * @cssprop --minnow-disclosure-min-size - Minimum block and inline size of the button (24×24 CSS px target). Falls back to `--minnow-target-size-min`.
- * @cssprop --minnow-disclosure-focus-ring-color - Focus outline color. Falls back to `--minnow-focus-ring-color`.
- * @cssprop --minnow-disclosure-focus-ring-width - Focus outline width. Falls back to `--minnow-focus-ring-width`.
- * @cssprop --minnow-disclosure-focus-ring-offset - Focus outline offset. Falls back to `--minnow-focus-ring-offset`.
- * @cssprop --minnow-disclosure-motion-duration - How long opening and closing take (the content's height, opacity, and padding). Falls back to `--minnow-motion-duration-medium`; `0s` turns the animation off. Always 0s under `prefers-reduced-motion: reduce`, and no animation in forced colors.
- * @cssprop --minnow-disclosure-motion-easing - The opening and closing curve. Falls back to `--minnow-motion-easing`.
+ * @cssprop --gs-disclosure-fg - Button text and icon. Falls back to `--gs-color-text`.
+ * @cssprop --gs-disclosure-bg - Button background. Transparent by default.
+ * @cssprop --gs-disclosure-bg-hover - Button background on hover. Falls back to `--gs-color-surface-hover`.
+ * @cssprop --gs-disclosure-radius - Button corners. Falls back to `--gs-radius-button`.
+ * @cssprop --gs-disclosure-font-weight - Summary weight. Falls back to `--gs-font-weight-strong`.
+ * @cssprop --gs-disclosure-padding-block - Button block padding. Falls back to `--gs-space-2`.
+ * @cssprop --gs-disclosure-padding-inline - Button inline padding. Falls back to `--gs-space-2`.
+ * @cssprop --gs-disclosure-gap - Space between the icon and the summary. Falls back to `--gs-space-2`.
+ * @cssprop --gs-disclosure-icon-size - Icon size. Falls back to `--gs-control-size`.
+ * @cssprop --gs-disclosure-content-padding - Content padding while open. Falls back to `--gs-space-2`.
+ * @cssprop --gs-disclosure-button-inline-size - Width of the button. Defaults to `auto` (the width of its content); an accordion sets `100%`.
+ * @cssprop --gs-disclosure-min-size - Minimum block and inline size of the button (24×24 CSS px target). Falls back to `--gs-target-size-min`.
+ * @cssprop --gs-disclosure-focus-ring-color - Focus outline color. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --gs-disclosure-focus-ring-width - Focus outline width. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --gs-disclosure-focus-ring-offset - Focus outline offset. Falls back to `--gs-focus-ring-offset`.
+ * @cssprop --gs-disclosure-motion-duration - How long opening and closing take (the content's height, opacity, and padding). Falls back to `--gs-motion-duration-medium`; `0s` turns the animation off. Always 0s under `prefers-reduced-motion: reduce`, and no animation in forced colors.
+ * @cssprop --gs-disclosure-motion-easing - The opening and closing curve. Falls back to `--gs-motion-easing`.
  */
-@customElement('minnow-disclosure')
-export class MinnowDisclosure extends OpenContractMixin(LitElement) {
+@customElement('gs-disclosure')
+export class GsDisclosure extends OpenContractMixin(LitElement) {
   static override styles = styles;
 
   /** Focus goes to the inner native button: one tab stop, no host `tabindex`. */
@@ -78,7 +78,7 @@ export class MinnowDisclosure extends OpenContractMixin(LitElement) {
    * Wraps the button in a heading of this level (1–6), for a disclosure that titles a section.
    * An accordion sets it on its items. No heading when unset.
    */
-  @property({ type: Number, attribute: 'heading-level' }) headingLevel?: MinnowHeadingLevel;
+  @property({ type: Number, attribute: 'heading-level' }) headingLevel?: GsHeadingLevel;
 
   /** While open, makes the content a `<section>` landmark (role `region`), named by the button. */
   @property({ type: Boolean, reflect: true }) region = false;
@@ -89,10 +89,10 @@ export class MinnowDisclosure extends OpenContractMixin(LitElement) {
    * own on its items (`end` unless the accordion says otherwise). Other values read as unset and
    * log one warning per page. Stays unset until set, so nothing is written on the host.
    */
-  @property({ attribute: 'icon-placement', reflect: true }) iconPlacement?: MinnowIconPlacement;
+  @property({ attribute: 'icon-placement', reflect: true }) iconPlacement?: GsIconPlacement;
 
   /** The placement an unset or unknown `iconPlacement` shows, for the warning's text. */
-  protected get defaultIconPlacement(): MinnowIconPlacement {
+  protected get defaultIconPlacement(): GsIconPlacement {
     return 'start';
   }
 
@@ -147,7 +147,7 @@ export class MinnowDisclosure extends OpenContractMixin(LitElement) {
 
   /**
    * Find-in-page found a match in the closed content (spec, decision D). The browser reveals
-   * it; this is a user action, so the open contract's events fire. If a `minnow-before-open`
+   * it; this is a user action, so the open contract's events fire. If a `gs-before-open`
    * listener cancels, the content is hidden again.
    */
   private readonly handleBeforeMatch = (event: Event): void => {
@@ -214,12 +214,12 @@ export class MinnowDisclosure extends OpenContractMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-disclosure': MinnowDisclosure;
+    'gs-disclosure': GsDisclosure;
   }
   interface HTMLElementEventMap {
-    'minnow-before-open': CustomEvent<MinnowOpenEventDetail>;
-    'minnow-before-close': CustomEvent<MinnowOpenEventDetail>;
-    'minnow-open': CustomEvent<MinnowOpenEventDetail>;
-    'minnow-close': CustomEvent<MinnowOpenEventDetail>;
+    'gs-before-open': CustomEvent<GsOpenEventDetail>;
+    'gs-before-close': CustomEvent<GsOpenEventDetail>;
+    'gs-open': CustomEvent<GsOpenEventDetail>;
+    'gs-close': CustomEvent<GsOpenEventDetail>;
   }
 }

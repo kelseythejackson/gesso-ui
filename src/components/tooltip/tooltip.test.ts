@@ -1,14 +1,14 @@
 import { html, type TemplateResult } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse, resetMouse } from '@web/test-runner-commands';
-import { MinnowTooltip } from './tooltip.js';
+import { GsTooltip } from './tooltip.js';
 import '../button/button.js';
 import '../checkbox/checkbox.js';
-import type { MinnowButton } from '../button/button.js';
-import type { MinnowCheckbox } from '../checkbox/checkbox.js';
+import type { GsButton } from '../button/button.js';
+import type { GsCheckbox } from '../checkbox/checkbox.js';
 
 /** The host's ElementInternals, where the role lives (private in the class). */
-function internalsOf(el: MinnowTooltip): ElementInternals {
+function internalsOf(el: GsTooltip): ElementInternals {
   return (el as unknown as { internals: ElementInternals }).internals;
 }
 
@@ -20,7 +20,7 @@ function describedBy(target: Element): string[] {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Whether the tooltip's popover is showing. */
-const isShown = (el: MinnowTooltip) =>
+const isShown = (el: GsTooltip) =>
   el.shadowRoot!.querySelector('[part="base"]')!.matches(':popover-open');
 
 /** Moves the real mouse to the center of an element. */
@@ -55,14 +55,9 @@ async function keyboardFocus(target: HTMLElement): Promise<void> {
 }
 
 /** Records the open-contract events on a tooltip. */
-function recordEvents(el: MinnowTooltip) {
+function recordEvents(el: GsTooltip) {
   const log: string[] = [];
-  for (const type of [
-    'minnow-before-open',
-    'minnow-before-close',
-    'minnow-open',
-    'minnow-close',
-  ] as const) {
+  for (const type of ['gs-before-open', 'gs-before-close', 'gs-open', 'gs-close'] as const) {
     // Only before-events can be cancelable; after-events never are (open contract).
     el.addEventListener(type, (e) =>
       log.push(`${type}${type.includes('before') && !e.cancelable ? '(not cancelable)' : ''}`),
@@ -76,13 +71,13 @@ const frames = () =>
   new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(undefined))));
 
 /**
- * Tracks document and window listeners and timers created by Minnow code (the tooltip and the
+ * Tracks document and window listeners and timers created by Gesso code (the tooltip and the
  * shared files it uses), told apart from the test's own by the call stack. Listeners count until
  * removed with the same type, function, and capture flag; timers until they run or are cleared.
  */
 function trackResources() {
   const ownCode = /\/(tooltip|anchored-popup|describedby-controller|open-contract)\.ts/;
-  const fromMinnow = () => ownCode.test(new Error().stack ?? '');
+  const fromGesso = () => ownCode.test(new Error().stack ?? '');
   const listeners: { target: string; type: string; fn: unknown; capture: boolean }[] = [];
   const timers = new Set<number>();
   const capture = (o?: boolean | AddEventListenerOptions | EventListenerOptions) =>
@@ -95,7 +90,7 @@ function trackResources() {
     const add = target.addEventListener.bind(target);
     const remove = target.removeEventListener.bind(target);
     target.addEventListener = ((type: string, fn: EventListener, o?: AddEventListenerOptions) => {
-      if (fromMinnow()) listeners.push({ target: name, type, fn, capture: capture(o) });
+      if (fromGesso()) listeners.push({ target: name, type, fn, capture: capture(o) });
       add(type, fn, o);
     }) as typeof target.addEventListener;
     target.removeEventListener = ((type: string, fn: EventListener, o?: EventListenerOptions) => {
@@ -113,7 +108,7 @@ function trackResources() {
   const set = window.setTimeout.bind(window);
   const clear = window.clearTimeout.bind(window);
   window.setTimeout = ((fn: () => void, ms?: number) => {
-    if (!fromMinnow()) return set(fn, ms);
+    if (!fromGesso()) return set(fn, ms);
     const id = set(() => {
       timers.delete(id);
       fn();
@@ -144,19 +139,14 @@ async function setup(extra = '') {
   const wrapper = await fixture<HTMLDivElement>(html`
     <div style="padding: 80px">
       <button id="trigger">Save</button>
-      <minnow-tooltip
-        id="tip"
-        for="trigger"
-        hover-delay="50"
-        close-delay="50"
-        .placement=${'bottom'}
-        >Saves the draft</minnow-tooltip
+      <gs-tooltip id="tip" for="trigger" hover-delay="50" close-delay="50" .placement=${'bottom'}
+        >Saves the draft</gs-tooltip
       >
       <input id="other" />
       ${extra}
     </div>
   `);
-  const tip = wrapper.querySelector<MinnowTooltip>('#tip')!;
+  const tip = wrapper.querySelector<GsTooltip>('#tip')!;
   await tip.updateComplete;
   return {
     wrapper,
@@ -166,19 +156,17 @@ async function setup(extra = '') {
   };
 }
 
-describe('minnow-tooltip', () => {
+describe('gs-tooltip', () => {
   afterEach(async () => {
     await resetMouse();
   });
 
   describe('registration', () => {
     it('registers and renders', async () => {
-      const el = await fixture<MinnowTooltip>(
-        html`<minnow-tooltip>Saves the draft</minnow-tooltip>`,
-      );
-      expect(el).to.be.instanceOf(MinnowTooltip);
+      const el = await fixture<GsTooltip>(html`<gs-tooltip>Saves the draft</gs-tooltip>`);
+      expect(el).to.be.instanceOf(GsTooltip);
       // @open-wc/semantic-dom-diff types `.equal()` as returning a Promise, so await it.
-      await expect(customElements.get('minnow-tooltip')).to.equal(MinnowTooltip);
+      await expect(customElements.get('gs-tooltip')).to.equal(GsTooltip);
       await expect(el.shadowRoot).to.not.equal(null);
     });
   });
@@ -188,22 +176,22 @@ describe('minnow-tooltip', () => {
       [
         'native button',
         html`<div>
-          <button id="t">Save</button><minnow-tooltip for="t">Saves the draft</minnow-tooltip>
+          <button id="t">Save</button><gs-tooltip for="t">Saves the draft</gs-tooltip>
         </div>`,
       ],
       [
-        'minnow-button',
+        'gs-button',
         html`<div>
-          <minnow-button id="t" label="Close"><span aria-hidden="true">×</span></minnow-button>
-          <minnow-tooltip for="t">Closes the panel</minnow-tooltip>
+          <gs-button id="t" label="Close"><span aria-hidden="true">×</span></gs-button>
+          <gs-tooltip for="t">Closes the panel</gs-tooltip>
         </div>`,
       ],
     ];
 
-    it('passes axe closed and open, on a native button and a minnow-button trigger', async () => {
+    it('passes axe closed and open, on a native button and a gs-button trigger', async () => {
       for (const [, template] of triggers) {
         const wrapper = await fixture<HTMLDivElement>(template);
-        const tip = wrapper.querySelector('minnow-tooltip')!;
+        const tip = wrapper.querySelector('gs-tooltip')!;
         await tip.updateComplete;
         await expect(wrapper).to.be.accessible();
         tip.show();
@@ -217,20 +205,18 @@ describe('minnow-tooltip', () => {
   // One test per row of the spec's "Roles, states, and properties" table.
   describe('roles, states, and properties table', () => {
     it('Role: tooltip on the host through ElementInternals', async () => {
-      const el = await fixture<MinnowTooltip>(html`<minnow-tooltip>Tip</minnow-tooltip>`);
+      const el = await fixture<GsTooltip>(html`<gs-tooltip>Tip</gs-tooltip>`);
       await expect(internalsOf(el).role).to.equal('tooltip');
     });
 
     it('Name: none is set (ARIA prohibits naming a tooltip)', async () => {
-      const el = await fixture<MinnowTooltip>(html`<minnow-tooltip>Tip</minnow-tooltip>`);
+      const el = await fixture<GsTooltip>(html`<gs-tooltip>Tip</gs-tooltip>`);
       await expect(internalsOf(el).ariaLabel).to.equal(null);
       await expect(internalsOf(el).ariaLabelledByElements ?? null).to.equal(null);
     });
 
     it('Text: the default slot holds the text inside the shadow popover', async () => {
-      const el = await fixture<MinnowTooltip>(
-        html`<minnow-tooltip>Saves the draft</minnow-tooltip>`,
-      );
+      const el = await fixture<GsTooltip>(html`<gs-tooltip>Saves the draft</gs-tooltip>`);
       const base = el.shadowRoot!.querySelector('[part="base"]')!;
       await expect(base.getAttribute('popover')).to.equal('manual');
       const slot = base.querySelector('slot')!;
@@ -243,25 +229,25 @@ describe('minnow-tooltip', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <button id="save">Save</button
-          ><minnow-tooltip id="tip" for="save">Saves the draft</minnow-tooltip>
+          ><gs-tooltip id="tip" for="save">Saves the draft</gs-tooltip>
         </div>
       `);
-      const tip = wrapper.querySelector('minnow-tooltip')!;
+      const tip = wrapper.querySelector('gs-tooltip')!;
       await tip.updateComplete;
       await expect(tip.open).to.equal(false);
       await expect(describedBy(wrapper.querySelector('#save')!)).to.deep.equal(['tip']);
       await expect(getComputedStyle(tip).display).to.equal('none'); // the host itself is hidden
     });
 
-    it('Description link: a minnow-button trigger links its inner button (across its shadow root)', async () => {
+    it('Description link: a gs-button trigger links its inner button (across its shadow root)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <minnow-button id="close" label="Close"><span aria-hidden="true">×</span></minnow-button>
-          <minnow-tooltip id="tip" for="close">Closes the panel</minnow-tooltip>
+          <gs-button id="close" label="Close"><span aria-hidden="true">×</span></gs-button>
+          <gs-tooltip id="tip" for="close">Closes the panel</gs-tooltip>
         </div>
       `);
-      const button = wrapper.querySelector<MinnowButton>('minnow-button')!;
-      const tip = wrapper.querySelector('minnow-tooltip')!;
+      const button = wrapper.querySelector<GsButton>('gs-button')!;
+      const tip = wrapper.querySelector('gs-tooltip')!;
       await button.updateComplete;
       await tip.updateComplete;
       const inner = button.shadowRoot!.querySelector('[part="base"]')!;
@@ -271,17 +257,17 @@ describe('minnow-tooltip', () => {
       );
     });
 
-    it('Description link: present while open and kept after closing (native and minnow-button)', async () => {
+    it('Description link: present while open and kept after closing (native and gs-button)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <button id="save">Save</button>
-          <minnow-tooltip id="tip-a" for="save">Saves the draft</minnow-tooltip>
-          <minnow-button id="close" label="Close"><span aria-hidden="true">×</span></minnow-button>
-          <minnow-tooltip id="tip-b" for="close">Closes the panel</minnow-tooltip>
+          <gs-tooltip id="tip-a" for="save">Saves the draft</gs-tooltip>
+          <gs-button id="close" label="Close"><span aria-hidden="true">×</span></gs-button>
+          <gs-tooltip id="tip-b" for="close">Closes the panel</gs-tooltip>
         </div>
       `);
-      const [a, b] = [...wrapper.querySelectorAll('minnow-tooltip')];
-      const button = wrapper.querySelector<MinnowButton>('minnow-button')!;
+      const [a, b] = [...wrapper.querySelectorAll('gs-tooltip')];
+      const button = wrapper.querySelector<GsButton>('gs-button')!;
       await button.updateComplete;
       await Promise.all([a.updateComplete, b.updateComplete]);
       const targets = [
@@ -302,16 +288,16 @@ describe('minnow-tooltip', () => {
       }
     });
 
-    it('Description link: a minnow-checkbox trigger links its inner input', async () => {
+    it('Description link: a gs-checkbox trigger links its inner input', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <minnow-checkbox id="terms">Accept</minnow-checkbox>
-          <minnow-tooltip id="tip" for="terms">Required to continue</minnow-tooltip>
+          <gs-checkbox id="terms">Accept</gs-checkbox>
+          <gs-tooltip id="tip" for="terms">Required to continue</gs-tooltip>
         </div>
       `);
-      const checkbox = wrapper.querySelector<MinnowCheckbox>('minnow-checkbox')!;
+      const checkbox = wrapper.querySelector<GsCheckbox>('gs-checkbox')!;
       await checkbox.updateComplete;
-      await wrapper.querySelector('minnow-tooltip')!.updateComplete;
+      await wrapper.querySelector('gs-tooltip')!.updateComplete;
       const input = checkbox.shadowRoot!.querySelector('[part="control"]')!;
       await expect(describedBy(input)).to.deep.equal(['tip']);
     });
@@ -321,11 +307,11 @@ describe('minnow-tooltip', () => {
         <div>
           <button id="del" aria-describedby="hint">Delete</button>
           <p id="hint">Cannot be undone.</p>
-          <minnow-tooltip id="tip" for="del">Deletes the file</minnow-tooltip>
+          <gs-tooltip id="tip" for="del">Deletes the file</gs-tooltip>
         </div>
       `);
       const button = wrapper.querySelector('#del')!;
-      const tip = wrapper.querySelector('minnow-tooltip')!;
+      const tip = wrapper.querySelector('gs-tooltip')!;
       await tip.updateComplete;
       await expect(describedBy(button)).to.deep.equal(['hint', 'tip']);
       tip.remove();
@@ -337,10 +323,10 @@ describe('minnow-tooltip', () => {
         <div>
           <button id="one">One</button><button id="two">Two</button
           ><button id="three">Three</button>
-          <minnow-tooltip id="tip" for="one">Tip</minnow-tooltip>
+          <gs-tooltip id="tip" for="one">Tip</gs-tooltip>
         </div>
       `);
-      const tip = wrapper.querySelector('minnow-tooltip')!;
+      const tip = wrapper.querySelector('gs-tooltip')!;
       const [one, two, three] = ['#one', '#two', '#three'].map((s) => wrapper.querySelector(s)!);
       await tip.updateComplete;
       await expect([describedBy(one), describedBy(two)]).to.deep.equal([['tip'], []]);
@@ -354,23 +340,21 @@ describe('minnow-tooltip', () => {
     });
 
     it('Description link: no trigger, no link; an unknown id resolves to null', async () => {
-      const el = await fixture<MinnowTooltip>(
-        html`<minnow-tooltip for="missing">Tip</minnow-tooltip>`,
-      );
+      const el = await fixture<GsTooltip>(html`<gs-tooltip for="missing">Tip</gs-tooltip>`);
       await expect(el.trigger).to.equal(null);
     });
 
     it('Visibility: the popover is hidden while closed', async () => {
-      const el = await fixture<MinnowTooltip>(html`<minnow-tooltip>Tip</minnow-tooltip>`);
+      const el = await fixture<GsTooltip>(html`<gs-tooltip>Tip</gs-tooltip>`);
       const base = el.shadowRoot!.querySelector('[part="base"]')!;
       await expect(base.matches(':popover-open')).to.equal(false);
     });
 
     it('Host semantics: never sprouts role or aria-* attributes on the tooltip host', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
-        <div><button id="b">B</button><minnow-tooltip for="b">Tip</minnow-tooltip></div>
+        <div><button id="b">B</button><gs-tooltip for="b">Tip</gs-tooltip></div>
       `);
-      const tip = wrapper.querySelector('minnow-tooltip')!;
+      const tip = wrapper.querySelector('gs-tooltip')!;
       await tip.updateComplete;
       const sprouted = tip.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-'));
       await expect(sprouted).to.deep.equal([]);
@@ -428,15 +412,15 @@ describe('minnow-tooltip', () => {
       await expect(tip.open).to.equal(false); // the pointer is still there; no reopen
     });
 
-    it('Tab to a minnow-button trigger: opens it; focus stays in the trigger', async () => {
+    it('Tab to a gs-button trigger: opens it; focus stays in the trigger', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div style="padding: 80px">
-          <minnow-button id="t">Save</minnow-button>
-          <minnow-tooltip for="t">Saves the draft</minnow-tooltip>
+          <gs-button id="t">Save</gs-button>
+          <gs-tooltip for="t">Saves the draft</gs-tooltip>
         </div>
       `);
-      const button = wrapper.querySelector<MinnowButton>('minnow-button')!;
-      const tip = wrapper.querySelector('minnow-tooltip')!;
+      const button = wrapper.querySelector<GsButton>('gs-button')!;
+      const tip = wrapper.querySelector('gs-tooltip')!;
       await button.updateComplete;
       await keyboardFocus(button);
       await tip.updateComplete;
@@ -496,7 +480,7 @@ describe('minnow-tooltip', () => {
     });
 
     it('B1: the default hover delay is 500 ms; keyboard focus 0 ms; close grace 150 ms', async () => {
-      const el = await fixture<MinnowTooltip>(html`<minnow-tooltip>Tip</minnow-tooltip>`);
+      const el = await fixture<GsTooltip>(html`<gs-tooltip>Tip</gs-tooltip>`);
       await expect([el.hoverDelay, el.focusDelay, el.closeDelay]).to.deep.equal([500, 0, 150]);
       el.setAttribute('hover-delay', '900');
       await expect(el.hoverDelay).to.equal(900);
@@ -570,13 +554,11 @@ describe('minnow-tooltip', () => {
     it('B9: opening a tooltip closes any other at once', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div style="padding: 80px">
-          <button id="a">A</button
-          ><minnow-tooltip id="ta" for="a" hover-delay="0">Tip A</minnow-tooltip>
-          <button id="b">B</button
-          ><minnow-tooltip id="tb" for="b" hover-delay="0">Tip B</minnow-tooltip>
+          <button id="a">A</button><gs-tooltip id="ta" for="a" hover-delay="0">Tip A</gs-tooltip>
+          <button id="b">B</button><gs-tooltip id="tb" for="b" hover-delay="0">Tip B</gs-tooltip>
         </div>
       `);
-      const [ta, tb] = [...wrapper.querySelectorAll('minnow-tooltip')];
+      const [ta, tb] = [...wrapper.querySelectorAll('gs-tooltip')];
       await keyboardFocus(wrapper.querySelector<HTMLButtonElement>('#a')!);
       await expect([ta.open, tb.open]).to.deep.equal([true, false]);
       await keyboardFocus(wrapper.querySelector<HTMLButtonElement>('#b')!);
@@ -617,13 +599,13 @@ describe('minnow-tooltip', () => {
         <div>
           <dialog id="dlg">
             <button id="in-dialog">Save</button>
-            <minnow-tooltip for="in-dialog">Saves the draft</minnow-tooltip>
+            <gs-tooltip for="in-dialog">Saves the draft</gs-tooltip>
           </dialog>
         </div>
       `);
       const dialog = wrapper.querySelector('dialog')!;
       dialog.showModal();
-      const tip = wrapper.querySelector('minnow-tooltip')!;
+      const tip = wrapper.querySelector('gs-tooltip')!;
       await keyboardFocus(wrapper.querySelector<HTMLButtonElement>('#in-dialog')!);
       await tip.updateComplete;
       await expect(tip.open).to.equal(true);
@@ -656,11 +638,11 @@ describe('minnow-tooltip', () => {
         <div style="block-size: 200px; overflow: auto; margin: 100px 200px">
           <div style="block-size: 60px"></div>
           <button id="t">Save</button>
-          <minnow-tooltip for="t" placement="end">Saves the draft</minnow-tooltip>
+          <gs-tooltip for="t" placement="end">Saves the draft</gs-tooltip>
           <div style="block-size: 1000px"></div>
         </div>
       `);
-      const tip = wrapper.querySelector('minnow-tooltip')!;
+      const tip = wrapper.querySelector('gs-tooltip')!;
       const trigger = wrapper.querySelector('button')!;
       tip.show();
       await tip.updateComplete;
@@ -681,11 +663,11 @@ describe('minnow-tooltip', () => {
         <div style="block-size: 200px; overflow: auto; margin: 100px 200px">
           <div style="block-size: 60px"></div>
           <button id="t">Save</button>
-          <minnow-tooltip for="t" placement="end">Saves the draft</minnow-tooltip>
+          <gs-tooltip for="t" placement="end">Saves the draft</gs-tooltip>
           <div style="block-size: 1000px"></div>
         </div>
       `);
-      const tip = wrapper.querySelector('minnow-tooltip')!;
+      const tip = wrapper.querySelector('gs-tooltip')!;
       tip.show();
       await tip.updateComplete;
       const base = tip.shadowRoot!.querySelector('[part="base"]')!;
@@ -712,42 +694,37 @@ describe('minnow-tooltip', () => {
       await wait(120);
       await moveAway();
       await wait(150);
-      await expect(log).to.deep.equal([
-        'minnow-before-open',
-        'minnow-open',
-        'minnow-before-close',
-        'minnow-close',
-      ]);
+      await expect(log).to.deep.equal(['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close']);
     });
 
-    it('Escape fires a non-cancelable minnow-before-close, and canceling cannot stop it (decision G)', async () => {
+    it('Escape fires a non-cancelable gs-before-close, and canceling cannot stop it (decision G)', async () => {
       const { tip, trigger } = await setup();
       const log = recordEvents(tip);
-      tip.addEventListener('minnow-before-close', (e) => e.preventDefault());
+      tip.addEventListener('gs-before-close', (e) => e.preventDefault());
       await keyboardFocus(trigger);
       await tip.updateComplete;
       await sendKeys({ press: 'Escape' });
       await expect(tip.open).to.equal(false);
       await expect(log).to.deep.equal([
-        'minnow-before-open',
-        'minnow-open',
-        'minnow-before-close(not cancelable)',
-        'minnow-close',
+        'gs-before-open',
+        'gs-open',
+        'gs-before-close(not cancelable)',
+        'gs-close',
       ]);
     });
 
-    it('canceling minnow-before-close keeps it open for pointer leave and blur', async () => {
+    it('canceling gs-before-close keeps it open for pointer leave and blur', async () => {
       const { tip, trigger, other } = await setup();
-      tip.addEventListener('minnow-before-close', (e) => e.preventDefault());
+      tip.addEventListener('gs-before-close', (e) => e.preventDefault());
       await keyboardFocus(trigger);
       await tip.updateComplete;
       other.focus();
       await expect(tip.open).to.equal(true);
     });
 
-    it('canceling minnow-before-open keeps it closed', async () => {
+    it('canceling gs-before-open keeps it closed', async () => {
       const { tip, trigger } = await setup();
-      tip.addEventListener('minnow-before-open', (e) => e.preventDefault());
+      tip.addEventListener('gs-before-open', (e) => e.preventDefault());
       await keyboardFocus(trigger);
       await expect(tip.open).to.equal(false);
     });
@@ -763,7 +740,7 @@ describe('minnow-tooltip', () => {
       tip.open = false;
       await tip.updateComplete;
       await expect(log).to.deep.equal([]);
-      const loose = await fixture<MinnowTooltip>(html`<minnow-tooltip>No trigger</minnow-tooltip>`);
+      const loose = await fixture<GsTooltip>(html`<gs-tooltip>No trigger</gs-tooltip>`);
       loose.show();
       loose.open = true;
       await loose.updateComplete;
@@ -777,10 +754,10 @@ describe('minnow-tooltip', () => {
       await expect(tip.hasAttribute('open')).to.equal(true);
     });
 
-    it('Rule 2: minnow-open fires once it is shown and positioned; minnow-close once hidden', async () => {
+    it('Rule 2: gs-open fires once it is shown and positioned; gs-close once hidden', async () => {
       const { tip, trigger, other } = await setup();
       const seen: string[] = [];
-      tip.addEventListener('minnow-open', () => {
+      tip.addEventListener('gs-open', () => {
         const [t, b] = [trigger, tip.shadowRoot!.querySelector('[part="base"]')!].map((e) =>
           e.getBoundingClientRect(),
         );
@@ -788,14 +765,14 @@ describe('minnow-tooltip', () => {
         const gap = Math.round(b.top - t.bottom);
         seen.push(`open shown=${isShown(tip)} below=${gap >= 0 && gap <= 4}`);
       });
-      tip.addEventListener('minnow-close', () => seen.push(`close shown=${isShown(tip)}`));
+      tip.addEventListener('gs-close', () => seen.push(`close shown=${isShown(tip)}`));
       await keyboardFocus(trigger);
       other.focus();
       await expect(seen).to.deep.equal(['open shown=true below=true', 'close shown=false']);
     });
 
     it('Rule 6: without a trigger, toggle() and toggle(true) return false and it stays closed', async () => {
-      const loose = await fixture<MinnowTooltip>(html`<minnow-tooltip>No trigger</minnow-tooltip>`);
+      const loose = await fixture<GsTooltip>(html`<gs-tooltip>No trigger</gs-tooltip>`);
       await expect([loose.toggle(), loose.toggle(true)]).to.deep.equal([false, false]);
       await loose.updateComplete;
       await expect([loose.open, loose.hasAttribute('open')]).to.deep.equal([false, false]);
@@ -913,12 +890,12 @@ describe('minnow-tooltip', () => {
         <div>
           <div style="overflow: hidden; inline-size: 80px; block-size: 30px; margin: 120px">
             <button id="t">Save</button>
-            <minnow-tooltip for="t">Saves the draft to your account</minnow-tooltip>
+            <gs-tooltip for="t">Saves the draft to your account</gs-tooltip>
           </div>
           <div style="position: fixed; inset: 0; z-index: 2147483647"></div>
         </div>
       `);
-      const tip = wrapper.querySelector('minnow-tooltip')!;
+      const tip = wrapper.querySelector('gs-tooltip')!;
       tip.show();
       await tip.updateComplete;
       const base = tip.shadowRoot!.querySelector('[part="base"]')!;
@@ -930,21 +907,21 @@ describe('minnow-tooltip', () => {
       ).to.equal(true);
     });
 
-    it('anchors to a trigger inside another shadow root (minnow-button)', async () => {
+    it('anchors to a trigger inside another shadow root (gs-button)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div style="padding: 80px">
-          <minnow-button id="t">Save</minnow-button>
-          <minnow-tooltip for="t" placement="bottom">Saves the draft</minnow-tooltip>
+          <gs-button id="t">Save</gs-button>
+          <gs-tooltip for="t" placement="bottom">Saves the draft</gs-tooltip>
         </div>
       `);
-      const button = wrapper.querySelector<MinnowButton>('minnow-button')!;
-      const tip = wrapper.querySelector('minnow-tooltip')!;
+      const button = wrapper.querySelector<GsButton>('gs-button')!;
+      const tip = wrapper.querySelector('gs-tooltip')!;
       await button.updateComplete;
       tip.show();
       await tip.updateComplete;
       const t = button.getBoundingClientRect();
       const b = tip.shadowRoot!.querySelector('[part="base"]')!.getBoundingClientRect();
-      // Offset fallback var(--minnow-space-1) is undefined without the token sheet: no margin.
+      // Offset fallback var(--gs-space-1) is undefined without the token sheet: no margin.
       expect(Math.round(b.top - t.bottom)).to.be.within(0, 4);
       expect(Math.abs(t.left + t.width / 2 - (b.left + b.width / 2))).to.be.below(1);
     });
@@ -954,12 +931,12 @@ describe('minnow-tooltip', () => {
       // (found on the docs site with an icon-only Menu Button).
       const wrapper = await fixture<HTMLDivElement>(html`
         <div style="display: flex; flex-direction: column; inline-size: 400px; padding: 80px">
-          <minnow-button id="t">Save</minnow-button>
-          <minnow-tooltip for="t" placement="bottom">Saves the draft</minnow-tooltip>
+          <gs-button id="t">Save</gs-button>
+          <gs-tooltip for="t" placement="bottom">Saves the draft</gs-tooltip>
         </div>
       `);
-      const host = wrapper.querySelector<MinnowButton>('minnow-button')!;
-      const tip = wrapper.querySelector('minnow-tooltip')!;
+      const host = wrapper.querySelector<GsButton>('gs-button')!;
+      const tip = wrapper.querySelector('gs-tooltip')!;
       await host.updateComplete;
       const control = host.shadowRoot!.querySelector('button')!.getBoundingClientRect();
       await expect(Math.round(host.getBoundingClientRect().width)).to.equal(400);
@@ -984,7 +961,7 @@ describe('minnow-tooltip', () => {
       // the real token values through prefers-reduced-motion.
       const still = document.createElement('style');
       still.textContent =
-        ':root { --minnow-motion-duration-short: 0s; --minnow-motion-duration-medium: 0s; }';
+        ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
       document.head.append(still);
     });
 
@@ -1010,7 +987,7 @@ describe('minnow-tooltip', () => {
       return (hi + 0.05) / (lo + 0.05);
     }
 
-    const base = (el: MinnowTooltip) => el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
+    const base = (el: GsTooltip) => el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
     const rect = (el: Element) => el.getBoundingClientRect();
 
     /** An open tooltip on a trigger placed in the middle of the viewport. */
@@ -1021,10 +998,10 @@ describe('minnow-tooltip', () => {
           style="position: fixed; inset-block-start: 250px; inset-inline-start: 300px"
         >
           <button id="t">Save</button>
-          <minnow-tooltip for="t" placement=${placement}>${text}</minnow-tooltip>
+          <gs-tooltip for="t" placement=${placement}>${text}</gs-tooltip>
         </div>
       `);
-      const tip = wrapper.querySelector('minnow-tooltip')!;
+      const tip = wrapper.querySelector('gs-tooltip')!;
       tip.show();
       await tip.updateComplete;
       return { tip, trigger: wrapper.querySelector('button')! };
@@ -1044,11 +1021,11 @@ describe('minnow-tooltip', () => {
         cs.paddingLeft,
         cs.maxWidth,
       ]).to.deep.equal([
-        'rgb(29, 33, 32)',
+        'rgb(32, 29, 49)',
         'rgb(255, 255, 255)',
         '1px',
         'solid',
-        'rgb(29, 33, 32)',
+        'rgb(32, 29, 49)',
         '6px',
         '4px',
         '8px',
@@ -1059,8 +1036,8 @@ describe('minnow-tooltip', () => {
 
     it('component tokens override the defaults', async () => {
       const { tip } = await openTip();
-      tip.style.setProperty('--minnow-tooltip-bg', 'rgb(1, 2, 3)');
-      tip.style.setProperty('--minnow-tooltip-max-inline-size', '100px');
+      tip.style.setProperty('--gs-tooltip-bg', 'rgb(1, 2, 3)');
+      tip.style.setProperty('--gs-tooltip-max-inline-size', '100px');
       await expect(getComputedStyle(base(tip)).backgroundColor).to.equal('rgb(1, 2, 3)');
       await expect(getComputedStyle(base(tip)).maxWidth).to.equal('100px');
     });
@@ -1123,10 +1100,10 @@ describe('minnow-tooltip', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div style="position: fixed; inset-block-start: 0; inset-inline-start: 300px">
           <button id="t">Save</button>
-          <minnow-tooltip for="t">Saves the draft</minnow-tooltip>
+          <gs-tooltip for="t">Saves the draft</gs-tooltip>
         </div>
       `);
-      const tip = wrapper.querySelector('minnow-tooltip')!;
+      const tip = wrapper.querySelector('gs-tooltip')!;
       tip.show();
       await tip.updateComplete;
       const [t, b] = [rect(wrapper.querySelector('button')!), rect(base(tip))];

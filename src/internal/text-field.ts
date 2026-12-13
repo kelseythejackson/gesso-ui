@@ -26,7 +26,7 @@ export { errorIcon, optionalString } from './field.js';
  * Marks a host whose field blocks implicit submission, as a native text or number field does
  * (HTML: a form submits on Enter with no submit button only when it has one such field).
  */
-export const blocksImplicitSubmission = Symbol('minnow.blocksImplicitSubmission');
+export const blocksImplicitSubmission = Symbol('gesso.blocksImplicitSubmission');
 
 /**
  * Runs `action` once `event` has reached every listener (a one-time `window` listener), unless a
@@ -46,14 +46,14 @@ export function whenKeyUnhandled(event: KeyboardEvent, action: () => void): void
 
 /**
  * Clicks the form's default button (its first submit button, counting
- * `<minnow-button type="submit">`) unless it is disabled. Returns whether the form has one, so a
+ * `<gs-button type="submit">`) unless it is disabled. Returns whether the form has one, so a
  * caller knows whether to fall back to its own rule.
  */
 export function clickDefaultButton(form: HTMLFormElement): boolean {
   const owned = (el: Element) => (el as Element & { form?: HTMLFormElement | null }).form === form;
   const submitter = [
     ...form.ownerDocument.querySelectorAll<HTMLElement>(
-      'button, input[type="submit" i], input[type="image" i], minnow-button',
+      'button, input[type="submit" i], input[type="image" i], gs-button',
     ),
   ].find((el) => {
     if (!owned(el)) return false;
@@ -65,7 +65,7 @@ export function clickDefaultButton(form: HTMLFormElement): boolean {
   const disabled =
     (submitter as HTMLElement & { disabled?: boolean }).disabled === true ||
     submitter.matches(':disabled');
-  // A <minnow-button> forwards a click on its host to its inner button, so it activates like a
+  // A <gs-button> forwards a click on its host to its inner button, so it activates like a
   // native one.
   if (!disabled) submitter.click();
   return true;

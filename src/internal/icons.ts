@@ -3,13 +3,13 @@ import type { SVGTemplateResult, TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
 /**
- * Minnow's built-in icon set (icon.spec.md decision E, amendments V1–V3; drawings in
+ * Gesso's built-in icon set (icon.spec.md decision E, amendments V1–V3; drawings in
  * icon.visual.md section 2.5 and the Figma "Icon – spec mockup" page). House style: 16×16 viewBox,
  * stroke 1.5, round caps and joins, no fill, `currentColor`. Marks that must read as dots, and
  * `play`, are filled shapes with no stroke.
  *
- * `minnow-icon` renders these by name; components render the templates directly (no
- * `<minnow-icon>` element inside them) and move over one at a time. Replaces `tone-icons.ts` once
+ * `gs-icon` renders these by name; components render the templates directly (no
+ * `<gs-icon>` element inside them) and move over one at a time. Replaces `tone-icons.ts` once
  * Alert, Toast, and Tag have moved.
  */
 export const ICON_NAMES = [
@@ -45,10 +45,10 @@ export const ICON_NAMES = [
 ] as const;
 
 /** A built-in icon's name. */
-export type MinnowIconName = (typeof ICON_NAMES)[number];
+export type GsIconName = (typeof ICON_NAMES)[number];
 
 /** Directional icons, flipped in right-to-left (decision G). `play` keeps its direction. */
-export const MIRRORED_ICONS: ReadonlySet<MinnowIconName> = new Set<MinnowIconName>([
+export const MIRRORED_ICONS: ReadonlySet<GsIconName> = new Set<GsIconName>([
   'chevron-start',
   'chevron-end',
   'arrow-start',
@@ -58,14 +58,14 @@ export const MIRRORED_ICONS: ReadonlySet<MinnowIconName> = new Set<MinnowIconNam
 ]);
 
 /** True for a name in the built-in set. */
-export function isIconName(name: string): name is MinnowIconName {
+export function isIconName(name: string): name is GsIconName {
   return (ICON_NAMES as readonly string[]).includes(name);
 }
 
 const EYE = svg`<path d="M1.5 8C3.3 4.7 5.6 3 8 3s4.7 1.7 6.5 5c-1.8 3.3-4.1 5-6.5 5S3.3 11.3 1.5 8z" /><circle cx="8" cy="8" r="2" />`;
 
 /** The shapes inside each icon's `<svg>`. */
-const SHAPES: Record<MinnowIconName, SVGTemplateResult> = {
+const SHAPES: Record<GsIconName, SVGTemplateResult> = {
   check: svg`<path d="M3.5 8.5l3 3 6-7" />`,
   close: svg`<path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />`,
   plus: svg`<path d="M3.5 8h9M8 3.5v9" />`,
@@ -107,12 +107,9 @@ export interface IconTemplateOptions {
 
 /**
  * A built-in icon as a decorative `<svg>`: `aria-hidden="true"` and `focusable="false"`. The
- * caller names the control or message it sits in; a named icon is `minnow-icon`'s `label`.
+ * caller names the control or message it sits in; a named icon is `gs-icon`'s `label`.
  */
-export function iconTemplate(
-  name: MinnowIconName,
-  options: IconTemplateOptions = {},
-): TemplateResult {
+export function iconTemplate(name: GsIconName, options: IconTemplateOptions = {}): TemplateResult {
   return html`<svg
     part=${ifDefined(options.part)}
     aria-hidden="true"

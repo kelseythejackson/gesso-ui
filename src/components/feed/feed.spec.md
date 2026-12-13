@@ -1,4 +1,4 @@
-# `minnow-feed` specification
+# `gs-feed` specification
 
 **Status:** Stage 8 done 2026-11-30 (docs page, site entry, changeset; examples checked in the docs site); Stage 9 plan and test page (`demos/feed-example.html`) written 2026-11-30, manual results pending; Stage 10 dry run 2026-11-30 (one item open: Stage 9); section 5 updated 2026-11-30
 **Approval:** Kelsey Jackson, 2026-11-30, in chat: "Approve as drafted" (decisions A–I, each the
@@ -39,7 +39,7 @@ its spec says "Cards in an infinite stream belong in a feed". A feed of cards is
 use. Card's role and states live in its own `ElementInternals`, which Feed cannot reach, so
 Feed needs a package-internal hook on its articles (as Breadcrumb has with
 `setImpliedCurrent`) to set their position, set size, and focusability. Stage 2 decides whether
-Feed's children are `<minnow-card article>` directly, a new `<minnow-feed-item>` around any
+Feed's children are `<gs-card article>` directly, a new `<gs-feed-item>` around any
 content, or both.
 
 ## Deviations
@@ -48,9 +48,9 @@ content, or both.
 | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | Control + Home moves to the nearest focusable element before the feed, not the first element inside it | The pattern's wording ("before the feed") leaves the feed, as Control + End does; the example's choice keeps focus inside, which Page Up already covers | Decision G; Stage 5 tests                          |
 | No nested feeds and no key for them (Alt + Page Down)                                                  | Optional in APG; nested feeds are a known limit for now                                                                                                 | Decision G; `feed.docs.md`, Known limits           |
-| Articles are `<minnow-card>` only                                                                      | Card gives the heading-first structure, the article role, and the hook; other content goes in a card                                                    | Decision A; one console warning for other children |
+| Articles are `<gs-card>` only                                                                          | Card gives the heading-first structure, the article role, and the hook; other content goes in a card                                                    | Decision A; one console warning for other children |
 | Set size is −1 until `complete` unless `total` is set                                                  | The example sets the loaded count, which reads as "3 of 3" while more are coming; the pattern allows −1 for an unknown total                            | Decision C; Stage 4 and 7 tests                    |
-| Scrolling asks for more only after the reader has scrolled                                             | A feed whose end is in view when the page loads would otherwise fire `minnow-load` with no user action (CLAUDE.md 6)                                    | Stage 5: "not on page load" test                   |
+| Scrolling asks for more only after the reader has scrolled                                             | A feed whose end is in view when the page loads would otherwise fire `gs-load` with no user action (CLAUDE.md 6)                                        | Stage 5: "not on page load" test                   |
 | A "Load more" button after the feed is recommended in the docs                                         | Not in APG; gives keyboard, switch, and touch users a way to choose when more loads and to reach what follows                                           | Decision B; docs loading example                   |
 
 ## Roles, states, and properties
@@ -124,7 +124,7 @@ take them back); nested feeds are reached with Tab, or a key such as Alt + Page 
 - Branch: **B, roles and states through `ElementInternals`** (CLAUDE.md 3.3): no native element
   gives the feed role, position, or set size.
   - Feed host: `role="feed"`, its name, and `aria-busy`, through its own internals.
-  - Each article: a light-DOM `<minnow-card>` (decision A). Feed sets the card's `article` role,
+  - Each article: a light-DOM `<gs-card>` (decision A). Feed sets the card's `article` role,
     position, set size, description, and `tabindex="0"` through a package-internal symbol hook
     on Card (`[feedArticle](state)`), as Breadcrumb sets `setImpliedCurrent` on its items. Card
     keeps owning its internals; nothing is set as an attribute except `tabindex`, which the
@@ -140,29 +140,29 @@ take them back); nested feeds are reached with Tab, or a key such as Alt + Page 
 
 ## API
 
-### `minnow-feed` properties and attributes
+### `gs-feed` properties and attributes
 
-| Property        | Attribute        | Type                  | Default | Reflects | Description                                                                                         |
-| --------------- | ---------------- | --------------------- | ------- | -------- | --------------------------------------------------------------------------------------------------- |
-| `label`         | `label`          | `string \| undefined` | none    | No       | The feed's name, when there is no visible title (decision F)                                        |
-| `labelledby`    | `labelledby`     | `string \| undefined` | none    | No       | ID of the visible title outside the feed, in the same tree; wins over `label`                       |
-| `total`         | `total`          | `number \| undefined` | none    | No       | The total number of articles, when known: each article's set size (decision C)                      |
-| `complete`      | `complete`       | `boolean`             | `false` | Yes      | No more articles will load: no more `minnow-load` events, and the set size becomes the loaded count |
-| `busy`          | `busy`           | `boolean`             | `false` | Yes      | Articles are being added or removed: `aria-busy` (decision E)                                       |
-| `loadThreshold` | `load-threshold` | `number`              | `2`     | No       | `minnow-load` fires when focus or scrolling reaches this many articles from the end (decision B)    |
-| `articles`      | none             | `MinnowCard[]`        | `[]`    | n/a      | Read-only: the cards, in order                                                                      |
+| Property        | Attribute        | Type                  | Default | Reflects | Description                                                                                     |
+| --------------- | ---------------- | --------------------- | ------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `label`         | `label`          | `string \| undefined` | none    | No       | The feed's name, when there is no visible title (decision F)                                    |
+| `labelledby`    | `labelledby`     | `string \| undefined` | none    | No       | ID of the visible title outside the feed, in the same tree; wins over `label`                   |
+| `total`         | `total`          | `number \| undefined` | none    | No       | The total number of articles, when known: each article's set size (decision C)                  |
+| `complete`      | `complete`       | `boolean`             | `false` | Yes      | No more articles will load: no more `gs-load` events, and the set size becomes the loaded count |
+| `busy`          | `busy`           | `boolean`             | `false` | Yes      | Articles are being added or removed: `aria-busy` (decision E)                                   |
+| `loadThreshold` | `load-threshold` | `number`              | `2`     | No       | `gs-load` fires when focus or scrolling reaches this many articles from the end (decision B)    |
+| `articles`      | none             | `GsCard[]`            | `[]`    | n/a      | Read-only: the cards, in order                                                                  |
 
 Method: `update(change: () => void | Promise<void>): Promise<void>`: sets `busy`, runs the
 change (append, remove), and clears `busy` when it finishes or throws (decision E).
 
 ### Events
 
-| Event         | Detail               | Cancelable | Fired when                                                                                                                                           |
-| ------------- | -------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `minnow-load` | `{ loaded: number }` | No         | Focus moves into, or scrolling reveals, an article within `load-threshold` of the end; not while `busy` or `complete`; once per new end (decision B) |
+| Event     | Detail               | Cancelable | Fired when                                                                                                                                           |
+| --------- | -------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gs-load` | `{ loaded: number }` | No         | Focus moves into, or scrolling reveals, an article within `load-threshold` of the end; not while `busy` or `complete`; once per new end (decision B) |
 
-The feed doesn't fetch: the page listens for `minnow-load`, fetches, and appends cards
-(through `update()`). It is a `minnow-` event with `bubbles` and `composed`, fired by user
+The feed doesn't fetch: the page listens for `gs-load`, fetches, and appends cards
+(through `update()`). It is a `gs-` event with `bubbles` and `composed`, fired by user
 action (focus, scrolling), never by code changes.
 
 ### Keyboard
@@ -173,9 +173,9 @@ inside an article uses (a slider's Page Up, a text field) stays with that widget
 
 ### Slots
 
-| Slot      | Purpose                        | Notes                                                                                      |
-| --------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
-| (default) | The articles: `<minnow-card>`s | Other children are ignored by the feed (not numbered) and warned about once in the console |
+| Slot      | Purpose                    | Notes                                                                                      |
+| --------- | -------------------------- | ------------------------------------------------------------------------------------------ |
+| (default) | The articles: `<gs-card>`s | Other children are ignored by the feed (not numbered) and warned about once in the console |
 
 ### Parts
 
@@ -185,9 +185,9 @@ inside an article uses (a slider's Page Up, a text field) stays with that widget
 
 ### Tokens
 
-| Component token     | Semantic fallback  | Used for               |
-| ------------------- | ------------------ | ---------------------- |
-| `--minnow-feed-gap` | `--minnow-space-4` | Space between articles |
+| Component token | Semantic fallback | Used for               |
+| --------------- | ----------------- | ---------------------- |
+| `--gs-feed-gap` | `--gs-space-4`    | Space between articles |
 
 ### Card change (non-breaking, decision H)
 
@@ -195,7 +195,7 @@ inside an article uses (a slider's Page Up, a text field) stays with that widget
   `article` attribute), `ariaPosInSet`, `ariaSetSize`, `ariaDescribedByElements` (the body),
   `tabindex="0"`; `null` restores the card's own state when it leaves a feed.
 - A focus ring: `:host(:focus-visible)` outline from new tokens
-  `--minnow-card-focus-ring-color` / `-width` / `-offset` (falling back to the focus-ring
+  `--gs-card-focus-ring-color` / `-width` / `-offset` (falling back to the focus-ring
   tokens), so a focused article shows where the reader is. A card is only focusable in a feed
   (or when an author adds `tabindex`).
 
@@ -208,8 +208,8 @@ None.
 - `feed.ts`: every approved property, typed (`label`, `labelledby`, `total` as a number or
   undefined, `complete`, `busy`, `load-threshold`), the read-only `articles` (the card children,
   in order), the busy method, and the `feed` role set through internals in a module function
-  (manifest rule, CLAUDE.md section 5). Exported from `minnow` and `minnow/feed`, with the
-  `MinnowLoadEventDetail` type.
+  (manifest rule, CLAUDE.md section 5). Exported from `gesso` and `gesso/feed`, with the
+  `GsLoadEventDetail` type.
 - **Departure for reviewer sign-off:** the approved `update(change)` method is named
   `updateArticles(change)`. `update()` is Lit's own render-lifecycle method on every Lit element,
   so the approved name can't be used without breaking rendering.
@@ -244,17 +244,17 @@ None.
 
 One test per keyboard row, with real key events in Chromium, Firefox, and WebKit:
 
-| Key             | Tests                                                                                                                       |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Page Down       | Next article, from the article or from a link inside it; on the last article, asks for more (`minnow-load`) and focus stays |
-| Page Up         | Previous article; on the first, focus stays                                                                                 |
-| Control + End   | The nearest focusable element after the feed, including a Minnow component (focus delegated inside it)                      |
-| Control + Home  | The nearest focusable element before the feed                                                                               |
-| Kept by widgets | A text field in an article keeps Page keys; a slider in an article (which handles them) keeps them                          |
+| Key             | Tests                                                                                                                   |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Page Down       | Next article, from the article or from a link inside it; on the last article, asks for more (`gs-load`) and focus stays |
+| Page Up         | Previous article; on the first, focus stays                                                                             |
+| Control + End   | The nearest focusable element after the feed, including a Gesso component (focus delegated inside it)                   |
+| Control + Home  | The nearest focusable element before the feed                                                                           |
+| Kept by widgets | A text field in an article keeps Page keys; a slider in an article (which handles them) keeps them                      |
 
 Also: Tab reaches each article (then what is inside it).
 
-**Loading:** `minnow-load` fires once when focus reaches the last `load-threshold` articles, with
+**Loading:** `gs-load` fires once when focus reaches the last `load-threshold` articles, with
 the loaded count, and again only after more articles arrive; Page Down on the last article asks;
 never while `busy` or once `complete`; not just because the end is in view when the page loads
 (CLAUDE.md 6: user action only); when the user scrolls the end into view.
@@ -270,20 +270,20 @@ last articles, armed by the first scroll, wheel, or touch move.
 
 ## Stage 6 results (2026-11-30)
 
-- **Feed:** a stack of cards with `--minnow-feed-gap` (`--minnow-space-4`); nothing else to draw,
+- **Feed:** a stack of cards with `--gs-feed-gap` (`--gs-space-4`); nothing else to draw,
   each card's look is Card's. No motion: moving focus scrolls the next article into view at
   once, as focusing does.
 - **Card focus ring (decision H, part 2):** `:host(:focus-visible)` draws an outline on the
-  card's base, so it follows the corners, from `--minnow-card-focus-ring-color` / `-width` /
+  card's base, so it follows the corners, from `--gs-card-focus-ring-color` / `-width` /
   `-offset` (falling back to the focus-ring tokens; 18.73:1 light, 17.33:1 dark against the
-  surface, as every Minnow focus ring); Highlight in forced colors. A card outside a feed has no
+  surface, as every Gesso focus ring); Highlight in forced colors. A card outside a feed has no
   `tabindex`, so it never shows the ring unless an author makes it focusable.
 - **Looked at** in the browser: clicking a card focuses it with the ring; Page Down moves the
   ring to the next card.
 - **Tests (6 new, 38 in the file):** the gap; a card focused with the keyboard draws a 3:1 ring
   in light and dark; no ring unfocused or outside a feed; the ring tokens; forced colors; axe
   with a focused article in light and dark. Card's own tests still pass.
-- **Tooling note (not Minnow):** the browser pane's key action needs `PageDown`; `Page_Down`
+- **Tooling note (not Gesso):** the browser pane's key action needs `PageDown`; `Page_Down`
   sends an empty key.
 
 ## Stage 7 results (2026-11-30)
@@ -299,7 +299,7 @@ last articles, armed by the first scroll, wheel, or touch move.
 | Position, set size              | 1…n, renumbered on additions at either end; −1, the loaded count when `complete`, `total`; cards upgraded after the feed are numbered |
 | Focusable                       | `tabindex="0"` unless the author set one; given back when a card leaves                                                               |
 | Keyboard (each row)             | Stage 5 table                                                                                                                         |
-| `minnow-load`                   | composed, bubbling, not cancelable, `detail.loaded`; threshold; once per end; not while busy or complete; not on page load; on scroll |
+| `gs-load`                       | composed, bubbling, not cancelable, `detail.loaded`; threshold; once per end; not while busy or complete; not on page load; on scroll |
 | Removed articles                | focus to the article in its place, or the new last one                                                                                |
 | Cards moving                    | to another feed (either creation order), and the feed removed and put back                                                            |
 | Styling                         | Stage 6                                                                                                                               |
@@ -313,7 +313,7 @@ another feed.
 ## Stage 8 results (2026-11-30)
 
 - **JSDoc and manifest:** every public property, attribute, method, event, slot, and token of
-  `minnow-feed` is documented; the manifest lists no undocumented members. Card's new focus-ring
+  `gs-feed` is documented; the manifest lists no undocumented members. Card's new focus-ring
   tokens are documented in `card.ts`.
 - **Docs:** `feed.docs.md` covers usage, "Feed or a list of cards?", examples (a feed, loading
   more, a known total, right-to-left, theming), the keyboard table, the API, accessibility notes,
@@ -337,10 +337,8 @@ This is not the Stage 10 review: Stage 9 is not done, so Stage 10 cannot start (
 section 7). It runs the section 8 checklist early, to find gaps before the review.
 
 Checks run: `npm test` 1159 in Chromium and WebKit, Firefox 1158 and the Slider drag test skipped
-(background tab); `npm run typecheck` clean; `npm run lint` clean for Minnow's files (Prettier
-warns about `.impeccable/config.json` and `.impeccable/hook.cache.json`, design-tool files outside
-the library); `npm run build` succeeds; `npm run docs:manifest` regenerates `custom-elements.json`
-identically.
+(background tab); `npm run typecheck` clean; `npm run lint` clean; `npm run build` succeeds;
+`npm run docs:manifest` regenerates `custom-elements.json` identically.
 
 | Checklist item (CLAUDE.md section 8)                                                | Status      | Evidence or gap                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ----------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -350,9 +348,9 @@ identically.
 | Focus is visible, never lost, and restored where required                           | Met (fixed) | A ring around the focused card (3:1, Highlight in forced colors); a removed focused article hands focus to its neighbor (tested). The docs loading example hid "Load more" while focused; fixed while writing the Stage 9 plan                                                                                                                                                                                            |
 | axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met         | 7 axe variants in three engines (three cards; complete with a total and busy; focused article light and dark; empty busy feed; right-to-left); the five docs examples in light and dark: no violations                                                                                                                                                                                                                    |
 | Screen reader results recorded for the full matrix                                  | **Open**    | Stage 9: the plan and `demos/feed-example.html` are ready; every result cell is empty. This decides the "screen reader support" risk: what NVDA and VoiceOver do with a feed                                                                                                                                                                                                                                              |
-| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | `--minnow-feed-gap` and Card's three focus-ring tokens, each with a semantic fallback; the `base` part documented; forced colors and RTL tested; no motion (scrolling into view is instant)                                                                                                                                                                                                                               |
+| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | `--gs-feed-gap` and Card's three focus-ring tokens, each with a semantic fallback; the `base` part documented; forced colors and RTL tested; no motion (scrolling into view is instant)                                                                                                                                                                                                                                   |
 | Works in plain HTML with no framework; form behavior tested if applicable           | Partly      | Not form-associated (no value). The docs examples are plain HTML with a plain script; the plain-HTML test page is run in Stage 9                                                                                                                                                                                                                                                                                          |
-| JSDoc complete; manifest regenerated; docs page has examples for all states         | Met         | Every public item in `custom-elements.json`, including `updateArticles()` and `minnow-load`; examples for a complete feed, loading (busy, unknown size, complete), a known total, RTL, and tokens                                                                                                                                                                                                                         |
+| JSDoc complete; manifest regenerated; docs page has examples for all states         | Met         | Every public item in `custom-elements.json`, including `updateArticles()` and `gs-load`; examples for a complete feed, loading (busy, unknown size, complete), a known total, RTL, and tokens                                                                                                                                                                                                                             |
 | No breaking change without a changelog entry                                        | Met         | New component; Card's hook is package-internal and its focus ring only shows on a focusable card; `.changeset/feed.md` (minor) covers both                                                                                                                                                                                                                                                                                |
 | Section 5 updated with any new difficulty                                           | Met (fixed) | Applied 2026-11-30 after the diff was approved: a new Feed row, and CDP's missing position and set size in the All (testing) row                                                                                                                                                                                                                                                                                          |
 
@@ -515,9 +513,9 @@ Defects and workarounds: <list, or "none">
 
 Approved as drafted on 2026-11-30: each decision below is the recommended option (bold).
 
-- **A. Articles.** **`<minnow-card>` children only**, made articles by the feed. Other content
-  goes in a card. Alternative: also a new `<minnow-feed-item>` for content that isn't a card.
-- **B. Loading.** **A `minnow-load` event when focus or scrolling reaches `load-threshold`
+- **A. Articles.** **`<gs-card>` children only**, made articles by the feed. Other content
+  goes in a card. Alternative: also a new `<gs-feed-item>` for content that isn't a card.
+- **B. Loading.** **A `gs-load` event when focus or scrolling reaches `load-threshold`
   articles from the end, and `complete` when there are no more.** The docs pair it with a
   "Load more" button after the feed, so the page after it is always reachable. Alternative:
   a button only (no automatic loading).

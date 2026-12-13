@@ -1,6 +1,6 @@
 # Switch
 
-`<minnow-switch>` turns a setting on or off. It implements the
+`<gs-switch>` turns a setting on or off. It implements the
 [WAI-ARIA APG Switch pattern](https://www.w3.org/WAI/ARIA/apg/patterns/switch/): the element
 itself has the `switch` role, so screen readers that support it announce "on" or "off" rather
 than "checked". Space and Enter toggle it. It takes part in forms like a native checkbox.
@@ -9,13 +9,13 @@ Specification and design decisions: [`switch.spec.md`](./switch.spec.md).
 
 ```html
 <!-- example: hero -->
-<div class="mn-border mn-rounded--md mn-width--full" style="padding: 1rem 1.25rem">
-  <fieldset class="mn-reset-fieldset mn-stack mn-gap--3 mn-align--stretch mn-nowrap">
-    <legend class="mn-weight--strong">Connections</legend>
-    <p class="mn-fg--subtle mn-text--sm" style="margin: 0">Changes apply at once.</p>
-    <minnow-switch name="wifi" checked label="Wi-Fi"></minnow-switch>
-    <minnow-switch name="bluetooth" label="Bluetooth"></minnow-switch>
-    <minnow-switch name="location" checked label="Location services"></minnow-switch>
+<div class="gs-border gs-rounded--md gs-width--full" style="padding: 1rem 1.25rem">
+  <fieldset class="gs-reset-fieldset gs-stack gs-gap--3 gs-align--stretch gs-nowrap">
+    <legend class="gs-weight--strong">Connections</legend>
+    <p class="gs-fg--subtle gs-text--sm" style="margin: 0">Changes apply at once.</p>
+    <gs-switch name="wifi" checked label="Wi-Fi"></gs-switch>
+    <gs-switch name="bluetooth" label="Bluetooth"></gs-switch>
+    <gs-switch name="location" checked label="Location services"></gs-switch>
   </fieldset>
 </div>
 ```
@@ -25,11 +25,11 @@ Specification and design decisions: [`switch.spec.md`](./switch.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/switch'; // registers <minnow-switch>
+import 'gesso/switch'; // registers <gs-switch>
 ```
 
 ```html
-<minnow-switch name="notifications" label="Notifications"></minnow-switch>
+<gs-switch name="notifications" label="Notifications"></gs-switch>
 ```
 
 Give the switch its label with `label`, or as text inside the element when it needs markup (the
@@ -56,7 +56,7 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 
 ```html
 <!-- example: default -->
-<minnow-switch label="Notifications"></minnow-switch>
+<gs-switch label="Notifications"></gs-switch>
 ```
 
 ### On by default
@@ -67,7 +67,7 @@ back to it.
 
 ```html
 <!-- example: checked -->
-<minnow-switch checked label="Wi-Fi"></minnow-switch>
+<gs-switch checked label="Wi-Fi"></gs-switch>
 ```
 
 ### Disabled
@@ -77,12 +77,12 @@ form data. The thumb still shows whether it is on or off.
 
 ```html
 <!-- example: disabled -->
-<div class="mn-border mn-rounded--md mn-width--full" style="padding: 1rem 1.25rem">
-  <fieldset class="mn-reset-fieldset mn-stack mn-gap--3 mn-align--stretch mn-nowrap">
-    <legend class="mn-weight--strong">Device</legend>
-    <minnow-switch disabled label="Airplane mode"></minnow-switch>
-    <minnow-switch disabled checked label="Location services"></minnow-switch>
-    <p class="mn-fg--subtle mn-text--sm" style="margin: 0">Managed by your organization.</p>
+<div class="gs-border gs-rounded--md gs-width--full" style="padding: 1rem 1.25rem">
+  <fieldset class="gs-reset-fieldset gs-stack gs-gap--3 gs-align--stretch gs-nowrap">
+    <legend class="gs-weight--strong">Device</legend>
+    <gs-switch disabled label="Airplane mode"></gs-switch>
+    <gs-switch disabled checked label="Location services"></gs-switch>
+    <p class="gs-fg--subtle gs-text--sm" style="margin: 0">Managed by your organization.</p>
   </fieldset>
 </div>
 ```
@@ -96,14 +96,10 @@ message next to the switch.
 ```html
 <!-- example: form -->
 <form id="sharing">
-  <minnow-switch
-    name="consent"
-    required
-    label="Share diagnostics with the support team"
-  ></minnow-switch>
-  <minnow-switch name="updates" value="beta" label="Get beta updates"></minnow-switch>
-  <minnow-button type="submit">Save</minnow-button>
-  <minnow-button type="reset">Reset</minnow-button>
+  <gs-switch name="consent" required label="Share diagnostics with the support team"></gs-switch>
+  <gs-switch name="updates" value="beta" label="Get beta updates"></gs-switch>
+  <gs-button type="submit">Save</gs-button>
+  <gs-button type="reset">Reset</gs-button>
 </form>
 <output id="sharing-result"></output>
 <script>
@@ -127,8 +123,8 @@ as the group name. A `<fieldset disabled>` disables every switch in it.
 <!-- example: group -->
 <fieldset>
   <legend>Environmental controls</legend>
-  <minnow-switch name="lights" value="living-room" label="Living room lights"></minnow-switch>
-  <minnow-switch name="lights" value="outdoor" checked label="Outdoor lights"></minnow-switch>
+  <gs-switch name="lights" value="living-room" label="Living room lights"></gs-switch>
+  <gs-switch name="lights" value="outdoor" checked label="Outdoor lights"></gs-switch>
 </fieldset>
 ```
 
@@ -142,20 +138,20 @@ with `checked` already updated. They do not fire when your code sets `checked`.
 <style>
   .theme-preview {
     padding: 1rem;
-    border: 1px solid var(--minnow-color-border);
-    border-radius: var(--minnow-radius-md);
-    background: var(--minnow-color-surface);
-    color: var(--minnow-color-text);
+    border: 1px solid var(--gs-color-border);
+    border-radius: var(--gs-radius-md);
+    background: var(--gs-color-surface);
+    color: var(--gs-color-text);
   }
   .theme-preview.dark {
-    background: var(--minnow-color-surface-inverse);
-    color: var(--minnow-color-text-inverse);
+    background: var(--gs-color-surface-inverse);
+    color: var(--gs-color-text-inverse);
   }
 </style>
-<div class="mn-cluster mn-gap--4">
-  <minnow-switch id="dark-mode" label="Dark mode"></minnow-switch>
+<div class="gs-cluster gs-gap--4">
+  <gs-switch id="dark-mode" label="Dark mode"></gs-switch>
   <div id="theme-preview" class="theme-preview">
-    <span class="mn-text--xl">Aa</span>
+    <span class="gs-text--xl">Aa</span>
     <span id="dark-mode-status">Preview: light</span>
   </div>
 </div>
@@ -188,11 +184,11 @@ switch a `label` and hide it with `hide-label`: it stays the switch's accessible
   <tbody>
     <tr>
       <td>Kitchen speaker</td>
-      <td><minnow-switch label="Kitchen speaker power" hide-label checked></minnow-switch></td>
+      <td><gs-switch label="Kitchen speaker power" hide-label checked></gs-switch></td>
     </tr>
     <tr>
       <td>Garage door</td>
-      <td><minnow-switch label="Garage door power" hide-label></minnow-switch></td>
+      <td><gs-switch label="Garage door power" hide-label></gs-switch></td>
     </tr>
   </tbody>
 </table>
@@ -207,7 +203,7 @@ and `aria-describedby` on the element.
 <!-- example: external-label -->
 <p>
   <label for="bluetooth">Bluetooth</label>
-  <minnow-switch id="bluetooth" aria-describedby="bluetooth-hint"></minnow-switch>
+  <gs-switch id="bluetooth" aria-describedby="bluetooth-hint"></gs-switch>
 </p>
 <p id="bluetooth-hint">Turning Bluetooth off disconnects your headphones.</p>
 ```
@@ -220,15 +216,15 @@ Set component tokens on the element or any ancestor. See `docs/guides/theming.md
 <!-- example: theming-tokens -->
 <style>
   .large-green {
-    --minnow-switch-track-bg-checked: #15803d;
-    --minnow-switch-track-bg-checked-hover: #166534;
-    --minnow-switch-track-inline-size: 2.75rem;
-    --minnow-switch-track-block-size: 1.5rem;
-    --minnow-switch-thumb-size: 1.125rem;
-    --minnow-switch-border-width: 2px;
+    --gs-switch-track-bg-checked: #15803d;
+    --gs-switch-track-bg-checked-hover: #166534;
+    --gs-switch-track-inline-size: 2.75rem;
+    --gs-switch-track-block-size: 1.5rem;
+    --gs-switch-thumb-size: 1.125rem;
+    --gs-switch-border-width: 2px;
   }
 </style>
-<minnow-switch class="large-green" checked label="Auto-save"></minnow-switch>
+<gs-switch class="large-green" checked label="Auto-save"></gs-switch>
 ```
 
 When you change colors, check that the thumb has at least 3:1 against the track, and the track
@@ -241,11 +237,11 @@ Use `::part` for properties no token covers.
 ```html
 <!-- example: theming-parts -->
 <style>
-  minnow-switch.bold::part(label) {
+  gs-switch.bold::part(label) {
     font-weight: 600;
   }
 </style>
-<minnow-switch class="bold" label="Do not disturb"></minnow-switch>
+<gs-switch class="bold" label="Do not disturb"></gs-switch>
 ```
 
 ## API
@@ -300,28 +296,28 @@ reach listeners while the switch is disabled.
 
 ### CSS custom properties
 
-| Token                                    | Falls back to                    |
-| ---------------------------------------- | -------------------------------- |
-| `--minnow-switch-track-inline-size`      | `--minnow-space-8`               |
-| `--minnow-switch-track-block-size`       | `--minnow-control-size`          |
-| `--minnow-switch-thumb-size`             | `--minnow-space-3`               |
-| `--minnow-switch-radius`                 | `--minnow-radius-full`           |
-| `--minnow-switch-border-width`           | `--minnow-border-width`          |
-| `--minnow-switch-border-color`           | `--minnow-color-border`          |
-| `--minnow-switch-border-color-hover`     | `--minnow-color-action-bg`       |
-| `--minnow-switch-track-bg`               | `--minnow-color-surface`         |
-| `--minnow-switch-track-bg-checked`       | `--minnow-color-action-bg`       |
-| `--minnow-switch-track-bg-checked-hover` | `--minnow-color-action-bg-hover` |
-| `--minnow-switch-thumb-bg`               | `--minnow-color-border`          |
-| `--minnow-switch-thumb-bg-checked`       | `--minnow-color-action-fg`       |
-| `--minnow-switch-fg`                     | `--minnow-color-text`            |
-| `--minnow-switch-bg-disabled`            | `--minnow-color-disabled-bg`     |
-| `--minnow-switch-fg-disabled`            | `--minnow-color-disabled-fg`     |
-| `--minnow-switch-gap`                    | `--minnow-space-2`               |
-| `--minnow-switch-min-size`               | `--minnow-target-size-min`       |
-| `--minnow-switch-focus-ring-color`       | `--minnow-focus-ring-color`      |
-| `--minnow-switch-focus-ring-width`       | `--minnow-focus-ring-width`      |
-| `--minnow-switch-focus-ring-offset`      | `--minnow-focus-ring-offset`     |
+| Token                                | Falls back to                |
+| ------------------------------------ | ---------------------------- |
+| `--gs-switch-track-inline-size`      | `--gs-space-8`               |
+| `--gs-switch-track-block-size`       | `--gs-control-size`          |
+| `--gs-switch-thumb-size`             | `--gs-space-3`               |
+| `--gs-switch-radius`                 | `--gs-radius-full`           |
+| `--gs-switch-border-width`           | `--gs-border-width`          |
+| `--gs-switch-border-color`           | `--gs-color-border`          |
+| `--gs-switch-border-color-hover`     | `--gs-color-action-bg`       |
+| `--gs-switch-track-bg`               | `--gs-color-surface`         |
+| `--gs-switch-track-bg-checked`       | `--gs-color-action-bg`       |
+| `--gs-switch-track-bg-checked-hover` | `--gs-color-action-bg-hover` |
+| `--gs-switch-thumb-bg`               | `--gs-color-border`          |
+| `--gs-switch-thumb-bg-checked`       | `--gs-color-action-fg`       |
+| `--gs-switch-fg`                     | `--gs-color-text`            |
+| `--gs-switch-bg-disabled`            | `--gs-color-disabled-bg`     |
+| `--gs-switch-fg-disabled`            | `--gs-color-disabled-fg`     |
+| `--gs-switch-gap`                    | `--gs-space-2`               |
+| `--gs-switch-min-size`               | `--gs-target-size-min`       |
+| `--gs-switch-focus-ring-color`       | `--gs-focus-ring-color`      |
+| `--gs-switch-focus-ring-width`       | `--gs-focus-ring-width`      |
+| `--gs-switch-focus-ring-offset`      | `--gs-focus-ring-offset`     |
 
 ## Accessibility notes
 
@@ -342,7 +338,7 @@ reach listeners while the switch is disabled.
 - **Disabled switches leave the tab order.** If a focused switch becomes disabled, focus moves
   to the page body, as it does for a native checkbox. Move focus to a sensible place first.
 - **Safari:** with default settings Safari leaves native checkboxes out of the Tab order and
-  does not focus them on click. `<minnow-switch>` stays in the Tab order so keyboard users can
+  does not focus them on click. `<gs-switch>` stays in the Tab order so keyboard users can
   always reach it, and it takes focus when clicked.
 - **Forced colors** (e.g. Windows Contrast themes): the track keeps a visible border, the thumb
   uses the button text color (highlight colors when on), and disabled switches use `GrayText`.

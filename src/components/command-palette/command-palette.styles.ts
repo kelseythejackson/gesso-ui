@@ -2,28 +2,28 @@ import { css } from 'lit';
 import { textFieldStyles } from '../../internal/text-field.styles.js';
 
 /**
- * Styles for minnow-command-palette (command-palette.visual.md), layered after Dialog's
+ * Styles for gs-command-palette (command-palette.visual.md), layered after Dialog's
  * (`dialog.styles.ts`) and the shared text field's (`text-field.styles.ts`). Every value is a
  * component token with a semantic fallback (CLAUDE.md section 4); system colors appear only as
  * token values inside the forced-colors block, and `box-shadow: none` is set directly there.
  * Logical properties only.
  *
- * Box: Dialog's box, read through `--minnow-command-palette-*` tokens that fall back to Dialog's,
- * so a Dialog theme carries over (spec, Tokens). Its edge falls back to `--minnow-color-border`,
+ * Box: Dialog's box, read through `--gs-command-palette-*` tokens that fall back to Dialog's,
+ * so a Dialog theme carries over (spec, Tokens). Its edge falls back to `--gs-color-border`,
  * not Dialog's `transparent` (amendment V1). It sits a fixed distance from the viewport's top,
  * not centered, so only its bottom edge moves as results change (spec risk "dialog height
  * jumping"); Dialog's height cap keeps it inside the viewport.
  *
- * Inside (amendment V2): `--minnow-command-palette-padding` around the field, the list, and the
+ * Inside (amendment V2): `--gs-command-palette-padding` around the field, the list, and the
  * footer, and the same space between the field and the list. The footer runs edge to edge under
  * a `border-subtle` line.
  *
  * Field: the shared text field (label, bordered box, focus ring, placeholder, `start`), with
- * `--minnow-command-palette-field-*` tokens falling back to Input's, then the semantic tokens,
+ * `--gs-command-palette-field-*` tokens falling back to Input's, then the semantic tokens,
  * as Combobox's field does. The input always has focus while open, so its ring is always drawn
  * (visual spec, assumption 6).
  *
- * List: scrolls past `--minnow-command-palette-listbox-max-block-size`; the active item is
+ * List: scrolls past `--gs-command-palette-listbox-max-block-size`; the active item is
  * scrolled into view by the palette. Items and groups style themselves (`itemStyles`,
  * `groupStyles`).
  *
@@ -33,57 +33,51 @@ import { textFieldStyles } from '../../internal/text-field.styles.js';
  */
 const tokens = css`
   :host {
-    --_gap: var(--minnow-input-gap, var(--minnow-space-2));
-    --_fg: var(--minnow-command-palette-field-fg, var(--minnow-input-fg, var(--minnow-color-text)));
-    --_bg: var(
-      --minnow-command-palette-field-bg,
-      var(--minnow-input-bg, var(--minnow-color-surface))
-    );
-    --_bg-readonly: var(--minnow-input-bg-readonly, var(--minnow-color-surface-raised));
-    --_bg-disabled: var(--minnow-input-bg-disabled, var(--minnow-color-disabled-bg));
-    --_fg-disabled: var(--minnow-input-fg-disabled, var(--minnow-color-disabled-fg));
+    --_gap: var(--gs-input-gap, var(--gs-space-2));
+    --_fg: var(--gs-command-palette-field-fg, var(--gs-input-fg, var(--gs-color-text)));
+    --_bg: var(--gs-command-palette-field-bg, var(--gs-input-bg, var(--gs-color-surface)));
+    --_bg-readonly: var(--gs-input-bg-readonly, var(--gs-color-surface-raised));
+    --_bg-disabled: var(--gs-input-bg-disabled, var(--gs-color-disabled-bg));
+    --_fg-disabled: var(--gs-input-fg-disabled, var(--gs-color-disabled-fg));
     --_placeholder-fg: var(
-      --minnow-command-palette-field-placeholder-fg,
-      var(--minnow-input-placeholder-fg, var(--minnow-color-text-subtle))
+      --gs-command-palette-field-placeholder-fg,
+      var(--gs-input-placeholder-fg, var(--gs-color-text-subtle))
     );
-    --_hint-fg: var(--minnow-input-hint-fg, var(--minnow-color-text-subtle));
-    --_error-fg: var(--minnow-input-error-fg, var(--minnow-color-danger-icon));
-    --_border-width: var(--minnow-input-border-width, var(--minnow-border-width));
+    --_hint-fg: var(--gs-input-hint-fg, var(--gs-color-text-subtle));
+    --_error-fg: var(--gs-input-error-fg, var(--gs-color-danger-icon));
+    --_border-width: var(--gs-input-border-width, var(--gs-border-width));
     --_border-color: var(
-      --minnow-command-palette-field-border-color,
-      var(--minnow-input-border-color, var(--minnow-color-border))
+      --gs-command-palette-field-border-color,
+      var(--gs-input-border-color, var(--gs-color-border))
     );
     --_border-color-hover: var(
-      --minnow-command-palette-field-border-color-hover,
-      var(--minnow-input-border-color-hover, var(--minnow-color-action-bg))
+      --gs-command-palette-field-border-color-hover,
+      var(--gs-input-border-color-hover, var(--gs-color-action-bg))
     );
-    --_border-color-invalid: var(
-      --minnow-input-border-color-invalid,
-      var(--minnow-color-danger-border)
-    );
+    --_border-color-invalid: var(--gs-input-border-color-invalid, var(--gs-color-danger-border));
     --_radius: var(
-      --minnow-command-palette-field-radius,
-      var(--minnow-input-radius, var(--minnow-radius-control))
+      --gs-command-palette-field-radius,
+      var(--gs-input-radius, var(--gs-radius-control))
     );
-    --_button-radius: var(--minnow-input-radius, var(--minnow-radius-button));
-    --_padding-inline: var(--minnow-input-padding-inline, var(--minnow-space-3));
-    --_padding-block: var(--minnow-input-padding-block, var(--minnow-space-1));
-    --_min-size: var(--minnow-input-min-size, var(--minnow-target-size-min));
-    --_control-min-size: var(--minnow-input-min-size, var(--minnow-size-control-min));
-    --_font-size: var(--minnow-input-font-size, var(--minnow-font-size-md));
-    --_icon-size: var(--minnow-input-icon-size, var(--minnow-control-size));
-    --_button-bg-hover: var(--minnow-input-button-bg-hover, var(--minnow-color-surface-hover));
+    --_button-radius: var(--gs-input-radius, var(--gs-radius-button));
+    --_padding-inline: var(--gs-input-padding-inline, var(--gs-space-3));
+    --_padding-block: var(--gs-input-padding-block, var(--gs-space-1));
+    --_min-size: var(--gs-input-min-size, var(--gs-target-size-min));
+    --_control-min-size: var(--gs-input-min-size, var(--gs-size-control-min));
+    --_font-size: var(--gs-input-font-size, var(--gs-font-size-md));
+    --_icon-size: var(--gs-input-icon-size, var(--gs-control-size));
+    --_button-bg-hover: var(--gs-input-button-bg-hover, var(--gs-color-surface-hover));
     --_ring-color: var(
-      --minnow-command-palette-field-focus-ring-color,
-      var(--minnow-input-focus-ring-color, var(--minnow-focus-ring-color))
+      --gs-command-palette-field-focus-ring-color,
+      var(--gs-input-focus-ring-color, var(--gs-focus-ring-color))
     );
-    --_ring-width: var(--minnow-input-focus-ring-width, var(--minnow-focus-ring-width));
-    --_ring-offset: var(--minnow-input-focus-ring-offset, var(--minnow-focus-ring-offset));
+    --_ring-width: var(--gs-input-focus-ring-width, var(--gs-focus-ring-width));
+    --_ring-offset: var(--gs-input-focus-ring-offset, var(--gs-focus-ring-offset));
 
-    --_box-padding: var(--minnow-command-palette-padding, var(--minnow-space-3));
-    --_subtle-fg: var(--minnow-color-text-subtle);
-    --_line: var(--minnow-color-action-bg);
-    --_footer-line: var(--minnow-color-border-subtle);
+    --_box-padding: var(--gs-command-palette-padding, var(--gs-space-3));
+    --_subtle-fg: var(--gs-color-text-subtle);
+    --_line: var(--gs-color-action-bg);
+    --_footer-line: var(--gs-color-border-subtle);
     --_dir: 1;
   }
 
@@ -105,34 +99,28 @@ const own = css`
 
   [part='dialog'] {
     inline-size: min(
-      100% - 2 * var(--minnow-space-4),
-      var(--minnow-command-palette-inline-size, var(--minnow-size-dialog))
+      100% - 2 * var(--gs-space-4),
+      var(--gs-command-palette-inline-size, var(--gs-size-dialog))
     );
-    margin-block: var(--minnow-command-palette-offset-block-start, var(--minnow-space-8)) auto;
+    margin-block: var(--gs-command-palette-offset-block-start, var(--gs-space-8)) auto;
     margin-inline: auto;
     border-color: var(
-      --minnow-command-palette-border-color,
-      var(--minnow-dialog-border-color, var(--minnow-color-border))
+      --gs-command-palette-border-color,
+      var(--gs-dialog-border-color, var(--gs-color-border))
     );
     border-radius: var(
-      --minnow-command-palette-radius,
-      var(--minnow-dialog-radius, var(--minnow-radius-popup))
+      --gs-command-palette-radius,
+      var(--gs-dialog-radius, var(--gs-radius-popup))
     );
-    background-color: var(
-      --minnow-command-palette-bg,
-      var(--minnow-dialog-bg, var(--minnow-color-surface))
-    );
-    color: var(--minnow-command-palette-fg, var(--minnow-dialog-fg, var(--minnow-color-text)));
-    box-shadow: var(
-      --minnow-command-palette-shadow,
-      var(--minnow-dialog-shadow, var(--minnow-shadow-raised))
-    );
+    background-color: var(--gs-command-palette-bg, var(--gs-dialog-bg, var(--gs-color-surface)));
+    color: var(--gs-command-palette-fg, var(--gs-dialog-fg, var(--gs-color-text)));
+    box-shadow: var(--gs-command-palette-shadow, var(--gs-dialog-shadow, var(--gs-shadow-raised)));
   }
 
   [part='dialog']::backdrop {
     background-color: var(
-      --minnow-command-palette-backdrop,
-      var(--minnow-dialog-backdrop, var(--minnow-color-backdrop))
+      --gs-command-palette-backdrop,
+      var(--gs-dialog-backdrop, var(--gs-color-backdrop))
     );
   }
 
@@ -141,13 +129,13 @@ const own = css`
     flex: 1 1 auto;
     flex-direction: column;
     gap: var(--_box-padding);
-    min-block-size: var(--minnow-space-0);
+    min-block-size: var(--gs-space-0);
     padding: var(--_box-padding);
   }
 
   /* With show-label, the label sits above the field, closer to it than the list is. */
   [part='label'] {
-    margin-block-end: calc(var(--minnow-space-2) - var(--_box-padding));
+    margin-block-end: calc(var(--gs-space-2) - var(--_box-padding));
   }
 
   [part='field'] {
@@ -156,20 +144,20 @@ const own = css`
 
   [part='listbox'] {
     flex: 0 1 auto;
-    min-block-size: var(--minnow-space-0);
+    min-block-size: var(--gs-space-0);
     max-block-size: var(
-      --minnow-command-palette-listbox-max-block-size,
-      var(--minnow-popup-max-block-size)
+      --gs-command-palette-listbox-max-block-size,
+      var(--gs-popup-max-block-size)
     );
     overflow-y: auto;
     overscroll-behavior: contain;
   }
 
   [part='empty'] {
-    padding-block: var(--minnow-space-6);
-    color: var(--minnow-command-palette-empty-fg, var(--_subtle-fg));
-    font-size: var(--minnow-type-body-sm-font-size);
-    line-height: var(--minnow-type-body-sm-line-height);
+    padding-block: var(--gs-space-6);
+    color: var(--gs-command-palette-empty-fg, var(--_subtle-fg));
+    font-size: var(--gs-type-body-sm-font-size);
+    line-height: var(--gs-type-body-sm-line-height);
     text-align: center;
   }
 
@@ -177,26 +165,25 @@ const own = css`
   [part='progress'] {
     position: relative;
     flex: none;
-    block-size: var(--minnow-indicator-width);
-    margin-block: calc(-1 * (var(--_box-padding) + var(--minnow-indicator-width)) / 2);
+    block-size: var(--gs-indicator-width);
+    margin-block: calc(-1 * (var(--_box-padding) + var(--gs-indicator-width)) / 2);
     overflow: hidden;
-    border-radius: var(--minnow-radius-full);
+    border-radius: var(--gs-radius-full);
   }
 
   [part='progress']::before {
     content: '';
     position: absolute;
-    inset-block: var(--minnow-space-0);
-    inset-inline-start: var(--minnow-space-0);
+    inset-block: var(--gs-space-0);
+    inset-inline-start: var(--gs-space-0);
     inline-size: 40%;
     border-radius: inherit;
     background-color: var(--_line);
-    animation: minnow-command-palette-sweep
-      var(--minnow-command-palette-motion-duration, var(--minnow-motion-duration-loop)) linear
-      infinite;
+    animation: gs-command-palette-sweep
+      var(--gs-command-palette-motion-duration, var(--gs-motion-duration-loop)) linear infinite;
   }
 
-  @keyframes minnow-command-palette-sweep {
+  @keyframes gs-command-palette-sweep {
     from {
       translate: calc(var(--_dir) * -100%) 0;
     }
@@ -209,13 +196,13 @@ const own = css`
   @media (prefers-reduced-motion: reduce) {
     [part='progress']::before {
       translate: none;
-      animation: minnow-command-palette-fade
-        var(--minnow-command-palette-motion-duration, var(--minnow-motion-duration-loop))
-        ease-in-out infinite alternate;
+      animation: gs-command-palette-fade
+        var(--gs-command-palette-motion-duration, var(--gs-motion-duration-loop)) ease-in-out
+        infinite alternate;
     }
   }
 
-  @keyframes minnow-command-palette-fade {
+  @keyframes gs-command-palette-fade {
     from {
       opacity: 1;
     }
@@ -230,15 +217,15 @@ const own = css`
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-start;
-    gap: var(--minnow-space-2) var(--minnow-space-4);
+    gap: var(--gs-space-2) var(--gs-space-4);
     margin-inline: calc(-1 * var(--_box-padding));
     margin-block-end: calc(-1 * var(--_box-padding));
-    padding-block: var(--minnow-space-2);
+    padding-block: var(--gs-space-2);
     padding-inline: var(--_box-padding);
-    border-block-start: var(--minnow-border-width) solid var(--_footer-line);
+    border-block-start: var(--gs-border-width) solid var(--_footer-line);
     color: var(--_subtle-fg);
-    font-size: var(--minnow-type-body-sm-font-size);
-    line-height: var(--minnow-type-body-sm-line-height);
+    font-size: var(--gs-type-body-sm-font-size);
+    line-height: var(--gs-type-body-sm-line-height);
   }
 
   /* Visually hidden, still the accessible name (CLAUDE.md section 6, Labels). 1px is part of the
@@ -256,8 +243,8 @@ const own = css`
   /* System colors are set only as token values (CLAUDE.md section 4). */
   @media (forced-colors: active) {
     :host {
-      --minnow-command-palette-border-color: CanvasText;
-      --minnow-command-palette-empty-fg: CanvasText;
+      --gs-command-palette-border-color: CanvasText;
+      --gs-command-palette-empty-fg: CanvasText;
       --_subtle-fg: CanvasText;
       --_line: CanvasText;
       --_footer-line: CanvasText;
@@ -278,7 +265,7 @@ const own = css`
 export const commandPaletteStyles = [tokens, textFieldStyles, own];
 
 /**
- * Styles for minnow-command-palette-item: Combobox's option (visual spec, assumption 5) with the
+ * Styles for gs-command-palette-item: Combobox's option (visual spec, assumption 5) with the
  * item's slots. At least 24px tall; the `start` icon, then the name with the description under
  * it, then the `end` hint at the inline end, vertically centered. Active: a solid highlight in
  * the action colors, 3:1 or more against the list (not color alone). Hover (on devices
@@ -292,19 +279,16 @@ export const commandPaletteStyles = [tokens, textFieldStyles, own];
  */
 export const itemStyles = css`
   :host {
-    --_fg-active: var(--minnow-command-palette-item-fg-active, var(--minnow-color-action-fg));
-    --_secondary-fg: var(
-      --minnow-command-palette-item-description-fg,
-      var(--minnow-color-text-subtle)
-    );
-    --_fg-disabled: var(--minnow-input-fg-disabled, var(--minnow-color-disabled-fg));
+    --_fg-active: var(--gs-command-palette-item-fg-active, var(--gs-color-action-fg));
+    --_secondary-fg: var(--gs-command-palette-item-description-fg, var(--gs-color-text-subtle));
+    --_fg-disabled: var(--gs-input-fg-disabled, var(--gs-color-disabled-fg));
     --_radius: var(
-      --minnow-command-palette-field-radius,
-      var(--minnow-input-radius, var(--minnow-radius-control))
+      --gs-command-palette-field-radius,
+      var(--gs-input-radius, var(--gs-radius-control))
     );
     --_outline: var(
-      --minnow-command-palette-field-border-color,
-      var(--minnow-input-border-color, var(--minnow-color-border))
+      --gs-command-palette-field-border-color,
+      var(--gs-input-border-color, var(--gs-color-border))
     );
     display: block;
   }
@@ -318,11 +302,11 @@ export const itemStyles = css`
     position: relative;
     display: flex;
     align-items: center;
-    gap: var(--minnow-space-3);
+    gap: var(--gs-space-3);
     box-sizing: border-box;
-    min-block-size: var(--minnow-target-size-min);
-    padding-block: var(--minnow-command-palette-item-padding-block, var(--minnow-space-2));
-    padding-inline: var(--minnow-command-palette-item-padding-inline, var(--minnow-space-3));
+    min-block-size: var(--gs-target-size-min);
+    padding-block: var(--gs-command-palette-item-padding-block, var(--gs-space-2));
+    padding-inline: var(--gs-command-palette-item-padding-inline, var(--gs-space-3));
     border-radius: var(--_radius);
     overflow-wrap: anywhere;
     cursor: pointer;
@@ -333,35 +317,35 @@ export const itemStyles = css`
     display: inline-flex;
     flex: none;
     align-items: center;
-    gap: var(--minnow-space-1);
+    gap: var(--gs-space-1);
   }
 
   [part='label'] {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    min-inline-size: var(--minnow-space-0);
+    min-inline-size: var(--gs-space-0);
   }
 
   [part='description'],
   [part='end'] {
     color: var(--_secondary-fg);
     font-size: var(
-      --minnow-command-palette-item-description-font-size,
-      var(--minnow-type-body-sm-font-size)
+      --gs-command-palette-item-description-font-size,
+      var(--gs-type-body-sm-font-size)
     );
     line-height: var(
-      --minnow-command-palette-item-description-line-height,
-      var(--minnow-type-body-sm-line-height)
+      --gs-command-palette-item-description-line-height,
+      var(--gs-type-body-sm-line-height)
     );
   }
 
   @media (hover: hover) {
     :host(:not(:state(disabled))) [part='base']:hover {
       outline-style: solid;
-      outline-width: var(--minnow-border-width);
+      outline-width: var(--gs-border-width);
       outline-color: var(--_outline);
-      outline-offset: calc(-1 * var(--minnow-border-width));
+      outline-offset: calc(-1 * var(--gs-border-width));
     }
   }
 
@@ -372,7 +356,7 @@ export const itemStyles = css`
   }
 
   :host(:state(active)) [part='base'] {
-    background-color: var(--minnow-command-palette-item-bg-active, var(--minnow-color-action-bg));
+    background-color: var(--gs-command-palette-item-bg-active, var(--gs-color-action-bg));
     color: var(--_fg-active);
   }
 
@@ -389,15 +373,15 @@ export const itemStyles = css`
      it is active with a ring inside its edge instead of the highlight. */
   :host(:state(active):state(disabled)) [part='base'] {
     background-color: transparent;
-    outline: var(--minnow-focus-ring-width) solid var(--minnow-focus-ring-color);
-    outline-offset: calc(-1 * var(--minnow-focus-ring-width));
+    outline: var(--gs-focus-ring-width) solid var(--gs-focus-ring-color);
+    outline-offset: calc(-1 * var(--gs-focus-ring-width));
   }
 
   @media (forced-colors: active) {
     :host {
-      --minnow-command-palette-item-bg-active: Highlight;
-      --minnow-command-palette-item-fg-active: HighlightText;
-      --minnow-command-palette-item-description-fg: CanvasText;
+      --gs-command-palette-item-bg-active: Highlight;
+      --gs-command-palette-item-fg-active: HighlightText;
+      --gs-command-palette-item-description-fg: CanvasText;
       --_fg-disabled: GrayText;
     }
 
@@ -414,7 +398,7 @@ export const itemStyles = css`
 `;
 
 /**
- * Styles for minnow-command-palette-group: Combobox's group heading (small, strong, subtle) over
+ * Styles for gs-command-palette-group: Combobox's group heading (small, strong, subtle) over
  * its items. A group whose items are all filtered out hides with its heading (decision G).
  */
 export const groupStyles = css`
@@ -428,16 +412,16 @@ export const groupStyles = css`
   }
 
   [part='label'] {
-    padding-block: var(--minnow-space-2);
-    padding-inline: var(--minnow-command-palette-item-padding-inline, var(--minnow-space-3));
-    color: var(--minnow-command-palette-group-label-fg, var(--minnow-color-text-subtle));
-    font-size: var(--minnow-font-size-sm);
-    font-weight: var(--minnow-font-weight-strong);
+    padding-block: var(--gs-space-2);
+    padding-inline: var(--gs-command-palette-item-padding-inline, var(--gs-space-3));
+    color: var(--gs-command-palette-group-label-fg, var(--gs-color-text-subtle));
+    font-size: var(--gs-font-size-sm);
+    font-weight: var(--gs-font-weight-strong);
   }
 
   @media (forced-colors: active) {
     :host {
-      --minnow-command-palette-group-label-fg: CanvasText;
+      --gs-command-palette-group-label-fg: CanvasText;
     }
   }
 `;

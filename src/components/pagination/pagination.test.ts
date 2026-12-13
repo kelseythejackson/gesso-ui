@@ -2,7 +2,7 @@ import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
 import { registerTranslation } from '../../internal/localize.js';
-import { MinnowPagination, type MinnowPaginationSelectEventDetail } from './pagination.js';
+import { GsPagination, type GsPaginationSelectEventDetail } from './pagination.js';
 
 /** Role and aria-* attributes on a host (CLAUDE.md 3.3). */
 const hostAria = (el: Element) =>
@@ -11,11 +11,11 @@ const hostAria = (el: Element) =>
     .filter((n) => n === 'role' || n.startsWith('aria-'))
     .join();
 
-describe('minnow-pagination (scaffold)', () => {
+describe('gs-pagination (scaffold)', () => {
   it('registers, renders, and has the approved defaults', async () => {
-    const el = await fixture<MinnowPagination>(html`<minnow-pagination></minnow-pagination>`);
-    await expect(customElements.get('minnow-pagination')).to.equal(MinnowPagination);
-    await expect(el instanceof MinnowPagination).to.equal(true);
+    const el = await fixture<GsPagination>(html`<gs-pagination></gs-pagination>`);
+    await expect(customElements.get('gs-pagination')).to.equal(GsPagination);
+    await expect(el instanceof GsPagination).to.equal(true);
     await expect(el.shadowRoot).to.not.equal(null);
     await expect(el.page).to.equal(1);
     await expect(el.totalPages).to.equal(0);
@@ -36,8 +36,8 @@ describe('minnow-pagination (scaffold)', () => {
   });
 
   it('reads its attributes and keeps the author’s text', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination
         page="03"
         total-pages="20"
         sibling-count="2"
@@ -48,7 +48,7 @@ describe('minnow-pagination (scaffold)', () => {
         previous-label="Back"
         next-label="Forward"
         quiet
-      ></minnow-pagination>`,
+      ></gs-pagination>`,
     );
     await expect(el.page).to.equal(3);
     await expect(el.totalPages).to.equal(20);
@@ -65,8 +65,8 @@ describe('minnow-pagination (scaffold)', () => {
   });
 
   it('reads a removed string attribute as undefined, not null', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination href="?page={page}" label="Results"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination href="?page={page}" label="Results"></gs-pagination>`,
     );
     el.removeAttribute('href');
     el.removeAttribute('label');
@@ -76,7 +76,7 @@ describe('minnow-pagination (scaffold)', () => {
   });
 
   it('reflects compact only', async () => {
-    const el = await fixture<MinnowPagination>(html`<minnow-pagination></minnow-pagination>`);
+    const el = await fixture<GsPagination>(html`<gs-pagination></gs-pagination>`);
     el.compact = true;
     el.page = 4;
     el.totalPages = 9;
@@ -91,7 +91,7 @@ const nameOf = (control: Element | null | undefined) =>
   control?.querySelector('.read')?.textContent?.trim() ?? '';
 
 /** The page items in order: numbers as strings, gaps as '…'. */
-const shownItems = (el: MinnowPagination) =>
+const shownItems = (el: GsPagination) =>
   [...el.shadowRoot!.querySelectorAll('[part~="item"]')]
     .map((li) =>
       li.matches('[part~="ellipsis"]')
@@ -100,22 +100,21 @@ const shownItems = (el: MinnowPagination) =>
     )
     .join(' ');
 
-const part = (el: MinnowPagination, name: string) =>
-  el.shadowRoot!.querySelector(`[part~="${name}"]`);
+const part = (el: GsPagination, name: string) => el.shadowRoot!.querySelector(`[part~="${name}"]`);
 
-describe('minnow-pagination (semantics)', () => {
+describe('gs-pagination (semantics)', () => {
   it('renders nothing below two pages', async () => {
     for (const total of [0, 1, NaN]) {
-      const el = await fixture<MinnowPagination>(
-        html`<minnow-pagination .totalPages=${total}></minnow-pagination>`,
+      const el = await fixture<GsPagination>(
+        html`<gs-pagination .totalPages=${total}></gs-pagination>`,
       );
       await expect(el.shadowRoot!.querySelector('nav')).to.equal(null);
     }
   });
 
   it('is a named navigation landmark around Previous, a list of pages, and Next', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="3" total-pages="5"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="3" total-pages="5"></gs-pagination>`,
     );
     const nav = el.shadowRoot!.querySelector('nav')!;
     await expect(nav.getAttribute('part')).to.equal('base');
@@ -132,8 +131,8 @@ describe('minnow-pagination (semantics)', () => {
   });
 
   it('names pages "Page n" and shows only the number', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="2" total-pages="5"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="2" total-pages="5"></gs-pagination>`,
     );
     const pages = [...el.shadowRoot!.querySelectorAll('[part~="page"]')];
     await expect(pages.map((p) => nameOf(p)).join()).to.equal('Page 1,Page 2,Page 3,Page 4,Page 5');
@@ -150,8 +149,8 @@ describe('minnow-pagination (semantics)', () => {
   });
 
   it('marks the current page with aria-current and the current part', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="4" total-pages="9"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="4" total-pages="9"></gs-pagination>`,
     );
     const current = el.shadowRoot!.querySelectorAll('[aria-current]');
     await expect(current.length).to.equal(1);
@@ -168,8 +167,8 @@ describe('minnow-pagination (semantics)', () => {
   });
 
   it('uses buttons without href, and links with href or hrefFormatter', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="2" total-pages="3"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="2" total-pages="3"></gs-pagination>`,
     );
     const controls = () => [
       ...el.shadowRoot!.querySelectorAll(
@@ -212,8 +211,8 @@ describe('minnow-pagination (semantics)', () => {
   });
 
   it('names Previous and Next, and shows "Previous" and "Next"', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="2" total-pages="3"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="2" total-pages="3"></gs-pagination>`,
     );
     const previous = part(el, 'previous')!;
     const next = part(el, 'next')!;
@@ -235,8 +234,8 @@ describe('minnow-pagination (semantics)', () => {
   });
 
   it('keeps Previous on page 1 and Next on the last page as hidden placeholders', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="1" total-pages="3" href="?p={page}"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="1" total-pages="3" href="?p={page}"></gs-pagination>`,
     );
     let previous = part(el, 'previous')!;
     await expect(previous.localName).to.equal('span');
@@ -261,8 +260,8 @@ describe('minnow-pagination (semantics)', () => {
   });
 
   it('hides each gap from screen readers', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="10" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="10" total-pages="20"></gs-pagination>`,
     );
     await expect(shownItems(el)).to.equal('1 … 9 10 11 … 20');
     const gaps = el.shadowRoot!.querySelectorAll('[part~="ellipsis"]');
@@ -276,7 +275,7 @@ describe('minnow-pagination (semantics)', () => {
 
   it('shows the pages decision C names', async () => {
     const at = async (attrs: Record<string, number>) => {
-      const el = await fixture<MinnowPagination>(html`<minnow-pagination></minnow-pagination>`);
+      const el = await fixture<GsPagination>(html`<gs-pagination></gs-pagination>`);
       Object.assign(el, attrs);
       await el.updateComplete;
       return shownItems(el);
@@ -296,7 +295,7 @@ describe('minnow-pagination (semantics)', () => {
 
   it('clamps the page, counts, and odd values', async () => {
     const at = async (attrs: Record<string, number>) => {
-      const el = await fixture<MinnowPagination>(html`<minnow-pagination></minnow-pagination>`);
+      const el = await fixture<GsPagination>(html`<gs-pagination></gs-pagination>`);
       Object.assign(el, attrs);
       await el.updateComplete;
       return [shownItems(el), nameOf(el.shadowRoot!.querySelector('[aria-current]'))].join(' | ');
@@ -310,14 +309,14 @@ describe('minnow-pagination (semantics)', () => {
       await at({ page: 30, totalPages: 60, siblingCount: 9, boundaryCount: 0 }),
     ).to.equal('1 … 25 26 27 28 29 30 31 32 33 34 35 … 60 | Page 30');
     // The property keeps what was set.
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="99" total-pages="5"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="99" total-pages="5"></gs-pagination>`,
     );
     await expect(el.page).to.equal(99);
   });
 
   it('every range has the fixed count, no duplicates, and its required pages', async () => {
-    const el = await fixture<MinnowPagination>(html`<minnow-pagination></minnow-pagination>`);
+    const el = await fixture<GsPagination>(html`<gs-pagination></gs-pagination>`);
     let failures = 0;
     for (const [boundaryCount, siblingCount] of [
       [1, 1],
@@ -353,8 +352,8 @@ describe('minnow-pagination (semantics)', () => {
   });
 
   it('formats numbers in the language of the page', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination lang="ar-EG" page="3" total-pages="12"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination lang="ar-EG" page="3" total-pages="12"></gs-pagination>`,
     );
     const arabic = new Intl.NumberFormat('ar-EG').format(12);
     await expect(shownItems(el).endsWith(arabic)).to.equal(true);
@@ -363,10 +362,10 @@ describe('minnow-pagination (semantics)', () => {
   it('shows the summary only in the compact layout', async () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div style="inline-size: 40rem">
-        <minnow-pagination page="3" total-pages="20"></minnow-pagination>
+        <gs-pagination page="3" total-pages="20"></gs-pagination>
       </div>`,
     );
-    const el = wrapper.querySelector('minnow-pagination')!;
+    const el = wrapper.querySelector('gs-pagination')!;
     await el.updateComplete;
     const summary = part(el, 'summary')!;
     await expect(summary.textContent).to.equal('Page 3 of 20');
@@ -393,8 +392,8 @@ describe('minnow-pagination (semantics)', () => {
   });
 
   it('renders an empty polite status in button mode only', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="3" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
     );
     const status = part(el, 'status')!;
     await expect(status.getAttribute('role')).to.equal('status');
@@ -409,8 +408,8 @@ describe('minnow-pagination (semantics)', () => {
     const messages: string[] = [];
     console.warn = (m: string) => messages.push(m);
     try {
-      await fixture(html`<minnow-pagination total-pages="3" href="/results"></minnow-pagination>`);
-      await fixture(html`<minnow-pagination total-pages="3" href="/other"></minnow-pagination>`);
+      await fixture(html`<gs-pagination total-pages="3" href="/results"></gs-pagination>`);
+      await fixture(html`<gs-pagination total-pages="3" href="/other"></gs-pagination>`);
     } finally {
       console.warn = warn;
     }
@@ -420,30 +419,20 @@ describe('minnow-pagination (semantics)', () => {
   it('passes axe in each state', async () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
-        <minnow-pagination page="1" total-pages="20"></minnow-pagination>
-        <minnow-pagination
-          label="Middle"
-          page="10"
-          total-pages="20"
-          href="?p={page}"
-        ></minnow-pagination>
-        <minnow-pagination label="End" page="20" total-pages="20"></minnow-pagination>
-        <minnow-pagination label="Short" page="2" total-pages="3"></minnow-pagination>
-        <minnow-pagination label="Compact" compact page="4" total-pages="9"></minnow-pagination>
+        <gs-pagination page="1" total-pages="20"></gs-pagination>
+        <gs-pagination label="Middle" page="10" total-pages="20" href="?p={page}"></gs-pagination>
+        <gs-pagination label="End" page="20" total-pages="20"></gs-pagination>
+        <gs-pagination label="Short" page="2" total-pages="3"></gs-pagination>
+        <gs-pagination label="Compact" compact page="4" total-pages="9"></gs-pagination>
         <div style="inline-size: 18rem">
-          <minnow-pagination
-            label="Narrow"
-            page="4"
-            total-pages="9"
-            href="?p={page}"
-          ></minnow-pagination>
+          <gs-pagination label="Narrow" page="4" total-pages="9" href="?p={page}"></gs-pagination>
         </div>
         <div dir="rtl" lang="ar">
-          <minnow-pagination label="ترقيم الصفحات" page="4" total-pages="9"></minnow-pagination>
+          <gs-pagination label="ترقيم الصفحات" page="4" total-pages="9"></gs-pagination>
         </div>
       </div>`,
     );
-    for (const p of wrapper.querySelectorAll('minnow-pagination')) await p.updateComplete;
+    for (const p of wrapper.querySelectorAll('gs-pagination')) await p.updateComplete;
     await expect(wrapper).to.be.accessible();
   });
 });
@@ -452,18 +441,18 @@ const frames = () =>
   new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 
 /** The name of a pagination's control by its visible text or name. */
-const control = (el: MinnowPagination, name: string) =>
+const control = (el: GsPagination, name: string) =>
   [...el.shadowRoot!.querySelectorAll<HTMLElement>('a, button')].find((c) => nameOf(c) === name);
 
-/** Records `minnow-before-select` and `minnow-select` as "type:page:previousPage:href". */
-function record(el: MinnowPagination) {
+/** Records `gs-before-select` and `gs-select` as "type:page:previousPage:href". */
+function record(el: GsPagination) {
   const log: string[] = [];
-  for (const type of ['minnow-before-select', 'minnow-select']) {
+  for (const type of ['gs-before-select', 'gs-select']) {
     el.addEventListener(type, (e) => {
       const { page, previousPage, href } = (
-        e as unknown as CustomEvent<MinnowPaginationSelectEventDetail>
+        e as unknown as CustomEvent<GsPaginationSelectEventDetail>
       ).detail;
-      log.push(`${type.replace('minnow-', '')}:${page}:${previousPage}:${href ?? '-'}`);
+      log.push(`${type.replace('gs-', '')}:${page}:${previousPage}:${href ?? '-'}`);
     });
   }
   return log;
@@ -473,17 +462,17 @@ function record(el: MinnowPagination) {
 const focusedName = () => {
   const active = document.activeElement;
   if (!active || active === document.body) return 'body';
-  if (active instanceof MinnowPagination) return nameOf(active.shadowRoot!.activeElement);
+  if (active instanceof GsPagination) return nameOf(active.shadowRoot!.activeElement);
   return active?.id || active?.textContent?.trim() || active?.localName || '';
 };
 
-describe('minnow-pagination (keyboard and focus)', () => {
+describe('gs-pagination (keyboard and focus)', () => {
   it('Tab and Shift + Tab move as through the same native controls', async () => {
     for (const href of [undefined, '#p{page}']) {
       const wrapper = await fixture<HTMLDivElement>(
         html`<div>
           <button id="a">a</button>
-          <minnow-pagination page="2" total-pages="3" href=${href ?? ''}></minnow-pagination>
+          <gs-pagination page="2" total-pages="3" href=${href ?? ''}></gs-pagination>
           <button id="b">b</button>
           <nav>
             ${
@@ -507,7 +496,7 @@ describe('minnow-pagination (keyboard and focus)', () => {
           <button id="c">c</button>
         </div>`,
       );
-      const el = wrapper.querySelector('minnow-pagination')!;
+      const el = wrapper.querySelector('gs-pagination')!;
       if (!href) el.href = undefined;
       await el.updateComplete;
       // Each run starts on the element before the controls and ends on the one after; the names
@@ -528,11 +517,11 @@ describe('minnow-pagination (keyboard and focus)', () => {
   });
 
   it('Enter on a page button chooses it: before-select, the change, then select', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="3" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
     );
     const log = record(el);
-    el.addEventListener('minnow-select', () =>
+    el.addEventListener('gs-select', () =>
       log.push(`rendered:${nameOf(el.shadowRoot!.querySelector('[aria-current]'))}`),
     );
     const page4 = control(el, 'Page 4')!;
@@ -546,8 +535,8 @@ describe('minnow-pagination (keyboard and focus)', () => {
   });
 
   it('Space on a page button chooses it', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="3" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
     );
     const log = record(el);
     control(el, 'Next page')!.focus();
@@ -559,12 +548,8 @@ describe('minnow-pagination (keyboard and focus)', () => {
 
   it('Enter on a link: select, then the browser follows it; canceling stops it', async () => {
     const start = location.hash;
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination
-        page="3"
-        total-pages="20"
-        href="#pagination-{page}"
-      ></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="3" total-pages="20" href="#pagination-{page}"></gs-pagination>`,
     );
     const log = record(el);
     try {
@@ -577,7 +562,7 @@ describe('minnow-pagination (keyboard and focus)', () => {
       await expect(el.page).to.equal(3);
 
       log.length = 0;
-      el.addEventListener('minnow-before-select', (e) => e.preventDefault(), { once: true });
+      el.addEventListener('gs-before-select', (e) => e.preventDefault(), { once: true });
       control(el, 'Next page')!.focus();
       await sendKeys({ press: 'Enter' });
       await frames();
@@ -589,11 +574,11 @@ describe('minnow-pagination (keyboard and focus)', () => {
   });
 
   it('canceling before-select in button mode keeps the page', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="3" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
     );
     const log = record(el);
-    el.addEventListener('minnow-before-select', (e) => e.preventDefault());
+    el.addEventListener('gs-before-select', (e) => e.preventDefault());
     control(el, 'Previous page')!.click();
     await el.updateComplete;
     await expect(el.page).to.equal(3);
@@ -601,8 +586,8 @@ describe('minnow-pagination (keyboard and focus)', () => {
   });
 
   it('chooses nothing for the current page, a canceled click, or a modified click', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="3" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
     );
     const log = record(el);
     control(el, 'Page 3')!.click();
@@ -629,8 +614,8 @@ describe('minnow-pagination (keyboard and focus)', () => {
   });
 
   it('a click whose propagation a page stopped still chooses, after dispatch', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="3" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
     );
     const log = record(el);
     el.addEventListener('click', (e) => e.stopPropagation());
@@ -641,8 +626,8 @@ describe('minnow-pagination (keyboard and focus)', () => {
   });
 
   it('page listeners see the click before anything changes', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="3" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
     );
     const log = record(el);
     el.addEventListener('click', () => log.push(`click:${el.page}`));
@@ -651,8 +636,8 @@ describe('minnow-pagination (keyboard and focus)', () => {
   });
 
   it('fires nothing when page is set in code', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="3" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
     );
     const log = record(el);
     el.page = 7;
@@ -661,8 +646,8 @@ describe('minnow-pagination (keyboard and focus)', () => {
   });
 
   it('announces "Page n of total" a frame after a user change, not after code', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="3" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
     );
     const status = () => part(el, 'status')!.textContent;
     control(el, 'Page 4')!.click();
@@ -672,7 +657,7 @@ describe('minnow-pagination (keyboard and focus)', () => {
     await expect(status()).to.equal('Page 4 of 20');
 
     // The same text again: emptied, then filled.
-    el.addEventListener('minnow-select', () => (el.page = 4), { once: true });
+    el.addEventListener('gs-select', () => (el.page = 4), { once: true });
     control(el, 'Page 5')!.click();
     await el.updateComplete;
     await expect(status()).to.equal('');
@@ -692,8 +677,8 @@ describe('minnow-pagination (keyboard and focus)', () => {
   });
 
   it('quiet announces nothing', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination quiet page="3" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination quiet page="3" total-pages="20"></gs-pagination>`,
     );
     const log = record(el);
     control(el, 'Next page')!.click();
@@ -703,8 +688,8 @@ describe('minnow-pagination (keyboard and focus)', () => {
   });
 
   it('moves focus to the current page when Next or Previous stops being a control', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="19" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="19" total-pages="20"></gs-pagination>`,
     );
     control(el, 'Next page')!.focus();
     await sendKeys({ press: 'Enter' });
@@ -722,8 +707,8 @@ describe('minnow-pagination (keyboard and focus)', () => {
   });
 
   it('moves focus to the current page when the focused page leaves the range', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="1" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="1" total-pages="20"></gs-pagination>`,
     );
     control(el, 'Page 5')!.focus();
     el.page = 12; // code, as a router would after canceling the link
@@ -733,12 +718,12 @@ describe('minnow-pagination (keyboard and focus)', () => {
   });
 
   it('keeps focus on a page that stays in the range, and takes none when it had none', async () => {
-    const el = await fixture<MinnowPagination>(
+    const el = await fixture<GsPagination>(
       html`<div>
         <button id="outside">outside</button
-        ><minnow-pagination page="4" total-pages="20"></minnow-pagination>
+        ><gs-pagination page="4" total-pages="20"></gs-pagination>
       </div>`,
-    ).then((w) => w.querySelector('minnow-pagination')!);
+    ).then((w) => w.querySelector('gs-pagination')!);
     const page5 = control(el, 'Page 5')!;
     page5.focus();
     page5.click();
@@ -753,15 +738,15 @@ describe('minnow-pagination (keyboard and focus)', () => {
   });
 
   it("isn't focusable itself", async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="4" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="4" total-pages="20"></gs-pagination>`,
     );
     el.focus();
     await expect(document.activeElement === el).to.equal(false);
   });
 });
 
-describe('minnow-pagination (styling)', () => {
+describe('gs-pagination (styling)', () => {
   // Keeps one instance connected for the whole block, so WebKit re-evaluates the component's
   // media queries when they're emulated (CLAUDE.md section 5, shadow stylesheet media).
   let keeper: HTMLElement;
@@ -773,7 +758,7 @@ describe('minnow-pagination (styling)', () => {
     const loaded = new Promise((resolve) => link.addEventListener('load', resolve));
     document.head.append(link);
     await loaded;
-    keeper = document.createElement('minnow-pagination');
+    keeper = document.createElement('gs-pagination');
     keeper.setAttribute('total-pages', '3');
     document.body.append(keeper);
   });
@@ -781,7 +766,7 @@ describe('minnow-pagination (styling)', () => {
   after(() => keeper.remove());
 
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-minnow-theme');
+    document.documentElement.removeAttribute('data-gs-theme');
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
       () => undefined,
     );
@@ -805,21 +790,17 @@ describe('minnow-pagination (styling)', () => {
 
   const styled = async (markup: ReturnType<typeof html>) => {
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div
-        style="line-height: 2; font-family: system-ui; --minnow-pagination-motion-duration: 0s"
-      >
+      html`<div style="line-height: 2; font-family: system-ui; --gs-pagination-motion-duration: 0s">
         ${markup}
       </div>`,
     );
-    const el = wrapper.querySelector('minnow-pagination')!;
+    const el = wrapper.querySelector('gs-pagination')!;
     await el.updateComplete;
     return { wrapper, el };
   };
 
   it('draws every item at least 40px square under a tall page line height', async () => {
-    const { el } = await styled(
-      html`<minnow-pagination page="10" total-pages="20"></minnow-pagination>`,
-    );
+    const { el } = await styled(html`<gs-pagination page="10" total-pages="20"></gs-pagination>`);
     const items = el.shadowRoot!.querySelectorAll(
       '[part~="page"], [part~="ellipsis"], [part="previous"], [part="next"]',
     );
@@ -834,9 +815,7 @@ describe('minnow-pagination (styling)', () => {
   });
 
   it('keeps a placeholder the same size as the control it stands for', async () => {
-    const { el } = await styled(
-      html`<minnow-pagination page="1" total-pages="3"></minnow-pagination>`,
-    );
+    const { el } = await styled(html`<gs-pagination page="1" total-pages="3"></gs-pagination>`);
     const placeholder = part(el, 'previous')!.getBoundingClientRect();
     el.page = 2;
     await el.updateComplete;
@@ -847,11 +826,9 @@ describe('minnow-pagination (styling)', () => {
 
   it('meets contrast for pages, the current page, the ellipsis, and the summary', async () => {
     for (const theme of ['light', 'dark']) {
-      document.documentElement.dataset.minnowTheme = theme;
-      document.body.style.backgroundColor = 'var(--minnow-color-surface)';
-      const { el } = await styled(
-        html`<minnow-pagination page="10" total-pages="20"></minnow-pagination>`,
-      );
+      document.documentElement.dataset.gsTheme = theme;
+      document.body.style.backgroundColor = 'var(--gs-color-surface)';
+      const { el } = await styled(html`<gs-pagination page="10" total-pages="20"></gs-pagination>`);
       const page = getComputedStyle(part(el, 'page')!);
       const current = getComputedStyle(part(el, 'current')!);
       const ellipsis = getComputedStyle(part(el, 'ellipsis')!);
@@ -872,9 +849,9 @@ describe('minnow-pagination (styling)', () => {
   it('draws a 3:1 focus ring outside the item on keyboard focus only', async () => {
     const { wrapper, el } = await styled(
       html`<button id="before">before</button
-        ><minnow-pagination page="10" total-pages="20"></minnow-pagination>`,
+        ><gs-pagination page="10" total-pages="20"></gs-pagination>`,
     );
-    document.documentElement.dataset.minnowTheme = 'light';
+    document.documentElement.dataset.gsTheme = 'light';
     // Keyboard: a real Tab from a temporary element onto a page.
     const page = control(el, 'Page 9')!;
     page.tabIndex = 0;
@@ -906,9 +883,7 @@ describe('minnow-pagination (styling)', () => {
   });
 
   it('fills a hovered page and the hovered current page', async () => {
-    const { el } = await styled(
-      html`<minnow-pagination page="10" total-pages="20"></minnow-pagination>`,
-    );
+    const { el } = await styled(html`<gs-pagination page="10" total-pages="20"></gs-pagination>`);
     const hover = async (target: Element) => {
       const box = target.getBoundingClientRect();
       await sendMouse({
@@ -931,7 +906,7 @@ describe('minnow-pagination (styling)', () => {
 
   it('mirrors the chevrons in right-to-left', async () => {
     const { el } = await styled(
-      html`<div dir="rtl"><minnow-pagination page="2" total-pages="3"></minnow-pagination></div>`,
+      html`<div dir="rtl"><gs-pagination page="2" total-pages="3"></gs-pagination></div>`,
     );
     for (const icon of el.shadowRoot!.querySelectorAll('[part="icon"]')) {
       await expect(getComputedStyle(icon).transform).to.equal('matrix(-1, 0, 0, 1, 0, 0)');
@@ -944,9 +919,9 @@ describe('minnow-pagination (styling)', () => {
 
   it('eases colors over the motion token, and not at all under reduced motion', async () => {
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div><minnow-pagination page="2" total-pages="3"></minnow-pagination></div>`,
+      html`<div><gs-pagination page="2" total-pages="3"></gs-pagination></div>`,
     );
-    const el = wrapper.querySelector('minnow-pagination')!;
+    const el = wrapper.querySelector('gs-pagination')!;
     await el.updateComplete;
     const duration = () => getComputedStyle(part(el, 'page')!).transitionDuration;
     await expect(duration()).to.equal('0.12s');
@@ -956,9 +931,7 @@ describe('minnow-pagination (styling)', () => {
   });
 
   it('uses system colors in forced colors', async () => {
-    const { el } = await styled(
-      html`<minnow-pagination page="2" total-pages="3"></minnow-pagination>`,
-    );
+    const { el } = await styled(html`<gs-pagination page="2" total-pages="3"></gs-pagination>`);
     const support = await emulateMedia({ forcedColors: 'active' }).then(
       () => true,
       () => false,
@@ -966,13 +939,13 @@ describe('minnow-pagination (styling)', () => {
     if (!support || !matchMedia('(forced-colors: active)').matches) return;
     await frames();
     const tokens = getComputedStyle(el);
-    await expect(tokens.getPropertyValue('--minnow-pagination-current-bg').trim()).to.equal(
+    await expect(tokens.getPropertyValue('--gs-pagination-current-bg').trim()).to.equal(
       'Highlight',
     );
-    await expect(tokens.getPropertyValue('--minnow-pagination-item-color').trim()).to.equal(
+    await expect(tokens.getPropertyValue('--gs-pagination-item-color').trim()).to.equal(
       'ButtonText',
     );
-    await expect(tokens.getPropertyValue('--minnow-pagination-focus-ring-color').trim()).to.equal(
+    await expect(tokens.getPropertyValue('--gs-pagination-focus-ring-color').trim()).to.equal(
       'CanvasText',
     );
     if (CSS.supports('forced-color-adjust', 'none')) {
@@ -981,14 +954,14 @@ describe('minnow-pagination (styling)', () => {
     el.href = '?p={page}';
     await el.updateComplete;
     await expect(
-      getComputedStyle(el).getPropertyValue('--minnow-pagination-item-color').trim(),
+      getComputedStyle(el).getPropertyValue('--gs-pagination-item-color').trim(),
     ).to.equal('LinkText');
   });
 
   it('switches to the compact layout below 33rem, and keeps a minimum width', async () => {
     const { wrapper, el } = await styled(
       html`<div style="inline-size: 33rem">
-        <minnow-pagination page="3" total-pages="9"></minnow-pagination>
+        <gs-pagination page="3" total-pages="9"></gs-pagination>
       </div>`,
     );
     const compact = () => getComputedStyle(part(el, 'list')!).display === 'none';
@@ -1004,27 +977,27 @@ describe('minnow-pagination (styling)', () => {
     (wrapper.firstElementChild as HTMLElement).style.inlineSize = 'calc(33rem - 1px)';
     await frames();
     await expect(compact()).to.equal(true);
-    // In a shrink-to-fit parent the host keeps --minnow-size-pagination (20rem, amendment S2),
+    // In a shrink-to-fit parent the host keeps --gs-size-pagination (20rem, amendment S2),
     // wide enough for the compact row on one line.
     const column = await fixture<HTMLDivElement>(
       html`<div style="display: flex; flex-direction: column; align-items: center">
-        <minnow-pagination page="3" total-pages="9"></minnow-pagination>
+        <gs-pagination page="3" total-pages="9"></gs-pagination>
       </div>`,
     );
-    const centered = column.querySelector('minnow-pagination')!;
+    const centered = column.querySelector('gs-pagination')!;
     await centered.updateComplete;
     await expect(Math.round(centered.getBoundingClientRect().width)).to.equal(320);
     await expect(Math.round(part(centered, 'base')!.getBoundingClientRect().height)).to.equal(40);
     // The summary's color token (amendment S3).
-    centered.style.setProperty('--minnow-pagination-summary-color', 'rgb(1, 2, 3)');
+    centered.style.setProperty('--gs-pagination-summary-color', 'rgb(1, 2, 3)');
     await expect(getComputedStyle(part(centered, 'summary')!).color).to.equal('rgb(1, 2, 3)');
     // No horizontal overflow at 320px.
     const phone = await fixture<HTMLDivElement>(
       html`<div style="inline-size: 320px">
-        <minnow-pagination page="1500" total-pages="3000"></minnow-pagination>
+        <gs-pagination page="1500" total-pages="3000"></gs-pagination>
       </div>`,
     );
-    const small = phone.querySelector('minnow-pagination')!;
+    const small = phone.querySelector('gs-pagination')!;
     await small.updateComplete;
     await expect(Math.ceil(small.scrollWidth) <= Math.ceil(small.clientWidth)).to.equal(true);
   });
@@ -1032,17 +1005,12 @@ describe('minnow-pagination (styling)', () => {
   it('passes axe in both themes', async function () {
     this.timeout(8000);
     for (const theme of ['light', 'dark']) {
-      document.documentElement.dataset.minnowTheme = theme;
+      document.documentElement.dataset.gsTheme = theme;
       const { wrapper } = await styled(
-        html`<div style="background: var(--minnow-color-surface)">
-          <minnow-pagination page="10" total-pages="20"></minnow-pagination>
-          <minnow-pagination
-            label="Links"
-            page="1"
-            total-pages="20"
-            href="?p={page}"
-          ></minnow-pagination>
-          <minnow-pagination label="Compact" compact page="4" total-pages="9"></minnow-pagination>
+        html`<div style="background: var(--gs-color-surface)">
+          <gs-pagination page="10" total-pages="20"></gs-pagination>
+          <gs-pagination label="Links" page="1" total-pages="20" href="?p={page}"></gs-pagination>
+          <gs-pagination label="Compact" compact page="4" total-pages="9"></gs-pagination>
         </div>`,
       );
       await expect(wrapper).to.be.accessible();
@@ -1050,12 +1018,12 @@ describe('minnow-pagination (styling)', () => {
   });
 });
 
-describe('minnow-pagination (API coverage)', () => {
+describe('gs-pagination (API coverage)', () => {
   it('exposes every documented part', async () => {
-    const button = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="10" total-pages="20"></minnow-pagination>`,
+    const button = await fixture<GsPagination>(
+      html`<gs-pagination page="10" total-pages="20"></gs-pagination>`,
     );
-    const names = (el: MinnowPagination) =>
+    const names = (el: GsPagination) =>
       new Set(
         [...el.shadowRoot!.querySelectorAll('[part]')].flatMap((e) =>
           e.getAttribute('part')!.split(' '),
@@ -1095,10 +1063,10 @@ describe('minnow-pagination (API coverage)', () => {
             letter-spacing: 3px;
           }
         </style>
-        <minnow-pagination class="themed" page="10" total-pages="20"></minnow-pagination>
+        <gs-pagination class="themed" page="10" total-pages="20"></gs-pagination>
       </div>`,
     );
-    const el = wrapper.querySelector('minnow-pagination')!;
+    const el = wrapper.querySelector('gs-pagination')!;
     await el.updateComplete;
     await expect(getComputedStyle(control(el, 'Page 9')!).textDecorationLine).to.equal('underline');
     await expect(getComputedStyle(part(el, 'current')!).outlineColor).to.equal('rgb(9, 8, 7)');
@@ -1109,31 +1077,31 @@ describe('minnow-pagination (API coverage)', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div
         style="
-        --minnow-pagination-gap: 7px;
-        --minnow-pagination-item-size: 44px;
-        --minnow-pagination-item-padding-inline: 11px;
-        --minnow-pagination-item-radius: 3px;
-        --minnow-pagination-item-color: rgb(1, 1, 1);
-        --minnow-pagination-item-bg: rgb(2, 2, 2);
-        --minnow-pagination-current-bg: rgb(3, 3, 3);
-        --minnow-pagination-current-color: rgb(4, 4, 4);
-        --minnow-pagination-current-border-color: rgb(5, 5, 5);
-        --minnow-pagination-current-font-weight: 800;
-        --minnow-pagination-ellipsis-color: rgb(6, 6, 6);
-        --minnow-pagination-summary-font-size: 19px;
-        --minnow-pagination-line-height: 23px;
-        --minnow-pagination-font-weight: 300;
-        --minnow-pagination-motion-duration: 0.3s;
-        --minnow-pagination-focus-ring-color: rgb(7, 7, 7);
-        --minnow-pagination-focus-ring-width: 5px;
-        --minnow-pagination-focus-ring-offset: 6px;
+        --gs-pagination-gap: 7px;
+        --gs-pagination-item-size: 44px;
+        --gs-pagination-item-padding-inline: 11px;
+        --gs-pagination-item-radius: 3px;
+        --gs-pagination-item-color: rgb(1, 1, 1);
+        --gs-pagination-item-bg: rgb(2, 2, 2);
+        --gs-pagination-current-bg: rgb(3, 3, 3);
+        --gs-pagination-current-color: rgb(4, 4, 4);
+        --gs-pagination-current-border-color: rgb(5, 5, 5);
+        --gs-pagination-current-font-weight: 800;
+        --gs-pagination-ellipsis-color: rgb(6, 6, 6);
+        --gs-pagination-summary-font-size: 19px;
+        --gs-pagination-line-height: 23px;
+        --gs-pagination-font-weight: 300;
+        --gs-pagination-motion-duration: 0.3s;
+        --gs-pagination-focus-ring-color: rgb(7, 7, 7);
+        --gs-pagination-focus-ring-width: 5px;
+        --gs-pagination-focus-ring-offset: 6px;
       "
       >
-        <minnow-pagination page="10" total-pages="20"></minnow-pagination>
-        <minnow-pagination compact page="10" total-pages="20"></minnow-pagination>
+        <gs-pagination page="10" total-pages="20"></gs-pagination>
+        <gs-pagination compact page="10" total-pages="20"></gs-pagination>
       </div>`,
     );
-    const [el, compact] = [...wrapper.querySelectorAll('minnow-pagination')];
+    const [el, compact] = [...wrapper.querySelectorAll('gs-pagination')];
     await el.updateComplete;
     await compact.updateComplete;
     const page = getComputedStyle(control(el, 'Page 9')!);
@@ -1176,17 +1144,17 @@ describe('minnow-pagination (API coverage)', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div
         style="
-        --minnow-pagination-item-bg-hover: rgb(11, 11, 11);
-        --minnow-pagination-current-bg-hover: rgb(12, 12, 12);
-        --minnow-pagination-current-bg-pressed: rgb(13, 13, 13);
-        --minnow-pagination-motion-duration: 0s;
-        --minnow-pagination-item-size: 40px;
+        --gs-pagination-item-bg-hover: rgb(11, 11, 11);
+        --gs-pagination-current-bg-hover: rgb(12, 12, 12);
+        --gs-pagination-current-bg-pressed: rgb(13, 13, 13);
+        --gs-pagination-motion-duration: 0s;
+        --gs-pagination-item-size: 40px;
       "
       >
-        <minnow-pagination page="10" total-pages="20"></minnow-pagination>
+        <gs-pagination page="10" total-pages="20"></gs-pagination>
       </div>`,
     );
-    const el = wrapper.querySelector('minnow-pagination')!;
+    const el = wrapper.querySelector('gs-pagination')!;
     await el.updateComplete;
     const center = (e: Element): [number, number] => {
       const box = e.getBoundingClientRect();
@@ -1215,24 +1183,24 @@ describe('minnow-pagination (API coverage)', () => {
     await expect(el.page).to.equal(10);
   });
 
-  it('keeps --minnow-pagination-min-inline-size in a shrink-to-fit parent', async () => {
+  it('keeps --gs-pagination-min-inline-size in a shrink-to-fit parent', async () => {
     const column = await fixture<HTMLDivElement>(
       html`<div
         style="display: flex; flex-direction: column; align-items: center; inline-size: 600px"
       >
-        <minnow-pagination
-          style="--minnow-pagination-min-inline-size: 300px"
+        <gs-pagination
+          style="--gs-pagination-min-inline-size: 300px"
           page="3"
           total-pages="9"
-        ></minnow-pagination>
-        <minnow-pagination
-          style="--minnow-pagination-min-inline-size: 900px"
+        ></gs-pagination>
+        <gs-pagination
+          style="--gs-pagination-min-inline-size: 900px"
           page="3"
           total-pages="9"
-        ></minnow-pagination>
+        ></gs-pagination>
       </div>`,
     );
-    const [narrow, wide] = [...column.querySelectorAll('minnow-pagination')];
+    const [narrow, wide] = [...column.querySelectorAll('gs-pagination')];
     await narrow.updateComplete;
     await expect(Math.round(narrow.getBoundingClientRect().width)).to.equal(300);
     // Never wider than its container.
@@ -1240,11 +1208,11 @@ describe('minnow-pagination (API coverage)', () => {
   });
 
   it('fires both events bubbling and composed; only before-select is cancelable', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="3" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
     );
     const seen: string[] = [];
-    for (const type of ['minnow-before-select', 'minnow-select']) {
+    for (const type of ['gs-before-select', 'gs-select']) {
       document.addEventListener(
         type,
         (e) =>
@@ -1256,16 +1224,16 @@ describe('minnow-pagination (API coverage)', () => {
     }
     control(el, 'Page 4')!.click();
     await expect(seen.join()).to.equal(
-      'minnow-before-select:true:true:true:true,minnow-select:true:true:false:true',
+      'gs-before-select:true:true:true:true,gs-select:true:true:false:true',
     );
   });
 
   it('hides the author’s fallback children once defined', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="3" total-pages="20">
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="3" total-pages="20">
         <a href="?p=2">Previous</a>
         <a href="?p=4">Next</a>
-      </minnow-pagination>`,
+      </gs-pagination>`,
     );
     for (const a of el.querySelectorAll('a')) {
       await expect(a.getClientRects().length).to.equal(0);
@@ -1274,27 +1242,27 @@ describe('minnow-pagination (API coverage)', () => {
   });
 
   it('leaves the landmark unnamed when label is empty', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination label="" page="3" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination label="" page="3" total-pages="20"></gs-pagination>`,
     );
     await expect(part(el, 'base')!.hasAttribute('aria-label')).to.equal(false);
   });
 
   it('lets hrefFormatter win over href', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination
         href="?p={page}"
         .hrefFormatter=${(page: number) => `/archive/${page}/`}
         page="3"
         total-pages="20"
-      ></minnow-pagination>`,
+      ></gs-pagination>`,
     );
     await expect(control(el, 'Page 4')!.getAttribute('href')).to.equal('/archive/4/');
   });
 
   it('Space on a link chooses nothing (links don’t take Space)', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="3" total-pages="20" href="#space-{page}"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="3" total-pages="20" href="#space-{page}"></gs-pagination>`,
     );
     const log = record(el);
     const before = location.hash;
@@ -1306,8 +1274,8 @@ describe('minnow-pagination (API coverage)', () => {
   });
 
   it('moves focus to the current page when the mode changes under it', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="3" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
     );
     control(el, 'Page 4')!.focus();
     el.href = '?p={page}';
@@ -1317,8 +1285,8 @@ describe('minnow-pagination (API coverage)', () => {
   });
 
   it('drops a pending status when disconnected', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="3" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
     );
     control(el, 'Page 4')!.click();
     const parent = el.parentElement!;
@@ -1331,8 +1299,8 @@ describe('minnow-pagination (API coverage)', () => {
   });
 
   it('keeps the host free of role and aria-* through user changes', async () => {
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination page="3" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
     );
     control(el, 'Next page')!.click();
     el.compact = true;
@@ -1353,8 +1321,8 @@ describe('minnow-pagination (API coverage)', () => {
       nextPage: 'Página siguiente',
       pageOf: (page, total) => `Página ${page} de ${total}`,
     });
-    const el = await fixture<MinnowPagination>(
-      html`<minnow-pagination lang="x-pg" page="3" total-pages="20"></minnow-pagination>`,
+    const el = await fixture<GsPagination>(
+      html`<gs-pagination lang="x-pg" page="3" total-pages="20"></gs-pagination>`,
     );
     await expect(part(el, 'base')!.getAttribute('aria-label')).to.equal('Paginación');
     await expect(nameOf(control(el, 'Página 4'))).to.equal('Página 4');
@@ -1367,8 +1335,8 @@ describe('minnow-pagination (API coverage)', () => {
 
     // A right-to-left translation's summary keeps its own order on any page.
     registerTranslation({ $code: 'ar', $name: 'العربية', pageOf: (p, t) => `الصفحة ${p} من ${t}` });
-    const ar = await fixture<MinnowPagination>(
-      html`<minnow-pagination lang="ar" page="3" total-pages="20"></minnow-pagination>`,
+    const ar = await fixture<GsPagination>(
+      html`<gs-pagination lang="ar" page="3" total-pages="20"></gs-pagination>`,
     );
     await expect(part(ar, 'summary')!.getAttribute('dir')).to.equal('rtl');
   });
@@ -1376,20 +1344,20 @@ describe('minnow-pagination (API coverage)', () => {
   it('passes axe after a user change, with focus on the current page, and with the status filled', async () => {
     // Motion at 0s: axe measures a color mid-fade otherwise (CLAUDE.md section 5, All (testing)).
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div style="--minnow-pagination-motion-duration: 0s">
-        <minnow-pagination page="19" total-pages="20"></minnow-pagination>
-        <minnow-pagination
+      html`<div style="--gs-pagination-motion-duration: 0s">
+        <gs-pagination page="19" total-pages="20"></gs-pagination>
+        <gs-pagination
           label="Siblings"
           sibling-count="2"
           boundary-count="2"
           page="12"
           total-pages="40"
-        ></minnow-pagination>
-        <minnow-pagination label="Two" page="1" total-pages="2"></minnow-pagination>
-        <minnow-pagination label="Large" page="1500" total-pages="3000"></minnow-pagination>
+        ></gs-pagination>
+        <gs-pagination label="Two" page="1" total-pages="2"></gs-pagination>
+        <gs-pagination label="Large" page="1500" total-pages="3000"></gs-pagination>
       </div>`,
     );
-    const el = wrapper.querySelector('minnow-pagination')!;
+    const el = wrapper.querySelector('gs-pagination')!;
     control(el, 'Next page')!.focus();
     await sendKeys({ press: 'Enter' });
     await frames();

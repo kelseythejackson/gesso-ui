@@ -1,41 +1,41 @@
 # Menubar
 
-`<minnow-menubar>` is a persistent bar of menus, like the File / Edit / View bar of a desktop
-application. Its items open menus (`<minnow-menu>`), and items in a menu can open submenus. It
+`<gs-menubar>` is a persistent bar of menus, like the File / Edit / View bar of a desktop
+application. Its items open menus (`<gs-menu>`), and items in a menu can open submenus. It
 implements the [WAI-ARIA APG Menu and Menubar pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/)
-with Menu Button's items (`<minnow-menu-item>`, `<minnow-menu-group>`): one Tab stop, arrow keys
+with Menu Button's items (`<gs-menu-item>`, `<gs-menu-group>`): one Tab stop, arrow keys
 across the bar and through the menus, type-ahead, and checkbox and radio items.
 
 Specification and design decisions: [`menubar.spec.md`](./menubar.spec.md).
 
 ```html
 <!-- example: hero -->
-<div class="mn-stack mn-gap--2 mn-width--full">
-  <minnow-menubar label="Editor">
-    <minnow-menu-item>File</minnow-menu-item>
-    <minnow-menu>
-      <minnow-menu-item>New</minnow-menu-item>
-      <minnow-menu-item>Open…</minnow-menu-item>
+<div class="gs-stack gs-gap--2 gs-width--full">
+  <gs-menubar label="Editor">
+    <gs-menu-item>File</gs-menu-item>
+    <gs-menu>
+      <gs-menu-item>New</gs-menu-item>
+      <gs-menu-item>Open…</gs-menu-item>
       <hr />
-      <minnow-menu-item>Export as PDF…</minnow-menu-item>
-    </minnow-menu>
-    <minnow-menu-item>Edit</minnow-menu-item>
-    <minnow-menu>
-      <minnow-menu-item>Undo<span slot="end">Ctrl+Z</span></minnow-menu-item>
-      <minnow-menu-item>Redo<span slot="end">Ctrl+Y</span></minnow-menu-item>
+      <gs-menu-item>Export as PDF…</gs-menu-item>
+    </gs-menu>
+    <gs-menu-item>Edit</gs-menu-item>
+    <gs-menu>
+      <gs-menu-item>Undo<span slot="end">Ctrl+Z</span></gs-menu-item>
+      <gs-menu-item>Redo<span slot="end">Ctrl+Y</span></gs-menu-item>
       <hr />
-      <minnow-menu-item>Cut<span slot="end">Ctrl+X</span></minnow-menu-item>
-      <minnow-menu-item>Copy<span slot="end">Ctrl+C</span></minnow-menu-item>
-      <minnow-menu-item>Paste<span slot="end">Ctrl+V</span></minnow-menu-item>
-    </minnow-menu>
-    <minnow-menu-item>View</minnow-menu-item>
-    <minnow-menu>
-      <minnow-menu-item type="checkbox" checked>Ruler</minnow-menu-item>
-      <minnow-menu-item type="checkbox">Word count</minnow-menu-item>
-    </minnow-menu>
-    <minnow-menu-item>Help</minnow-menu-item>
-  </minnow-menubar>
-  <div class="mn-stack mn-gap--2 mn-border mn-rounded--md" style="padding: 1rem 1.25rem">
+      <gs-menu-item>Cut<span slot="end">Ctrl+X</span></gs-menu-item>
+      <gs-menu-item>Copy<span slot="end">Ctrl+C</span></gs-menu-item>
+      <gs-menu-item>Paste<span slot="end">Ctrl+V</span></gs-menu-item>
+    </gs-menu>
+    <gs-menu-item>View</gs-menu-item>
+    <gs-menu>
+      <gs-menu-item type="checkbox" checked>Ruler</gs-menu-item>
+      <gs-menu-item type="checkbox">Word count</gs-menu-item>
+    </gs-menu>
+    <gs-menu-item>Help</gs-menu-item>
+  </gs-menubar>
+  <div class="gs-stack gs-gap--2 gs-border gs-rounded--md" style="padding: 1rem 1.25rem">
     <strong>Arrival notes</strong>
     <p style="margin: 0">
       Visitors’ berths are on the west pontoon. Check in at the harbour office before 18:00.
@@ -53,26 +53,26 @@ Specification and design decisions: [`menubar.spec.md`](./menubar.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/menubar'; // registers <minnow-menubar>, <minnow-menu>, and the menu items
+import 'gesso/menubar'; // registers <gs-menubar>, <gs-menu>, and the menu items
 ```
 
 ```html
-<minnow-menubar label="Editor">
-  <minnow-menu-item>File</minnow-menu-item>
-  <minnow-menu>
-    <minnow-menu-item>New</minnow-menu-item>
-    <minnow-menu-item>Open…</minnow-menu-item>
-  </minnow-menu>
-  <minnow-menu-item>Edit</minnow-menu-item>
-  <minnow-menu>
-    <minnow-menu-item>Undo</minnow-menu-item>
-    <minnow-menu-item>Redo</minnow-menu-item>
-  </minnow-menu>
-</minnow-menubar>
+<gs-menubar label="Editor">
+  <gs-menu-item>File</gs-menu-item>
+  <gs-menu>
+    <gs-menu-item>New</gs-menu-item>
+    <gs-menu-item>Open…</gs-menu-item>
+  </gs-menu>
+  <gs-menu-item>Edit</gs-menu-item>
+  <gs-menu>
+    <gs-menu-item>Undo</gs-menu-item>
+    <gs-menu-item>Redo</gs-menu-item>
+  </gs-menu>
+</gs-menubar>
 ```
 
-An item opens a menu when the **next element** is a `<minnow-menu>`; inside a menu, the same
-rule makes a submenu. Listen for `minnow-select` on the menubar to act on the item chosen. Name the
+An item opens a menu when the **next element** is a `<gs-menu>`; inside a menu, the same
+rule makes a submenu. Listen for `gs-select` on the menubar to act on the item chosen. Name the
 menubar with `label`, or point `labelledby` at a visible heading.
 
 ### Menubar or something else?
@@ -100,66 +100,64 @@ it's announced). End a label with "…" when the item opens a dialog. Separate g
 
 ```html
 <!-- example: default -->
-<minnow-menubar label="Editor">
-  <minnow-menu-item>File</minnow-menu-item>
-  <minnow-menu>
-    <minnow-menu-item keyshortcuts="Control+N">New<span slot="end">Ctrl+N</span></minnow-menu-item>
-    <minnow-menu-item keyshortcuts="Control+O"
-      >Open…<span slot="end">Ctrl+O</span></minnow-menu-item
-    >
+<gs-menubar label="Editor">
+  <gs-menu-item>File</gs-menu-item>
+  <gs-menu>
+    <gs-menu-item keyshortcuts="Control+N">New<span slot="end">Ctrl+N</span></gs-menu-item>
+    <gs-menu-item keyshortcuts="Control+O">Open…<span slot="end">Ctrl+O</span></gs-menu-item>
     <hr />
-    <minnow-menu-item>Export as PDF…</minnow-menu-item>
-  </minnow-menu>
-  <minnow-menu-item>Edit</minnow-menu-item>
-  <minnow-menu>
-    <minnow-menu-item>Undo</minnow-menu-item>
-    <minnow-menu-item>Redo</minnow-menu-item>
+    <gs-menu-item>Export as PDF…</gs-menu-item>
+  </gs-menu>
+  <gs-menu-item>Edit</gs-menu-item>
+  <gs-menu>
+    <gs-menu-item>Undo</gs-menu-item>
+    <gs-menu-item>Redo</gs-menu-item>
     <hr />
-    <minnow-menu-item>Cut</minnow-menu-item>
-    <minnow-menu-item>Copy</minnow-menu-item>
-    <minnow-menu-item>Paste</minnow-menu-item>
-  </minnow-menu>
-  <minnow-menu-item>Help</minnow-menu-item>
-</minnow-menubar>
+    <gs-menu-item>Cut</gs-menu-item>
+    <gs-menu-item>Copy</gs-menu-item>
+    <gs-menu-item>Paste</gs-menu-item>
+  </gs-menu>
+  <gs-menu-item>Help</gs-menu-item>
+</gs-menubar>
 ```
 
 ### Submenus
 
-A `<minnow-menu>` after an item in a menu is a submenu: Right Arrow (Left in right-to-left) or
+A `<gs-menu>` after an item in a menu is a submenu: Right Arrow (Left in right-to-left) or
 hovering opens it, Left or Escape closes it.
 
 ```html
 <!-- example: submenus -->
-<div class="mn-stack mn-gap--2 mn-width--full">
-  <minnow-menubar label="Document">
-    <minnow-menu-item>File</minnow-menu-item>
-    <minnow-menu>
-      <minnow-menu-item>New</minnow-menu-item>
-      <minnow-menu-item>Open recent</minnow-menu-item>
-      <minnow-menu>
-        <minnow-menu-item>Q3 harbour report.pdf</minnow-menu-item>
-        <minnow-menu-item>Berth plan.xlsx</minnow-menu-item>
-        <minnow-menu-item>Crew list.docx</minnow-menu-item>
-      </minnow-menu>
-      <minnow-menu-item>Share</minnow-menu-item>
-      <minnow-menu>
-        <minnow-menu-item>Copy link</minnow-menu-item>
-        <minnow-menu-item>Email…</minnow-menu-item>
-      </minnow-menu>
+<div class="gs-stack gs-gap--2 gs-width--full">
+  <gs-menubar label="Document">
+    <gs-menu-item>File</gs-menu-item>
+    <gs-menu>
+      <gs-menu-item>New</gs-menu-item>
+      <gs-menu-item>Open recent</gs-menu-item>
+      <gs-menu>
+        <gs-menu-item>Q3 harbour report.pdf</gs-menu-item>
+        <gs-menu-item>Berth plan.xlsx</gs-menu-item>
+        <gs-menu-item>Crew list.docx</gs-menu-item>
+      </gs-menu>
+      <gs-menu-item>Share</gs-menu-item>
+      <gs-menu>
+        <gs-menu-item>Copy link</gs-menu-item>
+        <gs-menu-item>Email…</gs-menu-item>
+      </gs-menu>
       <hr />
-      <minnow-menu-item>Export as PDF…</minnow-menu-item>
-    </minnow-menu>
-    <minnow-menu-item>Edit</minnow-menu-item>
-    <minnow-menu>
-      <minnow-menu-item>Undo</minnow-menu-item>
-      <minnow-menu-item>Redo</minnow-menu-item>
-    </minnow-menu>
-    <minnow-menu-item>View</minnow-menu-item>
-    <minnow-menu>
-      <minnow-menu-item type="checkbox" checked>Ruler</minnow-menu-item>
-    </minnow-menu>
-  </minnow-menubar>
-  <div class="mn-stack mn-gap--2 mn-border mn-rounded--md" style="padding: 1rem 1.25rem">
+      <gs-menu-item>Export as PDF…</gs-menu-item>
+    </gs-menu>
+    <gs-menu-item>Edit</gs-menu-item>
+    <gs-menu>
+      <gs-menu-item>Undo</gs-menu-item>
+      <gs-menu-item>Redo</gs-menu-item>
+    </gs-menu>
+    <gs-menu-item>View</gs-menu-item>
+    <gs-menu>
+      <gs-menu-item type="checkbox" checked>Ruler</gs-menu-item>
+    </gs-menu>
+  </gs-menubar>
+  <div class="gs-stack gs-gap--2 gs-border gs-rounded--md" style="padding: 1rem 1.25rem">
     <strong>Q3 harbour report</strong>
     <p style="margin: 0">
       Berth occupancy rose to 86% over the summer, with visitor nights up 12% on last year.
@@ -180,33 +178,33 @@ without closing the menu; Enter or a click toggles and closes it.
     display: block;
     inline-size: 100%;
     block-size: auto;
-    background: var(--minnow-color-info-bg);
+    background: var(--gs-color-info-bg);
   }
   .chart .grid {
     display: none;
-    stroke: var(--minnow-color-info-border);
+    stroke: var(--gs-color-info-border);
   }
   .chart.show-grid .grid {
     display: inline;
   }
 </style>
-<div class="mn-stack mn-gap--2 mn-width--full">
-  <minnow-menubar id="viewer-menu" label="Viewer">
-    <minnow-menu-item>View</minnow-menu-item>
-    <minnow-menu>
-      <minnow-menu-item type="checkbox" value="ruler" checked>Ruler</minnow-menu-item>
-      <minnow-menu-item type="checkbox" value="grid" checked>Grid</minnow-menu-item>
-      <minnow-menu-group label="Zoom">
-        <minnow-menu-item type="radio" value="50%">50%</minnow-menu-item>
-        <minnow-menu-item type="radio" value="100%" checked>100%</minnow-menu-item>
-        <minnow-menu-item type="radio" value="200%">200%</minnow-menu-item>
-      </minnow-menu-group>
-    </minnow-menu>
-  </minnow-menubar>
-  <figure class="mn-stack mn-gap--1" style="margin: 0">
+<div class="gs-stack gs-gap--2 gs-width--full">
+  <gs-menubar id="viewer-menu" label="Viewer">
+    <gs-menu-item>View</gs-menu-item>
+    <gs-menu>
+      <gs-menu-item type="checkbox" value="ruler" checked>Ruler</gs-menu-item>
+      <gs-menu-item type="checkbox" value="grid" checked>Grid</gs-menu-item>
+      <gs-menu-group label="Zoom">
+        <gs-menu-item type="radio" value="50%">50%</gs-menu-item>
+        <gs-menu-item type="radio" value="100%" checked>100%</gs-menu-item>
+        <gs-menu-item type="radio" value="200%">200%</gs-menu-item>
+      </gs-menu-group>
+    </gs-menu>
+  </gs-menubar>
+  <figure class="gs-stack gs-gap--1" style="margin: 0">
     <svg
       id="harbour-chart"
-      class="chart show-grid mn-rounded--md"
+      class="chart show-grid gs-rounded--md"
       viewBox="0 0 320 140"
       role="img"
       aria-label="Chart of Westhaven harbour: two breakwaters around the moorings"
@@ -215,17 +213,17 @@ without closing the menu; Enter or a click toggles and closes it.
         <path d="M40 0v140M80 0v140M120 0v140M160 0v140M200 0v140M240 0v140M280 0v140" />
         <path d="M0 35h320M0 70h320M0 105h320" />
       </g>
-      <path d="M0 140V95q60-10 90 0L90 140z" fill="var(--minnow-color-success-border)" />
-      <path d="M320 140V80q-70 0-110 25l0 35z" fill="var(--minnow-color-success-border)" />
-      <path d="M90 100h50M210 105h-40" stroke="var(--minnow-color-text)" stroke-width="3" />
+      <path d="M0 140V95q60-10 90 0L90 140z" fill="var(--gs-color-success-border)" />
+      <path d="M320 140V80q-70 0-110 25l0 35z" fill="var(--gs-color-success-border)" />
+      <path d="M90 100h50M210 105h-40" stroke="var(--gs-color-text)" stroke-width="3" />
     </svg>
-    <figcaption id="chart-caption" class="mn-fg--subtle mn-text--sm">
+    <figcaption id="chart-caption" class="gs-fg--subtle gs-text--sm">
       Harbour chart · 100%
     </figcaption>
   </figure>
 </div>
 <script>
-  document.querySelector('#viewer-menu').addEventListener('minnow-select', (event) => {
+  document.querySelector('#viewer-menu').addEventListener('gs-select', (event) => {
     const { value, checked } = event.detail;
     if (value === 'grid')
       document.querySelector('#harbour-chart').classList.toggle('show-grid', checked);
@@ -237,24 +235,24 @@ without closing the menu; Enter or a click toggles and closes it.
 
 ### Reacting to a choice
 
-`minnow-select` fires on the menubar after an item is activated, with the item, its `value`, and
+`gs-select` fires on the menubar after an item is activated, with the item, its `value`, and
 its `checked` state. Items that open a menu never fire it.
 
 ```html
 <!-- example: events -->
-<minnow-menubar id="app-menu" label="App">
-  <minnow-menu-item>Theme</minnow-menu-item>
-  <minnow-menu>
-    <minnow-menu-item type="radio" value="light" checked>Light</minnow-menu-item>
-    <minnow-menu-item type="radio" value="dark">Dark</minnow-menu-item>
-  </minnow-menu>
-  <minnow-menu-item value="about">About</minnow-menu-item>
-</minnow-menubar>
+<gs-menubar id="app-menu" label="App">
+  <gs-menu-item>Theme</gs-menu-item>
+  <gs-menu>
+    <gs-menu-item type="radio" value="light" checked>Light</gs-menu-item>
+    <gs-menu-item type="radio" value="dark">Dark</gs-menu-item>
+  </gs-menu>
+  <gs-menu-item value="about">About</gs-menu-item>
+</gs-menubar>
 <p id="app-menu-status">Choose something.</p>
 <script>
   {
     const bar = document.querySelector('#app-menu');
-    bar.addEventListener('minnow-select', (event) => {
+    bar.addEventListener('gs-select', (event) => {
       document.querySelector('#app-menu-status').textContent = `Chose: ${event.detail.value}`;
     });
   }
@@ -268,17 +266,17 @@ disabled menubar item doesn't open its menu.
 
 ```html
 <!-- example: disabled -->
-<minnow-menubar label="Editor">
-  <minnow-menu-item>Edit</minnow-menu-item>
-  <minnow-menu>
-    <minnow-menu-item disabled>Undo</minnow-menu-item>
-    <minnow-menu-item>Redo</minnow-menu-item>
-  </minnow-menu>
-  <minnow-menu-item disabled>Table</minnow-menu-item>
-  <minnow-menu>
-    <minnow-menu-item>Insert row</minnow-menu-item>
-  </minnow-menu>
-</minnow-menubar>
+<gs-menubar label="Editor">
+  <gs-menu-item>Edit</gs-menu-item>
+  <gs-menu>
+    <gs-menu-item disabled>Undo</gs-menu-item>
+    <gs-menu-item>Redo</gs-menu-item>
+  </gs-menu>
+  <gs-menu-item disabled>Table</gs-menu-item>
+  <gs-menu>
+    <gs-menu-item>Insert row</gs-menu-item>
+  </gs-menu>
+</gs-menubar>
 ```
 
 ### Vertical
@@ -287,27 +285,27 @@ disabled menubar item doesn't open its menu.
 
 ```html
 <!-- example: vertical -->
-<div class="mn-flex mn-gap--3 mn-width--full">
-  <minnow-menubar label="Tools" orientation="vertical">
-    <minnow-menu-item>Shapes</minnow-menu-item>
-    <minnow-menu>
-      <minnow-menu-item>Rectangle</minnow-menu-item>
-      <minnow-menu-item>Ellipse</minnow-menu-item>
-      <minnow-menu-item>Polygon</minnow-menu-item>
-    </minnow-menu>
-    <minnow-menu-item>Text</minnow-menu-item>
-    <minnow-menu>
-      <minnow-menu-item>Heading</minnow-menu-item>
-      <minnow-menu-item>Paragraph</minnow-menu-item>
-    </minnow-menu>
-    <minnow-menu-item>Lines</minnow-menu-item>
-    <minnow-menu>
-      <minnow-menu-item>Straight</minnow-menu-item>
-      <minnow-menu-item>Curved</minnow-menu-item>
-    </minnow-menu>
-  </minnow-menubar>
+<div class="gs-flex gs-gap--3 gs-width--full">
+  <gs-menubar label="Tools" orientation="vertical">
+    <gs-menu-item>Shapes</gs-menu-item>
+    <gs-menu>
+      <gs-menu-item>Rectangle</gs-menu-item>
+      <gs-menu-item>Ellipse</gs-menu-item>
+      <gs-menu-item>Polygon</gs-menu-item>
+    </gs-menu>
+    <gs-menu-item>Text</gs-menu-item>
+    <gs-menu>
+      <gs-menu-item>Heading</gs-menu-item>
+      <gs-menu-item>Paragraph</gs-menu-item>
+    </gs-menu>
+    <gs-menu-item>Lines</gs-menu-item>
+    <gs-menu>
+      <gs-menu-item>Straight</gs-menu-item>
+      <gs-menu-item>Curved</gs-menu-item>
+    </gs-menu>
+  </gs-menubar>
   <div
-    class="mn-bg--raised mn-border mn-rounded--md mn-fg--subtle"
+    class="gs-bg--raised gs-border gs-rounded--md gs-fg--subtle"
     style="flex: 1; min-block-size: 10rem; padding: 1rem"
   >
     Canvas: berth plan, pontoon C
@@ -317,25 +315,25 @@ disabled menubar item doesn't open its menu.
 
 ### Theming with tokens
 
-The bar has its own `--minnow-menubar-*` tokens; menus and items use Menu Button's `--minnow-menu-*`
+The bar has its own `--gs-menubar-*` tokens; menus and items use Menu Button's `--gs-menu-*`
 tokens, so one theme covers both.
 
 ```html
 <!-- example: theming-tokens -->
 <style>
   .quiet-bar {
-    --minnow-menubar-border-width: 0px;
-    --minnow-menubar-bg: transparent;
-    --minnow-menu-radius: 0.25rem;
+    --gs-menubar-border-width: 0px;
+    --gs-menubar-bg: transparent;
+    --gs-menu-radius: 0.25rem;
   }
 </style>
-<minnow-menubar class="quiet-bar" label="Editor">
-  <minnow-menu-item>File</minnow-menu-item>
-  <minnow-menu>
-    <minnow-menu-item>New</minnow-menu-item>
-  </minnow-menu>
-  <minnow-menu-item>Help</minnow-menu-item>
-</minnow-menubar>
+<gs-menubar class="quiet-bar" label="Editor">
+  <gs-menu-item>File</gs-menu-item>
+  <gs-menu>
+    <gs-menu-item>New</gs-menu-item>
+  </gs-menu>
+  <gs-menu-item>Help</gs-menu-item>
+</gs-menubar>
 ```
 
 ## Keyboard
@@ -361,20 +359,20 @@ Right and Left swap in right-to-left. Keys with Control, Alt, or Meta are left a
 The Custom Elements Manifest (`custom-elements.json`, from `npm run docs:manifest`) is the
 complete reference. Summary:
 
-### `<minnow-menubar>`
+### `<gs-menubar>`
 
-| Property      | Attribute     | Type               | Default        | Description                                                         |
-| ------------- | ------------- | ------------------ | -------------- | ------------------------------------------------------------------- |
-| `label`       | `label`       | `string`           | none           | The menubar's name, when there's no visible label to point at.      |
-| `labelledby`  | `labelledby`  | `string`           | none           | The ID of a visible label in the menubar's tree; wins over `label`. |
-| `orientation` | `orientation` | `string`           | `'horizontal'` | `horizontal` (a row; menus open below) or `vertical` (a column).    |
-| `items`       | none          | `MinnowMenuItem[]` | n/a            | Read-only. The menubar's own items.                                 |
+| Property      | Attribute     | Type           | Default        | Description                                                         |
+| ------------- | ------------- | -------------- | -------------- | ------------------------------------------------------------------- |
+| `label`       | `label`       | `string`       | none           | The menubar's name, when there's no visible label to point at.      |
+| `labelledby`  | `labelledby`  | `string`       | none           | The ID of a visible label in the menubar's tree; wins over `label`. |
+| `orientation` | `orientation` | `string`       | `'horizontal'` | `horizontal` (a row; menus open below) or `vertical` (a column).    |
+| `items`       | none          | `GsMenuItem[]` | n/a            | Read-only. The menubar's own items.                                 |
 
 Methods: `focus()` (the item that last had focus), `closeAll()` (closes every menu, no events).
-Event: `minnow-select`, `detail: { item, value, checked }`, after an item without a menu is
+Event: `gs-select`, `detail: { item, value, checked }`, after an item without a menu is
 activated (after the item's own `click`).
 
-### `<minnow-menu>`
+### `<gs-menu>`
 
 | Property | Attribute | Type      | Default | Description                                                                        |
 | -------- | --------- | --------- | ------- | ---------------------------------------------------------------------------------- |
@@ -382,7 +380,7 @@ activated (after the item's own `click`).
 | `label`  | `label`   | `string`  | none    | Its name, when its item's text isn't enough.                                       |
 
 Methods: `show()`, `hide()`, `toggle(force?)` (no events). Events for user actions:
-`minnow-before-open` / `minnow-open`, `minnow-before-close` / `minnow-close`, `detail: { open }`
+`gs-before-open` / `gs-open`, `gs-before-close` / `gs-close`, `detail: { open }`
 (before-events are cancelable, except a close when focus is leaving or an item was activated).
 
 Items and groups: see [Menu Button](/components/menu-button/) (`type`, `checked`, `disabled`,
@@ -391,20 +389,20 @@ Items and groups: see [Menu Button](/components/menu-button/) (`type`, `checked`
 
 ### Tokens
 
-| Token                           | Falls back to                  |
-| ------------------------------- | ------------------------------ |
-| `--minnow-menubar-bg`           | `--minnow-color-surface`       |
-| `--minnow-menubar-gap`          | `--minnow-space-1`             |
-| `--minnow-menubar-padding`      | `--minnow-space-1`             |
-| `--minnow-menubar-border-color` | `--minnow-color-border`        |
-| `--minnow-menubar-border-width` | `--minnow-border-width`        |
-| `--minnow-menubar-radius`       | `--minnow-radius-box`          |
-| `--minnow-menubar-item-bg-open` | `--minnow-color-surface-hover` |
-| `--minnow-menu-*`               | As in Menu Button              |
+| Token                       | Falls back to              |
+| --------------------------- | -------------------------- |
+| `--gs-menubar-bg`           | `--gs-color-surface`       |
+| `--gs-menubar-gap`          | `--gs-space-1`             |
+| `--gs-menubar-padding`      | `--gs-space-1`             |
+| `--gs-menubar-border-color` | `--gs-color-border`        |
+| `--gs-menubar-border-width` | `--gs-border-width`        |
+| `--gs-menubar-radius`       | `--gs-radius-box`          |
+| `--gs-menubar-item-bg-open` | `--gs-color-surface-hover` |
+| `--gs-menu-*`               | As in Menu Button          |
 
 ## Accessibility notes
 
-- **Roles:** `menubar` on `<minnow-menubar>`, `menu` on each `<minnow-menu>`, and
+- **Roles:** `menubar` on `<gs-menubar>`, `menu` on each `<gs-menu>`, and
   `menuitem` / `menuitemcheckbox` / `menuitemradio` on the items. An item that opens a menu says so
   (`aria-haspopup`, `aria-expanded`), and its menu is named after it.
 - **Structure:** each menu is the next sibling of its item, as APG describes, which keeps the
@@ -423,8 +421,8 @@ Items and groups: see [Menu Button](/components/menu-button/) (`type`, `checked`
   Firefox defect with right-to-left popovers in a left-to-right page). Chrome, Edge, and Safari are
   correct.
 - **No link items:** use a Disclosure with links for site navigation.
-- **Items that open a menu don't act** (no `click` action, no `minnow-select`), as APG recommends.
-- **Submenus only in a menubar** for now; a Menu Button's menu can't hold a `<minnow-menu>` yet.
+- **Items that open a menu don't act** (no `click` action, no `gs-select`), as APG recommends.
+- **Submenus only in a menubar** for now; a Menu Button's menu can't hold a `<gs-menu>` yet.
 - **No shortcut to reach the menubar** (APG mentions one for editors); add your own and call
   `focus()`.
 

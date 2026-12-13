@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-switch. Every value is a component token with a semantic fallback from
+ * Styles for gs-switch. Every value is a component token with a semantic fallback from
  * src/tokens/tokens.css (CLAUDE.md section 4); system colors appear only as token values
  * inside the forced-colors block. Logical properties only.
  *
@@ -10,9 +10,9 @@ import { css } from 'lit';
  * color: the thumb sits at inline-start when off and inline-end when on, so it moves to the
  * other side in RTL.
  *
- * Motion: the thumb slides between the ends over `--minnow-motion-duration-medium` (a
+ * Motion: the thumb slides between the ends over `--gs-motion-duration-medium` (a
  * logical margin, so it slides the right way in RTL), and the track's fill and border ease
- * over `--minnow-motion-duration-short`. The motion tokens are 0s under
+ * over `--gs-motion-duration-short`. The motion tokens are 0s under
  * prefers-reduced-motion (src/tokens/tokens.css).
  */
 export const styles = css`
@@ -28,11 +28,11 @@ export const styles = css`
     display: inline-grid;
     grid-template-areas: 'track label';
     align-items: center;
-    column-gap: var(--minnow-switch-gap, var(--minnow-space-2));
+    column-gap: var(--gs-switch-gap, var(--gs-space-2));
     box-sizing: border-box;
-    min-inline-size: var(--minnow-switch-min-size, var(--minnow-target-size-min));
-    min-block-size: var(--minnow-switch-min-size, var(--minnow-target-size-min));
-    color: var(--minnow-switch-fg, var(--minnow-color-text));
+    min-inline-size: var(--gs-switch-min-size, var(--gs-target-size-min));
+    min-block-size: var(--gs-switch-min-size, var(--gs-target-size-min));
+    color: var(--gs-switch-fg, var(--gs-color-text));
     cursor: pointer;
   }
 
@@ -42,30 +42,30 @@ export const styles = css`
     align-items: center;
     justify-content: flex-start;
     box-sizing: border-box;
-    inline-size: var(--minnow-switch-track-inline-size, var(--minnow-size-switch-inline));
-    block-size: var(--minnow-switch-track-block-size, var(--minnow-size-switch-block));
+    inline-size: var(--gs-switch-track-inline-size, var(--gs-size-switch-inline));
+    block-size: var(--gs-switch-track-block-size, var(--gs-size-switch-block));
     /* Keeps the thumb off the border at both ends, as it is above and below. */
-    padding-inline: var(--minnow-switch-border-width, var(--minnow-border-width));
-    border-width: var(--minnow-switch-border-width, var(--minnow-border-width));
+    padding-inline: var(--gs-switch-border-width, var(--gs-border-width));
+    border-width: var(--gs-switch-border-width, var(--gs-border-width));
     border-style: solid;
-    border-color: var(--minnow-switch-border-color, var(--minnow-color-border));
-    border-radius: var(--minnow-switch-radius, var(--minnow-radius-full));
-    background-color: var(--minnow-switch-track-bg, var(--minnow-color-surface));
+    border-color: var(--gs-switch-border-color, var(--gs-color-border));
+    border-radius: var(--gs-switch-radius, var(--gs-radius-full));
+    background-color: var(--gs-switch-track-bg, var(--gs-color-surface));
     transition-property: background-color, border-color;
-    transition-duration: var(--minnow-motion-duration-short);
-    transition-timing-function: var(--minnow-motion-easing);
+    transition-duration: var(--gs-motion-duration-short);
+    transition-timing-function: var(--gs-motion-easing);
   }
 
   [part='thumb'] {
     flex: none;
-    inline-size: var(--minnow-switch-thumb-size, var(--minnow-size-switch-thumb));
-    block-size: var(--minnow-switch-thumb-size, var(--minnow-size-switch-thumb));
-    margin-inline-start: var(--minnow-space-0);
-    border-radius: var(--minnow-switch-radius, var(--minnow-radius-full));
-    background-color: var(--minnow-switch-thumb-bg, var(--minnow-color-border));
+    inline-size: var(--gs-switch-thumb-size, var(--gs-size-switch-thumb));
+    block-size: var(--gs-switch-thumb-size, var(--gs-size-switch-thumb));
+    margin-inline-start: var(--gs-space-0);
+    border-radius: var(--gs-switch-radius, var(--gs-radius-full));
+    background-color: var(--gs-switch-thumb-bg, var(--gs-color-border));
     transition-property: margin-inline-start, background-color;
-    transition-duration: var(--minnow-motion-duration-medium);
-    transition-timing-function: var(--minnow-motion-easing);
+    transition-duration: var(--gs-motion-duration-medium);
+    transition-timing-function: var(--gs-motion-easing);
   }
 
   [part='label'] {
@@ -74,20 +74,20 @@ export const styles = css`
 
   /* On: the thumb moves to inline-end (left in RTL) and the track fills. */
   :host(:state(checked)) [part='track'] {
-    border-color: var(--minnow-switch-track-bg-checked, var(--minnow-color-action-bg));
-    background-color: var(--minnow-switch-track-bg-checked, var(--minnow-color-action-bg));
+    border-color: var(--gs-switch-track-bg-checked, var(--gs-color-action-bg));
+    background-color: var(--gs-switch-track-bg-checked, var(--gs-color-action-bg));
   }
 
   /* Travel = track width minus the thumb, both borders, and both inline paddings. */
   :host(:state(checked)) [part='thumb'] {
     margin-inline-start: calc(
-      var(--minnow-switch-track-inline-size, var(--minnow-size-switch-inline)) - var(
-          --minnow-switch-thumb-size,
-          var(--minnow-size-switch-thumb)
+      var(--gs-switch-track-inline-size, var(--gs-size-switch-inline)) - var(
+          --gs-switch-thumb-size,
+          var(--gs-size-switch-thumb)
         ) -
-        4 * var(--minnow-switch-border-width, var(--minnow-border-width))
+        4 * var(--gs-switch-border-width, var(--gs-border-width))
     );
-    background-color: var(--minnow-switch-thumb-bg-checked, var(--minnow-color-action-fg));
+    background-color: var(--gs-switch-thumb-bg-checked, var(--gs-color-action-fg));
   }
 
   /* Hover only on devices that hover, so touch does not leave a sticky hover color. */
@@ -104,27 +104,21 @@ export const styles = css`
 
   @media (hover: hover) {
     [part='base']:hover [part='track'] {
-      border-color: var(--minnow-switch-border-color-hover, var(--minnow-color-action-bg));
+      border-color: var(--gs-switch-border-color-hover, var(--gs-color-action-bg));
     }
 
     :host(:state(checked)) [part='base']:hover [part='track'] {
-      border-color: var(
-        --minnow-switch-track-bg-checked-hover,
-        var(--minnow-color-action-bg-hover)
-      );
-      background-color: var(
-        --minnow-switch-track-bg-checked-hover,
-        var(--minnow-color-action-bg-hover)
-      );
+      border-color: var(--gs-switch-track-bg-checked-hover, var(--gs-color-action-bg-hover));
+      background-color: var(--gs-switch-track-bg-checked-hover, var(--gs-color-action-bg-hover));
     }
   }
 
   /* Focus: the host is the focus target; the ring goes around track and label. */
   :host(:focus-visible) {
     outline-style: solid;
-    outline-width: var(--minnow-switch-focus-ring-width, var(--minnow-focus-ring-width));
-    outline-color: var(--minnow-switch-focus-ring-color, var(--minnow-focus-ring-color));
-    outline-offset: var(--minnow-switch-focus-ring-offset, var(--minnow-focus-ring-offset));
+    outline-width: var(--gs-switch-focus-ring-width, var(--gs-focus-ring-width));
+    outline-color: var(--gs-switch-focus-ring-color, var(--gs-focus-ring-color));
+    outline-offset: var(--gs-switch-focus-ring-offset, var(--gs-focus-ring-offset));
   }
 
   :host(:focus:not(:focus-visible)) {
@@ -133,18 +127,18 @@ export const styles = css`
 
   /* Disabled: own attribute or a disabled ancestor. After the on and hover rules, so it wins. */
   :host(:state(disabled)) [part='base'] {
-    color: var(--minnow-switch-fg-disabled, var(--minnow-color-disabled-fg));
+    color: var(--gs-switch-fg-disabled, var(--gs-color-disabled-fg));
     cursor: not-allowed;
   }
 
   :host(:state(disabled)) [part='track'],
   :host(:state(disabled)) [part='base']:hover [part='track'] {
-    border-color: var(--minnow-switch-fg-disabled, var(--minnow-color-disabled-fg));
-    background-color: var(--minnow-switch-bg-disabled, var(--minnow-color-disabled-bg));
+    border-color: var(--gs-switch-fg-disabled, var(--gs-color-disabled-fg));
+    background-color: var(--gs-switch-bg-disabled, var(--gs-color-disabled-bg));
   }
 
   :host(:state(disabled)) [part='thumb'] {
-    background-color: var(--minnow-switch-fg-disabled, var(--minnow-color-disabled-fg));
+    background-color: var(--gs-switch-fg-disabled, var(--gs-color-disabled-fg));
   }
 
   /*
@@ -155,15 +149,15 @@ export const styles = css`
    */
   @media (forced-colors: active) {
     :host {
-      --minnow-switch-border-color: ButtonText;
-      --minnow-switch-border-color-hover: ButtonText;
-      --minnow-switch-track-bg: Canvas;
-      --minnow-switch-track-bg-checked: Highlight;
-      --minnow-switch-track-bg-checked-hover: Highlight;
-      --minnow-switch-thumb-bg: ButtonText;
-      --minnow-switch-thumb-bg-checked: HighlightText;
-      --minnow-switch-bg-disabled: Canvas;
-      --minnow-switch-fg-disabled: GrayText;
+      --gs-switch-border-color: ButtonText;
+      --gs-switch-border-color-hover: ButtonText;
+      --gs-switch-track-bg: Canvas;
+      --gs-switch-track-bg-checked: Highlight;
+      --gs-switch-track-bg-checked-hover: Highlight;
+      --gs-switch-thumb-bg: ButtonText;
+      --gs-switch-thumb-bg-checked: HighlightText;
+      --gs-switch-bg-disabled: Canvas;
+      --gs-switch-fg-disabled: GrayText;
     }
   }
 `;

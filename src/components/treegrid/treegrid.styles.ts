@@ -1,13 +1,13 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-treegrid, minnow-treegrid-row, and minnow-treegrid-cell (treegrid.spec.md
+ * Styles for gs-treegrid, gs-treegrid-row, and gs-treegrid-cell (treegrid.spec.md
  * decisions K, L).
  *
  * Layout: the treegrid's base is a grid; each row's host, wrapper, and child container are
  * `display: contents`, so every shadow row is a direct grid item spanning all columns with
  * `subgrid`, and columns line up at every level (measured in Chromium, Firefox, and WebKit,
- * 2026-12-01). The base scrolls once `--minnow-treegrid-max-block-size` caps it.
+ * 2026-12-01). The base scrolls once `--gs-treegrid-max-block-size` caps it.
  *
  * Tokens: the treegrid host maps every component token (with its semantic fallback) to a private
  * `--_tg-*` property, which rows and cells inherit (custom properties inherit through the flat
@@ -27,24 +27,24 @@ import { css } from 'lit';
 export const gridStyles = css`
   :host {
     display: block;
-    --_tg-fg: var(--minnow-treegrid-fg, var(--minnow-color-text));
-    --_tg-bg: var(--minnow-treegrid-bg, var(--minnow-color-surface));
-    --_tg-header-fg: var(--minnow-treegrid-header-fg, var(--minnow-color-text));
-    --_tg-header-bg: var(--minnow-treegrid-header-bg, var(--minnow-color-surface-raised));
-    --_tg-border-color: var(--minnow-treegrid-border-color, var(--minnow-color-border-subtle));
-    --_tg-border-width: var(--minnow-treegrid-border-width, var(--minnow-border-width));
-    --_tg-bg-hover: var(--minnow-treegrid-bg-hover, var(--minnow-color-surface-hover));
-    --_tg-bg-selected: var(--minnow-treegrid-bg-selected, var(--minnow-color-action-bg));
-    --_tg-fg-selected: var(--minnow-treegrid-fg-selected, var(--minnow-color-action-fg));
-    --_tg-fg-disabled: var(--minnow-treegrid-fg-disabled, var(--minnow-color-disabled-fg));
-    --_tg-indent: var(--minnow-treegrid-indent, var(--minnow-space-6));
-    --_tg-pad-block: var(--minnow-treegrid-cell-padding-block, var(--minnow-space-2));
-    --_tg-pad-inline: var(--minnow-treegrid-cell-padding-inline, var(--minnow-space-3));
-    --_tg-row-min: var(--minnow-treegrid-row-min-size, var(--minnow-target-size-min));
-    --_tg-chevron-size: var(--minnow-treegrid-chevron-size, var(--minnow-control-size));
-    --_tg-ring-color: var(--minnow-treegrid-focus-ring-color, var(--minnow-focus-ring-color));
-    --_tg-ring-width: var(--minnow-treegrid-focus-ring-width, var(--minnow-focus-ring-width));
-    --_tg-ring-offset: var(--minnow-treegrid-focus-ring-offset, var(--minnow-focus-ring-offset));
+    --_tg-fg: var(--gs-treegrid-fg, var(--gs-color-text));
+    --_tg-bg: var(--gs-treegrid-bg, var(--gs-color-surface));
+    --_tg-header-fg: var(--gs-treegrid-header-fg, var(--gs-color-text));
+    --_tg-header-bg: var(--gs-treegrid-header-bg, var(--gs-color-surface-raised));
+    --_tg-border-color: var(--gs-treegrid-border-color, var(--gs-color-border-subtle));
+    --_tg-border-width: var(--gs-treegrid-border-width, var(--gs-border-width));
+    --_tg-bg-hover: var(--gs-treegrid-bg-hover, var(--gs-color-surface-hover));
+    --_tg-bg-selected: var(--gs-treegrid-bg-selected, var(--gs-color-action-bg));
+    --_tg-fg-selected: var(--gs-treegrid-fg-selected, var(--gs-color-action-fg));
+    --_tg-fg-disabled: var(--gs-treegrid-fg-disabled, var(--gs-color-disabled-fg));
+    --_tg-indent: var(--gs-treegrid-indent, var(--gs-space-6));
+    --_tg-pad-block: var(--gs-treegrid-cell-padding-block, var(--gs-space-2));
+    --_tg-pad-inline: var(--gs-treegrid-cell-padding-inline, var(--gs-space-3));
+    --_tg-row-min: var(--gs-treegrid-row-min-size, var(--gs-target-size-min));
+    --_tg-chevron-size: var(--gs-treegrid-chevron-size, var(--gs-control-size));
+    --_tg-ring-color: var(--gs-treegrid-focus-ring-color, var(--gs-focus-ring-color));
+    --_tg-ring-width: var(--gs-treegrid-focus-ring-width, var(--gs-focus-ring-width));
+    --_tg-ring-offset: var(--gs-treegrid-focus-ring-offset, var(--gs-focus-ring-offset));
     color: var(--_tg-fg);
   }
 
@@ -54,25 +54,25 @@ export const gridStyles = css`
 
   [part='base'] {
     display: grid;
-    grid-template-columns: var(--minnow-treegrid-columns, var(--_columns));
-    max-block-size: var(--minnow-treegrid-max-block-size, none);
+    grid-template-columns: var(--gs-treegrid-columns, var(--_columns));
+    max-block-size: var(--gs-treegrid-max-block-size, none);
     overflow: auto;
     background-color: var(--_tg-bg);
-    border-radius: var(--minnow-treegrid-radius, var(--minnow-radius-control));
+    border-radius: var(--gs-treegrid-radius, var(--gs-radius-control));
   }
 
   /* System colors are set only as token values (CLAUDE.md section 4). */
   @media (forced-colors: active) {
     :host {
-      --minnow-treegrid-bg: Canvas;
-      --minnow-treegrid-fg: CanvasText;
-      --minnow-treegrid-header-bg: Canvas;
-      --minnow-treegrid-header-fg: CanvasText;
-      --minnow-treegrid-border-color: CanvasText;
-      --minnow-treegrid-bg-selected: Highlight;
-      --minnow-treegrid-fg-selected: HighlightText;
-      --minnow-treegrid-focus-ring-color: CanvasText;
-      --minnow-treegrid-fg-disabled: GrayText;
+      --gs-treegrid-bg: Canvas;
+      --gs-treegrid-fg: CanvasText;
+      --gs-treegrid-header-bg: Canvas;
+      --gs-treegrid-header-fg: CanvasText;
+      --gs-treegrid-border-color: CanvasText;
+      --gs-treegrid-bg-selected: Highlight;
+      --gs-treegrid-fg-selected: HighlightText;
+      --gs-treegrid-focus-ring-color: CanvasText;
+      --gs-treegrid-fg-disabled: GrayText;
     }
   }
 `;
@@ -104,7 +104,7 @@ export const rowStyles = css`
   :host(:state(header)) [part='row'] {
     color: var(--_tg-header-fg);
     background-color: var(--_tg-header-bg);
-    font-weight: var(--minnow-font-weight-strong);
+    font-weight: var(--gs-font-weight-strong);
   }
 
   @media (hover: hover) {
@@ -164,7 +164,7 @@ export const cellStyles = css`
   [part='base'] {
     display: flex;
     align-items: center;
-    gap: var(--minnow-space-1);
+    gap: var(--gs-space-1);
     min-block-size: 100%;
     padding-inline-start: calc(var(--_tg-indent) * var(--_depth, 0));
   }
@@ -172,7 +172,7 @@ export const cellStyles = css`
   /* Words stay whole, so a narrow viewport scrolls the grid sideways (a data grid is exempt from
      reflow, WCAG 1.4.10) rather than breaking words letter by letter. */
   [part='content'] {
-    min-inline-size: var(--minnow-space-0);
+    min-inline-size: var(--gs-space-0);
     overflow-wrap: break-word;
   }
 
@@ -183,10 +183,10 @@ export const cellStyles = css`
     flex: none;
     align-items: center;
     justify-content: center;
-    inline-size: var(--minnow-target-size-min);
-    block-size: var(--minnow-target-size-min);
+    inline-size: var(--gs-target-size-min);
+    block-size: var(--gs-target-size-min);
     margin-block: calc(-1 * var(--_tg-pad-block));
-    margin-inline-start: calc(-1 * var(--minnow-space-1));
+    margin-inline-start: calc(-1 * var(--gs-space-1));
   }
 
   [part='toggle'] {
@@ -202,8 +202,8 @@ export const cellStyles = css`
 
   [part='toggle'] svg {
     transition-property: transform;
-    transition-duration: var(--minnow-motion-duration-short);
-    transition-timing-function: var(--minnow-motion-easing);
+    transition-duration: var(--gs-motion-duration-short);
+    transition-timing-function: var(--gs-motion-easing);
   }
 
   :host(:dir(rtl)) [part='toggle'] svg {
@@ -217,7 +217,7 @@ export const cellStyles = css`
   [part='busy'] {
     display: inline-flex;
     flex: none;
-    color: var(--minnow-color-text-subtle);
+    color: var(--gs-color-text-subtle);
   }
 
   /* Keyboard focus on a cell: a ring inside the cell, so it differs from the row's outline. */

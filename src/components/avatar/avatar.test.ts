@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, fixture, oneEvent } from '@open-wc/testing';
 import { emulateMedia, sendKeys } from '@web/test-runner-commands';
-import { MinnowAvatar, deriveInitials } from './avatar.js';
+import { GsAvatar, deriveInitials } from './avatar.js';
 import { resetVariantWarnings } from '../../internal/variant.js';
 import '../badge/badge.js';
 import '../button/button.js';
@@ -14,7 +14,7 @@ const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 const BROKEN = 'data:image/png;base64,AAAA';
 
-const part = (el: MinnowAvatar, name: string): HTMLElement | null =>
+const part = (el: GsAvatar, name: string): HTMLElement | null =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`);
 const attr = (node: Element | null, name: string): string => node?.getAttribute(name) ?? '(none)';
 const hostAria = (el: Element): string =>
@@ -37,13 +37,13 @@ async function warnings(run: () => Promise<void>): Promise<string[]> {
 }
 
 /** The parts in the shadow root, in order. */
-const partNames = (el: MinnowAvatar): string =>
+const partNames = (el: GsAvatar): string =>
   [...el.shadowRoot!.querySelectorAll('[part]')].map((n) => n.getAttribute('part')).join();
 
-describe('minnow-avatar', () => {
+describe('gs-avatar', () => {
   it('registers and starts with the approved defaults, writing nothing on the host', async () => {
-    const el = await fixture<MinnowAvatar>(html`<minnow-avatar></minnow-avatar>`);
-    await expect(customElements.get('minnow-avatar') === MinnowAvatar).to.equal(true);
+    const el = await fixture<GsAvatar>(html`<gs-avatar></gs-avatar>`);
+    await expect(customElements.get('gs-avatar') === GsAvatar).to.equal(true);
     await expect(el.getAttributeNames().join()).to.equal('');
     await expect(el.label).to.equal(undefined);
     await expect(el.src).to.equal(undefined);
@@ -58,9 +58,7 @@ describe('minnow-avatar', () => {
 
   describe('semantics (decision B)', () => {
     it('named: role img and aria-label on the shadow base; nothing on the host', async () => {
-      const el = await fixture<MinnowAvatar>(
-        html`<minnow-avatar label="Kelsey Jackson"></minnow-avatar>`,
-      );
+      const el = await fixture<GsAvatar>(html`<gs-avatar label="Kelsey Jackson"></gs-avatar>`);
       await expect(attr(part(el, 'base'), 'role')).to.equal('img');
       await expect(attr(part(el, 'base'), 'aria-label')).to.equal('Kelsey Jackson');
       await expect(attr(part(el, 'initials'), 'aria-hidden')).to.equal('true');
@@ -68,19 +66,17 @@ describe('minnow-avatar', () => {
     });
 
     it('the name is trimmed', async () => {
-      const el = await fixture<MinnowAvatar>(
-        html`<minnow-avatar label="  Kelsey Jackson "></minnow-avatar>`,
-      );
+      const el = await fixture<GsAvatar>(html`<gs-avatar label="  Kelsey Jackson "></gs-avatar>`);
       await expect(attr(part(el, 'base'), 'aria-label')).to.equal('Kelsey Jackson');
     });
 
     for (const [what, template] of [
-      ['no label', html`<minnow-avatar></minnow-avatar>`],
-      ['an empty label', html`<minnow-avatar label=""></minnow-avatar>`],
-      ['a blank label', html`<minnow-avatar label="   " initials="KJ"></minnow-avatar>`],
+      ['no label', html`<gs-avatar></gs-avatar>`],
+      ['an empty label', html`<gs-avatar label=""></gs-avatar>`],
+      ['a blank label', html`<gs-avatar label="   " initials="KJ"></gs-avatar>`],
     ] as const) {
       it(`decorative with ${what}: no role, no name, children hidden`, async () => {
-        const el = await fixture<MinnowAvatar>(template);
+        const el = await fixture<GsAvatar>(template);
         await expect(attr(part(el, 'base'), 'role')).to.equal('(none)');
         await expect(attr(part(el, 'base'), 'aria-label')).to.equal('(none)');
         const fallback = part(el, 'initials') ?? part(el, 'icon');
@@ -89,16 +85,16 @@ describe('minnow-avatar', () => {
     }
 
     it('the image is presentational (alt="") and named only through base', async () => {
-      const el = await fixture<MinnowAvatar>(
-        html`<minnow-avatar label="Kelsey Jackson" src=${PNG}></minnow-avatar>`,
+      const el = await fixture<GsAvatar>(
+        html`<gs-avatar label="Kelsey Jackson" src=${PNG}></gs-avatar>`,
       );
       await expect(attr(part(el, 'image'), 'alt')).to.equal('');
       await expect(attr(part(el, 'base'), 'aria-label')).to.equal('Kelsey Jackson');
     });
 
     it('the name stays the same through loading, loaded, error, and a new src', async () => {
-      const el = await fixture<MinnowAvatar>(
-        html`<minnow-avatar label="Kelsey Jackson" src=${PNG}></minnow-avatar>`,
+      const el = await fixture<GsAvatar>(
+        html`<gs-avatar label="Kelsey Jackson" src=${PNG}></gs-avatar>`,
       );
       const names: string[] = [attr(part(el, 'base'), 'aria-label')];
       if (el.status !== 'loaded') await oneEvent(el, 'load');
@@ -112,10 +108,10 @@ describe('minnow-avatar', () => {
     });
 
     it('the badge slot sits outside base, so role="img" does not swallow its text', async () => {
-      const el = await fixture<MinnowAvatar>(
-        html`<minnow-avatar label="Kelsey Jackson"
-          ><minnow-badge slot="badge" dot variant="success" label="Online"></minnow-badge
-        ></minnow-avatar>`,
+      const el = await fixture<GsAvatar>(
+        html`<gs-avatar label="Kelsey Jackson"
+          ><gs-badge slot="badge" dot variant="success" label="Online"></gs-badge
+        ></gs-avatar>`,
       );
       const slot = el.shadowRoot!.querySelector('slot[name="badge"]')!;
       await expect(part(el, 'base')!.contains(slot)).to.equal(false);
@@ -123,9 +119,9 @@ describe('minnow-avatar', () => {
     });
 
     it('the badge wrapper is hidden with no badge, and follows a badge added later', async () => {
-      const el = await fixture<MinnowAvatar>(html`<minnow-avatar label="K"></minnow-avatar>`);
+      const el = await fixture<GsAvatar>(html`<gs-avatar label="K"></gs-avatar>`);
       await expect(part(el, 'badge')!.hidden).to.equal(true);
-      const badge = document.createElement('minnow-badge');
+      const badge = document.createElement('gs-badge');
       badge.slot = 'badge';
       badge.dot = true;
       badge.label = 'Online';
@@ -138,21 +134,19 @@ describe('minnow-avatar', () => {
 
   describe('fallback (decision C)', () => {
     it('initials: derived from label, or as given', async () => {
-      const derived = await fixture<MinnowAvatar>(
-        html`<minnow-avatar label="Kelsey Jackson"></minnow-avatar>`,
-      );
-      const given = await fixture<MinnowAvatar>(
-        html`<minnow-avatar label="3 more people" initials="+3"></minnow-avatar>`,
+      const derived = await fixture<GsAvatar>(html`<gs-avatar label="Kelsey Jackson"></gs-avatar>`);
+      const given = await fixture<GsAvatar>(
+        html`<gs-avatar label="3 more people" initials="+3"></gs-avatar>`,
       );
       await expect(part(derived, 'initials')!.textContent).to.equal('KJ');
       await expect(part(given, 'initials')!.textContent).to.equal('+3');
     });
 
     it('the built-in icon when there are no initials, replaced by the icon slot', async () => {
-      const builtIn = await fixture<MinnowAvatar>(html`<minnow-avatar></minnow-avatar>`);
+      const builtIn = await fixture<GsAvatar>(html`<gs-avatar></gs-avatar>`);
       await expect(part(builtIn, 'icon')!.querySelector('svg') !== null).to.equal(true);
-      const slotted = await fixture<MinnowAvatar>(
-        html`<minnow-avatar><span slot="icon" aria-hidden="true">★</span></minnow-avatar>`,
+      const slotted = await fixture<GsAvatar>(
+        html`<gs-avatar><span slot="icon" aria-hidden="true">★</span></gs-avatar>`,
       );
       const slot = part(slotted, 'icon')!.querySelector('slot')!;
       await expect(slot.assignedElements().length).to.equal(1);
@@ -161,8 +155,8 @@ describe('minnow-avatar', () => {
     it('a slotted icon replaces initials from the label; initials given still win (amendment J1)', async () => {
       const ICON = '<svg slot="icon" aria-hidden="true" viewBox="0 0 16 16"></svg>';
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-      wrapper.innerHTML = `<minnow-avatar label="Build bot">${ICON}</minnow-avatar><minnow-avatar label="Build bot" initials="BB">${ICON}</minnow-avatar>`;
-      const [named, given] = [...wrapper.querySelectorAll('minnow-avatar')];
+      wrapper.innerHTML = `<gs-avatar label="Build bot">${ICON}</gs-avatar><gs-avatar label="Build bot" initials="BB">${ICON}</gs-avatar>`;
+      const [named, given] = [...wrapper.querySelectorAll('gs-avatar')];
       await Promise.all([named.updateComplete, given.updateComplete]);
       await expect(partNames(named)).to.equal('base,icon,badge');
       await expect(part(named, 'icon')!.querySelector('slot')!.assignedElements().length).to.equal(
@@ -176,9 +170,7 @@ describe('minnow-avatar', () => {
     });
 
     it('an icon added or removed later switches between the icon and the initials', async () => {
-      const el = await fixture<MinnowAvatar>(
-        html`<minnow-avatar label="Build bot"></minnow-avatar>`,
-      );
+      const el = await fixture<GsAvatar>(html`<gs-avatar label="Build bot"></gs-avatar>`);
       await expect(part(el, 'initials')!.textContent).to.equal('BB');
       const icon = document.createElement('span');
       icon.setAttribute('aria-hidden', 'true');
@@ -218,8 +210,8 @@ describe('minnow-avatar', () => {
     }
 
     it('uses the element language for upper case', async () => {
-      const el = await fixture<MinnowAvatar>(
-        html`<minnow-avatar lang="tr" label="ilkay irmak"></minnow-avatar>`,
+      const el = await fixture<GsAvatar>(
+        html`<gs-avatar lang="tr" label="ilkay irmak"></gs-avatar>`,
       );
       await expect(part(el, 'initials')!.textContent).to.equal('İİ');
     });
@@ -227,7 +219,7 @@ describe('minnow-avatar', () => {
 
   describe('load states and events (decisions E, F)', () => {
     it('loading, then loaded, with a native-shaped load event on the host', async () => {
-      const el = document.createElement('minnow-avatar');
+      const el = document.createElement('gs-avatar');
       el.src = PNG;
       const fired = oneEvent(el, 'load');
       document.body.append(el);
@@ -245,7 +237,7 @@ describe('minnow-avatar', () => {
     });
 
     it('error: an error event, the image removed, the fallback kept', async () => {
-      const el = document.createElement('minnow-avatar');
+      const el = document.createElement('gs-avatar');
       el.label = 'Kelsey Jackson';
       el.src = BROKEN;
       const fired = oneEvent(el, 'error');
@@ -261,9 +253,9 @@ describe('minnow-avatar', () => {
     });
 
     it('a cached image still reports load', async () => {
-      const first = await fixture<MinnowAvatar>(html`<minnow-avatar src=${PNG}></minnow-avatar>`);
+      const first = await fixture<GsAvatar>(html`<gs-avatar src=${PNG}></gs-avatar>`);
       if (first.status !== 'loaded') await oneEvent(first, 'load');
-      const el = document.createElement('minnow-avatar');
+      const el = document.createElement('gs-avatar');
       el.src = PNG;
       const fired = oneEvent(el, 'load');
       document.body.append(el);
@@ -274,7 +266,7 @@ describe('minnow-avatar', () => {
     });
 
     it("a new src goes back to loading, and the old image's late events are ignored", async () => {
-      const el = await fixture<MinnowAvatar>(html`<minnow-avatar src=${PNG}></minnow-avatar>`);
+      const el = await fixture<GsAvatar>(html`<gs-avatar src=${PNG}></gs-avatar>`);
       if (el.status !== 'loaded') await oneEvent(el, 'load');
       await el.updateComplete;
       const old = part(el, 'image')!;
@@ -290,7 +282,7 @@ describe('minnow-avatar', () => {
     });
 
     it('removing src returns to empty; the image is gone', async () => {
-      const el = await fixture<MinnowAvatar>(html`<minnow-avatar src=${PNG}></minnow-avatar>`);
+      const el = await fixture<GsAvatar>(html`<gs-avatar src=${PNG}></gs-avatar>`);
       el.src = undefined;
       await el.updateComplete;
       await expect(el.status).to.equal('empty');
@@ -299,13 +291,13 @@ describe('minnow-avatar', () => {
     });
 
     it('forwards srcset, loading, and referrerpolicy to the image', async () => {
-      const el = await fixture<MinnowAvatar>(
-        html`<minnow-avatar
+      const el = await fixture<GsAvatar>(
+        html`<gs-avatar
           src=${PNG}
           srcset="${PNG} 1x, ${PNG} 2x"
           loading="lazy"
           referrerpolicy="no-referrer"
-        ></minnow-avatar>`,
+        ></gs-avatar>`,
       );
       const img = part(el, 'image') as HTMLImageElement;
       await expect(img.srcset).to.equal(`${PNG} 1x, ${PNG} 2x`);
@@ -314,9 +306,7 @@ describe('minnow-avatar', () => {
     });
 
     it('a lazy image waits at opacity 0, not display: none, so it still loads', async () => {
-      const el = await fixture<MinnowAvatar>(
-        html`<minnow-avatar loading="lazy" src=${PNG}></minnow-avatar>`,
-      );
+      const el = await fixture<GsAvatar>(html`<gs-avatar loading="lazy" src=${PNG}></gs-avatar>`);
       const img = part(el, 'image')!;
       await expect(getComputedStyle(img).display === 'none').to.equal(false);
       if (el.status !== 'loaded') await oneEvent(el, 'load');
@@ -342,12 +332,12 @@ describe('minnow-avatar', () => {
       const root = await fixture<HTMLDivElement>(
         html`<div>
           <input id="start" aria-label="start" />
-          <minnow-avatar label="Kelsey Jackson"></minnow-avatar>
-          <minnow-avatar></minnow-avatar>
-          <minnow-avatar label="Ana" src=${PNG}></minnow-avatar>
-          <minnow-avatar label="Bo"
-            ><minnow-badge slot="badge" dot variant="success" label="Online"></minnow-badge
-          ></minnow-avatar>
+          <gs-avatar label="Kelsey Jackson"></gs-avatar>
+          <gs-avatar></gs-avatar>
+          <gs-avatar label="Ana" src=${PNG}></gs-avatar>
+          <gs-avatar label="Bo"
+            ><gs-badge slot="badge" dot variant="success" label="Online"></gs-badge
+          ></gs-avatar>
           <input id="end" aria-label="end" />
         </div>`,
       );
@@ -358,15 +348,15 @@ describe('minnow-avatar', () => {
       const root = await fixture<HTMLDivElement>(
         html`<div>
           <input id="start" aria-label="start" />
-          <minnow-avatar label="Kelsey Jackson"></minnow-avatar>
+          <gs-avatar label="Kelsey Jackson"></gs-avatar>
         </div>`,
       );
       root.querySelector<HTMLElement>('#start')!.focus();
-      root.querySelector('minnow-avatar')!.focus();
+      root.querySelector('gs-avatar')!.focus();
       await expect(document.activeElement?.id).to.equal('start');
-      await expect(
-        root.querySelector('minnow-avatar')!.shadowRoot!.activeElement === null,
-      ).to.equal(true);
+      await expect(root.querySelector('gs-avatar')!.shadowRoot!.activeElement === null).to.equal(
+        true,
+      );
     });
 
     it('a link around it is one Tab stop, exactly as a link around a native <img>', async () => {
@@ -383,7 +373,7 @@ describe('minnow-avatar', () => {
       const avatar = await fixture<HTMLDivElement>(
         html`<div>
           <input id="start" aria-label="start" />
-          <a id="link" href="#a"><minnow-avatar label="Kelsey Jackson"></minnow-avatar></a>
+          <a id="link" href="#a"><gs-avatar label="Kelsey Jackson"></gs-avatar></a>
           <input id="end" aria-label="end" />
         </div>`,
       );
@@ -395,7 +385,7 @@ describe('minnow-avatar', () => {
     it('leaves a wrapping button its keys: Enter and Space still click it', async () => {
       const root = await fixture<HTMLDivElement>(
         html`<div>
-          <button id="b" type="button"><minnow-avatar label="Account"></minnow-avatar></button>
+          <button id="b" type="button"><gs-avatar label="Account"></gs-avatar></button>
         </div>`,
       );
       const button = root.querySelector<HTMLButtonElement>('#b')!;
@@ -412,7 +402,7 @@ describe('minnow-avatar', () => {
   // Styling (avatar.visual.md, sections 2–6; amendments V1–V3).
   describe('properties, attributes, and lifecycle (Stage 7)', () => {
     it('src, srcset, loading, referrerPolicy, and shape reflect; label and initials do not', async () => {
-      const el = await fixture<MinnowAvatar>(html`<minnow-avatar></minnow-avatar>`);
+      const el = await fixture<GsAvatar>(html`<gs-avatar></gs-avatar>`);
       el.src = PNG;
       el.srcset = `${PNG} 2x`;
       el.loading = 'lazy';
@@ -432,15 +422,15 @@ describe('minnow-avatar', () => {
     });
 
     it('attributes set the properties and are left as the author wrote them', async () => {
-      const el = await fixture<MinnowAvatar>(
-        html`<minnow-avatar
+      const el = await fixture<GsAvatar>(
+        html`<gs-avatar
           label="Ana"
           initials="A"
           src=${PNG}
           loading="eager"
           shape="circle"
           referrerpolicy="origin"
-        ></minnow-avatar>`,
+        ></gs-avatar>`,
       );
       await expect(
         [el.label, el.initials, el.loading, el.shape, el.referrerPolicy, el.src === PNG].join(),
@@ -459,15 +449,15 @@ describe('minnow-avatar', () => {
 
     it('an unknown shape or loading reads as the default, keeps the attribute, and warns once per page', async () => {
       resetVariantWarnings();
-      let els: MinnowAvatar[] = [];
+      let els: GsAvatar[] = [];
       const seen = await warnings(async () => {
         const wrapper = await fixture<HTMLDivElement>(
           html`<div>
-            <minnow-avatar shape="hexagon" loading="later"></minnow-avatar>
-            <minnow-avatar shape="hexagon" loading="later"></minnow-avatar>
+            <gs-avatar shape="hexagon" loading="later"></gs-avatar>
+            <gs-avatar shape="hexagon" loading="later"></gs-avatar>
           </div>`,
         );
-        els = [...wrapper.querySelectorAll('minnow-avatar')];
+        els = [...wrapper.querySelectorAll('gs-avatar')];
         await Promise.all(els.map((e) => e.updateComplete));
       });
       await expect(els.map((e) => `${e.shape} ${e.loading}`).join()).to.equal(
@@ -480,14 +470,14 @@ describe('minnow-avatar', () => {
     });
 
     it('a blank initials attribute falls back to initials from the label', async () => {
-      const el = await fixture<MinnowAvatar>(
-        html`<minnow-avatar label="Kelsey Jackson" initials="  "></minnow-avatar>`,
+      const el = await fixture<GsAvatar>(
+        html`<gs-avatar label="Kelsey Jackson" initials="  "></gs-avatar>`,
       );
       await expect(part(el, 'initials')!.textContent).to.equal('KJ');
     });
 
     it('changing label updates the name and the derived initials', async () => {
-      const el = await fixture<MinnowAvatar>(html`<minnow-avatar label="Ana"></minnow-avatar>`);
+      const el = await fixture<GsAvatar>(html`<gs-avatar label="Ana"></gs-avatar>`);
       el.label = 'Bo Li';
       await el.updateComplete;
       await expect(
@@ -501,15 +491,13 @@ describe('minnow-avatar', () => {
     });
 
     it('every documented part, in each state', async () => {
-      const named = await fixture<MinnowAvatar>(html`<minnow-avatar label="Ana"></minnow-avatar>`);
-      const decorative = await fixture<MinnowAvatar>(html`<minnow-avatar></minnow-avatar>`);
-      const loading = await fixture<MinnowAvatar>(
-        html`<minnow-avatar label="Ana" src=${PNG}></minnow-avatar>`,
-      );
+      const named = await fixture<GsAvatar>(html`<gs-avatar label="Ana"></gs-avatar>`);
+      const decorative = await fixture<GsAvatar>(html`<gs-avatar></gs-avatar>`);
+      const loading = await fixture<GsAvatar>(html`<gs-avatar label="Ana" src=${PNG}></gs-avatar>`);
       const loadingParts = partNames(loading);
       if (loading.status !== 'loaded') await oneEvent(loading, 'load');
-      const broken = await fixture<MinnowAvatar>(
-        html`<minnow-avatar label="Bo" src=${BROKEN}></minnow-avatar>`,
+      const broken = await fixture<GsAvatar>(
+        html`<gs-avatar label="Bo" src=${BROKEN}></gs-avatar>`,
       );
       if (broken.status !== 'error') await oneEvent(broken, 'error');
       await broken.updateComplete;
@@ -527,9 +515,7 @@ describe('minnow-avatar', () => {
     });
 
     it('keeps its state when moved, and loads a src set while disconnected', async () => {
-      const el = await fixture<MinnowAvatar>(
-        html`<minnow-avatar label="Ana" src=${PNG}></minnow-avatar>`,
-      );
+      const el = await fixture<GsAvatar>(html`<gs-avatar label="Ana" src=${PNG}></gs-avatar>`);
       if (el.status !== 'loaded') await oneEvent(el, 'load');
       const other = document.createElement('div');
       document.body.append(other);
@@ -550,7 +536,7 @@ describe('minnow-avatar', () => {
     // One avatar stays connected for the whole block, so WebKit re-evaluates the shared sheet's
     // media queries (CLAUDE.md section 5, shadow stylesheet media). tokens.css is loaded for the
     // whole block: sizes come from tokens.
-    let keeper: MinnowAvatar;
+    let keeper: GsAvatar;
     before(async () => {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
@@ -558,7 +544,7 @@ describe('minnow-avatar', () => {
       const loaded = new Promise((resolve) => link.addEventListener('load', resolve));
       document.head.append(link);
       await loaded;
-      keeper = document.createElement('minnow-avatar');
+      keeper = document.createElement('gs-avatar');
       document.body.append(keeper);
     });
 
@@ -593,19 +579,19 @@ describe('minnow-avatar', () => {
       return (hi + 0.05) / (lo + 0.05);
     }
 
-    const styleOf = (el: MinnowAvatar, name = 'base') => getComputedStyle(part(el, name)!);
+    const styleOf = (el: GsAvatar, name = 'base') => getComputedStyle(part(el, name)!);
 
-    async function avatars(markup: string, attrs = ''): Promise<MinnowAvatar[]> {
+    async function avatars(markup: string, attrs = ''): Promise<GsAvatar[]> {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
       wrapper.innerHTML = `<div ${attrs}>${markup}</div>`;
-      const els = [...wrapper.querySelectorAll('minnow-avatar')];
+      const els = [...wrapper.querySelectorAll('gs-avatar')];
       await Promise.all(els.map((e) => e.updateComplete));
       return els;
     }
 
-    it('40px by default, from --minnow-size-avatar; the host does not shrink in a flex row', async () => {
+    it('40px by default, from --gs-size-avatar; the host does not shrink in a flex row', async () => {
       const [el] = await avatars(
-        '<minnow-avatar label="Kelsey Jackson"></minnow-avatar><span>a long name that wants all the room in a narrow row</span>',
+        '<gs-avatar label="Kelsey Jackson"></gs-avatar><span>a long name that wants all the room in a narrow row</span>',
         'style="display: flex; inline-size: 120px"',
       );
       const box = el.getBoundingClientRect();
@@ -620,7 +606,7 @@ describe('minnow-avatar', () => {
     ] as const) {
       it(`initials at ${size} are ${font} (0.4 × size, at least 12px: amendment V2), weight 500`, async () => {
         const [el] = await avatars(
-          `<minnow-avatar label="Kelsey Jackson" style="--minnow-avatar-size: ${size}"></minnow-avatar>`,
+          `<gs-avatar label="Kelsey Jackson" style="--gs-avatar-size: ${size}"></gs-avatar>`,
         );
         await expect(styleOf(el, 'initials').fontSize).to.equal(font);
         await expect(styleOf(el, 'initials').fontWeight).to.equal('500');
@@ -628,13 +614,13 @@ describe('minnow-avatar', () => {
     }
 
     it('the icon is 0.6 × the size', async () => {
-      const [el] = await avatars('<minnow-avatar></minnow-avatar>');
+      const [el] = await avatars('<gs-avatar></gs-avatar>');
       await expect(part(el, 'icon')!.getBoundingClientRect().width).to.equal(24);
     });
 
-    it('circle by default; square uses --minnow-radius-box (6px)', async () => {
+    it('circle by default; square uses --gs-radius-box (6px)', async () => {
       const [circle, square] = await avatars(
-        '<minnow-avatar></minnow-avatar><minnow-avatar shape="square"></minnow-avatar>',
+        '<gs-avatar></gs-avatar><gs-avatar shape="square"></gs-avatar>',
       );
       await expect(styleOf(circle).borderTopLeftRadius).to.equal('9999px');
       await expect(styleOf(square).borderTopLeftRadius).to.equal('6px');
@@ -643,20 +629,20 @@ describe('minnow-avatar', () => {
     for (const theme of ['light', 'dark']) {
       it(`${theme}: fill and initials from the semantic tokens, at least 4.5:1`, async () => {
         const [el] = await avatars(
-          '<minnow-avatar label="Kelsey Jackson"></minnow-avatar>',
-          `data-minnow-theme="${theme}"`,
+          '<gs-avatar label="Kelsey Jackson"></gs-avatar>',
+          `data-gs-theme="${theme}"`,
         );
         const ctx = el.parentElement!;
         const bg = styleOf(el).backgroundColor;
         const fg = styleOf(el, 'initials').color;
-        await expect(bg).to.equal(resolveColor('var(--minnow-color-surface-hover)', ctx));
-        await expect(fg).to.equal(resolveColor('var(--minnow-color-text)', ctx));
+        await expect(bg).to.equal(resolveColor('var(--gs-color-surface-hover)', ctx));
+        await expect(fg).to.equal(resolveColor('var(--gs-color-text)', ctx));
         await expect(contrast(fg, bg) >= 4.5).to.equal(true);
       });
     }
 
     it('the edge is a 1px transparent outline drawn inside the shape; no shadow', async () => {
-      const [el] = await avatars('<minnow-avatar></minnow-avatar>');
+      const [el] = await avatars('<gs-avatar></gs-avatar>');
       await expect(styleOf(el).outlineWidth).to.equal('1px');
       await expect(styleOf(el).outlineOffset).to.equal('-1px');
       await expect(styleOf(el).outlineColor).to.equal('rgba(0, 0, 0, 0)');
@@ -665,7 +651,7 @@ describe('minnow-avatar', () => {
 
     it('component tokens win over the defaults', async () => {
       const [el] = await avatars(
-        '<minnow-avatar label="K" style="--minnow-avatar-bg: rgb(1, 2, 3); --minnow-avatar-fg: rgb(4, 5, 6); --minnow-avatar-size: 64px"></minnow-avatar>',
+        '<gs-avatar label="K" style="--gs-avatar-bg: rgb(1, 2, 3); --gs-avatar-fg: rgb(4, 5, 6); --gs-avatar-size: 64px"></gs-avatar>',
       );
       await expect(styleOf(el).backgroundColor).to.equal('rgb(1, 2, 3)');
       await expect(styleOf(el, 'initials').color).to.equal('rgb(4, 5, 6)');
@@ -673,38 +659,35 @@ describe('minnow-avatar', () => {
     });
 
     /** The badge wrapper's center, relative to the avatar's box. */
-    const badgeCenter = (el: MinnowAvatar): string => {
+    const badgeCenter = (el: GsAvatar): string => {
       const a = el.getBoundingClientRect();
       const b = part(el, 'badge')!.getBoundingClientRect();
       const x = b.left + b.width / 2 - a.left;
       const y = b.top + b.height / 2 - a.top;
       return `${Math.round(x)},${Math.round(y)}`;
     };
-    const DOT = '<minnow-badge slot="badge" dot variant="success" label="Online"></minnow-badge>';
+    const DOT = '<gs-badge slot="badge" dot variant="success" label="Online"></gs-badge>';
 
     it("the badge is centered on the shape's edge at 45° (amendment V3), mirrored in right-to-left", async () => {
       const [circle, square] = await avatars(
-        `<minnow-avatar label="A">${DOT}</minnow-avatar><minnow-avatar label="B" shape="square">${DOT}</minnow-avatar>`,
+        `<gs-avatar label="A">${DOT}</gs-avatar><gs-avatar label="B" shape="square">${DOT}</gs-avatar>`,
       );
-      const [rtl] = await avatars(`<minnow-avatar label="A">${DOT}</minnow-avatar>`, 'dir="rtl"');
+      const [rtl] = await avatars(`<gs-avatar label="A">${DOT}</gs-avatar>`, 'dir="rtl"');
       await expect(badgeCenter(circle)).to.equal('34,34');
       await expect(badgeCenter(square)).to.equal('38,38');
       await expect(badgeCenter(rtl)).to.equal('6,34');
     });
 
     it('the badge has a 2px outline in the page color (amendment V1)', async () => {
-      const [el] = await avatars(
-        `<minnow-avatar label="A">${DOT}</minnow-avatar>`,
-        'data-minnow-theme="dark"',
-      );
+      const [el] = await avatars(`<gs-avatar label="A">${DOT}</gs-avatar>`, 'data-gs-theme="dark"');
       await expect(styleOf(el, 'badge').outlineWidth).to.equal('2px');
       await expect(styleOf(el, 'badge').outlineColor).to.equal(
-        resolveColor('var(--minnow-color-surface)', el.parentElement!),
+        resolveColor('var(--gs-color-surface)', el.parentElement!),
       );
     });
 
     it('the image fades in over 120ms; reduced motion makes it instant', async () => {
-      const [el] = await avatars(`<minnow-avatar src="${PNG}"></minnow-avatar>`);
+      const [el] = await avatars(`<gs-avatar src="${PNG}"></gs-avatar>`);
       await expect(styleOf(el, 'image').transitionDuration).to.equal('0.12s');
       await emulateMedia({ reducedMotion: 'reduce' });
       await expect(styleOf(el, 'image').transitionDuration).to.equal('0s');
@@ -713,7 +696,7 @@ describe('minnow-avatar', () => {
     it('forced colors: Canvas fill, CanvasText initials and edge, Canvas badge outline', async function () {
       await emulateMedia({ forcedColors: 'active' }).catch(() => undefined);
       if (!matchMedia('(forced-colors: active)').matches) this.skip();
-      const [el] = await avatars(`<minnow-avatar label="Kelsey Jackson">${DOT}</minnow-avatar>`);
+      const [el] = await avatars(`<gs-avatar label="Kelsey Jackson">${DOT}</gs-avatar>`);
       // WebKit's emulation keeps author colors (CLAUDE.md section 5, forced colors).
       if (styleOf(el, 'initials').color !== resolveColor('CanvasText')) this.skip();
       await expect(styleOf(el).backgroundColor).to.equal(resolveColor('Canvas'));
@@ -724,7 +707,7 @@ describe('minnow-avatar', () => {
 
     it('every component token applies (Stage 7)', async () => {
       const [el, icon, square] = await avatars(
-        `<minnow-avatar label="K" src="${PNG}" style="--minnow-avatar-border-color: rgb(1, 2, 3); --minnow-avatar-border-width: 3px; --minnow-avatar-radius: 4px; --minnow-avatar-font-size: 20px; --minnow-avatar-font-weight: 700; --minnow-avatar-motion-duration: 1s; --minnow-avatar-badge-outline-color: rgb(7, 8, 9); --minnow-avatar-badge-outline-width: 5px">${DOT}</minnow-avatar><minnow-avatar style="--minnow-avatar-icon-size: 10px"></minnow-avatar><minnow-avatar shape="square" style="--minnow-avatar-radius: 2px"></minnow-avatar>`,
+        `<gs-avatar label="K" src="${PNG}" style="--gs-avatar-border-color: rgb(1, 2, 3); --gs-avatar-border-width: 3px; --gs-avatar-radius: 4px; --gs-avatar-font-size: 20px; --gs-avatar-font-weight: 700; --gs-avatar-motion-duration: 1s; --gs-avatar-badge-outline-color: rgb(7, 8, 9); --gs-avatar-badge-outline-width: 5px">${DOT}</gs-avatar><gs-avatar style="--gs-avatar-icon-size: 10px"></gs-avatar><gs-avatar shape="square" style="--gs-avatar-radius: 2px"></gs-avatar>`,
       );
       const base = styleOf(el);
       await expect(
@@ -741,7 +724,7 @@ describe('minnow-avatar', () => {
       await expect(styleOf(square).borderTopLeftRadius).to.equal('2px');
     });
 
-    it('in a button: 40px makes the smaller sizes taller; --minnow-avatar-size: 1.5em keeps every size (flagged risk)', async () => {
+    it('in a button: 40px makes the smaller sizes taller; --gs-avatar-size: 1.5em keeps every size (flagged risk)', async () => {
       const sizes = ['xs', 's', 'm', 'l', 'xl'];
       const wrapper = await fixture<HTMLDivElement>(
         html`<div style="line-height: 2; font-size: 16px"></div>`,
@@ -750,12 +733,12 @@ describe('minnow-avatar', () => {
         wrapper.innerHTML = sizes
           .map(
             (size) =>
-              `<minnow-button size="${size}"><minnow-avatar label="Kelsey Jackson" style="${avatarStyle}"></minnow-avatar> Kelsey</minnow-button>`,
+              `<gs-button size="${size}"><gs-avatar label="Kelsey Jackson" style="${avatarStyle}"></gs-avatar> Kelsey</gs-button>`,
           )
           .join('');
         const buttons = [
           ...wrapper.querySelectorAll<HTMLElement & { updateComplete: Promise<unknown> }>(
-            'minnow-button',
+            'gs-button',
           ),
         ];
         await Promise.all(buttons.map((b) => b.updateComplete));
@@ -763,7 +746,7 @@ describe('minnow-avatar', () => {
           (b) => b.shadowRoot!.querySelector('[part="base"]')!.getBoundingClientRect().height,
         );
       };
-      const fitted = await heights('--minnow-avatar-size: 1.5em');
+      const fitted = await heights('--gs-avatar-size: 1.5em');
       await expect(fitted.join()).to.equal('24,32,40,48,56');
       const unfitted = await heights('');
       await expect(unfitted[0] > 24 && unfitted[1] > 32).to.equal(true);
@@ -773,8 +756,8 @@ describe('minnow-avatar', () => {
       this.timeout(10000);
       await emulateMedia({ reducedMotion: 'reduce' });
       const els = await avatars(
-        `<p><minnow-avatar label="كلسي جاكسون"></minnow-avatar> <minnow-avatar><svg slot="icon" aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="currentColor"></circle></svg></minnow-avatar> <minnow-avatar label="Acme Co" shape="square">${DOT}</minnow-avatar></p>`,
-        'dir="rtl" lang="ar" style="background: var(--minnow-color-surface); color: var(--minnow-color-text); padding: 16px"',
+        `<p><gs-avatar label="كلسي جاكسون"></gs-avatar> <gs-avatar><svg slot="icon" aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="currentColor"></circle></svg></gs-avatar> <gs-avatar label="Acme Co" shape="square">${DOT}</gs-avatar></p>`,
+        'dir="rtl" lang="ar" style="background: var(--gs-color-surface); color: var(--gs-color-text); padding: 16px"',
       );
       await expect(els[0].parentElement!.parentElement!).to.be.accessible();
     });
@@ -784,8 +767,8 @@ describe('minnow-avatar', () => {
         this.timeout(10000);
         await emulateMedia({ reducedMotion: 'reduce' });
         const els = await avatars(
-          `<p><minnow-avatar label="Kelsey Jackson"></minnow-avatar> <minnow-avatar></minnow-avatar> <minnow-avatar label="Ana" src="${PNG}"></minnow-avatar> <minnow-avatar label="Bo Li" src="${BROKEN}"></minnow-avatar> <minnow-avatar label="Acme Co" shape="square"></minnow-avatar> <minnow-avatar label="Kelsey Jackson">${DOT}</minnow-avatar> <a href="#a"><minnow-avatar label="Account: Kelsey Jackson"><minnow-badge slot="badge" variant="danger" solid count="125" label="125 unread"></minnow-badge></minnow-avatar></a></p>`,
-          `data-minnow-theme="${theme}" style="background: var(--minnow-color-surface); color: var(--minnow-color-text); padding: 16px"`,
+          `<p><gs-avatar label="Kelsey Jackson"></gs-avatar> <gs-avatar></gs-avatar> <gs-avatar label="Ana" src="${PNG}"></gs-avatar> <gs-avatar label="Bo Li" src="${BROKEN}"></gs-avatar> <gs-avatar label="Acme Co" shape="square"></gs-avatar> <gs-avatar label="Kelsey Jackson">${DOT}</gs-avatar> <a href="#a"><gs-avatar label="Account: Kelsey Jackson"><gs-badge slot="badge" variant="danger" solid count="125" label="125 unread"></gs-badge></gs-avatar></a></p>`,
+          `data-gs-theme="${theme}" style="background: var(--gs-color-surface); color: var(--gs-color-text); padding: 16px"`,
         );
         await new Promise((r) => setTimeout(r, 50));
         await expect(els[0].parentElement!.parentElement!).to.be.accessible();
@@ -798,19 +781,19 @@ describe('minnow-avatar', () => {
       this.timeout(10000);
       const wrapper = await fixture<HTMLDivElement>(
         html`<div>
-          <minnow-avatar label="Kelsey Jackson"></minnow-avatar>
-          <p><minnow-avatar></minnow-avatar> María Ortega</p>
-          <minnow-avatar label="Ana" src=${PNG}></minnow-avatar>
-          <minnow-avatar label="Bo Li" src=${BROKEN}></minnow-avatar>
-          <a href="#account"><minnow-avatar label="Account: Kelsey Jackson"></minnow-avatar></a>
+          <gs-avatar label="Kelsey Jackson"></gs-avatar>
+          <p><gs-avatar></gs-avatar> María Ortega</p>
+          <gs-avatar label="Ana" src=${PNG}></gs-avatar>
+          <gs-avatar label="Bo Li" src=${BROKEN}></gs-avatar>
+          <a href="#account"><gs-avatar label="Account: Kelsey Jackson"></gs-avatar></a>
           <button type="button">
-            <minnow-avatar label="Kelsey Jackson"
-              ><minnow-badge slot="badge" dot variant="success" label="Online"></minnow-badge
-            ></minnow-avatar>
+            <gs-avatar label="Kelsey Jackson"
+              ><gs-badge slot="badge" dot variant="success" label="Online"></gs-badge
+            ></gs-avatar>
           </button>
         </div>`,
       );
-      const avatars = [...wrapper.querySelectorAll('minnow-avatar')];
+      const avatars = [...wrapper.querySelectorAll('gs-avatar')];
       await Promise.all(avatars.map((a) => a.updateComplete));
       await new Promise((r) => setTimeout(r, 50));
       await expect(wrapper).to.be.accessible();

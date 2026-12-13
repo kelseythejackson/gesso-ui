@@ -1,9 +1,9 @@
 ---
 title: Use with a framework
-description: Use Minnow's elements in React, Preact, Solid, Vue, Svelte, and Angular, with typed attributes and events, and set up your editor.
+description: Use Gesso's elements in React, Preact, Solid, Vue, Svelte, and Angular, with typed attributes and events, and set up your editor.
 ---
 
-Minnow's elements are standard custom elements, so they work in any framework without a wrapper.
+Gesso's elements are standard custom elements, so they work in any framework without a wrapper.
 This page covers each framework's syntax for properties and events, and the optional TypeScript
 types that check them in your templates. Types are opt-in, one framework at a time, so your project
 only loads the one it uses.
@@ -12,27 +12,27 @@ only loads the one it uses.
 
 ```tsx
 // Once, anywhere in your project (a .d.ts file or your entry point):
-import type {} from 'minnow/react';
-import 'minnow/select';
+import type {} from 'gesso/react';
+import 'gesso/select';
 
-<minnow-select
+<gs-select
   label="Size"
   required
-  onminnow-open={(event) => console.log(event.detail.open)}
+  ongs-open={(event) => console.log(event.detail.open)}
   onchange={(event) => console.log((event.target as HTMLElement).id)}
 >
-  <minnow-option value="s">Small</minnow-option>
-</minnow-select>;
+  <gs-option value="s">Small</gs-option>
+</gs-select>;
 ```
 
 - **Properties and attributes:** React 19 sets a prop as a property when the element has one
   (`required`, `hideLabel`, `value={5}`), and as an attribute otherwise. Kebab-case attributes
   (`hide-label`, `new-tab-label`) also work.
-- **Events:** `on` followed by the event's name exactly as written: `onminnow-open`,
-  `onminnow-select`. React 19 adds a listener for that name. For the native-shaped `input` and
-  `change` events Minnow's form controls send, use the lower-case `oninput` and `onchange`: React's
+- **Events:** `on` followed by the event's name exactly as written: `ongs-open`,
+  `ongs-select`. React 19 adds a listener for that name. For the native-shaped `input` and
+  `change` events Gesso's form controls send, use the lower-case `oninput` and `onchange`: React's
   own `onChange` and `onInput` are its synthetic events, which don't listen to custom elements.
-- **Types** check every attribute's value and every event's `detail`; `<minnow-tree
+- **Types** check every attribute's value and every event's `detail`; `<gs-tree
 selection="several">` and `event.detail.nope` are errors.
 - **React 18** sets every prop as an attribute and can't listen for custom events from JSX. Use a
   `ref` and `addEventListener`, or wrap the elements with
@@ -41,11 +41,11 @@ selection="several">` and `event.detail.nope` are errors.
 ## Preact
 
 ```tsx
-import type {} from 'minnow/preact';
+import type {} from 'gesso/preact';
 
-<minnow-tree selection="single" onminnow-select={(event) => event.detail.item}>
+<gs-tree selection="single" ongs-select={(event) => event.detail.item}>
   …
-</minnow-tree>;
+</gs-tree>;
 ```
 
 Preact sets properties where the element has them, and `on` + the event's name adds a listener,
@@ -54,42 +54,42 @@ as in React 19.
 ## Solid 2
 
 ```tsx
-import type {} from 'minnow/solid';
+import type {} from 'gesso/solid';
 
-<minnow-select label="Size" required hide-label onMinnow-open={(event) => event.detail.open}>
-  <minnow-option value="s">Small</minnow-option>
-</minnow-select>;
+<gs-select label="Size" required hide-label onGs-open={(event) => event.detail.open}>
+  <gs-option value="s">Small</gs-option>
+</gs-select>;
 ```
 
 - **Attributes and properties:** Solid 2 sets plain props as attributes, as written (`hide-label`,
   `selection="single"`). Set a property with `prop:` (`prop:value={5}`), for values an attribute
   can't hold.
-- **Events:** `on` + the event's name with its first letter upper-case: `onMinnow-open` listens for
-  `minnow-open` (Solid lower-cases the rest). For `input` and `change`, use Solid's own `onInput`
+- **Events:** `on` + the event's name with its first letter upper-case: `onGs-open` listens for
+  `gs-open` (Solid lower-cases the rest). For `input` and `change`, use Solid's own `onInput`
   and `onChange`.
 - The types need `@solidjs/web` (Solid 2's JSX), with `"jsxImportSource": "@solidjs/web"`.
 
 ## Vue 3
 
 ```ts
-// vite.config.ts: tell Vue the minnow- tags are custom elements.
-vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('minnow-') } } });
+// vite.config.ts: tell Vue the gs- tags are custom elements.
+vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('gs-') } } });
 ```
 
 ```ts
 // env.d.ts
-import type {} from 'minnow/vue';
+import type {} from 'gesso/vue';
 ```
 
 ```vue
-<minnow-select label="Size" :required="true" @minnow-open="(event) => event.detail.open">
-  <minnow-option value="s">Small</minnow-option>
-</minnow-select>
+<gs-select label="Size" :required="true" @gs-open="(event) => event.detail.open">
+  <gs-option value="s">Small</gs-option>
+</gs-select>
 ```
 
-- **Events:** `@` + the event's name (`@minnow-open`); Vue listens for it as written.
+- **Events:** `@` + the event's name (`@gs-open`); Vue listens for it as written.
 - **Properties:** `:hide-label="true"` binds a property where the element has one.
-- **`v-model`:** Vue's `v-model` targets native inputs; on a Minnow form control, bind `:value`
+- **`v-model`:** Vue's `v-model` targets native inputs; on a Gesso form control, bind `:value`
   and listen to `@input` instead.
 - **Types** need `vue-tsc` (or Volar in your editor); they check attribute values and event
   details in templates.
@@ -98,13 +98,13 @@ import type {} from 'minnow/vue';
 
 ```svelte
 <script lang="ts">
-  import type {} from 'minnow/svelte'; // or once in a .d.ts file
+  import type {} from 'gesso/svelte'; // or once in a .d.ts file
   let open = $state(false);
 </script>
 
-<minnow-select label="Size" required onminnow-open={(event) => (open = event.detail.open)}>
-  <minnow-option value="s">Small</minnow-option>
-</minnow-select>
+<gs-select label="Size" required ongs-open={(event) => (open = event.detail.open)}>
+  <gs-option value="s">Small</gs-option>
+</gs-select>
 ```
 
 `on` + the event's name adds a listener, and Svelte sets properties where the element has them.
@@ -114,15 +114,13 @@ import type {} from 'minnow/vue';
 ## Angular
 
 Angular doesn't type-check custom elements in templates, so there are no types to import. Add the
-schema to the component or module that uses Minnow, then bind as usual:
+schema to the component or module that uses Gesso, then bind as usual:
 
 ```ts
 @Component({
   selector: 'app-root',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `<minnow-select label="Size" [required]="true" (minnow-open)="onOpen($event)"
-    >…</minnow-select
-  >`,
+  template: `<gs-select label="Size" [required]="true" (gs-open)="onOpen($event)">…</gs-select>`,
 })
 export class AppComponent {
   onOpen(event: Event) {
@@ -131,23 +129,23 @@ export class AppComponent {
 }
 ```
 
-Property bindings (`[required]`) set properties; `(minnow-open)` listens for the event.
+Property bindings (`[required]`) set properties; `(gs-open)` listens for the event.
 
 ## Your editor
 
-- **VS Code:** add Minnow's HTML and CSS data to `.vscode/settings.json` for completion and
-  descriptions of every element, attribute, value, `--minnow-*` token, and part:
+- **VS Code:** add Gesso's HTML and CSS data to `.vscode/settings.json` for completion and
+  descriptions of every element, attribute, value, `--gs-*` token, and part:
 
   ```json
   {
-    "html.customData": ["./node_modules/minnow/dist/vscode.html-custom-data.json"],
-    "css.customData": ["./node_modules/minnow/dist/vscode.css-custom-data.json"]
+    "html.customData": ["./node_modules/gesso/dist/vscode.html-custom-data.json"],
+    "css.customData": ["./node_modules/gesso/dist/vscode.css-custom-data.json"]
   }
   ```
 
-- **WebStorm and other JetBrains editors:** nothing to set up. Minnow's `package.json` points to
+- **WebStorm and other JetBrains editors:** nothing to set up. Gesso's `package.json` points to
   `dist/web-types.json`, which the editor reads.
 
-The types and editor data are generated from Minnow's
+The types and editor data are generated from Gesso's
 [Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest)
 (`custom-elements.json`), which other tools can read too.

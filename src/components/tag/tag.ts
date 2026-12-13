@@ -6,7 +6,7 @@ import { warnUnknownVariant } from '../../internal/variant.js';
 import { tagItem, tagLabel } from './tag-item.js';
 import { actAfterClick } from '../../internal/activation.js';
 import { styles } from './tag.styles.js';
-// Registers `<minnow-tag-group>` with the tag, so `minnow/tag` defines both (tag.spec.md,
+// Registers `<gs-tag-group>` with the tag, so `gesso/tag` defines both (tag.spec.md,
 // decision A). The group doesn't import this module back: it finds tags through `tag-item.ts`.
 import './tag-group.js';
 
@@ -14,10 +14,10 @@ import './tag-group.js';
 export const TAG_VARIANTS = ['info', 'success', 'warning', 'danger'] as const;
 
 /** `info`, `success`, `warning`, or `danger`; `undefined` (no attribute) is neutral. */
-export type MinnowTagVariant = (typeof TAG_VARIANTS)[number];
+export type GsTagVariant = (typeof TAG_VARIANTS)[number];
 
-/** Detail of `minnow-remove`. */
-export interface MinnowTagRemoveEventDetail {
+/** Detail of `gs-remove`. */
+export interface GsTagRemoveEventDetail {
   /** The tag's `value`. */
   value: string;
 }
@@ -27,14 +27,14 @@ export interface MinnowTagRemoveEventDetail {
  * reflected); an unknown value reads as neutral and warns once per page (CLAUDE.md section 6,
  * Variants). `variantConverter()` needs a named fallback value, and neutral has none.
  */
-const variantAttribute: ComplexAttributeConverter<MinnowTagVariant | undefined> = {
-  fromAttribute(value: string | null): MinnowTagVariant | undefined {
+const variantAttribute: ComplexAttributeConverter<GsTagVariant | undefined> = {
+  fromAttribute(value: string | null): GsTagVariant | undefined {
     if (value === null) return undefined;
-    if ((TAG_VARIANTS as readonly string[]).includes(value)) return value as MinnowTagVariant;
-    warnUnknownVariant('minnow-tag', value, TAG_VARIANTS, 'neutral');
+    if ((TAG_VARIANTS as readonly string[]).includes(value)) return value as GsTagVariant;
+    warnUnknownVariant('gs-tag', value, TAG_VARIANTS, 'neutral');
     return undefined;
   },
-  toAttribute(value: MinnowTagVariant | undefined): string | null {
+  toAttribute(value: GsTagVariant | undefined): string | null {
     return value ?? null;
   },
 };
@@ -54,12 +54,12 @@ function setTagRole(internals: ElementInternals, inGroup: boolean): void {
 const warned = { empty: false };
 
 /**
- * Fires `minnow-remove` on `tag`. A module-level helper so the manifest analyzer records the event
+ * Fires `gs-remove` on `tag`. A module-level helper so the manifest analyzer records the event
  * from `@fires` rather than an unnamed one (CLAUDE.md section 5, docs tooling).
  */
 function dispatchRemove(tag: HTMLElement, value: string): void {
   tag.dispatchEvent(
-    new CustomEvent<MinnowTagRemoveEventDetail>('minnow-remove', {
+    new CustomEvent<GsTagRemoveEventDetail>('gs-remove', {
       bubbles: true,
       composed: true,
       detail: { value },
@@ -69,8 +69,8 @@ function dispatchRemove(tag: HTMLElement, value: string): void {
 
 /**
  * A short label for a value, with an optional remove button. Put tags in a
- * `<minnow-tag-group>`, which makes them a named list and moves focus when one is removed. The tag
- * doesn't remove itself: it fires `minnow-remove`, and the page removes it (tag.spec.md,
+ * `<gs-tag-group>`, which makes them a named list and moves focus when one is removed. The tag
+ * doesn't remove itself: it fires `gs-remove`, and the page removes it (tag.spec.md,
  * decision B). There is no WAI-ARIA APG pattern for tags (tag.spec.md, Deviations).
  *
  * @summary Tag. Spec: src/components/tag/tag.spec.md
@@ -78,10 +78,10 @@ function dispatchRemove(tag: HTMLElement, value: string): void {
  * @attr {boolean} removable - Shows the remove button. Reflects.
  * @attr {boolean} disabled - Disables the remove button and dims the tag. Reflects.
  * @attr {'info' | 'success' | 'warning' | 'danger'} variant - Tone, appearance only. No attribute is neutral. An unknown value reads as neutral and logs one warning per page. Reflects.
- * @attr {string} value - An identifier for the page, sent in `minnow-remove`'s detail. Not shown or announced.
+ * @attr {string} value - An identifier for the page, sent in `gs-remove`'s detail. Not shown or announced.
  * @attr {string} remove-label - The remove button's whole accessible name, overriding the `removeTag` term ("Remove Apples") for this tag.
  *
- * @fires {CustomEvent<MinnowTagRemoveEventDetail>} minnow-remove - The user activated the remove button (after `click`, unless `click` was canceled). Not cancelable: the page removes the tag in response.
+ * @fires {CustomEvent<GsTagRemoveEventDetail>} gs-remove - The user activated the remove button (after `click`, unless `click` was canceled). Not cancelable: the page removes the tag in response.
  *
  * @slot - The tag's text: short, plain text with no interactive content.
  * @slot start - A decorative icon or small avatar before the text.
@@ -92,31 +92,31 @@ function dispatchRemove(tag: HTMLElement, value: string): void {
  * @csspart remove - The remove button.
  * @csspart remove-icon - The × inside the remove button.
  *
- * @cssprop --minnow-tag-bg - Background. Falls back to `--minnow-color-surface-raised`, or the variant's `--minnow-color-<tone>-bg`; `Canvas` in forced colors.
- * @cssprop --minnow-tag-fg - Text and ×. Falls back to `--minnow-color-text`, or the variant's `--minnow-color-<tone>-fg`; `CanvasText` in forced colors.
- * @cssprop --minnow-tag-border-color - Edge. Falls back to `--minnow-color-border`, or the variant's `--minnow-color-<tone>-border`; `CanvasText` in forced colors.
- * @cssprop --minnow-tag-border-width - Edge width. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-tag-radius - Corners. Falls back to half of `--minnow-tag-min-block-size` (12px): a pill on one line, a rounded box when the text wraps.
- * @cssprop --minnow-tag-min-block-size - Minimum height. Falls back to `--minnow-size-control-xs` (24px).
- * @cssprop --minnow-tag-padding-inline - Inline padding. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-tag-gap - Space between the icon, the text, and the remove button. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-tag-font-size - Text size. Falls back to `--minnow-type-label-sm-font-size`.
- * @cssprop --minnow-tag-line-height - Text line height. Falls back to `--minnow-type-label-sm-line-height`.
- * @cssprop --minnow-tag-font-weight - Text weight. Falls back to `--minnow-type-label-sm-font-weight`.
- * @cssprop --minnow-tag-letter-spacing - Text letter spacing. Falls back to `--minnow-type-label-sm-letter-spacing`.
- * @cssprop --minnow-tag-remove-color - The ×. Falls back to `--minnow-tag-fg`; `ButtonText` in forced colors.
- * @cssprop --minnow-tag-remove-bg-hover - The remove button's circle on hover and while pressed. Falls back to `--minnow-tag-fg`; `Highlight` in forced colors.
- * @cssprop --minnow-tag-remove-color-hover - The × on hover and while pressed. Falls back to `--minnow-tag-bg`; `HighlightText` in forced colors.
- * @cssprop --minnow-tag-remove-radius - The remove button's corners. Falls back to `--minnow-radius-full`.
- * @cssprop --minnow-tag-remove-size - The remove button's size, never below 24px. Falls back to `--minnow-size-control-xs`.
- * @cssprop --minnow-tag-disabled-bg - Disabled background. Falls back to `--minnow-color-disabled-bg`.
- * @cssprop --minnow-tag-disabled-fg - Disabled text and edge. Falls back to `--minnow-color-disabled-fg`; `GrayText` in forced colors.
- * @cssprop --minnow-tag-focus-ring-color - The remove button's focus ring. Falls back to `--minnow-focus-ring-color`.
- * @cssprop --minnow-tag-focus-ring-width - Focus ring width. Falls back to `--minnow-focus-ring-width`.
- * @cssprop --minnow-tag-focus-ring-offset - Focus ring offset. Falls back to `--minnow-focus-ring-offset`.
+ * @cssprop --gs-tag-bg - Background. Falls back to `--gs-color-surface-raised`, or the variant's `--gs-color-<tone>-bg`; `Canvas` in forced colors.
+ * @cssprop --gs-tag-fg - Text and ×. Falls back to `--gs-color-text`, or the variant's `--gs-color-<tone>-fg`; `CanvasText` in forced colors.
+ * @cssprop --gs-tag-border-color - Edge. Falls back to `--gs-color-border`, or the variant's `--gs-color-<tone>-border`; `CanvasText` in forced colors.
+ * @cssprop --gs-tag-border-width - Edge width. Falls back to `--gs-border-width`.
+ * @cssprop --gs-tag-radius - Corners. Falls back to half of `--gs-tag-min-block-size` (12px): a pill on one line, a rounded box when the text wraps.
+ * @cssprop --gs-tag-min-block-size - Minimum height. Falls back to `--gs-size-control-xs` (24px).
+ * @cssprop --gs-tag-padding-inline - Inline padding. Falls back to `--gs-space-2`.
+ * @cssprop --gs-tag-gap - Space between the icon, the text, and the remove button. Falls back to `--gs-space-1`.
+ * @cssprop --gs-tag-font-size - Text size. Falls back to `--gs-type-label-sm-font-size`.
+ * @cssprop --gs-tag-line-height - Text line height. Falls back to `--gs-type-label-sm-line-height`.
+ * @cssprop --gs-tag-font-weight - Text weight. Falls back to `--gs-type-label-sm-font-weight`.
+ * @cssprop --gs-tag-letter-spacing - Text letter spacing. Falls back to `--gs-type-label-sm-letter-spacing`.
+ * @cssprop --gs-tag-remove-color - The ×. Falls back to `--gs-tag-fg`; `ButtonText` in forced colors.
+ * @cssprop --gs-tag-remove-bg-hover - The remove button's circle on hover and while pressed. Falls back to `--gs-tag-fg`; `Highlight` in forced colors.
+ * @cssprop --gs-tag-remove-color-hover - The × on hover and while pressed. Falls back to `--gs-tag-bg`; `HighlightText` in forced colors.
+ * @cssprop --gs-tag-remove-radius - The remove button's corners. Falls back to `--gs-radius-full`.
+ * @cssprop --gs-tag-remove-size - The remove button's size, never below 24px. Falls back to `--gs-size-control-xs`.
+ * @cssprop --gs-tag-disabled-bg - Disabled background. Falls back to `--gs-color-disabled-bg`.
+ * @cssprop --gs-tag-disabled-fg - Disabled text and edge. Falls back to `--gs-color-disabled-fg`; `GrayText` in forced colors.
+ * @cssprop --gs-tag-focus-ring-color - The remove button's focus ring. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --gs-tag-focus-ring-width - Focus ring width. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --gs-tag-focus-ring-offset - Focus ring offset. Falls back to `--gs-focus-ring-offset`.
  */
-@customElement('minnow-tag')
-export class MinnowTag extends LitElement {
+@customElement('gs-tag')
+export class GsTag extends LitElement {
   static override styles = styles;
 
   static override shadowRootOptions: ShadowRootInit = {
@@ -146,9 +146,9 @@ export class MinnowTag extends LitElement {
   @property({ type: Boolean, reflect: true }) disabled = false;
 
   /** Tone, appearance only: `info`, `success`, `warning`, `danger`, or `undefined` (neutral). */
-  @property({ reflect: true, converter: variantAttribute }) variant: MinnowTagVariant | undefined;
+  @property({ reflect: true, converter: variantAttribute }) variant: GsTagVariant | undefined;
 
-  /** An identifier for the page, sent in `minnow-remove`'s detail. Not shown or announced. */
+  /** An identifier for the page, sent in `gs-remove`'s detail. Not shown or announced. */
   @property() value = '';
 
   /**
@@ -171,7 +171,7 @@ export class MinnowTag extends LitElement {
     super.connectedCallback();
     // A tag in a group is one of its list items (tag.spec.md, Roles; Stage 4 results: the tag
     // reads its parent itself, as the group can upgrade before its tags do).
-    const inGroup = this.parentElement?.localName === 'minnow-tag-group';
+    const inGroup = this.parentElement?.localName === 'gs-tag-group';
     setTagRole(this.internals, inGroup);
     if (inGroup) this.internals.states.add('in-group');
     else this.internals.states.delete('in-group');
@@ -196,7 +196,7 @@ export class MinnowTag extends LitElement {
     if (this.text === '' && !warned.empty) {
       warned.empty = true;
       console.warn(
-        '<minnow-tag>: a tag has no text. Its remove button is named "Remove" alone; give every tag a short label.',
+        '<gs-tag>: a tag has no text. Its remove button is named "Remove" alone; give every tag a short label.',
       );
     }
   }
@@ -220,7 +220,7 @@ export class MinnowTag extends LitElement {
   }
 
   /**
-   * Enter, Space, and clicks reach here as the native button's `click`. `minnow-remove` fires once
+   * Enter, Space, and clicks reach here as the native button's `click`. `gs-remove` fires once
    * the click has reached the page's listeners, unless one canceled it (tag.spec.md, Keyboard;
    * CLAUDE.md section 5, Button click row). The page removes the tag (decision B).
    */
@@ -258,9 +258,9 @@ export class MinnowTag extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-tag': MinnowTag;
+    'gs-tag': GsTag;
   }
   interface HTMLElementEventMap {
-    'minnow-remove': CustomEvent<MinnowTagRemoveEventDetail>;
+    'gs-remove': CustomEvent<GsTagRemoveEventDetail>;
   }
 }

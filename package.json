@@ -1,20 +1,20 @@
 {
-  "name": "minnow",
+  "name": "gesso",
   "version": "0.0.0",
   "description": "Accessible, platform-agnostic web components built with Lit.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kelseythejackson/minnow-ui.git"
+    "url": "git+https://github.com/kelseythejackson/gesso-ui.git"
   },
-  "homepage": "https://github.com/kelseythejackson/minnow-ui#readme",
+  "homepage": "https://github.com/kelseythejackson/gesso-ui#readme",
   "bugs": {
-    "url": "https://github.com/kelseythejackson/minnow-ui/issues"
+    "url": "https://github.com/kelseythejackson/gesso-ui/issues"
   },
   "type": "module",
   "main": "./dist/index.js",
-  "unpkg": "./dist/cdn/minnow.js",
-  "jsdelivr": "./dist/cdn/minnow.js",
+  "unpkg": "./dist/cdn/gesso.js",
+  "jsdelivr": "./dist/cdn/gesso.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {

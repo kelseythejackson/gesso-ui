@@ -15,13 +15,13 @@ import {
   type ToolbarContext,
   type ToolbarItemHandle,
 } from '../../internal/toolbar-item.js';
-import { MinnowRadio, RADIO_CHANGE_EVENT } from './radio.js';
+import { GsRadio, RADIO_CHANGE_EVENT } from './radio.js';
 import { styles } from './radio-group.styles.js';
 
-export { MinnowRadio };
+export { GsRadio };
 
 /** The radios' layout: a column, or a wrapping row. */
-export type MinnowRadioGroupOrientation = 'vertical' | 'horizontal';
+export type GsRadioGroupOrientation = 'vertical' | 'horizontal';
 
 /** Whether an element has content of its own to show as a label (an element, or text). */
 function hasContent(el: Element): boolean {
@@ -40,12 +40,12 @@ function dispatchChange(host: HTMLElement): void {
 /**
  * A set of radio buttons, of which at most one is checked, that takes part in forms. Implements
  * the WAI-ARIA APG Radio Group pattern with native `<input type="radio">` elements rendered in the
- * group's shadow `<fieldset>`, one per `<minnow-radio>` child, each showing its `<minnow-radio>`
+ * group's shadow `<fieldset>`, one per `<gs-radio>` child, each showing its `<gs-radio>`
  * (and so its content) in its label (radio-group.spec.md decision B).
  *
  * @summary Radio Group. Spec: src/components/radio-group/radio-group.spec.md
  *
- * @slot - The `<minnow-radio>` elements; each one's content is shown as its label.
+ * @slot - The `<gs-radio>` elements; each one's content is shown as its label.
  * @slot label - The group's visible label, for markup; wins over the `label` attribute.
  * @slot hint - The group's hint, for markup; wins over the `hint` attribute.
  *
@@ -75,36 +75,36 @@ function dispatchChange(host: HTMLElement): void {
  * @csspart error - The group's error message.
  * @csspart error-icon - The icon before the error message.
 
- * Each token falls back to the matching `--minnow-checkbox-*` token, then Checkbox's semantic fallback, so theming Checkbox themes radios too (decision J).
+ * Each token falls back to the matching `--gs-checkbox-*` token, then Checkbox's semantic fallback, so theming Checkbox themes radios too (decision J).
  *
- * @cssprop --minnow-radio-group-control-size - Circle diameter. Falls back to `--minnow-checkbox-size`, then `--minnow-size-check` (18px).
- * @cssprop --minnow-radio-group-indicator-size - Dot diameter. Falls back to half the circle.
- * @cssprop --minnow-radio-group-border-width - Circle edge width. Falls back to `--minnow-checkbox-border-width`, then `--minnow-border-width`.
- * @cssprop --minnow-radio-group-border-color - Circle edge when unchecked (3:1). Falls back to `--minnow-checkbox-border-color`, then `--minnow-color-border`.
- * @cssprop --minnow-radio-group-border-color-hover - Circle edge when unchecked, on hover. Falls back to `--minnow-checkbox-border-color-hover`, then `--minnow-color-action-bg`.
- * @cssprop --minnow-radio-group-bg - Circle when unchecked. Falls back to `--minnow-checkbox-bg`, then `--minnow-color-surface`.
- * @cssprop --minnow-radio-group-bg-checked - Circle fill and edge when checked. Falls back to `--minnow-checkbox-bg-checked`, then `--minnow-color-action-bg`.
- * @cssprop --minnow-radio-group-bg-checked-hover - Circle fill and edge when checked, on hover. Falls back to `--minnow-checkbox-bg-checked-hover`, then `--minnow-color-action-bg-hover`.
- * @cssprop --minnow-radio-group-indicator-color - The dot. Falls back to `--minnow-checkbox-indicator-color`, then `--minnow-color-action-fg`.
- * @cssprop --minnow-radio-group-fg - Label text (the group's and each radio's). Falls back to `--minnow-checkbox-fg`, then `--minnow-color-text`.
- * @cssprop --minnow-radio-group-border-color-disabled - Circle edge when disabled. Falls back to `--minnow-checkbox-border-color-disabled`, then `--minnow-color-disabled-fg`.
- * @cssprop --minnow-radio-group-bg-disabled - Circle when disabled. Falls back to `--minnow-checkbox-bg-disabled`, then `--minnow-color-disabled-bg`.
- * @cssprop --minnow-radio-group-fg-disabled - Text and dot when disabled. Falls back to `--minnow-checkbox-fg-disabled`, then `--minnow-color-disabled-fg`.
- * @cssprop --minnow-radio-group-gap - Space between the circle and its label, and between the label, hint, radios, and error. Falls back to `--minnow-checkbox-gap`, then `--minnow-space-2`.
- * @cssprop --minnow-radio-group-row-gap - Space between radios (in a column or a row). Falls back to `--minnow-space-2`.
- * @cssprop --minnow-radio-group-min-size - Minimum block size of each radio's row, and the circle's column (24×24 CSS px target). Falls back to `--minnow-checkbox-min-size`, then `--minnow-target-size-min`.
- * @cssprop --minnow-radio-group-hint-fg - The group's and each radio's hint. Falls back to `--minnow-color-text-subtle`.
- * @cssprop --minnow-radio-group-error-fg - The error message and its icon. Falls back to `--minnow-color-danger-icon`.
- * @cssprop --minnow-radio-group-focus-ring-color - Focus ring around the radio's row. Falls back to `--minnow-checkbox-focus-ring-color`, then `--minnow-focus-ring-color`.
- * @cssprop --minnow-radio-group-focus-ring-width - Focus ring width. Falls back to `--minnow-checkbox-focus-ring-width`, then `--minnow-focus-ring-width`.
- * @cssprop --minnow-radio-group-focus-ring-offset - Focus ring offset. Falls back to `--minnow-checkbox-focus-ring-offset`, then `--minnow-focus-ring-offset`.
+ * @cssprop --gs-radio-group-control-size - Circle diameter. Falls back to `--gs-checkbox-size`, then `--gs-size-check` (18px).
+ * @cssprop --gs-radio-group-indicator-size - Dot diameter. Falls back to half the circle.
+ * @cssprop --gs-radio-group-border-width - Circle edge width. Falls back to `--gs-checkbox-border-width`, then `--gs-border-width`.
+ * @cssprop --gs-radio-group-border-color - Circle edge when unchecked (3:1). Falls back to `--gs-checkbox-border-color`, then `--gs-color-border`.
+ * @cssprop --gs-radio-group-border-color-hover - Circle edge when unchecked, on hover. Falls back to `--gs-checkbox-border-color-hover`, then `--gs-color-action-bg`.
+ * @cssprop --gs-radio-group-bg - Circle when unchecked. Falls back to `--gs-checkbox-bg`, then `--gs-color-surface`.
+ * @cssprop --gs-radio-group-bg-checked - Circle fill and edge when checked. Falls back to `--gs-checkbox-bg-checked`, then `--gs-color-action-bg`.
+ * @cssprop --gs-radio-group-bg-checked-hover - Circle fill and edge when checked, on hover. Falls back to `--gs-checkbox-bg-checked-hover`, then `--gs-color-action-bg-hover`.
+ * @cssprop --gs-radio-group-indicator-color - The dot. Falls back to `--gs-checkbox-indicator-color`, then `--gs-color-action-fg`.
+ * @cssprop --gs-radio-group-fg - Label text (the group's and each radio's). Falls back to `--gs-checkbox-fg`, then `--gs-color-text`.
+ * @cssprop --gs-radio-group-border-color-disabled - Circle edge when disabled. Falls back to `--gs-checkbox-border-color-disabled`, then `--gs-color-disabled-fg`.
+ * @cssprop --gs-radio-group-bg-disabled - Circle when disabled. Falls back to `--gs-checkbox-bg-disabled`, then `--gs-color-disabled-bg`.
+ * @cssprop --gs-radio-group-fg-disabled - Text and dot when disabled. Falls back to `--gs-checkbox-fg-disabled`, then `--gs-color-disabled-fg`.
+ * @cssprop --gs-radio-group-gap - Space between the circle and its label, and between the label, hint, radios, and error. Falls back to `--gs-checkbox-gap`, then `--gs-space-2`.
+ * @cssprop --gs-radio-group-row-gap - Space between radios (in a column or a row). Falls back to `--gs-space-2`.
+ * @cssprop --gs-radio-group-min-size - Minimum block size of each radio's row, and the circle's column (24×24 CSS px target). Falls back to `--gs-checkbox-min-size`, then `--gs-target-size-min`.
+ * @cssprop --gs-radio-group-hint-fg - The group's and each radio's hint. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --gs-radio-group-error-fg - The error message and its icon. Falls back to `--gs-color-danger-icon`.
+ * @cssprop --gs-radio-group-focus-ring-color - Focus ring around the radio's row. Falls back to `--gs-checkbox-focus-ring-color`, then `--gs-focus-ring-color`.
+ * @cssprop --gs-radio-group-focus-ring-width - Focus ring width. Falls back to `--gs-checkbox-focus-ring-width`, then `--gs-focus-ring-width`.
+ * @cssprop --gs-radio-group-focus-ring-offset - Focus ring offset. Falls back to `--gs-checkbox-focus-ring-offset`, then `--gs-focus-ring-offset`.
  */
-@customElement('minnow-radio-group')
-export class MinnowRadioGroup extends FormControlMixin(LitElement) {
+@customElement('gs-radio-group')
+export class GsRadioGroup extends FormControlMixin(LitElement) {
   static override styles = styles;
 
   /**
-   * Manual slot assignment puts each `<minnow-radio>` in its own radio's label (decision B). No
+   * Manual slot assignment puts each `<gs-radio>` in its own radio's label (decision B). No
    * `delegatesFocus`: with it, a click on the legend or a hint focused the first radio in
    * Chromium and Firefox, where a native fieldset focuses nothing (measured, Stage 5), and it
    * can't pick the checked radio. `focus()` and host clicks pick the radio instead (decision I).
@@ -118,7 +118,7 @@ export class MinnowRadioGroup extends FormControlMixin(LitElement) {
   @property({ type: Boolean, reflect: true }) required = false;
 
   /** The radios' layout: a column or a wrapping row (decision D). */
-  @property({ reflect: true }) orientation: MinnowRadioGroupOrientation = 'vertical';
+  @property({ reflect: true }) orientation: GsRadioGroupOrientation = 'vertical';
 
   /** The group's visible label as plain text; the `label` slot wins (CLAUDE.md section 6, Labels). */
   @property() label?: string;
@@ -145,23 +145,23 @@ export class MinnowRadioGroup extends FormControlMixin(LitElement) {
   private authorValidity = '';
 
   // Read from the light-DOM children in willUpdate (CLAUDE.md section 5, slotted content).
-  private radioList: MinnowRadio[] = [];
+  private radioList: GsRadio[] = [];
   private hasLabel = false;
   private hasHint = false;
 
   /** Watches the radios' content and the group's children, which the group shows. */
   private readonly observer = new MutationObserver(() => this.requestUpdate());
 
-  /** The `<minnow-radio>` children, in order. */
-  protected get radios(): MinnowRadio[] {
-    return [...this.children].filter((el): el is MinnowRadio => el instanceof MinnowRadio);
+  /** The `<gs-radio>` children, in order. */
+  protected get radios(): GsRadio[] {
+    return [...this.children].filter((el): el is GsRadio => el instanceof GsRadio);
   }
 
   /**
    * The checked radio: the first whose value is the live value, else (before any check) the last
    * one marked `checked`, as native parsing leaves the last `checked` radio of a group checked.
    */
-  private get checkedRadio(): MinnowRadio | null {
+  private get checkedRadio(): GsRadio | null {
     const radios = this.radios;
     if (this.liveValue !== undefined) {
       return radios.find((radio) => radio.value === this.liveValue) ?? null;
@@ -317,7 +317,7 @@ export class MinnowRadioGroup extends FormControlMixin(LitElement) {
   }
 
   /**
-   * Manual slot assignment: each `<minnow-radio>` with content goes in its own radio's label (one
+   * Manual slot assignment: each `<gs-radio>` with content goes in its own radio's label (one
    * without content shows its `label` attribute, the slot's fallback); `slot="label"` and
    * `slot="hint"` children go in the label and hint slots.
    */
@@ -404,7 +404,7 @@ export class MinnowRadioGroup extends FormControlMixin(LitElement) {
     }
   };
 
-  /** Set while the group is in a `<minnow-toolbar>`: its keys change (toolbar.spec.md, decision C). */
+  /** Set while the group is in a `<gs-toolbar>`: its keys change (toolbar.spec.md, decision C). */
   private toolbarOrientation: ToolbarContext['orientation'] | undefined = undefined;
 
   /**
@@ -564,6 +564,6 @@ export class MinnowRadioGroup extends FormControlMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-radio-group': MinnowRadioGroup;
+    'gs-radio-group': GsRadioGroup;
   }
 }

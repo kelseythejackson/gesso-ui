@@ -1,4 +1,4 @@
-# `minnow-<name>` visual specification
+# `gs-<name>` visual specification
 
 <!--
 Template for src/components/<name>/<name>.visual.md: the visual mockup step, after the API is
@@ -13,12 +13,12 @@ Rules:
   is listed under "Open items" as an amendment to the spec, never adopted silently.
 - Logical directions (start / end), never left / right.
 - Every contrast ratio is computed from the token values, light and dark, not estimated.
-- The Figma page is "<Component> – spec mockup" in the Minnow UI file, laid out as the other
+- The Figma page is "<Component> – spec mockup" in the Gesso file, laid out as the other
   mockup pages: one row per section (label column, device frames, annotation column), local
   components at the top, a Summary at the bottom.
 -->
 
-**Status:** Draft <YYYY-MM-DD>, before Stage 3 (no code yet). Mockup in Figma: Minnow UI, page
+**Status:** Draft <YYYY-MM-DD>, before Stage 3 (no code yet). Mockup in Figma: Gesso, page
 "<Component> – spec mockup".
 **Inputs:** the approved API in `<name>.spec.md` (decisions <…>), `src/tokens/tokens.css` (values
 resolved in <engine> on <YYYY-MM-DD>).
@@ -68,7 +68,7 @@ never below 1rem. -->
 
 ### 2.3 Spacing
 
-<!-- Base unit 4px (--minnow-space-1). Padding inside, gaps between, no margins on parts. -->
+<!-- Base unit 4px (--gs-space-1). Padding inside, gaps between, no margins on parts. -->
 
 | Token | Value | Where |
 | ----- | ----- | ----- |

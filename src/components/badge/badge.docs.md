@@ -1,6 +1,6 @@
 # Badge
 
-`<minnow-badge>` is a small, rounded label for a count or a short status: "3" on an inbox button,
+`<gs-badge>` is a small, rounded label for a count or a short status: "3" on an inbox button,
 "Beta" beside a heading, "Overdue" in a table cell, or a dot on an icon button meaning "new". It
 comes in the shared tones, soft or solid, and can draw attention to itself briefly.
 
@@ -13,67 +13,67 @@ Specification and design decisions: [`badge.spec.md`](./badge.spec.md). Visual s
 
 ```html
 <!-- example: hero -->
-<div class="mn-grid mn-grid--cols-3 mn-gap--4 mn-align--start mn-width--full">
+<div class="gs-grid gs-grid--cols-3 gs-gap--4 gs-align--start gs-width--full">
   <nav aria-label="App">
-    <ul class="mn-reset-list mn-stack mn-gap--2">
+    <ul class="gs-reset-list gs-stack gs-gap--2">
       <li>
-        <a href="#" class="mn-split mn-align--center">
+        <a href="#" class="gs-split gs-align--center">
           <span>Inbox</span>
-          <minnow-badge variant="danger" solid count="12" label="12 unread"></minnow-badge>
+          <gs-badge variant="danger" solid count="12" label="12 unread"></gs-badge>
         </a>
       </li>
       <li>
-        <a href="#" class="mn-split mn-align--center">
+        <a href="#" class="gs-split gs-align--center">
           <span>Bookings</span>
-          <minnow-badge count="3" label="3 new"></minnow-badge>
+          <gs-badge count="3" label="3 new"></gs-badge>
         </a>
       </li>
       <li>
-        <a href="#" class="mn-split mn-align--center">
+        <a href="#" class="gs-split gs-align--center">
           <span>Berths</span>
         </a>
       </li>
       <li>
-        <a href="#" class="mn-split mn-align--center">
+        <a href="#" class="gs-split gs-align--center">
           <span>Alerts</span>
-          <minnow-badge dot variant="danger" label="new alerts"></minnow-badge>
+          <gs-badge dot variant="danger" label="new alerts"></gs-badge>
         </a>
       </li>
     </ul>
   </nav>
-  <section class="mn-stack mn-gap--3" style="grid-column: span 2">
-    <div class="mn-cluster mn-gap--2 mn-align--center">
+  <section class="gs-stack gs-gap--3" style="grid-column: span 2">
+    <div class="gs-cluster gs-gap--2 gs-align--center">
       <h3>Invoices</h3>
-      <minnow-badge variant="info">Beta</minnow-badge>
+      <gs-badge variant="info">Beta</gs-badge>
     </div>
-    <ul class="mn-reset-list mn-stack mn-gap--2">
-      <li class="mn-split mn-align--center">
-        <div class="mn-stack mn-gap--1">
+    <ul class="gs-reset-list gs-stack gs-gap--2">
+      <li class="gs-split gs-align--center">
+        <div class="gs-stack gs-gap--1">
           <span>INV-301 · Sam Rivera</span>
-          <span class="mn-fg--subtle mn-text--sm">$120</span>
+          <span class="gs-fg--subtle gs-text--sm">$120</span>
         </div>
-        <minnow-badge variant="success">Paid</minnow-badge>
+        <gs-badge variant="success">Paid</gs-badge>
       </li>
-      <li class="mn-split mn-align--center">
-        <div class="mn-stack mn-gap--1">
+      <li class="gs-split gs-align--center">
+        <div class="gs-stack gs-gap--1">
           <span>INV-302 · Ada Moreno</span>
-          <span class="mn-fg--subtle mn-text--sm">$48</span>
+          <span class="gs-fg--subtle gs-text--sm">$48</span>
         </div>
-        <minnow-badge variant="warning">Due soon</minnow-badge>
+        <gs-badge variant="warning">Due soon</gs-badge>
       </li>
-      <li class="mn-split mn-align--center">
-        <div class="mn-stack mn-gap--1">
+      <li class="gs-split gs-align--center">
+        <div class="gs-stack gs-gap--1">
           <span>INV-303 · Kai Tanaka</span>
-          <span class="mn-fg--subtle mn-text--sm">$310</span>
+          <span class="gs-fg--subtle gs-text--sm">$310</span>
         </div>
-        <minnow-badge variant="danger" solid>Overdue</minnow-badge>
+        <gs-badge variant="danger" solid>Overdue</gs-badge>
       </li>
-      <li class="mn-split mn-align--center">
-        <div class="mn-stack mn-gap--1">
+      <li class="gs-split gs-align--center">
+        <div class="gs-stack gs-gap--1">
           <span>INV-304 · Tom Ellis</span>
-          <span class="mn-fg--subtle mn-text--sm">$90</span>
+          <span class="gs-fg--subtle gs-text--sm">$90</span>
         </div>
-        <minnow-badge>Draft</minnow-badge>
+        <gs-badge>Draft</gs-badge>
       </li>
     </ul>
   </section>
@@ -85,15 +85,13 @@ Specification and design decisions: [`badge.spec.md`](./badge.spec.md). Visual s
 With a bundler:
 
 ```js
-import 'minnow/badge';
+import 'gesso/badge';
 ```
 
 ```html
-<h2>Reports <minnow-badge variant="info">Beta</minnow-badge></h2>
+<h2>Reports <gs-badge variant="info">Beta</gs-badge></h2>
 
-<minnow-button>
-  Inbox <minnow-badge slot="end" count="125" label="125 unread"></minnow-badge>
-</minnow-button>
+<gs-button> Inbox <gs-badge slot="end" count="125" label="125 unread"></gs-badge> </gs-button>
 ```
 
 The button above shows "Inbox 99+" and is announced "Inbox 125 unread". Put a badge in a
@@ -119,27 +117,25 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: statuses -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Bookings</strong>
-  <ul class="mn-reset-list mn-stack mn-gap--2">
-    <li class="mn-split mn-align--center">
-      <span>Sea Otter · B12 · 12–14 Dec</span
-      ><minnow-badge variant="success">Confirmed</minnow-badge>
+  <ul class="gs-reset-list gs-stack gs-gap--2">
+    <li class="gs-split gs-align--center">
+      <span>Sea Otter · B12 · 12–14 Dec</span><gs-badge variant="success">Confirmed</gs-badge>
     </li>
-    <li class="mn-split mn-align--center">
-      <span>Kittiwake · D4 · 15 Dec</span><minnow-badge variant="info">Pending</minnow-badge>
+    <li class="gs-split gs-align--center">
+      <span>Kittiwake · D4 · 15 Dec</span><gs-badge variant="info">Pending</gs-badge>
     </li>
-    <li class="mn-split mn-align--center">
-      <span>Morwenna · C12 · 18–20 Dec</span
-      ><minnow-badge variant="warning">Balance due</minnow-badge>
+    <li class="gs-split gs-align--center">
+      <span>Morwenna · C12 · 18–20 Dec</span><gs-badge variant="warning">Balance due</gs-badge>
     </li>
-    <li class="mn-split mn-align--center">
-      <span>Tern · A3 · 2 Dec</span><minnow-badge variant="danger">Cancelled</minnow-badge>
+    <li class="gs-split gs-align--center">
+      <span>Tern · A3 · 2 Dec</span><gs-badge variant="danger">Cancelled</gs-badge>
     </li>
-    <li class="mn-split mn-align--center">
-      <span>Curlew · not yet placed</span><minnow-badge>Draft</minnow-badge>
+    <li class="gs-split gs-align--center">
+      <span>Curlew · not yet placed</span><gs-badge>Draft</gs-badge>
     </li>
   </ul>
 </section>
@@ -155,11 +151,11 @@ so the words must say the status.
 ```html
 <!-- example: solid -->
 <p>
-  <minnow-badge solid>Draft</minnow-badge>
-  <minnow-badge variant="info" solid>Beta</minnow-badge>
-  <minnow-badge variant="success" solid>Paid</minnow-badge>
-  <minnow-badge variant="warning" solid>Due soon</minnow-badge>
-  <minnow-badge variant="danger" solid>Overdue</minnow-badge>
+  <gs-badge solid>Draft</gs-badge>
+  <gs-badge variant="info" solid>Beta</gs-badge>
+  <gs-badge variant="success" solid>Paid</gs-badge>
+  <gs-badge variant="warning" solid>Due soon</gs-badge>
+  <gs-badge variant="danger" solid>Overdue</gs-badge>
 </p>
 ```
 
@@ -169,15 +165,15 @@ Put a decorative icon in the `start` or `end` slot and hide it from screen reade
 
 ```html
 <!-- example: with-an-icon -->
-<section class="mn-cluster mn-gap--3 mn-align--center mn-width--full">
-  <minnow-avatar
+<section class="gs-cluster gs-gap--3 gs-align--center gs-width--full">
+  <gs-avatar
     src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23f4e3d0'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%238a4b2a'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23e8b896'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%239a9a9a'/%3E%3C/svg%3E"
-    style="--minnow-avatar-size: 56px"
-  ></minnow-avatar>
-  <div class="mn-stack mn-gap--1">
-    <div class="mn-cluster mn-gap--2 mn-align--center">
+    style="--gs-avatar-size: 56px"
+  ></gs-avatar>
+  <div class="gs-stack gs-gap--1">
+    <div class="gs-cluster gs-gap--2 gs-align--center">
       <strong>Grace Hopper</strong>
-      <minnow-badge variant="success">
+      <gs-badge variant="success">
         <svg
           slot="start"
           aria-hidden="true"
@@ -192,9 +188,9 @@ Put a decorative icon in the `start` or `end` slot and hide it from screen reade
           <path d="M3 8.5l3 3 7-7" />
         </svg>
         Verified skipper
-      </minnow-badge>
+      </gs-badge>
     </div>
-    <span class="mn-fg--subtle mn-text--sm">Morwenna · 14 m ketch · 31 visits</span>
+    <span class="gs-fg--subtle gs-text--sm">Morwenna · 14 m ketch · 31 visits</span>
   </div>
 </section>
 ```
@@ -206,16 +202,12 @@ Put a decorative icon in the `start` or `end` slot and hide it from screen reade
 
 ```html
 <!-- example: counts -->
-<nav aria-label="Sections" class="mn-cluster mn-gap--2 mn-width--full">
-  <minnow-button
-    >Inbox <minnow-badge slot="end" count="3" label="3 unread"></minnow-badge
-  ></minnow-button>
-  <minnow-button
-    >Requests <minnow-badge slot="end" count="125" label="125 unread"></minnow-badge
-  ></minnow-button>
-  <minnow-button
-    >Tasks <minnow-badge slot="end" count="1250" max="9999" variant="info"></minnow-badge
-  ></minnow-button>
+<nav aria-label="Sections" class="gs-cluster gs-gap--2 gs-width--full">
+  <gs-button>Inbox <gs-badge slot="end" count="3" label="3 unread"></gs-badge></gs-button>
+  <gs-button>Requests <gs-badge slot="end" count="125" label="125 unread"></gs-badge></gs-button>
+  <gs-button
+    >Tasks <gs-badge slot="end" count="1250" max="9999" variant="info"></gs-badge
+  ></gs-button>
 </nav>
 ```
 
@@ -232,22 +224,22 @@ warning.
 ```html
 <!-- example: dots -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Crew online</strong>
-  <ul class="mn-reset-list mn-stack mn-gap--2">
-    <li class="mn-cluster mn-gap--2 mn-align--center">
-      <span>Grace Hopper</span> <minnow-badge dot variant="success">Online</minnow-badge>
-      <span class="mn-fg--subtle mn-text--sm" aria-hidden="true">Online</span>
+  <ul class="gs-reset-list gs-stack gs-gap--2">
+    <li class="gs-cluster gs-gap--2 gs-align--center">
+      <span>Grace Hopper</span> <gs-badge dot variant="success">Online</gs-badge>
+      <span class="gs-fg--subtle gs-text--sm" aria-hidden="true">Online</span>
     </li>
-    <li class="mn-cluster mn-gap--2 mn-align--center">
-      <span>Sam Rivera</span> <minnow-badge dot variant="warning">Away</minnow-badge>
-      <span class="mn-fg--subtle mn-text--sm" aria-hidden="true">Away</span>
+    <li class="gs-cluster gs-gap--2 gs-align--center">
+      <span>Sam Rivera</span> <gs-badge dot variant="warning">Away</gs-badge>
+      <span class="gs-fg--subtle gs-text--sm" aria-hidden="true">Away</span>
     </li>
-    <li class="mn-cluster mn-gap--2 mn-align--center">
-      <span>Kai Tanaka</span> <minnow-badge dot label="Offline"></minnow-badge>
-      <span class="mn-fg--subtle mn-text--sm" aria-hidden="true">Offline</span>
+    <li class="gs-cluster gs-gap--2 gs-align--center">
+      <span>Kai Tanaka</span> <gs-badge dot label="Offline"></gs-badge>
+      <span class="gs-fg--subtle gs-text--sm" aria-hidden="true">Offline</span>
     </li>
   </ul>
 </section>
@@ -263,19 +255,19 @@ no pointer events, so it never gets in the way of the control's own clicks.
 ```html
 <!-- example: on-a-corner -->
 <header
-  class="mn-split mn-align--center mn-border mn-rounded--md mn-width--full"
+  class="gs-split gs-align--center gs-border gs-rounded--md gs-width--full"
   style="padding: 0.75rem 1rem"
 >
   <strong>Harbourline</strong>
-  <div class="mn-cluster mn-gap--3 mn-align--center">
+  <div class="gs-cluster gs-gap--3 gs-align--center">
     <span style="position: relative; display: inline-block; inline-size: fit-content">
-      <minnow-button>Alerts</minnow-button>
-      <minnow-badge corner variant="danger" solid count="3" label="3 new"></minnow-badge>
+      <gs-button>Alerts</gs-button>
+      <gs-badge corner variant="danger" solid count="3" label="3 new"></gs-badge>
     </span>
-    <minnow-avatar
+    <gs-avatar
       label="Account: Ada Moreno"
       src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23cfe5da'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%231f6f52'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23c68863'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%233b2a20'/%3E%3C/svg%3E"
-    ></minnow-avatar>
+    ></gs-avatar>
   </div>
 </header>
 ```
@@ -292,14 +284,13 @@ motion set, nothing moves: a ring fades in and out in place.
 ```html
 <!-- example: attention -->
 <p>
-  <minnow-badge variant="danger" solid attention="pulse" count="1" label="1 new"></minnow-badge>
-  <minnow-badge variant="info" attention="bounce">Updated</minnow-badge>
-  <minnow-button id="replay">Show again</minnow-button>
+  <gs-badge variant="danger" solid attention="pulse" count="1" label="1 new"></gs-badge>
+  <gs-badge variant="info" attention="bounce">Updated</gs-badge>
+  <gs-button id="replay">Show again</gs-button>
 </p>
 <script>
   document.querySelector('#replay').addEventListener('click', () => {
-    for (const badge of document.querySelectorAll('minnow-badge[attention]'))
-      badge.replayAttention();
+    for (const badge of document.querySelectorAll('gs-badge[attention]')) badge.replayAttention();
   });
 </script>
 ```
@@ -315,11 +306,11 @@ polite [Alert](/components/alert/) where the message should also be seen:
 
 ```html
 <!-- example: announcing-a-change -->
-<minnow-button
-  >Inbox <minnow-badge slot="end" id="inbox-count" count="3" label="3 unread"></minnow-badge
-></minnow-button>
-<minnow-button id="new-mail">Get mail</minnow-button>
-<div role="status" class="mn-visually-hidden" id="inbox-status"></div>
+<gs-button
+  >Inbox <gs-badge slot="end" id="inbox-count" count="3" label="3 unread"></gs-badge
+></gs-button>
+<gs-button id="new-mail">Get mail</gs-button>
+<div role="status" class="gs-visually-hidden" id="inbox-status"></div>
 <script>
   document.querySelector('#new-mail').addEventListener('click', () => {
     const badge = document.querySelector('#inbox-count');
@@ -337,12 +328,12 @@ A long status wraps inside the badge instead of running out of its container. Co
 ```html
 <!-- example: narrow-spaces -->
 <section
-  class="mn-stack mn-gap--2 mn-border mn-rounded--md"
+  class="gs-stack gs-gap--2 gs-border gs-rounded--md"
   style="inline-size: 12rem; max-inline-size: 100%; padding: 1rem"
 >
   <strong>Order 1045</strong>
-  <span class="mn-fg--subtle mn-text--sm">Mooring line, 12 m × 2</span>
-  <minnow-badge variant="warning">Partly refunded, awaiting bank</minnow-badge>
+  <span class="gs-fg--subtle gs-text--sm">Mooring line, 12 m × 2</span>
+  <gs-badge variant="warning">Partly refunded, awaiting bank</gs-badge>
 </section>
 ```
 
@@ -353,7 +344,7 @@ The overflow text comes from the `badgeOverflow` term ("99+"). Translate it for 
 
 ```html
 <!-- example: your-own-words -->
-<minnow-badge count="250" id="mas"></minnow-badge>
+<gs-badge count="250" id="mas"></gs-badge>
 <script type="module">
   document.querySelector('#mas').overflowFormatter = (max) => `más de ${max}`;
 </script>
@@ -365,12 +356,12 @@ The overflow text comes from the `badgeOverflow` term ("99+"). Translate it for 
 <!-- example: theming-with-tokens -->
 <style>
   .brand-badge {
-    --minnow-badge-bg: var(--minnow-color-action-bg);
-    --minnow-badge-fg: var(--minnow-color-action-fg);
-    --minnow-badge-padding-inline: var(--minnow-space-2);
+    --gs-badge-bg: var(--gs-color-action-bg);
+    --gs-badge-fg: var(--gs-color-action-fg);
+    --gs-badge-padding-inline: var(--gs-space-2);
   }
 </style>
-<minnow-badge class="brand-badge">Pro</minnow-badge>
+<gs-badge class="brand-badge">Pro</gs-badge>
 ```
 
 Check that your colors keep text at 4.5:1 and a dot at 3:1 against the page.
@@ -425,7 +416,7 @@ text), `start` and `end` (decorative icons). Parts: `base`, `ring`. Custom state
 - **No announcements** and no role: by design.
 - **A corner badge needs a positioned target** that doesn't clip.
 - **Before the script loads,** content shows as plain text and a `count` shows nothing. Hide
-  undefined badges with `minnow-badge:not(:defined) { display: none; }` if that matters.
+  undefined badges with `gs-badge:not(:defined) { display: none; }` if that matters.
 
 ## Do and don't
 

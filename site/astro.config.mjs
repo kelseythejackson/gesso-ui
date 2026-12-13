@@ -1,5 +1,5 @@
 // @ts-check
-// Minnow docs site: Astro Starlight (docs/decisions.md, decision 7).
+// Gesso docs site: Astro Starlight (docs/decisions.md, decision 7).
 // Run from the repository root with `npm run docs:dev` or `npm run docs:build`. The scripts
 // `cd site` rather than pass `--root site`: Astro 7 can start dev/preview as a background
 // process from the project root, and a relative --root would then resolve to site/site.
@@ -27,10 +27,10 @@ const componentGroups = groups.map((label) => {
 export default defineConfig({
   integrations: [
     starlight({
-      title: 'Minnow',
+      title: 'Gesso',
       description: 'Accessible, platform-agnostic web components built with Lit.',
-      // Atkinson Hyperlegible: designed for low-vision readers, which suits an
-      // accessibility-first library. The mono cut is used only for code.
+      // Gesso's type (docs/naming/visual-identity.md, option T2): Young Serif for headings,
+      // Instrument Sans for text, IBM Plex Mono for code. Young Serif has one weight (400).
       head: [
         { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' } },
         {
@@ -41,11 +41,11 @@ export default defineConfig({
           tag: 'link',
           attrs: {
             rel: 'stylesheet',
-            href: 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap',
+            href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Young+Serif&display=swap',
           },
         },
       ],
-      // Minnow design tokens first, then site styles that read them.
+      // Gesso design tokens first, then site styles that read them.
       // The utilities load last so their classes win ties with the site's example canvas rules.
       customCss: [
         '../src/tokens/tokens.css',
@@ -53,7 +53,7 @@ export default defineConfig({
         '../src/utilities/layout.css',
         '../src/utilities/style.css',
       ],
-      // Registers Minnow components on every page (see Head.astro); the home page's hero is ours.
+      // Registers Gesso components on every page (see Head.astro); the home page's hero is ours.
       // The header, sidebar, and component page titles follow Figma ("Chosen: Search first, offset
       // fill"): Header.astro, Sidebar.astro, PageTitle.astro.
       components: {
@@ -63,12 +63,12 @@ export default defineConfig({
         Sidebar: './src/components/Sidebar.astro',
         PageTitle: './src/components/PageTitle.astro',
       },
-      // Code blocks get a minnow-button "Copy code" control instead (see Head.astro).
+      // Code blocks get a gs-button "Copy code" control instead (see Head.astro).
       expressiveCode: { frames: { showCopyToClipboardButton: false } },
       // Sections by audience and task: use, theme, check accessibility, contribute.
       sidebar: [
         { label: 'Get started', link: '/get-started/' },
-        { label: 'Translating Minnow', link: '/localization/' },
+        { label: 'Translating Gesso', link: '/localization/' },
         { label: 'Use with a framework', link: '/frameworks/' },
         {
           label: 'Components',

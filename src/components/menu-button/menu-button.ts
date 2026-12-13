@@ -13,8 +13,8 @@ import { variantConverter } from '../../internal/variant.js';
 import {
   BUTTON_SIZES,
   BUTTON_VARIANTS,
-  type MinnowButtonSize,
-  type MinnowButtonVariant,
+  type GsButtonSize,
+  type GsButtonVariant,
 } from '../button/button-appearance.js';
 import {
   toolbarItem,
@@ -23,14 +23,14 @@ import {
 } from '../../internal/toolbar-item.js';
 import { styles as buttonStyles } from '../button/button.styles.js';
 import { menuButtonStyles } from './menu-button.styles.js';
-import type { MinnowMenuItem } from './menu-item.js';
+import type { GsMenuItem } from './menu-item.js';
 // Registers the menu's parts, so importing the menu button is enough.
 import './menu-item.js';
 import './menu-group.js';
 
-/** Detail of `minnow-select`: the activated item, its `value`, and its `checked` afterwards. */
-export interface MinnowMenuSelectEventDetail {
-  item: MinnowMenuItem;
+/** Detail of `gs-select`: the activated item, its `value`, and its `checked` afterwards. */
+export interface GsMenuSelectEventDetail {
+  item: GsMenuItem;
   value: string;
   checked: boolean;
 }
@@ -38,51 +38,51 @@ export interface MinnowMenuSelectEventDetail {
 /**
  * A button that opens a menu of actions. Implements the WAI-ARIA APG Menu Button pattern: a
  * native `<button>` with `aria-haspopup="menu"` opens a `role="menu"` popup of
- * `<minnow-menu-item>` elements, moved through with the arrow keys and type-ahead. Follows
- * Minnow's open contract.
+ * `<gs-menu-item>` elements, moved through with the arrow keys and type-ahead. Follows
+ * Gesso's open contract.
  *
  * @summary Menu button. Spec: src/components/menu-button/menu-button.spec.md
  *
  * @slot button - The button's text, and an optional icon.
  *
- * @attr {'default' | 'primary' | 'success' | 'warning' | 'danger'} variant - The button's appearance, as `<minnow-button>`'s. Default `default` (dark). The menu is the same in every variant.
- * @attr {'xs' | 's' | 'm' | 'l' | 'xl' | 'small' | 'medium' | 'large'} size - The button's size, as `<minnow-button>`'s. Default `m` (40px). Items keep their size.
+ * @attr {'default' | 'primary' | 'success' | 'warning' | 'danger'} variant - The button's appearance, as `<gs-button>`'s. Default `default` (dark). The menu is the same in every variant.
+ * @attr {'xs' | 's' | 'm' | 'l' | 'xl' | 'small' | 'medium' | 'large'} size - The button's size, as `<gs-button>`'s. Default `m` (40px). Items keep their size.
  * @attr {boolean} pill - Fully rounds the button's ends.
- * @slot - The menu: `<minnow-menu-item>`, `<minnow-menu-group>`, and `<hr>` separators.
+ * @slot - The menu: `<gs-menu-item>`, `<gs-menu-group>`, and `<hr>` separators.
  *
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-before-open - The user is about to open the menu. Cancelable. `detail: { open: true }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-open - The user opened the menu. `detail: { open: true }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-before-close - The user is about to close the menu. Cancelable, except when focus is leaving or an item was activated. `detail: { open: false }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-close - The user closed the menu. `detail: { open: false }`.
- * @fires {CustomEvent<MinnowMenuSelectEventDetail>} minnow-select - The user activated an item. `detail: { item, value, checked }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-before-open - The user is about to open the menu. Cancelable. `detail: { open: true }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-open - The user opened the menu. `detail: { open: true }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-before-close - The user is about to close the menu. Cancelable, except when focus is leaving or an item was activated. `detail: { open: false }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-close - The user closed the menu. `detail: { open: false }`.
+ * @fires {CustomEvent<GsMenuSelectEventDetail>} gs-select - The user activated an item. `detail: { item, value, checked }`.
  *
  * @csspart base - The `<button>`.
  * @csspart indicator - The down chevron in the button.
  * @csspart menu - The popup with `role="menu"`.
  *
- * @cssprop --minnow-button-bg - The button reuses all of Button's `--minnow-button-*` tokens (background, text, border, radius, padding, focus ring), so it matches `<minnow-button>`.
- * @cssprop --minnow-menu-bg - Menu background. Falls back to `--minnow-color-surface`.
- * @cssprop --minnow-menu-fg - Item text. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-menu-border-color - Menu edge. Falls back to `--minnow-color-border-subtle`; `CanvasText` in forced colors.
- * @cssprop --minnow-menu-radius - Menu corners. Falls back to `--minnow-radius-popup`.
- * @cssprop --minnow-menu-shadow - An optional elevation shadow. None by default, and always none in forced colors.
- * @cssprop --minnow-menu-padding - Space around the items. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-menu-offset - Gap between the button and the menu. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-menu-max-block-size - Tallest the menu gets before it scrolls. Defaults to the space available.
- * @cssprop --minnow-menu-separator-color - The `<hr>` line. Falls back to `--minnow-color-border-subtle`.
- * @cssprop --minnow-menu-item-padding-block - Item block padding. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-menu-item-padding-inline - Item inline padding. Falls back to `--minnow-space-3`.
- * @cssprop --minnow-menu-item-radius - Item corners. Falls back to `--minnow-radius-control`.
- * @cssprop --minnow-menu-item-bg-hover - Item background on hover. Falls back to `--minnow-color-surface-hover`.
- * @cssprop --minnow-menu-item-bg-focus - Focused item background. Falls back to `--minnow-color-action-bg`; `Highlight` in forced colors.
- * @cssprop --minnow-menu-item-fg-focus - Focused item text. Falls back to `--minnow-color-action-fg`; `HighlightText` in forced colors.
- * @cssprop --minnow-menu-item-fg-disabled - Disabled item text. Falls back to `--minnow-color-disabled-fg`; `GrayText` in forced colors.
- * @cssprop --minnow-menu-item-hint-fg - The `end` shortcut hint. Falls back to `--minnow-color-text-subtle`.
- * @cssprop --minnow-menu-group-label-fg - Group headings. Falls back to `--minnow-color-text-subtle`.
+ * @cssprop --gs-button-bg - The button reuses all of Button's `--gs-button-*` tokens (background, text, border, radius, padding, focus ring), so it matches `<gs-button>`.
+ * @cssprop --gs-menu-bg - Menu background. Falls back to `--gs-color-surface`.
+ * @cssprop --gs-menu-fg - Item text. Falls back to `--gs-color-text`.
+ * @cssprop --gs-menu-border-color - Menu edge. Falls back to `--gs-color-border-subtle`; `CanvasText` in forced colors.
+ * @cssprop --gs-menu-radius - Menu corners. Falls back to `--gs-radius-popup`.
+ * @cssprop --gs-menu-shadow - An optional elevation shadow. None by default, and always none in forced colors.
+ * @cssprop --gs-menu-padding - Space around the items. Falls back to `--gs-space-1`.
+ * @cssprop --gs-menu-offset - Gap between the button and the menu. Falls back to `--gs-space-1`.
+ * @cssprop --gs-menu-max-block-size - Tallest the menu gets before it scrolls. Defaults to the space available.
+ * @cssprop --gs-menu-separator-color - The `<hr>` line. Falls back to `--gs-color-border-subtle`.
+ * @cssprop --gs-menu-item-padding-block - Item block padding. Falls back to `--gs-space-2`.
+ * @cssprop --gs-menu-item-padding-inline - Item inline padding. Falls back to `--gs-space-3`.
+ * @cssprop --gs-menu-item-radius - Item corners. Falls back to `--gs-radius-control`.
+ * @cssprop --gs-menu-item-bg-hover - Item background on hover. Falls back to `--gs-color-surface-hover`.
+ * @cssprop --gs-menu-item-bg-focus - Focused item background. Falls back to `--gs-color-action-bg`; `Highlight` in forced colors.
+ * @cssprop --gs-menu-item-fg-focus - Focused item text. Falls back to `--gs-color-action-fg`; `HighlightText` in forced colors.
+ * @cssprop --gs-menu-item-fg-disabled - Disabled item text. Falls back to `--gs-color-disabled-fg`; `GrayText` in forced colors.
+ * @cssprop --gs-menu-item-hint-fg - The `end` shortcut hint. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --gs-menu-group-label-fg - Group headings. Falls back to `--gs-color-text-subtle`.
  */
-@customElement('minnow-menu-button')
-export class MinnowMenuButton extends OpenContractMixin(LitElement) {
-  // Button's styles first, so the button looks and themes like <minnow-button> (decision H).
+@customElement('gs-menu-button')
+export class GsMenuButton extends OpenContractMixin(LitElement) {
+  // Button's styles first, so the button looks and themes like <gs-button> (decision H).
   static override styles = [anchoredPopupStyles, buttonStyles, menuButtonStyles];
 
   /**
@@ -118,7 +118,7 @@ export class MinnowMenuButton extends OpenContractMixin(LitElement) {
   @property() label?: string;
 
   /**
-   * The button's appearance, as on `<minnow-button>` (decision O): `default` (dark), `primary`,
+   * The button's appearance, as on `<gs-button>` (decision O): `default` (dark), `primary`,
    * `success`, `warning`, or `danger`. The menu looks the same in each. An unknown value shows
    * `default` and warns. The default is not reflected (`useDefault`), so the host gets no
    * `variant` or `size` attribute nobody wrote (CLAUDE.md section 5, reflected properties).
@@ -126,21 +126,21 @@ export class MinnowMenuButton extends OpenContractMixin(LitElement) {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('minnow-menu-button', BUTTON_VARIANTS, 'default'),
+    converter: variantConverter('gs-menu-button', BUTTON_VARIANTS, 'default'),
   })
-  variant: MinnowButtonVariant = 'default';
+  variant: GsButtonVariant = 'default';
 
   /**
-   * The button's size, as on `<minnow-button>` (decision O): `xs` (24px), `s` / `small` (32px),
+   * The button's size, as on `<gs-button>` (decision O): `xs` (24px), `s` / `small` (32px),
    * `m` / `medium` (40px, the default), `l` / `large` (48px), or `xl` (56px). Items keep their
    * size. An unknown value shows `m` and warns.
    */
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('minnow-menu-button', BUTTON_SIZES, 'm', 'size'),
+    converter: variantConverter('gs-menu-button', BUTTON_SIZES, 'm', 'size'),
   })
-  size: MinnowButtonSize = 'm';
+  size: GsButtonSize = 'm';
 
   /** Fully rounds the button's ends (a pill). Appearance only. */
   @property({ type: Boolean, reflect: true }) pill = false;
@@ -159,7 +159,7 @@ export class MinnowMenuButton extends OpenContractMixin(LitElement) {
   constructor() {
     super();
     // Capture: runs before the item's own listeners, so the menu is closed and the button
-    // focused before an action (opening a dialog, say) runs (decision F). `minnow-select` then
+    // focused before an action (opening a dialog, say) runs (decision F). `gs-select` then
     // fires from a one-time window listener, the end of the click's path, so it follows every
     // page `click` listener (spec, Events).
     this.addEventListener('click', this.handleItemClickCapture, { capture: true });
@@ -169,9 +169,9 @@ export class MinnowMenuButton extends OpenContractMixin(LitElement) {
   }
 
   /** The menu's items, in document order, including those inside groups; hidden ones skipped. */
-  private get items(): MinnowMenuItem[] {
-    return [...this.querySelectorAll('minnow-menu-item')].filter(
-      (item) => !item.hidden && item.closest('minnow-menu-button') === this,
+  private get items(): GsMenuItem[] {
+    return [...this.querySelectorAll('gs-menu-item')].filter(
+      (item) => !item.hidden && item.closest('gs-menu-button') === this,
     );
   }
 
@@ -190,7 +190,7 @@ export class MinnowMenuButton extends OpenContractMixin(LitElement) {
     return this.renderRoot?.querySelector<HTMLElement>('[part="menu"]') ?? null;
   }
 
-  /** @internal Description target for `<minnow-tooltip>`: the button (spec, Section 5 rows). */
+  /** @internal Description target for `<gs-tooltip>`: the button (spec, Section 5 rows). */
   [ariaTarget](): Element | null {
     return this.button;
   }
@@ -252,7 +252,7 @@ export class MinnowMenuButton extends OpenContractMixin(LitElement) {
   /**
    * Closes as a user action. `cancelable` is false when focus is leaving or an item was
    * activated (decision G). The focus rule in `willUpdate` / `updated` moves focus to the
-   * button before `minnow-close`, when focus was on an item.
+   * button before `gs-close`, when focus was on an item.
    */
   private close(cancelable: boolean): boolean {
     return this.requestOpen(false, cancelable);
@@ -348,7 +348,7 @@ export class MinnowMenuButton extends OpenContractMixin(LitElement) {
     }
   };
 
-  /** Set while in a `<minnow-toolbar>` (toolbar.spec.md, decision I). */
+  /** Set while in a `<gs-toolbar>` (toolbar.spec.md, decision I). */
   private toolbarOrientation: ToolbarContext['orientation'] | undefined = undefined;
 
   /** @internal Toolbar hook: the open menu keeps every key; closed, the toolbar's keys move on. */
@@ -425,11 +425,11 @@ export class MinnowMenuButton extends OpenContractMixin(LitElement) {
   // ---- Activation (decisions E and F) ----
 
   /** The enabled-or-not item a click is aimed at, if it is one of this menu's items. */
-  private itemFromEvent(event: Event): MinnowMenuItem | null {
+  private itemFromEvent(event: Event): GsMenuItem | null {
     for (const node of event.composedPath()) {
       if (node === this) return null;
-      if (node instanceof Element && node.localName === 'minnow-menu-item') {
-        const item = node as MinnowMenuItem;
+      if (node instanceof Element && node.localName === 'gs-menu-item') {
+        const item = node as GsMenuItem;
         return this.items.includes(item) ? item : null;
       }
     }
@@ -510,6 +510,6 @@ export class MinnowMenuButton extends OpenContractMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-menu-button': MinnowMenuButton;
+    'gs-menu-button': GsMenuButton;
   }
 }

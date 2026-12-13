@@ -1,6 +1,6 @@
 # Table
 
-`<minnow-table>` wraps a native `<table>` and adds what native tables leave to every page: sortable
+`<gs-table>` wraps a native `<table>` and adds what native tables leave to every page: sortable
 columns that follow the
 [WAI-ARIA APG Sortable Table example](https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/),
 a scroll container that every keyboard can scroll when the table is wider than the page, and
@@ -12,11 +12,11 @@ Specification and design decisions: [`table.spec.md`](./table.spec.md).
 
 ```html
 <!-- example: hero -->
-<minnow-table striped>
+<gs-table striped>
   <table>
     <caption>
       Tonight’s arrivals
-      <span class="mn-visually-hidden">, column headers with buttons are sortable</span>
+      <span class="gs-visually-hidden">, column headers with buttons are sortable</span>
     </caption>
     <thead>
       <tr>
@@ -53,7 +53,7 @@ Specification and design decisions: [`table.spec.md`](./table.spec.md).
       </tr>
     </tbody>
   </table>
-</minnow-table>
+</gs-table>
 ```
 
 ## Usage
@@ -61,11 +61,11 @@ Specification and design decisions: [`table.spec.md`](./table.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/table'; // registers <minnow-table>
+import 'gesso/table'; // registers <gs-table>
 ```
 
 ```html
-<minnow-table>
+<gs-table>
   <table>
     <caption>
       Team
@@ -85,27 +85,27 @@ import 'minnow/table'; // registers <minnow-table>
       </tr>
     </tbody>
   </table>
-</minnow-table>
+</gs-table>
 ```
 
-Put one `<table>` directly inside `<minnow-table>`, and give it a `<caption>`: the caption names
+Put one `<table>` directly inside `<gs-table>`, and give it a `<caption>`: the caption names
 the table (and its scroll container). Mark a column sortable with `data-sort` on its header cell
 (`data-sort="number"` for numbers).
 
 ### What it changes in your markup
 
-`<minnow-table>` changes only sortable header cells: it wraps the content of each
-`th[data-sort]` in a `<button class="mn-table-sort">` with a direction icon, and keeps `aria-sort`
+`<gs-table>` changes only sortable header cells: it wraps the content of each
+`th[data-sort]` in a `<button class="gs-table-sort">` with a direction icon, and keeps `aria-sort`
 on the sorted column's header. Sorting reorders the rows inside each `<tbody>`. Everything else is
 yours. It also adds one small stylesheet to the page (or to the shadow root the table is in) the
 first time it appears there; every rule in it has zero specificity, so your own CSS always wins.
 
 ### Table or plain `<table>`?
 
-A plain `<table>` is right when it needs no sorting and fits its container. Use `<minnow-table>`
+A plain `<table>` is right when it needs no sorting and fits its container. Use `<gs-table>`
 when you want sorting, a wide table that scrolls (and can be scrolled from the keyboard in every
-browser), or Minnow's look. For tables where people select rows, edit cells, or move between cells
-with the arrow keys, use a grid instead (not yet in Minnow).
+browser), or Gesso's look. For tables where people select rows, edit cells, or move between cells
+with the arrow keys, use a grid instead (not yet in Gesso).
 
 ### Plain HTML setup
 
@@ -121,14 +121,14 @@ Row headers (`<th scope="row">`) make each row's first cell its title, so screen
 
 ```html
 <!-- example: default -->
-<div class="mn-grid mn-grid--cols-2 mn-gap--4 mn-align--start mn-width--full">
-  <div class="mn-stack mn-gap--2">
+<div class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--start gs-width--full">
+  <div class="gs-stack gs-gap--2">
     <strong>Harbour office</strong>
     <span>The Quay, Penzance</span>
-    <span class="mn-fg--subtle mn-text--sm">VHF channel 12</span>
-    <div><minnow-button size="s">Get directions</minnow-button></div>
+    <span class="gs-fg--subtle gs-text--sm">VHF channel 12</span>
+    <div><gs-button size="s">Get directions</gs-button></div>
   </div>
-  <minnow-table>
+  <gs-table>
     <table>
       <caption>
         Opening hours
@@ -158,7 +158,7 @@ Row headers (`<th scope="row">`) make each row's first cell its title, so screen
         </tr>
       </tbody>
     </table>
-  </minnow-table>
+  </gs-table>
 </div>
 ```
 
@@ -172,11 +172,11 @@ explains the buttons once, here as visually hidden text.
 
 ```html
 <!-- example: sortable -->
-<minnow-table>
+<gs-table>
   <table>
     <caption>
       Berth rates
-      <span class="mn-visually-hidden">, column headers with buttons are sortable</span>
+      <span class="gs-visually-hidden">, column headers with buttons are sortable</span>
     </caption>
     <thead>
       <tr>
@@ -213,7 +213,7 @@ explains the buttons once, here as visually hidden text.
       </tr>
     </tbody>
   </table>
-</minnow-table>
+</gs-table>
 ```
 
 ### Striped and compact
@@ -222,7 +222,7 @@ explains the buttons once, here as visually hidden text.
 
 ```html
 <!-- example: striped-compact -->
-<minnow-table striped compact>
+<gs-table striped compact>
   <table>
     <caption>
       Release history
@@ -257,14 +257,14 @@ explains the buttons once, here as visually hidden text.
       </tr>
     </tbody>
   </table>
-</minnow-table>
+</gs-table>
 ```
 
 Versions sort as text here, with numbers in order, so "1.9.3" comes after "1.9.0".
 
 ### Wide tables
 
-A table wider than its container scrolls sideways inside `<minnow-table>`. While it scrolls and has
+A table wider than its container scrolls sideways inside `<gs-table>`. While it scrolls and has
 nothing focusable inside, the container is a Tab stop named by the caption, so keyboard users can
 scroll it with the arrow keys in every browser (Safari doesn't make scroll areas focusable on its
 own).
@@ -272,11 +272,11 @@ own).
 ```html
 <!-- example: wide -->
 <div
-  class="mn-stack mn-gap--2 mn-border mn-rounded--md"
+  class="gs-stack gs-gap--2 gs-border gs-rounded--md"
   style="inline-size: 18rem; max-inline-size: 100%; padding: 1rem"
 >
   <strong>Harbourline</strong>
-  <minnow-table>
+  <gs-table>
     <table>
       <caption>
         Visitor nights
@@ -330,8 +330,8 @@ own).
         </tr>
       </tbody>
     </table>
-  </minnow-table>
-  <p class="mn-fg--subtle mn-text--sm">Scroll the table sideways for more months.</p>
+  </gs-table>
+  <p class="gs-fg--subtle gs-text--sm">Scroll the table sideways for more months.</p>
 </div>
 ```
 
@@ -342,7 +342,7 @@ stays in view.
 
 ```html
 <!-- example: sticky -->
-<minnow-table sticky-header striped>
+<gs-table sticky-header striped>
   <table>
     <caption>
       Vessel register
@@ -454,21 +454,21 @@ stays in view.
       </tr>
     </tbody>
   </table>
-</minnow-table>
+</gs-table>
 ```
 
 ### Sorting your own data (frameworks)
 
-If your code renders the rows (a framework, or data from a server), cancel `minnow-before-sort`,
+If your code renders the rows (a framework, or data from a server), cancel `gs-before-sort`,
 sort your data, render it, then call `sort(column, direction)` so the headers follow. `sort()`
-fires no events. It also puts the rows in Minnow's order (a stable sort, so rows already in that
+fires no events. It also puts the rows in Gesso's order (a stable sort, so rows already in that
 order stay put): sort your data the same way, comparing text with
 `new Intl.Collator(lang, { numeric: true, sensitivity: 'base' })` and numbers as numbers, or
 give cells a `data-sort-value` that matches your order.
 
 ```html
 <!-- example: own-data -->
-<minnow-table id="tb-own">
+<gs-table id="tb-own">
   <table>
     <caption>
       Orders
@@ -481,7 +481,7 @@ give cells a `data-sort-value` that matches your order.
     </thead>
     <tbody></tbody>
   </table>
-</minnow-table>
+</gs-table>
 <script>
   {
     const el = document.querySelector('#tb-own');
@@ -492,7 +492,7 @@ give cells a `data-sort-value` that matches your order.
     ];
     const keys = ['customer', 'total'];
     const render = () => {
-      // querySelector, not el.table: this may run before <minnow-table> is defined.
+      // querySelector, not el.table: this may run before <gs-table> is defined.
       el.querySelector('table').tBodies[0].replaceChildren(
         ...orders.map((o) => {
           const row = document.createElement('tr');
@@ -505,7 +505,7 @@ give cells a `data-sort-value` that matches your order.
       );
     };
     render();
-    el.addEventListener('minnow-before-sort', (event) => {
+    el.addEventListener('gs-before-sort', (event) => {
       event.preventDefault(); // we sort the data ourselves
       const { column, direction } = event.detail;
       const key = keys[column];
@@ -520,12 +520,12 @@ give cells a `data-sort-value` that matches your order.
 
 ### Events and the status
 
-After each sort, `minnow-sort` tells you the column and direction, and a polite status tells
+After each sort, `gs-sort` tells you the column and direction, and a polite status tells
 screen reader users "Sorted by Age, ascending". Change its words with `sortFormatter`.
 
 ```html
 <!-- example: events -->
-<minnow-table id="tb-events">
+<gs-table id="tb-events">
   <table>
     <caption>
       Cities
@@ -551,10 +551,10 @@ screen reader users "Sorted by Age, ascending". Change its words with `sortForma
       </tr>
     </tbody>
   </table>
-</minnow-table>
+</gs-table>
 <p id="tb-events-out">Not sorted yet.</p>
 <script>
-  document.querySelector('#tb-events').addEventListener('minnow-sort', (event) => {
+  document.querySelector('#tb-events').addEventListener('gs-sort', (event) => {
     const { header, direction } = event.detail;
     document.querySelector('#tb-events-out').textContent =
       `Sorted by ${header.textContent.trim()}, ${direction}.`;
@@ -565,13 +565,13 @@ screen reader users "Sorted by Age, ascending". Change its words with `sortForma
 ### Another language
 
 Text sorts in the table's language (`lang`). Translate the status
-for every table with the `sortedBy` term ([Translating Minnow](/localization/)), or for one
+for every table with the `sortedBy` term ([Translating Gesso](/localization/)), or for one
 with `sortFormatter`.
 
 ```html
 <!-- example: localized -->
 <div dir="rtl" lang="ar">
-  <minnow-table id="tb-ar">
+  <gs-table id="tb-ar">
     <table>
       <caption>
         المدن
@@ -597,7 +597,7 @@ with `sortFormatter`.
         </tr>
       </tbody>
     </table>
-  </minnow-table>
+  </gs-table>
 </div>
 <script>
   document.querySelector('#tb-ar').sortFormatter = (header, direction) =>
@@ -614,10 +614,10 @@ you can also style `th`, `td`, and `caption` directly.
 <!-- example: themed -->
 <style>
   .tb-themed {
-    --minnow-table-header-bg: #111d45;
-    --minnow-table-header-fg: #ffffff;
-    --minnow-table-stripe-bg: #eef2fd;
-    --minnow-table-border-color: #c7d2fe;
+    --gs-table-header-bg: #111d45;
+    --gs-table-header-fg: #ffffff;
+    --gs-table-stripe-bg: #eef2fd;
+    --gs-table-border-color: #c7d2fe;
   }
   .tb-themed td:last-child {
     text-align: end;
@@ -625,7 +625,7 @@ you can also style `th`, `td`, and `caption` directly.
   }
 </style>
 <div class="tb-themed">
-  <minnow-table striped>
+  <gs-table striped>
     <table>
       <caption>
         Budget
@@ -651,7 +651,7 @@ you can also style `th`, `td`, and `caption` directly.
         </tr>
       </tbody>
     </table>
-  </minnow-table>
+  </gs-table>
 </div>
 ```
 
@@ -698,10 +698,10 @@ cell.
 
 ### Events
 
-| Event                | Detail                          | Fired when                                                                             |
-| -------------------- | ------------------------------- | -------------------------------------------------------------------------------------- |
-| `minnow-before-sort` | `{ column, header, direction }` | People ask to sort, before anything changes. Cancelable: cancel to sort your own data. |
-| `minnow-sort`        | `{ column, header, direction }` | After the rows are sorted and the headers updated.                                     |
+| Event            | Detail                          | Fired when                                                                             |
+| ---------------- | ------------------------------- | -------------------------------------------------------------------------------------- |
+| `gs-before-sort` | `{ column, header, direction }` | People ask to sort, before anything changes. Cancelable: cancel to sort your own data. |
+| `gs-sort`        | `{ column, header, direction }` | After the rows are sorted and the headers updated.                                     |
 
 ### Slots and parts
 
@@ -710,36 +710,36 @@ cell.
 | (default slot)             | One native `<table>`.                                                      |
 | `scroller` part            | The scroll container: its focus ring, and a named region while it scrolls. |
 | `status` part              | The visually hidden sort status.                                           |
-| `mn-table-sort` class      | The sort button added to each `th[data-sort]`.                             |
-| `mn-table-sort-icon` class | Its direction icon (`data-state` is `ascending`, `descending`, or `none`). |
+| `gs-table-sort` class      | The sort button added to each `th[data-sort]`.                             |
+| `gs-table-sort-icon` class | Its direction icon (`data-state` is `ascending`, `descending`, or `none`). |
 
 ### CSS custom properties
 
-| Token                                | Falls back to                                          |
-| ------------------------------------ | ------------------------------------------------------ |
-| `--minnow-table-fg`                  | `--minnow-color-text`                                  |
-| `--minnow-table-bg`                  | `--minnow-color-surface`                               |
-| `--minnow-table-header-fg`           | `--minnow-color-text`                                  |
-| `--minnow-table-header-bg`           | `--minnow-color-surface-raised`                        |
-| `--minnow-table-stripe-bg`           | `--minnow-color-surface-raised`                        |
-| `--minnow-table-caption-fg`          | `--minnow-color-text`                                  |
-| `--minnow-table-border-color`        | `--minnow-color-border-subtle`                         |
-| `--minnow-table-border-width`        | `--minnow-border-width`                                |
-| `--minnow-table-cell-padding-block`  | `--minnow-space-2` (`--minnow-space-1` with `compact`) |
-| `--minnow-table-cell-padding-inline` | `--minnow-space-3` (`--minnow-space-2` with `compact`) |
-| `--minnow-table-max-block-size`      | `--minnow-size-table` (24rem)                          |
-| `--minnow-table-radius`              | `--minnow-radius-control`                              |
-| `--minnow-table-sort-icon-size`      | `--minnow-control-size`                                |
-| `--minnow-table-focus-ring-color`    | `--minnow-focus-ring-color`                            |
-| `--minnow-table-focus-ring-width`    | `--minnow-focus-ring-width`                            |
-| `--minnow-table-focus-ring-offset`   | `--minnow-focus-ring-offset`                           |
+| Token                            | Falls back to                                  |
+| -------------------------------- | ---------------------------------------------- |
+| `--gs-table-fg`                  | `--gs-color-text`                              |
+| `--gs-table-bg`                  | `--gs-color-surface`                           |
+| `--gs-table-header-fg`           | `--gs-color-text`                              |
+| `--gs-table-header-bg`           | `--gs-color-surface-raised`                    |
+| `--gs-table-stripe-bg`           | `--gs-color-surface-raised`                    |
+| `--gs-table-caption-fg`          | `--gs-color-text`                              |
+| `--gs-table-border-color`        | `--gs-color-border-subtle`                     |
+| `--gs-table-border-width`        | `--gs-border-width`                            |
+| `--gs-table-cell-padding-block`  | `--gs-space-2` (`--gs-space-1` with `compact`) |
+| `--gs-table-cell-padding-inline` | `--gs-space-3` (`--gs-space-2` with `compact`) |
+| `--gs-table-max-block-size`      | `--gs-size-table` (24rem)                      |
+| `--gs-table-radius`              | `--gs-radius-control`                          |
+| `--gs-table-sort-icon-size`      | `--gs-control-size`                            |
+| `--gs-table-focus-ring-color`    | `--gs-focus-ring-color`                        |
+| `--gs-table-focus-ring-width`    | `--gs-focus-ring-width`                        |
+| `--gs-table-focus-ring-offset`   | `--gs-focus-ring-offset`                       |
 
 ## Accessibility notes
 
 - **Native semantics:** your `<table>`, caption, headers, and cells are what screen readers read,
   unchanged. Use `<th scope="row">` for row titles and `<th>` in `<thead>` for column titles.
 - **Name:** the `<caption>` names the table. Without one, put `aria-label` or `aria-labelledby` on
-  the `<table>`; `<minnow-table>` warns once in the console when a table has no name.
+  the `<table>`; `<gs-table>` warns once in the console when a table has no name.
 - **Sorting:** each sortable header holds a button named by the header text; `aria-sort` is on the
   sorted column only, as APG recommends (ARIA can't express several sort levels). The direction
   icon has a different shape for ascending, descending, and unsorted, and isn't part of the name.
@@ -761,7 +761,7 @@ cell.
 
 ## Known limits
 
-- The table must be a direct child of `<minnow-table>` (rows written straight inside a custom
+- The table must be a direct child of `<gs-table>` (rows written straight inside a custom
   element are dropped by the HTML parser).
 - A `<tbody>` with a cell that spans rows (`rowspan`) isn't sorted (a console warning). A
   sortable header's column is its position in the header row, so `colspan` in that row shifts it.
@@ -773,12 +773,12 @@ cell.
 
 ## Do and don't
 
-| Do                                                                               | Don't                                                             |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Give every table a `<caption>`.                                                  | Use a table for layout.                                           |
-| Use `<th scope="row">` for the cell that names each row.                         | Put everything in `<td>`, leaving screen readers no headers.      |
-| Mark only the columns people actually sort by with `data-sort`.                  | Make every column sortable "just in case".                        |
-| Explain the sort buttons once, in the caption.                                   | Repeat "sortable" in every header.                                |
-| Use `data-sort-value` for formatted values ("$125k", dates in words).            | Expect "2k" to sort as 2000 without `data-sort-value`.            |
-| Cancel `minnow-before-sort` and call `sort()` when your framework owns the rows. | Let the component and your framework both reorder the same rows.  |
-| Let wide tables scroll.                                                          | Change table parts to `display: block` to make them "responsive". |
+| Do                                                                           | Don't                                                             |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Give every table a `<caption>`.                                              | Use a table for layout.                                           |
+| Use `<th scope="row">` for the cell that names each row.                     | Put everything in `<td>`, leaving screen readers no headers.      |
+| Mark only the columns people actually sort by with `data-sort`.              | Make every column sortable "just in case".                        |
+| Explain the sort buttons once, in the caption.                               | Repeat "sortable" in every header.                                |
+| Use `data-sort-value` for formatted values ("$125k", dates in words).        | Expect "2k" to sort as 2000 without `data-sort-value`.            |
+| Cancel `gs-before-sort` and call `sort()` when your framework owns the rows. | Let the component and your framework both reorder the same rows.  |
+| Let wide tables scroll.                                                      | Change table parts to `display: block` to make them "responsive". |

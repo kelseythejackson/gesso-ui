@@ -1,4 +1,4 @@
-# `minnow-copy-button` specification
+# `gs-copy-button` specification
 
 **Status:** Stage 8 done; Stage 9 test plan written (screen reader and cross-browser tables below), waiting for the manual runs
 **Approval:** Kelsey Jackson, 2026-11-29, in chat ("Approve as drafted"). This accepts all six
@@ -6,7 +6,7 @@ Reviewer decisions as recommended, and the CLAUDE.md changes that admit Copy But
 row, section 9 row 6).
 
 **Amendment 2026-12-08 (Kelsey Jackson, in chat: "Yes, make it quiet"):** inside a
-`<minnow-toolbar>`, Copy Button takes the toolbar's quiet look (toolbar.spec.md decision M): no
+`<gs-toolbar>`, Copy Button takes the toolbar's quiet look (toolbar.spec.md decision M): no
 fill or edge at rest, the hover background on hover, 40px tall, and its icon drawn after the label
 in the subtle text color (visual order only; the icon is `aria-hidden`). Through the toolbar's
 package-internal `toolbarItem` hook, which sets `:state(in-toolbar)`. Component tokens still win.
@@ -42,7 +42,7 @@ readers. Of the component libraries, Web Awesome (formerly Shoelace) has `<wa-co
 - Icon-only, with a tooltip showing "Copy", "Copied" or "Error".
 - `wa-copy` and `wa-error` events.
 
-Minnow keeps `value` and `from`, but leaves out the selector forms and the changing tooltip:
+Gesso keeps `value` and `from`, but leaves out the selector forms and the changing tooltip:
 
 - Changing the tooltip changes the button's description while it has focus, and screen readers
   do not reliably announce that.
@@ -55,7 +55,7 @@ Minnow keeps `value` and `from`, but leaves out the selector forms and the chang
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | Adds a `role="status"` live region to a button | Button has no result message in APG; a copy that cannot be seen or heard fails WCAG 4.1.3                                                                                                 | WCAG 4.1.3                                 |
 | The accessible name never changes to "Copied"  | Screen readers do not reliably announce a name change on the focused element; the status region announces the result instead. A changing name would also break label-in-name (WCAG 2.5.3) | APG Button: label must not change (toggle) |
-| No toggle, submit, or reset behavior           | One action only. Use `minnow-button` for the others                                                                                                                                       |                                            |
+| No toggle, submit, or reset behavior           | One action only. Use `gs-button` for the others                                                                                                                                           |                                            |
 | No `execCommand('copy')` fallback              | Deprecated and inconsistent; outside a secure context the button shows the error state with instructions to copy by hand                                                                  | Clipboard API spec                         |
 | No `id[attr]` / `id.prop` forms of `from`      | Rare; set `value` from script instead. Keeps `from` a plain ID, like other IDREF attributes                                                                                               | Decision 4                                 |
 | No reading from the clipboard                  | Reading needs a permission prompt and is a different control                                                                                                                              |                                            |
@@ -66,7 +66,7 @@ Minnow keeps `value` and `from`, but leaves out the selector forms and the chang
 | ------------- | -------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------- |
 | Role          | `button`                                                 | Shadow `<button type="button">`              | Native                                                                                          | APG Button             |
 | Name          | Default slot text; else `label`; else "Copy"             | Shadow `<button>` (content or `aria-label`)  | `label` → `aria-label`. With no text and no `label`, "Copy" and a once-per-page console warning | APG Button; WCAG 4.1.2 |
-| Description   | The author's `<minnow-tooltip>` text, if any             | Shadow `<button>`, `ariaDescribedByElements` | `[ariaTarget]()` hook, as in Button                                                             | Description controller |
+| Description   | The author's `<gs-tooltip>` text, if any                 | Shadow `<button>`, `ariaDescribedByElements` | `[ariaTarget]()` hook, as in Button                                                             | Description controller |
 | Disabled      | `disabled`                                               | Shadow `<button disabled>`                   | `disabled`, or a disabled ancestor `<fieldset>` (decision 3)                                    | Native                 |
 | Status        | empty; then `copied-label` or `error-label`; empty again | Shadow `<span role="status">`, after `base`  | A copy attempt; cleared after `feedback-duration`                                               | WCAG 4.1.3             |
 | Icons         | Copy, check, alert                                       | Shadow, `aria-hidden="true"`                 | Feedback state                                                                                  | Decorative             |
@@ -99,7 +99,7 @@ From the APG Button keyboard table. Nothing is added.
 | new                             | A live region inside a shadow root: whether each screen reader announces it, and whether it must exist before its text changes | The region is rendered empty with the button, before any copy. Stage 4 reads Chromium's tree via CDP; Stage 9 records the announcement in every pairing. Fallback if a pairing stays silent: one shared light-DOM region per document                         | **verify**                                               |
 | new                             | The same message twice in a row ("Copied", "Copied") may not be announced the second time                                      | Clear, then set the text one frame later (Focus rules)                                                                                                                                                                                                        | **verify**                                               |
 | new                             | Clipboard in tests: Playwright can grant clipboard permission in Chromium only (**verify** for Firefox and WebKit)             | Unit tests stub `navigator.clipboard.writeText` in all engines (success, rejection, and no clipboard). The real clipboard was checked in Chromium by the Stage 4 CDP script, not by a unit test. Real copying in Firefox and Safari is a Stage 9 manual check | Done (Stages 4, 7); Firefox and Safari in Stage 9        |
-| new                             | Secure context, user activation, and `clipboard-write` in iframes                                                              | Without `navigator.clipboard`, or when `writeText` rejects, the button shows the error state and fires `minnow-copy-error`. The docs list all three causes                                                                                                    | Done (tested, Stage 4)                                   |
+| new                             | Secure context, user activation, and `clipboard-write` in iframes                                                              | Without `navigator.clipboard`, or when `writeText` rejects, the button shows the error state and fires `gs-copy-error`. The docs list all three causes                                                                                                        | Done (tested, Stage 4)                                   |
 | new                             | `from` is an IDREF and cannot cross shadow boundaries                                                                          | Resolved with `getRootNode().getElementById()`, so it finds elements in the button's own tree. The `fromElement` property covers other trees                                                                                                                  | Done (tested, Stages 4, 7)                               |
 | Button                          | WebKit (Safari defaults) leaves buttons out of the Tab order and does not focus them on click                                  | Same as Button: tests compare with a native button in the same engine                                                                                                                                                                                         | Done (tested, Stage 5)                                   |
 | All form-associated             | A `formDisabledCallback` fired by reflecting `disabled` is dropped                                                             | Same as Button: compute fieldset-disabled in `willUpdate` with `fieldset-disabled.ts` (decision 3)                                                                                                                                                            | Done (tested, Stage 4)                                   |
@@ -151,8 +151,8 @@ Not included: `type` (always a plain button); `toggle`;
 | ------------------------- | -------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `click` (native)          | n/a                  | n/a        | Passes through; not re-emitted. Not dispatched while disabled                                                                        |
 | `focus` / `blur` (native) | n/a                  | n/a        | Pass through                                                                                                                         |
-| `minnow-copy`             | `{ value: string }`  | No         | After `writeText` resolves, following a user click, Enter or Space                                                                   |
-| `minnow-copy-error`       | `{ error: unknown }` | No         | When the clipboard is unavailable, `writeText` rejects, or there is nothing to copy (an empty value, or a `from` ID that is missing) |
+| `gs-copy`                 | `{ value: string }`  | No         | After `writeText` resolves, following a user click, Enter or Space                                                                   |
+| `gs-copy-error`           | `{ error: unknown }` | No         | When the clipboard is unavailable, `writeText` rejects, or there is nothing to copy (an empty value, or a `from` ID that is missing) |
 
 Both events fire on user action only. There is no public `copy()` method in this version: code
 that copies without a click has no user activation, so it would fail in Firefox and Safari.
@@ -180,27 +180,27 @@ that copies without a click has no user activation, so it would fail in Firefox 
 Copy buttons are usually secondary actions, so by default they look quiet: a surface with an
 edge rather than Button's solid fill (decision 1).
 
-| Component token                         | Semantic fallback              | Used for                                      |
-| --------------------------------------- | ------------------------------ | --------------------------------------------- |
-| `--minnow-copy-button-bg`               | `--minnow-color-surface-key`   | Background                                    |
-| `--minnow-copy-button-bg-hover`         | `--minnow-color-surface-hover` | Background on hover                           |
-| `--minnow-copy-button-fg`               | `--minnow-color-text`          | Text and `currentColor` icons                 |
-| `--minnow-copy-button-fg-disabled`      | `--minnow-color-disabled-fg`   | Text and icons when disabled                  |
-| `--minnow-copy-button-border-width`     | `--minnow-border-width`        | Edge width                                    |
-| `--minnow-copy-button-border-color`     | `--minnow-color-border-subtle` | Edge; `ButtonBorder` in forced colors         |
-| `--minnow-copy-button-radius`           | `--minnow-radius-button`       | Corners                                       |
-| `--minnow-copy-button-padding-block`    | `--minnow-space-1`             | Block padding                                 |
-| `--minnow-copy-button-padding-inline`   | `--minnow-space-3`             | Inline padding (block padding when icon-only) |
-| `--minnow-copy-button-gap`              | `--minnow-space-2`             | Space between icon and label                  |
-| `--minnow-copy-button-icon-size`        | `1em` (sized with the text)    | Icon width and height                         |
-| `--minnow-copy-button-min-size`         | `--minnow-target-size-min`     | 24×24 CSS px minimum target (CLAUDE.md 3.6)   |
-| `--minnow-copy-button-focus-ring-color` | `--minnow-focus-ring-color`    | Focus outline color                           |
-| `--minnow-copy-button-shadow`           | `none`                         | Optional shadow; none in forced colors        |
-| `--minnow-copy-button-shadow-active`    | `none`                         | Optional shadow while pressed                 |
+| Component token                     | Semantic fallback           | Used for                                      |
+| ----------------------------------- | --------------------------- | --------------------------------------------- |
+| `--gs-copy-button-bg`               | `--gs-color-surface-key`    | Background                                    |
+| `--gs-copy-button-bg-hover`         | `--gs-color-surface-hover`  | Background on hover                           |
+| `--gs-copy-button-fg`               | `--gs-color-text`           | Text and `currentColor` icons                 |
+| `--gs-copy-button-fg-disabled`      | `--gs-color-disabled-fg`    | Text and icons when disabled                  |
+| `--gs-copy-button-border-width`     | `--gs-border-width`         | Edge width                                    |
+| `--gs-copy-button-border-color`     | `--gs-color-border-subtle`  | Edge; `ButtonBorder` in forced colors         |
+| `--gs-copy-button-radius`           | `--gs-radius-button`        | Corners                                       |
+| `--gs-copy-button-padding-block`    | `--gs-space-1`              | Block padding                                 |
+| `--gs-copy-button-padding-inline`   | `--gs-space-3`              | Inline padding (block padding when icon-only) |
+| `--gs-copy-button-gap`              | `--gs-space-2`              | Space between icon and label                  |
+| `--gs-copy-button-icon-size`        | `1em` (sized with the text) | Icon width and height                         |
+| `--gs-copy-button-min-size`         | `--gs-target-size-min`      | 24×24 CSS px minimum target (CLAUDE.md 3.6)   |
+| `--gs-copy-button-focus-ring-color` | `--gs-focus-ring-color`     | Focus outline color                           |
+| `--gs-copy-button-shadow`           | `none`                      | Optional shadow; none in forced colors        |
+| `--gs-copy-button-shadow-active`    | `none`                      | Optional shadow while pressed                 |
 
-- **Motion:** the result icon fades in over `--minnow-motion-duration-short`, which is
+- **Motion:** the result icon fades in over `--gs-motion-duration-short`, which is
   `0s` under reduced motion.
-- **Contrast:** with Ink, the text is `--minnow-color-text` on `--minnow-color-surface-key`
+- **Contrast:** with Ink, the text is `--gs-color-text` on `--gs-color-surface-key`
   (amended 2026-12-05; a key surface checked in the token contrast table).
 - **`1em` icon size:** a CSS length, not a design token. Like `currentColor`, it ties the icon to
   the text instead of picking a value. Listed for the reviewer.
@@ -221,8 +221,8 @@ edge rather than Button's solid fill (decision 1).
 
 - Files: `copy-button.ts` (class, registration, JSDoc stubs for every approved attribute, event,
   slot, part, and token), `copy-button.styles.ts` (host `display` and `[hidden]` only), and
-  `copy-button.test.ts`. Exported from `src/index.ts` with `MinnowCopyEventDetail` and
-  `MinnowCopyErrorEventDetail`.
+  `copy-button.test.ts`. Exported from `src/index.ts` with `GsCopyEventDetail` and
+  `GsCopyErrorEventDetail`.
 - Built like Button: `FormAssociatedMixin` (decision 3), `delegatesFocus: true`, and the
   `[ariaTarget]()` hook. `render()` is empty until Stage 4.
 - One difference from the API table: the mixin adds a reflected `name` property, which the table
@@ -256,7 +256,7 @@ omitted):
 
 ```text
 main
-  StaticText "import 'minnow';"
+  StaticText "import 'gesso';"
   button "Copy code" focusable=true
     StaticText "Copy code"
   status live=polite atomic=true relevant=additions text
@@ -272,7 +272,7 @@ main
 ```
 
 - No icon appears in the tree (`aria-hidden` covers slotted icons too, through the flat tree).
-- The real clipboard held `import 'minnow';` after the click. Focus stayed on the inner button.
+- The real clipboard held `import 'gesso';` after the click. Focus stayed on the inner button.
 - Firefox and WebKit trees are Stage 9 checks (CLAUDE.md section 5, All (testing)).
 
 **Tests (19 new, 21 in the file):** the rendered structure, nothing on the host, the name from text
@@ -298,7 +298,7 @@ each engine.
 
 | Keyboard row / focus rule             | Test                                                                                                                                                                     |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Enter                                 | Copies, fires `minnow-copy`, announces "Copied", focus on the inner button; does nothing while disabled                                                                  |
+| Enter                                 | Copies, fires `gs-copy`, announces "Copied", focus on the inner button; does nothing while disabled                                                                      |
 | Space                                 | The same two tests, plus no page scroll                                                                                                                                  |
 | Tab / Shift+Tab                       | One stop with no host `tabindex`, forward and back, exactly when a native `<button>` in the same engine is a stop (WebKit, section 5 Button row); skipped while disabled |
 | Focusable element is the inner button | `host.focus()` focuses it                                                                                                                                                |
@@ -310,23 +310,23 @@ The visible focus indicator (`:focus-visible`, 3:1) is Stage 6.
 
 ## Stage 6 results (2026-11-29)
 
-**Styles** (`copy-button.styles.ts`): every value is a `--minnow-copy-button-*` token with its
+**Styles** (`copy-button.styles.ts`): every value is a `--gs-copy-button-*` token with its
 approved semantic fallback. Logical properties only.
 
-| State           | Light (Ink)                                                | Dark (Ink)                                      | How it differs from rest                                     |
-| --------------- | ---------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------ |
-| Rest            | `#121212` on `#ffffff`, 18.73:1; edge `#d6d6d6`            | `#f6f6f6` on `#121212`, 17.33:1; edge `#2a2a2a` | n/a                                                          |
-| Hover           | Background `--minnow-color-surface-hover`                  | Same token                                      | Background (devices that hover only)                         |
-| Focus-visible   | 2px solid `--minnow-focus-ring-color`, 2px offset, 18.73:1 | 17.33:1                                         | Outline; the UA ring is removed only where this one is drawn |
-| Copied / failed | Check or alert icon, faded in                              | Same                                            | Icon shape only, never color (decision 2), so grayscale-safe |
-| Disabled        | `#6f6f6f` on `#ffffff`, 5.03:1; `not-allowed` cursor       | `#8d8d8d` on `#121212`, 5.65:1                  | Text and icon color; no hover                                |
+| State           | Light (Ink)                                            | Dark (Ink)                                      | How it differs from rest                                     |
+| --------------- | ------------------------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------ |
+| Rest            | `#121212` on `#ffffff`, 18.73:1; edge `#d6d6d6`        | `#f6f6f6` on `#121212`, 17.33:1; edge `#2a2a2a` | n/a                                                          |
+| Hover           | Background `--gs-color-surface-hover`                  | Same token                                      | Background (devices that hover only)                         |
+| Focus-visible   | 2px solid `--gs-focus-ring-color`, 2px offset, 18.73:1 | 17.33:1                                         | Outline; the UA ring is removed only where this one is drawn |
+| Copied / failed | Check or alert icon, faded in                          | Same                                            | Icon shape only, never color (decision 2), so grayscale-safe |
+| Disabled        | `#6f6f6f` on `#ffffff`, 5.03:1; `not-allowed` cursor   | `#8d8d8d` on `#121212`, 5.65:1                  | Text and icon color; no hover                                |
 
 - Icons use `currentColor`, so they share the text's contrast in every state.
 - Icon-only buttons are square, with block padding on all sides (`:has([part='label'][hidden])`),
   and at least 24×24 even with zero padding and an 8px icon.
-- Icons are `--minnow-copy-button-icon-size`, defaulting to `1em`, so they scale with the text;
+- Icons are `--gs-copy-button-icon-size`, defaulting to `1em`, so they scale with the text;
   slotted icons get the same size.
-- **Motion:** colors ease, and the result icon fades in, over `--minnow-motion-duration-short`
+- **Motion:** colors ease, and the result icon fades in, over `--gs-motion-duration-short`
   (0s under reduced motion). The draft's scale-in was dropped because `scale(0.6)` would be a raw
   value; only a fade remains.
 - **Forced colors:** a `ButtonBorder` edge and `GrayText` when disabled, set as token values. The
@@ -391,8 +391,8 @@ Stage 5.
 | `feedbackDuration`             | Attribute; set in code; restarted by a second copy                                                                                                      |
 | `copiedLabel`, `errorLabel`    | Attribute values announced                                                                                                                              |
 | `form`                         | Its own form, and the `form` attribute; nothing in the form data, `name` included                                                                       |
-| `minnow-copy`                  | Detail, bubbles, composed, not cancelable; only after the write resolves; a late answer from an earlier click is ignored                                |
-| `minnow-copy-error`            | Detail (the rejection, or an `Error`), bubbles, composed, not cancelable; three causes                                                                  |
+| `gs-copy`                      | Detail, bubbles, composed, not cancelable; only after the write resolves; a late answer from an earlier click is ignored                                |
+| `gs-copy-error`                | Detail (the rejection, or an `Error`), bubbles, composed, not cancelable; three causes                                                                  |
 | `click` (native)               | Passes through once, composed; not re-emitted                                                                                                           |
 | Code changes                   | Setting every property in code fires no event and copies nothing                                                                                        |
 | Slots, parts, tokens           | Slotted icons; `label` hidden when empty; `::part(status)`; tokens win over fallbacks (Stage 6)                                                         |
@@ -422,7 +422,7 @@ booleans only, as Button's tests already did. Added to CLAUDE.md section 5, All 
   leaving it undocumented (Stage 3) would have put an unexplained item on the page. Its JSDoc
   says it has no effect and why the button joins its form. This replaces Stage 3's "undocumented"
   note.
-- **Package:** `minnow/copy-button` export added to `package.json`; the class and event detail
+- **Package:** `gesso/copy-button` export added to `package.json`; the class and event detail
   types are exported from `src/index.ts` (Stage 3).
 - **Docs site:**
   - Copy Button is in the Actions group after Button, with its facts panel, Contract section,
@@ -436,14 +436,14 @@ booleans only, as Button's tests already did. Added to CLAUDE.md section 5, All 
 
 ## Docs site switch (decision 6, 2026-11-29)
 
-- **Every code block** now has an icon-only `<minnow-copy-button label="Copy code">` in the
+- **Every code block** now has an icon-only `<gs-copy-button label="Copy code">` in the
   top inline-end corner of its frame (`site/src/components/Head.astro`). It replaces a
-  `<minnow-button>` with its own status span below the block. It comes after the `<pre>` in
+  `<gs-button>` with its own status span below the block. It comes after the `<pre>` in
   reading and Tab order. In titled and terminal frames it sits 8px below the title bar, which the
   script measures. Code lines get 3rem of end padding, more than the button's 42px footprint, so
   text under the button can be scrolled clear of it. No tooltip: the name says everything a
   tooltip would, and repeating it would be read twice (Tooltip docs, icon-only).
-- **The home page's `import 'minnow';` pill** now uses one with `label="Copy import statement"`
+- **The home page's `import 'gesso';` pill** now uses one with `label="Copy import statement"`
   and the visible text "Copy" (`FastPath.astro`).
 - **Removed:** the site's hand-written clipboard script and the pill's button and status styles.
 
@@ -452,7 +452,7 @@ booleans only, as Button's tests already did. Added to CLAUDE.md section 5, All 
   reaches the button with a visible focus ring, and Enter copies all five lines and announces
   "Copied".
 - **Docs fix:** the icon-only example's tooltip repeated the button's `label`, which Tooltip's
-  docs warn against. It now describes what is copied ("Copies: npm install minnow").
+  docs warn against. It now describes what is copied ("Copies: npm install gesso").
 
 **Found while switching:** Expressive Code puts each line in its own element, with no newline
 text between them, so `from` (`textContent`, decision 4) joins a block into one line. The site
@@ -563,11 +563,11 @@ activation feedback. A short delay is expected. Silence is a failure.
 | #   | Element (example)                            | Must convey                                                                                                                                                    |
 | --- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | S1  | "Copy" (Copy a value), reading               | Name "Copy"; role button; no state. Exactly one button; the icon is not read; no empty status is read after it.                                                |
-| S2  | "Copy", activate                             | "Copied" is announced once. Focus stays on the button, and its name is still "Copy" when re-read. Pasting into "Paste here" gives `npm install minnow`.        |
+| S2  | "Copy", activate                             | "Copied" is announced once. Focus stays on the button, and its name is still "Copy" when re-read. Pasting into "Paste here" gives `npm install gesso`.         |
 | S3  | "Copy", activate again within 2 seconds      | "Copied" is announced again.                                                                                                                                   |
-| S4  | "Copy code" (Copy from an element), activate | Name "Copy code"; role button; then "Copied". Pasting gives `npm install minnow`.                                                                              |
+| S4  | "Copy code" (Copy from an element), activate | Name "Copy code"; role button; then "Copied". Pasting gives `npm install gesso`.                                                                               |
 | S5  | "Copy link" (from an input), activate        | Name "Copy link"; then "Copied". Pasting gives the link in the "Share link" field.                                                                             |
-| S6  | Icon-only button                             | Name "Copy install command"; role button; the description "Copies: npm install minnow" once (from the tooltip). The name is not read twice.                    |
+| S6  | Icon-only button                             | Name "Copy install command"; role button; the description "Copies: npm install gesso" once (from the tooltip). The name is not read twice.                     |
 | S7  | "Copy code" (Show the status text), activate | "Copied" is announced once, although the text is also visible.                                                                                                 |
 | S8  | "Copy" (When copying fails), activate        | "Couldn't copy" is announced. Focus stays on the button; its name is still "Copy".                                                                             |
 | S9  | "Copy" (Disabled)                            | Name "Copy"; role button; state unavailable / dimmed. Reachable by reading (virtual cursor), skipped by Tab. Activating it does nothing and announces nothing. |
@@ -688,7 +688,7 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
    console warns once per page, like Card's missing-heading warning.
 6. **Backlog: row 6, after Card and before Accordion.** It depends only on Button and the
    description controller, which both already exist. After it is built, the docs site's two ad
-   hoc copy controls switch to it: the code-block "Copy code" button and the `import 'minnow';`
+   hoc copy controls switch to it: the code-block "Copy code" button and the `import 'gesso';`
    pill on the home page.
 7. **Click behavior** (fixed 2026-12-05, from the component API audit): as Button (its decision
    10), through the shared `src/internal/activation.ts`. A click aimed at the host

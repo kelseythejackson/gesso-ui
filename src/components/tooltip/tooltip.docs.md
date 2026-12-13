@@ -1,13 +1,13 @@
 # Tooltip
 
-`<minnow-tooltip>` shows a short description of a control when the pointer rests on it or it
+`<gs-tooltip>` shows a short description of a control when the pointer rests on it or it
 receives keyboard focus. It follows the
 [WAI-ARIA APG Tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/) (which the APG
 marks as work in progress) and WCAG 2.2 SC 1.4.13, Content on Hover or Focus: you can move the
 pointer onto the tooltip, Escape dismisses it, and it stays until you leave or dismiss it.
 
-The tooltip is also the control's **accessible description**. Minnow links the control's
-focusable element to the tooltip, even when the control is a Minnow component whose button is
+The tooltip is also the control's **accessible description**. Gesso links the control's
+focusable element to the tooltip, even when the control is a Gesso component whose button is
 inside a shadow root. Screen readers read the description when the control receives focus,
 whether or not the tooltip is on screen.
 
@@ -16,24 +16,24 @@ Specification and design decisions: [`tooltip.spec.md`](./tooltip.spec.md).
 ```html
 <!-- example: hero -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-split mn-align--center">
-    <div class="mn-stack mn-gap--1">
+  <div class="gs-split gs-align--center">
+    <div class="gs-stack gs-gap--1">
       <strong>Notice to berth holders</strong>
-      <span class="mn-fg--subtle mn-text--sm">Draft · saved 2 min ago</span>
+      <span class="gs-fg--subtle gs-text--sm">Draft · saved 2 min ago</span>
     </div>
-    <div class="mn-cluster mn-gap--2">
-      <minnow-button id="hero-archive" label="Archive"
+    <div class="gs-cluster gs-gap--2">
+      <gs-button id="hero-archive" label="Archive"
         ><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
           <path d="M1 2h14v4H1zM2 7h12v8H2zm4 2v2h4V9z" /></svg
-      ></minnow-button>
-      <minnow-tooltip for="hero-archive" placement="bottom">
+      ></gs-button>
+      <gs-tooltip for="hero-archive" placement="bottom">
         Hides it from the inbox. Find it under Archived.
-      </minnow-tooltip>
-      <minnow-button id="hero-publish" variant="primary">Publish</minnow-button>
-      <minnow-tooltip for="hero-publish">Makes the post visible to everyone.</minnow-tooltip>
+      </gs-tooltip>
+      <gs-button id="hero-publish" variant="primary">Publish</gs-button>
+      <gs-tooltip for="hero-publish">Makes the post visible to everyone.</gs-tooltip>
     </div>
   </div>
   <p>The fuel dock closes for maintenance on 14 December.</p>
@@ -45,12 +45,12 @@ Specification and design decisions: [`tooltip.spec.md`](./tooltip.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/tooltip'; // registers <minnow-tooltip>
+import 'gesso/tooltip'; // registers <gs-tooltip>
 ```
 
 ```html
 <button id="save">Save</button>
-<minnow-tooltip for="save">Saves a draft. Nothing is published.</minnow-tooltip>
+<gs-tooltip for="save">Saves a draft. Nothing is published.</gs-tooltip>
 ```
 
 Point `for` at the trigger's `id`, in the same document or shadow root. The tooltip element can
@@ -90,62 +90,60 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 <!-- example: native-button -->
 <p>
   <button type="button" id="tt-save">Save</button>
-  <minnow-tooltip for="tt-save">Saves a draft. Nothing is published.</minnow-tooltip>
+  <gs-tooltip for="tt-save">Saves a draft. Nothing is published.</gs-tooltip>
 </p>
 ```
 
-### On a Minnow button
+### On a Gesso button
 
-Minnow links the description to the `<button>` inside `<minnow-button>`'s shadow root, so the
-description works the same as on a native button. The same applies to `<minnow-checkbox>`.
+Gesso links the description to the `<button>` inside `<gs-button>`'s shadow root, so the
+description works the same as on a native button. The same applies to `<gs-checkbox>`.
 
 ```html
-<!-- example: minnow-button -->
+<!-- example: gs-button -->
 <p>
-  <minnow-button id="tt-publish">Publish</minnow-button>
-  <minnow-tooltip for="tt-publish">Makes the post visible to everyone.</minnow-tooltip>
+  <gs-button id="tt-publish">Publish</gs-button>
+  <gs-tooltip for="tt-publish">Makes the post visible to everyone.</gs-tooltip>
 </p>
 ```
 
 ### On an icon-only button
 
 The tooltip is a **description, not the name**. An icon-only button still needs its own
-accessible name: `aria-label` on a native button, or `label` on `<minnow-button>`. Use the
+accessible name: `aria-label` on a native button, or `label` on `<gs-button>`. Use the
 tooltip for something the name doesn't already say. If the tooltip only repeated the name,
 screen readers would read it twice ("Delete, button, Delete").
 
 ```html
 <!-- example: icon-only -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Shared documents</strong>
-  <ul class="mn-reset-list mn-stack mn-gap--3">
-    <li class="mn-split mn-align--center mn-nowrap">
-      <div class="mn-stack mn-gap--1">
+  <ul class="gs-reset-list gs-stack gs-gap--3">
+    <li class="gs-split gs-align--center gs-nowrap">
+      <div class="gs-stack gs-gap--1">
         <span>Report.pdf</span>
-        <span class="mn-fg--subtle mn-text--sm">1.2 MB</span>
+        <span class="gs-fg--subtle gs-text--sm">1.2 MB</span>
       </div>
       <button type="button" id="tt-trash" aria-label="Delete Report.pdf">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
           <path d="M5 1h6v2h4v2H1V3h4zM2 6h12l-1 9H3z" />
         </svg>
       </button>
-      <minnow-tooltip for="tt-trash">Moves the file to the trash for 30 days.</minnow-tooltip>
+      <gs-tooltip for="tt-trash">Moves the file to the trash for 30 days.</gs-tooltip>
     </li>
-    <li class="mn-split mn-align--center mn-nowrap">
-      <div class="mn-stack mn-gap--1">
+    <li class="gs-split gs-align--center gs-nowrap">
+      <div class="gs-stack gs-gap--1">
         <span>Tide tables.xlsx</span>
-        <span class="mn-fg--subtle mn-text--sm">84 KB</span>
+        <span class="gs-fg--subtle gs-text--sm">84 KB</span>
       </div>
-      <minnow-button id="tt-archive" label="Archive Tide tables.xlsx" size="s"
+      <gs-button id="tt-archive" label="Archive Tide tables.xlsx" size="s"
         ><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
           <path d="M1 2h14v4H1zM2 7h12v8H2zm4 2v2h4V9z" /></svg
-      ></minnow-button>
-      <minnow-tooltip for="tt-archive"
-        >Hides it from the list. Find it under Archived.</minnow-tooltip
-      >
+      ></gs-button>
+      <gs-tooltip for="tt-archive">Hides it from the list. Find it under Archived.</gs-tooltip>
     </li>
   </ul>
 </section>
@@ -159,18 +157,18 @@ so `end` is on the left in right-to-left text. When there is no room on that sid
 
 ```html
 <!-- example: placement -->
-<p class="mn-cluster mn-gap--4" style="padding-block: 3rem">
+<p class="gs-cluster gs-gap--4" style="padding-block: 3rem">
   <button type="button" id="tt-above">Above</button>
-  <minnow-tooltip for="tt-above">top (default)</minnow-tooltip>
+  <gs-tooltip for="tt-above">top (default)</gs-tooltip>
 
   <button type="button" id="tt-below">Below</button>
-  <minnow-tooltip for="tt-below" placement="bottom">bottom</minnow-tooltip>
+  <gs-tooltip for="tt-below" placement="bottom">bottom</gs-tooltip>
 
   <button type="button" id="tt-before">Before</button>
-  <minnow-tooltip for="tt-before" placement="start">start</minnow-tooltip>
+  <gs-tooltip for="tt-before" placement="start">start</gs-tooltip>
 
   <button type="button" id="tt-after">After</button>
-  <minnow-tooltip for="tt-after" placement="end">end</minnow-tooltip>
+  <gs-tooltip for="tt-after" placement="end">end</gs-tooltip>
 </p>
 ```
 
@@ -182,15 +180,15 @@ tooltip.
 
 ```html
 <!-- example: delays -->
-<section class="mn-stack mn-gap--3 mn-width--full">
-  <minnow-toolbar label="Formatting">
-    <minnow-button id="tt-bold" label="Bold"><b aria-hidden="true">B</b></minnow-button>
-    <minnow-button id="tt-italic" label="Italic"><i aria-hidden="true">I</i></minnow-button>
-    <minnow-button id="tt-link">Link</minnow-button>
-  </minnow-toolbar>
-  <minnow-tooltip for="tt-bold" hover-delay="200">Ctrl+B</minnow-tooltip>
-  <minnow-tooltip for="tt-italic" hover-delay="200">Ctrl+I</minnow-tooltip>
-  <minnow-tooltip for="tt-link" hover-delay="200">Ctrl+K</minnow-tooltip>
+<section class="gs-stack gs-gap--3 gs-width--full">
+  <gs-toolbar label="Formatting">
+    <gs-button id="tt-bold" label="Bold"><b aria-hidden="true">B</b></gs-button>
+    <gs-button id="tt-italic" label="Italic"><i aria-hidden="true">I</i></gs-button>
+    <gs-button id="tt-link">Link</gs-button>
+  </gs-toolbar>
+  <gs-tooltip for="tt-bold" hover-delay="200">Ctrl+B</gs-tooltip>
+  <gs-tooltip for="tt-italic" hover-delay="200">Ctrl+I</gs-tooltip>
+  <gs-tooltip for="tt-link" hover-delay="200">Ctrl+K</gs-tooltip>
   <p>The fuel dock closes for maintenance on 14 December.</p>
 </section>
 ```
@@ -204,20 +202,20 @@ token covers. See `docs/guides/theming.md`.
 <!-- example: themed -->
 <style>
   .dark-tips {
-    --minnow-tooltip-bg: #1b1b1f;
-    --minnow-tooltip-fg: #ffffff;
-    --minnow-tooltip-border-color: #1b1b1f;
-    --minnow-tooltip-radius: 0.5rem;
-    --minnow-tooltip-padding-inline: 0.75rem;
-    --minnow-tooltip-max-inline-size: 14rem;
+    --gs-tooltip-bg: #1b1b1f;
+    --gs-tooltip-fg: #ffffff;
+    --gs-tooltip-border-color: #1b1b1f;
+    --gs-tooltip-radius: 0.5rem;
+    --gs-tooltip-padding-inline: 0.75rem;
+    --gs-tooltip-max-inline-size: 14rem;
   }
-  .dark-tips minnow-tooltip::part(base) {
+  .dark-tips gs-tooltip::part(base) {
     font-size: 0.875rem;
   }
 </style>
 <p class="dark-tips">
   <button type="button" id="tt-share">Share</button>
-  <minnow-tooltip for="tt-share">Copies a link that anyone with the link can open.</minnow-tooltip>
+  <gs-tooltip for="tt-share">Copies a link that anyone with the link can open.</gs-tooltip>
 </p>
 ```
 
@@ -226,24 +224,22 @@ that the border, or the background if there is no border, meets 3:1 against the 
 
 ### Listening to events
 
-`minnow-open` and `minnow-close` fire when a hover, keyboard focus, pointer leave, blur, or
+`gs-open` and `gs-close` fire when a hover, keyboard focus, pointer leave, blur, or
 Escape opens or closes the tooltip, once the change is on screen. They can fire often, so keep
-listeners light. `minnow-before-open` and `minnow-before-close` fire first and can be canceled,
-except a `minnow-before-close` caused by Escape: WCAG 1.4.13 requires that Escape always works.
+listeners light. `gs-before-open` and `gs-before-close` fire first and can be canceled,
+except a `gs-before-close` caused by Escape: WCAG 1.4.13 requires that Escape always works.
 
 ```html
 <!-- example: events -->
 <p>
   <button type="button" id="tt-help">Help</button>
-  <minnow-tooltip id="tt-help-tip" for="tt-help"
-    >Opens the help center in a new tab.</minnow-tooltip
-  >
+  <gs-tooltip id="tt-help-tip" for="tt-help">Opens the help center in a new tab.</gs-tooltip>
 </p>
 <p id="tt-count">Shown 0 times.</p>
 <script>
   {
     let shown = 0;
-    document.querySelector('#tt-help-tip').addEventListener('minnow-open', () => {
+    document.querySelector('#tt-help-tip').addEventListener('gs-open', () => {
       shown += 1;
       document.querySelector('#tt-count').textContent = `Shown ${shown} times.`;
     });
@@ -271,16 +267,16 @@ complete reference. Summary:
 Methods: `show()`, `hide()`, and `toggle(force?)`, which returns the new state. None of them fire
 events. `show()` does nothing without a trigger.
 
-The type `MinnowTooltipPlacement` is exported for the `placement` values.
+The type `GsTooltipPlacement` is exported for the `placement` values.
 
 ### Events
 
-| Event                 | Detail     | Fired when                                                                                                       |
-| --------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| `minnow-before-open`  | `{ open }` | A hover or keyboard focus is about to open it. Cancelable: `preventDefault()` keeps it closed.                   |
-| `minnow-before-close` | `{ open }` | Pointer leave, blur, Escape, or another tooltip opening is about to close it. Cancelable, **except for Escape**. |
-| `minnow-open`         | `{ open }` | It opened; it is already shown and positioned.                                                                   |
-| `minnow-close`        | `{ open }` | It closed; it is already hidden.                                                                                 |
+| Event             | Detail     | Fired when                                                                                                       |
+| ----------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| `gs-before-open`  | `{ open }` | A hover or keyboard focus is about to open it. Cancelable: `preventDefault()` keeps it closed.                   |
+| `gs-before-close` | `{ open }` | Pointer leave, blur, Escape, or another tooltip opening is about to close it. Cancelable, **except for Escape**. |
+| `gs-open`         | `{ open }` | It opened; it is already shown and positioned.                                                                   |
+| `gs-close`        | `{ open }` | It closed; it is already hidden.                                                                                 |
 
 All four bubble and are composed. They fire for user actions only, never when your code sets
 `open` or calls a method.
@@ -299,18 +295,18 @@ All four bubble and are composed. They fire for user actions only, never when yo
 
 ### CSS custom properties
 
-| Token                              | Falls back to                    |
-| ---------------------------------- | -------------------------------- |
-| `--minnow-tooltip-bg`              | `--minnow-color-surface-inverse` |
-| `--minnow-tooltip-fg`              | `--minnow-color-text-inverse`    |
-| `--minnow-tooltip-border-width`    | `--minnow-border-width`          |
-| `--minnow-tooltip-border-color`    | `--minnow-color-surface-inverse` |
-| `--minnow-tooltip-radius`          | `--minnow-radius-box`            |
-| `--minnow-tooltip-padding-block`   | `--minnow-space-1`               |
-| `--minnow-tooltip-padding-inline`  | `--minnow-space-2`               |
-| `--minnow-tooltip-offset`          | `--minnow-space-1`               |
-| `--minnow-tooltip-max-inline-size` | `--minnow-popup-max-inline-size` |
-| `--minnow-tooltip-shadow`          | `--minnow-shadow-raised`         |
+| Token                          | Falls back to                |
+| ------------------------------ | ---------------------------- |
+| `--gs-tooltip-bg`              | `--gs-color-surface-inverse` |
+| `--gs-tooltip-fg`              | `--gs-color-text-inverse`    |
+| `--gs-tooltip-border-width`    | `--gs-border-width`          |
+| `--gs-tooltip-border-color`    | `--gs-color-surface-inverse` |
+| `--gs-tooltip-radius`          | `--gs-radius-box`            |
+| `--gs-tooltip-padding-block`   | `--gs-space-1`               |
+| `--gs-tooltip-padding-inline`  | `--gs-space-2`               |
+| `--gs-tooltip-offset`          | `--gs-space-1`               |
+| `--gs-tooltip-max-inline-size` | `--gs-popup-max-inline-size` |
+| `--gs-tooltip-shadow`          | `--gs-shadow-raised`         |
 
 ## Accessibility notes
 
@@ -319,7 +315,7 @@ All four bubble and are composed. They fire for user actions only, never when yo
   Screen readers typically read the trigger's name and role, then the description. The link
   exists whether the tooltip is open or closed, so the description doesn't depend on hovering.
 - **No name of its own:** ARIA doesn't allow naming a tooltip, so an `aria-label` on
-  `<minnow-tooltip>` is not used.
+  `<gs-tooltip>` is not used.
 - **Existing descriptions are kept:** if the trigger already has `aria-describedby`, the tooltip
   is added after those descriptions and only its own entry is removed later. The browser then
   holds the descriptions as element references, so the trigger's `aria-describedby` attribute
@@ -336,7 +332,7 @@ All four bubble and are composed. They fire for user actions only, never when yo
   highlight each item" setting. This is the same as for any native button.
 - **Touch:** no tooltip is shown. Screen reader users on touch devices still get the
   description from the trigger.
-- **Zoom and reflow:** text wraps at `--minnow-tooltip-max-inline-size` (20rem by default), and
+- **Zoom and reflow:** text wraps at `--gs-tooltip-max-inline-size` (20rem by default), and
   the tooltip flips when there is no room on its side.
 - **Forced colors** (e.g. Windows Contrast themes): system colors with a solid border; the
   shadow is removed.
@@ -356,7 +352,7 @@ All four bubble and are composed. They fire for user actions only, never when yo
 
 | Do                                                                                                  | Don't                                                                                                                           |
 | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Keep it short: one sentence that adds to the control's name.                                        | Put links, buttons, or form fields in a tooltip. Nobody can reach them. Use `<minnow-disclosure>` instead.                      |
+| Keep it short: one sentence that adds to the control's name.                                        | Put links, buttons, or form fields in a tooltip. Nobody can reach them. Use `<gs-disclosure>` instead.                          |
 | Give every control a visible label or an accessible name of its own.                                | Use a tooltip as the only label for a control. It is a description and is not shown on touch devices.                           |
 | Show information people need (errors, rules, required formats) as visible text next to the control. | Put essential information only in a tooltip: touch users never see it, and others may never hover.                              |
 | Use tooltips on buttons and other focusable controls.                                               | Put a trigger on plain text, an image, or a disabled button. They can't receive keyboard focus, so keyboard users never see it. |
@@ -368,9 +364,9 @@ What to use instead:
 
 - **Essential or long information:** visible help text under the control, linked with
   `aria-describedby` on native controls.
-- **Interactive content or anything you click to show:** `<minnow-disclosure>` (or, when Minnow
+- **Interactive content or anything you click to show:** `<gs-disclosure>` (or, when Gesso
   has one, a non-modal Dialog).
 - **A name for an icon-only button:** `aria-label` on a native button, or `label` on
-  `<minnow-button>`.
-- **The browser's `title` attribute:** don't use it alongside a Minnow tooltip, or both appear.
+  `<gs-button>`.
+- **The browser's `title` attribute:** don't use it alongside a Gesso tooltip, or both appear.
   `title` on its own is not shown to keyboard or touch users.

@@ -1,0 +1,340 @@
+{
+  "gesso": {
+    "color": {
+      "g1-studio-ground": {
+        "bg": {
+          "$type": "color",
+          "$value": "#FAF7F2"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "#2B2522"
+        },
+        "action": {
+          "$type": "color",
+          "$value": "#A63D1C"
+        },
+        "action-hover": {
+          "$type": "color",
+          "$value": "#8F3418"
+        },
+        "action-pressed": {
+          "$type": "color",
+          "$value": "#7B2D15"
+        },
+        "on-action": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "accent-1": {
+          "$type": "color",
+          "$value": "#3B4CC0",
+          "$description": "Ultramarine"
+        },
+        "accent-2": {
+          "$type": "color",
+          "$value": "#C98A1B",
+          "$description": "Yellow ochre (fill only: under 3:1 on bg)"
+        },
+        "accent-3": {
+          "$type": "color",
+          "$value": "#4F7A3A",
+          "$description": "Sap green"
+        }
+      },
+      "g2-raw-canvas": {
+        "bg": {
+          "$type": "color",
+          "$value": "#F3EDE3"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "#1F2430"
+        },
+        "action": {
+          "$type": "color",
+          "$value": "#2F3FB5"
+        },
+        "action-hover": {
+          "$type": "color",
+          "$value": "#28369C"
+        },
+        "action-pressed": {
+          "$type": "color",
+          "$value": "#232F86"
+        },
+        "on-action": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "accent-1": {
+          "$type": "color",
+          "$value": "#D9472B",
+          "$description": "Cadmium red"
+        },
+        "accent-2": {
+          "$type": "color",
+          "$value": "#2F7FB5",
+          "$description": "Cerulean"
+        },
+        "accent-3": {
+          "$type": "color",
+          "$value": "#7A5C3E",
+          "$description": "Raw umber"
+        }
+      },
+      "g3-paint-pot": {
+        "bg": {
+          "$type": "color",
+          "$value": "#FFFDF8"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "#262338"
+        },
+        "action": {
+          "$type": "color",
+          "$value": "#B0266F"
+        },
+        "action-hover": {
+          "$type": "color",
+          "$value": "#97215F"
+        },
+        "action-pressed": {
+          "$type": "color",
+          "$value": "#821C52"
+        },
+        "on-action": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "accent-1": {
+          "$type": "color",
+          "$value": "#E8772E",
+          "$description": "Tangerine (fill only: under 3:1 on bg)"
+        },
+        "accent-2": {
+          "$type": "color",
+          "$value": "#1F8A7D",
+          "$description": "Teal"
+        },
+        "accent-3": {
+          "$type": "color",
+          "$value": "#F4D35E",
+          "$description": "Lemon (fill only: under 3:1 on bg)"
+        }
+      },
+      "g4-night-studio": {
+        "bg": {
+          "$type": "color",
+          "$value": "#1E1B18"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "#F3EEE7"
+        },
+        "action": {
+          "$type": "color",
+          "$value": "#F2B33D"
+        },
+        "action-hover": {
+          "$type": "color",
+          "$value": "#F4BE58"
+        },
+        "action-pressed": {
+          "$type": "color",
+          "$value": "#F5C76F"
+        },
+        "on-action": {
+          "$type": "color",
+          "$value": "#1E1B18"
+        },
+        "accent-1": {
+          "$type": "color",
+          "$value": "#E07A5F",
+          "$description": "Terracotta"
+        },
+        "accent-2": {
+          "$type": "color",
+          "$value": "#81B29A",
+          "$description": "Celadon"
+        },
+        "accent-3": {
+          "$type": "color",
+          "$value": "#9AA8F5",
+          "$description": "Periwinkle"
+        }
+      }
+    },
+    "typography": {
+      "t1-soft-serif": {
+        "heading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Fraunces",
+            "fontWeight": 600,
+            "fontSize": "40px",
+            "lineHeight": "48px",
+            "letterSpacing": "-1%"
+          }
+        },
+        "subheading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Fraunces",
+            "fontWeight": 600,
+            "fontSize": "24px",
+            "lineHeight": "32px",
+            "letterSpacing": "0%"
+          }
+        },
+        "body": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Work Sans",
+            "fontWeight": 400,
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "letterSpacing": "0%"
+          }
+        },
+        "code": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "JetBrains Mono",
+            "fontWeight": 400,
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "letterSpacing": "0%"
+          }
+        }
+      },
+      "t2-poster-serif": {
+        "heading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Young Serif",
+            "fontWeight": 400,
+            "fontSize": "40px",
+            "lineHeight": "48px",
+            "letterSpacing": "-1%"
+          }
+        },
+        "subheading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Young Serif",
+            "fontWeight": 400,
+            "fontSize": "24px",
+            "lineHeight": "32px",
+            "letterSpacing": "0%"
+          }
+        },
+        "body": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Instrument Sans",
+            "fontWeight": 400,
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "letterSpacing": "0%"
+          }
+        },
+        "code": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "IBM Plex Mono",
+            "fontWeight": 400,
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "letterSpacing": "0%"
+          }
+        }
+      },
+      "t3-workshop-grotesque": {
+        "heading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Bricolage Grotesque",
+            "fontWeight": 700,
+            "fontSize": "40px",
+            "lineHeight": "48px",
+            "letterSpacing": "-1%"
+          }
+        },
+        "subheading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Bricolage Grotesque",
+            "fontWeight": 700,
+            "fontSize": "24px",
+            "lineHeight": "32px",
+            "letterSpacing": "0%"
+          }
+        },
+        "body": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Inter",
+            "fontWeight": 400,
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "letterSpacing": "0%"
+          }
+        },
+        "code": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Fira Code",
+            "fontWeight": 400,
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "letterSpacing": "0%"
+          }
+        }
+      },
+      "t4-one-family": {
+        "heading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Recursive",
+            "fontWeight": 700,
+            "fontSize": "40px",
+            "lineHeight": "48px",
+            "letterSpacing": "-1%"
+          }
+        },
+        "subheading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Recursive",
+            "fontWeight": 700,
+            "fontSize": "24px",
+            "lineHeight": "32px",
+            "letterSpacing": "0%"
+          }
+        },
+        "body": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Recursive",
+            "fontWeight": 400,
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "letterSpacing": "0%"
+          }
+        },
+        "code": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Recursive Mono",
+            "fontWeight": 400,
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "letterSpacing": "0%"
+          }
+        }
+      }
+    }
+  }
+}

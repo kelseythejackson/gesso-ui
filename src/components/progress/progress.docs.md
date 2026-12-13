@@ -1,6 +1,6 @@
 # Progress
 
-`<minnow-progress>` shows how far along a task is, such as an upload or a set of steps, or that
+`<gs-progress>` shows how far along a task is, such as an upload or a set of steps, or that
 something is loading when nobody knows how long it will take. It's drawn as a bar or, with
 `shape="ring"`, as a spinner. A native `<progress>` inside gives screen readers its name and
 value, and the drawn indicator looks the same in every browser and follows your tokens. There's
@@ -12,29 +12,24 @@ Specification and design decisions: [`progress.spec.md`](./progress.spec.md).
 ```html
 <!-- example: hero -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-split mn-align--center">
-    <div class="mn-stack mn-gap--1">
+  <div class="gs-split gs-align--center">
+    <div class="gs-stack gs-gap--1">
       <strong>Pontoon C inspection</strong>
-      <span class="mn-fg--subtle mn-text--sm">Uploading 10 photos</span>
+      <span class="gs-fg--subtle gs-text--sm">Uploading 10 photos</span>
     </div>
   </div>
-  <minnow-progress value="0.6" label="Uploading photos"></minnow-progress>
-  <minnow-progress value="3" max="10" value-text="3 of 10 files" label="Syncing"></minnow-progress>
-  <minnow-progress label="Loading your files"></minnow-progress>
-  <div class="mn-split mn-align--center">
-    <div class="mn-cluster mn-gap--4">
-      <minnow-progress shape="ring" label="Saving"></minnow-progress>
-      <minnow-progress
-        shape="ring"
-        value="0.6"
-        value-text="60%"
-        label="Exporting"
-      ></minnow-progress>
+  <gs-progress value="0.6" label="Uploading photos"></gs-progress>
+  <gs-progress value="3" max="10" value-text="3 of 10 files" label="Syncing"></gs-progress>
+  <gs-progress label="Loading your files"></gs-progress>
+  <div class="gs-split gs-align--center">
+    <div class="gs-cluster gs-gap--4">
+      <gs-progress shape="ring" label="Saving"></gs-progress>
+      <gs-progress shape="ring" value="0.6" value-text="60%" label="Exporting"></gs-progress>
     </div>
-    <minnow-button size="s">Cancel</minnow-button>
+    <gs-button size="s">Cancel</gs-button>
   </div>
 </section>
 ```
@@ -44,11 +39,11 @@ Specification and design decisions: [`progress.spec.md`](./progress.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/progress'; // registers <minnow-progress>
+import 'gesso/progress'; // registers <gs-progress>
 ```
 
 ```html
-<minnow-progress value="0.3" label="Uploading photos"></minnow-progress>
+<gs-progress value="0.3" label="Uploading photos"></gs-progress>
 ```
 
 Like the native `<progress>`, the range is 0 to 1 unless you set `max`; use `max="100"` for
@@ -77,34 +72,34 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: default -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Add photos to “Pontoon C”</strong>
-  <div class="mn-grid mn-grid--cols-4 mn-gap--2">
+  <div class="gs-grid gs-grid--cols-4 gs-gap--2">
     <div
-      class="mn-rounded--md"
-      style="block-size: 4rem; background: var(--minnow-color-info-bg)"
+      class="gs-rounded--md"
+      style="block-size: 4rem; background: var(--gs-color-info-bg)"
       role="img"
       aria-label="Pontoon C from the slipway"
     ></div>
     <div
-      class="mn-rounded--md"
-      style="block-size: 4rem; background: var(--minnow-color-border-subtle)"
+      class="gs-rounded--md"
+      style="block-size: 4rem; background: var(--gs-color-border-subtle)"
       aria-hidden="true"
     ></div>
     <div
-      class="mn-rounded--md"
-      style="block-size: 4rem; background: var(--minnow-color-border-subtle)"
+      class="gs-rounded--md"
+      style="block-size: 4rem; background: var(--gs-color-border-subtle)"
       aria-hidden="true"
     ></div>
     <div
-      class="mn-rounded--md"
-      style="block-size: 4rem; background: var(--minnow-color-border-subtle)"
+      class="gs-rounded--md"
+      style="block-size: 4rem; background: var(--gs-color-border-subtle)"
       aria-hidden="true"
     ></div>
   </div>
-  <minnow-progress value="0.3" label="Uploading photos"></minnow-progress>
+  <gs-progress value="0.3" label="Uploading photos"></gs-progress>
 </section>
 ```
 
@@ -116,23 +111,23 @@ reduced motion turned on, it stays still and fades in and out instead.
 ```html
 <!-- example: indeterminate -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Documents</strong>
-  <minnow-progress label="Loading your files"></minnow-progress>
-  <div class="mn-stack mn-gap--3" aria-hidden="true">
+  <gs-progress label="Loading your files"></gs-progress>
+  <div class="gs-stack gs-gap--3" aria-hidden="true">
     <div
-      class="mn-rounded--sm"
-      style="block-size: 1rem; inline-size: 60%; background: var(--minnow-color-border-subtle)"
+      class="gs-rounded--sm"
+      style="block-size: 1rem; inline-size: 60%; background: var(--gs-color-border-subtle)"
     ></div>
     <div
-      class="mn-rounded--sm"
-      style="block-size: 1rem; inline-size: 45%; background: var(--minnow-color-border-subtle)"
+      class="gs-rounded--sm"
+      style="block-size: 1rem; inline-size: 45%; background: var(--gs-color-border-subtle)"
     ></div>
     <div
-      class="mn-rounded--sm"
-      style="block-size: 1rem; inline-size: 70%; background: var(--minnow-color-border-subtle)"
+      class="gs-rounded--sm"
+      style="block-size: 1rem; inline-size: 70%; background: var(--gs-color-border-subtle)"
     ></div>
   </div>
 </section>
@@ -146,24 +141,19 @@ it's read instead of the percentage and shown next to the bar.
 ```html
 <!-- example: value-text -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Monthly reports</strong>
-  <minnow-progress
-    value="3"
-    max="10"
-    value-text="3 of 10 files"
-    label="Uploading"
-  ></minnow-progress>
-  <ul class="mn-reset-list mn-stack mn-gap--2">
-    <li class="mn-split mn-align--center">
+  <gs-progress value="3" max="10" value-text="3 of 10 files" label="Uploading"></gs-progress>
+  <ul class="gs-reset-list gs-stack gs-gap--2">
+    <li class="gs-split gs-align--center">
       <span>November.pdf</span>
-      <span class="mn-fg--subtle mn-text--sm">Uploaded</span>
+      <span class="gs-fg--subtle gs-text--sm">Uploaded</span>
     </li>
-    <li class="mn-split mn-align--center">
+    <li class="gs-split gs-align--center">
       <span>December.pdf</span>
-      <span class="mn-fg--subtle mn-text--sm">Uploading…</span>
+      <span class="gs-fg--subtle gs-text--sm">Uploading…</span>
     </li>
   </ul>
 </section>
@@ -176,20 +166,20 @@ words around it already say what's happening; the label is still its name.
 
 ```html
 <!-- example: ring -->
-<div class="mn-stack mn-gap--3 mn-width--full">
-  <div class="mn-cluster mn-align--center">
-    <minnow-button>Save draft</minnow-button>
-    <minnow-progress shape="ring" label="Saving"></minnow-progress>
-    <minnow-progress shape="ring" label="Saving" hide-label></minnow-progress>
+<div class="gs-stack gs-gap--3 gs-width--full">
+  <div class="gs-cluster gs-align--center">
+    <gs-button>Save draft</gs-button>
+    <gs-progress shape="ring" label="Saving"></gs-progress>
+    <gs-progress shape="ring" label="Saving" hide-label></gs-progress>
   </div>
-  <section class="mn-split mn-align--center mn-border mn-rounded--md" style="padding: 1rem 1.25rem">
-    <div class="mn-stack mn-gap--1">
+  <section class="gs-split gs-align--center gs-border gs-rounded--md" style="padding: 1rem 1.25rem">
+    <div class="gs-stack gs-gap--1">
       <strong>Export report</strong>
-      <span class="mn-fg--subtle mn-text--sm">November occupancy</span>
+      <span class="gs-fg--subtle gs-text--sm">November occupancy</span>
     </div>
-    <div class="mn-cluster mn-align--center">
-      <minnow-progress shape="ring" value="0.6" value-text="60%" label="Syncing"></minnow-progress>
-      <minnow-button size="s">Cancel</minnow-button>
+    <div class="gs-cluster gs-align--center">
+      <gs-progress shape="ring" value="0.6" value-text="60%" label="Syncing"></gs-progress>
+      <gs-button size="s">Cancel</gs-button>
     </div>
   </section>
 </div>
@@ -207,27 +197,26 @@ an [Alert](/components/alert/) (one inserted after the page loads is announced).
 ```html
 <!-- example: update -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-split mn-align--center">
-    <div class="mn-stack mn-gap--1">
+  <div class="gs-split gs-align--center">
+    <div class="gs-stack gs-gap--1">
       <strong>Uploaded files</strong>
-      <span class="mn-fg--subtle mn-text--sm">Berth paperwork</span>
+      <span class="gs-fg--subtle gs-text--sm">Berth paperwork</span>
     </div>
-    <minnow-button id="upload-start">Upload files</minnow-button>
+    <gs-button id="upload-start">Upload files</gs-button>
   </div>
-  <section id="upload-list" class="mn-stack mn-gap--2" aria-label="Uploaded files">
-    <minnow-progress id="upload-progress" value="0" max="10" label="Uploading" hidden>
-    </minnow-progress>
-    <ul class="mn-reset-list mn-stack mn-gap--2">
-      <li class="mn-split mn-align--center">
+  <section id="upload-list" class="gs-stack gs-gap--2" aria-label="Uploaded files">
+    <gs-progress id="upload-progress" value="0" max="10" label="Uploading" hidden> </gs-progress>
+    <ul class="gs-reset-list gs-stack gs-gap--2">
+      <li class="gs-split gs-align--center">
         <span>insurance.pdf</span>
-        <span class="mn-fg--subtle mn-text--sm">1.1 MB</span>
+        <span class="gs-fg--subtle gs-text--sm">1.1 MB</span>
       </li>
-      <li class="mn-split mn-align--center">
+      <li class="gs-split gs-align--center">
         <span>registration.pdf</span>
-        <span class="mn-fg--subtle mn-text--sm">0.8 MB</span>
+        <span class="gs-fg--subtle gs-text--sm">0.8 MB</span>
       </li>
     </ul>
   </section>
@@ -251,7 +240,7 @@ an [Alert](/components/alert/) (one inserted after the page loads is announced).
         uploadProgress.hidden = true;
         uploadList.removeAttribute('aria-busy');
         uploadList.removeAttribute('aria-describedby');
-        const done = document.createElement('minnow-alert');
+        const done = document.createElement('gs-alert');
         done.id = 'upload-done';
         done.variant = 'success';
         done.polite = true;
@@ -269,26 +258,25 @@ an [Alert](/components/alert/) (one inserted after the page loads is announced).
 <!-- example: theming -->
 <style>
   .thick-progress {
-    --minnow-progress-block-size: 1rem;
-    --minnow-progress-radius: 2px;
-    --minnow-progress-fill: var(--minnow-color-blue-600);
+    --gs-progress-block-size: 1rem;
+    --gs-progress-radius: 2px;
+    --gs-progress-fill: var(--gs-color-blue-600);
   }
   .big-ring {
-    --minnow-progress-ring-size: 2.5rem;
-    --minnow-progress-ring-width: 4px;
-    --minnow-progress-duration: 2s;
+    --gs-progress-ring-size: 2.5rem;
+    --gs-progress-ring-width: 4px;
+    --gs-progress-duration: 2s;
   }
 </style>
-<div class="mn-stack">
-  <minnow-progress class="thick-progress" value="0.45" value-text="45%" label="Backup">
-  </minnow-progress>
-  <minnow-progress class="big-ring" shape="ring" label="Preparing your report"></minnow-progress>
+<div class="gs-stack">
+  <gs-progress class="thick-progress" value="0.45" value-text="45%" label="Backup"> </gs-progress>
+  <gs-progress class="big-ring" shape="ring" label="Preparing your report"></gs-progress>
 </div>
 ```
 
 Keep the fill at 3:1 against the track, and the bar's edge at 3:1 against the page. Style the
 indeterminate state with `:state(indeterminate)`, for example
-`minnow-progress:state(indeterminate)::part(fill)`.
+`gs-progress:state(indeterminate)::part(fill)`.
 
 ## API
 
@@ -319,7 +307,7 @@ No methods and no events. The `label` slot holds a visible label that needs mark
 - **`value-text`** replaces the percentage with your words.
 - **Never focusable** and no keys: it's information, not a control. When loading ends, decide
   where focus should go yourself; the progress bar never has it.
-- **Changes aren't announced by Minnow.** Some screen readers report progress bar changes on their
+- **Changes aren't announced by Gesso.** Some screen readers report progress bar changes on their
   own (NVDA can beep or speak them). Announce the end with an Alert, and mark the loading region
   with `aria-busy` and an `aria-describedby` pointing at the progress bar.
 - **Motion:** the loading animation follows the system's reduced-motion setting, and runs only

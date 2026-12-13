@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1rem;
@@ -55,172 +55,163 @@
       </p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <minnow-accordion class="mn-max-width--lg">
-          <minnow-accordion-item>
+        <gs-accordion class="gs-max-width--lg">
+          <gs-accordion-item>
             <span slot="summary">Shipping</span>
             <p>Orders ship in 2–3 working days. Tracking arrives by email.</p>
-          </minnow-accordion-item>
-          <minnow-accordion-item>
+          </gs-accordion-item>
+          <gs-accordion-item>
             <span slot="summary">Returns</span>
             <p>Free returns within 30 days. <a href="#returns">Read the policy</a>.</p>
-          </minnow-accordion-item>
-          <minnow-accordion-item>
+          </gs-accordion-item>
+          <gs-accordion-item>
             <span slot="summary">Warranty</span>
             <p>Two years on every product.</p>
-          </minnow-accordion-item>
-        </minnow-accordion>
+          </gs-accordion-item>
+        </gs-accordion>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: open</h2>
-        <minnow-accordion class="mn-max-width--lg">
-          <minnow-accordion-item open>
+        <gs-accordion class="gs-max-width--lg">
+          <gs-accordion-item open>
             <span slot="summary">What's new</span>
             <p>A dark theme, and copy buttons on every code sample.</p>
-          </minnow-accordion-item>
-          <minnow-accordion-item>
+          </gs-accordion-item>
+          <gs-accordion-item>
             <span slot="summary">Known issues</span>
             <p>None this week.</p>
-          </minnow-accordion-item>
-        </minnow-accordion>
+          </gs-accordion-item>
+        </gs-accordion>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: exclusive</h2>
-        <minnow-accordion class="mn-max-width--lg" exclusive>
-          <minnow-accordion-item open>
+        <gs-accordion class="gs-max-width--lg" exclusive>
+          <gs-accordion-item open>
             <span slot="summary">Pay by card</span>
             <p>Visa, Mastercard, and American Express.</p>
-          </minnow-accordion-item>
-          <minnow-accordion-item>
+          </gs-accordion-item>
+          <gs-accordion-item>
             <span slot="summary">Pay by bank transfer</span>
             <p>We email the details after you order.</p>
-          </minnow-accordion-item>
-          <minnow-accordion-item>
+          </gs-accordion-item>
+          <gs-accordion-item>
             <span slot="summary">Pay on delivery</span>
             <p>Cash or card, to the courier.</p>
-          </minnow-accordion-item>
-        </minnow-accordion>
+          </gs-accordion-item>
+        </gs-accordion>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: heading-level</h2>
-        <section class="mn-max-width--lg" aria-labelledby="faq-title">
+        <section class="gs-max-width--lg" aria-labelledby="faq-title">
           <h2 id="faq-title">Frequently asked questions</h2>
-          <minnow-accordion heading-level="3">
-            <minnow-accordion-item>
+          <gs-accordion heading-level="3">
+            <gs-accordion-item>
               <span slot="summary">Can I change my order?</span>
               <p>Yes, until it ships.</p>
-            </minnow-accordion-item>
-            <minnow-accordion-item>
+            </gs-accordion-item>
+            <gs-accordion-item>
               <span slot="summary">Do you ship abroad?</span>
               <p>To most of Europe.</p>
-            </minnow-accordion-item>
-          </minnow-accordion>
+            </gs-accordion-item>
+          </gs-accordion>
         </section>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: regions</h2>
-        <minnow-accordion class="mn-max-width--lg" regions heading-level="3">
-          <minnow-accordion-item open>
+        <gs-accordion class="gs-max-width--lg" regions heading-level="3">
+          <gs-accordion-item open>
             <span slot="summary">Billing address</span>
             <h4 style="margin-block: 0 0.5rem">Street</h4>
             <p>12 Harbour Road</p>
-          </minnow-accordion-item>
-          <minnow-accordion-item>
+          </gs-accordion-item>
+          <gs-accordion-item>
             <span slot="summary">Delivery address</span>
             <p>Same as billing.</p>
-          </minnow-accordion-item>
-        </minnow-accordion>
+          </gs-accordion-item>
+        </gs-accordion>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: form</h2>
-        <form class="mn-max-width--lg" onsubmit="event.preventDefault()">
-          <minnow-accordion>
-            <minnow-accordion-item open>
+        <form class="gs-max-width--lg" onsubmit="event.preventDefault()">
+          <gs-accordion>
+            <gs-accordion-item open>
               <span slot="summary">Personal information</span>
               <p>
-                <minnow-input name="name" autocomplete="name" label="Name"></minnow-input>
+                <gs-input name="name" autocomplete="name" label="Name"></gs-input>
               </p>
               <p>
-                <minnow-input
-                  name="email"
-                  type="email"
-                  autocomplete="email"
-                  label="Email"
-                ></minnow-input>
+                <gs-input name="email" type="email" autocomplete="email" label="Email"></gs-input>
               </p>
-            </minnow-accordion-item>
-            <minnow-accordion-item>
+            </gs-accordion-item>
+            <gs-accordion-item>
               <span slot="summary">Shipping address</span>
               <p>
-                <minnow-input
-                  name="street"
-                  autocomplete="street-address"
-                  label="Street"
-                ></minnow-input>
+                <gs-input name="street" autocomplete="street-address" label="Street"></gs-input>
               </p>
               <p>
-                <minnow-input name="city" autocomplete="address-level2" label="City"></minnow-input>
+                <gs-input name="city" autocomplete="address-level2" label="City"></gs-input>
               </p>
-            </minnow-accordion-item>
-          </minnow-accordion>
-          <p><minnow-button type="submit">Continue</minnow-button></p>
+            </gs-accordion-item>
+          </gs-accordion>
+          <p><gs-button type="submit">Continue</gs-button></p>
         </form>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: nested</h2>
-        <minnow-accordion class="mn-max-width--lg">
-          <minnow-accordion-item open>
+        <gs-accordion class="gs-max-width--lg">
+          <gs-accordion-item open>
             <span slot="summary">Account</span>
-            <minnow-accordion heading-level="4">
-              <minnow-accordion-item>
+            <gs-accordion heading-level="4">
+              <gs-accordion-item>
                 <span slot="summary">Password</span>
                 <p>Last changed in March.</p>
-              </minnow-accordion-item>
-              <minnow-accordion-item>
+              </gs-accordion-item>
+              <gs-accordion-item>
                 <span slot="summary">Two-step sign-in</span>
                 <p>On, with an authenticator app.</p>
-              </minnow-accordion-item>
-            </minnow-accordion>
-          </minnow-accordion-item>
-          <minnow-accordion-item>
+              </gs-accordion-item>
+            </gs-accordion>
+          </gs-accordion-item>
+          <gs-accordion-item>
             <span slot="summary">Notifications</span>
             <p>Email only.</p>
-          </minnow-accordion-item>
-        </minnow-accordion>
+          </gs-accordion-item>
+        </gs-accordion>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <minnow-accordion class="mn-max-width--lg">
-            <minnow-accordion-item open>
+          <gs-accordion class="gs-max-width--lg">
+            <gs-accordion-item open>
               <span slot="summary">الشحن</span>
               <p>يُشحن الطلب خلال يومين إلى ثلاثة أيام عمل.</p>
-            </minnow-accordion-item>
-            <minnow-accordion-item>
+            </gs-accordion-item>
+            <gs-accordion-item>
               <span slot="summary">الإرجاع</span>
               <p>إرجاع مجاني خلال ثلاثين يوماً.</p>
-            </minnow-accordion-item>
-          </minnow-accordion>
+            </gs-accordion-item>
+          </gs-accordion>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .faq-accordion {
-            --minnow-accordion-radius: 0.75rem;
-            --minnow-accordion-bg: var(--minnow-color-surface-raised);
-            --minnow-disclosure-padding-block: 1rem;
+            --gs-accordion-radius: 0.75rem;
+            --gs-accordion-bg: var(--gs-color-surface-raised);
+            --gs-disclosure-padding-block: 1rem;
           }
         </style>
-        <minnow-accordion class="faq-accordion mn-max-width--lg">
-          <minnow-accordion-item>
+        <gs-accordion class="faq-accordion gs-max-width--lg">
+          <gs-accordion-item>
             <span slot="summary">Roomier headers</span>
             <p>Rounder corners, a raised background, and taller headers.</p>
-          </minnow-accordion-item>
-          <minnow-accordion-item>
+          </gs-accordion-item>
+          <gs-accordion-item>
             <span slot="summary">Same structure</span>
             <p>Headings and buttons are unchanged.</p>
-          </minnow-accordion-item>
-        </minnow-accordion>
+          </gs-accordion-item>
+        </gs-accordion>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-parts</h2>
@@ -229,20 +220,20 @@
             border-inline: none;
             border-radius: 0;
           }
-          .quiet-accordion minnow-accordion-item::part(summary) {
+          .quiet-accordion gs-accordion-item::part(summary) {
             font-weight: 500;
           }
         </style>
-        <minnow-accordion class="quiet-accordion mn-max-width--lg">
-          <minnow-accordion-item>
+        <gs-accordion class="quiet-accordion gs-max-width--lg">
+          <gs-accordion-item>
             <span slot="summary">No side edges</span>
             <p>Only the dividers and the top and bottom edges remain.</p>
-          </minnow-accordion-item>
-          <minnow-accordion-item>
+          </gs-accordion-item>
+          <gs-accordion-item>
             <span slot="summary">Lighter titles</span>
             <p>A medium weight for the summaries.</p>
-          </minnow-accordion-item>
-        </minnow-accordion>
+          </gs-accordion-item>
+        </gs-accordion>
       </div>
     </main>
   </body>

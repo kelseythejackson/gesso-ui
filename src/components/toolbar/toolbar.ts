@@ -15,10 +15,10 @@ import {
 import { styles } from './toolbar.styles.js';
 
 /** Which arrows move between the controls, and the layout. */
-export type MinnowToolbarOrientation = 'horizontal' | 'vertical';
+export type GsToolbarOrientation = 'horizontal' | 'vertical';
 
 /** What happens to controls that don't fit on one row (amendment of 2026-12-08, decision P). */
-export type MinnowToolbarOverflow = 'wrap' | 'expand';
+export type GsToolbarOverflow = 'wrap' | 'expand';
 
 /** Whether the vertical-and-expand warning was logged (decision S: once per page). */
 let warnedVertical = false;
@@ -36,7 +36,7 @@ function setToolbarRole(internals: ElementInternals): void {
   internals.role = 'toolbar';
 }
 
-/** Native elements that can take focus (decision B); Minnow hosts are found by their shadow root. */
+/** Native elements that can take focus (decision B); Gesso hosts are found by their shadow root. */
 const NATIVE_FOCUSABLE =
   'a[href], area[href], button, input:not([type="hidden" i]), select, textarea, iframe, ' +
   '[contenteditable]:not([contenteditable="false" i]), [tabindex]';
@@ -98,7 +98,7 @@ interface Stop {
 /**
  * A row (or column) of controls that is one Tab stop: the arrow keys move between the controls.
  * Implements the WAI-ARIA APG Toolbar pattern: the `toolbar` role on the host, and a roving
- * tabindex over the controls inside it, native or Minnow, at any depth (toolbar.spec.md,
+ * tabindex over the controls inside it, native or Gesso, at any depth (toolbar.spec.md,
  * decisions A and B).
  *
  * @summary Toolbar. Spec: src/components/toolbar/toolbar.spec.md
@@ -118,29 +118,29 @@ interface Stop {
  * @attr {boolean} open - With `overflow="expand"`, whether the controls that don't fit show as more rows.
  * @attr {string} more-label - The "More controls" button's name. Default: the locale's `moreControls` term ("More controls").
  *
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-before-open - Cancelable. The user pressed "More controls" to show the overflow.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-before-close - Cancelable. The user pressed "More controls" to hide the overflow.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-open - The overflow is showing, after a user action.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-close - The overflow is hidden, after a user action.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-before-open - Cancelable. The user pressed "More controls" to show the overflow.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-before-close - Cancelable. The user pressed "More controls" to hide the overflow.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-open - The overflow is showing, after a user action.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-close - The overflow is hidden, after a user action.
  *
  * @csspart base - The band: the row or column, and with `overflow="expand"` the overflow rows.
  * @csspart row - With `overflow="expand"`, the first row and the "More controls" button.
  * @csspart toggle - The "More controls" button (a native `<button>`).
  * @csspart overflow - With `overflow="expand"`, the rows of controls that don't fit.
  *
- * @cssprop --minnow-toolbar-gap - Space between the controls and between rows. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-toolbar-padding - Space inside the band. Falls back to `--minnow-space-1` `--minnow-space-2` (block, inline).
- * @cssprop --minnow-toolbar-bg - The band's background. Falls back to `--minnow-color-surface-raised`.
- * @cssprop --minnow-toolbar-border-color - The band's border, when it has a width. Falls back to `--minnow-color-border`.
- * @cssprop --minnow-toolbar-border-width - The band's border width. Falls back to `--minnow-space-0` (no border).
- * @cssprop --minnow-toolbar-radius - Corner radius. Falls back to `--minnow-radius-box`.
- * @cssprop --minnow-toolbar-separator-color - Lines drawn for `role="separator"` children. Falls back to `--minnow-color-border-subtle`.
- * @cssprop --minnow-toolbar-toggle-bg-open - The "More controls" button's background while the overflow shows. Falls back to `--minnow-color-border-subtle`.
+ * @cssprop --gs-toolbar-gap - Space between the controls and between rows. Falls back to `--gs-space-1`.
+ * @cssprop --gs-toolbar-padding - Space inside the band. Falls back to `--gs-space-1` `--gs-space-2` (block, inline).
+ * @cssprop --gs-toolbar-bg - The band's background. Falls back to `--gs-color-surface-raised`.
+ * @cssprop --gs-toolbar-border-color - The band's border, when it has a width. Falls back to `--gs-color-border`.
+ * @cssprop --gs-toolbar-border-width - The band's border width. Falls back to `--gs-space-0` (no border).
+ * @cssprop --gs-toolbar-radius - Corner radius. Falls back to `--gs-radius-box`.
+ * @cssprop --gs-toolbar-separator-color - Lines drawn for `role="separator"` children. Falls back to `--gs-color-border-subtle`.
+ * @cssprop --gs-toolbar-toggle-bg-open - The "More controls" button's background while the overflow shows. Falls back to `--gs-color-border-subtle`.
  *
  * @cssstate overflowing - With `overflow="expand"`, some controls don't fit on the row.
  */
-@customElement('minnow-toolbar')
-export class MinnowToolbar extends OpenContractMixin(LitElement) {
+@customElement('gs-toolbar')
+export class GsToolbar extends OpenContractMixin(LitElement) {
   static override styles = styles;
 
   /** Children are placed in the row or the overflow by script. */
@@ -160,13 +160,13 @@ export class MinnowToolbar extends OpenContractMixin(LitElement) {
   @property() labelledby?: string;
 
   /** Which arrows move between the controls, and the layout. */
-  @property({ reflect: true }) orientation: MinnowToolbarOrientation = 'horizontal';
+  @property({ reflect: true }) orientation: GsToolbarOrientation = 'horizontal';
 
   /**
    * `wrap`: every control shows, on as many rows as it needs. `expand`: one row, and what doesn't
    * fit waits behind a "More controls" button. Horizontal toolbars only.
    */
-  @property({ reflect: true, useDefault: true }) overflow: MinnowToolbarOverflow = 'wrap';
+  @property({ reflect: true, useDefault: true }) overflow: GsToolbarOverflow = 'wrap';
 
   /**
    * The "More controls" button's name. `undefined` until set: the locale's `moreControls` term,
@@ -255,7 +255,7 @@ export class MinnowToolbar extends OpenContractMixin(LitElement) {
     for (const element of this.querySelectorAll('*')) {
       if (!isCandidate(element)) continue;
       // A nested toolbar's controls are its own; a control inside an item belongs to the item.
-      if (element.parentElement?.closest('minnow-toolbar') !== this) continue;
+      if (element.parentElement?.closest('gs-toolbar') !== this) continue;
       if (items.some((item) => item.contains(element))) continue;
       items.push(element);
     }
@@ -326,7 +326,7 @@ export class MinnowToolbar extends OpenContractMixin(LitElement) {
     if (this.overflow === 'expand' && this.orientation === 'vertical' && !warnedVertical) {
       warnedVertical = true;
       console.warn(
-        'minnow-toolbar: overflow="expand" applies only to horizontal toolbars; a vertical toolbar wraps.',
+        'gs-toolbar: overflow="expand" applies only to horizontal toolbars; a vertical toolbar wraps.',
       );
     }
     this.internals.states[this.isOverflowing ? 'add' : 'delete']('overflowing');
@@ -617,6 +617,6 @@ export class MinnowToolbar extends OpenContractMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-toolbar': MinnowToolbar;
+    'gs-toolbar': GsToolbar;
   }
 }

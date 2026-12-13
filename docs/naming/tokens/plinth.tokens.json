@@ -1,0 +1,340 @@
+{
+  "plinth": {
+    "color": {
+      "p1-limestone": {
+        "bg": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "#1F2328"
+        },
+        "action": {
+          "$type": "color",
+          "$value": "#1F4E8C"
+        },
+        "action-hover": {
+          "$type": "color",
+          "$value": "#1B4378"
+        },
+        "action-pressed": {
+          "$type": "color",
+          "$value": "#173A68"
+        },
+        "on-action": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "accent-1": {
+          "$type": "color",
+          "$value": "#5B6770",
+          "$description": "Slate"
+        },
+        "accent-2": {
+          "$type": "color",
+          "$value": "#C9B99A",
+          "$description": "Sandstone (fill only: under 3:1 on bg)"
+        },
+        "accent-3": {
+          "$type": "color",
+          "$value": "#2E7D5B",
+          "$description": "Verdigris"
+        }
+      },
+      "p2-granite": {
+        "bg": {
+          "$type": "color",
+          "$value": "#F5F5F3"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "#191C1F"
+        },
+        "action": {
+          "$type": "color",
+          "$value": "#2B3A4A"
+        },
+        "action-hover": {
+          "$type": "color",
+          "$value": "#253240"
+        },
+        "action-pressed": {
+          "$type": "color",
+          "$value": "#202B37"
+        },
+        "on-action": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "accent-1": {
+          "$type": "color",
+          "$value": "#3B6EA8",
+          "$description": "Steel blue"
+        },
+        "accent-2": {
+          "$type": "color",
+          "$value": "#A07B4F",
+          "$description": "Bronze"
+        },
+        "accent-3": {
+          "$type": "color",
+          "$value": "#6B8E7F",
+          "$description": "Lichen"
+        }
+      },
+      "p3-civic": {
+        "bg": {
+          "$type": "color",
+          "$value": "#FAFAF7"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "#1A1A1A"
+        },
+        "action": {
+          "$type": "color",
+          "$value": "#005A9C"
+        },
+        "action-hover": {
+          "$type": "color",
+          "$value": "#004D86"
+        },
+        "action-pressed": {
+          "$type": "color",
+          "$value": "#004373"
+        },
+        "on-action": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "accent-1": {
+          "$type": "color",
+          "$value": "#8A1C2B",
+          "$description": "Oxblood"
+        },
+        "accent-2": {
+          "$type": "color",
+          "$value": "#4A6741",
+          "$description": "Laurel"
+        },
+        "accent-3": {
+          "$type": "color",
+          "$value": "#C99A1E",
+          "$description": "Gilt (fill only: under 3:1 on bg)"
+        }
+      },
+      "p4-basalt": {
+        "bg": {
+          "$type": "color",
+          "$value": "#15181C"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "#E9ECEF"
+        },
+        "action": {
+          "$type": "color",
+          "$value": "#8AB4F8"
+        },
+        "action-hover": {
+          "$type": "color",
+          "$value": "#9ABFF9"
+        },
+        "action-pressed": {
+          "$type": "color",
+          "$value": "#A8C8FA"
+        },
+        "on-action": {
+          "$type": "color",
+          "$value": "#15181C"
+        },
+        "accent-1": {
+          "$type": "color",
+          "$value": "#D9C8A9",
+          "$description": "Travertine"
+        },
+        "accent-2": {
+          "$type": "color",
+          "$value": "#7FB8A4",
+          "$description": "Jade"
+        },
+        "accent-3": {
+          "$type": "color",
+          "$value": "#B9A3E3",
+          "$description": "Wisteria"
+        }
+      }
+    },
+    "typography": {
+      "t1-public": {
+        "heading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Public Sans",
+            "fontWeight": 700,
+            "fontSize": "40px",
+            "lineHeight": "48px",
+            "letterSpacing": "-1%"
+          }
+        },
+        "subheading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Public Sans",
+            "fontWeight": 700,
+            "fontSize": "24px",
+            "lineHeight": "32px",
+            "letterSpacing": "0%"
+          }
+        },
+        "body": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Public Sans",
+            "fontWeight": 400,
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "letterSpacing": "0%"
+          }
+        },
+        "code": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "IBM Plex Mono",
+            "fontWeight": 400,
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "letterSpacing": "0%"
+          }
+        }
+      },
+      "t2-plex": {
+        "heading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "IBM Plex Serif",
+            "fontWeight": 600,
+            "fontSize": "40px",
+            "lineHeight": "48px",
+            "letterSpacing": "-1%"
+          }
+        },
+        "subheading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "IBM Plex Serif",
+            "fontWeight": 600,
+            "fontSize": "24px",
+            "lineHeight": "32px",
+            "letterSpacing": "0%"
+          }
+        },
+        "body": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "IBM Plex Sans",
+            "fontWeight": 400,
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "letterSpacing": "0%"
+          }
+        },
+        "code": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "IBM Plex Mono",
+            "fontWeight": 400,
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "letterSpacing": "0%"
+          }
+        }
+      },
+      "t3-source": {
+        "heading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Source Serif 4",
+            "fontWeight": 600,
+            "fontSize": "40px",
+            "lineHeight": "48px",
+            "letterSpacing": "-1%"
+          }
+        },
+        "subheading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Source Serif 4",
+            "fontWeight": 600,
+            "fontSize": "24px",
+            "lineHeight": "32px",
+            "letterSpacing": "0%"
+          }
+        },
+        "body": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Source Sans 3",
+            "fontWeight": 400,
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "letterSpacing": "0%"
+          }
+        },
+        "code": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Source Code Pro",
+            "fontWeight": 400,
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "letterSpacing": "0%"
+          }
+        }
+      },
+      "t4-multilingual": {
+        "heading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Noto Sans",
+            "fontWeight": 700,
+            "fontSize": "40px",
+            "lineHeight": "48px",
+            "letterSpacing": "-1%"
+          }
+        },
+        "subheading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Noto Sans",
+            "fontWeight": 700,
+            "fontSize": "24px",
+            "lineHeight": "32px",
+            "letterSpacing": "0%"
+          }
+        },
+        "body": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Noto Sans",
+            "fontWeight": 400,
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "letterSpacing": "0%"
+          }
+        },
+        "code": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Noto Sans Mono",
+            "fontWeight": 400,
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "letterSpacing": "0%"
+          }
+        }
+      }
+    }
+  }
+}

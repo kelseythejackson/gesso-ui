@@ -21,7 +21,7 @@ ID inside a shadow root is invisible from the page.
 
 ```html
 <label for="agree">I agree</label>
-<minnow-checkbox id="agree"></minnow-checkbox>
+<gs-checkbox id="agree"></gs-checkbox>
 <!-- The label targets the host. The <input> inside the shadow root has no id in the page's
      scope, so the label's text is not computed as the input's accessible name. -->
 ```
@@ -44,12 +44,12 @@ From section 3.3. Decide per element, and record the decision in `<name>.spec.md
 
 ### Branch A: a native element exists, so render it in the shadow root
 
-Example: `minnow-button` renders a native `<button>`. The browser supplies role, focus,
+Example: `gs-button` renders a native `<button>`. The browser supplies role, focus,
 keyboard activation, and disabled behavior. The host forwards the accessible name to it.
 
 ```ts
-@customElement('minnow-button')
-export class MinnowButton extends LitElement {
+@customElement('gs-button')
+export class GsButton extends LitElement {
   static formAssociated = true;
   static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
 
@@ -75,12 +75,12 @@ Checkbox also follows Branch A (see section 5 row below).
 
 ### Branch B: no native element, so put role and states on the host with `ElementInternals`
 
-Example: `minnow-switch`. HTML has no cross-browser switch element, so the host itself is the
+Example: `gs-switch`. HTML has no cross-browser switch element, so the host itself is the
 switch.
 
 ```ts
-@customElement('minnow-switch')
-export class MinnowSwitch extends LitElement {
+@customElement('gs-switch')
+export class GsSwitch extends LitElement {
   static formAssociated = true;
   private internals = this.attachInternals();
 
@@ -104,7 +104,7 @@ export class MinnowSwitch extends LitElement {
 }
 ```
 
-No `role` or `aria-*` attribute ever appears on `<minnow-switch>` in the DOM. Values set through
+No `role` or `aria-*` attribute ever appears on `<gs-switch>` in the DOM. Values set through
 `ElementInternals` are the element's _default_ semantics; an author who writes their own
 `aria-*` attribute on the host can still override them, which is intended.
 
@@ -116,7 +116,7 @@ section 6, because browsers do not apply native system colors to ARIA roles).
 
 `attachInternals()` returns an object that implements `ARIAMixin`: every ARIA attribute has a
 property (`role`, `ariaChecked`, `ariaExpanded`, `ariaSelected`, `ariaDisabled`, `ariaLabel`,
-...). Rules for Minnow:
+...). Rules for Gesso:
 
 1. Call `attachInternals()` once, in a field initializer or the constructor, and keep it
    private. Shared logic belongs in a controller in `src/internal/`.
@@ -225,7 +225,7 @@ private onClick() {
 ```
 
 `requestSubmit()` runs constraint validation and fires `submit`, like a native submit button.
-Implicit submission (Enter in a text field) only finds native submit buttons, so Minnow
+Implicit submission (Enter in a text field) only finds native submit buttons, so Gesso
 text-entry components handle Enter themselves and call `form.requestSubmit()`. To pass the
 submitter, a native `requestSubmit(submitter)` requires a native submit button in the form;
 passing a custom element throws. **Verify** whether any submitter information is needed and
@@ -284,12 +284,12 @@ Use the Branch B example in section 2 of this guide, plus:
 
 ### Tabs and Accordion: `aria-controls` / `aria-labelledby` between tab and panel
 
-**Tabs.** `minnow-tab` and `minnow-tab-panel` are light-DOM siblings, each with a host role
-(`tab`, `tabpanel`). The parent `minnow-tabs` (host role `tablist`) links them by element
+**Tabs.** `gs-tab` and `gs-tab-panel` are light-DOM siblings, each with a host role
+(`tab`, `tabpanel`). The parent `gs-tabs` (host role `tablist`) links them by element
 reflection; both ends are in the same tree, so they are in scope. No IDs.
 
 ```ts
-// in minnow-tabs, after slotchange
+// in gs-tabs, after slotchange
 tabs.forEach((tab, i) => {
   const panel = panels[i];
   tab.internals.ariaControlsElements = [panel];
@@ -317,7 +317,7 @@ so it must be tested in every engine and screen reader first (**verify**).
 
 - Render a native `<dialog>` in the shadow root and open it with `showModal()`. This gives
   top-layer rendering, makes the rest of the page inert, and handles Esc via the `cancel`
-  event, so Minnow writes no focus trap.
+  event, so Gesso writes no focus trap.
 - **Name:** the slotted heading is in the light DOM, an ancestor tree of the shadow
   `<dialog>`, so `dialog.ariaLabelledByElements = [heading]` is in scope. Fall back to the
   `label` prop (`aria-label` on the shadow `<dialog>`) when there is no heading.
@@ -330,7 +330,7 @@ so it must be tested in every engine and screen reader first (**verify**).
 
 ### Tooltip: `aria-describedby` from trigger to tooltip
 
-The trigger is the author's element; the tooltip is a light-DOM `minnow-tooltip`. The tooltip
+The trigger is the author's element; the tooltip is a light-DOM `gs-tooltip`. The tooltip
 owns the relationship through the shared controller:
 
 ```ts
@@ -350,7 +350,7 @@ trigger.ariaDescribedByElements = [...(trigger.ariaDescribedByElements ?? []), t
 
 ### Menu Button: roving focus across slotted items; `activeElement` retargeting
 
-- Items (`minnow-menu-item`) are light-DOM hosts with `internals.role = 'menuitem'` (Branch B;
+- Items (`gs-menu-item`) are light-DOM hosts with `internals.role = 'menuitem'` (Branch B;
   there is no native menu item element). Roving tabindex: the active item has `tabindex="0"`,
   others `-1`. `tabindex` is not an ARIA attribute, so setting it on the host is allowed.
 - `document.activeElement` returns the outermost shadow host, not the real focused element.

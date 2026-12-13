@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -55,43 +55,43 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <div class="mn-width--lg">
+        <div class="gs-width--lg">
           <h3 id="feed-default-title" style="margin: 0 0 1rem">Restaurant reviews</h3>
-          <minnow-feed labelledby="feed-default-title" complete>
-            <minnow-card>
+          <gs-feed labelledby="feed-default-title" complete>
+            <gs-card>
               <h4 slot="heading">Trattoria Nonna</h4>
               <p>Crisp crust, slow service, worth the wait.</p>
-              <minnow-button slot="actions">Save</minnow-button>
-            </minnow-card>
-            <minnow-card>
+              <gs-button slot="actions">Save</gs-button>
+            </gs-card>
+            <gs-card>
               <h4 slot="heading">Pho Saigon</h4>
               <p>Bright broth and a short queue at lunch.</p>
-              <minnow-button slot="actions">Save</minnow-button>
-            </minnow-card>
-            <minnow-card>
+              <gs-button slot="actions">Save</gs-button>
+            </gs-card>
+            <gs-card>
               <h4 slot="heading">The Green Fork</h4>
               <p>Seasonal plates; book ahead on weekends.</p>
-              <minnow-button slot="actions">Save</minnow-button>
-            </minnow-card>
-          </minnow-feed>
+              <gs-button slot="actions">Save</gs-button>
+            </gs-card>
+          </gs-feed>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: loading</h2>
-        <div class="mn-stack mn-width--lg">
+        <div class="gs-stack gs-width--lg">
           <h3 id="feed-loading-title" style="margin: 0">Latest posts</h3>
-          <minnow-feed id="post-feed" labelledby="feed-loading-title" load-threshold="1">
-            <minnow-card
+          <gs-feed id="post-feed" labelledby="feed-loading-title" load-threshold="1">
+            <gs-card
               ><h4 slot="heading">Post 1</h4>
-              <p>The first post.</p></minnow-card
+              <p>The first post.</p></gs-card
             >
-            <minnow-card
+            <gs-card
               ><h4 slot="heading">Post 2</h4>
-              <p>The second post.</p></minnow-card
+              <p>The second post.</p></gs-card
             >
-          </minnow-feed>
+          </gs-feed>
           <p id="post-status" role="status" style="margin: 0"></p>
-          <minnow-button id="post-more">Load more</minnow-button>
+          <gs-button id="post-more">Load more</gs-button>
         </div>
 
         <script>
@@ -107,7 +107,7 @@
               await new Promise((resolve) => setTimeout(resolve, 600)); // a stand-in for fetch()
               const from = postFeed.articles.length + 1;
               for (let n = from; n < from + 2 && n <= lastPost; n++) {
-                const card = document.createElement('minnow-card');
+                const card = document.createElement('gs-card');
                 card.innerHTML = `<h4 slot="heading">Post ${n}</h4><p>Post number ${n}.</p>`;
                 postFeed.append(card);
               }
@@ -120,61 +120,61 @@
             postMore.hidden = postFeed.complete;
           }
 
-          postFeed.addEventListener('minnow-load', loadPosts);
+          postFeed.addEventListener('gs-load', loadPosts);
           postMore.addEventListener('click', loadPosts);
         </script>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: total</h2>
-        <div class="mn-width--lg">
-          <minnow-feed label="Search results" total="120">
-            <minnow-card
+        <div class="gs-width--lg">
+          <gs-feed label="Search results" total="120">
+            <gs-card
               ><h3 slot="heading">Result 1</h3>
-              <p>The best match.</p></minnow-card
+              <p>The best match.</p></gs-card
             >
-            <minnow-card
+            <gs-card
               ><h3 slot="heading">Result 2</h3>
-              <p>Also relevant.</p></minnow-card
+              <p>Also relevant.</p></gs-card
             >
-          </minnow-feed>
+          </gs-feed>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
-        <div class="mn-width--lg" dir="rtl" lang="ar">
+        <div class="gs-width--lg" dir="rtl" lang="ar">
           <h3 id="feed-rtl-title" style="margin: 0 0 1rem">مراجعات المطاعم</h3>
-          <minnow-feed labelledby="feed-rtl-title" complete>
-            <minnow-card
+          <gs-feed labelledby="feed-rtl-title" complete>
+            <gs-card
               ><h4 slot="heading">مطعم البحر</h4>
-              <p>سمك طازج وخدمة سريعة.</p></minnow-card
+              <p>سمك طازج وخدمة سريعة.</p></gs-card
             >
-            <minnow-card
+            <gs-card
               ><h4 slot="heading">بيت الشاي</h4>
-              <p>مكان هادئ للقراءة.</p></minnow-card
+              <p>مكان هادئ للقراءة.</p></gs-card
             >
-          </minnow-feed>
+          </gs-feed>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming</h2>
         <style>
           .compact-feed {
-            --minnow-feed-gap: var(--minnow-space-2);
-            --minnow-card-padding: var(--minnow-space-4);
-            --minnow-card-focus-ring-color: var(--minnow-color-blue-600);
+            --gs-feed-gap: var(--gs-space-2);
+            --gs-card-padding: var(--gs-space-4);
+            --gs-card-focus-ring-color: var(--gs-color-blue-600);
           }
         </style>
-        <div class="mn-width--lg">
-          <minnow-feed class="compact-feed" label="Notifications" complete>
-            <minnow-card
+        <div class="gs-width--lg">
+          <gs-feed class="compact-feed" label="Notifications" complete>
+            <gs-card
               ><h3 slot="heading">Build passed</h3>
-              <p>main, 2 minutes ago.</p></minnow-card
+              <p>main, 2 minutes ago.</p></gs-card
             >
-            <minnow-card
+            <gs-card
               ><h3 slot="heading">New comment</h3>
-              <p>On "Feed docs", 5 minutes ago.</p></minnow-card
+              <p>On "Feed docs", 5 minutes ago.</p></gs-card
             >
-          </minnow-feed>
+          </gs-feed>
         </div>
       </div>
       <p><input aria-label="End here" /></p>

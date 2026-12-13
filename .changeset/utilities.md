@@ -1,13 +1,13 @@
 ---
-'minnow': minor
+'gesso': minor
 ---
 
-Add utility classes: plain CSS exported as `minnow/utilities/layout.css` (stack, cluster, split,
-flank, frame, grid, flex and wrapping, gaps, alignment, justify) and `minnow/utilities/style.css`
-(text and background colors, borders, native resets, prose, `mn-defined` and `mn-loading` for
-FOUC and FOUCE, rounding, text, visually hidden). Classes are `mn-<utility>[--<modifier>][@<bp>]`,
+Add utility classes: plain CSS exported as `gesso/utilities/layout.css` (stack, cluster, split,
+flank, frame, grid, flex and wrapping, gaps, alignment, justify) and `gesso/utilities/style.css`
+(text and background colors, borders, native resets, prose, `gs-defined` and `gs-loading` for
+FOUC and FOUCE, rounding, text, visually hidden). Classes are `gs-<utility>[--<modifier>][@<bp>]`,
 take every value from tokens, and stay at one class of specificity; responsive variants use em
 breakpoints (`sm` 40em, `md` 48em, `lg` 64em, `xl` 80em). Adds type tokens
-(`--minnow-font-size-*`, `--minnow-line-height-*`, `--minnow-letter-spacing-*`,
-`--minnow-measure`, `--minnow-font-family-code`), link colors (`--minnow-color-link`,
-`--minnow-color-link-visited`), and `--minnow-size-grid-min`.
+(`--gs-font-size-*`, `--gs-line-height-*`, `--gs-letter-spacing-*`,
+`--gs-measure`, `--gs-font-family-code`), link colors (`--gs-color-link`,
+`--gs-color-link-visited`), and `--gs-size-grid-min`.

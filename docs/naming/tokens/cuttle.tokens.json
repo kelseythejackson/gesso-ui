@@ -1,0 +1,340 @@
+{
+  "cuttle": {
+    "color": {
+      "c1-reef": {
+        "bg": {
+          "$type": "color",
+          "$value": "#F4FBFA"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "#10302E"
+        },
+        "action": {
+          "$type": "color",
+          "$value": "#0B6E6D"
+        },
+        "action-hover": {
+          "$type": "color",
+          "$value": "#095F5E"
+        },
+        "action-pressed": {
+          "$type": "color",
+          "$value": "#085151"
+        },
+        "on-action": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "accent-1": {
+          "$type": "color",
+          "$value": "#FF7A59",
+          "$description": "Coral (fill only: under 3:1 on bg)"
+        },
+        "accent-2": {
+          "$type": "color",
+          "$value": "#7C5CFF",
+          "$description": "Violet"
+        },
+        "accent-3": {
+          "$type": "color",
+          "$value": "#FFC94A",
+          "$description": "Sun (fill only: under 3:1 on bg)"
+        }
+      },
+      "c2-chromatophore": {
+        "bg": {
+          "$type": "color",
+          "$value": "#FFF8F3"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "#2A1A2E"
+        },
+        "action": {
+          "$type": "color",
+          "$value": "#7A33C7"
+        },
+        "action-hover": {
+          "$type": "color",
+          "$value": "#692CAB"
+        },
+        "action-pressed": {
+          "$type": "color",
+          "$value": "#5A2693"
+        },
+        "on-action": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "accent-1": {
+          "$type": "color",
+          "$value": "#FF6B8B",
+          "$description": "Flash pink (fill only: under 3:1 on bg)"
+        },
+        "accent-2": {
+          "$type": "color",
+          "$value": "#FFB23F",
+          "$description": "Amber (fill only: under 3:1 on bg)"
+        },
+        "accent-3": {
+          "$type": "color",
+          "$value": "#2EC4B6",
+          "$description": "Lagoon (fill only: under 3:1 on bg)"
+        }
+      },
+      "c3-ink": {
+        "bg": {
+          "$type": "color",
+          "$value": "#FBFAFF"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "#1B1B3A"
+        },
+        "action": {
+          "$type": "color",
+          "$value": "#3D3BD6"
+        },
+        "action-hover": {
+          "$type": "color",
+          "$value": "#3433B8"
+        },
+        "action-pressed": {
+          "$type": "color",
+          "$value": "#2D2C9E"
+        },
+        "on-action": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "accent-1": {
+          "$type": "color",
+          "$value": "#00B3A4",
+          "$description": "Seafoam (fill only: under 3:1 on bg)"
+        },
+        "accent-2": {
+          "$type": "color",
+          "$value": "#FF8A3D",
+          "$description": "Tangerine (fill only: under 3:1 on bg)"
+        },
+        "accent-3": {
+          "$type": "color",
+          "$value": "#E85BB0",
+          "$description": "Orchid"
+        }
+      },
+      "c4-deep-water": {
+        "bg": {
+          "$type": "color",
+          "$value": "#0E1E2B"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "#E8F4F5"
+        },
+        "action": {
+          "$type": "color",
+          "$value": "#5EEAD4"
+        },
+        "action-hover": {
+          "$type": "color",
+          "$value": "#75EDDA"
+        },
+        "action-pressed": {
+          "$type": "color",
+          "$value": "#88EFDF"
+        },
+        "on-action": {
+          "$type": "color",
+          "$value": "#0E1E2B"
+        },
+        "accent-1": {
+          "$type": "color",
+          "$value": "#FF9F80",
+          "$description": "Salmon"
+        },
+        "accent-2": {
+          "$type": "color",
+          "$value": "#C4A7FF",
+          "$description": "Lilac"
+        },
+        "accent-3": {
+          "$type": "color",
+          "$value": "#FFE066",
+          "$description": "Glow"
+        }
+      }
+    },
+    "typography": {
+      "t1-rounded-friendly": {
+        "heading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Fredoka",
+            "fontWeight": 600,
+            "fontSize": "40px",
+            "lineHeight": "48px",
+            "letterSpacing": "-1%"
+          }
+        },
+        "subheading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Fredoka",
+            "fontWeight": 600,
+            "fontSize": "24px",
+            "lineHeight": "32px",
+            "letterSpacing": "0%"
+          }
+        },
+        "body": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Nunito",
+            "fontWeight": 400,
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "letterSpacing": "0%"
+          }
+        },
+        "code": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Space Mono",
+            "fontWeight": 400,
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "letterSpacing": "0%"
+          }
+        }
+      },
+      "t2-legible-first": {
+        "heading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Baloo 2",
+            "fontWeight": 700,
+            "fontSize": "40px",
+            "lineHeight": "48px",
+            "letterSpacing": "-1%"
+          }
+        },
+        "subheading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Baloo 2",
+            "fontWeight": 700,
+            "fontSize": "24px",
+            "lineHeight": "32px",
+            "letterSpacing": "0%"
+          }
+        },
+        "body": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Atkinson Hyperlegible",
+            "fontWeight": 400,
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "letterSpacing": "0%"
+          }
+        },
+        "code": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "JetBrains Mono",
+            "fontWeight": 400,
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "letterSpacing": "0%"
+          }
+        }
+      },
+      "t3-reading-ease": {
+        "heading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Lexend",
+            "fontWeight": 600,
+            "fontSize": "40px",
+            "lineHeight": "48px",
+            "letterSpacing": "-1%"
+          }
+        },
+        "subheading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Lexend",
+            "fontWeight": 600,
+            "fontSize": "24px",
+            "lineHeight": "32px",
+            "letterSpacing": "0%"
+          }
+        },
+        "body": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Lexend",
+            "fontWeight": 400,
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "letterSpacing": "0%"
+          }
+        },
+        "code": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Red Hat Mono",
+            "fontWeight": 400,
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "letterSpacing": "0%"
+          }
+        }
+      },
+      "t4-geometric-pop": {
+        "heading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Sora",
+            "fontWeight": 700,
+            "fontSize": "40px",
+            "lineHeight": "48px",
+            "letterSpacing": "-1%"
+          }
+        },
+        "subheading": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "Sora",
+            "fontWeight": 700,
+            "fontSize": "24px",
+            "lineHeight": "32px",
+            "letterSpacing": "0%"
+          }
+        },
+        "body": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "DM Sans",
+            "fontWeight": 400,
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "letterSpacing": "0%"
+          }
+        },
+        "code": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "DM Mono",
+            "fontWeight": 400,
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "letterSpacing": "0%"
+          }
+        }
+      }
+    }
+  }
+}

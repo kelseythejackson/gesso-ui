@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-file-upload. Every value is a component token with a semantic fallback from
+ * Styles for gs-file-upload. Every value is a component token with a semantic fallback from
  * src/tokens/tokens.css (CLAUDE.md section 4); system colors appear only as token values inside
  * the forced-colors block. Logical properties only.
  *
@@ -16,7 +16,7 @@ import { css } from 'lit';
  * the button moves under the status line and fills the width. Touch (`pointer: coarse`): the empty
  * status line says "No files chosen", as files can't be dragged in (assumption 5).
  *
- * "Choose files" is Button's `primary` variant and reads Button's tokens (`--minnow-button-*`),
+ * "Choose files" is Button's `primary` variant and reads Button's tokens (`--gs-button-*`),
  * with the action color as the fallback (decision K). The label, status line, and file names
  * inherit the page's font; the hint, error, rejections, sizes, and extension tiles read type-role
  * tokens through component tokens (CLAUDE.md section 4): body-sm for the hint, error, and
@@ -30,7 +30,7 @@ import { css } from 'lit';
  * (visual spec 6.2), so the ring shows against the emerald button and the dragged-over fill.
  *
  * Motion: the panel's border and fill, the icon tile, and the buttons' colors ease over
- * `--minnow-motion-duration-short` (0s under reduced motion). Nothing moves or scales.
+ * `--gs-motion-duration-short` (0s under reduced motion). Nothing moves or scales.
  *
  * Forced colors: Canvas / CanvasText with a ButtonText edge, Highlight on hover and drag-over,
  * tiles drawn as outlines instead of fills, GrayText while disabled; `box-shadow: none` is set
@@ -39,70 +39,64 @@ import { css } from 'lit';
 export const styles = css`
   :host {
     display: block;
-    container: minnow-file-upload / inline-size;
+    container: gs-file-upload / inline-size;
     /* Inline-size containment gives the host no width of its own, so a shrink-to-fit parent
        (a centered flex column) made it 0px wide: keep a minimum, capped by the container. */
-    min-inline-size: min(
-      var(--minnow-file-upload-min-inline-size, var(--minnow-size-file-upload)),
-      100%
-    );
-    --_gap: var(--minnow-file-upload-gap, var(--minnow-space-2));
-    --_fg: var(--minnow-color-text);
-    --_hint-fg: var(--minnow-color-text-subtle);
-    --_error-fg: var(--minnow-color-danger-fg);
-    --_error-icon: var(--minnow-color-danger-border);
-    --_fg-disabled: var(--minnow-color-disabled-fg);
-    --_zone-bg: var(--minnow-file-upload-zone-bg, var(--minnow-color-surface));
-    --_zone-bg-dragover: var(
-      --minnow-file-upload-zone-bg-dragover,
-      var(--minnow-color-selected-bg)
-    );
-    --_zone-bg-disabled: var(--minnow-color-disabled-bg);
-    --_zone-border-color: var(--minnow-file-upload-zone-border-color, var(--minnow-color-border));
+    min-inline-size: min(var(--gs-file-upload-min-inline-size, var(--gs-size-file-upload)), 100%);
+    --_gap: var(--gs-file-upload-gap, var(--gs-space-2));
+    --_fg: var(--gs-color-text);
+    --_hint-fg: var(--gs-color-text-subtle);
+    --_error-fg: var(--gs-color-danger-fg);
+    --_error-icon: var(--gs-color-danger-border);
+    --_fg-disabled: var(--gs-color-disabled-fg);
+    --_zone-bg: var(--gs-file-upload-zone-bg, var(--gs-color-surface));
+    --_zone-bg-dragover: var(--gs-file-upload-zone-bg-dragover, var(--gs-color-selected-bg));
+    --_zone-bg-disabled: var(--gs-color-disabled-bg);
+    --_zone-border-color: var(--gs-file-upload-zone-border-color, var(--gs-color-border));
     --_zone-border-color-hover: var(
-      --minnow-file-upload-zone-border-color-hover,
-      var(--minnow-color-action-bg)
+      --gs-file-upload-zone-border-color-hover,
+      var(--gs-color-action-bg)
     );
     --_zone-border-color-dragover: var(
-      --minnow-file-upload-zone-border-color-dragover,
-      var(--minnow-color-action-bg)
+      --gs-file-upload-zone-border-color-dragover,
+      var(--gs-color-action-bg)
     );
-    --_zone-border-color-invalid: var(--minnow-color-danger-border);
-    --_zone-border-color-disabled: var(--minnow-color-border-subtle);
-    --_zone-border-width: var(--minnow-file-upload-zone-border-width, var(--minnow-border-width));
-    --_zone-border-width-strong: var(--minnow-border-width-strong);
-    --_zone-border-style: var(--minnow-file-upload-zone-border-style, solid);
-    --_zone-radius: var(--minnow-file-upload-zone-radius, var(--minnow-radius-box));
-    --_zone-padding-block: var(--minnow-file-upload-zone-padding-block, var(--minnow-space-4));
-    --_zone-padding-inline: var(--minnow-file-upload-zone-padding-inline, var(--minnow-space-4));
-    --_inner-gap: var(--minnow-space-3);
-    --_icon-bg: var(--minnow-file-upload-icon-bg, var(--minnow-color-selected-bg));
-    --_icon-color: var(--minnow-file-upload-icon-color, var(--minnow-color-selected-fg));
-    --_icon-tile-size: var(--minnow-file-upload-icon-tile-size, var(--minnow-size-control-min));
-    --_icon-size: var(--minnow-file-upload-icon-size, var(--minnow-scale-size-24));
-    --_drop-text-color: var(--minnow-file-upload-drop-text-color, var(--minnow-color-text));
+    --_zone-border-color-invalid: var(--gs-color-danger-border);
+    --_zone-border-color-disabled: var(--gs-color-border-subtle);
+    --_zone-border-width: var(--gs-file-upload-zone-border-width, var(--gs-border-width));
+    --_zone-border-width-strong: var(--gs-border-width-strong);
+    --_zone-border-style: var(--gs-file-upload-zone-border-style, solid);
+    --_zone-radius: var(--gs-file-upload-zone-radius, var(--gs-radius-box));
+    --_zone-padding-block: var(--gs-file-upload-zone-padding-block, var(--gs-space-4));
+    --_zone-padding-inline: var(--gs-file-upload-zone-padding-inline, var(--gs-space-4));
+    --_inner-gap: var(--gs-space-3);
+    --_icon-bg: var(--gs-file-upload-icon-bg, var(--gs-color-selected-bg));
+    --_icon-color: var(--gs-file-upload-icon-color, var(--gs-color-selected-fg));
+    --_icon-tile-size: var(--gs-file-upload-icon-tile-size, var(--gs-size-control-min));
+    --_icon-size: var(--gs-file-upload-icon-size, var(--gs-scale-size-24));
+    --_drop-text-color: var(--gs-file-upload-drop-text-color, var(--gs-color-text));
     --_drop-text-color-dragover: var(
-      --minnow-file-upload-drop-text-color-dragover,
-      var(--minnow-color-selected-fg)
+      --gs-file-upload-drop-text-color-dragover,
+      var(--gs-color-selected-fg)
     );
-    --_divider: var(--minnow-file-upload-item-divider-color, var(--minnow-color-border-subtle));
-    --_item-padding-block: var(--minnow-file-upload-item-padding-block, var(--minnow-space-2));
-    --_item-padding-inline: var(--minnow-file-upload-item-padding-inline, var(--minnow-space-4));
-    --_type-bg: var(--minnow-file-upload-type-bg, var(--minnow-color-surface-raised));
-    --_type-color: var(--minnow-file-upload-type-color, var(--minnow-color-text-subtle));
-    --_type-tile-size: var(--minnow-size-control-sm);
-    --_size-color: var(--minnow-file-upload-file-size-color, var(--minnow-color-text-subtle));
-    --_rejection-bg: var(--minnow-file-upload-rejection-bg, var(--minnow-color-danger-bg));
-    --_remove-size: var(--minnow-size-control-xs);
-    --_remove-bg-hover: var(--minnow-color-surface-hover);
-    --_small-icon-size: var(--minnow-scale-size-16);
+    --_divider: var(--gs-file-upload-item-divider-color, var(--gs-color-border-subtle));
+    --_item-padding-block: var(--gs-file-upload-item-padding-block, var(--gs-space-2));
+    --_item-padding-inline: var(--gs-file-upload-item-padding-inline, var(--gs-space-4));
+    --_type-bg: var(--gs-file-upload-type-bg, var(--gs-color-surface-raised));
+    --_type-color: var(--gs-file-upload-type-color, var(--gs-color-text-subtle));
+    --_type-tile-size: var(--gs-size-control-sm);
+    --_size-color: var(--gs-file-upload-file-size-color, var(--gs-color-text-subtle));
+    --_rejection-bg: var(--gs-file-upload-rejection-bg, var(--gs-color-danger-bg));
+    --_remove-size: var(--gs-size-control-xs);
+    --_remove-bg-hover: var(--gs-color-surface-hover);
+    --_small-icon-size: var(--gs-scale-size-16);
     --_tile-edge: transparent;
-    --_ring-color: var(--minnow-focus-ring-color);
-    --_ring-width: var(--minnow-focus-ring-width);
-    --_ring-offset: var(--minnow-focus-ring-offset);
-    --_ring-gap: var(--minnow-color-surface);
-    --_duration: var(--minnow-motion-duration-short);
-    --_easing: var(--minnow-motion-easing);
+    --_ring-color: var(--gs-focus-ring-color);
+    --_ring-width: var(--gs-focus-ring-width);
+    --_ring-offset: var(--gs-focus-ring-offset);
+    --_ring-gap: var(--gs-color-surface);
+    --_duration: var(--gs-motion-duration-short);
+    --_easing: var(--gs-motion-easing);
     color: var(--_fg);
   }
 
@@ -122,7 +116,7 @@ export const styles = css`
 
   [part='label'] {
     align-self: start;
-    font-weight: var(--minnow-font-weight-medium);
+    font-weight: var(--gs-font-weight-medium);
   }
 
   /* hide-label keeps the label as the trigger's name, and the status region is read, not seen.
@@ -168,7 +162,7 @@ export const styles = css`
     transition-timing-function: var(--_easing);
   }
 
-  @container minnow-file-upload (inline-size < 30rem) {
+  @container gs-file-upload (inline-size < 30rem) {
     [part='drop-zone'] {
       grid-template-columns:
         var(--_zone-padding-inline) auto var(--_inner-gap) minmax(0, 1fr)
@@ -225,8 +219,8 @@ export const styles = css`
     inline-size: var(--_icon-tile-size);
     block-size: var(--_icon-tile-size);
     border-radius: var(--_zone-radius);
-    outline: var(--minnow-border-width) solid var(--_tile-edge);
-    outline-offset: calc(-1 * var(--minnow-border-width));
+    outline: var(--gs-border-width) solid var(--_tile-edge);
+    outline-offset: calc(-1 * var(--gs-border-width));
     background-color: var(--_icon-bg);
     color: var(--_icon-color);
     transition-property: background-color;
@@ -248,8 +242,8 @@ export const styles = css`
     grid-area: text;
     align-self: end;
     color: var(--_drop-text-color);
-    font-weight: var(--minnow-type-label-md-font-weight);
-    line-height: var(--minnow-type-label-md-line-height);
+    font-weight: var(--gs-type-label-md-font-weight);
+    line-height: var(--gs-type-label-md-line-height);
     overflow-wrap: anywhere;
   }
 
@@ -282,12 +276,12 @@ export const styles = css`
     grid-area: hint;
     align-self: start;
     color: var(--_hint-fg);
-    font-size: var(--minnow-file-upload-hint-font-size, var(--minnow-type-body-sm-font-size));
-    line-height: var(--minnow-file-upload-hint-line-height, var(--minnow-type-body-sm-line-height));
-    font-weight: var(--minnow-file-upload-hint-font-weight, var(--minnow-type-body-sm-font-weight));
+    font-size: var(--gs-file-upload-hint-font-size, var(--gs-type-body-sm-font-size));
+    line-height: var(--gs-file-upload-hint-line-height, var(--gs-type-body-sm-line-height));
+    font-weight: var(--gs-file-upload-hint-font-weight, var(--gs-type-body-sm-font-weight));
     letter-spacing: var(
-      --minnow-file-upload-hint-letter-spacing,
-      var(--minnow-type-body-sm-letter-spacing)
+      --gs-file-upload-hint-letter-spacing,
+      var(--gs-type-body-sm-letter-spacing)
     );
   }
 
@@ -298,24 +292,24 @@ export const styles = css`
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--minnow-button-gap, var(--minnow-space-2));
+    gap: var(--gs-button-gap, var(--gs-space-2));
     box-sizing: border-box;
-    min-inline-size: var(--minnow-button-min-size, var(--minnow-size-control-min));
-    min-block-size: var(--minnow-button-min-size, var(--minnow-size-control-min));
-    margin: var(--minnow-space-0);
-    padding-block: var(--minnow-button-padding-block, var(--minnow-space-1));
-    padding-inline: var(--minnow-button-padding-inline, var(--minnow-space-4));
-    border-width: var(--minnow-button-border-width, var(--minnow-border-width));
+    min-inline-size: var(--gs-button-min-size, var(--gs-size-control-min));
+    min-block-size: var(--gs-button-min-size, var(--gs-size-control-min));
+    margin: var(--gs-space-0);
+    padding-block: var(--gs-button-padding-block, var(--gs-space-1));
+    padding-inline: var(--gs-button-padding-inline, var(--gs-space-4));
+    border-width: var(--gs-button-border-width, var(--gs-border-width));
     border-style: solid;
-    border-color: var(--minnow-button-border-color, transparent);
-    border-radius: var(--minnow-button-radius, var(--minnow-radius-button));
-    background-color: var(--minnow-button-bg, var(--minnow-color-action-bg));
-    box-shadow: var(--minnow-button-shadow, none);
-    color: var(--minnow-button-fg, var(--minnow-color-action-fg));
+    border-color: var(--gs-button-border-color, transparent);
+    border-radius: var(--gs-button-radius, var(--gs-radius-button));
+    background-color: var(--gs-button-bg, var(--gs-color-action-bg));
+    box-shadow: var(--gs-button-shadow, none);
+    color: var(--gs-button-fg, var(--gs-color-action-fg));
     font: inherit;
-    font-size: var(--minnow-button-font-size, inherit);
-    line-height: var(--minnow-button-line-height, var(--minnow-type-label-md-line-height));
-    font-weight: var(--minnow-button-font-weight, var(--minnow-font-weight-medium));
+    font-size: var(--gs-button-font-size, inherit);
+    line-height: var(--gs-button-line-height, var(--gs-type-label-md-line-height));
+    font-weight: var(--gs-button-font-weight, var(--gs-font-weight-medium));
     letter-spacing: inherit;
     text-align: center;
     white-space: nowrap;
@@ -327,18 +321,18 @@ export const styles = css`
 
   @media (hover: hover) {
     [part='button']:not(:disabled):hover {
-      background-color: var(--minnow-button-bg-hover, var(--minnow-color-action-bg-hover));
+      background-color: var(--gs-button-bg-hover, var(--gs-color-action-bg-hover));
     }
   }
 
   [part='button']:not(:disabled):active {
-    background-color: var(--minnow-button-bg-active, var(--minnow-color-action-bg-pressed));
-    box-shadow: var(--minnow-button-shadow-active, none);
+    background-color: var(--gs-button-bg-active, var(--gs-color-action-bg-pressed));
+    box-shadow: var(--gs-button-shadow-active, none);
   }
 
   [part='button']:disabled {
-    background-color: var(--minnow-button-bg-disabled, var(--minnow-color-disabled-bg));
-    color: var(--minnow-button-fg-disabled, var(--minnow-color-disabled-fg));
+    background-color: var(--gs-button-bg-disabled, var(--gs-color-disabled-bg));
+    color: var(--gs-button-fg-disabled, var(--gs-color-disabled-fg));
     box-shadow: none;
     cursor: not-allowed;
   }
@@ -347,9 +341,9 @@ export const styles = css`
   [part='button']:focus-visible,
   [part='remove']:focus-visible {
     outline-style: solid;
-    outline-width: var(--minnow-button-focus-ring-width, var(--_ring-width));
-    outline-color: var(--minnow-button-focus-ring-color, var(--_ring-color));
-    outline-offset: var(--minnow-button-focus-ring-offset, var(--_ring-offset));
+    outline-width: var(--gs-button-focus-ring-width, var(--_ring-width));
+    outline-color: var(--gs-button-focus-ring-color, var(--_ring-color));
+    outline-offset: var(--gs-button-focus-ring-offset, var(--_ring-offset));
     box-shadow: 0 0 0 var(--_ring-offset) var(--_ring-gap);
   }
 
@@ -362,8 +356,8 @@ export const styles = css`
      list without markers (utilities.spec.md, reset lists). */
   [part='list'],
   [part='rejections'] {
-    margin: var(--minnow-space-0);
-    padding: var(--minnow-space-0);
+    margin: var(--gs-space-0);
+    padding: var(--gs-space-0);
     list-style: none;
     cursor: auto;
   }
@@ -382,10 +376,10 @@ export const styles = css`
     align-items: center;
     column-gap: var(--_inner-gap);
     box-sizing: border-box;
-    min-block-size: var(--minnow-size-control-min);
+    min-block-size: var(--gs-size-control-min);
     padding-block: var(--_item-padding-block);
     padding-inline: var(--_item-padding-inline);
-    border-block-start: var(--minnow-border-width) solid var(--_divider);
+    border-block-start: var(--gs-border-width) solid var(--_divider);
   }
 
   [part='item'] {
@@ -402,16 +396,16 @@ export const styles = css`
     box-sizing: border-box;
     min-inline-size: var(--_type-tile-size);
     min-block-size: var(--_type-tile-size);
-    padding-inline: var(--minnow-space-1);
-    border-radius: var(--minnow-radius-md);
-    outline: var(--minnow-border-width) solid var(--_tile-edge);
-    outline-offset: calc(-1 * var(--minnow-border-width));
+    padding-inline: var(--gs-space-1);
+    border-radius: var(--gs-radius-md);
+    outline: var(--gs-border-width) solid var(--_tile-edge);
+    outline-offset: calc(-1 * var(--gs-border-width));
     background-color: var(--_type-bg);
     color: var(--_type-color);
-    font-size: var(--minnow-type-caption-font-size);
-    line-height: var(--minnow-type-caption-line-height);
-    font-weight: var(--minnow-font-weight-strong);
-    letter-spacing: var(--minnow-type-caption-letter-spacing);
+    font-size: var(--gs-type-caption-font-size);
+    line-height: var(--gs-type-caption-line-height);
+    font-weight: var(--gs-font-weight-strong);
+    letter-spacing: var(--gs-type-caption-letter-spacing);
   }
 
   [part='file-name'] {
@@ -422,18 +416,12 @@ export const styles = css`
   [part='file-size'] {
     grid-area: size;
     color: var(--_size-color);
-    font-size: var(--minnow-file-upload-file-size-font-size, var(--minnow-type-caption-font-size));
-    line-height: var(
-      --minnow-file-upload-file-size-line-height,
-      var(--minnow-type-caption-line-height)
-    );
-    font-weight: var(
-      --minnow-file-upload-file-size-font-weight,
-      var(--minnow-type-caption-font-weight)
-    );
+    font-size: var(--gs-file-upload-file-size-font-size, var(--gs-type-caption-font-size));
+    line-height: var(--gs-file-upload-file-size-line-height, var(--gs-type-caption-line-height));
+    font-weight: var(--gs-file-upload-file-size-font-weight, var(--gs-type-caption-font-weight));
     letter-spacing: var(
-      --minnow-file-upload-file-size-letter-spacing,
-      var(--minnow-type-caption-letter-spacing)
+      --gs-file-upload-file-size-letter-spacing,
+      var(--gs-type-caption-letter-spacing)
     );
   }
 
@@ -443,10 +431,10 @@ export const styles = css`
     place-items: center;
     inline-size: var(--_remove-size);
     block-size: var(--_remove-size);
-    margin: var(--minnow-space-0);
-    padding: var(--minnow-space-0);
+    margin: var(--gs-space-0);
+    padding: var(--gs-space-0);
     border: none;
-    border-radius: var(--minnow-radius-md);
+    border-radius: var(--gs-radius-md);
     background: none;
     color: var(--_hint-fg);
     cursor: pointer;
@@ -478,18 +466,12 @@ export const styles = css`
   [part='rejections'] > li,
   [part='error'] {
     color: var(--_error-fg);
-    font-size: var(--minnow-file-upload-error-font-size, var(--minnow-type-body-sm-font-size));
-    line-height: var(
-      --minnow-file-upload-error-line-height,
-      var(--minnow-type-body-sm-line-height)
-    );
-    font-weight: var(
-      --minnow-file-upload-error-font-weight,
-      var(--minnow-type-body-sm-font-weight)
-    );
+    font-size: var(--gs-file-upload-error-font-size, var(--gs-type-body-sm-font-size));
+    line-height: var(--gs-file-upload-error-line-height, var(--gs-type-body-sm-line-height));
+    font-weight: var(--gs-file-upload-error-font-weight, var(--gs-type-body-sm-font-weight));
     letter-spacing: var(
-      --minnow-file-upload-error-letter-spacing,
-      var(--minnow-type-body-sm-letter-spacing)
+      --gs-file-upload-error-letter-spacing,
+      var(--gs-type-body-sm-letter-spacing)
     );
     overflow-wrap: anywhere;
   }
@@ -497,14 +479,14 @@ export const styles = css`
   [part='rejections'] > li {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
-    column-gap: var(--minnow-space-1);
+    column-gap: var(--gs-space-1);
     background-color: var(--_rejection-bg);
   }
 
   [part='error'] {
     display: flex;
     align-items: start;
-    gap: var(--minnow-space-1);
+    gap: var(--gs-space-1);
   }
 
   [part='error-icon'],
@@ -554,8 +536,8 @@ export const styles = css`
       --_tile-edge: CanvasText;
       --_ring-color: Highlight;
       --_ring-gap: Canvas;
-      --minnow-button-border-color: ButtonBorder;
-      --minnow-button-fg-disabled: GrayText;
+      --gs-button-border-color: ButtonBorder;
+      --gs-button-fg-disabled: GrayText;
     }
 
     [part='button'],

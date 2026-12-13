@@ -1,6 +1,6 @@
 # Meter
 
-`<minnow-meter>` shows a value within a known range, such as disk use, battery level, or a
+`<gs-meter>` shows a value within a known range, such as disk use, battery level, or a
 password's strength. It implements the
 [WAI-ARIA APG Meter pattern](https://www.w3.org/WAI/ARIA/apg/patterns/meter/) with a native
 `<meter>` for screen readers, which read its name and value, and a drawn bar that looks the same in
@@ -11,18 +11,18 @@ Specification and design decisions: [`meter.spec.md`](./meter.spec.md).
 ```html
 <!-- example: hero -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-split mn-align--center">
-    <div class="mn-stack mn-gap--1">
+  <div class="gs-split gs-align--center">
+    <div class="gs-stack gs-gap--1">
       <strong>Sea Otter</strong>
-      <span class="mn-fg--subtle mn-text--sm">Berth B12 · connected to shore power</span>
+      <span class="gs-fg--subtle gs-text--sm">Berth B12 · connected to shore power</span>
     </div>
   </div>
-  <div class="mn-grid mn-grid--cols-2 mn-gap--4">
-    <minnow-meter value="0.85" label="Battery"></minnow-meter>
-    <minnow-meter
+  <div class="gs-grid gs-grid--cols-2 gs-gap--4">
+    <gs-meter value="0.85" label="Battery"></gs-meter>
+    <gs-meter
       value="92"
       max="100"
       low="60"
@@ -30,7 +30,7 @@ Specification and design decisions: [`meter.spec.md`](./meter.spec.md).
       optimum="20"
       value-text="92 GB of 100 GB, almost full"
       label="Storage"
-    ></minnow-meter>
+    ></gs-meter>
   </div>
 </section>
 ```
@@ -40,11 +40,11 @@ Specification and design decisions: [`meter.spec.md`](./meter.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/meter'; // registers <minnow-meter>
+import 'gesso/meter'; // registers <gs-meter>
 ```
 
 ```html
-<minnow-meter value="0.6" label="Battery"> </minnow-meter>
+<gs-meter value="0.6" label="Battery"> </gs-meter>
 ```
 
 Like the native `<meter>`, the range is 0 to 1 unless you set `min` and `max`; use `max="100"`
@@ -70,17 +70,17 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: default -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-split mn-align--center">
-    <div class="mn-stack mn-gap--1">
+  <div class="gs-split gs-align--center">
+    <div class="gs-stack gs-gap--1">
       <strong>House battery</strong>
-      <span class="mn-fg--subtle mn-text--sm">Sea Otter · last reading 2 min ago</span>
+      <span class="gs-fg--subtle gs-text--sm">Sea Otter · last reading 2 min ago</span>
     </div>
   </div>
-  <minnow-meter value="0.6" label="Battery"></minnow-meter>
-  <p class="mn-fg--subtle mn-text--sm">About 9 hours left at the current load.</p>
+  <gs-meter value="0.6" label="Battery"></gs-meter>
+  <p class="gs-fg--subtle gs-text--sm">About 9 hours left at the current load.</p>
 </section>
 ```
 
@@ -92,24 +92,19 @@ Screen readers usually read a meter's value as a percentage. When words say more
 ```html
 <!-- example: value-text -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-split mn-align--center">
-    <div class="mn-stack mn-gap--1">
+  <div class="gs-split gs-align--center">
+    <div class="gs-stack gs-gap--1">
       <strong>Your plan</strong>
-      <span class="mn-fg--subtle mn-text--sm">Harbourline Plus · renews 1 January</span>
+      <span class="gs-fg--subtle gs-text--sm">Harbourline Plus · renews 1 January</span>
     </div>
   </div>
-  <minnow-meter
-    value="72"
-    max="100"
-    value-text="72 GB of 100 GB used"
-    label="Storage"
-  ></minnow-meter>
-  <div class="mn-split mn-align--center">
-    <span class="mn-fg--subtle mn-text--sm">28 GB free</span>
-    <minnow-button size="s">Upgrade plan</minnow-button>
+  <gs-meter value="72" max="100" value-text="72 GB of 100 GB used" label="Storage"></gs-meter>
+  <div class="gs-split gs-align--center">
+    <span class="gs-fg--subtle gs-text--sm">28 GB free</span>
+    <gs-button size="s">Upgrade plan</gs-button>
   </div>
 </section>
 ```
@@ -121,8 +116,8 @@ fill's color says how good the value is. Color alone isn't enough, so say it in 
 
 ```html
 <!-- example: regions -->
-<div class="mn-stack">
-  <minnow-meter
+<div class="gs-stack">
+  <gs-meter
     value="35"
     max="100"
     low="60"
@@ -131,8 +126,8 @@ fill's color says how good the value is. Color alone isn't enough, so say it in 
     value-text="35 GB used"
     label="Storage (plenty left)"
   >
-  </minnow-meter>
-  <minnow-meter
+  </gs-meter>
+  <gs-meter
     value="72"
     max="100"
     low="60"
@@ -141,8 +136,8 @@ fill's color says how good the value is. Color alone isn't enough, so say it in 
     value-text="72 GB used, filling up"
     label="Storage (filling up)"
   >
-  </minnow-meter>
-  <minnow-meter
+  </gs-meter>
+  <gs-meter
     value="92"
     max="100"
     low="60"
@@ -151,7 +146,7 @@ fill's color says how good the value is. Color alone isn't enough, so say it in 
     value-text="92 GB used, almost full"
     label="Storage (almost full)"
   >
-  </minnow-meter>
+  </gs-meter>
 </div>
 ```
 
@@ -166,16 +161,16 @@ Give the meter a `label` when the text around it already says what it measures.
 ```html
 <!-- example: label -->
 <form
-  class="mn-stack mn-gap--3 mn-align--stretch mn-nowrap mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-align--stretch gs-nowrap gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
   onsubmit="event.preventDefault()"
 >
   <strong>Create an account</strong>
-  <minnow-input type="email" name="email" value="ada@example.com" label="Email"></minnow-input>
-  <minnow-input type="password" name="password" value="harbour1" label="Password"></minnow-input>
-  <div class="mn-stack mn-gap--1">
+  <gs-input type="email" name="email" value="ada@example.com" label="Email"></gs-input>
+  <gs-input type="password" name="password" value="harbour1" label="Password"></gs-input>
+  <div class="gs-stack gs-gap--1">
     <p>Password strength</p>
-    <minnow-meter
+    <gs-meter
       value="2"
       max="4"
       low="2"
@@ -184,10 +179,10 @@ Give the meter a `label` when the text around it already says what it measures.
       label="Password strength"
       hide-label
       value-text="Fair"
-    ></minnow-meter>
-    <p class="mn-fg--subtle mn-text--sm">Add a number or a symbol to make it stronger.</p>
+    ></gs-meter>
+    <p class="gs-fg--subtle gs-text--sm">Add a number or a symbol to make it stronger.</p>
   </div>
-  <div><minnow-button type="submit" variant="primary">Create account</minnow-button></div>
+  <div><gs-button type="submit" variant="primary">Create account</gs-button></div>
 </form>
 ```
 
@@ -200,19 +195,18 @@ matters, use an [Alert](/components/alert/).
 ```html
 <!-- example: update -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-split mn-align--center">
-    <div class="mn-stack mn-gap--1">
+  <div class="gs-split gs-align--center">
+    <div class="gs-stack gs-gap--1">
       <strong>Shore Wi-Fi</strong>
-      <span class="mn-fg--subtle mn-text--sm">Network: Harbourline-Guest</span>
+      <span class="gs-fg--subtle gs-text--sm">Network: Harbourline-Guest</span>
     </div>
   </div>
-  <minnow-meter id="signal-meter" value="3" max="5" value-text="3 of 5 bars" label="Signal">
-  </minnow-meter>
-  <p class="mn-fg--subtle mn-text--sm">Moving nearer the harbour office improves the signal.</p>
-  <div><minnow-button id="signal-button">Move closer</minnow-button></div>
+  <gs-meter id="signal-meter" value="3" max="5" value-text="3 of 5 bars" label="Signal"> </gs-meter>
+  <p class="gs-fg--subtle gs-text--sm">Moving nearer the harbour office improves the signal.</p>
+  <div><gs-button id="signal-button">Move closer</gs-button></div>
 </section>
 
 <script>
@@ -230,13 +224,12 @@ matters, use an [Alert](/components/alert/).
 <!-- example: theming -->
 <style>
   .thick-meter {
-    --minnow-meter-block-size: 1rem;
-    --minnow-meter-radius: 2px;
-    --minnow-meter-fill: var(--minnow-color-blue-600);
+    --gs-meter-block-size: 1rem;
+    --gs-meter-radius: 2px;
+    --gs-meter-fill: var(--gs-color-blue-600);
   }
 </style>
-<minnow-meter class="thick-meter" value="0.45" value-text="45%" label="Upload quota">
-</minnow-meter>
+<gs-meter class="thick-meter" value="0.45" value-text="45%" label="Upload quota"> </gs-meter>
 ```
 
 Keep each fill at 3:1 against the track, and the track's edge at 3:1 against the page. The

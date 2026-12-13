@@ -19,14 +19,14 @@ import {
 import { styles } from './multi-thumb-slider.styles.js';
 
 /** Which thumb: the low value or the high value. */
-export type MinnowMultiThumbSliderThumb = 'lower' | 'upper';
+export type GsMultiThumbSliderThumb = 'lower' | 'upper';
 
 /**
  * A slider with two thumbs for choosing a range (a minimum and a maximum), that takes part in
  * forms. Implements the WAI-ARIA APG Slider (Multi-Thumb) pattern with two native
  * `<input type="range">` in a shadow `<fieldset>`: each thumb's bounds follow the other thumb,
  * and the thumbs never pass each other. Keys, value words, and the look work as in
- * `<minnow-slider>`.
+ * `<gs-slider>`.
  *
  * @summary Multi-Thumb Slider. Spec: src/components/multi-thumb-slider/multi-thumb-slider.spec.md
  *
@@ -68,28 +68,28 @@ export type MinnowMultiThumbSliderThumb = 'lower' | 'upper';
  * @csspart end - Area after the track; hidden when empty.
  * @csspart hint - The hint text, around the `hint` slot.
  *
- * Each token falls back to the matching `--minnow-slider-*` token, then to Slider's semantic fallback, so theming Slider themes this slider too.
+ * Each token falls back to the matching `--gs-slider-*` token, then to Slider's semantic fallback, so theming Slider themes this slider too.
  *
- * @cssprop --minnow-multi-thumb-slider-track-size - Track thickness. Falls back to `--minnow-slider-track-size`, then `--minnow-space-1`.
- * @cssprop --minnow-multi-thumb-slider-track-bg - Track outside the selected range. Falls back to `--minnow-slider-track-bg`, then `--minnow-color-surface-hover`.
- * @cssprop --minnow-multi-thumb-slider-track-border-color - Track edge (3:1 against the page). Falls back to `--minnow-slider-track-border-color`, then `--minnow-color-border`.
- * @cssprop --minnow-multi-thumb-slider-fill - The selected range, between the thumbs (3:1 against the track). Falls back to `--minnow-slider-fill`, then `--minnow-color-action-bg`.
- * @cssprop --minnow-multi-thumb-slider-thumb-size - Thumb diameter. Falls back to `--minnow-slider-thumb-size`, then `--minnow-control-size`.
- * @cssprop --minnow-multi-thumb-slider-thumb-bg - Thumbs. Falls back to `--minnow-slider-thumb-bg`, then `--minnow-color-surface`.
- * @cssprop --minnow-multi-thumb-slider-thumb-border-color - Thumb edges (3:1). Falls back to `--minnow-slider-thumb-border-color`, then `--minnow-color-action-bg`.
- * @cssprop --minnow-multi-thumb-slider-thumb-border-width - Thumb edge width. Falls back to `--minnow-slider-thumb-border-width`, then `--minnow-scale-border-width-2`.
- * @cssprop --minnow-multi-thumb-slider-min-size - The rail's block size: a 24px target around each thumb. Falls back to `--minnow-slider-min-size`, then `--minnow-target-size-min`.
- * @cssprop --minnow-multi-thumb-slider-min-inline-size - Shortest track. Falls back to `--minnow-slider-min-inline-size`, then `--minnow-size-meter`.
- * @cssprop --minnow-multi-thumb-slider-gap - Space between the rows, and between the adornments and the track. Falls back to `--minnow-slider-gap`, then `--minnow-space-2`.
- * @cssprop --minnow-multi-thumb-slider-value-fg - Visible values. Falls back to `--minnow-slider-value-fg`, then `--minnow-color-text`.
- * @cssprop --minnow-multi-thumb-slider-hint-fg - Hint and adornments. Falls back to `--minnow-slider-hint-fg`, then `--minnow-color-text-subtle`.
- * @cssprop --minnow-multi-thumb-slider-fg-disabled - Disabled track edge, fill, thumb edges, and text. Falls back to `--minnow-slider-fg-disabled`, then `--minnow-color-disabled-fg`.
- * @cssprop --minnow-multi-thumb-slider-focus-ring-color - Focus ring color. Falls back to `--minnow-slider-focus-ring-color`, then `--minnow-focus-ring-color`.
- * @cssprop --minnow-multi-thumb-slider-focus-ring-width - Focus ring width. Falls back to `--minnow-slider-focus-ring-width`, then `--minnow-focus-ring-width`.
- * @cssprop --minnow-multi-thumb-slider-focus-ring-offset - Focus ring offset. Falls back to `--minnow-slider-focus-ring-offset`, then `--minnow-focus-ring-offset`.
+ * @cssprop --gs-multi-thumb-slider-track-size - Track thickness. Falls back to `--gs-slider-track-size`, then `--gs-space-1`.
+ * @cssprop --gs-multi-thumb-slider-track-bg - Track outside the selected range. Falls back to `--gs-slider-track-bg`, then `--gs-color-surface-hover`.
+ * @cssprop --gs-multi-thumb-slider-track-border-color - Track edge (3:1 against the page). Falls back to `--gs-slider-track-border-color`, then `--gs-color-border`.
+ * @cssprop --gs-multi-thumb-slider-fill - The selected range, between the thumbs (3:1 against the track). Falls back to `--gs-slider-fill`, then `--gs-color-action-bg`.
+ * @cssprop --gs-multi-thumb-slider-thumb-size - Thumb diameter. Falls back to `--gs-slider-thumb-size`, then `--gs-control-size`.
+ * @cssprop --gs-multi-thumb-slider-thumb-bg - Thumbs. Falls back to `--gs-slider-thumb-bg`, then `--gs-color-surface`.
+ * @cssprop --gs-multi-thumb-slider-thumb-border-color - Thumb edges (3:1). Falls back to `--gs-slider-thumb-border-color`, then `--gs-color-action-bg`.
+ * @cssprop --gs-multi-thumb-slider-thumb-border-width - Thumb edge width. Falls back to `--gs-slider-thumb-border-width`, then `--gs-scale-border-width-2`.
+ * @cssprop --gs-multi-thumb-slider-min-size - The rail's block size: a 24px target around each thumb. Falls back to `--gs-slider-min-size`, then `--gs-target-size-min`.
+ * @cssprop --gs-multi-thumb-slider-min-inline-size - Shortest track. Falls back to `--gs-slider-min-inline-size`, then `--gs-size-meter`.
+ * @cssprop --gs-multi-thumb-slider-gap - Space between the rows, and between the adornments and the track. Falls back to `--gs-slider-gap`, then `--gs-space-2`.
+ * @cssprop --gs-multi-thumb-slider-value-fg - Visible values. Falls back to `--gs-slider-value-fg`, then `--gs-color-text`.
+ * @cssprop --gs-multi-thumb-slider-hint-fg - Hint and adornments. Falls back to `--gs-slider-hint-fg`, then `--gs-color-text-subtle`.
+ * @cssprop --gs-multi-thumb-slider-fg-disabled - Disabled track edge, fill, thumb edges, and text. Falls back to `--gs-slider-fg-disabled`, then `--gs-color-disabled-fg`.
+ * @cssprop --gs-multi-thumb-slider-focus-ring-color - Focus ring color. Falls back to `--gs-slider-focus-ring-color`, then `--gs-focus-ring-color`.
+ * @cssprop --gs-multi-thumb-slider-focus-ring-width - Focus ring width. Falls back to `--gs-slider-focus-ring-width`, then `--gs-focus-ring-width`.
+ * @cssprop --gs-multi-thumb-slider-focus-ring-offset - Focus ring offset. Falls back to `--gs-slider-focus-ring-offset`, then `--gs-focus-ring-offset`.
  */
-@customElement('minnow-multi-thumb-slider')
-export class MinnowMultiThumbSlider extends FormControlMixin(LitElement) {
+@customElement('gs-multi-thumb-slider')
+export class GsMultiThumbSlider extends FormControlMixin(LitElement) {
   static override styles = styles;
 
   /** Focus goes to the lower thumb (the first inner native input); no host `tabindex`. */
@@ -134,7 +134,7 @@ export class MinnowMultiThumbSlider extends FormControlMixin(LitElement) {
   /** Words for a value, spoken and shown (decision G). */
   @property({ attribute: false }) valueFormatter?: (
     value: number,
-    thumb: MinnowMultiThumbSliderThumb,
+    thumb: GsMultiThumbSliderThumb,
   ) => string;
 
   /** Hides the visible values (decision G). */
@@ -239,14 +239,14 @@ export class MinnowMultiThumbSlider extends FormControlMixin(LitElement) {
   }
 
   /** Moves a thumb up by `n` steps; no events. */
-  stepUp(thumb: MinnowMultiThumbSliderThumb, n = 1): void {
+  stepUp(thumb: GsMultiThumbSliderThumb, n = 1): void {
     const { step } = this.bounds;
     if (thumb === 'lower') this.lowerValue = this.lowerValue + n * step;
     else this.upperValue = this.upperValue + n * step;
   }
 
   /** Moves a thumb down by `n` steps; no events. */
-  stepDown(thumb: MinnowMultiThumbSliderThumb, n = 1): void {
+  stepDown(thumb: GsMultiThumbSliderThumb, n = 1): void {
     this.stepUp(thumb, -n);
   }
 
@@ -282,11 +282,11 @@ export class MinnowMultiThumbSlider extends FormControlMixin(LitElement) {
   private hasEnd = false;
 
   /** A thumb's inner native range, once rendered. */
-  private thumbInput(thumb: MinnowMultiThumbSliderThumb): HTMLInputElement | null {
+  private thumbInput(thumb: GsMultiThumbSliderThumb): HTMLInputElement | null {
     return this.renderRoot?.querySelector<HTMLInputElement>(`[part="${thumb}"]`) ?? null;
   }
 
-  /** @internal Both thumbs carry a `<minnow-tooltip>`'s description (decision K). */
+  /** @internal Both thumbs carry a `<gs-tooltip>`'s description (decision K). */
   [ariaTarget](): Element[] | null {
     const lower = this.thumbInput('lower');
     const upper = this.thumbInput('upper');
@@ -294,7 +294,7 @@ export class MinnowMultiThumbSlider extends FormControlMixin(LitElement) {
   }
 
   /** The words for a thumb's value from `valueFormatter`, or none (decision G). */
-  valueTextFor(thumb: MinnowMultiThumbSliderThumb): string | undefined {
+  valueTextFor(thumb: GsMultiThumbSliderThumb): string | undefined {
     const value = thumb === 'lower' ? this.lowerValue : this.upperValue;
     const text = this.valueFormatter?.(value, thumb);
     return text ? String(text) : undefined;
@@ -358,7 +358,7 @@ export class MinnowMultiThumbSlider extends FormControlMixin(LitElement) {
 
   /**
    * The inner `change` stops at the shadow root; re-dispatch it on the host (as Slider), only
-   * after an `input`: after Minnow sets a range's value, Firefox fires a native `change` with no
+   * after an `input`: after Gesso sets a range's value, Firefox fires a native `change` with no
    * `input` on the next key that changes nothing (measured; CLAUDE.md section 5, Slider row).
    */
   private readonly handleChange = (event: Event): void => {
@@ -411,10 +411,10 @@ export class MinnowMultiThumbSlider extends FormControlMixin(LitElement) {
     }
   };
 
-  /** A press handled by Minnow: the thumb it moves (`null` until the first movement decides). */
+  /** A press handled by Gesso: the thumb it moves (`null` until the first movement decides). */
   private drag: {
     pointerId: number;
-    thumb: MinnowMultiThumbSliderThumb | null;
+    thumb: GsMultiThumbSliderThumb | null;
     startValue: number;
     changed: boolean;
   } | null = null;
@@ -475,7 +475,7 @@ export class MinnowMultiThumbSlider extends FormControlMixin(LitElement) {
     const [lo, hi] = this.pair;
     const dLo = Math.abs(value - lo);
     const dHi = Math.abs(value - hi);
-    const thumb: MinnowMultiThumbSliderThumb =
+    const thumb: GsMultiThumbSliderThumb =
       dLo < dHi ? 'lower' : dHi < dLo ? 'upper' : value < lo ? 'lower' : 'upper';
     const input = this.thumbInput(thumb);
     if (!input) return;
@@ -520,7 +520,7 @@ export class MinnowMultiThumbSlider extends FormControlMixin(LitElement) {
     const shown = `${lowerText ?? lo} – ${upperText ?? hi}`;
     const named = this.label !== undefined && this.label !== '';
     const thumb = (
-      which: MinnowMultiThumbSliderThumb,
+      which: GsMultiThumbSliderThumb,
       value: number,
       floor: number,
       ceiling: number,
@@ -588,6 +588,6 @@ export class MinnowMultiThumbSlider extends FormControlMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-multi-thumb-slider': MinnowMultiThumbSlider;
+    'gs-multi-thumb-slider': GsMultiThumbSlider;
   }
 }

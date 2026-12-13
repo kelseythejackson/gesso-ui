@@ -1,27 +1,27 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { MinnowCard } from './card.js';
+import { GsCard } from './card.js';
 
 // Plain buttons the tests use as filler content. WebKit on Linux draws a native button in a
 // dark color scheme as white on #c0c0c0 (1.81:1), which fails axe in the dark-theme tests;
 // macOS WebKit, Chromium, and Firefox don't (CLAUDE.md section 5, "All (testing, Linux)").
 const FILLER_BUTTONS = `button {
-  color: var(--minnow-color-text, CanvasText);
-  background: var(--minnow-color-surface, Canvas);
+  color: var(--gs-color-text, CanvasText);
+  background: var(--gs-color-surface, Canvas);
   border: 1px solid currentColor;
 }`;
 
 /** The host's ElementInternals, where the optional article role lives (private in the class). */
-function internalsOf(el: MinnowCard): ElementInternals {
+function internalsOf(el: GsCard): ElementInternals {
   return (el as unknown as { internals: ElementInternals }).internals;
 }
 
-const part = (el: MinnowCard, name: string) =>
+const part = (el: GsCard, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part~="${name}"]`);
 
 /** Waits for the content observer, the heading check, and any render they request. */
-async function settle(el: MinnowCard): Promise<void> {
+async function settle(el: GsCard): Promise<void> {
   await new Promise((r) => setTimeout(r));
   await new Promise((r) => setTimeout(r));
   await el.updateComplete;
@@ -53,17 +53,17 @@ const isWebKit =
 
 const PIXEL = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
 
-describe('minnow-card', () => {
+describe('gs-card', () => {
   describe('scaffold', () => {
     it('registers, renders its base part, and has the documented defaults', async () => {
-      const el = await fixture<MinnowCard>(html`<minnow-card></minnow-card>`);
-      await expect(customElements.get('minnow-card')).to.equal(MinnowCard);
+      const el = await fixture<GsCard>(html`<gs-card></gs-card>`);
+      await expect(customElements.get('gs-card')).to.equal(GsCard);
       await expect(part(el, 'base')).to.not.equal(null);
       await expect(el.article).to.equal(false);
     });
 
     it('reads the article attribute and reflects the property', async () => {
-      const el = await fixture<MinnowCard>(html`<minnow-card article></minnow-card>`);
+      const el = await fixture<GsCard>(html`<gs-card article></gs-card>`);
       await expect(el.article).to.equal(true);
       el.article = false;
       await el.updateComplete;
@@ -73,7 +73,7 @@ describe('minnow-card', () => {
 
   describe('semantics', () => {
     it('Structure: heading, media, body, and actions slots, in that reading order', async () => {
-      const el = await fixture<MinnowCard>(html`<minnow-card></minnow-card>`);
+      const el = await fixture<GsCard>(html`<gs-card></gs-card>`);
       const order = [...part(el, 'base')!.children].map((c) => c.getAttribute('part'));
       await expect(order).to.deep.equal(['heading', 'media', 'body', 'actions']);
       await expect(
@@ -82,19 +82,19 @@ describe('minnow-card', () => {
     });
 
     it('Plain container: renders no heading, link, or control of its own', async () => {
-      const el = await fixture<MinnowCard>(html`<minnow-card></minnow-card>`);
+      const el = await fixture<GsCard>(html`<gs-card></gs-card>`);
       await expect(
         el.shadowRoot!.querySelector('h1, h2, h3, h4, h5, h6, a, button, [tabindex], [role]'),
       ).to.equal(null);
     });
 
     it('Host role: none by default; article, named by its first heading, when article is set', async () => {
-      const el = await fixture<MinnowCard>(html`
-        <minnow-card>
+      const el = await fixture<GsCard>(html`
+        <gs-card>
           <h3 slot="heading"><a href="#guide">Theming guide</a></h3>
           <p>Body text.</p>
           <h4>Not the first heading</h4>
-        </minnow-card>
+        </gs-card>
       `);
       await settle(el);
       await expect([internalsOf(el).role, internalsOf(el).ariaLabelledByElements]).to.deep.equal([
@@ -114,8 +114,8 @@ describe('minnow-card', () => {
     });
 
     it('Host name: follows the heading when the content changes', async () => {
-      const el = await fixture<MinnowCard>(html`
-        <minnow-card article><h3 slot="heading">First</h3></minnow-card>
+      const el = await fixture<GsCard>(html`
+        <gs-card article><h3 slot="heading">First</h3></gs-card>
       `);
       await settle(el);
       const replacement = document.createElement('h2');
@@ -130,21 +130,21 @@ describe('minnow-card', () => {
     });
 
     it('Heading: an element with role="heading" counts, and so does a heading in the body', async () => {
-      const roleHeading = await fixture<MinnowCard>(html`
-        <minnow-card article>
+      const roleHeading = await fixture<GsCard>(html`
+        <gs-card article>
           <div slot="heading" role="heading" aria-level="3">Role heading</div>
-        </minnow-card>
+        </gs-card>
       `);
       await settle(roleHeading);
       await expect(internalsOf(roleHeading).ariaLabelledByElements).to.deep.equal([
         roleHeading.querySelector('[role="heading"]'),
       ]);
-      const inBody = await fixture<MinnowCard>(html`
-        <minnow-card article
+      const inBody = await fixture<GsCard>(html`
+        <gs-card article
           ><div>
             <h3>Heading in the body</h3>
             <p>Text.</p>
-          </div></minnow-card
+          </div></gs-card
         >
       `);
       await settle(inBody);
@@ -157,12 +157,12 @@ describe('minnow-card', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <section id="a">
-            <minnow-card article><h3 slot="heading">First</h3></minnow-card>
+            <gs-card article><h3 slot="heading">First</h3></gs-card>
           </section>
           <section id="b"></section>
         </div>
       `);
-      const el = wrapper.querySelector<MinnowCard>('minnow-card')!;
+      const el = wrapper.querySelector<GsCard>('gs-card')!;
       await settle(el);
       wrapper.querySelector('#b')!.append(el); // disconnect, then connect again
       await settle(el);
@@ -178,12 +178,12 @@ describe('minnow-card', () => {
     });
 
     it("Link: only the author's link; the card never wraps its content in a link or button", async () => {
-      const el = await fixture<MinnowCard>(html`
-        <minnow-card>
+      const el = await fixture<GsCard>(html`
+        <gs-card>
           <h3 slot="heading"><a href="#guide">Theming guide</a></h3>
           <p>Body text.</p>
           <button slot="actions" type="button">Save</button>
-        </minnow-card>
+        </gs-card>
       `);
       await settle(el);
       const link = el.querySelector('a')!;
@@ -194,11 +194,11 @@ describe('minnow-card', () => {
     });
 
     it('Media: slotted images, pictures, and video are shown and add no Tab stop', async () => {
-      const el = await fixture<MinnowCard>(html`
-        <minnow-card>
+      const el = await fixture<GsCard>(html`
+        <gs-card>
           <h3 slot="heading">Media</h3>
           <picture slot="media"><img alt="" width="4" height="3" src=${PIXEL} /></picture>
-        </minnow-card>
+        </gs-card>
       `);
       await settle(el);
       await expect(getComputedStyle(part(el, 'media')!).display).to.not.equal('none');
@@ -208,11 +208,11 @@ describe('minnow-card', () => {
     });
 
     it('Events: none of its own; native events from the content pass through the host', async () => {
-      const el = await fixture<MinnowCard>(html`
-        <minnow-card>
+      const el = await fixture<GsCard>(html`
+        <gs-card>
           <h3 slot="heading"><a href="#guide">Theming guide</a></h3>
           <button slot="actions" type="button">Save</button>
-        </minnow-card>
+        </gs-card>
       `);
       const seen: string[] = [];
       for (const type of ['click', 'focusin', 'keydown']) {
@@ -226,8 +226,8 @@ describe('minnow-card', () => {
     });
 
     it('Host semantics: no role or aria-* attributes on the host (CLAUDE.md 3.3)', async () => {
-      const el = await fixture<MinnowCard>(html`
-        <minnow-card article><h3 slot="heading">Theming</h3></minnow-card>
+      const el = await fixture<GsCard>(html`
+        <gs-card article><h3 slot="heading">Theming</h3></gs-card>
       `);
       await settle(el);
       await expect(
@@ -244,13 +244,13 @@ describe('minnow-card', () => {
       try {
         const wrapper = await fixture<HTMLDivElement>(html`
           <div>
-            <minnow-card><h2 slot="heading">Has a heading</h2></minnow-card>
-            <minnow-card></minnow-card>
-            <minnow-card><p>No heading</p></minnow-card>
-            <minnow-card><p>No heading either</p></minnow-card>
+            <gs-card><h2 slot="heading">Has a heading</h2></gs-card>
+            <gs-card></gs-card>
+            <gs-card><p>No heading</p></gs-card>
+            <gs-card><p>No heading either</p></gs-card>
           </div>
         `);
-        for (const c of wrapper.querySelectorAll('minnow-card')) await settle(c);
+        for (const c of wrapper.querySelectorAll('gs-card')) await settle(c);
         // The check runs a task after the content settles; WebKit can run it after the settles
         // above. Wait for it, then a little longer, so a second warning would also be caught.
         for (let i = 0; i < 40 && !calls.length; i++) await new Promise((r) => setTimeout(r, 25));
@@ -269,12 +269,12 @@ describe('minnow-card', () => {
     const cardMarkup = () => html`
       <div>
         <input id="start" aria-label="start" />
-        <minnow-card>
+        <gs-card>
           <img slot="media" alt="" width="4" height="3" src=${PIXEL} />
           <button slot="actions" type="button">Save</button>
           <p>Body with a <a href="#body">body link</a>.</p>
           <h2 slot="heading"><a href="#guide">Theming guide</a></h2>
-        </minnow-card>
+        </gs-card>
         <input id="end" aria-label="end" />
       </div>
     `;
@@ -337,7 +337,7 @@ describe('minnow-card', () => {
 
     it('The host is never focusable', async () => {
       const wrapper = await fixture<HTMLDivElement>(cardMarkup());
-      const card = wrapper.querySelector<MinnowCard>('minnow-card')!;
+      const card = wrapper.querySelector<GsCard>('gs-card')!;
       card.focus();
       await expect(document.activeElement === card).to.equal(false);
       await expect([card.hasAttribute('tabindex'), card.shadowRoot!.delegatesFocus]).to.deep.equal([
@@ -350,9 +350,9 @@ describe('minnow-card', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="start" aria-label="start" />
-          <minnow-card
+          <gs-card
             ><h2 slot="heading">Plain</h2>
-            <p>Text only.</p></minnow-card
+            <p>Text only.</p></gs-card
           >
           <input id="end" aria-label="end" />
         </div>
@@ -381,13 +381,13 @@ describe('minnow-card', () => {
     });
 
     const full = () => html`
-      <minnow-card style="inline-size: 320px">
+      <gs-card style="inline-size: 320px">
         <h2 slot="heading"><a href="#guide">Theming guide</a></h2>
         <img slot="media" alt="" width="320" height="120" src=${PIXEL} />
         <p>Change colors, corners, and spacing.</p>
         <button slot="actions" type="button">Save</button>
         <button slot="actions" type="button">Share</button>
-      </minnow-card>
+      </gs-card>
     `;
 
     /** Resolves a CSS color keyword (e.g. a system color) to its computed value. */
@@ -403,7 +403,7 @@ describe('minnow-card', () => {
     const rect = (el: Element) => el.getBoundingClientRect();
 
     it('reads its tokens with semantic fallbacks', async () => {
-      const el = await fixture<MinnowCard>(full());
+      const el = await fixture<GsCard>(full());
       await settle(el);
       const b = getComputedStyle(part(el, 'base')!);
       await expect([
@@ -416,9 +416,9 @@ describe('minnow-card', () => {
         b.rowGap,
         b.boxShadow,
       ]).to.deep.equal([
-        'rgb(255, 255, 255)',
-        'rgb(24, 32, 28)',
-        'rgb(218, 221, 222)',
+        'rgb(255, 253, 248)',
+        'rgb(38, 35, 56)',
+        'rgb(222, 220, 219)',
         '1px',
         '14px',
         '24px',
@@ -429,10 +429,10 @@ describe('minnow-card', () => {
     });
 
     it('component tokens override the defaults', async () => {
-      const el = await fixture<MinnowCard>(full());
-      el.style.setProperty('--minnow-card-bg', 'rgb(1, 2, 3)');
-      el.style.setProperty('--minnow-card-radius', '0px');
-      el.style.setProperty('--minnow-card-shadow', '0 1px 2px rgb(0 0 0)');
+      const el = await fixture<GsCard>(full());
+      el.style.setProperty('--gs-card-bg', 'rgb(1, 2, 3)');
+      el.style.setProperty('--gs-card-radius', '0px');
+      el.style.setProperty('--gs-card-shadow', '0 1px 2px rgb(0 0 0)');
       const b = getComputedStyle(part(el, 'base')!);
       await expect([
         b.backgroundColor,
@@ -442,10 +442,10 @@ describe('minnow-card', () => {
     });
 
     it('hides empty sections, including a default slot with only white space', async () => {
-      const el = await fixture<MinnowCard>(html`
-        <minnow-card>
+      const el = await fixture<GsCard>(html`
+        <gs-card>
           <h2 slot="heading">Only a heading</h2>
-        </minnow-card>
+        </gs-card>
       `);
       await settle(el);
       await expect(
@@ -454,7 +454,7 @@ describe('minnow-card', () => {
     });
 
     it('shows media first and edge to edge, while the heading stays first in the DOM', async () => {
-      const el = await fixture<MinnowCard>(full());
+      const el = await fixture<GsCard>(full());
       await settle(el);
       const [base, media, heading] = ['base', 'media', 'heading'].map((p) => rect(part(el, p)!));
       await expect(media.top < heading.top).to.equal(true);
@@ -468,11 +468,11 @@ describe('minnow-card', () => {
     });
 
     it('keeps actions at the bottom of a tall card, so cards in a row line up', async () => {
-      const el = await fixture<MinnowCard>(html`
-        <minnow-card style="block-size: 400px">
+      const el = await fixture<GsCard>(html`
+        <gs-card style="block-size: 400px">
           <h2 slot="heading">Short</h2>
           <button slot="actions" type="button">Save</button>
-        </minnow-card>
+        </gs-card>
       `);
       await settle(el);
       const base = rect(part(el, 'base')!);
@@ -482,7 +482,7 @@ describe('minnow-card', () => {
 
     it('RTL: media bleeds to both edges and actions start on the right', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`<div dir="rtl">${full()}</div>`);
-      const el = wrapper.querySelector<MinnowCard>('minnow-card')!;
+      const el = wrapper.querySelector<GsCard>('gs-card')!;
       await settle(el);
       const [save, share] = [...el.querySelectorAll('button')].map(rect);
       await expect(save.left > share.left).to.equal(true);
@@ -495,7 +495,7 @@ describe('minnow-card', () => {
 
     it('reduced motion: no transitions or animations', async () => {
       await emulateMedia({ reducedMotion: 'reduce' });
-      const el = await fixture<MinnowCard>(full());
+      const el = await fixture<GsCard>(full());
       for (const name of ['base', 'heading', 'media', 'body', 'actions']) {
         const cs = getComputedStyle(part(el, name)!);
         await expect([cs.transitionDuration, cs.animationName]).to.deep.equal(['0s', 'none']);
@@ -508,8 +508,8 @@ describe('minnow-card', () => {
         () => false,
       );
       if (!supported || !matchMedia('(forced-colors: active)').matches) return;
-      const el = await fixture<MinnowCard>(full());
-      el.style.setProperty('--minnow-card-shadow', '0 1px 2px rgb(0 0 0)');
+      const el = await fixture<GsCard>(full());
+      el.style.setProperty('--gs-card-shadow', '0 1px 2px rgb(0 0 0)');
       const b = getComputedStyle(part(el, 'base')!);
       await expect([b.borderTopColor, b.boxShadow]).to.deep.equal([
         resolveColor('CanvasText'),
@@ -534,13 +534,13 @@ describe('minnow-card', () => {
       }
 
       async function setup() {
-        const el = await fixture<MinnowCard>(html`
-          <minnow-card class="linked" style="inline-size: 320px">
+        const el = await fixture<GsCard>(html`
+          <gs-card class="linked" style="inline-size: 320px">
             <h2 slot="heading"><a href="#guide">Theming guide</a></h2>
             <img slot="media" alt="" width="320" height="120" src=${PIXEL} />
             <p>Body text that can be selected.</p>
             <button slot="actions" type="button">Save</button>
-          </minnow-card>
+          </gs-card>
         `);
         await settle(el);
         const counts = { link: 0, action: 0 };
@@ -585,30 +585,30 @@ describe('minnow-card', () => {
 
     const variants = () => html`
       <ul>
-        <li><minnow-card></minnow-card></li>
+        <li><gs-card></gs-card></li>
         <li>
-          <minnow-card><h2 slot="heading">Heading only</h2></minnow-card>
+          <gs-card><h2 slot="heading">Heading only</h2></gs-card>
         </li>
         <li>
-          <minnow-card class="linked">
+          <gs-card class="linked">
             <h2 slot="heading"><a href="#guide">Linked, with the recipe</a></h2>
             <img slot="media" alt="" width="40" height="30" src=${PIXEL} />
             <p>Body with a <a href="#body">body link</a>.</p>
             <button slot="actions" type="button">Save for later</button>
-          </minnow-card>
+          </gs-card>
         </li>
         <li>
-          <minnow-card article>
+          <gs-card article>
             <h2 slot="heading"><a href="#post">An article</a></h2>
             <p>Self-contained content.</p>
-          </minnow-card>
+          </gs-card>
         </li>
       </ul>
     `;
 
     for (const [label, attrs] of [
       ['light theme', {}],
-      ['dark theme', { 'data-minnow-theme': 'dark' }],
+      ['dark theme', { 'data-gs-theme': 'dark' }],
       ['right-to-left', { dir: 'rtl' }],
     ] as const) {
       it(`passes axe in every variant: ${label}`, async () => {
@@ -621,7 +621,7 @@ describe('minnow-card', () => {
           ${FILLER_BUTTONS}
         `;
         wrapper.prepend(recipe);
-        for (const c of wrapper.querySelectorAll('minnow-card')) await settle(c);
+        for (const c of wrapper.querySelectorAll('gs-card')) await settle(c);
         await expect(wrapper).to.be.accessible();
       });
     }
@@ -631,29 +631,29 @@ describe('minnow-card', () => {
         <div>
           <ul>
             <li>
-              <minnow-card>
+              <gs-card>
                 <h2 slot="heading"><a href="#guide">Theming guide</a></h2>
                 <p>Change colors, corners, and spacing for every component at once.</p>
                 <img slot="media" alt="" width="40" height="30" src=${PIXEL} />
                 <button slot="actions" type="button">Save for later</button>
-              </minnow-card>
+              </gs-card>
             </li>
             <li>
-              <minnow-card>
+              <gs-card>
                 <h2 slot="heading">No link</h2>
                 <p>A card without a link.</p>
-              </minnow-card>
+              </gs-card>
             </li>
             <li>
-              <minnow-card article>
+              <gs-card article>
                 <h2 slot="heading"><a href="#post">A post</a></h2>
                 <p>Self-contained content.</p>
-              </minnow-card>
+              </gs-card>
             </li>
           </ul>
         </div>
       `);
-      for (const c of wrapper.querySelectorAll('minnow-card')) await settle(c);
+      for (const c of wrapper.querySelectorAll('gs-card')) await settle(c);
       await expect(wrapper).to.be.accessible();
     });
   });
@@ -668,12 +668,12 @@ function beforeFirstPaint<T>(check: () => T): Promise<T> {
   return new Promise((resolve) => requestAnimationFrame(() => resolve(check())));
 }
 
-describe('minnow-card inserted and painted (slotchange audit)', () => {
+describe('gs-card inserted and painted (slotchange audit)', () => {
   it('shows every filled region in the first paint', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-card><h3 slot="heading">Title</h3><img slot="media" alt="" />
-      <p>Body.</p><button slot="actions">Act</button></minnow-card>`;
-    const el = wrapper.querySelector('minnow-card')!;
+    wrapper.innerHTML = `<gs-card><h3 slot="heading">Title</h3><img slot="media" alt="" />
+      <p>Body.</p><button slot="actions">Act</button></gs-card>`;
+    const el = wrapper.querySelector('gs-card')!;
     const hidden = await beforeFirstPaint(() =>
       ['heading', 'media', 'body', 'actions'].map((p) =>
         String(el.shadowRoot!.querySelector<HTMLElement>(`[part="${p}"]`)!.hidden),

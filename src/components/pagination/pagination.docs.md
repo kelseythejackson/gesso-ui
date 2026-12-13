@@ -1,6 +1,6 @@
 # Pagination
 
-`<minnow-pagination>` lets people move between the pages of a long set of results: Previous, the
+`<gs-pagination>` lets people move between the pages of a long set of results: Previous, the
 first and last pages, the pages near the current one with "…" for the gaps, and Next. It builds a
 `<nav>` landmark named "Pagination" around a list of native links or buttons, marks the current
 page with `aria-current="page"`, and names each page "Page 3" while showing "3". There is no
@@ -12,30 +12,30 @@ Specification and design decisions: [`pagination.spec.md`](./pagination.spec.md)
 
 ```html
 <!-- example: hero -->
-<div class="mn-stack mn-gap--4 mn-width--full">
-  <ul class="mn-grid mn-grid--cols-4 mn-gap--2 mn-reset-list" role="list">
-    <li class="mn-stack mn-gap--1 mn-border mn-rounded--md" style="padding: 0.75rem">
+<div class="gs-stack gs-gap--4 gs-width--full">
+  <ul class="gs-grid gs-grid--cols-4 gs-gap--2 gs-reset-list" role="list">
+    <li class="gs-stack gs-gap--1 gs-border gs-rounded--md" style="padding: 0.75rem">
       <span>Coastal shell</span>
-      <span class="mn-fg--subtle mn-text--sm">$89</span>
+      <span class="gs-fg--subtle gs-text--sm">$89</span>
     </li>
-    <li class="mn-stack mn-gap--1 mn-border mn-rounded--md" style="padding: 0.75rem">
+    <li class="gs-stack gs-gap--1 gs-border gs-rounded--md" style="padding: 0.75rem">
       <span>Harbour parka</span>
-      <span class="mn-fg--subtle mn-text--sm">$140</span>
+      <span class="gs-fg--subtle gs-text--sm">$140</span>
     </li>
-    <li class="mn-stack mn-gap--1 mn-border mn-rounded--md" style="padding: 0.75rem">
+    <li class="gs-stack gs-gap--1 gs-border gs-rounded--md" style="padding: 0.75rem">
       <span>Deck smock</span>
-      <span class="mn-fg--subtle mn-text--sm">$65</span>
+      <span class="gs-fg--subtle gs-text--sm">$65</span>
     </li>
-    <li class="mn-stack mn-gap--1 mn-border mn-rounded--md" style="padding: 0.75rem">
+    <li class="gs-stack gs-gap--1 gs-border gs-rounded--md" style="padding: 0.75rem">
       <span>Light shell</span>
-      <span class="mn-fg--subtle mn-text--sm">$75</span>
+      <span class="gs-fg--subtle gs-text--sm">$75</span>
     </li>
   </ul>
-  <minnow-pagination label="Products" page="4" total-pages="20"></minnow-pagination>
-  <section class="mn-stack mn-gap--2">
+  <gs-pagination label="Products" page="4" total-pages="20"></gs-pagination>
+  <section class="gs-stack gs-gap--2">
     <strong>Reviews</strong>
     <p>★★★★☆ “Kept me dry in a force 6.” · Sam Rivera</p>
-    <minnow-pagination label="Reviews" compact page="2" total-pages="6"></minnow-pagination>
+    <gs-pagination label="Reviews" compact page="2" total-pages="6"></gs-pagination>
   </section>
 </div>
 ```
@@ -45,22 +45,17 @@ Specification and design decisions: [`pagination.spec.md`](./pagination.spec.md)
 With a bundler:
 
 ```js
-import 'minnow/pagination'; // registers <minnow-pagination>
+import 'gesso/pagination'; // registers <gs-pagination>
 ```
 
 **Links**, for pages the server renders: give `href` a URL with `{page}` where the number goes.
 Each page is a real link, and the next page load sets `page`.
 
 ```html
-<minnow-pagination
-  label="Search results"
-  page="3"
-  total-pages="20"
-  href="/search?q=owls&page={page}"
->
+<gs-pagination label="Search results" page="3" total-pages="20" href="/search?q=owls&page={page}">
   <a href="/search?q=owls&page=2">Previous</a>
   <a href="/search?q=owls&page=4">Next</a>
-</minnow-pagination>
+</gs-pagination>
 ```
 
 The two links inside are a fallback: they show until the script loads, and are all there is
@@ -68,13 +63,13 @@ without JavaScript. Once the element is defined they're hidden. Leave them out i
 them.
 
 **Buttons**, for results that change in place: leave out `href`. Choosing a page sets `page` and
-fires `minnow-select`; load the page's results there.
+fires `gs-select`; load the page's results there.
 
 ```html
-<minnow-pagination label="Orders" total-pages="12"></minnow-pagination>
+<gs-pagination label="Orders" total-pages="12"></gs-pagination>
 <script type="module">
-  const pages = document.querySelector('minnow-pagination');
-  pages.addEventListener('minnow-select', (event) => loadOrders(event.detail.page));
+  const pages = document.querySelector('gs-pagination');
+  pages.addEventListener('gs-select', (event) => loadOrders(event.detail.page));
 </script>
 ```
 
@@ -103,32 +98,32 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: buttons -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Orders</strong>
-  <ul class="mn-reset-list mn-stack mn-gap--2">
-    <li class="mn-split mn-align--center">
+  <ul class="gs-reset-list gs-stack gs-gap--2">
+    <li class="gs-split gs-align--center">
       <span>Order 1042</span>
-      <span class="mn-fg--subtle mn-text--sm">Sam Rivera</span>
+      <span class="gs-fg--subtle gs-text--sm">Sam Rivera</span>
       <span>$120.00</span>
     </li>
-    <li class="mn-split mn-align--center">
+    <li class="gs-split gs-align--center">
       <span>Order 1041</span>
-      <span class="mn-fg--subtle mn-text--sm">Ada Moreno</span>
+      <span class="gs-fg--subtle gs-text--sm">Ada Moreno</span>
       <span>$48.00</span>
     </li>
-    <li class="mn-split mn-align--center">
+    <li class="gs-split gs-align--center">
       <span>Order 1040</span>
-      <span class="mn-fg--subtle mn-text--sm">Grace Hopper</span>
+      <span class="gs-fg--subtle gs-text--sm">Grace Hopper</span>
       <span>$310.00</span>
     </li>
   </ul>
-  <p id="orders-shown" class="mn-fg--subtle mn-text--sm">Showing orders 1 to 10 of 120</p>
-  <minnow-pagination id="orders-pages" label="Orders" total-pages="12"></minnow-pagination>
+  <p id="orders-shown" class="gs-fg--subtle gs-text--sm">Showing orders 1 to 10 of 120</p>
+  <gs-pagination id="orders-pages" label="Orders" total-pages="12"></gs-pagination>
 </section>
 <script>
-  document.querySelector('#orders-pages').addEventListener('minnow-select', (event) => {
+  document.querySelector('#orders-pages').addEventListener('gs-select', (event) => {
     const first = (event.detail.page - 1) * 10 + 1;
     document.querySelector('#orders-shown').textContent =
       `Showing orders ${first} to ${first + 9} of 120`;
@@ -148,20 +143,15 @@ the number of items stays the same as the current page moves, so the controls do
 
 ```html
 <!-- example: range -->
-<div class="mn-stack mn-width--full">
-  <minnow-pagination label="Default" page="10" total-pages="40"></minnow-pagination>
-  <minnow-pagination
+<div class="gs-stack gs-width--full">
+  <gs-pagination label="Default" page="10" total-pages="40"></gs-pagination>
+  <gs-pagination
     label="More pages around the current one"
     page="10"
     total-pages="40"
     sibling-count="2"
-  ></minnow-pagination>
-  <minnow-pagination
-    label="Fewest items"
-    page="10"
-    total-pages="40"
-    sibling-count="0"
-  ></minnow-pagination>
+  ></gs-pagination>
+  <gs-pagination label="Fewest items" page="10" total-pages="40" sibling-count="0"></gs-pagination>
 </div>
 ```
 
@@ -172,10 +162,10 @@ numbers don't move. With fewer than two pages, nothing is shown at all.
 
 ```html
 <!-- example: ends -->
-<div class="mn-stack mn-width--full">
-  <minnow-pagination label="First page" page="1" total-pages="20"></minnow-pagination>
-  <minnow-pagination label="Last page" page="20" total-pages="20"></minnow-pagination>
-  <minnow-pagination label="Few pages" page="2" total-pages="3"></minnow-pagination>
+<div class="gs-stack gs-width--full">
+  <gs-pagination label="First page" page="1" total-pages="20"></gs-pagination>
+  <gs-pagination label="Last page" page="20" total-pages="20"></gs-pagination>
+  <gs-pagination label="Few pages" page="2" total-pages="3"></gs-pagination>
 </div>
 ```
 
@@ -187,26 +177,26 @@ phone.
 
 ```html
 <!-- example: compact -->
-<div class="mn-cluster mn-gap--4 mn-align--start mn-width--full">
+<div class="gs-cluster gs-gap--4 gs-align--start gs-width--full">
   <section
-    class="mn-stack mn-gap--3 mn-border mn-rounded--md"
+    class="gs-stack gs-gap--3 gs-border gs-rounded--md"
     style="inline-size: 20rem; max-inline-size: 100%; padding: 1rem"
   >
     <strong>Messages</strong>
-    <ul class="mn-reset-list mn-stack mn-gap--2">
-      <li class="mn-stack mn-gap--1">
+    <ul class="gs-reset-list gs-stack gs-gap--2">
+      <li class="gs-stack gs-gap--1">
         <span>Grace Hopper</span>
-        <span class="mn-fg--subtle mn-text--sm">Lamp posts on pontoon C</span>
+        <span class="gs-fg--subtle gs-text--sm">Lamp posts on pontoon C</span>
       </li>
-      <li class="mn-stack mn-gap--1">
+      <li class="gs-stack gs-gap--1">
         <span>Sam Rivera</span>
-        <span class="mn-fg--subtle mn-text--sm">Invoice for berth B12</span>
+        <span class="gs-fg--subtle gs-text--sm">Invoice for berth B12</span>
       </li>
     </ul>
-    <minnow-pagination label="Messages" compact page="3" total-pages="20"></minnow-pagination>
+    <gs-pagination label="Messages" compact page="3" total-pages="20"></gs-pagination>
   </section>
   <div style="inline-size: 20rem; max-inline-size: 100%">
-    <minnow-pagination label="In a narrow box" page="3" total-pages="20"></minnow-pagination>
+    <gs-pagination label="In a narrow box" page="3" total-pages="20"></gs-pagination>
   </div>
 </div>
 ```
@@ -218,8 +208,8 @@ second line only when it has to.
 
 ```html
 <!-- example: large -->
-<div class="mn-width--full">
-  <minnow-pagination label="Archive" page="1500" total-pages="3000"></minnow-pagination>
+<div class="gs-width--full">
+  <gs-pagination label="Archive" page="1500" total-pages="3000"></gs-pagination>
 </div>
 ```
 
@@ -227,27 +217,27 @@ second line only when it has to.
 
 ```html
 <!-- example: links -->
-<section class="mn-stack mn-gap--3 mn-width--full">
-  <div class="mn-stack mn-gap--1">
+<section class="gs-stack gs-gap--3 gs-width--full">
+  <div class="gs-stack gs-gap--1">
     <strong>winter berth</strong>
-    <span class="mn-fg--subtle mn-text--sm">Page 10 of 20 · 196 results</span>
+    <span class="gs-fg--subtle gs-text--sm">Page 10 of 20 · 196 results</span>
   </div>
-  <ul class="mn-reset-list mn-stack mn-gap--3">
-    <li class="mn-stack mn-gap--1">
+  <ul class="gs-reset-list gs-stack gs-gap--3">
+    <li class="gs-stack gs-gap--1">
       <a href="#">Winter berthing rates</a>
-      <span class="mn-fg--subtle mn-text--sm">harbourline.example/rates</span>
+      <span class="gs-fg--subtle gs-text--sm">harbourline.example/rates</span>
     </li>
-    <li class="mn-stack mn-gap--1">
+    <li class="gs-stack gs-gap--1">
       <a href="#">Lifting out for the winter</a>
-      <span class="mn-fg--subtle mn-text--sm">harbourline.example/lift-out</span>
+      <span class="gs-fg--subtle gs-text--sm">harbourline.example/lift-out</span>
     </li>
   </ul>
-  <minnow-pagination
+  <gs-pagination
     label="Search results"
     page="10"
     total-pages="20"
     href="#search-page-{page}"
-  ></minnow-pagination>
+  ></gs-pagination>
 </section>
 ```
 
@@ -257,25 +247,25 @@ page still links to itself.
 
 ### With a router
 
-In a single-page app, cancel `minnow-before-select` and let the router go to `event.detail.href`.
+In a single-page app, cancel `gs-before-select` and let the router go to `event.detail.href`.
 Then set `page` yourself. Setting it in code fires nothing and announces nothing: show the new
 results and say so as your router does for any page change.
 
 ```html
 <!-- example: router -->
-<div class="mn-width--full">
-  <minnow-pagination
+<div class="gs-width--full">
+  <gs-pagination
     id="article-pages"
     label="Articles"
     page="2"
     total-pages="8"
     href="#articles-{page}"
-  ></minnow-pagination>
+  ></gs-pagination>
 </div>
 <script>
   {
     const pages = document.querySelector('#article-pages');
-    pages.addEventListener('minnow-before-select', (event) => {
+    pages.addEventListener('gs-before-select', (event) => {
       event.preventDefault(); // the browser doesn't follow the link
       history.pushState(null, '', event.detail.href);
       pages.page = event.detail.page;
@@ -292,19 +282,19 @@ people can still open a page in a new tab.
 `label` names the landmark: give each pagination on a page its own ("Search results", "Comments").
 `previous-label` and `next-label` replace the names of Previous and Next. The `pageFormatter` and
 `summaryFormatter` properties word each page's name and the "Page 3 of 20" text. To translate
-every Minnow component at once, register a translation instead ([Localization](/localization/)).
+every Gesso component at once, register a translation instead ([Localization](/localization/)).
 
 ```html
 <!-- example: words -->
-<div class="mn-width--full">
-  <minnow-pagination
+<div class="gs-width--full">
+  <gs-pagination
     id="comment-pages"
     label="Comments"
     page="2"
     total-pages="6"
     previous-label="Previous: older comments"
     next-label="Next: newer comments"
-  ></minnow-pagination>
+  ></gs-pagination>
 </div>
 <script>
   {
@@ -326,32 +316,29 @@ When choosing a page should take people to the new results, move focus there you
 
 ```html
 <!-- example: quiet -->
-<section class="mn-stack mn-gap--3 mn-width--full">
+<section class="gs-stack gs-gap--3 gs-width--full">
   <h3 id="photos-heading" tabindex="-1">Photos, page 1</h3>
-  <div class="mn-grid mn-grid--cols-4 mn-gap--2" aria-hidden="true">
+  <div class="gs-grid gs-grid--cols-4 gs-gap--2" aria-hidden="true">
+    <div class="gs-rounded--md" style="block-size: 4rem; background: var(--gs-color-info-bg)"></div>
     <div
-      class="mn-rounded--md"
-      style="block-size: 4rem; background: var(--minnow-color-info-bg)"
+      class="gs-rounded--md"
+      style="block-size: 4rem; background: var(--gs-color-success-bg)"
     ></div>
     <div
-      class="mn-rounded--md"
-      style="block-size: 4rem; background: var(--minnow-color-success-bg)"
+      class="gs-rounded--md"
+      style="block-size: 4rem; background: var(--gs-color-warning-bg)"
     ></div>
     <div
-      class="mn-rounded--md"
-      style="block-size: 4rem; background: var(--minnow-color-warning-bg)"
-    ></div>
-    <div
-      class="mn-rounded--md"
-      style="block-size: 4rem; background: var(--minnow-color-border-subtle)"
+      class="gs-rounded--md"
+      style="block-size: 4rem; background: var(--gs-color-border-subtle)"
     ></div>
   </div>
-  <minnow-pagination id="photo-pages" label="Photos" total-pages="9" quiet></minnow-pagination>
+  <gs-pagination id="photo-pages" label="Photos" total-pages="9" quiet></gs-pagination>
 </section>
 <script>
   {
     const heading = document.querySelector('#photos-heading');
-    document.querySelector('#photo-pages').addEventListener('minnow-select', (event) => {
+    document.querySelector('#photo-pages').addEventListener('gs-select', (event) => {
       heading.textContent = `Photos, page ${event.detail.page}`;
       heading.focus();
     });
@@ -361,31 +348,26 @@ When choosing a page should take people to the new results, move focus there you
 
 ### Theming
 
-Set the `--minnow-pagination-*` tokens on the element, or use `::part()` for anything they don't
+Set the `--gs-pagination-*` tokens on the element, or use `::part()` for anything they don't
 cover.
 
 ```html
 <!-- example: theming -->
 <style>
   .round-pages {
-    --minnow-pagination-gap: var(--minnow-space-2);
-    --minnow-pagination-item-radius: var(--minnow-radius-full);
-    --minnow-pagination-current-bg: var(--minnow-color-text);
-    --minnow-pagination-current-border-color: var(--minnow-color-text);
-    --minnow-pagination-current-color: var(--minnow-color-surface);
+    --gs-pagination-gap: var(--gs-space-2);
+    --gs-pagination-item-radius: var(--gs-radius-full);
+    --gs-pagination-current-bg: var(--gs-color-text);
+    --gs-pagination-current-border-color: var(--gs-color-text);
+    --gs-pagination-current-color: var(--gs-color-surface);
   }
   .round-pages::part(previous),
   .round-pages::part(next) {
     text-decoration-line: underline;
   }
 </style>
-<div class="mn-width--full">
-  <minnow-pagination
-    class="round-pages"
-    label="Themed"
-    page="5"
-    total-pages="12"
-  ></minnow-pagination>
+<div class="gs-width--full">
+  <gs-pagination class="round-pages" label="Themed" page="5" total-pages="12"></gs-pagination>
 </div>
 ```
 
@@ -427,7 +409,7 @@ complete reference. Summary:
 | `summaryFormatter` | none             | `(page: string, total: string) => string` | locale: `pageOf`       | The compact text and the status.                                            |
 | `quiet`            | `quiet`          | `boolean`                                 | `false`                | Button mode: no status after a page change.                                 |
 
-Events: `minnow-before-select` (cancelable) and then `minnow-select`, both with
+Events: `gs-before-select` (cancelable) and then `gs-select`, both with
 `detail: { page, previousPage, href }`, bubbling and composed, after a user's choice of another
 page; never for the current page, a modified click, a canceled `click`, or `page` set in code.
 No methods and no slots (light-DOM children are a no-script fallback). Parts: `base`, `list`,
@@ -462,7 +444,7 @@ states: `:state(link)`, `:state(first)`, `:state(last)`.
 - **The links are rendered inside the element**, so they aren't in `document.links`, and they
   need JavaScript; give server-rendered pages a fallback Previous and Next as children. Link
   features you'd add to your own `<a>` (`target`, `download`, a router's link element) aren't
-  available; use `minnow-before-select` for a router.
+  available; use `gs-before-select` for a router.
 - **A link click whose propagation a page listener stopped** fires no events, because the browser
   is already following the link and it can't be canceled.
 - **No "jump to page" field and no page-size picker:** put an [Input](/components/input/) or a

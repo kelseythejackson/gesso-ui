@@ -1,13 +1,13 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-alert. Every value is a component token with a semantic fallback from
+ * Styles for gs-alert. Every value is a component token with a semantic fallback from
  * src/tokens/tokens.css (CLAUDE.md section 4); system colors appear only as token values inside
  * the forced-colors block. Logical properties only, so the icon sits at the inline start.
  *
- * Variants: each sets private `--_minnow-alert-tone-*` properties to its semantic tone tokens
- * (`--minnow-color-<tone>-bg / -fg / -border / -icon`, decision J); the component tokens
- * (`--minnow-alert-bg`, ...) win over them. An unknown variant uses the info tone, as its icon
+ * Variants: each sets private `--_gs-alert-tone-*` properties to its semantic tone tokens
+ * (`--gs-color-<tone>-bg / -fg / -border / -icon`, decision J); the component tokens
+ * (`--gs-alert-bg`, ...) win over them. An unknown variant uses the info tone, as its icon
  * does. The tone isn't shown by color alone: each variant's icon has a different shape.
  *
  * Motion: none. The reveal (decision D) is one frame of `hidden`, not an animation.
@@ -17,10 +17,10 @@ import { css } from 'lit';
  */
 export const styles = css`
   :host {
-    --_minnow-alert-tone-bg: var(--minnow-color-info-bg);
-    --_minnow-alert-tone-fg: var(--minnow-color-info-fg);
-    --_minnow-alert-tone-border: var(--minnow-color-info-border);
-    --_minnow-alert-tone-icon: var(--minnow-color-info-icon);
+    --_gs-alert-tone-bg: var(--gs-color-info-bg);
+    --_gs-alert-tone-fg: var(--gs-color-info-fg);
+    --_gs-alert-tone-border: var(--gs-color-info-border);
+    --_gs-alert-tone-icon: var(--gs-color-info-icon);
     display: block;
   }
 
@@ -29,37 +29,36 @@ export const styles = css`
   }
 
   :host([variant='success']) {
-    --_minnow-alert-tone-bg: var(--minnow-color-success-bg);
-    --_minnow-alert-tone-fg: var(--minnow-color-success-fg);
-    --_minnow-alert-tone-border: var(--minnow-color-success-border);
-    --_minnow-alert-tone-icon: var(--minnow-color-success-icon);
+    --_gs-alert-tone-bg: var(--gs-color-success-bg);
+    --_gs-alert-tone-fg: var(--gs-color-success-fg);
+    --_gs-alert-tone-border: var(--gs-color-success-border);
+    --_gs-alert-tone-icon: var(--gs-color-success-icon);
   }
 
   :host([variant='warning']) {
-    --_minnow-alert-tone-bg: var(--minnow-color-warning-bg);
-    --_minnow-alert-tone-fg: var(--minnow-color-warning-fg);
-    --_minnow-alert-tone-border: var(--minnow-color-warning-border);
-    --_minnow-alert-tone-icon: var(--minnow-color-warning-icon);
+    --_gs-alert-tone-bg: var(--gs-color-warning-bg);
+    --_gs-alert-tone-fg: var(--gs-color-warning-fg);
+    --_gs-alert-tone-border: var(--gs-color-warning-border);
+    --_gs-alert-tone-icon: var(--gs-color-warning-icon);
   }
 
   :host([variant='danger']) {
-    --_minnow-alert-tone-bg: var(--minnow-color-danger-bg);
-    --_minnow-alert-tone-fg: var(--minnow-color-danger-fg);
-    --_minnow-alert-tone-border: var(--minnow-color-danger-border);
-    --_minnow-alert-tone-icon: var(--minnow-color-danger-icon);
+    --_gs-alert-tone-bg: var(--gs-color-danger-bg);
+    --_gs-alert-tone-fg: var(--gs-color-danger-fg);
+    --_gs-alert-tone-border: var(--gs-color-danger-border);
+    --_gs-alert-tone-icon: var(--gs-color-danger-icon);
   }
 
   [part='base'] {
     display: flex;
     align-items: flex-start;
-    gap: var(--minnow-alert-gap, var(--minnow-space-3));
+    gap: var(--gs-alert-gap, var(--gs-space-3));
     box-sizing: border-box;
-    padding: var(--minnow-alert-padding, var(--minnow-space-4));
-    border: var(--minnow-border-width) solid
-      var(--minnow-alert-border-color, var(--_minnow-alert-tone-border));
-    border-radius: var(--minnow-alert-radius, var(--minnow-radius-panel));
-    background-color: var(--minnow-alert-bg, var(--_minnow-alert-tone-bg));
-    color: var(--minnow-alert-fg, var(--_minnow-alert-tone-fg));
+    padding: var(--gs-alert-padding, var(--gs-space-4));
+    border: var(--gs-border-width) solid var(--gs-alert-border-color, var(--_gs-alert-tone-border));
+    border-radius: var(--gs-alert-radius, var(--gs-radius-panel));
+    background-color: var(--gs-alert-bg, var(--_gs-alert-tone-bg));
+    color: var(--gs-alert-fg, var(--_gs-alert-tone-fg));
   }
 
   /* The icon sits on the first line of text: its box is one line tall. */
@@ -68,19 +67,19 @@ export const styles = css`
     place-items: center;
     flex: none;
     block-size: 1lh;
-    color: var(--minnow-alert-icon-color, var(--_minnow-alert-tone-icon));
+    color: var(--gs-alert-icon-color, var(--_gs-alert-tone-icon));
   }
 
   [part='icon'] svg,
   [part='icon'] ::slotted(svg) {
     display: block;
-    inline-size: var(--minnow-control-size);
-    block-size: var(--minnow-control-size);
+    inline-size: var(--gs-control-size);
+    block-size: var(--gs-control-size);
   }
 
   [part='content'] {
     flex: 1 1 auto;
-    min-inline-size: var(--minnow-space-0);
+    min-inline-size: var(--gs-space-0);
   }
 
   [part='content'][hidden],
@@ -89,13 +88,13 @@ export const styles = css`
   }
 
   [part='heading'] {
-    font-weight: var(--minnow-font-weight-strong);
+    font-weight: var(--gs-font-weight-strong);
   }
 
   @media (forced-colors: active) {
     :host {
-      --minnow-alert-border-color: CanvasText;
-      --minnow-alert-icon-color: CanvasText;
+      --gs-alert-border-color: CanvasText;
+      --gs-alert-icon-color: CanvasText;
     }
   }
 `;

@@ -1,11 +1,11 @@
 # Radio Group
 
-`<minnow-radio-group>` lets people pick one option from a short set: a size, a delivery speed, a
+`<gs-radio-group>` lets people pick one option from a short set: a size, a delivery speed, a
 billing plan. It implements the
 [WAI-ARIA APG Radio Group pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) with native
-`<input type="radio">` elements, one for each `<minnow-radio>` inside it, rendered in the group's
+`<input type="radio">` elements, one for each `<gs-radio>` inside it, rendered in the group's
 own fieldset. So the browser provides the radio role, the checked state, "2 of 3", Space, and
-validity; Minnow makes the arrow keys wrap in every browser. It takes part in forms like a set of
+validity; Gesso makes the arrow keys wrap in every browser. It takes part in forms like a set of
 native radios with one `name`.
 
 Specification and design decisions: [`radio-group.spec.md`](./radio-group.spec.md).
@@ -13,22 +13,22 @@ Specification and design decisions: [`radio-group.spec.md`](./radio-group.spec.m
 ```html
 <!-- example: hero -->
 <div
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Checkout</strong>
-  <minnow-radio-group
+  <gs-radio-group
     id="delivery"
     name="shipping"
     label="Delivery"
     hint="Orders placed before 2 pm ship today."
   >
-    <minnow-radio value="standard" checked hint="3 to 5 working days. Free.">Standard</minnow-radio>
-    <minnow-radio value="express" hint="Next working day. $4.95.">Express</minnow-radio>
-    <minnow-radio value="collect" hint="Ready in two hours.">Collect in store</minnow-radio>
-  </minnow-radio-group>
+    <gs-radio value="standard" checked hint="3 to 5 working days. Free.">Standard</gs-radio>
+    <gs-radio value="express" hint="Next working day. $4.95.">Express</gs-radio>
+    <gs-radio value="collect" hint="Ready in two hours.">Collect in store</gs-radio>
+  </gs-radio-group>
   <div
-    class="mn-split mn-border"
+    class="gs-split gs-border"
     style="border-inline: 0; border-block-end: 0; padding-block-start: 0.75rem"
   >
     <span>Total</span>
@@ -51,15 +51,15 @@ Specification and design decisions: [`radio-group.spec.md`](./radio-group.spec.m
 With a bundler:
 
 ```js
-import 'minnow/radio-group'; // registers <minnow-radio-group> and <minnow-radio>
+import 'gesso/radio-group'; // registers <gs-radio-group> and <gs-radio>
 ```
 
 ```html
-<minnow-radio-group name="size" label="Size">
-  <minnow-radio value="s">Small</minnow-radio>
-  <minnow-radio value="m" checked>Medium</minnow-radio>
-  <minnow-radio value="l">Large</minnow-radio>
-</minnow-radio-group>
+<gs-radio-group name="size" label="Size">
+  <gs-radio value="s">Small</gs-radio>
+  <gs-radio value="m" checked>Medium</gs-radio>
+  <gs-radio value="l">Large</gs-radio>
+</gs-radio-group>
 ```
 
 The group's `label` is its visible name, shown as the fieldset's legend; use the `label` slot for
@@ -87,18 +87,18 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: default -->
 <div
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-stack mn-gap--1">
+  <div class="gs-stack gs-gap--1">
     <strong>Fender, cylinder</strong>
-    <span class="mn-fg--subtle">From $24.00</span>
+    <span class="gs-fg--subtle">From $24.00</span>
   </div>
-  <minnow-radio-group name="size" label="Size" orientation="horizontal">
-    <minnow-radio value="s">Small</minnow-radio>
-    <minnow-radio value="m" checked>Medium</minnow-radio>
-    <minnow-radio value="l">Large</minnow-radio>
-  </minnow-radio-group>
+  <gs-radio-group name="size" label="Size" orientation="horizontal">
+    <gs-radio value="s">Small</gs-radio>
+    <gs-radio value="m" checked>Medium</gs-radio>
+    <gs-radio value="l">Large</gs-radio>
+  </gs-radio-group>
 </div>
 ```
 
@@ -109,10 +109,10 @@ arrow keys work the same either way. Keep rows short: two to four radios with sh
 
 ```html
 <!-- example: horizontal -->
-<minnow-radio-group name="answer" label="Was this page helpful?" orientation="horizontal">
-  <minnow-radio value="yes">Yes</minnow-radio>
-  <minnow-radio value="no">No</minnow-radio>
-</minnow-radio-group>
+<gs-radio-group name="answer" label="Was this page helpful?" orientation="horizontal">
+  <gs-radio value="yes">Yes</gs-radio>
+  <gs-radio value="no">No</gs-radio>
+</gs-radio-group>
 ```
 
 ### None checked at the start
@@ -122,11 +122,11 @@ Leave every radio unchecked when people must make a choice rather than accept a 
 
 ```html
 <!-- example: none-checked -->
-<minnow-radio-group name="contact" label="How should we contact you?" required>
-  <minnow-radio value="email">Email</minnow-radio>
-  <minnow-radio value="phone">Phone</minnow-radio>
-  <minnow-radio value="post">Post</minnow-radio>
-</minnow-radio-group>
+<gs-radio-group name="contact" label="How should we contact you?" required>
+  <gs-radio value="email">Email</gs-radio>
+  <gs-radio value="phone">Phone</gs-radio>
+  <gs-radio value="post">Post</gs-radio>
+</gs-radio-group>
 ```
 
 ### A hint, and hints on radios
@@ -136,11 +136,11 @@ line under its label and describes that radio only. Use the `hint` slot for mark
 
 ```html
 <!-- example: hints -->
-<minnow-radio-group name="delivery" label="Delivery" hint="Orders placed before 2 pm ship today.">
-  <minnow-radio value="standard" checked hint="3 to 5 working days. Free.">Standard</minnow-radio>
-  <minnow-radio value="express" hint="Next working day. £4.95.">Express</minnow-radio>
-  <minnow-radio value="collect" disabled hint="Back next week.">Collect in store</minnow-radio>
-</minnow-radio-group>
+<gs-radio-group name="delivery" label="Delivery" hint="Orders placed before 2 pm ship today.">
+  <gs-radio value="standard" checked hint="3 to 5 working days. Free.">Standard</gs-radio>
+  <gs-radio value="express" hint="Next working day. £4.95.">Express</gs-radio>
+  <gs-radio value="collect" disabled hint="Back next week.">Collect in store</gs-radio>
+</gs-radio-group>
 ```
 
 ### Markup in labels
@@ -150,11 +150,11 @@ A radio's content can hold markup; keep it to text formatting. When a radio has 
 
 ```html
 <!-- example: markup -->
-<minnow-radio-group name="plan">
+<gs-radio-group name="plan">
   <span slot="label">Billing <strong>plan</strong></span>
-  <minnow-radio value="annual"><strong>Annual</strong>, two months free</minnow-radio>
-  <minnow-radio value="monthly" label="Monthly" checked></minnow-radio>
-</minnow-radio-group>
+  <gs-radio value="annual"><strong>Annual</strong>, two months free</gs-radio>
+  <gs-radio value="monthly" label="Monthly" checked></gs-radio>
+</gs-radio-group>
 ```
 
 ### No visible label
@@ -164,24 +164,24 @@ it stays the group's name.
 
 ```html
 <!-- example: hide-label -->
-<div class="mn-stack mn-gap--3 mn-width--full">
-  <div class="mn-split mn-align--center">
+<div class="gs-stack gs-gap--3 gs-width--full">
+  <div class="gs-split gs-align--center">
     <h3 style="margin: 0">Sort results</h3>
-    <minnow-radio-group name="sort" label="Sort results" hide-label orientation="horizontal">
-      <minnow-radio value="relevance" checked>Relevance</minnow-radio>
-      <minnow-radio value="newest">Newest</minnow-radio>
-      <minnow-radio value="price">Price</minnow-radio>
-    </minnow-radio-group>
+    <gs-radio-group name="sort" label="Sort results" hide-label orientation="horizontal">
+      <gs-radio value="relevance" checked>Relevance</gs-radio>
+      <gs-radio value="newest">Newest</gs-radio>
+      <gs-radio value="price">Price</gs-radio>
+    </gs-radio-group>
   </div>
-  <ul class="mn-reset-list mn-stack mn-gap--2">
-    <li class="mn-split mn-border mn-rounded--md" style="padding: 0.75rem 1rem">
-      <strong>Berth B12</strong><span class="mn-fg--subtle">12 m · $42/night</span>
+  <ul class="gs-reset-list gs-stack gs-gap--2">
+    <li class="gs-split gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
+      <strong>Berth B12</strong><span class="gs-fg--subtle">12 m · $42/night</span>
     </li>
-    <li class="mn-split mn-border mn-rounded--md" style="padding: 0.75rem 1rem">
-      <strong>Berth C3</strong><span class="mn-fg--subtle">10 m · $36/night</span>
+    <li class="gs-split gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
+      <strong>Berth C3</strong><span class="gs-fg--subtle">10 m · $36/night</span>
     </li>
-    <li class="mn-split mn-border mn-rounded--md" style="padding: 0.75rem 1rem">
-      <strong>Berth A7</strong><span class="mn-fg--subtle">14 m · $55/night</span>
+    <li class="gs-split gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
+      <strong>Berth A7</strong><span class="gs-fg--subtle">14 m · $55/night</span>
     </li>
   </ul>
 </div>
@@ -194,16 +194,16 @@ radio, leaves the Tab order, and isn't submitted; so does a `<fieldset disabled>
 
 ```html
 <!-- example: disabled -->
-<div class="mn-stack">
-  <minnow-radio-group name="seat" label="Seat">
-    <minnow-radio value="aisle" checked>Aisle</minnow-radio>
-    <minnow-radio value="window" disabled>Window (sold out)</minnow-radio>
-    <minnow-radio value="middle">Middle</minnow-radio>
-  </minnow-radio-group>
-  <minnow-radio-group name="meal" label="Meal" disabled>
-    <minnow-radio value="standard" checked>Standard</minnow-radio>
-    <minnow-radio value="vegetarian">Vegetarian</minnow-radio>
-  </minnow-radio-group>
+<div class="gs-stack">
+  <gs-radio-group name="seat" label="Seat">
+    <gs-radio value="aisle" checked>Aisle</gs-radio>
+    <gs-radio value="window" disabled>Window (sold out)</gs-radio>
+    <gs-radio value="middle">Middle</gs-radio>
+  </gs-radio-group>
+  <gs-radio-group name="meal" label="Meal" disabled>
+    <gs-radio value="standard" checked>Standard</gs-radio>
+    <gs-radio value="vegetarian">Vegetarian</gs-radio>
+  </gs-radio-group>
 </div>
 ```
 
@@ -215,10 +215,10 @@ keeps the form from submitting until you clear it.
 
 ```html
 <!-- example: error -->
-<minnow-radio-group name="room" label="Room" error="That room was just booked. Pick another.">
-  <minnow-radio value="single">Single</minnow-radio>
-  <minnow-radio value="double">Double</minnow-radio>
-</minnow-radio-group>
+<gs-radio-group name="room" label="Room" error="That room was just booked. Pick another.">
+  <gs-radio value="single">Single</gs-radio>
+  <gs-radio value="double">Double</gs-radio>
+</gs-radio-group>
 ```
 
 ### In a form
@@ -229,15 +229,15 @@ radio marked `checked`.
 
 ```html
 <!-- example: form -->
-<form id="order" class="mn-stack">
-  <minnow-radio-group name="size" label="Size" required>
-    <minnow-radio value="s">Small</minnow-radio>
-    <minnow-radio value="m">Medium</minnow-radio>
-    <minnow-radio value="l">Large</minnow-radio>
-  </minnow-radio-group>
-  <div class="mn-cluster">
-    <minnow-button type="submit">Order</minnow-button>
-    <minnow-button type="reset">Reset</minnow-button>
+<form id="order" class="gs-stack">
+  <gs-radio-group name="size" label="Size" required>
+    <gs-radio value="s">Small</gs-radio>
+    <gs-radio value="m">Medium</gs-radio>
+    <gs-radio value="l">Large</gs-radio>
+  </gs-radio-group>
+  <div class="gs-cluster">
+    <gs-button type="submit">Order</gs-button>
+    <gs-button type="reset">Reset</gs-button>
   </div>
 </form>
 <output id="order-result"></output>
@@ -261,11 +261,11 @@ radio marked `checked`.
 
 ```html
 <!-- example: change-event -->
-<minnow-radio-group id="theme" name="theme" label="Theme" orientation="horizontal">
-  <minnow-radio value="light" checked>Light</minnow-radio>
-  <minnow-radio value="dark">Dark</minnow-radio>
-  <minnow-radio value="system">Match my device</minnow-radio>
-</minnow-radio-group>
+<gs-radio-group id="theme" name="theme" label="Theme" orientation="horizontal">
+  <gs-radio value="light" checked>Light</gs-radio>
+  <gs-radio value="dark">Dark</gs-radio>
+  <gs-radio value="system">Match my device</gs-radio>
+</gs-radio-group>
 <p id="theme-status">Theme: light.</p>
 <script>
   {
@@ -279,23 +279,23 @@ radio marked `checked`.
 
 ### Theming with tokens
 
-Each `--minnow-radio-group-*` token falls back to the matching `--minnow-checkbox-*` token, so a
+Each `--gs-radio-group-*` token falls back to the matching `--gs-checkbox-*` token, so a
 Checkbox theme covers radios too. Set radio-group tokens to style radios on their own.
 
 ```html
 <!-- example: theming-tokens -->
 <style>
   .eco {
-    --minnow-radio-group-bg-checked: #15803d;
-    --minnow-radio-group-bg-checked-hover: #166534;
-    --minnow-radio-group-control-size: 1.25rem;
-    --minnow-radio-group-row-gap: 0.75rem;
+    --gs-radio-group-bg-checked: #15803d;
+    --gs-radio-group-bg-checked-hover: #166534;
+    --gs-radio-group-control-size: 1.25rem;
+    --gs-radio-group-row-gap: 0.75rem;
   }
 </style>
-<minnow-radio-group class="eco" name="shipping" label="Shipping">
-  <minnow-radio value="ground" checked>Ground, lowest emissions</minnow-radio>
-  <minnow-radio value="air">Air</minnow-radio>
-</minnow-radio-group>
+<gs-radio-group class="eco" name="shipping" label="Shipping">
+  <gs-radio value="ground" checked>Ground, lowest emissions</gs-radio>
+  <gs-radio value="air">Air</gs-radio>
+</gs-radio-group>
 ```
 
 When you change colors, check that the dot has at least 3:1 against the checked fill, and the
@@ -308,19 +308,19 @@ Use `::part` for properties no token covers.
 ```html
 <!-- example: theming-parts -->
 <style>
-  minnow-radio-group.cards::part(radio) {
+  gs-radio-group.cards::part(radio) {
     padding: 0.5rem 0.75rem;
-    border: 1px solid var(--minnow-color-border);
-    border-radius: var(--minnow-radius-box);
+    border: 1px solid var(--gs-color-border);
+    border-radius: var(--gs-radius-box);
   }
-  minnow-radio-group.cards::part(label) {
-    font-weight: var(--minnow-font-weight-strong);
+  gs-radio-group.cards::part(label) {
+    font-weight: var(--gs-font-weight-strong);
   }
 </style>
-<minnow-radio-group class="cards" name="speed" label="Speed" orientation="horizontal">
-  <minnow-radio value="std" checked>Standard</minnow-radio>
-  <minnow-radio value="fast">Fast</minnow-radio>
-</minnow-radio-group>
+<gs-radio-group class="cards" name="speed" label="Speed" orientation="horizontal">
+  <gs-radio value="std" checked>Standard</gs-radio>
+  <gs-radio value="fast">Fast</gs-radio>
+</gs-radio-group>
 ```
 
 ## Keyboard
@@ -343,7 +343,7 @@ settings, radios aren't Tab stops (Safari's own setting, as for native radios).
 The Custom Elements Manifest (`custom-elements.json`, from `npm run docs:manifest`) is the
 complete reference. Summary:
 
-### `<minnow-radio-group>`
+### `<gs-radio-group>`
 
 | Property            | Attribute     | Type                      | Default      | Description                                                                                   |
 | ------------------- | ------------- | ------------------------- | ------------ | --------------------------------------------------------------------------------------------- |
@@ -365,7 +365,7 @@ complete reference. Summary:
 Methods: `focus()` (the checked radio, else the first enabled one), `blur()`, `checkValidity()`,
 `reportValidity()`, `setCustomValidity(message)`.
 
-### `<minnow-radio>`
+### `<gs-radio>`
 
 | Property   | Attribute  | Type                  | Default     | Description                                                            |
 | ---------- | ---------- | --------------------- | ----------- | ---------------------------------------------------------------------- |
@@ -375,7 +375,7 @@ Methods: `focus()` (the checked radio, else the first enabled one), `blur()`, `c
 | `label`    | `label`    | `string \| undefined` | `undefined` | The label as text, when the radio has no content.                      |
 | `hint`     | `hint`     | `string \| undefined` | `undefined` | A line under the label that describes this radio.                      |
 
-A `<minnow-radio>` has no shadow root or styles of its own: it's shown inside the group.
+A `<gs-radio>` has no shadow root or styles of its own: it's shown inside the group.
 
 ### Events
 
@@ -388,11 +388,11 @@ Native `click`, `focus`, `blur`, `keydown`, and `invalid` pass through.
 
 ### Slots
 
-| Slot      | Description                                                             |
-| --------- | ----------------------------------------------------------------------- |
-| (default) | The `<minnow-radio>` elements; each one's content is shown as its label |
-| `label`   | The group's label, for markup; wins over the `label` attribute          |
-| `hint`    | The group's hint, for markup; wins over the `hint` attribute            |
+| Slot      | Description                                                         |
+| --------- | ------------------------------------------------------------------- |
+| (default) | The `<gs-radio>` elements; each one's content is shown as its label |
+| `label`   | The group's label, for markup; wins over the `label` attribute      |
+| `hint`    | The group's hint, for markup; wins over the `hint` attribute        |
 
 ### Parts
 
@@ -411,29 +411,29 @@ Native `click`, `focus`, `blur`, `keydown`, and `invalid` pass through.
 
 ### CSS custom properties
 
-| Token                                        | Falls back to                                                        |
-| -------------------------------------------- | -------------------------------------------------------------------- |
-| `--minnow-radio-group-control-size`          | `--minnow-checkbox-size`, then `--minnow-control-size`               |
-| `--minnow-radio-group-indicator-size`        | half the circle                                                      |
-| `--minnow-radio-group-border-width`          | `--minnow-checkbox-border-width`, then `--minnow-border-width`       |
-| `--minnow-radio-group-border-color`          | `--minnow-checkbox-border-color`, then `--minnow-color-border`       |
-| `--minnow-radio-group-border-color-hover`    | `--minnow-checkbox-border-color-hover`, then action background       |
-| `--minnow-radio-group-bg`                    | `--minnow-checkbox-bg`, then `--minnow-color-surface`                |
-| `--minnow-radio-group-bg-checked`            | `--minnow-checkbox-bg-checked`, then `--minnow-color-action-bg`      |
-| `--minnow-radio-group-bg-checked-hover`      | `--minnow-checkbox-bg-checked-hover`, then action hover background   |
-| `--minnow-radio-group-indicator-color`       | `--minnow-checkbox-indicator-color`, then `--minnow-color-action-fg` |
-| `--minnow-radio-group-fg`                    | `--minnow-checkbox-fg`, then `--minnow-color-text`                   |
-| `--minnow-radio-group-border-color-disabled` | `--minnow-checkbox-border-color-disabled`, then disabled text        |
-| `--minnow-radio-group-bg-disabled`           | `--minnow-checkbox-bg-disabled`, then disabled background            |
-| `--minnow-radio-group-fg-disabled`           | `--minnow-checkbox-fg-disabled`, then disabled text                  |
-| `--minnow-radio-group-gap`                   | `--minnow-checkbox-gap`, then `--minnow-space-2`                     |
-| `--minnow-radio-group-row-gap`               | `--minnow-space-2`                                                   |
-| `--minnow-radio-group-min-size`              | `--minnow-checkbox-min-size`, then `--minnow-target-size-min`        |
-| `--minnow-radio-group-hint-fg`               | `--minnow-color-text-subtle`                                         |
-| `--minnow-radio-group-error-fg`              | `--minnow-color-danger-icon`                                         |
-| `--minnow-radio-group-focus-ring-color`      | `--minnow-checkbox-focus-ring-color`, then the focus ring color      |
-| `--minnow-radio-group-focus-ring-width`      | `--minnow-checkbox-focus-ring-width`, then the focus ring width      |
-| `--minnow-radio-group-focus-ring-offset`     | `--minnow-checkbox-focus-ring-offset`, then the focus ring offset    |
+| Token                                    | Falls back to                                                  |
+| ---------------------------------------- | -------------------------------------------------------------- |
+| `--gs-radio-group-control-size`          | `--gs-checkbox-size`, then `--gs-control-size`                 |
+| `--gs-radio-group-indicator-size`        | half the circle                                                |
+| `--gs-radio-group-border-width`          | `--gs-checkbox-border-width`, then `--gs-border-width`         |
+| `--gs-radio-group-border-color`          | `--gs-checkbox-border-color`, then `--gs-color-border`         |
+| `--gs-radio-group-border-color-hover`    | `--gs-checkbox-border-color-hover`, then action background     |
+| `--gs-radio-group-bg`                    | `--gs-checkbox-bg`, then `--gs-color-surface`                  |
+| `--gs-radio-group-bg-checked`            | `--gs-checkbox-bg-checked`, then `--gs-color-action-bg`        |
+| `--gs-radio-group-bg-checked-hover`      | `--gs-checkbox-bg-checked-hover`, then action hover background |
+| `--gs-radio-group-indicator-color`       | `--gs-checkbox-indicator-color`, then `--gs-color-action-fg`   |
+| `--gs-radio-group-fg`                    | `--gs-checkbox-fg`, then `--gs-color-text`                     |
+| `--gs-radio-group-border-color-disabled` | `--gs-checkbox-border-color-disabled`, then disabled text      |
+| `--gs-radio-group-bg-disabled`           | `--gs-checkbox-bg-disabled`, then disabled background          |
+| `--gs-radio-group-fg-disabled`           | `--gs-checkbox-fg-disabled`, then disabled text                |
+| `--gs-radio-group-gap`                   | `--gs-checkbox-gap`, then `--gs-space-2`                       |
+| `--gs-radio-group-row-gap`               | `--gs-space-2`                                                 |
+| `--gs-radio-group-min-size`              | `--gs-checkbox-min-size`, then `--gs-target-size-min`          |
+| `--gs-radio-group-hint-fg`               | `--gs-color-text-subtle`                                       |
+| `--gs-radio-group-error-fg`              | `--gs-color-danger-icon`                                       |
+| `--gs-radio-group-focus-ring-color`      | `--gs-checkbox-focus-ring-color`, then the focus ring color    |
+| `--gs-radio-group-focus-ring-width`      | `--gs-checkbox-focus-ring-width`, then the focus ring width    |
+| `--gs-radio-group-focus-ring-offset`     | `--gs-checkbox-focus-ring-offset`, then the focus ring offset  |
 
 ## Accessibility notes
 
@@ -486,6 +486,6 @@ Native `click`, `focus`, `blur`, `keydown`, and `invalid` pass through.
 | Give every radio a `value`.                                            | Leave `value` empty; the form submits an empty string.       |
 | Check a sensible default, or leave none checked and set `required`.    | Check a default that people might submit without noticing.   |
 | Keep to a few short options; use a Select for long lists.              | Put links or buttons inside a radio's label.                 |
-| Read the group's `value`, and listen for `change` on the group.        | Read `checked` on a `<minnow-radio>` for the live choice.    |
+| Read the group's `value`, and listen for `change` on the group.        | Read `checked` on a `<gs-radio>` for the live choice.        |
 | Theme with tokens (Checkbox's tokens cover radios), then `::part`.     | Style internals with selectors that pierce the shadow root.  |
 | Check the dot and edge contrast after changing tokens.                 | Set colors without checking 3:1 for the dot and the edge.    |

@@ -26,18 +26,18 @@ export interface TreeItemState {
 
 /**
  * @internal
- * Package-internal hook (not public API) for `<minnow-tree>`, as Carousel's `slideState`: the tree
+ * Package-internal hook (not public API) for `<gs-tree>`, as Carousel's `slideState`: the tree
  * gives each item its declared level, position, and set size (decision D) and whether it is
  * selectable (decision F).
  */
-export const treeItemState = Symbol('minnow.treeItemState');
+export const treeItemState = Symbol('gesso.treeItemState');
 
 /**
  * @internal
- * Package-internal hook for `<minnow-tree>`: opens or closes the item's branch as a user action,
+ * Package-internal hook for `<gs-tree>`: opens or closes the item's branch as a user action,
  * through the open contract's cancelable events (decision E). Returns whether it changed.
  */
-export const treeItemRequestOpen = Symbol('minnow.treeItemRequestOpen');
+export const treeItemRequestOpen = Symbol('gesso.treeItemRequestOpen');
 
 /**
  * @internal
@@ -45,7 +45,7 @@ export const treeItemRequestOpen = Symbol('minnow.treeItemRequestOpen');
  * selection tree can deselect the others. Not public API; dispatched on the item, bubbling, not
  * composed.
  */
-export const TREE_ITEM_SELECT_EVENT = 'minnow-internal-tree-item-select';
+export const TREE_ITEM_SELECT_EVENT = 'gs-internal-tree-item-select';
 
 /** Tells the tree that `item` was selected. A module function, as the other internal events. */
 function notifySelected(item: HTMLElement): void {
@@ -53,14 +53,14 @@ function notifySelected(item: HTMLElement): void {
 }
 
 /**
- * One node of a `<minnow-tree>` (treeview.spec.md decisions A–C). Its own content (text, an
- * icon) is its label; its child `minnow-tree-item`s are its children, shown in a group while it is
+ * One node of a `<gs-tree>` (treeview.spec.md decisions A–C). Its own content (text, an
+ * icon) is its label; its child `gs-tree-item`s are its children, shown in a group while it is
  * open. Both are assigned to their slots by script (manual slot assignment), so the author writes
  * no `slot` attributes.
  *
  * @summary Tree item. Spec: src/components/treeview/treeview.spec.md
  *
- * @slot - Its label content (text, an icon) and its child `minnow-tree-item`s; the children go to the group, everything else to the label.
+ * @slot - Its label content (text, an icon) and its child `gs-tree-item`s; the children go to the group, everything else to the label.
  *
  * @attr {boolean} open - Its branch is open. Reflects. Ignored on end nodes.
  * @attr {boolean} selected - Selected, when the tree has `selection`. Reflects. Setting it fires nothing.
@@ -68,12 +68,12 @@ function notifySelected(item: HTMLElement): void {
  * @attr {boolean} branch - A parent before it has child items (children loaded when it opens).
  * @attr {boolean} busy - Its children are loading.
  * @prop {number} level - Its depth: 1 for root items. Read-only.
- * @prop {MinnowTreeItem[]} items - Its child items. Read-only.
+ * @prop {GsTreeItem[]} items - Its child items. Read-only.
  *
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-before-open - The user is about to open its branch. Cancelable. `detail: { open: true }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-before-close - The user is about to close its branch. Cancelable. `detail: { open: false }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-open - The user opened its branch. `detail: { open: true }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-close - The user closed its branch. `detail: { open: false }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-before-open - The user is about to open its branch. Cancelable. `detail: { open: true }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-before-close - The user is about to close its branch. Cancelable. `detail: { open: false }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-open - The user opened its branch. `detail: { open: true }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-close - The user closed its branch. `detail: { open: false }`.
  *
  * @csspart row - The visible line: indentation, focus, and selection styling.
  * @csspart chevron - The open / closed indicator (parents only).
@@ -82,23 +82,23 @@ function notifySelected(item: HTMLElement): void {
  * @csspart busy - The loading indicator.
  * @csspart group - The container of its child items (parents only).
  *
- * @cssprop --minnow-tree-fg - Row text. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-tree-indent - Indentation per level. Falls back to `--minnow-space-6` (24px).
- * @cssprop --minnow-tree-item-padding-block - Row block padding. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-tree-item-padding-inline - Row inline padding. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-tree-item-min-size - Minimum row height (24 CSS px target). Falls back to `--minnow-target-size-min`.
- * @cssprop --minnow-tree-bg-hover - Row on hover. Falls back to `--minnow-color-surface-hover`.
- * @cssprop --minnow-tree-bg-selected - Selected row; Highlight in forced colors. Falls back to `--minnow-color-action-bg`.
- * @cssprop --minnow-tree-fg-selected - Selected row text; HighlightText in forced colors. Falls back to `--minnow-color-action-fg`.
- * @cssprop --minnow-tree-fg-disabled - Disabled items; GrayText in forced colors. Falls back to `--minnow-color-disabled-fg`.
- * @cssprop --minnow-tree-chevron-size - The chevron, spacer, and busy indicator. Falls back to `--minnow-control-size`.
- * @cssprop --minnow-tree-radius - Row corners. Falls back to `--minnow-radius-control`.
- * @cssprop --minnow-tree-focus-ring-color - The focused row's outline; CanvasText in forced colors. Falls back to `--minnow-focus-ring-color`.
- * @cssprop --minnow-tree-focus-ring-width - Its width. Falls back to `--minnow-focus-ring-width`.
- * @cssprop --minnow-tree-focus-ring-offset - Its offset. Falls back to `--minnow-focus-ring-offset`.
+ * @cssprop --gs-tree-fg - Row text. Falls back to `--gs-color-text`.
+ * @cssprop --gs-tree-indent - Indentation per level. Falls back to `--gs-space-6` (24px).
+ * @cssprop --gs-tree-item-padding-block - Row block padding. Falls back to `--gs-space-1`.
+ * @cssprop --gs-tree-item-padding-inline - Row inline padding. Falls back to `--gs-space-2`.
+ * @cssprop --gs-tree-item-min-size - Minimum row height (24 CSS px target). Falls back to `--gs-target-size-min`.
+ * @cssprop --gs-tree-bg-hover - Row on hover. Falls back to `--gs-color-surface-hover`.
+ * @cssprop --gs-tree-bg-selected - Selected row; Highlight in forced colors. Falls back to `--gs-color-action-bg`.
+ * @cssprop --gs-tree-fg-selected - Selected row text; HighlightText in forced colors. Falls back to `--gs-color-action-fg`.
+ * @cssprop --gs-tree-fg-disabled - Disabled items; GrayText in forced colors. Falls back to `--gs-color-disabled-fg`.
+ * @cssprop --gs-tree-chevron-size - The chevron, spacer, and busy indicator. Falls back to `--gs-control-size`.
+ * @cssprop --gs-tree-radius - Row corners. Falls back to `--gs-radius-control`.
+ * @cssprop --gs-tree-focus-ring-color - The focused row's outline; CanvasText in forced colors. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --gs-tree-focus-ring-width - Its width. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --gs-tree-focus-ring-offset - Its offset. Falls back to `--gs-focus-ring-offset`.
  */
-@customElement('minnow-tree-item')
-export class MinnowTreeItem extends OpenContractMixin(LitElement) {
+@customElement('gs-tree-item')
+export class GsTreeItem extends OpenContractMixin(LitElement) {
   static override styles = itemStyles;
 
   /** Label content and child items are assigned to their slots by script (decision B). */
@@ -164,7 +164,7 @@ export class MinnowTreeItem extends OpenContractMixin(LitElement) {
   /** @internal Its own label text (not its children's), for type-ahead. */
   get labelText(): string {
     return [...this.childNodes]
-      .filter((n) => !(n instanceof MinnowTreeItem))
+      .filter((n) => !(n instanceof GsTreeItem))
       .map((n) => n.textContent ?? '')
       .join('')
       .replace(/\s+/g, ' ')
@@ -172,14 +172,14 @@ export class MinnowTreeItem extends OpenContractMixin(LitElement) {
   }
 
   /** Its child items. */
-  get items(): MinnowTreeItem[] {
-    return [...this.children].filter((c): c is MinnowTreeItem => c instanceof MinnowTreeItem);
+  get items(): GsTreeItem[] {
+    return [...this.children].filter((c): c is GsTreeItem => c instanceof GsTreeItem);
   }
 
   /** Its depth: 1 for root items. */
   get level(): number {
     let level = 1;
-    for (let p = this.parentElement; p instanceof MinnowTreeItem; p = p.parentElement) level++;
+    for (let p = this.parentElement; p instanceof GsTreeItem; p = p.parentElement) level++;
     return level;
   }
 
@@ -198,7 +198,7 @@ export class MinnowTreeItem extends OpenContractMixin(LitElement) {
     label?.assign(
       ...children.filter(
         (n): n is Element | Text =>
-          n instanceof Text || (n instanceof Element && !(n instanceof MinnowTreeItem)),
+          n instanceof Text || (n instanceof Element && !(n instanceof GsTreeItem)),
       ),
     );
     group?.assign(...this.items);
@@ -287,6 +287,6 @@ export class MinnowTreeItem extends OpenContractMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-tree-item': MinnowTreeItem;
+    'gs-tree-item': GsTreeItem;
   }
 }

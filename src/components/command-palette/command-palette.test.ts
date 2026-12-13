@@ -3,17 +3,17 @@ import { expect, fixture, nextFrame } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse, setViewport } from '@web/test-runner-commands';
 import { registerTranslation } from '../../internal/localize.js';
 import {
-  MinnowCommandPalette,
-  MinnowCommandPaletteGroup,
-  MinnowCommandPaletteItem,
+  GsCommandPalette,
+  GsCommandPaletteGroup,
+  GsCommandPaletteItem,
   statusTick,
 } from './command-palette.js';
 
 /** Plain filler buttons, styled from tokens: Playwright's Linux WebKit draws a native button in a
  * dark scheme as white on light gray, which fails axe (CLAUDE.md section 5, Linux). */
 const FILLER_BUTTONS = `button {
-  color: var(--minnow-color-text, CanvasText);
-  background: var(--minnow-color-surface, Canvas);
+  color: var(--gs-color-text, CanvasText);
+  background: var(--gs-color-surface, Canvas);
   border: 1px solid currentColor;
 }`;
 
@@ -34,7 +34,7 @@ before(async () => {
   const loaded = new Promise((resolve) => link.addEventListener('load', resolve));
   document.head.append(link);
   await loaded;
-  const keeper = document.createElement('minnow-command-palette');
+  const keeper = document.createElement('gs-command-palette');
   keeper.id = 'keeper';
   keeper.label = 'Keeper';
   document.body.append(keeper);
@@ -47,12 +47,10 @@ const hostAria = (el: Element) =>
     .filter((n) => n === 'role' || n.startsWith('aria-'))
     .join();
 
-describe('minnow-command-palette (scaffold)', () => {
+describe('gs-command-palette (scaffold)', () => {
   it('registers, renders, and has the approved defaults', async () => {
-    const el = await fixture<MinnowCommandPalette>(
-      html`<minnow-command-palette></minnow-command-palette>`,
-    );
-    await expect(customElements.get('minnow-command-palette')).to.equal(MinnowCommandPalette);
+    const el = await fixture<GsCommandPalette>(html`<gs-command-palette></gs-command-palette>`);
+    await expect(customElements.get('gs-command-palette')).to.equal(GsCommandPalette);
     await expect(el.shadowRoot).to.not.equal(null);
     await expect(el.open).to.equal(false);
     await expect(el.label).to.equal(undefined);
@@ -69,26 +67,22 @@ describe('minnow-command-palette (scaffold)', () => {
   });
 
   it('registers its item and group, and lists items in order through groups', async () => {
-    const el = await fixture<MinnowCommandPalette>(html`
-      <minnow-command-palette>
-        <minnow-command-palette-group label="Files">
-          <minnow-command-palette-item value="open" keywords="browse load" keyshortcuts="Control+O">
+    const el = await fixture<GsCommandPalette>(html`
+      <gs-command-palette>
+        <gs-command-palette-group label="Files">
+          <gs-command-palette-item value="open" keywords="browse load" keyshortcuts="Control+O">
             <span slot="start">*</span>
             Open file
             <span slot="description">Choose a file</span>
             <kbd slot="end">Ctrl O</kbd>
-          </minnow-command-palette-item>
-          <minnow-command-palette-item disabled>Save as…</minnow-command-palette-item>
-        </minnow-command-palette-group>
-        <minnow-command-palette-item>Switch theme</minnow-command-palette-item>
-      </minnow-command-palette>
+          </gs-command-palette-item>
+          <gs-command-palette-item disabled>Save as…</gs-command-palette-item>
+        </gs-command-palette-group>
+        <gs-command-palette-item>Switch theme</gs-command-palette-item>
+      </gs-command-palette>
     `);
-    await expect(customElements.get('minnow-command-palette-item')).to.equal(
-      MinnowCommandPaletteItem,
-    );
-    await expect(customElements.get('minnow-command-palette-group')).to.equal(
-      MinnowCommandPaletteGroup,
-    );
+    await expect(customElements.get('gs-command-palette-item')).to.equal(GsCommandPaletteItem);
+    await expect(customElements.get('gs-command-palette-group')).to.equal(GsCommandPaletteGroup);
     const [open, save, theme] = el.items;
     await expect(el.items.length).to.equal(3);
     await expect(el.matchingItems.length).to.equal(3);
@@ -100,7 +94,7 @@ describe('minnow-command-palette (scaffold)', () => {
     await expect(open.keyshortcuts).to.equal('Control+O');
     await expect(save.disabled).to.equal(true);
     await expect(theme.keyshortcuts).to.equal(undefined);
-    const group = el.querySelector('minnow-command-palette-group')!;
+    const group = el.querySelector('gs-command-palette-group')!;
     await expect(group.label).to.equal('Files');
     await expect(group.disabled).to.equal(false);
     // Nothing sprouts role or aria-* on the hosts (CLAUDE.md 3.3).
@@ -110,16 +104,16 @@ describe('minnow-command-palette (scaffold)', () => {
 
 /** A palette with a group, a disabled item, an item with every slot, and a plain item. */
 const COMMANDS = html`
-  <minnow-command-palette-group label="Files">
-    <minnow-command-palette-item id="open" value="open" keyshortcuts="Control+O">
+  <gs-command-palette-group label="Files">
+    <gs-command-palette-item id="open" value="open" keyshortcuts="Control+O">
       <span slot="start" aria-hidden="true">*</span>
       Open file
       <span slot="description">Browse the disk</span>
       <kbd slot="end">Ctrl O</kbd>
-    </minnow-command-palette-item>
-    <minnow-command-palette-item id="save" disabled>Save</minnow-command-palette-item>
-  </minnow-command-palette-group>
-  <minnow-command-palette-item id="theme">Switch theme</minnow-command-palette-item>
+    </gs-command-palette-item>
+    <gs-command-palette-item id="save" disabled>Save</gs-command-palette-item>
+  </gs-command-palette-group>
+  <gs-command-palette-item id="theme">Switch theme</gs-command-palette-item>
 `;
 
 /** Opens a palette in a wrapper with an invoker, and waits for it to render. */
@@ -127,10 +121,10 @@ async function openPalette(attrs = 'label="Commands"', content = COMMANDS) {
   const wrapper = await fixture<HTMLDivElement>(
     html`<div>
       <button id="invoker">Commands</button>
-      <minnow-command-palette>${content}</minnow-command-palette>
+      <gs-command-palette>${content}</gs-command-palette>
     </div>`,
   );
-  const el = wrapper.querySelector('minnow-command-palette')!;
+  const el = wrapper.querySelector('gs-command-palette')!;
   for (const attr of attrs.match(/[\w-]+(="[^"]*")?/g) ?? []) {
     const [n, v = '""'] = attr.split('=');
     el.setAttribute(n, v.slice(1, -1));
@@ -142,7 +136,7 @@ async function openPalette(attrs = 'label="Commands"', content = COMMANDS) {
   return { wrapper, el };
 }
 
-const part = (el: MinnowCommandPalette, name: string) =>
+const part = (el: GsCommandPalette, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
 
 /** An element's internals (stored as `internals`, CLAUDE.md section 5). */
@@ -159,7 +153,7 @@ function flatText(node: Node): string {
 }
 const collapse = (s: string) => s.replace(/\s+/g, ' ').trim();
 
-describe('minnow-command-palette semantics (Stage 4)', () => {
+describe('gs-command-palette semantics (Stage 4)', () => {
   it("renders a modal dialog, named by the field's label", async () => {
     const { el } = await openPalette();
     const dialog = part(el, 'dialog') as HTMLDialogElement;
@@ -203,7 +197,7 @@ describe('minnow-command-palette semantics (Stage 4)', () => {
         .assignedElements()
         .map((e) => e.localName)
         .join(),
-    ).to.equal('minnow-command-palette-group,minnow-command-palette-item');
+    ).to.equal('gs-command-palette-group,gs-command-palette-item');
     await expect(listbox.hasAttribute('aria-busy')).to.equal(false);
   });
 
@@ -248,8 +242,8 @@ describe('minnow-command-palette semantics (Stage 4)', () => {
     open.querySelector('kbd')!.remove();
     await nextFrame();
     await expect(internalsOf(open).ariaLabel).to.equal('Open recent, Pick a file');
-    (open as MinnowCommandPaletteItem).keyshortcuts = 'Control+Shift+O';
-    await (open as MinnowCommandPaletteItem).updateComplete;
+    (open as GsCommandPaletteItem).keyshortcuts = 'Control+Shift+O';
+    await (open as GsCommandPaletteItem).updateComplete;
     await expect(internalsOf(open).ariaKeyShortcuts).to.equal('Control+Shift+O');
   });
 
@@ -273,7 +267,7 @@ describe('minnow-command-palette semantics (Stage 4)', () => {
   it('skips disabled items for the active item, and moves on when the active item is removed', async () => {
     const { el } = await openPalette();
     const input = part(el, 'input') as HTMLInputElement;
-    (el.querySelector('#open') as MinnowCommandPaletteItem).disabled = true;
+    (el.querySelector('#open') as GsCommandPaletteItem).disabled = true;
     await nextFrame();
     await el.updateComplete;
     const theme = el.querySelector('#theme')!;
@@ -293,7 +287,7 @@ describe('minnow-command-palette semantics (Stage 4)', () => {
     await expect(internalsOf(save).ariaDisabled).to.equal('true');
     await expect(save.matches(':state(disabled)')).to.equal(true);
     await expect(internalsOf(open).ariaDisabled).to.equal(null);
-    el.querySelector<MinnowCommandPaletteGroup>('minnow-command-palette-group')!.disabled = true;
+    el.querySelector<GsCommandPaletteGroup>('gs-command-palette-group')!.disabled = true;
     await nextFrame();
     await el.updateComplete;
     await expect(internalsOf(open).ariaDisabled).to.equal('true');
@@ -302,7 +296,7 @@ describe('minnow-command-palette semantics (Stage 4)', () => {
 
   it('gives groups the group role, named by the label attribute or label slot', async () => {
     const { el } = await openPalette();
-    const group = el.querySelector<MinnowCommandPaletteGroup>('minnow-command-palette-group')!;
+    const group = el.querySelector<GsCommandPaletteGroup>('gs-command-palette-group')!;
     await expect(internalsOf(group).role).to.equal('group');
     await expect(internalsOf(group).ariaLabel).to.equal('Files');
     const heading = document.createElement('span');
@@ -358,7 +352,7 @@ describe('minnow-command-palette semantics (Stage 4)', () => {
 
   it('writes no role or aria-* attributes on any host while open', async () => {
     const { el } = await openPalette('label="Commands" loading');
-    const hosts = el.querySelectorAll('minnow-command-palette-item, minnow-command-palette-group');
+    const hosts = el.querySelectorAll('gs-command-palette-item, gs-command-palette-group');
     for (const host of [el, ...hosts]) await expect(hostAria(host)).to.equal('');
   });
 
@@ -376,7 +370,7 @@ describe('minnow-command-palette semantics (Stage 4)', () => {
   });
 });
 
-describe('minnow-command-palette axe (Stage 4)', () => {
+describe('gs-command-palette axe (Stage 4)', () => {
   it('passes open with groups, disabled items, loading, empty, a shown label, and closed', async function () {
     this.timeout(15000);
     for (const [attrs, content] of [
@@ -402,15 +396,15 @@ describe('minnow-command-palette axe (Stage 4)', () => {
 
 /** Commands for the keyboard tests: navigable items are open, close, and theme (save is disabled). */
 const KEYS_CONTENT = `
-  <minnow-command-palette-group label="Files">
-    <minnow-command-palette-item id="open" value="open" keywords="browse load">Open file</minnow-command-palette-item>
-    <minnow-command-palette-item id="save" disabled>Save</minnow-command-palette-item>
-    <minnow-command-palette-item id="close">Close window</minnow-command-palette-item>
-  </minnow-command-palette-group>
-  <minnow-command-palette-item id="theme">Switch theme</minnow-command-palette-item>`;
+  <gs-command-palette-group label="Files">
+    <gs-command-palette-item id="open" value="open" keywords="browse load">Open file</gs-command-palette-item>
+    <gs-command-palette-item id="save" disabled>Save</gs-command-palette-item>
+    <gs-command-palette-item id="close">Close window</gs-command-palette-item>
+  </gs-command-palette-group>
+  <gs-command-palette-item id="theme">Switch theme</gs-command-palette-item>`;
 
 /** Lit renders, then the top layer and focus change: a frame later. */
-async function settle(el: MinnowCommandPalette): Promise<void> {
+async function settle(el: GsCommandPalette): Promise<void> {
   await el.updateComplete;
   await new Promise((r) => requestAnimationFrame(r));
 }
@@ -419,8 +413,8 @@ async function settle(el: MinnowCommandPalette): Promise<void> {
 async function openFromInvoker(attrs = 'label="Commands"', content = KEYS_CONTENT) {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = `<button id="invoker">Commands</button><button id="outside">Outside</button>
-    <minnow-command-palette ${attrs}>${content}</minnow-command-palette>`;
-  const el = wrapper.querySelector('minnow-command-palette')!;
+    <gs-command-palette ${attrs}>${content}</gs-command-palette>`;
+  const el = wrapper.querySelector('gs-command-palette')!;
   await el.updateComplete;
   wrapper.querySelector<HTMLButtonElement>('#invoker')!.focus();
   el.show();
@@ -436,33 +430,33 @@ function focused(): string {
   return a.id || a.getAttribute('part') || a.localName;
 }
 
-const activeId = (el: MinnowCommandPalette) => el.activeItem?.id ?? 'none';
-const shownIds = (el: MinnowCommandPalette) => el.matchingItems.map((i) => i.id).join();
+const activeId = (el: GsCommandPalette) => el.activeItem?.id ?? 'none';
+const shownIds = (el: GsCommandPalette) => el.matchingItems.map((i) => i.id).join();
 
 /** Records the palette's events, in order, with their key detail. */
-function recordEvents(el: MinnowCommandPalette): string[] {
+function recordEvents(el: GsCommandPalette): string[] {
   const log: string[] = [];
-  el.addEventListener('minnow-before-close', (e) => {
+  el.addEventListener('gs-before-close', (e) => {
     log.push(
       `before-close:${(e as unknown as CustomEvent<{ returnValue: string }>).detail.returnValue}`,
     );
   });
-  el.addEventListener('minnow-close', (e) => {
+  el.addEventListener('gs-close', (e) => {
     log.push(
       `close:${(e as unknown as CustomEvent<{ returnValue: string }>).detail.returnValue}:${focused()}`,
     );
   });
-  el.addEventListener('minnow-select', (e) => {
+  el.addEventListener('gs-select', (e) => {
     const d = (e as unknown as CustomEvent<{ item: Element; value: string }>).detail;
     log.push(`select:${d.value}:${(e.target as Element).id}:${focused()}:${el.open}`);
   });
-  el.addEventListener('minnow-search', (e) => {
+  el.addEventListener('gs-search', (e) => {
     log.push(`search:${(e as CustomEvent<{ query: string }>).detail.query}`);
   });
   return log;
 }
 
-describe('minnow-command-palette focus (Stage 5)', () => {
+describe('gs-command-palette focus (Stage 5)', () => {
   it('focuses the field on open, with no text and the first enabled item active', async () => {
     const { el } = await openFromInvoker();
     await expect(focused()).to.equal('input');
@@ -506,8 +500,8 @@ describe('minnow-command-palette focus (Stage 5)', () => {
   });
 });
 
-describe('minnow-command-palette keyboard (Stage 5)', () => {
-  it('Printable characters: type in the field, filter, make the first enabled match active, then minnow-search', async () => {
+describe('gs-command-palette keyboard (Stage 5)', () => {
+  it('Printable characters: type in the field, filter, make the first enabled match active, then gs-search', async () => {
     const { el, input } = await openFromInvoker();
     const log = recordEvents(el);
     await sendKeys({ type: 'w' });
@@ -545,7 +539,7 @@ describe('minnow-command-palette keyboard (Stage 5)', () => {
     await expect(input.ariaActiveDescendantElement?.id).to.equal('open');
   });
 
-  it('Enter: chooses the active item; closes, returns focus, then minnow-select on the item', async () => {
+  it('Enter: chooses the active item; closes, returns focus, then gs-select on the item', async () => {
     const { el } = await openFromInvoker();
     const log = recordEvents(el);
     await sendKeys({ press: 'ArrowDown' });
@@ -568,10 +562,10 @@ describe('minnow-command-palette keyboard (Stage 5)', () => {
     await expect(log.filter((l) => !l.startsWith('search')).join()).to.equal('');
   });
 
-  it('Enter: a canceled minnow-before-close keeps it open, and the item is still chosen (decision F)', async () => {
+  it('Enter: a canceled gs-before-close keeps it open, and the item is still chosen (decision F)', async () => {
     const { el } = await openFromInvoker();
     const log = recordEvents(el);
-    el.addEventListener('minnow-before-close', (e) => e.preventDefault(), { once: true });
+    el.addEventListener('gs-before-close', (e) => e.preventDefault(), { once: true });
     await sendKeys({ press: 'Enter' });
     await settle(el);
     await expect(el.open).to.equal(true);
@@ -681,10 +675,10 @@ describe('minnow-command-palette keyboard (Stage 5)', () => {
   });
 });
 
-describe('minnow-command-palette filtering and status (Stage 5)', () => {
+describe('gs-command-palette filtering and status (Stage 5)', () => {
   it('hides a group whose items all fail the filter, and shows the empty state with no matches', async () => {
     const { el } = await openFromInvoker();
-    const group = el.querySelector('minnow-command-palette-group')!;
+    const group = el.querySelector('gs-command-palette-group')!;
     await sendKeys({ type: 'sw' });
     await nextFrame();
     await expect(group.matches(':state(filtered)')).to.equal(true);
@@ -750,7 +744,7 @@ describe('minnow-command-palette filtering and status (Stage 5)', () => {
   });
 });
 
-describe('minnow-command-palette pointer (Stage 5)', () => {
+describe('gs-command-palette pointer (Stage 5)', () => {
   /** Clicks the center of an element. */
   async function clickCenter(target: Element): Promise<void> {
     const r = target.getBoundingClientRect();
@@ -801,9 +795,9 @@ describe('minnow-command-palette pointer (Stage 5)', () => {
   });
 });
 
-describe('minnow-command-palette styling (Stage 6)', () => {
+describe('gs-command-palette styling (Stage 6)', () => {
   afterEach(async () => {
-    for (const p of document.querySelectorAll('minnow-command-palette')) p.hide();
+    for (const p of document.querySelectorAll('gs-command-palette')) p.hide();
     await setViewport({ width: 800, height: 600 });
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
       () => undefined,
@@ -837,7 +831,7 @@ describe('minnow-command-palette styling (Stage 6)', () => {
     return out;
   }
 
-  const dialogBox = (el: MinnowCommandPalette) => part(el, 'dialog').getBoundingClientRect();
+  const dialogBox = (el: GsCommandPalette) => part(el, 'dialog').getBoundingClientRect();
   const itemBase = (item: Element) => item.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
 
   it('box: a fixed distance from the top, the dialog width, the border edge, raised', async () => {
@@ -850,7 +844,7 @@ describe('minnow-command-palette styling (Stage 6)', () => {
     await expect(Math.round(r.left + r.width / 2)).to.equal(
       Math.round(document.documentElement.clientWidth / 2),
     );
-    await expect(cs.borderTopColor).to.equal(resolve('--minnow-color-border'));
+    await expect(cs.borderTopColor).to.equal(resolve('--gs-color-border'));
     await expect(cs.borderTopWidth).to.equal('1px');
     await expect(cs.boxShadow).to.not.equal('none');
     // Typing changes only the bottom edge (spec risk "dialog height jumping").
@@ -862,9 +856,9 @@ describe('minnow-command-palette styling (Stage 6)', () => {
 
   it('a Dialog theme carries over, and the palette tokens win over it', async () => {
     const { el } = await openFromInvoker();
-    el.style.setProperty('--minnow-dialog-bg', 'rgb(1, 2, 3)');
+    el.style.setProperty('--gs-dialog-bg', 'rgb(1, 2, 3)');
     await expect(getComputedStyle(part(el, 'dialog')).backgroundColor).to.equal('rgb(1, 2, 3)');
-    el.style.setProperty('--minnow-command-palette-bg', 'rgb(4, 5, 6)');
+    el.style.setProperty('--gs-command-palette-bg', 'rgb(4, 5, 6)');
     await expect(getComputedStyle(part(el, 'dialog')).backgroundColor).to.equal('rgb(4, 5, 6)');
   });
 
@@ -872,11 +866,11 @@ describe('minnow-command-palette styling (Stage 6)', () => {
     const { el } = await openFromInvoker();
     const field = getComputedStyle(part(el, 'field'));
     await expect(field.outlineStyle).to.equal('solid');
-    await expect(field.outlineColor).to.equal(resolve('--minnow-focus-ring-color'));
+    await expect(field.outlineColor).to.equal(resolve('--gs-focus-ring-color'));
     await expect(
       contrast(field.outlineColor, getComputedStyle(part(el, 'dialog')).backgroundColor) >= 3,
     ).to.equal(true);
-    await expect(field.borderTopColor).to.equal(resolve('--minnow-color-border'));
+    await expect(field.borderTopColor).to.equal(resolve('--gs-color-border'));
     await expect(parseFloat(getComputedStyle(part(el, 'input')).fontSize) >= 16).to.equal(true);
     await expect(part(el, 'field').getBoundingClientRect().height >= 40).to.equal(true);
   });
@@ -890,13 +884,13 @@ describe('minnow-command-palette styling (Stage 6)', () => {
       await expect(item.getBoundingClientRect().height >= 24).to.equal(true);
     }
     const active = getComputedStyle(itemBase(open));
-    await expect(active.backgroundColor).to.equal(resolve('--minnow-color-action-bg'));
-    await expect(active.color).to.equal(resolve('--minnow-color-action-fg'));
+    await expect(active.backgroundColor).to.equal(resolve('--gs-color-action-bg'));
+    await expect(active.color).to.equal(resolve('--gs-color-action-fg'));
     await expect(contrast(active.color, active.backgroundColor) >= 4.5).to.equal(true);
     await expect(getComputedStyle(itemBase(open), '::before').content).to.equal('none');
     await expect(getComputedStyle(itemBase(theme)).backgroundColor).to.equal('rgba(0, 0, 0, 0)');
     await expect(getComputedStyle(itemBase(save)).color).to.equal(
-      resolve('--minnow-color-disabled-fg'),
+      resolve('--gs-color-disabled-fg'),
     );
   });
 
@@ -905,10 +899,10 @@ describe('minnow-command-palette styling (Stage 6)', () => {
     const open = el.querySelector('#open')!;
     const description = getComputedStyle(open.shadowRoot!.querySelector('[part="description"]')!);
     const end = getComputedStyle(open.shadowRoot!.querySelector('[part="end"]')!);
-    await expect(description.fontSize).to.equal(resolveSize('--minnow-type-body-sm-font-size'));
+    await expect(description.fontSize).to.equal(resolveSize('--gs-type-body-sm-font-size'));
     await expect(description.fontSize).to.equal('14px');
     // Active: the highlight's text color, readable on it.
-    await expect(description.color).to.equal(resolve('--minnow-color-action-fg'));
+    await expect(description.color).to.equal(resolve('--gs-color-action-fg'));
     await expect(end.color).to.equal(description.color);
     const bg = getComputedStyle(itemBase(open)).backgroundColor;
     await expect(contrast(description.color, bg) >= 4.5).to.equal(true);
@@ -918,7 +912,7 @@ describe('minnow-command-palette styling (Stage 6)', () => {
     await expect(el.querySelector('#open')!.matches(':state(active)')).to.equal(false);
     await expect(
       getComputedStyle(open.shadowRoot!.querySelector('[part="description"]')!).color,
-    ).to.equal(resolve('--minnow-color-text-subtle'));
+    ).to.equal(resolve('--gs-color-text-subtle'));
   });
 
   function resolveSize(token: string): string {
@@ -943,7 +937,7 @@ describe('minnow-command-palette styling (Stage 6)', () => {
     if (!matchMedia('(hover: hover)').matches) return;
     const cs = getComputedStyle(itemBase(theme));
     await expect(cs.outlineStyle).to.equal('solid');
-    await expect(cs.outlineColor).to.equal(resolve('--minnow-color-border'));
+    await expect(cs.outlineColor).to.equal(resolve('--gs-color-border'));
     await expect(activeId(el)).to.equal('open');
     await sendMouse({ type: 'move', position: [0, 0] });
   });
@@ -951,18 +945,18 @@ describe('minnow-command-palette styling (Stage 6)', () => {
   it('group headings: small, strong, subtle', async () => {
     const { el } = await openFromInvoker();
     const label = el
-      .querySelector('minnow-command-palette-group')!
+      .querySelector('gs-command-palette-group')!
       .shadowRoot!.querySelector('[part="label"]')!;
     const cs = getComputedStyle(label);
-    await expect(cs.color).to.equal(resolve('--minnow-color-text-subtle'));
-    await expect(cs.fontSize).to.equal(resolveSize('--minnow-font-size-sm'));
+    await expect(cs.color).to.equal(resolve('--gs-color-text-subtle'));
+    await expect(cs.fontSize).to.equal(resolveSize('--gs-font-size-sm'));
     await expect(Number(cs.fontWeight) >= 600).to.equal(true);
   });
 
   it('the list scrolls past its cap; the field and footer stay', async () => {
     const many = Array.from(
       { length: 30 },
-      (_, i) => `<minnow-command-palette-item id="i${i}">Item ${i}</minnow-command-palette-item>`,
+      (_, i) => `<gs-command-palette-item id="i${i}">Item ${i}</gs-command-palette-item>`,
     ).join('');
     const { el } = await openFromInvoker(
       'label="Commands"',
@@ -989,7 +983,7 @@ describe('minnow-command-palette styling (Stage 6)', () => {
     await expect(part(el, 'listbox').hidden).to.equal(true);
     const cs = getComputedStyle(part(el, 'empty'));
     await expect(cs.textAlign).to.equal('center');
-    await expect(cs.color).to.equal(resolve('--minnow-color-text-subtle'));
+    await expect(cs.color).to.equal(resolve('--gs-color-text-subtle'));
   });
 
   it('footer: under a subtle line, edge to edge', async () => {
@@ -999,7 +993,7 @@ describe('minnow-command-palette styling (Stage 6)', () => {
     );
     const footer = part(el, 'footer');
     const cs = getComputedStyle(footer);
-    await expect(cs.borderTopColor).to.equal(resolve('--minnow-color-border-subtle'));
+    await expect(cs.borderTopColor).to.equal(resolve('--gs-color-border-subtle'));
     const f = footer.getBoundingClientRect();
     const d = dialogBox(el);
     await expect(Math.round(f.width)).to.equal(Math.round(d.width - 2));
@@ -1012,11 +1006,11 @@ describe('minnow-command-palette styling (Stage 6)', () => {
     await el.updateComplete;
     await expect(part(el, 'listbox').getBoundingClientRect().top).to.equal(before);
     const line = getComputedStyle(part(el, 'progress'), '::before');
-    await expect(line.backgroundColor).to.equal(resolve('--minnow-color-action-bg'));
-    await expect(line.animationName).to.equal('minnow-command-palette-sweep');
+    await expect(line.backgroundColor).to.equal(resolve('--gs-color-action-bg'));
+    await expect(line.animationName).to.equal('gs-command-palette-sweep');
     await emulateMedia({ reducedMotion: 'reduce' });
     await expect(getComputedStyle(part(el, 'progress'), '::before').animationName).to.equal(
-      'minnow-command-palette-fade',
+      'gs-command-palette-fade',
     );
   });
 
@@ -1024,7 +1018,7 @@ describe('minnow-command-palette styling (Stage 6)', () => {
     await setViewport({ width: 320, height: 640 });
     const { el } = await openFromInvoker(
       'label="Commands"',
-      `<minnow-command-palette-item>A very long command name that has to wrap onto another line<span slot="description">And a description that wraps as well</span><kbd slot="end">Ctrl Shift L</kbd></minnow-command-palette-item>`,
+      `<gs-command-palette-item>A very long command name that has to wrap onto another line<span slot="description">And a description that wraps as well</span><kbd slot="end">Ctrl Shift L</kbd></gs-command-palette-item>`,
     );
     const r = dialogBox(el);
     await expect(Math.round(r.width)).to.equal(320 - 32);
@@ -1063,16 +1057,16 @@ describe('minnow-command-palette styling (Stage 6)', () => {
     this.timeout(15000);
     const many = Array.from(
       { length: 30 },
-      (_, i) => `<minnow-command-palette-item>Item ${i}</minnow-command-palette-item>`,
+      (_, i) => `<gs-command-palette-item>Item ${i}</gs-command-palette-item>`,
     ).join('');
     for (const [attrs, content] of [
-      ['label="Commands" data-minnow-theme="dark"', KEYS_CONTENT],
-      ['label="Commands" data-minnow-theme="dark" loading', KEYS_CONTENT],
+      ['label="Commands" data-gs-theme="dark"', KEYS_CONTENT],
+      ['label="Commands" data-gs-theme="dark" loading', KEYS_CONTENT],
       ['label="Commands"', many],
-      ['label="Commands" dir="rtl" data-minnow-theme="dark"', KEYS_CONTENT],
+      ['label="Commands" dir="rtl" data-gs-theme="dark"', KEYS_CONTENT],
     ]) {
       const { wrapper, el } = await openFromInvoker(attrs, content);
-      wrapper.setAttribute('data-minnow-theme', el.getAttribute('data-minnow-theme') ?? 'light');
+      wrapper.setAttribute('data-gs-theme', el.getAttribute('data-gs-theme') ?? 'light');
       wrapper.append(fillerButtonStyle());
       await expect(wrapper).to.be.accessible();
       el.hide();
@@ -1080,11 +1074,11 @@ describe('minnow-command-palette styling (Stage 6)', () => {
   });
 });
 
-describe('minnow-command-palette properties and attributes (Stage 7)', () => {
+describe('gs-command-palette properties and attributes (Stage 7)', () => {
   it('reflects open, show-label, keep-query, loading, and disabled; not label, placeholder, query, or item text attributes', async () => {
     const { el } = await openFromInvoker('');
-    const group = el.querySelector('minnow-command-palette-group')!;
-    const item = el.querySelector<MinnowCommandPaletteItem>('#theme')!;
+    const group = el.querySelector('gs-command-palette-group')!;
+    const item = el.querySelector<GsCommandPaletteItem>('#theme')!;
     el.showLabel = true;
     el.keepQuery = true;
     el.loading = true;
@@ -1122,8 +1116,8 @@ describe('minnow-command-palette properties and attributes (Stage 7)', () => {
     const { el, input } = await openFromInvoker(
       'label="Commands" placeholder="Type a command" query="sw"',
     );
-    const group = el.querySelector('minnow-command-palette-group')!;
-    const open = el.querySelector<MinnowCommandPaletteItem>('#open')!;
+    const group = el.querySelector('gs-command-palette-group')!;
+    const open = el.querySelector<GsCommandPaletteItem>('#open')!;
     open.setAttribute('keyshortcuts', 'Control+O');
     await open.updateComplete;
     await expect(`${el.label}|${el.placeholder}|${input.placeholder}`).to.equal(
@@ -1159,7 +1153,7 @@ describe('minnow-command-palette properties and attributes (Stage 7)', () => {
   it('a changed value is what the next choice returns', async () => {
     const { el } = await openFromInvoker();
     const log = recordEvents(el);
-    el.querySelector<MinnowCommandPaletteItem>('#open')!.value = 'file.open';
+    el.querySelector<GsCommandPaletteItem>('#open')!.value = 'file.open';
     await sendKeys({ press: 'Enter' });
     await settle(el);
     await expect(el.returnValue).to.equal('file.open');
@@ -1168,7 +1162,7 @@ describe('minnow-command-palette properties and attributes (Stage 7)', () => {
 
   it('a group: a new label renames it; disabling and re-enabling it changes its items', async () => {
     const { el } = await openFromInvoker();
-    const group = el.querySelector('minnow-command-palette-group')!;
+    const group = el.querySelector('gs-command-palette-group')!;
     const open = el.querySelector('#open')!;
     group.label = 'Documents';
     await group.updateComplete;
@@ -1187,7 +1181,7 @@ describe('minnow-command-palette properties and attributes (Stage 7)', () => {
 
   it('items added while open are matched and can become active; a removed item leaves the list', async () => {
     const { el } = await openFromInvoker();
-    const added = document.createElement('minnow-command-palette-item');
+    const added = document.createElement('gs-command-palette-item');
     added.id = 'print';
     added.textContent = 'Print';
     el.prepend(added);
@@ -1203,17 +1197,17 @@ describe('minnow-command-palette properties and attributes (Stage 7)', () => {
   });
 });
 
-describe('minnow-command-palette methods (Stage 7)', () => {
+describe('gs-command-palette methods (Stage 7)', () => {
   /** Every event the palette could fire, by name. */
-  function recordAll(el: MinnowCommandPalette): string[] {
+  function recordAll(el: GsCommandPalette): string[] {
     const log: string[] = [];
     for (const name of [
-      'minnow-before-open',
-      'minnow-open',
-      'minnow-before-close',
-      'minnow-close',
-      'minnow-select',
-      'minnow-search',
+      'gs-before-open',
+      'gs-open',
+      'gs-before-close',
+      'gs-close',
+      'gs-select',
+      'gs-search',
     ]) {
       el.addEventListener(name, () => log.push(name));
     }
@@ -1248,7 +1242,7 @@ describe('minnow-command-palette methods (Stage 7)', () => {
   it('requestClose(value) closes as a user action; canceled, it stays open', async () => {
     const { el } = await openFromInvoker();
     const log = recordEvents(el);
-    el.addEventListener('minnow-before-close', (e) => e.preventDefault(), { once: true });
+    el.addEventListener('gs-before-close', (e) => e.preventDefault(), { once: true });
     el.requestClose('later');
     await settle(el);
     await expect(el.open).to.equal(true);
@@ -1272,11 +1266,11 @@ describe('minnow-command-palette methods (Stage 7)', () => {
   });
 });
 
-describe('minnow-command-palette events (Stage 7)', () => {
+describe('gs-command-palette events (Stage 7)', () => {
   /** Bubbles, composed, and cancelable flags of the events a palette fires. */
-  function recordShapes(el: MinnowCommandPalette, wrapper: Element): string[] {
+  function recordShapes(el: GsCommandPalette, wrapper: Element): string[] {
     const log: string[] = [];
-    for (const name of ['minnow-before-close', 'minnow-close', 'minnow-select', 'minnow-search']) {
+    for (const name of ['gs-before-close', 'gs-close', 'gs-select', 'gs-search']) {
       // On the wrapper, so each event is seen only if it bubbles out of the palette.
       wrapper.addEventListener(name, (e) => {
         const flags = `${e.bubbles ? 'b' : '-'}${e.composed ? 'c' : '-'}${e.cancelable ? 'x' : '-'}`;
@@ -1287,11 +1281,11 @@ describe('minnow-command-palette events (Stage 7)', () => {
     return log;
   }
 
-  it('minnow-search and minnow-select bubble, are composed, and are not cancelable', async () => {
+  it('gs-search and gs-select bubble, are composed, and are not cancelable', async () => {
     const { el, wrapper } = await openFromInvoker();
     const log = recordShapes(el, wrapper);
     let detail: { item: Element; value: string } | undefined;
-    el.addEventListener('minnow-select', (e) => {
+    el.addEventListener('gs-select', (e) => {
       detail = (e as unknown as CustomEvent<{ item: Element; value: string }>).detail;
     });
     await sendKeys({ type: 'c' });
@@ -1299,10 +1293,10 @@ describe('minnow-command-palette events (Stage 7)', () => {
     await settle(el);
     await expect(log.join()).to.equal(
       [
-        'minnow-search:bc-:true',
-        'minnow-before-close:bcx:true',
-        'minnow-close:bc-:true',
-        'minnow-select:bc-:true',
+        'gs-search:bc-:true',
+        'gs-before-close:bcx:true',
+        'gs-close:bc-:true',
+        'gs-select:bc-:true',
       ].join(),
     );
     await expect(detail!.item === el.querySelector('#close')).to.equal(true);
@@ -1317,7 +1311,7 @@ describe('minnow-command-palette events (Stage 7)', () => {
     });
     await sendKeys({ type: 'cl' });
     await expect(targets.join()).to.equal(
-      'minnow-command-palette:true:true,minnow-command-palette:true:true',
+      'gs-command-palette:true:true,gs-command-palette:true:true',
     );
     await expect(el.query).to.equal('cl');
   });
@@ -1335,16 +1329,16 @@ describe('minnow-command-palette events (Stage 7)', () => {
     el.filter = () => true;
     await el.updateComplete;
     el.filter = null;
-    el.querySelector<MinnowCommandPaletteItem>('#theme')!.disabled = true;
+    el.querySelector<GsCommandPaletteItem>('#theme')!.disabled = true;
     el.querySelector('#close')!.remove();
-    el.append(document.createElement('minnow-command-palette-item'));
+    el.append(document.createElement('gs-command-palette-item'));
     await el.updateComplete;
     el.hide();
     await settle(el);
     await expect(`${log.join()}|${inputs}`).to.equal('|0');
   });
 
-  it('typing that changes nothing in the text fires no minnow-search', async () => {
+  it('typing that changes nothing in the text fires no gs-search', async () => {
     const { el } = await openFromInvoker();
     const log = recordEvents(el);
     await sendKeys({ press: 'Backspace' });
@@ -1355,7 +1349,7 @@ describe('minnow-command-palette events (Stage 7)', () => {
   });
 });
 
-describe('minnow-command-palette slots, parts, and states (Stage 7)', () => {
+describe('gs-command-palette slots, parts, and states (Stage 7)', () => {
   it('the empty slot replaces the noResults term; start and footer are hidden until filled', async () => {
     const { el } = await openFromInvoker();
     await expect(`${part(el, 'start').hidden}|${part(el, 'footer').hidden}`).to.equal('true|true');
@@ -1414,7 +1408,7 @@ describe('minnow-command-palette slots, parts, and states (Stage 7)', () => {
         .map((s) => s.split(':')[0])
         .join(),
     ).to.equal('base,start,label,description,end');
-    const group = el.querySelector('minnow-command-palette-group')!;
+    const group = el.querySelector('gs-command-palette-group')!;
     await expect(
       shape(group.shadowRoot!)
         .map((s) => s.split(':')[0])
@@ -1433,12 +1427,12 @@ describe('minnow-command-palette slots, parts, and states (Stage 7)', () => {
     );
     await sendKeys({ type: 'sw' });
     await expect(
-      `${state('#open')}|${state('#save')}|${state('#theme')}|${state('minnow-command-palette-group')}`,
+      `${state('#open')}|${state('#save')}|${state('#theme')}|${state('gs-command-palette-group')}`,
     ).to.equal('filtered|filtered+disabled|active|filtered');
   });
 });
 
-describe('minnow-command-palette lifecycle (Stage 7)', () => {
+describe('gs-command-palette lifecycle (Stage 7)', () => {
   it('a pending status is dropped when the palette closes or is removed', async () => {
     const { el } = await openFromInvoker();
     await sendKeys({ type: 's' });
@@ -1469,7 +1463,7 @@ describe('minnow-command-palette lifecycle (Stage 7)', () => {
   });
 });
 
-describe('minnow-command-palette axe (Stage 7)', () => {
+describe('gs-command-palette axe (Stage 7)', () => {
   it('passes after typing, with a disabled group, start and footer content, and a custom empty state', async function () {
     this.timeout(8000);
     const { wrapper, el } = await openFromInvoker();
@@ -1482,7 +1476,7 @@ describe('minnow-command-palette axe (Stage 7)', () => {
     await settle(el);
     await sendKeys({ type: 'clo' });
     await expect(wrapper).to.be.accessible();
-    el.querySelector('minnow-command-palette-group')!.disabled = true;
+    el.querySelector('gs-command-palette-group')!.disabled = true;
     await settle(el);
     await expect(wrapper).to.be.accessible();
     await sendKeys({ type: 'zz' });
@@ -1493,8 +1487,7 @@ describe('minnow-command-palette axe (Stage 7)', () => {
     this.timeout(8000);
     const many = Array.from(
       { length: 30 },
-      (_, i) =>
-        `<minnow-command-palette-item id="c${i}">Command ${i}</minnow-command-palette-item>`,
+      (_, i) => `<gs-command-palette-item id="c${i}">Command ${i}</gs-command-palette-item>`,
     ).join('');
     const { wrapper, el } = await openFromInvoker('label="Commands" keep-query', many);
     await sendKeys({ press: 'ArrowUp' });

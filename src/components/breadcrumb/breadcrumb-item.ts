@@ -3,13 +3,13 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { breadcrumbItemStyles } from './breadcrumb.styles.js';
 
 /**
- * @internal Package-internal: `<minnow-breadcrumb>` marks the last item current when no item
+ * @internal Package-internal: `<gs-breadcrumb>` marks the last item current when no item
  * has `current` (breadcrumb.spec.md decision C), without writing an attribute on it.
  */
-export const setImpliedCurrent = Symbol('minnow.breadcrumb.setImpliedCurrent');
+export const setImpliedCurrent = Symbol('gesso.breadcrumb.setImpliedCurrent');
 
 /**
- * One crumb in a `<minnow-breadcrumb>`: a link to a page above the current one, or the current
+ * One crumb in a `<gs-breadcrumb>`: a link to a page above the current one, or the current
  * page. Renders a native `<a href>` around its text, or plain text when it has no `href`; the
  * current page gets `aria-current="page"`.
  *
@@ -20,8 +20,8 @@ export const setImpliedCurrent = Symbol('minnow.breadcrumb.setImpliedCurrent');
  * @csspart link - The `<a>`, when there's an `href`.
  * @csspart text - The text, when there's no `href`.
  */
-@customElement('minnow-breadcrumb-item')
-export class MinnowBreadcrumbItem extends LitElement {
+@customElement('gs-breadcrumb-item')
+export class GsBreadcrumbItem extends LitElement {
   static override styles = breadcrumbItemStyles;
 
   /** The page's URL. Without it, the crumb is text. */
@@ -48,6 +48,6 @@ export class MinnowBreadcrumbItem extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-breadcrumb-item': MinnowBreadcrumbItem;
+    'gs-breadcrumb-item': GsBreadcrumbItem;
   }
 }

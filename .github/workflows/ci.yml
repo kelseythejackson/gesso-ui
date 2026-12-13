@@ -1,4 +1,4 @@
-# CI for Minnow (GitHub Actions, docs/decisions.md decision 8b).
+# CI for Gesso (GitHub Actions, docs/decisions.md decision 8b).
 # Runs on every pull request and on pushes to main. No secrets and no publish step.
 name: CI
 

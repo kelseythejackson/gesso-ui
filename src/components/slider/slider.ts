@@ -20,13 +20,13 @@ import { toolbarItem, type ToolbarItemHandle } from '../../internal/toolbar-item
 import { styles } from './slider.styles.js';
 
 /** A slider's orientation (spec, decision H). */
-export type MinnowSliderOrientation = 'horizontal' | 'vertical';
+export type GsSliderOrientation = 'horizontal' | 'vertical';
 
 /**
  * A slider for choosing a number within a range, that takes part in forms. Implements the
  * WAI-ARIA APG Slider pattern with a native `<input type="range">` in its shadow root, adding
  * Page Up / Page Down, the same arrow directions in every browser, value text, and a look that
- * follows Minnow's tokens.
+ * follows Gesso's tokens.
  *
  * @summary Slider. Spec: src/components/slider/slider.spec.md
  *
@@ -63,27 +63,27 @@ export type MinnowSliderOrientation = 'horizontal' | 'vertical';
  * @csspart end - Area after the track; hidden when empty.
  * @csspart hint - The hint text, around the `hint` slot.
  *
- * @cssprop --minnow-slider-track-size - Track thickness. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-slider-track-bg - Unfilled part of the track. Falls back to `--minnow-color-surface-hover`.
- * @cssprop --minnow-slider-track-border-color - Track edge (3:1 against the page). Falls back to `--minnow-color-border`.
- * @cssprop --minnow-slider-fill - Filled part, from the minimum to the thumb (3:1 against the track). Falls back to `--minnow-color-action-bg`.
- * @cssprop --minnow-slider-thumb-size - Thumb diameter. Falls back to `--minnow-control-size`.
- * @cssprop --minnow-slider-thumb-bg - Thumb. Falls back to `--minnow-color-surface`.
- * @cssprop --minnow-slider-thumb-border-color - Thumb edge (3:1). Falls back to `--minnow-color-action-bg`.
- * @cssprop --minnow-slider-thumb-border-width - Thumb edge width. Falls back to `--minnow-scale-border-width-2`.
- * @cssprop --minnow-slider-min-size - The slider's block size: a 24px target around the thumb. Falls back to `--minnow-target-size-min`.
- * @cssprop --minnow-slider-min-inline-size - Shortest horizontal track. Falls back to `--minnow-size-meter`.
- * @cssprop --minnow-slider-vertical-block-size - Length of a vertical track. Falls back to `--minnow-size-meter`.
- * @cssprop --minnow-slider-gap - Space between the rows, and between the adornments and the track. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-slider-value-fg - Visible value. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-slider-hint-fg - Hint and adornments. Falls back to `--minnow-color-text-subtle`.
- * @cssprop --minnow-slider-fg-disabled - Disabled track edge, fill, thumb edge, and text. Falls back to `--minnow-color-disabled-fg`.
- * @cssprop --minnow-slider-focus-ring-color - Focus ring color. Falls back to `--minnow-focus-ring-color`.
- * @cssprop --minnow-slider-focus-ring-width - Focus ring width. Falls back to `--minnow-focus-ring-width`.
- * @cssprop --minnow-slider-focus-ring-offset - Focus ring offset. Falls back to `--minnow-focus-ring-offset`.
+ * @cssprop --gs-slider-track-size - Track thickness. Falls back to `--gs-space-1`.
+ * @cssprop --gs-slider-track-bg - Unfilled part of the track. Falls back to `--gs-color-surface-hover`.
+ * @cssprop --gs-slider-track-border-color - Track edge (3:1 against the page). Falls back to `--gs-color-border`.
+ * @cssprop --gs-slider-fill - Filled part, from the minimum to the thumb (3:1 against the track). Falls back to `--gs-color-action-bg`.
+ * @cssprop --gs-slider-thumb-size - Thumb diameter. Falls back to `--gs-control-size`.
+ * @cssprop --gs-slider-thumb-bg - Thumb. Falls back to `--gs-color-surface`.
+ * @cssprop --gs-slider-thumb-border-color - Thumb edge (3:1). Falls back to `--gs-color-action-bg`.
+ * @cssprop --gs-slider-thumb-border-width - Thumb edge width. Falls back to `--gs-scale-border-width-2`.
+ * @cssprop --gs-slider-min-size - The slider's block size: a 24px target around the thumb. Falls back to `--gs-target-size-min`.
+ * @cssprop --gs-slider-min-inline-size - Shortest horizontal track. Falls back to `--gs-size-meter`.
+ * @cssprop --gs-slider-vertical-block-size - Length of a vertical track. Falls back to `--gs-size-meter`.
+ * @cssprop --gs-slider-gap - Space between the rows, and between the adornments and the track. Falls back to `--gs-space-2`.
+ * @cssprop --gs-slider-value-fg - Visible value. Falls back to `--gs-color-text`.
+ * @cssprop --gs-slider-hint-fg - Hint and adornments. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --gs-slider-fg-disabled - Disabled track edge, fill, thumb edge, and text. Falls back to `--gs-color-disabled-fg`.
+ * @cssprop --gs-slider-focus-ring-color - Focus ring color. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --gs-slider-focus-ring-width - Focus ring width. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --gs-slider-focus-ring-offset - Focus ring offset. Falls back to `--gs-focus-ring-offset`.
  */
-@customElement('minnow-slider')
-export class MinnowSlider extends FormControlMixin(LitElement) {
+@customElement('gs-slider')
+export class GsSlider extends FormControlMixin(LitElement) {
   static override styles = styles;
 
   /** Focus goes to the inner native input (the thumb): one tab stop, no host `tabindex`. */
@@ -110,7 +110,7 @@ export class MinnowSlider extends FormControlMixin(LitElement) {
     undefined;
 
   /** `horizontal` (default) or `vertical`, the minimum at the bottom (decision H). */
-  @property({ reflect: true }) orientation: MinnowSliderOrientation = 'horizontal';
+  @property({ reflect: true }) orientation: GsSliderOrientation = 'horizontal';
 
   /** Words for the current value: read instead of the number, and shown (decision E). */
   @property({ attribute: 'value-text' }) valueText?: string;
@@ -178,7 +178,7 @@ export class MinnowSlider extends FormControlMixin(LitElement) {
     return this.renderRoot?.querySelector<HTMLInputElement>('[part="input"]') ?? null;
   }
 
-  /** @internal The element a `<minnow-tooltip>` describes (description controller). */
+  /** @internal The element a `<gs-tooltip>` describes (description controller). */
   [ariaTarget](): Element | null {
     return this.input;
   }
@@ -274,7 +274,7 @@ export class MinnowSlider extends FormControlMixin(LitElement) {
 
   /**
    * The inner `change` stops at the shadow root; re-dispatch it on the host (decision J), only
-   * after an `input`: after Minnow sets the range's value (Page keys, arrows in right-to-left),
+   * after an `input`: after Gesso sets the range's value (Page keys, arrows in right-to-left),
    * Firefox fires a native `change` with no `input` on the next key that changes nothing
    * (measured 2026-11-30; CLAUDE.md section 5, Slider row).
    */
@@ -370,6 +370,6 @@ export class MinnowSlider extends FormControlMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-slider': MinnowSlider;
+    'gs-slider': GsSlider;
   }
 }

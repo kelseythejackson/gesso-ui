@@ -1,21 +1,21 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { MinnowMenubar, MinnowMenu } from './menubar.js';
-import type { MinnowMenuItem } from '../menu-button/menu-item.js';
+import { GsMenubar, GsMenu } from './menubar.js';
+import type { GsMenuItem } from '../menu-button/menu-item.js';
 
 type WithInternals = { internals: ElementInternals };
 const internalsOf = (el: Element) => (el as unknown as WithInternals).internals;
 const ids = (els: readonly Element[] | null | undefined) => (els ?? []).map((e) => e.id).join();
 
 /** Renders markup in a wrapper and returns its first menubar, with every element rendered. */
-async function menubar(markup: string): Promise<MinnowMenubar> {
+async function menubar(markup: string): Promise<GsMenubar> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('minnow-menubar')!;
+  const el = wrapper.querySelector('gs-menubar')!;
   await el.updateComplete;
   for (const child of wrapper.querySelectorAll<HTMLElement & { updateComplete?: Promise<unknown> }>(
-    'minnow-menu, minnow-menu-item',
+    'gs-menu, gs-menu-item',
   )) {
     await child.updateComplete;
   }
@@ -29,27 +29,27 @@ const frames = (n = 2) =>
     step(n);
   });
 
-const EDITOR = `<minnow-menubar id="bar" label="Editor">
-  <minnow-menu-item id="file">File</minnow-menu-item>
-  <minnow-menu id="m-file">
-    <minnow-menu-item id="new">New</minnow-menu-item>
-    <minnow-menu-item id="recent">Open recent</minnow-menu-item>
-    <minnow-menu id="m-recent">
-      <minnow-menu-item id="report">Report.pdf</minnow-menu-item>
-    </minnow-menu>
+const EDITOR = `<gs-menubar id="bar" label="Editor">
+  <gs-menu-item id="file">File</gs-menu-item>
+  <gs-menu id="m-file">
+    <gs-menu-item id="new">New</gs-menu-item>
+    <gs-menu-item id="recent">Open recent</gs-menu-item>
+    <gs-menu id="m-recent">
+      <gs-menu-item id="report">Report.pdf</gs-menu-item>
+    </gs-menu>
     <hr />
-    <minnow-menu-item id="export">Export…</minnow-menu-item>
-  </minnow-menu>
-  <minnow-menu-item id="view">View</minnow-menu-item>
-  <minnow-menu id="m-view">
-    <minnow-menu-item id="ruler" type="checkbox" checked>Ruler</minnow-menu-item>
-    <minnow-menu-group label="Zoom">
-      <minnow-menu-item id="z1" type="radio" checked>100%</minnow-menu-item>
-      <minnow-menu-item id="z2" type="radio">200%</minnow-menu-item>
-    </minnow-menu-group>
-  </minnow-menu>
-  <minnow-menu-item id="help">Help</minnow-menu-item>
-</minnow-menubar>`;
+    <gs-menu-item id="export">Export…</gs-menu-item>
+  </gs-menu>
+  <gs-menu-item id="view">View</gs-menu-item>
+  <gs-menu id="m-view">
+    <gs-menu-item id="ruler" type="checkbox" checked>Ruler</gs-menu-item>
+    <gs-menu-group label="Zoom">
+      <gs-menu-item id="z1" type="radio" checked>100%</gs-menu-item>
+      <gs-menu-item id="z2" type="radio">200%</gs-menu-item>
+    </gs-menu-group>
+  </gs-menu>
+  <gs-menu-item id="help">Help</gs-menu-item>
+</gs-menubar>`;
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -77,7 +77,7 @@ function focused(): string {
 
 /** Which menus are open, by id. */
 const openMenus = () =>
-  [...document.querySelectorAll<MinnowMenu>('minnow-menu')]
+  [...document.querySelectorAll<GsMenu>('gs-menu')]
     .filter((m) => m.open)
     .map((m) => m.id)
     .join(',') || 'none';
@@ -113,18 +113,18 @@ async function hover(el: Element): Promise<void> {
   await frames();
 }
 
-describe('minnow-menubar', () => {
+describe('gs-menubar', () => {
   it('registers both elements, renders their bases, and finds the menubar’s own items', async () => {
     const el = await menubar(EDITOR);
-    await expect(customElements.get('minnow-menubar') === MinnowMenubar).to.equal(true);
-    await expect(customElements.get('minnow-menu') === MinnowMenu).to.equal(true);
+    await expect(customElements.get('gs-menubar') === GsMenubar).to.equal(true);
+    await expect(customElements.get('gs-menu') === GsMenu).to.equal(true);
     await expect(el.shadowRoot?.querySelector('[part="base"] slot') !== null).to.equal(true);
     await expect(el.items.map((i) => i.id).join()).to.equal('file,view,help');
     await expect(el.orientation).to.equal('horizontal');
   });
 });
 
-describe('minnow-menubar semantics', () => {
+describe('gs-menubar semantics', () => {
   it('the menubar role on the host, named by label', async () => {
     const el = await menubar(EDITOR);
     const i = internalsOf(el);
@@ -135,9 +135,9 @@ describe('minnow-menubar semantics', () => {
 
   it('labelledby names it by element reflection and wins over label', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<h2 id="app">Draw</h2><minnow-menubar labelledby="app" label="X">
-      <minnow-menu-item>File</minnow-menu-item></minnow-menubar>`;
-    const el = wrapper.querySelector('minnow-menubar')!;
+    wrapper.innerHTML = `<h2 id="app">Draw</h2><gs-menubar labelledby="app" label="X">
+      <gs-menu-item>File</gs-menu-item></gs-menubar>`;
+    const el = wrapper.querySelector('gs-menubar')!;
     await el.updateComplete;
     const i = internalsOf(el);
     await expect(`${i.ariaLabel} [${ids(i.ariaLabelledByElements)}]`).to.equal('null [app]');
@@ -167,7 +167,7 @@ describe('minnow-menubar semantics', () => {
 
   it('label names a menu instead of its parent item', async () => {
     await menubar(EDITOR);
-    const menu = byId<MinnowMenu>('m-file');
+    const menu = byId<GsMenu>('m-file');
     menu.label = 'File commands';
     await menu.updateComplete;
     const i = internalsOf(menu);
@@ -196,7 +196,7 @@ describe('minnow-menubar semantics', () => {
 
   it('opening a menu sets its item expanded and shows it as a popover; closing reverses both', async () => {
     await menubar(EDITOR);
-    const menu = byId<MinnowMenu>('m-file');
+    const menu = byId<GsMenu>('m-file');
     await expect(`${menu.getAttribute('popover')} ${menu.matches(':popover-open')}`).to.equal(
       'manual false',
     );
@@ -214,8 +214,8 @@ describe('minnow-menubar semantics', () => {
 
   it('opening a submenu in code opens the menus it sits in; closing a menu closes its submenus', async () => {
     await menubar(EDITOR);
-    const outer = byId<MinnowMenu>('m-file');
-    const inner = byId<MinnowMenu>('m-recent');
+    const outer = byId<GsMenu>('m-file');
+    const inner = byId<GsMenu>('m-recent');
     inner.show();
     await inner.updateComplete;
     await outer.updateComplete;
@@ -227,7 +227,7 @@ describe('minnow-menubar semantics', () => {
     // The submenu stacks above its menu (shown after it).
     const r = inner.getBoundingClientRect();
     const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-    await expect(top?.closest('minnow-menu')?.id).to.equal('m-recent');
+    await expect(top?.closest('gs-menu')?.id).to.equal('m-recent');
     outer.hide();
     await outer.updateComplete;
     await inner.updateComplete;
@@ -239,8 +239,8 @@ describe('minnow-menubar semantics', () => {
 
   it('a menu whose item goes away lets the item go; a new item before it becomes its parent', async () => {
     await menubar(EDITOR);
-    const menu = byId<MinnowMenu>('m-view');
-    const view = byId<MinnowMenuItem>('view');
+    const menu = byId<GsMenu>('m-view');
+    const view = byId<GsMenuItem>('view');
     menu.remove();
     await expect(internalsOf(view).ariaHasPopup).to.equal(null);
     byId('help').after(menu);
@@ -251,8 +251,8 @@ describe('minnow-menubar semantics', () => {
 
   it('an item inserted before a menu becomes its parent', async () => {
     await menubar(EDITOR);
-    const menu = byId<MinnowMenu>('m-view');
-    const item = document.createElement('minnow-menu-item');
+    const menu = byId<GsMenu>('m-view');
+    const item = document.createElement('gs-menu-item');
     item.id = 'layout';
     item.textContent = 'Layout';
     menu.before(item);
@@ -265,7 +265,7 @@ describe('minnow-menubar semantics', () => {
 
   it('no role or aria-* attributes on any host', async () => {
     const el = await menubar(EDITOR);
-    const hosts = [el, ...el.querySelectorAll('minnow-menu, minnow-menu-item, minnow-menu-group')];
+    const hosts = [el, ...el.querySelectorAll('gs-menu, gs-menu-item, gs-menu-group')];
     const attrs = hosts.flatMap((h) =>
       h.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-')),
     );
@@ -273,7 +273,7 @@ describe('minnow-menubar semantics', () => {
   });
 });
 
-describe('minnow-menubar axe', () => {
+describe('gs-menubar axe', () => {
   it('passes with every menu closed', async () => {
     const el = await menubar(EDITOR);
     await expect(el.parentElement).to.be.accessible();
@@ -281,29 +281,29 @@ describe('minnow-menubar axe', () => {
 
   it('passes with a menu and its submenu open', async () => {
     const el = await menubar(EDITOR);
-    byId<MinnowMenu>('m-recent').show();
+    byId<GsMenu>('m-recent').show();
     await frames(3);
     await expect(el.parentElement).to.be.accessible();
   });
 
   it('passes vertical, labeled by a heading, with a disabled item', async () => {
     const el =
-      await menubar(`<h2 id="t">Tools</h2><minnow-menubar labelledby="t" orientation="vertical">
-      <minnow-menu-item>Shapes</minnow-menu-item>
-      <minnow-menu><minnow-menu-item disabled>Star</minnow-menu-item></minnow-menu>
-      <minnow-menu-item>Text</minnow-menu-item></minnow-menubar>`);
+      await menubar(`<h2 id="t">Tools</h2><gs-menubar labelledby="t" orientation="vertical">
+      <gs-menu-item>Shapes</gs-menu-item>
+      <gs-menu><gs-menu-item disabled>Star</gs-menu-item></gs-menu>
+      <gs-menu-item>Text</gs-menu-item></gs-menubar>`);
     await expect(el.parentElement).to.be.accessible();
   });
 });
 
-describe('minnow-menubar keyboard', () => {
+describe('gs-menubar keyboard', () => {
   afterEach(async () => {
     await resetMouse();
   });
 
   it('one Tab stop: tabindex 0 on the first menubar item, -1 on the rest and every menu item', async () => {
     const el = await menubar(EDITOR);
-    const all = [...el.querySelectorAll('minnow-menu-item')].map(
+    const all = [...el.querySelectorAll('gs-menu-item')].map(
       (i) => `${i.id}=${i.getAttribute('tabindex')}`,
     );
     await expect(all.join(' ')).to.equal(
@@ -314,7 +314,7 @@ describe('minnow-menubar keyboard', () => {
   it('Tab: into the first item, out; Shift+Tab back to the last focused one', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="pre" aria-label="pre" />${EDITOR}<input id="post" aria-label="post" />`;
-    const el = wrapper.querySelector('minnow-menubar')!;
+    const el = wrapper.querySelector('gs-menubar')!;
     await el.updateComplete;
     byId('pre').focus();
     const result = await keys(['Tab', 'ArrowRight', 'Tab', 'Shift+Tab']);
@@ -337,7 +337,7 @@ describe('minnow-menubar keyboard', () => {
       ['Space', 'new[m-file]'],
       ['ArrowUp', 'export[m-file]'],
     ]) {
-      byId<MinnowMenu>('m-file').hide();
+      byId<GsMenu>('m-file').hide();
       await frames(1);
       byId('file').focus();
       await expect(`${key}: ${await keys([key])}`).to.equal(`${key}: ${expected}`);
@@ -397,11 +397,11 @@ describe('minnow-menubar keyboard', () => {
     await expect(await keys(['Escape'])).to.equal('file[none]');
   });
 
-  it('Enter on an item: menus close, focus on the menubar item, then click, then minnow-select', async () => {
+  it('Enter on an item: menus close, focus on the menubar item, then click, then gs-select', async () => {
     const el = await menubar(EDITOR);
     const order: string[] = [];
     byId('new').addEventListener('click', () => order.push(`click:${focused()}:${openMenus()}`));
-    el.addEventListener('minnow-select', (e) =>
+    el.addEventListener('gs-select', (e) =>
       order.push(`select:${(e as unknown as CustomEvent<{ item: Element }>).detail.item.id}`),
     );
     byId('file').focus();
@@ -414,20 +414,20 @@ describe('minnow-menubar keyboard', () => {
     await menubar(EDITOR);
     byId('view').focus();
     await expect(await keys(['ArrowDown', 'Space'])).to.equal('ruler[m-view] ruler[m-view]');
-    await expect(byId<MinnowMenuItem>('ruler').checked).to.equal(false);
+    await expect(byId<GsMenuItem>('ruler').checked).to.equal(false);
     await expect(await keys(['ArrowDown', 'ArrowDown', 'Enter'])).to.equal(
       'z1[m-view] z2[m-view] view[none]',
     );
-    await expect(
-      `${byId<MinnowMenuItem>('z1').checked} ${byId<MinnowMenuItem>('z2').checked}`,
-    ).to.equal('false true');
+    await expect(`${byId<GsMenuItem>('z1').checked} ${byId<GsMenuItem>('z2').checked}`).to.equal(
+      'false true',
+    );
   });
 
-  it('a menubar item without a menu: Enter activates it (click and minnow-select)', async () => {
+  it('a menubar item without a menu: Enter activates it (click and gs-select)', async () => {
     const el = await menubar(EDITOR);
     const seen: string[] = [];
     byId('help').addEventListener('click', () => seen.push('click'));
-    el.addEventListener('minnow-select', () => seen.push('select'));
+    el.addEventListener('gs-select', () => seen.push('select'));
     byId('help').focus();
     await keys(['Enter', 'ArrowDown']);
     await expect(`${seen.join()} ${openMenus()}`).to.equal('click,select none');
@@ -435,10 +435,10 @@ describe('minnow-menubar keyboard', () => {
 
   it('disabled items are focusable but do nothing; a disabled parent doesn’t open', async () => {
     const el = await menubar(EDITOR);
-    byId<MinnowMenuItem>('export').disabled = true;
-    byId<MinnowMenuItem>('view').disabled = true;
+    byId<GsMenuItem>('export').disabled = true;
+    byId<GsMenuItem>('view').disabled = true;
     const seen: string[] = [];
-    el.addEventListener('minnow-select', () => seen.push('select'));
+    el.addEventListener('gs-select', () => seen.push('select'));
     byId('export').addEventListener('click', () => seen.push('click'));
     byId('file').focus();
     await expect(await keys(['ArrowUp', 'Enter'])).to.equal('export[m-file] export[m-file]');
@@ -450,7 +450,7 @@ describe('minnow-menubar keyboard', () => {
   it('Tab from a menu closes every menu and leaves the menubar', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `${EDITOR}<input id="post" aria-label="post" />`;
-    const el = wrapper.querySelector('minnow-menubar')!;
+    const el = wrapper.querySelector('gs-menubar')!;
     await el.updateComplete;
     byId('file').focus();
     await keys(['ArrowDown', 'ArrowDown', 'ArrowRight']);
@@ -503,9 +503,9 @@ describe('minnow-menubar keyboard', () => {
     );
   });
 
-  it('a canceled minnow-before-open keeps the menu closed and focus where it was', async () => {
+  it('a canceled gs-before-open keeps the menu closed and focus where it was', async () => {
     await menubar(EDITOR);
-    byId('m-file').addEventListener('minnow-before-open', (e) => e.preventDefault());
+    byId('m-file').addEventListener('gs-before-open', (e) => e.preventDefault());
     byId('file').focus();
     await expect(await keys(['ArrowDown'])).to.equal('file[none]');
   });
@@ -513,14 +513,14 @@ describe('minnow-menubar keyboard', () => {
   it('open and close events on each menu for user actions, none for code', async () => {
     await menubar(EDITOR);
     const seen: string[] = [];
-    for (const type of ['minnow-open', 'minnow-close']) {
+    for (const type of ['gs-open', 'gs-close']) {
       byId('bar').addEventListener(type, (e) =>
-        seen.push(`${type.slice(7)}:${(e.target as Element).id}`),
+        seen.push(`${type.slice(3)}:${(e.target as Element).id}`),
       );
     }
-    byId<MinnowMenu>('m-file').show();
+    byId<GsMenu>('m-file').show();
     await frames(1);
-    byId<MinnowMenu>('m-file').hide();
+    byId<GsMenu>('m-file').hide();
     await frames(1);
     await expect(seen.join()).to.equal('');
     byId('file').focus();
@@ -532,13 +532,13 @@ describe('minnow-menubar keyboard', () => {
     await menubar(EDITOR);
     byId('file').focus();
     await keys(['ArrowDown', 'ArrowDown', 'ArrowRight']);
-    byId<MinnowMenu>('m-recent').hide();
+    byId<GsMenu>('m-recent').hide();
     await frames(1);
     await expect(focused()).to.equal('recent');
   });
 });
 
-describe('minnow-menubar pointer', () => {
+describe('gs-menubar pointer', () => {
   afterEach(async () => {
     await resetMouse();
   });
@@ -578,7 +578,7 @@ describe('minnow-menubar pointer', () => {
   it('a click on an item activates it and closes every menu', async () => {
     const el = await menubar(EDITOR);
     const seen: string[] = [];
-    el.addEventListener('minnow-select', (e) =>
+    el.addEventListener('gs-select', (e) =>
       seen.push((e as unknown as CustomEvent<{ item: Element }>).detail.item.id),
     );
     await click(byId('file'));
@@ -590,7 +590,7 @@ describe('minnow-menubar pointer', () => {
   it('a click outside closes every menu; focus goes where the click put it', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `${EDITOR}<p style="margin-top:20rem"><input id="far" aria-label="far" /></p>`;
-    const el = wrapper.querySelector('minnow-menubar')!;
+    const el = wrapper.querySelector('gs-menubar')!;
     await el.updateComplete;
     await click(byId('file'));
     await click(byId('far'));
@@ -599,7 +599,7 @@ describe('minnow-menubar pointer', () => {
 
   it('a disabled item’s click reaches no page listener', async () => {
     await menubar(EDITOR);
-    byId<MinnowMenuItem>('help').disabled = true;
+    byId<GsMenuItem>('help').disabled = true;
     let clicks = 0;
     document.addEventListener('click', () => clicks++);
     byId('help').click();
@@ -607,7 +607,7 @@ describe('minnow-menubar pointer', () => {
   });
 });
 
-describe('minnow-menubar styling', () => {
+describe('gs-menubar styling', () => {
   afterEach(async () => {
     await emulateMedia({ forcedColors: 'none' }).catch(() => undefined);
     await resetMouse();
@@ -633,9 +633,9 @@ describe('minnow-menubar styling', () => {
     await expect([s.display, s.flexDirection, s.flexWrap, s.borderTopStyle].join()).to.equal(
       'flex,row,wrap,solid',
     );
-    el.style.setProperty('--minnow-menubar-bg', 'rgb(1, 2, 3)');
-    el.style.setProperty('--minnow-menubar-gap', '9px');
-    el.style.setProperty('--minnow-menubar-border-color', 'rgb(4, 5, 6)');
+    el.style.setProperty('--gs-menubar-bg', 'rgb(1, 2, 3)');
+    el.style.setProperty('--gs-menubar-gap', '9px');
+    el.style.setProperty('--gs-menubar-border-color', 'rgb(4, 5, 6)');
     const t = base(el);
     await expect(`${t.backgroundColor}|${t.columnGap}|${t.borderTopColor}`).to.equal(
       'rgb(1, 2, 3)|9px|rgb(4, 5, 6)',
@@ -649,28 +649,28 @@ describe('minnow-menubar styling', () => {
     await expect(base(el).flexDirection).to.equal('column');
   });
 
-  it('menus read Menu Button’s --minnow-menu-* tokens', async () => {
+  it('menus read Menu Button’s --gs-menu-* tokens', async () => {
     const el = await menubar(EDITOR);
-    el.style.setProperty('--minnow-menu-bg', 'rgb(7, 8, 9)');
-    const menu = byId<MinnowMenu>('m-file');
+    el.style.setProperty('--gs-menu-bg', 'rgb(7, 8, 9)');
+    const menu = byId<GsMenu>('m-file');
     menu.show();
     await frames();
     await expect(getComputedStyle(menu).backgroundColor).to.equal('rgb(7, 8, 9)');
   });
 
-  it('menus have no shadow by default; --minnow-menu-shadow adds one', async () => {
+  it('menus have no shadow by default; --gs-menu-shadow adds one', async () => {
     const el = await menubar(EDITOR);
-    const menu = byId<MinnowMenu>('m-file');
+    const menu = byId<GsMenu>('m-file');
     menu.show();
     await frames();
     await expect(getComputedStyle(menu).boxShadow).to.equal('none');
-    el.style.setProperty('--minnow-menu-shadow', '0 1px 0 rgb(1, 2, 3)');
+    el.style.setProperty('--gs-menu-shadow', '0 1px 0 rgb(1, 2, 3)');
     await expect(getComputedStyle(menu).boxShadow).to.equal('rgb(1, 2, 3) 0px 1px 0px 0px');
   });
 
   it('a menubar item’s menu opens below it, aligned to its start', async () => {
     await menubar(EDITOR);
-    byId<MinnowMenu>('m-file').show();
+    byId<GsMenu>('m-file').show();
     await frames();
     const item = byId('file').getBoundingClientRect();
     const menu = byId('m-file').getBoundingClientRect();
@@ -679,7 +679,7 @@ describe('minnow-menubar styling', () => {
 
   it('a submenu opens to the inline end of its item, aligned to its top', async () => {
     await menubar(EDITOR);
-    byId<MinnowMenu>('m-recent').show();
+    byId<GsMenu>('m-recent').show();
     await frames(3);
     const item = byId('recent').getBoundingClientRect();
     const menu = byId('m-recent').getBoundingClientRect();
@@ -689,7 +689,7 @@ describe('minnow-menubar styling', () => {
   it('right-to-left: menus open toward the left (Firefox mirrors them: known defect)', async () => {
     const el = await menubar(EDITOR);
     el.dir = 'rtl';
-    byId<MinnowMenu>('m-file').show();
+    byId<GsMenu>('m-file').show();
     await frames();
     const item = byId('file').getBoundingClientRect();
     const menu = byId('m-file').getBoundingClientRect();
@@ -721,7 +721,7 @@ describe('minnow-menubar styling', () => {
   it('a submenu chevron is mirrored in right-to-left', async () => {
     const el = await menubar(EDITOR);
     el.dir = 'rtl';
-    byId<MinnowMenu>('m-file').show();
+    byId<GsMenu>('m-file').show();
     await frames();
     const svg = getComputedStyle(
       byId('recent').shadowRoot!.querySelector('[part="submenu-indicator"] svg')!,
@@ -731,8 +731,8 @@ describe('minnow-menubar styling', () => {
 
   it('separators: an <hr> in a menu draws a line from the menu tokens', async () => {
     const el = await menubar(EDITOR);
-    el.style.setProperty('--minnow-menu-separator-color', 'rgb(3, 2, 1)');
-    byId<MinnowMenu>('m-file').show();
+    el.style.setProperty('--gs-menu-separator-color', 'rgb(3, 2, 1)');
+    byId<GsMenu>('m-file').show();
     await frames();
     const hr = byId('m-file').querySelector('hr')!;
     await expect(getComputedStyle(hr).borderTopColor).to.equal('rgb(3, 2, 1)');
@@ -742,7 +742,7 @@ describe('minnow-menubar styling', () => {
     await emulateMedia({ forcedColors: 'active' }).catch(() => undefined);
     if (!matchMedia('(forced-colors: active)').matches) this.skip();
     const el = await menubar(EDITOR);
-    byId<MinnowMenu>('m-file').show();
+    byId<GsMenu>('m-file').show();
     await frames();
     const menu = getComputedStyle(byId('m-file'));
     await expect(`${base(el).borderTopColor}|${menu.borderTopColor}|${menu.boxShadow}`).to.equal(
@@ -751,14 +751,14 @@ describe('minnow-menubar styling', () => {
   });
 });
 
-describe('minnow-menubar properties and edges', () => {
+describe('gs-menubar properties and edges', () => {
   afterEach(async () => {
     await resetMouse();
   });
 
   it('defaults; only orientation (menubar) and open (menu) reflect', async () => {
     const el = await menubar(EDITOR);
-    const menu = byId<MinnowMenu>('m-file');
+    const menu = byId<GsMenu>('m-file');
     await expect(
       `${el.label} ${el.labelledby} ${el.orientation} ${menu.open} ${menu.label}`,
     ).to.equal('Editor undefined horizontal false undefined');
@@ -774,7 +774,7 @@ describe('minnow-menubar properties and edges', () => {
 
   it('toggle(force) and the open attribute work as the open contract', async () => {
     await menubar(EDITOR);
-    const menu = byId<MinnowMenu>('m-view');
+    const menu = byId<GsMenu>('m-view');
     await expect(`${menu.toggle(true)} ${menu.toggle(true)} ${menu.toggle()}`).to.equal(
       'true true false',
     );
@@ -786,8 +786,8 @@ describe('minnow-menubar properties and edges', () => {
   it('closeAll() closes every menu without events', async () => {
     const el = await menubar(EDITOR);
     const seen: string[] = [];
-    el.addEventListener('minnow-close', () => seen.push('close'));
-    byId<MinnowMenu>('m-recent').show();
+    el.addEventListener('gs-close', () => seen.push('close'));
+    byId<GsMenu>('m-recent').show();
     await frames(2);
     el.closeAll();
     await frames(2);
@@ -816,11 +816,11 @@ describe('minnow-menubar properties and edges', () => {
     );
   });
 
-  it('minnow-select’s detail: the item, its value, and its checked state', async () => {
+  it('gs-select’s detail: the item, its value, and its checked state', async () => {
     const el = await menubar(EDITOR);
-    byId<MinnowMenuItem>('ruler').value = 'ruler';
+    byId<GsMenuItem>('ruler').value = 'ruler';
     let detail = '';
-    el.addEventListener('minnow-select', (e) => {
+    el.addEventListener('gs-select', (e) => {
       const d = (e as unknown as CustomEvent<{ item: Element; value: string; checked: boolean }>)
         .detail;
       detail = `${d.item.id} ${d.value} ${d.checked}`;
@@ -833,7 +833,7 @@ describe('minnow-menubar properties and edges', () => {
   it('a stopped item click still chooses, just after it (as Menu Button)', async () => {
     const el = await menubar(EDITOR);
     let selects = 0;
-    el.addEventListener('minnow-select', () => selects++);
+    el.addEventListener('gs-select', () => selects++);
     byId('new').addEventListener('click', (e) => e.stopPropagation());
     byId('file').focus();
     await keys(['ArrowDown', 'Enter']);
@@ -844,19 +844,19 @@ describe('minnow-menubar properties and edges', () => {
   it("preventDefault() on an item's click chooses nothing (as Menu Button)", async () => {
     const el = await menubar(EDITOR);
     let selects = 0;
-    el.addEventListener('minnow-select', () => selects++);
+    el.addEventListener('gs-select', () => selects++);
     el.addEventListener('click', (e) => e.preventDefault());
-    const ruler = byId<MinnowMenuItem>('ruler');
+    const ruler = byId<GsMenuItem>('ruler');
     byId('view').focus();
     await keys(['ArrowDown', 'Space']);
     await new Promise((r) => setTimeout(r));
     await expect(`${selects} ${String(ruler.checked)}`).to.equal('0 true');
   });
 
-  it('a parent item’s click fires no minnow-select', async () => {
+  it('a parent item’s click fires no gs-select', async () => {
     const el = await menubar(EDITOR);
     let selects = 0;
-    el.addEventListener('minnow-select', () => selects++);
+    el.addEventListener('gs-select', () => selects++);
     byId('file').click();
     await frames(1);
     byId('recent').click();
@@ -867,7 +867,7 @@ describe('minnow-menubar properties and edges', () => {
   it('focus leaving the menubar for another element closes every menu', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `${EDITOR}<input id="away" aria-label="away" />`;
-    const el = wrapper.querySelector('minnow-menubar')!;
+    const el = wrapper.querySelector('gs-menubar')!;
     await el.updateComplete;
     byId('file').focus();
     await keys(['ArrowDown']);
@@ -892,32 +892,32 @@ describe('minnow-menubar properties and edges', () => {
     wrapper.innerHTML = `<dialog id="dlg">${EDITOR}</dialog>`;
     const dialog = byId<HTMLDialogElement>('dlg');
     dialog.showModal();
-    await wrapper.querySelector('minnow-menubar')!.updateComplete;
+    await wrapper.querySelector('gs-menubar')!.updateComplete;
     byId('file').focus();
     await keys(['ArrowDown', 'Escape']);
     await expect(`${dialog.open} ${focused()}[${openMenus()}]`).to.equal('true file[none]');
     dialog.close();
   });
 
-  it('a menu’s minnow-before-close canceled by Escape keeps it open', async () => {
+  it('a menu’s gs-before-close canceled by Escape keeps it open', async () => {
     await menubar(EDITOR);
-    byId('m-file').addEventListener('minnow-before-close', (e) => e.preventDefault());
+    byId('m-file').addEventListener('gs-before-close', (e) => e.preventDefault());
     byId('file').focus();
     await expect(await keys(['ArrowDown', 'Escape'])).to.equal('new[m-file] new[m-file]');
-    byId<MinnowMenu>('m-file').hide();
+    byId<GsMenu>('m-file').hide();
   });
 
-  it('activating an item closes menus even when a minnow-before-close listener cancels', async () => {
+  it('activating an item closes menus even when a gs-before-close listener cancels', async () => {
     await menubar(EDITOR);
-    byId('m-file').addEventListener('minnow-before-close', (e) => e.preventDefault());
+    byId('m-file').addEventListener('gs-before-close', (e) => e.preventDefault());
     byId('file').focus();
     await expect(await keys(['ArrowDown', 'Enter'])).to.equal('new[m-file] file[none]');
   });
 
   it('a menu with no item before it still opens and is named by label', async () => {
-    const el = await menubar(`<minnow-menubar label="M"><minnow-menu id="orphan" label="Orphan">
-      <minnow-menu-item>Lonely</minnow-menu-item></minnow-menu></minnow-menubar>`);
-    const menu = byId<MinnowMenu>('orphan');
+    const el = await menubar(`<gs-menubar label="M"><gs-menu id="orphan" label="Orphan">
+      <gs-menu-item>Lonely</gs-menu-item></gs-menu></gs-menubar>`);
+    const menu = byId<GsMenu>('orphan');
     menu.show();
     await frames();
     await expect(`${menu.matches(':popover-open')} ${internalsOf(menu).ariaLabel}`).to.equal(
@@ -927,13 +927,13 @@ describe('minnow-menubar properties and edges', () => {
   });
 });
 
-describe('minnow-menubar axe, more states', () => {
+describe('gs-menubar axe, more states', () => {
   // A focused item eases into its highlight; axe run mid-fade measures blended colors
   // (CLAUDE.md section 5), so these checks run with motion at 0s.
   let still: HTMLStyleElement;
   before(() => {
     still = document.createElement('style');
-    still.textContent = ':root { --minnow-motion-duration-short: 0s; }';
+    still.textContent = ':root { --gs-motion-duration-short: 0s; }';
     document.head.append(still);
   });
   after(() => still.remove());
@@ -947,7 +947,7 @@ describe('minnow-menubar axe, more states', () => {
 
   it('passes with checkbox and radio items in a group open', async () => {
     const el = await menubar(EDITOR);
-    byId<MinnowMenu>('m-view').show();
+    byId<GsMenu>('m-view').show();
     await frames();
     await expect(el.parentElement).to.be.accessible();
   });
@@ -955,14 +955,14 @@ describe('minnow-menubar axe, more states', () => {
   it('passes in right-to-left with a menu open', async () => {
     const el = await menubar(EDITOR);
     el.dir = 'rtl';
-    byId<MinnowMenu>('m-file').show();
+    byId<GsMenu>('m-file').show();
     await frames();
     await expect(el.parentElement).to.be.accessible();
   });
 
   it('passes with a disabled parent item', async () => {
     const el = await menubar(EDITOR);
-    byId<MinnowMenuItem>('view').disabled = true;
+    byId<GsMenuItem>('view').disabled = true;
     await frames(1);
     await expect(el.parentElement).to.be.accessible();
   });

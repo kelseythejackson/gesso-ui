@@ -7,9 +7,9 @@ import { LiveRevealController } from '../../internal/live-reveal.js';
 import { toneIcon } from '../../internal/tone-icons.js';
 
 /** The alert's tone: color, border, and icon. Visual only (alert.spec.md decision F). */
-export type MinnowAlertVariant = 'info' | 'success' | 'warning' | 'danger';
+export type GsAlertVariant = 'info' | 'success' | 'warning' | 'danger';
 
-const VARIANTS: readonly MinnowAlertVariant[] = ['info', 'success', 'warning', 'danger'];
+const VARIANTS: readonly GsAlertVariant[] = ['info', 'success', 'warning', 'danger'];
 
 /**
  * Sets the host's role: `alert`, or `status` with `polite` (decisions B and C). A module
@@ -38,16 +38,16 @@ function applyRole(internals: ElementInternals, polite: boolean): void {
  * @csspart heading - Wraps the `heading` slot; hidden when empty.
  * @csspart message - Wraps the default slot.
  *
- * @cssprop --minnow-alert-bg - Background. Falls back to the variant's `--minnow-color-<tone>-bg`.
- * @cssprop --minnow-alert-fg - Text. Falls back to the variant's `--minnow-color-<tone>-fg`.
- * @cssprop --minnow-alert-border-color - Edge. Falls back to the variant's `--minnow-color-<tone>-border`; `CanvasText` in forced colors.
- * @cssprop --minnow-alert-icon-color - Icon. Falls back to the variant's `--minnow-color-<tone>-icon`; `CanvasText` in forced colors.
- * @cssprop --minnow-alert-radius - Corners. Falls back to `--minnow-radius-panel`.
- * @cssprop --minnow-alert-padding - Inner spacing. Falls back to `--minnow-space-4`.
- * @cssprop --minnow-alert-gap - Space between the icon and the text. Falls back to `--minnow-space-3`.
+ * @cssprop --gs-alert-bg - Background. Falls back to the variant's `--gs-color-<tone>-bg`.
+ * @cssprop --gs-alert-fg - Text. Falls back to the variant's `--gs-color-<tone>-fg`.
+ * @cssprop --gs-alert-border-color - Edge. Falls back to the variant's `--gs-color-<tone>-border`; `CanvasText` in forced colors.
+ * @cssprop --gs-alert-icon-color - Icon. Falls back to the variant's `--gs-color-<tone>-icon`; `CanvasText` in forced colors.
+ * @cssprop --gs-alert-radius - Corners. Falls back to `--gs-radius-panel`.
+ * @cssprop --gs-alert-padding - Inner spacing. Falls back to `--gs-space-4`.
+ * @cssprop --gs-alert-gap - Space between the icon and the text. Falls back to `--gs-space-3`.
  */
-@customElement('minnow-alert')
-export class MinnowAlert extends LitElement {
+@customElement('gs-alert')
+export class GsAlert extends LitElement {
   static override styles = styles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -57,8 +57,8 @@ export class MinnowAlert extends LitElement {
    * unknown attribute value reads as `info`, as native enumerated attributes read their default;
    * an unknown value also logs one console warning per page.
    */
-  @property({ reflect: true, converter: variantConverter('minnow-alert', VARIANTS, 'info') })
-  variant: MinnowAlertVariant = 'info';
+  @property({ reflect: true, converter: variantConverter('gs-alert', VARIANTS, 'info') })
+  variant: GsAlertVariant = 'info';
 
   /** Uses `role="status"`, which waits for the screen reader to finish, instead of `alert`. Reflects. */
   @property({ type: Boolean, reflect: true }) polite = false;
@@ -131,6 +131,6 @@ export class MinnowAlert extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-alert': MinnowAlert;
+    'gs-alert': GsAlert;
   }
 }

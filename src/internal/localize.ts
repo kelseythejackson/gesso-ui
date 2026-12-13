@@ -10,7 +10,7 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit';
  */
 
 /** Every built-in term, with its English text (decision D). */
-export interface MinnowTranslationTerms {
+export interface GsTranslationTerms {
   breadcrumb: string;
   carousel: string;
   slide: string;
@@ -97,10 +97,10 @@ export interface MinnowTranslationTerms {
 }
 
 /** A translation: its language tag and name, and any terms (the rest fall back). */
-export type MinnowTranslation = { $code: string; $name: string } & Partial<MinnowTranslationTerms>;
+export type GsTranslation = { $code: string; $name: string } & Partial<GsTranslationTerms>;
 
 /** The built-in English, the last fallback for every term. */
-const ENGLISH: MinnowTranslation & MinnowTranslationTerms = {
+const ENGLISH: GsTranslation & GsTranslationTerms = {
   $code: 'en',
   $name: 'English',
   breadcrumb: 'Breadcrumb',
@@ -183,14 +183,14 @@ const ENGLISH: MinnowTranslation & MinnowTranslationTerms = {
   moreControls: 'More controls',
 };
 
-/** What a page shares, however many copies of Minnow it loads (decision E). */
+/** What a page shares, however many copies of Gesso it loads (decision E). */
 interface Registry {
-  translations: Map<string, MinnowTranslation>;
+  translations: Map<string, GsTranslation>;
   hosts: Set<ReactiveControllerHost & HTMLElement>;
   observer?: MutationObserver;
 }
 
-const KEY = Symbol.for('minnow.translations');
+const KEY = Symbol.for('gesso.translations');
 
 function registry(): Registry {
   const g = globalThis as typeof globalThis & { [KEY]?: Registry };
@@ -205,9 +205,9 @@ function updateAll(): void {
 
 /**
  * Adds or extends translations. A translation for a code already registered merges its terms over
- * the existing ones. Every Minnow element on the page updates.
+ * the existing ones. Every Gesso element on the page updates.
  */
-export function registerTranslation(...translations: MinnowTranslation[]): void {
+export function registerTranslation(...translations: GsTranslation[]): void {
   const { translations: map } = registry();
   for (const t of translations) {
     const code = t.$code.toLowerCase();
@@ -229,20 +229,20 @@ export function languageOf(el: Element): string {
 }
 
 /** A term for a language: the exact code, then the language without its region, then English. */
-export function lookup<K extends keyof MinnowTranslationTerms>(
+export function lookup<K extends keyof GsTranslationTerms>(
   lang: string,
   key: K,
-): MinnowTranslationTerms[K] {
+): GsTranslationTerms[K] {
   const { translations } = registry();
   const exact = translations.get(lang)?.[key];
-  if (exact !== undefined) return exact as MinnowTranslationTerms[K];
+  if (exact !== undefined) return exact as GsTranslationTerms[K];
   const base = translations.get(lang.split('-')[0])?.[key];
-  if (base !== undefined) return base as MinnowTranslationTerms[K];
-  return (translations.get('en')?.[key] ?? ENGLISH[key]) as MinnowTranslationTerms[K];
+  if (base !== undefined) return base as GsTranslationTerms[K];
+  return (translations.get('en')?.[key] ?? ENGLISH[key]) as GsTranslationTerms[K];
 }
 
 /** The code of the translation that supplies a term for a language (as `lookup()` finds it). */
-function sourceOf(lang: string, key: keyof MinnowTranslationTerms): string {
+function sourceOf(lang: string, key: keyof GsTranslationTerms): string {
   const { translations } = registry();
   if (translations.get(lang)?.[key] !== undefined) return lang;
   const base = lang.split('-')[0];
@@ -276,7 +276,7 @@ export function directionOf(lang: string): 'ltr' | 'rtl' {
   }
 }
 
-type TermArgs<K extends keyof MinnowTranslationTerms> = MinnowTranslationTerms[K] extends (
+type TermArgs<K extends keyof GsTranslationTerms> = GsTranslationTerms[K] extends (
   ...args: infer A
 ) => string
   ? A
@@ -310,7 +310,7 @@ export class LocalizeController implements ReactiveController {
   }
 
   /** A term's text in the host's language; functions are called with `args`. */
-  term<K extends keyof MinnowTranslationTerms>(key: K, ...args: TermArgs<K>): string {
+  term<K extends keyof GsTranslationTerms>(key: K, ...args: TermArgs<K>): string {
     const value = lookup(this.lang, key) as string | ((...a: unknown[]) => string);
     return typeof value === 'function' ? value(...args) : value;
   }
@@ -320,7 +320,7 @@ export class LocalizeController implements ReactiveController {
    * right even on a right-to-left page. For text made of digits and symbols, whose order the
    * page's direction would otherwise decide ("99+" drawn "+99"; Badge).
    */
-  termDirection(key: keyof MinnowTranslationTerms): 'ltr' | 'rtl' {
+  termDirection(key: keyof GsTranslationTerms): 'ltr' | 'rtl' {
     return directionOf(sourceOf(this.lang, key));
   }
 }

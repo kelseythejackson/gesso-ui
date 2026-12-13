@@ -2,7 +2,7 @@
 // Firefox, and WebKit. Playwright serves dist/cdn/ from a pretend CDN origin and the test page from
 // another origin, so no local server is needed and cross-origin loading is exercised:
 //
-// - minnow.js alone (no import map) defines and renders every element;
+// - gesso.js alone (no import map) defines and renders every element;
 // - the autoloader loads only the modules the page uses, finds elements added later, and finds
 //   elements in a shadow root through discover();
 // - nothing is requested from anywhere but the two origins, and nothing logs an error.
@@ -25,18 +25,18 @@ const allTags = manifest.modules.flatMap((m) =>
   (m.declarations ?? []).filter((d) => d.tagName).map((d) => d.tagName),
 );
 
-const CDN = 'https://cdn.minnow.test/';
-const SITE = 'https://site.minnow.test/';
+const CDN = 'https://cdn.gesso.test/';
+const SITE = 'https://site.gesso.test/';
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css' };
 
 const page = (head, body) =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="${CDN}tokens.css">${head}</head><body>${body}</body></html>`;
 
 const MARKUP = `<main>
-  <minnow-button id="b">Save</minnow-button>
-  <minnow-link><a href="https://example.com/" target="_blank">Source</a></minnow-link>
-  <minnow-tree label="Files"><minnow-tree-item open>Docs<minnow-tree-item>Report</minnow-tree-item></minnow-tree-item></minnow-tree>
-  <minnow-select label="Size"><minnow-option value="s">Small</minnow-option><minnow-option value="m">Medium</minnow-option></minnow-select>
+  <gs-button id="b">Save</gs-button>
+  <gs-link><a href="https://example.com/" target="_blank">Source</a></gs-link>
+  <gs-tree label="Files"><gs-tree-item open>Docs<gs-tree-item>Report</gs-tree-item></gs-tree-item></gs-tree>
+  <gs-select label="Size"><gs-option value="s">Small</gs-option><gs-option value="m">Medium</gs-option></gs-select>
 </main>`;
 
 let failures = 0;
@@ -72,8 +72,8 @@ for (const [engine, type] of [
       if (url === SITE) {
         const head =
           mode === 'bundle'
-            ? `<script type="module" src="${CDN}minnow.js"></script>`
-            : `<script type="module">import { ready } from '${CDN}autoloader.js'; window.minnowReady = ready;</script>`;
+            ? `<script type="module" src="${CDN}gesso.js"></script>`
+            : `<script type="module">import { ready } from '${CDN}autoloader.js'; window.gsReady = ready;</script>`;
         return route.fulfill({ body: page(head, MARKUP), contentType: 'text/html' });
       }
       return route.fulfill({ status: 404, body: 'not served' });
@@ -84,7 +84,7 @@ for (const [engine, type] of [
     await tab.goto(SITE);
 
     if (mode === 'bundle') {
-      await tab.waitForFunction(() => customElements.get('minnow-button'), null, {
+      await tab.waitForFunction(() => customElements.get('gs-button'), null, {
         timeout: 10000,
       });
       const undefinedTags = await tab.evaluate(
@@ -93,13 +93,13 @@ for (const [engine, type] of [
       );
       check(
         engine,
-        'minnow.js defines every element',
+        'gesso.js defines every element',
         undefinedTags.length === 0,
         undefinedTags.join(', '),
       );
     } else {
-      await tab.waitForFunction(() => window.minnowReady, null, { timeout: 10000 });
-      await tab.evaluate(() => window.minnowReady);
+      await tab.waitForFunction(() => window.gsReady, null, { timeout: 10000 });
+      await tab.evaluate(() => window.gsReady);
       const loaded = requests
         .filter((u) => u.startsWith(`${CDN}components/`))
         .map((u) => u.slice(`${CDN}components/`.length))
@@ -113,10 +113,10 @@ for (const [engine, type] of [
       );
       // Added later: found by the autoloader's MutationObserver.
       const later = await tab.evaluate(async () => {
-        document.body.insertAdjacentHTML('beforeend', '<minnow-switch>Alerts</minnow-switch>');
-        await customElements.whenDefined('minnow-switch');
-        await document.querySelector('minnow-switch').updateComplete;
-        return !!document.querySelector('minnow-switch').shadowRoot;
+        document.body.insertAdjacentHTML('beforeend', '<gs-switch>Alerts</gs-switch>');
+        await customElements.whenDefined('gs-switch');
+        await document.querySelector('gs-switch').updateComplete;
+        return !!document.querySelector('gs-switch').shadowRoot;
       });
       check(engine, 'an element added later is loaded and renders', later);
       // In a shadow root: found through discover().
@@ -125,19 +125,19 @@ for (const [engine, type] of [
         const host = document.createElement('div');
         document.body.append(host);
         host.attachShadow({ mode: 'open' }).innerHTML =
-          '<minnow-meter label="Disk" value="40"></minnow-meter>';
+          '<gs-meter label="Disk" value="40"></gs-meter>';
         await discover(host.shadowRoot);
-        return !!customElements.get('minnow-meter');
+        return !!customElements.get('gs-meter');
       }, CDN);
       check(engine, 'discover() loads elements in a shadow root', shadow);
       // localize.js registers a translation for the autoloaded elements (one shared registry).
       const translated = await tab.evaluate(async (cdn) => {
         const { registerTranslation } = await import(`${cdn}localize.js`);
         registerTranslation({ $code: 'fr', $name: 'Français', opensInNewTab: '(nouvel onglet)' });
-        const link = document.querySelector('minnow-link');
+        const link = document.querySelector('gs-link');
         link.setAttribute('lang', 'fr');
         link.checkCurrent();
-        return link.querySelector('[data-minnow-link-hint-text]').textContent.trim();
+        return link.querySelector('[data-gs-link-hint-text]').textContent.trim();
       }, CDN);
       check(
         engine,
@@ -151,16 +151,15 @@ for (const [engine, type] of [
     const rendered = await tab.evaluate(async () => {
       const b = document.querySelector('#b');
       await b.updateComplete;
-      const tree = document.querySelector('minnow-tree');
+      const tree = document.querySelector('gs-tree');
       await tree.updateComplete;
-      const a = document.querySelector('minnow-link a');
+      const a = document.querySelector('gs-link a');
       return [
         !!b.shadowRoot?.querySelector('button'),
         tree.items.length === 2,
-        !!a.querySelector('[data-minnow-link-hint-text]'),
-        getComputedStyle(document.documentElement)
-          .getPropertyValue('--minnow-color-link')
-          .trim() !== '',
+        !!a.querySelector('[data-gs-link-hint-text]'),
+        getComputedStyle(document.documentElement).getPropertyValue('--gs-color-link').trim() !==
+          '',
       ].join();
     });
     check(

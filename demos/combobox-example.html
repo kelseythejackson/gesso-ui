@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,80 +56,75 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <minnow-combobox name="country" label="Country">
-          <minnow-option>Argentina</minnow-option>
-          <minnow-option>Australia</minnow-option>
-          <minnow-option>Austria</minnow-option>
-          <minnow-option>Belgium</minnow-option>
-          <minnow-option>Brazil</minnow-option>
-          <minnow-option>Canada</minnow-option>
-          <minnow-option>Côte d’Ivoire</minnow-option>
-          <minnow-option>New Zealand</minnow-option>
-          <minnow-option>United Kingdom</minnow-option>
-          <minnow-option>United States</minnow-option>
-        </minnow-combobox>
+        <gs-combobox name="country" label="Country">
+          <gs-option>Argentina</gs-option>
+          <gs-option>Australia</gs-option>
+          <gs-option>Austria</gs-option>
+          <gs-option>Belgium</gs-option>
+          <gs-option>Brazil</gs-option>
+          <gs-option>Canada</gs-option>
+          <gs-option>Côte d’Ivoire</gs-option>
+          <gs-option>New Zealand</gs-option>
+          <gs-option>United Kingdom</gs-option>
+          <gs-option>United States</gs-option>
+        </gs-combobox>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: auto-select</h2>
-        <minnow-combobox name="language" label="Language" auto-select>
-          <minnow-option>English</minnow-option>
-          <minnow-option>Español</minnow-option>
-          <minnow-option>Français</minnow-option>
-          <minnow-option>Italiano</minnow-option>
-          <minnow-option>Português</minnow-option>
-        </minnow-combobox>
+        <gs-combobox name="language" label="Language" auto-select>
+          <gs-option>English</gs-option>
+          <gs-option>Español</gs-option>
+          <gs-option>Français</gs-option>
+          <gs-option>Italiano</gs-option>
+          <gs-option>Português</gs-option>
+        </gs-combobox>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: both</h2>
-        <minnow-combobox name="color" label="Color" completion="both">
-          <minnow-option>Amber</minnow-option>
-          <minnow-option>Aqua</minnow-option>
-          <minnow-option>Black</minnow-option>
-          <minnow-option>Blue</minnow-option>
-          <minnow-option>Brown</minnow-option>
-        </minnow-combobox>
+        <gs-combobox name="color" label="Color" completion="both">
+          <gs-option>Amber</gs-option>
+          <gs-option>Aqua</gs-option>
+          <gs-option>Black</gs-option>
+          <gs-option>Blue</gs-option>
+          <gs-option>Brown</gs-option>
+        </gs-combobox>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: none</h2>
-        <minnow-combobox
-          name="q"
-          label="Search"
-          completion="none"
-          placeholder="Search the help center"
-        >
+        <gs-combobox name="q" label="Search" completion="none" placeholder="Search the help center">
           <span slot="start" aria-hidden="true">⌕</span>
-          <minnow-option-group label="Recent searches">
-            <minnow-option>reset password</minnow-option>
-            <minnow-option>change email</minnow-option>
-            <minnow-option>delete account</minnow-option>
-          </minnow-option-group>
-        </minnow-combobox>
+          <gs-option-group label="Recent searches">
+            <gs-option>reset password</gs-option>
+            <gs-option>change email</gs-option>
+            <gs-option>delete account</gs-option>
+          </gs-option-group>
+        </gs-combobox>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: groups</h2>
-        <minnow-combobox name="airport" label="Airport" hint="Type a city or a code.">
-          <minnow-option-group label="Canada">
-            <minnow-option value="YVR">Vancouver (YVR)</minnow-option>
-            <minnow-option value="YYZ">Toronto (YYZ)</minnow-option>
-          </minnow-option-group>
-          <minnow-option-group label="Australia">
-            <minnow-option value="SYD">Sydney (SYD)</minnow-option>
-            <minnow-option value="MEL" disabled>Melbourne (MEL), closed</minnow-option>
-          </minnow-option-group>
-        </minnow-combobox>
+        <gs-combobox name="airport" label="Airport" hint="Type a city or a code.">
+          <gs-option-group label="Canada">
+            <gs-option value="YVR">Vancouver (YVR)</gs-option>
+            <gs-option value="YYZ">Toronto (YYZ)</gs-option>
+          </gs-option-group>
+          <gs-option-group label="Australia">
+            <gs-option value="SYD">Sydney (SYD)</gs-option>
+            <gs-option value="MEL" disabled>Melbourne (MEL), closed</gs-option>
+          </gs-option-group>
+        </gs-combobox>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: restrict</h2>
-        <form id="cb-form" class="mn-stack mn-stack--gap-4">
-          <minnow-combobox name="state" label="State" restrict required auto-select>
-            <minnow-option value="AL">Alabama</minnow-option>
-            <minnow-option value="AK">Alaska</minnow-option>
-            <minnow-option value="AZ">Arizona</minnow-option>
-            <minnow-option value="AR">Arkansas</minnow-option>
-            <minnow-option value="CA">California</minnow-option>
-          </minnow-combobox>
+        <form id="cb-form" class="gs-stack gs-stack--gap-4">
+          <gs-combobox name="state" label="State" restrict required auto-select>
+            <gs-option value="AL">Alabama</gs-option>
+            <gs-option value="AK">Alaska</gs-option>
+            <gs-option value="AZ">Arizona</gs-option>
+            <gs-option value="AR">Arkansas</gs-option>
+            <gs-option value="CA">California</gs-option>
+          </gs-combobox>
           <div>
-            <minnow-button type="submit">Save</minnow-button>
+            <gs-button type="submit">Save</gs-button>
           </div>
           <output id="cb-form-out"></output>
         </form>
@@ -146,7 +141,7 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: server</h2>
-        <minnow-combobox id="cb-city" name="city" label="City"></minnow-combobox>
+        <gs-combobox id="cb-city" name="city" label="City"></gs-combobox>
         <script>
           {
             const combobox = document.querySelector('#cb-city');
@@ -161,7 +156,7 @@
                 const matches = text ? cities.filter((c) => c.toLowerCase().startsWith(text)) : [];
                 combobox.replaceChildren(
                   ...matches.map((c) =>
-                    Object.assign(document.createElement('minnow-option'), { textContent: c }),
+                    Object.assign(document.createElement('gs-option'), { textContent: c }),
                   ),
                 );
               }, 200);
@@ -171,13 +166,13 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: custom-filter</h2>
-        <minnow-combobox id="cb-contains" name="ingredient" label="Ingredient">
-          <minnow-option>Brown sugar</minnow-option>
-          <minnow-option>Caster sugar</minnow-option>
-          <minnow-option>Icing sugar</minnow-option>
-          <minnow-option>Plain flour</minnow-option>
-          <minnow-option>Self-raising flour</minnow-option>
-        </minnow-combobox>
+        <gs-combobox id="cb-contains" name="ingredient" label="Ingredient">
+          <gs-option>Brown sugar</gs-option>
+          <gs-option>Caster sugar</gs-option>
+          <gs-option>Icing sugar</gs-option>
+          <gs-option>Plain flour</gs-option>
+          <gs-option>Self-raising flour</gs-option>
+        </gs-combobox>
         <script>
           document.querySelector('#cb-contains').filter = (text, typed) =>
             text.toLowerCase().includes(typed.trim().toLowerCase());
@@ -185,16 +180,16 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: events</h2>
-        <minnow-combobox id="cb-events" name="team" label="Assign to">
-          <minnow-option value="u1">Ada Lovelace</minnow-option>
-          <minnow-option value="u2">Grace Hopper</minnow-option>
-          <minnow-option value="u3">Katherine Johnson</minnow-option>
-        </minnow-combobox>
+        <gs-combobox id="cb-events" name="team" label="Assign to">
+          <gs-option value="u1">Ada Lovelace</gs-option>
+          <gs-option value="u2">Grace Hopper</gs-option>
+          <gs-option value="u3">Katherine Johnson</gs-option>
+        </gs-combobox>
         <p id="cb-events-out">Nobody chosen yet.</p>
         <script>
           {
             const combobox = document.querySelector('#cb-events');
-            combobox.addEventListener('minnow-select', (event) => {
+            combobox.addEventListener('gs-select', (event) => {
               const option = event.detail.option;
               document.querySelector('#cb-events-out').textContent =
                 `Chose ${option.textContent} (${option.value}).`;
@@ -204,35 +199,35 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: states</h2>
-        <div class="mn-stack mn-stack--gap-4">
-          <minnow-combobox label="Plan" value="Team" readonly>
-            <minnow-option>Free</minnow-option>
-            <minnow-option>Team</minnow-option>
-          </minnow-combobox>
-          <minnow-combobox label="Region" value="Europe" disabled>
-            <minnow-option>Europe</minnow-option>
-          </minnow-combobox>
-          <minnow-combobox label="Fruit" value="Kiwi" error="We don’t stock kiwi this week.">
-            <minnow-option>Apple</minnow-option>
-            <minnow-option>Banana</minnow-option>
-          </minnow-combobox>
+        <div class="gs-stack gs-stack--gap-4">
+          <gs-combobox label="Plan" value="Team" readonly>
+            <gs-option>Free</gs-option>
+            <gs-option>Team</gs-option>
+          </gs-combobox>
+          <gs-combobox label="Region" value="Europe" disabled>
+            <gs-option>Europe</gs-option>
+          </gs-combobox>
+          <gs-combobox label="Fruit" value="Kiwi" error="We don’t stock kiwi this week.">
+            <gs-option>Apple</gs-option>
+            <gs-option>Banana</gs-option>
+          </gs-combobox>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: localized</h2>
         <div dir="rtl" lang="ar">
-          <minnow-combobox
+          <gs-combobox
             id="cb-ar"
             name="city"
             label="المدينة"
             restrict
             restrict-message="اختر مدينة من القائمة."
           >
-            <minnow-option>القاهرة</minnow-option>
-            <minnow-option>الإسكندرية</minnow-option>
-            <minnow-option>عمّان</minnow-option>
-            <minnow-option>بيروت</minnow-option>
-          </minnow-combobox>
+            <gs-option>القاهرة</gs-option>
+            <gs-option>الإسكندرية</gs-option>
+            <gs-option>عمّان</gs-option>
+            <gs-option>بيروت</gs-option>
+          </gs-combobox>
         </div>
         <script>
           document.querySelector('#cb-ar').resultsFormatter = (count) =>
@@ -243,21 +238,21 @@
         <h2 class="stage9-label">Example: themed</h2>
         <style>
           .cb-themed {
-            --minnow-input-radius: 1rem;
-            --minnow-input-border-color: #1c43b3;
-            --minnow-combobox-listbox-radius: 1rem;
-            --minnow-combobox-option-bg-active: #dce6fd;
-            --minnow-combobox-option-fg-active: #111d45;
-            --minnow-combobox-option-indicator-color: #1c43b3;
+            --gs-input-radius: 1rem;
+            --gs-input-border-color: #1c43b3;
+            --gs-combobox-listbox-radius: 1rem;
+            --gs-combobox-option-bg-active: #dce6fd;
+            --gs-combobox-option-fg-active: #111d45;
+            --gs-combobox-option-indicator-color: #1c43b3;
           }
         </style>
         <div class="cb-themed">
-          <minnow-combobox name="flavour" label="Flavour">
-            <minnow-option>Vanilla</minnow-option>
-            <minnow-option>Chocolate</minnow-option>
-            <minnow-option>Strawberry</minnow-option>
-            <minnow-option>Pistachio</minnow-option>
-          </minnow-combobox>
+          <gs-combobox name="flavour" label="Flavour">
+            <gs-option>Vanilla</gs-option>
+            <gs-option>Chocolate</gs-option>
+            <gs-option>Strawberry</gs-option>
+            <gs-option>Pistachio</gs-option>
+          </gs-combobox>
         </div>
       </div>
       <p><input aria-label="End here" /></p>

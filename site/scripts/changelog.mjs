@@ -1,10 +1,10 @@
-// Reads Minnow's change history for the docs site (docs/information-architecture.plan.md,
+// Reads Gesso's change history for the docs site (docs/information-architecture.plan.md,
 // phase 2): released versions from CHANGELOG.md, which `changeset version` writes, and the
 // changes not released yet from .changeset/*.md.
 //
-// A change belongs to every component whose element it names (`<minnow-accordion>`, or
-// `minnow-accordion` in code), so a changeset needs no extra markup to show in a component's
-// History. Sub-elements count for their component (`minnow-option` is Select's, from its folder).
+// A change belongs to every component whose element it names (`<gs-accordion>`, or
+// `gs-accordion` in code), so a changeset needs no extra markup to show in a component's
+// History. Sub-elements count for their component (`gs-option` is Select's, from its folder).
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -30,7 +30,7 @@ export function tagOwners(manifest) {
 /** The components a change's text names, in the order first named. */
 export function componentsIn(text, owners) {
   const found = [];
-  for (const [, tag] of text.matchAll(/(?<![-\w/.])(minnow-[a-z]+(?:-[a-z]+)*)/g)) {
+  for (const [, tag] of text.matchAll(/(?<![-\w/.])(gs-[a-z]+(?:-[a-z]+)*)/g)) {
     const owner = owners.get(tag);
     if (owner && !found.includes(owner)) found.push(owner);
   }
@@ -76,7 +76,7 @@ function addedOn(root, path) {
 }
 
 /**
- * Pending changesets for the `minnow` package, newest first (by the date each was committed;
+ * Pending changesets for the `gesso` package, newest first (by the date each was committed;
  * uncommitted ones first of all).
  */
 export function pendingChanges(root, owners) {
@@ -88,7 +88,7 @@ export function pendingChanges(root, owners) {
       const source = readFileSync(join(dir, file), 'utf8');
       const match = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
       if (!match) throw new Error(`.changeset/${file}: no front matter`);
-      const bump = match[1].match(/['"]?minnow['"]?\s*:\s*(major|minor|patch)/)?.[1];
+      const bump = match[1].match(/['"]?gesso['"]?\s*:\s*(major|minor|patch)/)?.[1];
       if (!bump) return undefined;
       const text = match[2].trim();
       return {

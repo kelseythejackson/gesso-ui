@@ -6,7 +6,7 @@
 //   key     the part that carries the component's state, filled with --docs-illustration-fill-strong
 //   lines   open strokes
 //   onKey   strokes drawn over the key part
-//   eye     [cx, cy] of a filled dot (the minnow's eye)
+//   eye     [cx, cy] of a filled dot (the gesso's eye)
 //
 // Illustrations are decorative: Illustration.astro renders them aria-hidden.
 
@@ -568,7 +568,7 @@ export const illustrations = {
     lines: ['<path d="M47 27h10"/>', '<path d="M17 27h10"/>', '<path d="M40 55h40"/>'],
     onKey: ['<path d="M82 27h16"/>'],
   },
-  minnow: {
+  gesso: {
     shapes: ['<path d="M18 40C32 22 62 22 80 40C62 58 32 58 18 40Z"/>'],
     key: ['<path d="M80 40L100 26L96 40L100 54Z"/>'],
     lines: ['<path d="M28 40H70" stroke-dasharray="4 4"/>'],

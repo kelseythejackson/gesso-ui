@@ -1,1 +1,1 @@
-import type {} from 'minnow/svelte';
+import type {} from 'gesso/svelte';

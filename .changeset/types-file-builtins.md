@@ -1,5 +1,5 @@
 ---
-'minnow': patch
+'gesso': patch
 ---
 
 Framework typings: `dist/types/elements.d.ts` no longer imports `File` and `FileList` from the

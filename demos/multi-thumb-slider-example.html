@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -57,8 +57,8 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <div class="mn-width--md">
-          <minnow-multi-thumb-slider
+        <div class="gs-width--md">
+          <gs-multi-thumb-slider
             id="price-range"
             name="price"
             max="400"
@@ -68,7 +68,7 @@
             hint="Before taxes."
             label="Price per night"
           >
-          </minnow-multi-thumb-slider>
+          </gs-multi-thumb-slider>
         </div>
 
         <script>
@@ -77,8 +77,8 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: gap</h2>
-        <div class="mn-width--md">
-          <minnow-multi-thumb-slider
+        <div class="gs-width--md">
+          <gs-multi-thumb-slider
             min="1"
             max="14"
             min-gap="1"
@@ -89,13 +89,13 @@
             hint="Nights from today."
             label="Stay"
           >
-          </minnow-multi-thumb-slider>
+          </gs-multi-thumb-slider>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: events</h2>
-        <div class="mn-stack mn-width--md">
-          <minnow-multi-thumb-slider
+        <div class="gs-stack gs-width--md">
+          <gs-multi-thumb-slider
             id="age-range"
             min="18"
             max="90"
@@ -103,7 +103,7 @@
             upper-value="40"
             label="Age"
           >
-          </minnow-multi-thumb-slider>
+          </gs-multi-thumb-slider>
           <p id="age-result" style="margin: 0">Showing people aged 25 to 40.</p>
         </div>
 
@@ -117,8 +117,8 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: form</h2>
-        <form class="mn-stack mn-width--md" id="filter-form">
-          <minnow-multi-thumb-slider
+        <form class="gs-stack gs-width--md" id="filter-form">
+          <gs-multi-thumb-slider
             lower-name="min_price"
             upper-name="max_price"
             max="400"
@@ -127,10 +127,10 @@
             upper-value="300"
             label="Price"
           >
-          </minnow-multi-thumb-slider>
-          <div class="mn-cluster">
-            <minnow-button type="submit">Apply</minnow-button>
-            <minnow-button type="reset">Reset</minnow-button>
+          </gs-multi-thumb-slider>
+          <div class="gs-cluster">
+            <gs-button type="submit">Apply</gs-button>
+            <gs-button type="reset">Reset</gs-button>
           </div>
           <output id="filter-output"></output>
         </form>
@@ -145,8 +145,8 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: adornments</h2>
-        <div class="mn-width--md">
-          <minnow-multi-thumb-slider
+        <div class="gs-width--md">
+          <gs-multi-thumb-slider
             max="10"
             lower-value="2"
             upper-value="8"
@@ -155,53 +155,53 @@
           >
             <span slot="start" aria-hidden="true">Mild</span>
             <span slot="end" aria-hidden="true">Hot</span>
-          </minnow-multi-thumb-slider>
+          </gs-multi-thumb-slider>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: disabled</h2>
-        <div class="mn-width--md">
-          <minnow-multi-thumb-slider
+        <div class="gs-width--md">
+          <gs-multi-thumb-slider
             disabled
             lower-value="20"
             upper-value="60"
             hint="Pick a delivery date first."
             label="Delivery window"
           >
-          </minnow-multi-thumb-slider>
+          </gs-multi-thumb-slider>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
-        <div class="mn-width--md" dir="rtl" lang="ar">
-          <minnow-multi-thumb-slider
+        <div class="gs-width--md" dir="rtl" lang="ar">
+          <gs-multi-thumb-slider
             lower-value="20"
             upper-value="60"
             lower-label="الحد الأدنى"
             upper-label="الحد الأقصى"
             label="السعر"
           >
-          </minnow-multi-thumb-slider>
+          </gs-multi-thumb-slider>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming</h2>
         <style>
           .chunky-range {
-            --minnow-multi-thumb-slider-track-size: var(--minnow-space-2);
-            --minnow-multi-thumb-slider-thumb-size: var(--minnow-target-size-min);
-            --minnow-multi-thumb-slider-fill: var(--minnow-color-blue-600);
-            --minnow-multi-thumb-slider-thumb-border-color: var(--minnow-color-blue-600);
+            --gs-multi-thumb-slider-track-size: var(--gs-space-2);
+            --gs-multi-thumb-slider-thumb-size: var(--gs-target-size-min);
+            --gs-multi-thumb-slider-fill: var(--gs-color-blue-600);
+            --gs-multi-thumb-slider-thumb-border-color: var(--gs-color-blue-600);
           }
         </style>
-        <div class="mn-width--md">
-          <minnow-multi-thumb-slider
+        <div class="gs-width--md">
+          <gs-multi-thumb-slider
             class="chunky-range"
             lower-value="30"
             upper-value="80"
             label="Target range"
           >
-          </minnow-multi-thumb-slider>
+          </gs-multi-thumb-slider>
         </div>
       </div>
       <p><input aria-label="End here" /></p>

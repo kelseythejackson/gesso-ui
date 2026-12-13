@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for `<minnow-avatar>` (avatar.spec.md, Tokens, with amendments V1–V3; avatar.visual.md).
+ * Styles for `<gs-avatar>` (avatar.spec.md, Tokens, with amendments V1–V3; avatar.visual.md).
  * Every value is a component token with a semantic fallback from src/tokens/tokens.css (CLAUDE.md
  * section 4); system colors appear only as token values inside the forced-colors block. Logical
  * properties only, except `translate`, which has no logical form and is mirrored with `:dir(rtl)`.
@@ -19,13 +19,13 @@ import { css } from 'lit';
  */
 export const styles = css`
   :host {
-    --_minnow-avatar-size: var(--minnow-avatar-size, var(--minnow-size-avatar));
-    --_minnow-avatar-radius: var(--minnow-avatar-radius, var(--minnow-radius-full));
+    --_gs-avatar-size: var(--gs-avatar-size, var(--gs-size-avatar));
+    --_gs-avatar-radius: var(--gs-avatar-radius, var(--gs-radius-full));
     display: inline-block;
     position: relative;
     flex-shrink: 0;
-    inline-size: var(--_minnow-avatar-size);
-    block-size: var(--_minnow-avatar-size);
+    inline-size: var(--_gs-avatar-size);
+    block-size: var(--_gs-avatar-size);
     vertical-align: middle;
   }
 
@@ -34,7 +34,7 @@ export const styles = css`
   }
 
   :host([shape='square']) {
-    --_minnow-avatar-radius: var(--minnow-avatar-radius, var(--minnow-radius-box));
+    --_gs-avatar-radius: var(--gs-avatar-radius, var(--gs-radius-box));
   }
 
   [part='base'] {
@@ -44,12 +44,12 @@ export const styles = css`
     inline-size: 100%;
     block-size: 100%;
     overflow: hidden;
-    border-radius: var(--_minnow-avatar-radius);
-    background: var(--minnow-avatar-bg, var(--minnow-color-surface-hover));
-    color: var(--minnow-avatar-fg, var(--minnow-color-text));
-    outline: var(--minnow-avatar-border-width, var(--minnow-border-width)) solid
-      var(--minnow-avatar-border-color, transparent);
-    outline-offset: calc(-1 * var(--minnow-avatar-border-width, var(--minnow-border-width)));
+    border-radius: var(--_gs-avatar-radius);
+    background: var(--gs-avatar-bg, var(--gs-color-surface-hover));
+    color: var(--gs-avatar-fg, var(--gs-color-text));
+    outline: var(--gs-avatar-border-width, var(--gs-border-width)) solid
+      var(--gs-avatar-border-color, transparent);
+    outline-offset: calc(-1 * var(--gs-avatar-border-width, var(--gs-border-width)));
   }
 
   /* Fallback and image share one grid cell; the image covers the fallback once it loads. */
@@ -60,10 +60,10 @@ export const styles = css`
   [part='initials'] {
     font-family: inherit;
     font-size: var(
-      --minnow-avatar-font-size,
-      max(calc(var(--_minnow-avatar-size) * 0.4), var(--minnow-type-caption-font-size))
+      --gs-avatar-font-size,
+      max(calc(var(--_gs-avatar-size) * 0.4), var(--gs-type-caption-font-size))
     );
-    font-weight: var(--minnow-avatar-font-weight, var(--minnow-type-label-md-font-weight));
+    font-weight: var(--gs-avatar-font-weight, var(--gs-type-label-md-font-weight));
     font-style: normal;
     line-height: 1;
     letter-spacing: normal;
@@ -73,8 +73,8 @@ export const styles = css`
 
   [part='icon'] {
     display: grid;
-    inline-size: var(--minnow-avatar-icon-size, calc(var(--_minnow-avatar-size) * 0.6));
-    block-size: var(--minnow-avatar-icon-size, calc(var(--_minnow-avatar-size) * 0.6));
+    inline-size: var(--gs-avatar-icon-size, calc(var(--_gs-avatar-size) * 0.6));
+    block-size: var(--gs-avatar-icon-size, calc(var(--_gs-avatar-size) * 0.6));
   }
 
   [part='icon'] svg,
@@ -89,8 +89,8 @@ export const styles = css`
     block-size: 100%;
     object-fit: cover;
     opacity: 0;
-    transition: opacity var(--minnow-avatar-motion-duration, var(--minnow-motion-duration-short))
-      var(--minnow-motion-easing);
+    transition: opacity var(--gs-avatar-motion-duration, var(--gs-motion-duration-short))
+      var(--gs-motion-easing);
   }
 
   :host(:state(loaded)) [part='image'] {
@@ -102,14 +102,14 @@ export const styles = css`
      An outline in the page color separates it from the photo (amendment V1). */
   [part='badge'] {
     position: absolute;
-    inset-block-end: calc(var(--_minnow-avatar-size) * 0.1464);
-    inset-inline-end: calc(var(--_minnow-avatar-size) * 0.1464);
+    inset-block-end: calc(var(--_gs-avatar-size) * 0.1464);
+    inset-inline-end: calc(var(--_gs-avatar-size) * 0.1464);
     display: flex;
     translate: 50% 50%;
     line-height: 0;
-    border-radius: var(--minnow-radius-full);
-    outline: var(--minnow-avatar-badge-outline-width, calc(2 * var(--minnow-border-width))) solid
-      var(--minnow-avatar-badge-outline-color, var(--minnow-color-surface));
+    border-radius: var(--gs-radius-full);
+    outline: var(--gs-avatar-badge-outline-width, calc(2 * var(--gs-border-width))) solid
+      var(--gs-avatar-badge-outline-color, var(--gs-color-surface));
   }
 
   :host(:dir(rtl)) [part='badge'] {
@@ -117,8 +117,8 @@ export const styles = css`
   }
 
   :host([shape='square']) [part='badge'] {
-    inset-block-end: calc(var(--_minnow-avatar-radius) * 0.2929);
-    inset-inline-end: calc(var(--_minnow-avatar-radius) * 0.2929);
+    inset-block-end: calc(var(--_gs-avatar-radius) * 0.2929);
+    inset-inline-end: calc(var(--_gs-avatar-radius) * 0.2929);
   }
 
   [part='badge'][hidden] {
@@ -127,10 +127,10 @@ export const styles = css`
 
   @media (forced-colors: active) {
     :host {
-      --minnow-avatar-bg: Canvas;
-      --minnow-avatar-fg: CanvasText;
-      --minnow-avatar-border-color: CanvasText;
-      --minnow-avatar-badge-outline-color: Canvas;
+      --gs-avatar-bg: Canvas;
+      --gs-avatar-fg: CanvasText;
+      --gs-avatar-border-color: CanvasText;
+      --gs-avatar-badge-outline-color: Canvas;
     }
 
     [part='base'],

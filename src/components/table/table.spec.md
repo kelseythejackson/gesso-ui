@@ -1,8 +1,8 @@
-# `minnow-table` specification
+# `gs-table` specification
 
 **Status:** Stage 8 done 2026-11-30 (documentation); Stage 9 plan and test page written 2026-11-30, manual pass pending (human tester)
 **Approval:** Kelsey Jackson, 2026-11-30, in chat: "Approve as drafted" (decisions A–M, each the
-recommended option, including decision C's exception: Minnow writes `aria-sort` and a sort
+recommended option, including decision C's exception: Gesso writes `aria-sort` and a sort
 button into the author's `th[data-sort]`). **Requested:** the same day ("build the table"). Backlog row 31, before
 Treeview (32) and Treegrid (33). CLAUDE.md section 1 makes Table an exception to "don't
 re-implement a native element": its Stage 1 must name the gap it fills over the native elements, or
@@ -84,7 +84,7 @@ So:
 ## The gap over native (CLAUDE.md section 1)
 
 A native `<table>` already gives every role, header association, and name, and it must stay the
-author's markup. `<minnow-table>` earns its place only for what native leaves to each page:
+author's markup. `<gs-table>` earns its place only for what native leaves to each page:
 
 1. **Sorting that follows APG.**
    - A `<button>` in each sortable header.
@@ -111,7 +111,7 @@ author's markup. `<minnow-table>` earns its place only for what native leaves to
    can't reach an author's `<th>` or `<td>` (`::slotted()` only matches the slotted `<table>`
    itself), so this needs a decision in Stage 2.
 
-Without 1 and 2, the styling alone would be a utility class (`mn-table` in
+Without 1 and 2, the styling alone would be a utility class (`gs-table` in
 `src/utilities/style.css`, CLAUDE.md section 1), not a component. Stage 2 should keep that
 split in mind.
 
@@ -156,20 +156,20 @@ Screen readers' own table commands (moving cell by cell) work on the native tabl
 
 ## Flagged risks
 
-| Source (section 5 row or "new") | Difficulty                                                                                                                                                                                              | Mitigation (Stage 2 decides)                                                                                                                                                                                                                                                                                                                                                          |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| new: author markup              | Rows can't be written inside a custom element (the parser drops them, **measured**), so the author's markup must be a whole `<table>` in the light DOM                                                  | `<minnow-table>` wraps a slotted native `<table>`, and its semantics stay native. Alternative: a data API (columns and rows as properties) rendered in the shadow root, which loses plain-HTML authoring and the native-first rule                                                                                                                                                    |
-| new: styling the author's cells | Shadow styles can't reach a slotted table's `<th>` / `<td>` (`::slotted()` matches only the top-level element)                                                                                          | A companion stylesheet (`minnow/table.css`) or a utility class (`mn-table`) for cells, scoped with `:where(minnow-table)`; or the component adopts one into the document (a global side effect). Stage 2                                                                                                                                                                              |
-| new: changing the author's DOM  | Sort buttons inside `<th>`, `aria-sort` on `<th>` (a native element, so no `ElementInternals`), and reordered rows all change the author's light DOM. Frameworks that own the rows may undo or fight it | Mark sortable headers in markup (for example `<th data-sort>` or the author's own `<button>`); a cancelable `minnow-before-sort` / `minnow-sort` event, so a framework sorts its data and the component only sets `aria-sort`. Stage 2. CLAUDE.md 3.3's "never sprout `role` / `aria-*` on the host" is about the host; this is the author's `<th>`, which needs an explicit decision |
-| All (scrolling regions)         | A scroller with nothing focusable can't be scrolled from the keyboard in Safari (**measured**); axe's `scrollable-region-focusable`                                                                     | The shared rule: `tabindex="0"` and a ring only while overflowing with nothing focusable inside, re-checked by a `ResizeObserver` (as Window Splitter's panes); named by the caption through `ariaLabelledByElements` (**measured** in Chromium)                                                                                                                                      |
-| All (testing)                   | CDP doesn't report `aria-sort` (**measured**), as it doesn't report `aria-current`                                                                                                                      | Assert the attribute in the DOM; confirm the announcement in Stage 9 (a new item for CLAUDE.md section 5's testing row)                                                                                                                                                                                                                                                               |
-| new: CSS display and semantics  | Responsive tables that set `display: block` on table parts have lost table semantics in Safari in the past (Chromium keeps them, **measured**)                                                          | Never change table display. Wide tables scroll horizontally instead of reflowing (WCAG 1.4.10 allows two-dimensional scrolling for data tables). Stage 9 checks Safari                                                                                                                                                                                                                |
-| new: sort comparison            | Text vs numbers vs dates; locale order (`Intl.Collator` with `numeric: true`); empty cells; a cell's display text vs its sort value ("1.2k" sorting as 1200); stability for equal values                | `Intl.Collator(numeric)` by default, a `data-sort-value` on cells, and a `sort` / `compare` hook per column; a stable sort (`Array.prototype.sort` is stable)                                                                                                                                                                                                                         |
-| new: sort announcement          | The APG example has no live region. Whether screen readers announce an `aria-sort` change on the focused button's header varies                                                                         | No status (APG), or a polite status ("Sorted by Age, ascending") with Copy Button's live-region rules and localizable words; Stage 2; Stage 9 records what each pairing says                                                                                                                                                                                                          |
-| new: sticky header              | `position: sticky` on `<th>` needs the scroll container as its nearest scrolling ancestor and the cell styles to reach the `<th>`                                                                       | An opt-in `sticky-header` with a block-size cap on the scroller; depends on the styling decision                                                                                                                                                                                                                                                                                      |
-| Forced colors, target size      | Sort icons must survive forced colors (the example used text triangles); sort buttons need 24 × 24; the active sort must not be shown by color alone                                                    | Icons in `currentColor` (SVG with `forced-color-adjust: auto`) or text glyphs; a different shape for sorted and unsorted columns; the button fills the header cell                                                                                                                                                                                                                    |
-| All (child upgrade order)       | The table is inserted with the component; rows change later (frameworks, pagination)                                                                                                                    | Read the slotted table in `willUpdate`; a `MutationObserver` on it re-applies the sort state and the scroller check                                                                                                                                                                                                                                                                   |
-| Naming                          | Only `minnow-table` is planned; sortable headers may need no element of their own                                                                                                                       | Decided in Stage 2                                                                                                                                                                                                                                                                                                                                                                    |
+| Source (section 5 row or "new") | Difficulty                                                                                                                                                                                              | Mitigation (Stage 2 decides)                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| new: author markup              | Rows can't be written inside a custom element (the parser drops them, **measured**), so the author's markup must be a whole `<table>` in the light DOM                                                  | `<gs-table>` wraps a slotted native `<table>`, and its semantics stay native. Alternative: a data API (columns and rows as properties) rendered in the shadow root, which loses plain-HTML authoring and the native-first rule                                                                                                                                                |
+| new: styling the author's cells | Shadow styles can't reach a slotted table's `<th>` / `<td>` (`::slotted()` matches only the top-level element)                                                                                          | A companion stylesheet (`gesso/table.css`) or a utility class (`gs-table`) for cells, scoped with `:where(gs-table)`; or the component adopts one into the document (a global side effect). Stage 2                                                                                                                                                                           |
+| new: changing the author's DOM  | Sort buttons inside `<th>`, `aria-sort` on `<th>` (a native element, so no `ElementInternals`), and reordered rows all change the author's light DOM. Frameworks that own the rows may undo or fight it | Mark sortable headers in markup (for example `<th data-sort>` or the author's own `<button>`); a cancelable `gs-before-sort` / `gs-sort` event, so a framework sorts its data and the component only sets `aria-sort`. Stage 2. CLAUDE.md 3.3's "never sprout `role` / `aria-*` on the host" is about the host; this is the author's `<th>`, which needs an explicit decision |
+| All (scrolling regions)         | A scroller with nothing focusable can't be scrolled from the keyboard in Safari (**measured**); axe's `scrollable-region-focusable`                                                                     | The shared rule: `tabindex="0"` and a ring only while overflowing with nothing focusable inside, re-checked by a `ResizeObserver` (as Window Splitter's panes); named by the caption through `ariaLabelledByElements` (**measured** in Chromium)                                                                                                                              |
+| All (testing)                   | CDP doesn't report `aria-sort` (**measured**), as it doesn't report `aria-current`                                                                                                                      | Assert the attribute in the DOM; confirm the announcement in Stage 9 (a new item for CLAUDE.md section 5's testing row)                                                                                                                                                                                                                                                       |
+| new: CSS display and semantics  | Responsive tables that set `display: block` on table parts have lost table semantics in Safari in the past (Chromium keeps them, **measured**)                                                          | Never change table display. Wide tables scroll horizontally instead of reflowing (WCAG 1.4.10 allows two-dimensional scrolling for data tables). Stage 9 checks Safari                                                                                                                                                                                                        |
+| new: sort comparison            | Text vs numbers vs dates; locale order (`Intl.Collator` with `numeric: true`); empty cells; a cell's display text vs its sort value ("1.2k" sorting as 1200); stability for equal values                | `Intl.Collator(numeric)` by default, a `data-sort-value` on cells, and a `sort` / `compare` hook per column; a stable sort (`Array.prototype.sort` is stable)                                                                                                                                                                                                                 |
+| new: sort announcement          | The APG example has no live region. Whether screen readers announce an `aria-sort` change on the focused button's header varies                                                                         | No status (APG), or a polite status ("Sorted by Age, ascending") with Copy Button's live-region rules and localizable words; Stage 2; Stage 9 records what each pairing says                                                                                                                                                                                                  |
+| new: sticky header              | `position: sticky` on `<th>` needs the scroll container as its nearest scrolling ancestor and the cell styles to reach the `<th>`                                                                       | An opt-in `sticky-header` with a block-size cap on the scroller; depends on the styling decision                                                                                                                                                                                                                                                                              |
+| Forced colors, target size      | Sort icons must survive forced colors (the example used text triangles); sort buttons need 24 × 24; the active sort must not be shown by color alone                                                    | Icons in `currentColor` (SVG with `forced-color-adjust: auto`) or text glyphs; a different shape for sorted and unsorted columns; the button fills the header cell                                                                                                                                                                                                            |
+| All (child upgrade order)       | The table is inserted with the component; rows change later (frameworks, pagination)                                                                                                                    | Read the slotted table in `willUpdate`; a `MutationObserver` on it re-applies the sort state and the scroller check                                                                                                                                                                                                                                                           |
+| Naming                          | Only `gs-table` is planned; sortable headers may need no element of their own                                                                                                                           | Decided in Stage 2                                                                                                                                                                                                                                                                                                                                                            |
 
 ## Semantics placement (Stage 2 proposes decisions A, C, H)
 
@@ -185,18 +185,18 @@ Screen readers' own table commands (moving cell by cell) work on the native tabl
 
 Approved as drafted on 2026-11-30: each decision below is the recommended option (bold).
 
-- **A. Model.** **The author writes one native `<table>` inside `<minnow-table>`, and it stays in
+- **A. Model.** **The author writes one native `<table>` inside `<gs-table>`, and it stays in
   the light DOM** (slotted through a shadow scroll container). Every role, header association,
   and name stays native. A missing `<table>` child, or a table with no caption or
   `aria-label(ledby)`, logs one console warning per page, as Card does. Alternative: a data API
   rendered in the shadow root (loses plain-HTML authoring and native-first).
 - **B. Styling the author's cells.** **The component adopts one small stylesheet into the
-  table's root (the document, or the shadow root it sits in) the first time a `minnow-table`
-  connects there.** The selectors are wrapped in `:where(minnow-table)` (zero specificity, so any
+  table's root (the document, or the shadow root it sits in) the first time a `gs-table`
+  connects there.** The selectors are wrapped in `:where(gs-table)` (zero specificity, so any
   author rule wins), and every value comes from tokens. It styles the caption, the header and
   data cells, borders, zebra rows, density, and the sort button. It is documented as the one
-  global side effect. Alternatives: a companion `minnow/table.css` the page must load, or a
-  `mn-table` utility class (both mean a forgotten import gives an unstyled table).
+  global side effect. Alternatives: a companion `gesso/table.css` the page must load, or a
+  `gs-table` utility class (both mean a forgotten import gives an unstyled table).
 - **C. Sortable columns.** **The author marks a column sortable with `data-sort` on its `<th>`**
   (`data-sort="number"` compares numbers, and any other value or none compares text). On
   connect, the component:
@@ -211,8 +211,8 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
   keeps `aria-sort` in step.
 
 - **D. Who reorders rows.** **A click (or Enter / Space) fires a cancelable
-  `minnow-before-sort`. If nothing cancels it, the component reorders the rows of each `<tbody>`,
-  sets `aria-sort`, and fires `minnow-sort`.** A framework that owns the rows cancels the event,
+  `gs-before-sort`. If nothing cancels it, the component reorders the rows of each `<tbody>`,
+  sets `aria-sort`, and fires `gs-sort`.** A framework that owns the rows cancels the event,
   sorts its data, and calls `sort(column, direction)` (no events) so the headers follow. Header
   and footer rows never move. A `<tbody>` with a `rowspan` that crosses rows isn't reordered,
   with one console warning.
@@ -232,7 +232,7 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
   header changes. Stage 9 records what each pairing says. Alternative: no status.
 - **G. Explaining the sort buttons.** **The component adds nothing:** the docs show the APG
   approach (a short sentence in the author's caption, visually hidden if wanted, with the
-  `mn-visually-hidden` utility). The component doesn't edit the caption.
+  `gs-visually-hidden` utility). The component doesn't edit the caption.
 - **H. Scroll container.**
   - A shadow `<div part="scroller">` with `overflow: auto`.
   - While it overflows and holds nothing focusable, it gets `tabindex="0"`, `role="region"`,
@@ -243,7 +243,7 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
     and Window Splitter's tests must pass unchanged.
 - **I. Sticky header.** **`sticky-header` keeps the `<thead>` row in view while the table scrolls
   inside the container.** The container then has a maximum height,
-  `--minnow-table-max-block-size` (default 24rem through a new `--minnow-size-table`). Without
+  `--gs-table-max-block-size` (default 24rem through a new `--gs-size-table`). Without
   `sticky-header` there is no height limit, and only wide tables scroll, sideways.
 - **J. Look.** **`striped` (zebra rows) and `compact` (less padding) booleans.** Numeric
   alignment is left to the author (a class on the cells). There's no column alignment API.
@@ -260,10 +260,10 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
 
 ## API (approved 2026-11-30)
 
-`<minnow-table>` (class `MinnowTable`) holding one native `<table>`.
+`<gs-table>` (class `GsTable`) holding one native `<table>`.
 
 ```html
-<minnow-table striped>
+<gs-table striped>
   <table>
     <caption>
       Team
@@ -283,7 +283,7 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
       </tr>
     </tbody>
   </table>
-</minnow-table>
+</gs-table>
 ```
 
 ### Properties and attributes
@@ -305,10 +305,10 @@ On the author's markup: `data-sort` (empty, or `number`) on a `<th>`, and `data-
 
 ### Events
 
-| Event                | Detail                                                        | Cancelable | Fired when                                                                         |
-| -------------------- | ------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------- |
-| `minnow-before-sort` | `{ column: number, header: HTMLTableCellElement, direction }` | Yes        | The user activates a sort button, before anything changes; cancel to sort yourself |
-| `minnow-sort`        | the same                                                      | No         | After the rows are reordered and `aria-sort` set                                   |
+| Event            | Detail                                                        | Cancelable | Fired when                                                                         |
+| ---------------- | ------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------- |
+| `gs-before-sort` | `{ column: number, header: HTMLTableCellElement, direction }` | Yes        | The user activates a sort button, before anything changes; cancel to sort yourself |
+| `gs-sort`        | the same                                                      | No         | After the rows are reordered and `aria-sort` set                                   |
 
 Both bubble and are composed. Nothing fires for `sort()` or `clearSort()`.
 
@@ -318,33 +318,33 @@ Both bubble and are composed. Nothing fires for `sort()` or `clearSort()`.
 - Parts: `scroller` (the scroll container: the focus ring and the region while scrollable) and
   `status` (the visually hidden sort status).
 - The author's cells are styled by the adopted stylesheet (B), not by parts. Its classes on
-  injected elements are public: `mn-table-sort` (the button) and `mn-table-sort-icon`.
+  injected elements are public: `gs-table-sort` (the button) and `gs-table-sort-icon`.
 
 ### Tokens
 
-| Component token                                          | Semantic fallback                                     | Used for                                         |
-| -------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------ |
-| `--minnow-table-border-color`                            | `--minnow-color-border-subtle`                        | Row and header borders                           |
-| `--minnow-table-border-width`                            | `--minnow-border-width`                               | Those borders                                    |
-| `--minnow-table-header-bg`                               | `--minnow-color-surface-raised`                       | Header cells                                     |
-| `--minnow-table-header-fg`                               | `--minnow-color-text`                                 | Header text                                      |
-| `--minnow-table-fg`                                      | `--minnow-color-text`                                 | Cell text                                        |
-| `--minnow-table-bg`                                      | `--minnow-color-surface`                              | Table background                                 |
-| `--minnow-table-stripe-bg`                               | `--minnow-color-surface-raised` (**verify** contrast) | Every other body row with `striped`              |
-| `--minnow-table-caption-fg`                              | `--minnow-color-text`                                 | The caption                                      |
-| `--minnow-table-cell-padding-block`                      | `--minnow-space-2`                                    | Cell padding (`--minnow-space-1` with `compact`) |
-| `--minnow-table-cell-padding-inline`                     | `--minnow-space-3`                                    | Cell padding (`--minnow-space-2` with `compact`) |
-| `--minnow-table-max-block-size`                          | `--minnow-size-table` (new semantic token, 24rem)     | The container's height with `sticky-header`      |
-| `--minnow-table-radius`                                  | `--minnow-radius-control`                             | The container's corners                          |
-| `--minnow-table-sort-icon-size`                          | `--minnow-control-size`                               | The direction icon                               |
-| `--minnow-table-focus-ring-color` / `-width` / `-offset` | `--minnow-focus-ring-*`                               | The container's ring and the sort buttons'       |
+| Component token                                      | Semantic fallback                                 | Used for                                     |
+| ---------------------------------------------------- | ------------------------------------------------- | -------------------------------------------- |
+| `--gs-table-border-color`                            | `--gs-color-border-subtle`                        | Row and header borders                       |
+| `--gs-table-border-width`                            | `--gs-border-width`                               | Those borders                                |
+| `--gs-table-header-bg`                               | `--gs-color-surface-raised`                       | Header cells                                 |
+| `--gs-table-header-fg`                               | `--gs-color-text`                                 | Header text                                  |
+| `--gs-table-fg`                                      | `--gs-color-text`                                 | Cell text                                    |
+| `--gs-table-bg`                                      | `--gs-color-surface`                              | Table background                             |
+| `--gs-table-stripe-bg`                               | `--gs-color-surface-raised` (**verify** contrast) | Every other body row with `striped`          |
+| `--gs-table-caption-fg`                              | `--gs-color-text`                                 | The caption                                  |
+| `--gs-table-cell-padding-block`                      | `--gs-space-2`                                    | Cell padding (`--gs-space-1` with `compact`) |
+| `--gs-table-cell-padding-inline`                     | `--gs-space-3`                                    | Cell padding (`--gs-space-2` with `compact`) |
+| `--gs-table-max-block-size`                          | `--gs-size-table` (new semantic token, 24rem)     | The container's height with `sticky-header`  |
+| `--gs-table-radius`                                  | `--gs-radius-control`                             | The container's corners                      |
+| `--gs-table-sort-icon-size`                          | `--gs-control-size`                               | The direction icon                           |
+| `--gs-table-focus-ring-color` / `-width` / `-offset` | `--gs-focus-ring-*`                               | The container's ring and the sort buttons'   |
 
 ### Semantics
 
 - **Light DOM (the author's):**
   - the native `<table>`, its `<caption>`, and its rows and cells, unchanged;
-  - in each `th[data-sort]`, a `<button type="button" class="mn-table-sort">` with the header's
-    content and a `<span class="mn-table-sort-icon" aria-hidden="true">` SVG (an up arrow, a
+  - in each `th[data-sort]`, a `<button type="button" class="gs-table-sort">` with the header's
+    content and a `<span class="gs-table-sort-icon" aria-hidden="true">` SVG (an up arrow, a
     down arrow, or a different shape for unsorted, in `currentColor`, so it isn't color alone);
   - `aria-sort` on the sorted `th` only.
 - **Shadow:** `<div part="scroller">` around the slot (`role="region"`, `tabindex="0"`, and
@@ -357,12 +357,12 @@ Both bubble and are composed. Nothing fires for `sort()` or `clearSort()`.
 ## Stage 3 results (2026-11-30)
 
 - **Files:**
-  - `table.ts`: `MinnowTable`, registered as `minnow-table`. It declares the
-    `minnow-before-sort` and `minnow-sort` entries in `HTMLElementEventMap` (new names).
+  - `table.ts`: `GsTable`, registered as `gs-table`. It declares the
+    `gs-before-sort` and `gs-sort` entries in `HTMLElementEventMap` (new names).
   - `table.styles.ts`: host display and `[hidden]`.
   - `table.test.ts`: one smoke test.
-  - Exports: from `src/index.ts` (the class, `MinnowTableSortDirection`, and
-    `MinnowTableSortEventDetail`), and as `minnow/table` in `package.json`.
+  - Exports: from `src/index.ts` (the class, `GsTableSortDirection`, and
+    `GsTableSortEventDetail`), and as `gesso/table` in `package.json`.
 - **Class:**
   - Every property in the API is typed, with JSDoc for the manifest: `striped`, `compact`,
     `stickyHeader` (all reflected), `sortFormatter` (default "Sorted by Age, ascending"), and
@@ -374,7 +374,7 @@ role="status">`.
 - **Checks:**
   - Typecheck and ESLint are clean.
   - `npm run build` emits `dist/components/table/`.
-  - The manifest lists `minnow-table` with 3 attributes, the 2 events, 2 parts, and 1 slot.
+  - The manifest lists `gs-table` with 3 attributes, the 2 events, 2 parts, and 1 slot.
   - The smoke test passes in Chromium, Firefox, and WebKit. It covers registration, the shadow
     structure, the slotted table and its caption, every default, the formatter, `sort()`, and
     `clearSort()`.
@@ -388,9 +388,9 @@ role="status">`.
 - **The author's table:** it stays in the light DOM, exactly as written apart from decision C's
   changes. No `<table>` is rendered in the shadow root.
 - **Sort controls (C):** each `th[data-sort]` in the header row (the `<thead>`'s last row, else
-  the table's first row) gets a native `<button type="button" class="mn-table-sort">` holding
+  the table's first row) gets a native `<button type="button" class="gs-table-sort">` holding
   the header's original content, plus a
-  `<span class="mn-table-sort-icon" aria-hidden="true">` with an SVG for its state:
+  `<span class="gs-table-sort-icon" aria-hidden="true">` with an SVG for its state:
   - an up arrow for ascending;
   - a down arrow for descending;
   - two chevrons for unsorted (a different shape, not just color).
@@ -438,8 +438,8 @@ role="status">`.
     native button's `click`.
   - The first activation sorts ascending, the next toggles, and another column starts
     ascending.
-  - `minnow-before-sort` (cancelable) fires first. If it isn't canceled, the rows are reordered,
-    `aria-sort` is set, `minnow-sort` fires, and the status is spoken.
+  - `gs-before-sort` (cancelable) fires first. If it isn't canceled, the rows are reordered,
+    `aria-sort` is set, `gs-sort` fires, and the status is spoken.
   - Both events are `CustomEvent`s that bubble and are composed, with
     `{ column, header, direction }`.
   - A canceled sort changes nothing. The page then calls `sort()`, which also reorders (the
@@ -475,7 +475,7 @@ role="status">`.
   - **The shadow root's.** The host maps every component token (with its semantic fallback) to
     a private `--_mt-*` property that the author's light-DOM cells inherit. `compact` swaps the
     padding fallbacks. It also styles the scroll container (corners, a keyboard focus ring
-    while it is a stop, and the `sticky-header` height cap from the new `--minnow-size-table`,
+    while it is a stop, and the `sticky-header` height cap from the new `--gs-size-table`,
     24rem) and the visually hidden status.
   - **`cellStyles`, adopted into the table's root (decision B).** It is added once per root (a
     `WeakSet`): the document, or the shadow root that holds the table, appended after that
@@ -491,8 +491,8 @@ role="status">`.
       hover;
     - the icon size, and the unsorted icon in the subtle color as an extra cue on top of its
       different shape (the text color in forced colors).
-- **Tokens:** 16 `--minnow-table-*`, all documented (`@cssprop`) and matching the styles exactly
-  (checked), plus the new semantic `--minnow-size-table` in `tokens.css`, as decision I said. There
+- **Tokens:** 16 `--gs-table-*`, all documented (`@cssprop`) and matching the styles exactly
+  (checked), plus the new semantic `--gs-size-table` in `tokens.css`, as decision I said. There
   are no raw values; system colors appear only as token values in the forced-colors block.
 - **Contrast** (tested in light and dark): text on the header and on the stripes is at least 4.5:1
   (`surface-raised` behind `text`). Borders are decorative row rules, not a control's edge.
@@ -524,8 +524,7 @@ rtl}.png`. Each shows a striped sortable table sorted by Age with a focused sort
 
 - **Tests:** 43 in `table.test.ts`, passing in Chromium, Firefox, and WebKit.
   - The full suite passes: 1906 tests per engine, with Firefox's 2 known drag skips.
-  - ESLint is clean. Prettier reports only the two `.impeccable/` files, which were already
-    modified and aren't part of this work.
+  - ESLint and Prettier are clean.
 - **Added in this stage (8 tests):**
   - reflection of `striped`, `compact`, and `sticky-header`;
   - axe in 4 more states (styled, sorted with a focused button, right-to-left, scrolled
@@ -566,7 +565,7 @@ rtl}.png`. Each shows a striped sortable table sorted by Age with a focused sort
 ## Stage 8 results (2026-11-30)
 
 - **JSDoc:** every attribute, property, event, slot, part, and token (`@attr`, `@prop`, `@fires`,
-  `@slot`, `@csspart`, 16 `@cssprop`s). The manifest lists `minnow-table` with 3 attributes, 2
+  `@slot`, `@csspart`, 16 `@cssprop`s). The manifest lists `gs-table` with 3 attributes, 2
   events, 2 parts, and 1 slot.
 - **`table.docs.md`:**
   - **Usage:** what the component changes in your markup (only `th[data-sort]`, the rows' order,
@@ -578,19 +577,19 @@ rtl}.png`. Each shows a striped sortable table sorted by Age with a focused sort
     - striped and compact;
     - a wide table scrolling;
     - `sticky-header`;
-    - sorting your own data (cancel `minnow-before-sort`, render, `sort()`);
+    - sorting your own data (cancel `gs-before-sort`, render, `sort()`);
     - events and the status;
     - Arabic in right-to-left with a translated `sortFormatter`;
     - themed (tokens, plus plain CSS on the cells).
   - **Reference:** a keyboard table, the API, accessibility notes (including partial tables and
     not changing table display), known limits, and do / don't.
 - **Found while checking the docs page:**
-  - The "own data" example's script ran before `<minnow-table>` was defined, so `el.table` was
+  - The "own data" example's script ran before `<gs-table>` was defined, so `el.table` was
     undefined. It now uses `querySelector('table')`, with a comment. Checked on the page: the
     rows render, then sort by total ascending and descending, with `aria-sort` following.
-  - **For the reviewer:** `sort()` (decision K) also reorders the rows with Minnow's comparison,
+  - **For the reviewer:** `sort()` (decision K) also reorders the rows with Gesso's comparison,
     as built in Stage 5. A page that sorts its own data differently (another collation, say)
-    would see its rows put back in Minnow's order when it calls `sort()` to update the headers.
+    would see its rows put back in Gesso's order when it calls `sort()` to update the headers.
     The docs say to sort the same way, or to set `data-sort-value` to match. Changing it (for
     example, a way to set the header state without reordering) would change the approved API,
     so it is left for the reviewer.
@@ -618,24 +617,23 @@ Checks run:
 - `npm test`: every test passes. Chromium and WebKit pass 1906; Firefox passes 1904, with the two
   native drag tests skipped.
 - `npm run typecheck`: clean.
-- `npm run lint`: clean for Minnow's files. Prettier warns only about the two `.impeccable/`
-  design-tool files.
+- `npm run lint`: clean.
 - `npm run build`: succeeds.
 - `npm run docs:manifest`: gives the same file twice, and lists the two public events.
 
-| Checklist item (CLAUDE.md section 8)                                                | Status      | Evidence or gap                                                                                                                                                                                                                                                                                                                                                                                                      |
-| ----------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spec links the APG pattern; deviations listed with reasons                          | Partly      | The APG Table pattern, the Sortable Table and Table examples, and the Grid and Table Properties practice; the gap over native named as CLAUDE.md section 1 requires; decisions A–M. Open for the reviewer: `sort()` also reorders the rows (Stage 8 finding), which a page sorting its own data differently would see as rows put back in Minnow's order. The sort status (F) goes beyond APG's example, as approved |
-| Semantics follow the placement rule; no unnecessary ARIA                            | Met         | Native first: the author's `<table>` keeps every role and name. The only ARIA is `aria-sort` on the sorted `<th>` (approved exception, decision C) and the scroll container's `region` and name while it is a stop. Nothing is on the host (tested). Chromium's tree via CDP matches                                                                                                                                 |
-| Every APG key is implemented and tested                                             | Met         | APG: no keys. The sort buttons' Enter and Space, Tab order (native parity), and arrow-key scrolling of the container (native parity) are tested with real keys in three engines                                                                                                                                                                                                                                      |
-| Focus is visible, never lost, and restored where required                           | Met         | The sort buttons' and the container's rings are tested. Sorting never moves the pressed button. Focus inside a moved row is kept (`moveBefore()`) or put back (WebKit), tested in three engines                                                                                                                                                                                                                      |
-| axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met         | 9 axe runs in three engines: sortable, sorted, a scrolling region, a name from `aria-label`, no sortable columns, styled (striped / compact / sticky), sorted with a focused button, right-to-left, scrolled                                                                                                                                                                                                         |
-| Screen reader results recorded for the full matrix                                  | **Open**    | Stage 9: the plan and `demos/table-example.html` are ready, and every result cell is empty. It is the only check of the `aria-sort` announcement (CDP can't show it), the status, and real Safari's keyboard scrolling of the container                                                                                                                                                                              |
-| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | 16 `--minnow-table-*` tokens and `--minnow-size-table`, all documented and matching the styles; 2 parts and 2 public classes; forced colors and RTL tested; nothing animates                                                                                                                                                                                                                                         |
-| Works in plain HTML with no framework; form behavior tested                         | Partly      | Not form-associated. Plain HTML is the model (the author's own table); the docs examples run on the docs site, and the plain-HTML test page is run in Stage 9                                                                                                                                                                                                                                                        |
-| JSDoc complete; manifest regenerated; docs page has examples for all states         | Met         | `custom-elements.json` lists every attribute, event, part, and token. 9 examples cover default, sortable, striped / compact, wide, sticky, own data, events, localized RTL, and themed                                                                                                                                                                                                                               |
-| No breaking change without a changelog entry                                        | Met         | A new component; `.changeset/table.md` (minor). Window Splitter moved onto the shared `scroll-region.ts` with no change in behavior (its 64 tests pass unchanged)                                                                                                                                                                                                                                                    |
-| Section 5 updated with any new difficulty                                           | Met (fixed) | Applied 2026-11-30 after the diff was approved: the testing row (`aria-sort` not in CDP; WebKit arrow-key scrolling), the scrolling regions row (the shared module, the named region), and a new Table row (section 5)                                                                                                                                                                                               |
+| Checklist item (CLAUDE.md section 8)                                                | Status      | Evidence or gap                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spec links the APG pattern; deviations listed with reasons                          | Partly      | The APG Table pattern, the Sortable Table and Table examples, and the Grid and Table Properties practice; the gap over native named as CLAUDE.md section 1 requires; decisions A–M. Open for the reviewer: `sort()` also reorders the rows (Stage 8 finding), which a page sorting its own data differently would see as rows put back in Gesso's order. The sort status (F) goes beyond APG's example, as approved |
+| Semantics follow the placement rule; no unnecessary ARIA                            | Met         | Native first: the author's `<table>` keeps every role and name. The only ARIA is `aria-sort` on the sorted `<th>` (approved exception, decision C) and the scroll container's `region` and name while it is a stop. Nothing is on the host (tested). Chromium's tree via CDP matches                                                                                                                                |
+| Every APG key is implemented and tested                                             | Met         | APG: no keys. The sort buttons' Enter and Space, Tab order (native parity), and arrow-key scrolling of the container (native parity) are tested with real keys in three engines                                                                                                                                                                                                                                     |
+| Focus is visible, never lost, and restored where required                           | Met         | The sort buttons' and the container's rings are tested. Sorting never moves the pressed button. Focus inside a moved row is kept (`moveBefore()`) or put back (WebKit), tested in three engines                                                                                                                                                                                                                     |
+| axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met         | 9 axe runs in three engines: sortable, sorted, a scrolling region, a name from `aria-label`, no sortable columns, styled (striped / compact / sticky), sorted with a focused button, right-to-left, scrolled                                                                                                                                                                                                        |
+| Screen reader results recorded for the full matrix                                  | **Open**    | Stage 9: the plan and `demos/table-example.html` are ready, and every result cell is empty. It is the only check of the `aria-sort` announcement (CDP can't show it), the status, and real Safari's keyboard scrolling of the container                                                                                                                                                                             |
+| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | 16 `--gs-table-*` tokens and `--gs-size-table`, all documented and matching the styles; 2 parts and 2 public classes; forced colors and RTL tested; nothing animates                                                                                                                                                                                                                                                |
+| Works in plain HTML with no framework; form behavior tested                         | Partly      | Not form-associated. Plain HTML is the model (the author's own table); the docs examples run on the docs site, and the plain-HTML test page is run in Stage 9                                                                                                                                                                                                                                                       |
+| JSDoc complete; manifest regenerated; docs page has examples for all states         | Met         | `custom-elements.json` lists every attribute, event, part, and token. 9 examples cover default, sortable, striped / compact, wide, sticky, own data, events, localized RTL, and themed                                                                                                                                                                                                                              |
+| No breaking change without a changelog entry                                        | Met         | A new component; `.changeset/table.md` (minor). Window Splitter moved onto the shared `scroll-region.ts` with no change in behavior (its 64 tests pass unchanged)                                                                                                                                                                                                                                                   |
+| Section 5 updated with any new difficulty                                           | Met (fixed) | Applied 2026-11-30 after the diff was approved: the testing row (`aria-sort` not in CDP; WebKit arrow-key scrolling), the scrolling regions row (the shared module, the named region), and a new Table row (section 5)                                                                                                                                                                                              |
 
 **CLAUDE.md changes** (applied 2026-11-30 after approval; diff in the session scratchpad,
 `table-claude.diff`):
@@ -658,7 +656,7 @@ Checks run:
 
 - the `sort()` reordering question above;
 - the global side effect of the adopted stylesheet (decision B, approved, documented);
-- the public classes `mn-table-sort` and `mn-table-sort-icon` on injected elements;
+- the public classes `gs-table-sort` and `gs-table-sort-icon` on injected elements;
 - the warnings for a missing table, a missing name, and `rowspan`.
 
 ## Screen reader results

@@ -1,56 +1,56 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { MinnowListbox, MinnowOption, MinnowOptionGroup } from './listbox.js';
+import { GsListbox, GsOption, GsOptionGroup } from './listbox.js';
 import '../tooltip/tooltip.js';
 import '../toolbar/toolbar.js';
 import '../button/button.js';
 
 /** Renders markup in a wrapper and returns its first listbox, rendered. */
-async function listbox(markup: string): Promise<MinnowListbox> {
+async function listbox(markup: string): Promise<GsListbox> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('minnow-listbox')!;
+  const el = wrapper.querySelector('gs-listbox')!;
   await el.updateComplete;
   return el;
 }
 
-const part = (el: MinnowListbox, name: string) =>
+const part = (el: GsListbox, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part~="${name}"]`)!;
-const parts = (el: MinnowListbox, name: string) => [
+const parts = (el: GsListbox, name: string) => [
   ...el.shadowRoot!.querySelectorAll<HTMLElement>(`[part~="${name}"]`),
 ];
-const values = (options: readonly MinnowOption[]) => options.map((o) => o.value).join();
+const values = (options: readonly GsOption[]) => options.map((o) => o.value).join();
 const internalsOf = (el: Element) => (el as unknown as { internals: ElementInternals }).internals;
 /** The text of the elements an IDREF list names, in the same shadow root. */
-const idrefText = (el: MinnowListbox, ids: string | null) =>
+const idrefText = (el: GsListbox, ids: string | null) =>
   (ids ?? '')
     .split(' ')
     .filter(Boolean)
     .map((id) => el.shadowRoot!.getElementById(id)?.textContent?.trim() ?? '')
     .join(' ');
 
-const GROUPED = `<minnow-listbox label="Toppings" name="toppings" multiple>
-  <minnow-option value="ch">Cheese</minnow-option>
-  <minnow-option-group label="Vegetables">
-    <minnow-option value="pep" selected>Peppers</minnow-option>
-    <minnow-option value="oni">Onions</minnow-option>
-  </minnow-option-group>
-  <minnow-option-group label="Meat">
-    <minnow-option value="ham" selected>Ham</minnow-option>
-    <minnow-option value="sal" disabled>Salami</minnow-option>
-  </minnow-option-group>
-</minnow-listbox>`;
+const GROUPED = `<gs-listbox label="Toppings" name="toppings" multiple>
+  <gs-option value="ch">Cheese</gs-option>
+  <gs-option-group label="Vegetables">
+    <gs-option value="pep" selected>Peppers</gs-option>
+    <gs-option value="oni">Onions</gs-option>
+  </gs-option-group>
+  <gs-option-group label="Meat">
+    <gs-option value="ham" selected>Ham</gs-option>
+    <gs-option value="sal" disabled>Salami</gs-option>
+  </gs-option-group>
+</gs-listbox>`;
 
 /** A single-selection listbox with a label slot and a disabled option. */
 const fruits = (attrs = '') =>
-  listbox(`<minnow-listbox name="fruit" ${attrs}>
+  listbox(`<gs-listbox name="fruit" ${attrs}>
   <span slot="label">Fruit</span>
-  <minnow-option value="apple">Apple</minnow-option>
-  <minnow-option value="banana" selected>Banana</minnow-option>
-  <minnow-option value="cherry" disabled>Cherry</minnow-option>
-  <minnow-option value="date">Date</minnow-option>
-</minnow-listbox>`);
+  <gs-option value="apple">Apple</gs-option>
+  <gs-option value="banana" selected>Banana</gs-option>
+  <gs-option value="cherry" disabled>Cherry</gs-option>
+  <gs-option value="date">Date</gs-option>
+</gs-listbox>`);
 
 // Sizes come from tokens (the check mark, and later the options): load them for the whole file
 // (CLAUDE.md section 5, testing row).
@@ -63,12 +63,12 @@ before(async () => {
   await loaded;
 });
 
-describe('minnow-listbox', () => {
+describe('gs-listbox', () => {
   it('registers, renders its base, finds options in groups, and reads the selection', async () => {
     const el = await listbox(GROUPED);
-    await expect(customElements.get('minnow-listbox') === MinnowListbox).to.equal(true);
-    await expect(customElements.get('minnow-option-group') === MinnowOptionGroup).to.equal(true);
-    await expect(customElements.get('minnow-option') === MinnowOption).to.equal(true);
+    await expect(customElements.get('gs-listbox') === GsListbox).to.equal(true);
+    await expect(customElements.get('gs-option-group') === GsOptionGroup).to.equal(true);
+    await expect(customElements.get('gs-option') === GsOption).to.equal(true);
     await expect(el.shadowRoot!.querySelector('[part="base"]') !== null).to.equal(true);
     await expect(values(el.options)).to.equal('ch,pep,oni,ham,sal');
     await expect(values(el.selectedOptions)).to.equal('pep,ham');
@@ -88,14 +88,14 @@ describe('minnow-listbox', () => {
 
   describe('axe', () => {
     it('passes axe: single, multiple with groups, disabled, required and user-invalid, hide-label, label attribute, empty', async () => {
-      const cases: [string, () => Promise<MinnowListbox>][] = [
+      const cases: [string, () => Promise<GsListbox>][] = [
         ['single, label slot, a disabled option', () => fruits()],
         ['multiple with groups', () => listbox(GROUPED)],
         ['disabled', () => fruits('disabled')],
         ['required, nothing selected', () => fruits('required')],
         ['hide-label', () => fruits('hide-label')],
         ['label attribute', () => listbox(GROUPED.replace(' multiple', ''))],
-        ['no options', () => listbox('<minnow-listbox label="Empty"></minnow-listbox>')],
+        ['no options', () => listbox('<gs-listbox label="Empty"></gs-listbox>')],
       ];
       for (const [name, make] of cases) {
         const el = await make();
@@ -144,9 +144,7 @@ describe('minnow-listbox', () => {
     it('Name: hide-label keeps the label as the name; no label leaves the label hidden and unreferenced', async () => {
       const hidden = await fruits('hide-label');
       await expect(part(hidden, 'listbox').getAttribute('aria-labelledby')).to.equal('label');
-      const none = await listbox(
-        '<minnow-listbox><minnow-option>A</minnow-option></minnow-listbox>',
-      );
+      const none = await listbox('<gs-listbox><gs-option>A</gs-option></gs-listbox>');
       await expect(part(none, 'listbox').hasAttribute('aria-labelledby')).to.equal(false);
       await expect(part(none, 'label').hidden).to.equal(true);
     });
@@ -159,7 +157,7 @@ describe('minnow-listbox', () => {
       await expect(part(el, 'listbox').hasAttribute('aria-multiselectable')).to.equal(false);
     });
 
-    it('Option: one shadow option per minnow-option, in order, named by its text, with same-tree ids', async () => {
+    it('Option: one shadow option per gs-option, in order, named by its text, with same-tree ids', async () => {
       const el = await listbox(GROUPED);
       const options = parts(el, 'option');
       await expect(options.map((o) => o.getAttribute('role')).join()).to.equal(
@@ -218,8 +216,8 @@ describe('minnow-listbox', () => {
       const el = await listbox(GROUPED);
       const disabledOf = () => parts(el, 'option').map((o) => o.getAttribute('aria-disabled'));
       await expect(disabledOf().join()).to.equal(',,,,true');
-      el.querySelector<MinnowOptionGroup>('minnow-option-group')!.disabled = true;
-      await el.querySelector<MinnowOptionGroup>('minnow-option-group')!.updateComplete;
+      el.querySelector<GsOptionGroup>('gs-option-group')!.disabled = true;
+      await el.querySelector<GsOptionGroup>('gs-option-group')!.updateComplete;
       await el.updateComplete;
       await expect(disabledOf().join()).to.equal(',true,true,,true');
       await expect(parts(el, 'option-disabled').length).to.equal(3);
@@ -253,10 +251,10 @@ describe('minnow-listbox', () => {
 
       const wrapper = await fixture<HTMLFieldSetElement>(html`
         <fieldset disabled>
-          <minnow-listbox label="L"><minnow-option>A</minnow-option></minnow-listbox>
+          <gs-listbox label="L"><gs-option>A</gs-option></gs-listbox>
         </fieldset>
       `);
-      const inner = wrapper.querySelector('minnow-listbox')!;
+      const inner = wrapper.querySelector('gs-listbox')!;
       await inner.updateComplete;
       await expect(part(inner, 'listbox').getAttribute('aria-disabled')).to.equal('true');
       wrapper.disabled = false;
@@ -264,16 +262,16 @@ describe('minnow-listbox', () => {
       await expect(part(inner, 'listbox').getAttribute('tabindex')).to.equal('0');
     });
 
-    it('Description: a minnow-tooltip describes the listbox', async () => {
+    it('Description: a gs-tooltip describes the listbox', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <minnow-listbox id="l" label="L"><minnow-option>A</minnow-option></minnow-listbox>
-          <minnow-tooltip id="tip" for="l">Pick any</minnow-tooltip>
+          <gs-listbox id="l" label="L"><gs-option>A</gs-option></gs-listbox>
+          <gs-tooltip id="tip" for="l">Pick any</gs-tooltip>
         </div>
       `);
-      const el = wrapper.querySelector('minnow-listbox')!;
+      const el = wrapper.querySelector('gs-listbox')!;
       await el.updateComplete;
-      await wrapper.querySelector('minnow-tooltip')!.updateComplete;
+      await wrapper.querySelector('gs-tooltip')!.updateComplete;
       const target = part(el, 'listbox');
       await expect((target.ariaDescribedByElements ?? []).map((e) => e.id).join()).to.equal('tip');
     });
@@ -288,7 +286,7 @@ describe('minnow-listbox', () => {
   describe('selection (decisions E, I)', () => {
     it('single: with no selected attribute nothing is selected (native size > 1)', async () => {
       const el = await listbox(
-        '<minnow-listbox><minnow-option>A</minnow-option><minnow-option>B</minnow-option></minnow-listbox>',
+        '<gs-listbox><gs-option>A</gs-option><gs-option>B</gs-option></gs-listbox>',
       );
       await expect(el.value).to.equal('');
       await expect(el.selectedOptions.length).to.equal(0);
@@ -321,7 +319,7 @@ describe('minnow-listbox', () => {
 
     it('selectAll() skips disabled options and does nothing in single mode', async () => {
       const el = await listbox(GROUPED);
-      el.querySelectorAll<MinnowOptionGroup>('minnow-option-group')[0].disabled = true;
+      el.querySelectorAll<GsOptionGroup>('gs-option-group')[0].disabled = true;
       el.deselectAll();
       el.selectAll();
       await expect(values(el.selectedOptions)).to.equal('ch,ham');
@@ -336,8 +334,8 @@ describe('minnow-listbox', () => {
         parts(el, 'option')
           .map((o) => o.textContent.trim())
           .join();
-      const group = el.querySelector<MinnowOptionGroup>('minnow-option-group')!;
-      const added = document.createElement('minnow-option');
+      const group = el.querySelector<GsOptionGroup>('gs-option-group')!;
+      const added = document.createElement('gs-option');
       added.textContent = 'Olives';
       group.append(added);
       await new Promise((r) => setTimeout(r));
@@ -362,14 +360,14 @@ describe('minnow-listbox', () => {
     async function inForm(markup: string) {
       const form = await fixture<HTMLFormElement>(html`<form></form>`);
       form.innerHTML = markup;
-      const el = form.querySelector('minnow-listbox')!;
+      const el = form.querySelector('gs-listbox')!;
       await el.updateComplete;
       return { form, el };
     }
 
     it('single: submits the selected value; nothing when none is selected', async () => {
       const { form, el } = await inForm(
-        '<minnow-listbox name="f"><minnow-option>A</minnow-option><minnow-option selected>B</minnow-option></minnow-listbox>',
+        '<gs-listbox name="f"><gs-option>A</gs-option><gs-option selected>B</gs-option></gs-listbox>',
       );
       await expect(new FormData(form).getAll('f').map(String).join()).to.equal('B');
       el.value = '';
@@ -433,22 +431,21 @@ describe('minnow-listbox', () => {
 });
 
 /** Labels of the selected options, or ∅. */
-const sel = (el: MinnowListbox) =>
-  el.selectedOptions.map((o) => o.textContent.trim()).join('+') || '∅';
+const sel = (el: GsListbox) => el.selectedOptions.map((o) => o.textContent.trim()).join('+') || '∅';
 /** The active option's text, or ∅. */
-const act = (el: MinnowListbox) => {
+const act = (el: GsListbox) => {
   const id = part(el, 'listbox').getAttribute('aria-activedescendant');
   return id ? el.shadowRoot!.getElementById(id)!.textContent.trim() : '∅';
 };
 /** Records input / change on the host, as "i" and "c". */
-function events(el: MinnowListbox): string[] {
+function events(el: GsListbox): string[] {
   const log: string[] = [];
   el.addEventListener('input', (e) => log.push(e.composed ? 'i' : 'i!'));
   el.addEventListener('change', (e) => log.push(e.composed ? 'c!' : 'c'));
   return log;
 }
 /** Focuses the listbox from script, then presses each key; returns "active/selected" after each. */
-async function press(el: MinnowListbox, keys: string[]): Promise<string> {
+async function press(el: GsListbox, keys: string[]): Promise<string> {
   if (el.shadowRoot!.activeElement !== part(el, 'listbox')) el.focus();
   await el.updateComplete;
   const out: string[] = [];
@@ -460,31 +457,31 @@ async function press(el: MinnowListbox, keys: string[]): Promise<string> {
   return out.join(' ');
 }
 
-const FIVE = (attrs = '') => `<minnow-listbox label="Fruit" name="f" ${attrs}>
-  <minnow-option>Apple</minnow-option>
-  <minnow-option>Banana</minnow-option>
-  <minnow-option disabled>Cherry</minnow-option>
-  <minnow-option>Date</minnow-option>
-  <minnow-option>Elderberry</minnow-option>
-</minnow-listbox>`;
+const FIVE = (attrs = '') => `<gs-listbox label="Fruit" name="f" ${attrs}>
+  <gs-option>Apple</gs-option>
+  <gs-option>Banana</gs-option>
+  <gs-option disabled>Cherry</gs-option>
+  <gs-option>Date</gs-option>
+  <gs-option>Elderberry</gs-option>
+</gs-listbox>`;
 
 /** 25 options named "Item 1" … "Item 25", in a listbox 100px tall that scrolls. */
 const MANY = (
   attrs = '',
-) => `<style>minnow-listbox::part(listbox) { max-block-size: 100px; overflow: auto; }</style>
-<minnow-listbox label="Items" ${attrs}>${Array.from(
+) => `<style>gs-listbox::part(listbox) { max-block-size: 100px; overflow: auto; }</style>
+<gs-listbox label="Items" ${attrs}>${Array.from(
   { length: 25 },
-  (_, i) => `<minnow-option>Item ${i + 1}</minnow-option>`,
-).join('')}</minnow-listbox>`;
+  (_, i) => `<gs-option>Item ${i + 1}</gs-option>`,
+).join('')}</gs-listbox>`;
 
-describe('minnow-listbox keyboard', () => {
+describe('gs-listbox keyboard', () => {
   it('Tab: one stop; enters on the selected option (single) without changing the selection', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="before" />${FIVE().replace(
-      '<minnow-option>Date',
-      '<minnow-option selected>Date',
+      '<gs-option>Date',
+      '<gs-option selected>Date',
     )}<input id="after" aria-label="after" />`;
-    const el = wrapper.querySelector('minnow-listbox')!;
+    const el = wrapper.querySelector('gs-listbox')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -501,10 +498,10 @@ describe('minnow-listbox keyboard', () => {
   it('Tab: enters on the first enabled option when none is selected, without selecting it (E)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="before" />${FIVE().replace(
-      '<minnow-option>Apple',
-      '<minnow-option disabled>Apple',
+      '<gs-option>Apple',
+      '<gs-option disabled>Apple',
     )}`;
-    const el = wrapper.querySelector('minnow-listbox')!;
+    const el = wrapper.querySelector('gs-listbox')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -554,7 +551,7 @@ describe('minnow-listbox keyboard', () => {
 
   it('Home / End: first and last enabled options (selecting them in automatic single mode)', async () => {
     const el = await listbox(
-      FIVE().replace('<minnow-option>Elderberry', '<minnow-option disabled>Elderberry'),
+      FIVE().replace('<gs-option>Elderberry', '<gs-option disabled>Elderberry'),
     );
     await expect(await press(el, ['End', 'Home'])).to.equal('Date/Date Apple/Apple');
     const multi = await listbox(FIVE('multiple'));
@@ -657,7 +654,7 @@ describe('minnow-listbox keyboard', () => {
   it('Enter: clicks the form default button (native in Chromium and WebKit), unless the page cancels it', async () => {
     const form = await fixture<HTMLFormElement>(html`<form></form>`);
     form.innerHTML = `${FIVE('multiple')}<button>Go</button>`;
-    const el = form.querySelector('minnow-listbox')!;
+    const el = form.querySelector('gs-listbox')!;
     await el.updateComplete;
     let submits = 0;
     form.addEventListener('submit', (e) => {
@@ -677,7 +674,7 @@ describe('minnow-listbox keyboard', () => {
   it('a disabled listbox ignores keys and is not a Tab stop', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="before" />${FIVE('disabled')}<input id="after" aria-label="after" />`;
-    const el = wrapper.querySelector('minnow-listbox')!;
+    const el = wrapper.querySelector('gs-listbox')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -685,9 +682,9 @@ describe('minnow-listbox keyboard', () => {
   });
 });
 
-describe('minnow-listbox pointer and focus', () => {
+describe('gs-listbox pointer and focus', () => {
   /** Clicks the option with this text, holding the modifiers. */
-  async function click(el: MinnowListbox, text: string, modifiers: string[] = []) {
+  async function click(el: GsListbox, text: string, modifiers: string[] = []) {
     const option = parts(el, 'option').find((o) => o.textContent.trim() === text)!;
     option.scrollIntoView({ block: 'nearest' });
     const box = option.getBoundingClientRect();
@@ -739,9 +736,7 @@ describe('minnow-listbox pointer and focus', () => {
   });
 
   it('a click far down a scrolling list keeps the list where it was (no jump to the selected option)', async () => {
-    const el = await listbox(
-      MANY().replace('<minnow-option>Item 1<', '<minnow-option selected>Item 1<'),
-    );
+    const el = await listbox(MANY().replace('<gs-option>Item 1<', '<gs-option selected>Item 1<'));
     const lb = part(el, 'listbox');
     lb.scrollTop = lb.scrollHeight;
     await new Promise((r) => requestAnimationFrame(r));
@@ -778,8 +773,8 @@ describe('minnow-listbox pointer and focus', () => {
 
   it('a <label for> and focus() reach the listbox', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<label for="l">Outside</label>${FIVE().replace('<minnow-listbox', '<minnow-listbox id="l"')}`;
-    const el = wrapper.querySelector('minnow-listbox')!;
+    wrapper.innerHTML = `<label for="l">Outside</label>${FIVE().replace('<gs-listbox', '<gs-listbox id="l"')}`;
+    const el = wrapper.querySelector('gs-listbox')!;
     await el.updateComplete;
     wrapper.querySelector('label')!.click();
     await expect(el.shadowRoot!.activeElement === part(el, 'listbox')).to.equal(true);
@@ -796,7 +791,7 @@ describe('minnow-listbox pointer and focus', () => {
   });
 });
 
-describe('minnow-listbox styling', () => {
+describe('gs-listbox styling', () => {
   afterEach(async () => {
     await emulateMedia({ forcedColors: 'none', colorScheme: 'light' }).catch(() => undefined);
     await resetMouse();
@@ -848,7 +843,7 @@ describe('minnow-listbox styling', () => {
     const lb = part(el, 'listbox');
     await expect(getComputedStyle(lb).maxHeight).to.equal('256px');
     await expect(lb.scrollHeight > lb.clientHeight).to.equal(true);
-    el.style.setProperty('--minnow-listbox-max-block-size', '120px');
+    el.style.setProperty('--gs-listbox-max-block-size', '120px');
     await expect(getComputedStyle(lb).maxHeight).to.equal('120px');
   });
 
@@ -859,15 +854,15 @@ describe('minnow-listbox styling', () => {
       const option = parts(el, 'option-selected')[0];
       const cs = getComputedStyle(option);
       await expect(cs.backgroundColor, scheme).to.equal(
-        resolveColor('var(--minnow-color-selected-bg)'),
+        resolveColor('var(--gs-color-selected-bg)'),
       );
       await expect(contrast(cs.color, cs.backgroundColor) >= 4.5, scheme).to.equal(true);
       const border = getComputedStyle(part(el, 'listbox')).borderTopColor;
-      const surface = resolveColor('var(--minnow-color-surface)');
+      const surface = resolveColor('var(--gs-color-surface)');
       await expect(contrast(border, surface) >= 3, `${scheme} border`).to.equal(true);
     }
     const el = await listbox(GROUPED);
-    el.style.setProperty('--minnow-listbox-option-bg-selected', 'rgb(1, 2, 3)');
+    el.style.setProperty('--gs-listbox-option-bg-selected', 'rgb(1, 2, 3)');
     await expect(getComputedStyle(parts(el, 'option-selected')[0]).backgroundColor).to.equal(
       'rgb(1, 2, 3)',
     );
@@ -891,14 +886,14 @@ describe('minnow-listbox styling', () => {
   it('focus ring on the listbox for keyboard focus only', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="before" />${FIVE()}`;
-    const el = wrapper.querySelector('minnow-listbox')!;
+    const el = wrapper.querySelector('gs-listbox')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
     const lb = part(el, 'listbox');
     await expect(getComputedStyle(lb).outlineStyle).to.equal('solid');
     await expect(getComputedStyle(lb).outlineColor).to.equal(
-      resolveColor('var(--minnow-focus-ring-color)'),
+      resolveColor('var(--gs-focus-ring-color)'),
     );
     lb.blur();
     const box = lb.getBoundingClientRect();
@@ -932,7 +927,7 @@ describe('minnow-listbox styling', () => {
 
   it('disabled options and a disabled listbox use the disabled color and the default cursor', async () => {
     const el = await listbox(FIVE());
-    const disabledFg = resolveColor('var(--minnow-color-disabled-fg)');
+    const disabledFg = resolveColor('var(--gs-color-disabled-fg)');
     const cherry = parts(el, 'option')[2];
     await expect(`${getComputedStyle(cherry).color} ${getComputedStyle(cherry).cursor}`).to.equal(
       `${disabledFg} default`,
@@ -941,7 +936,7 @@ describe('minnow-listbox styling', () => {
     await el.updateComplete;
     const lb = part(el, 'listbox');
     await expect(getComputedStyle(lb).backgroundColor).to.equal(
-      resolveColor('var(--minnow-color-disabled-bg)'),
+      resolveColor('var(--gs-color-disabled-bg)'),
     );
     await expect(getComputedStyle(parts(el, 'option')[0]).color).to.equal(disabledFg);
   });
@@ -997,9 +992,9 @@ describe('minnow-listbox styling', () => {
   });
 });
 
-describe('minnow-listbox properties, variants, and edges (Stage 7)', () => {
+describe('gs-listbox properties, variants, and edges (Stage 7)', () => {
   it('defaults, and which properties reflect (multiple, activation, disabled, required, name, hide-label; not label)', async () => {
-    const el = await listbox('<minnow-listbox><minnow-option>A</minnow-option></minnow-listbox>');
+    const el = await listbox('<gs-listbox><gs-option>A</gs-option></gs-listbox>');
     await expect(
       [
         el.multiple,
@@ -1026,9 +1021,9 @@ describe('minnow-listbox properties, variants, and edges (Stage 7)', () => {
     ).to.equal('multiple= activation=manual disabled= required= name=n hide-label= label=null');
   });
 
-  it('minnow-option-group: label (not reflected) and disabled (reflected)', async () => {
+  it('gs-option-group: label (not reflected) and disabled (reflected)', async () => {
     const el = await listbox(GROUPED);
-    const group = el.querySelector<MinnowOptionGroup>('minnow-option-group')!;
+    const group = el.querySelector<GsOptionGroup>('gs-option-group')!;
     await expect(`${group.label} ${group.disabled}`).to.equal('Vegetables false');
     group.disabled = true;
     group.label = 'Veg';
@@ -1041,10 +1036,10 @@ describe('minnow-listbox properties, variants, and edges (Stage 7)', () => {
   it('form-associated API: form, labels, willValidate, checkValidity firing invalid', async () => {
     const form = await fixture<HTMLFormElement>(html`<form id="f"></form>`);
     form.innerHTML = `<label for="l">Outside</label>${FIVE('required').replace(
-      '<minnow-listbox',
-      '<minnow-listbox id="l"',
+      '<gs-listbox',
+      '<gs-listbox id="l"',
     )}`;
-    const el = form.querySelector('minnow-listbox')!;
+    const el = form.querySelector('gs-listbox')!;
     await el.updateComplete;
     await expect(el.form === form).to.equal(true);
     await expect(
@@ -1095,7 +1090,7 @@ describe('minnow-listbox properties, variants, and edges (Stage 7)', () => {
   });
 
   it('axe while in use: focused with an active option (single, manual, multiple), a disabled group, scrolled', async () => {
-    const cases: [string, () => Promise<MinnowListbox>, string[]][] = [
+    const cases: [string, () => Promise<GsListbox>, string[]][] = [
       ['single, focused', () => fruits(), ['ArrowDown']],
       ['manual, focused', () => fruits('activation="manual"'), ['ArrowDown']],
       ['multiple with groups, focused', () => listbox(GROUPED), ['ArrowDown', ' ']],
@@ -1104,8 +1099,8 @@ describe('minnow-listbox properties, variants, and edges (Stage 7)', () => {
         () =>
           listbox(
             GROUPED.replace(
-              '<minnow-option-group label="Meat"',
-              '<minnow-option-group label="Meat" disabled',
+              '<gs-option-group label="Meat"',
+              '<gs-option-group label="Meat" disabled',
             ),
           ),
         ['End'],
@@ -1137,14 +1132,14 @@ describe('minnow-listbox properties, variants, and edges (Stage 7)', () => {
 
   it('in a horizontal toolbar: Up / Down stay in the listbox; Left / Right move between the controls (M)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-toolbar label="Tools">
-      <minnow-button id="b1">One</minnow-button>
+    wrapper.innerHTML = `<gs-toolbar label="Tools">
+      <gs-button id="b1">One</gs-button>
       ${FIVE()}
-      <minnow-button id="b2">Two</minnow-button>
-    </minnow-toolbar>`;
-    const el = wrapper.querySelector('minnow-listbox')!;
+      <gs-button id="b2">Two</gs-button>
+    </gs-toolbar>`;
+    const el = wrapper.querySelector('gs-listbox')!;
     await el.updateComplete;
-    await wrapper.querySelector('minnow-toolbar')!.updateComplete;
+    await wrapper.querySelector('gs-toolbar')!.updateComplete;
     el.focus();
     await el.updateComplete;
     await sendKeys({ press: 'ArrowDown' });
@@ -1168,13 +1163,13 @@ describe('minnow-listbox properties, variants, and edges (Stage 7)', () => {
   it('options added while focused keep the active option; an empty listbox has none', async () => {
     const el = await listbox(FIVE('multiple'));
     await press(el, ['ArrowDown']);
-    const added = document.createElement('minnow-option');
+    const added = document.createElement('gs-option');
     added.textContent = 'Avocado';
     el.prepend(added);
     await new Promise((r) => setTimeout(r));
     await el.updateComplete;
     await expect(act(el)).to.equal('Banana');
-    const empty = await listbox('<minnow-listbox label="E"></minnow-listbox>');
+    const empty = await listbox('<gs-listbox label="E"></gs-listbox>');
     await expect(await press(empty, ['ArrowDown', 'Home', ' '])).to.equal('∅/∅ ∅/∅ ∅/∅');
   });
 });

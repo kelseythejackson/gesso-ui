@@ -1,4 +1,4 @@
-# `minnow-textarea` specification
+# `gs-textarea` specification
 
 **Status:** Stage 8 done 2026-12-01 (documentation); Stage 9 plan written and Stage 10 dry run done 2026-12-01; the manual pass is next
 **Approval:** Kelsey Jackson, 2026-12-01, in chat: "Approve as drafted" (decisions A–H, each the
@@ -24,7 +24,7 @@ WebKit on a native `<textarea>` in a form (script: the session scratchpad, `text
 - What it doesn't do: rich text (`contenteditable`), code editing, mentions or autocomplete inside
   the text, or Tab inserting a tab character (Tab moves focus, as native).
 
-## What exists (measured, and in Minnow)
+## What exists (measured, and in Gesso)
 
 - **A native `<textarea>` already has** the `textbox` role with `aria-multiline`, its name from a
   `<label>`, every editing key (Enter inserts a line break, as measured in all three engines),
@@ -43,7 +43,7 @@ WebKit on a native `<textarea>` in a form (script: the session scratchpad, `text
 - **Enter and Control / Command + Enter (measured):** Enter inserts a line break; Control + Enter
   and Command + Enter do nothing natively (no submission). Some apps submit on Control / Command +
   Enter (chat, comments); that's an app convention, not native.
-- **In Minnow already:** Input and Spinbutton share the text field (`TextFieldMixin`): the shadow
+- **In Gesso already:** Input and Spinbutton share the text field (`TextFieldMixin`): the shadow
   native field, the `label` attribute and slot, `hide-label`, the `hint` attribute and slot, the
   `error` attribute, the user-invalid timing, the description wiring (hint, then error, then a
   tooltip's), form association through `FormControlMixin`, and the field's look and tokens
@@ -51,9 +51,9 @@ WebKit on a native `<textarea>` in a form (script: the session scratchpad, `text
 
 ## The gap over a native textarea
 
-| Gap                                        | Native                                                                                       | What Minnow adds                                                                                                                           |
+| Gap                                        | Native                                                                                       | What Gesso adds                                                                                                                            |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Label, hint, and error wired up            | Authors write the `<label for>`, the hint and error elements, and `aria-describedby` by hand | Input's: one element, the same `label`, `hint`, and `error` as every Minnow text field                                                     |
+| Label, hint, and error wired up            | Authors write the `<label for>`, the hint and error elements, and `aria-describedby` by hand | Input's: one element, the same `label`, `hint`, and `error` as every Gesso text field                                                      |
 | Error timing and a custom error that stays | `:user-invalid` styling only if the author writes it; the validation bubble disappears       | Input's: the error shows after the user leaves a changed field or tries to submit, and `error` stays under the field and blocks submission |
 | A character count                          | Nothing: `maxlength` silently stops typing, and nothing says how much room is left           | A visible count ("120 of 500") and a polite announcement near the limit, counted the way `maxlength` counts                                |
 | Growing with the content                   | `field-sizing: content` in all three engines, but no minimum or maximum without author CSS   | A `rows` minimum and a maximum (rows or a token) before it scrolls                                                                         |
@@ -61,7 +61,7 @@ WebKit on a native `<textarea>` in a form (script: the session scratchpad, `text
 
 The first, second, and fifth come from Input's shared field at little cost; the count is the one
 new piece of behavior. If Stage 2 drops the count and growing, this is Input with a different inner
-element, which is still worth having so every Minnow text field looks and behaves alike.
+element, which is still worth having so every Gesso text field looks and behaves alike.
 
 ## Roles, states, and properties
 
@@ -79,7 +79,7 @@ element, which is still worth having so every Minnow text field looks and behave
 
 All native: Enter inserts a line break, Tab and Shift + Tab move focus (no tab character), the
 arrow keys, Home / End, and Page Up / Page Down move the caret, and the editing shortcuts are the
-platform's. Minnow adds no keys unless Stage 2 adds Control / Command + Enter submission (an opt-in
+platform's. Gesso adds no keys unless Stage 2 adds Control / Command + Enter submission (an opt-in
 app convention).
 
 ## Focus rules
@@ -121,7 +121,7 @@ label, hint, and error wired up as Input's, and the host form-associated. Nothin
 
 Approved as drafted on 2026-12-01: each decision below is the recommended option (bold).
 
-- **A. Build it.** **`<minnow-textarea>` on Input's shared text field (`TextFieldMixin`,
+- **A. Build it.** **`<gs-textarea>` on Input's shared text field (`TextFieldMixin`,
   `FormControlMixin`): the same label, hint, error, user-invalid timing, description wiring, form
   association, and look as Input, with a native `<textarea>` as `[part="input"]`.** The count and
   growing are the new behavior.
@@ -153,7 +153,7 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
   ignored**, since a custom element's children don't become a value. `value` (property) is the
   current value; `defaultValue` restores on form reset.
 - **G. Names, parts, tokens, built-in text.**
-  - **`<minnow-textarea>` (class `MinnowTextarea`).**
+  - **`<gs-textarea>` (class `GsTextarea`).**
   - **Properties and attributes:** Input's shared ones (`label`, `hide-label`, `hint`, `error`,
     `required`, `readonly`, `disabled`, `placeholder`, `autocomplete`, `name`) plus `value`,
     `minlength`, `maxlength`, `rows`, `max-rows`, `resize`, `hide-count`, `spellcheck` (native),
@@ -161,14 +161,14 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
     and `count-formatter` (below).
   - **Parts:** Input's (`base`, `label`, `field`, `input`, `hint`, `error`, `start`, `end`) plus
     `count`.
-  - **Tokens:** Input's set under `--minnow-textarea-*`, plus `--minnow-textarea-count-fg` and
-    `--minnow-textarea-max-block-size` (a cap in length units, as an alternative to `max-rows`).
+  - **Tokens:** Input's set under `--gs-textarea-*`, plus `--gs-textarea-count-fg` and
+    `--gs-textarea-max-block-size` (a cap in length units, as an alternative to `max-rows`).
   - **Built-in text (CLAUDE.md section 6):** two new locale terms, `characterCount(count, max)`
     ("120 of 500 characters", the described form; the visible form is "120 / 500") and
     `charactersLeft(remaining)` ("20 characters left", "1 character left", "No characters left"),
     with a `countFormatter` property to override both for one field.
 - **H. Events.** **Native: `input` passes through from the inner textarea; `change` is dispatched
-  on the host after a committed change, as Input's.** No `minnow-` events.
+  on the host after a committed change, as Input's.** No `gs-` events.
 
 ### Deviations
 
@@ -178,14 +178,14 @@ documented.
 ## API (approved 2026-12-01)
 
 ```html
-<minnow-textarea
+<gs-textarea
   label="Message"
   hint="Tell us what happened."
   name="message"
   maxlength="500"
   rows="4"
   max-rows="12"
-></minnow-textarea>
+></gs-textarea>
 ```
 
 ### Properties and attributes
@@ -201,7 +201,7 @@ documented.
 | `minLength`, `maxLength` | `minlength`, `maxlength` | `number`                                                  | `-1`     | Yes      | Native limits; `maxlength` shows the count (B)                                                            |
 | `hideCount`              | `hide-count`             | `boolean`                                                 | `false`  | Yes      | Hides the count (B)                                                                                       |
 | `countFormatter`         | none                     | `(count, max, left) => { visible, described, announced }` | none     | n/a      | Overrides the count's text for one field (G)                                                              |
-| `variant`                | `variant`                | `MinnowFieldVariant`                                      | as Input | Yes      | Input's field styles (the same values), for a consistent look                                             |
+| `variant`                | `variant`                | `GsFieldVariant`                                          | as Input | Yes      | Input's field styles (the same values), for a consistent look                                             |
 | `spellcheck`             | `spellcheck`             | `boolean`                                                 | native   | Yes      | Passed to the textarea                                                                                    |
 | Input's shared           | (as Input)               |                                                           |          |          | `label`, `hide-label`, `hint`, `error`, `required`, `readonly`, `disabled`, `placeholder`, `autocomplete` |
 
@@ -222,15 +222,15 @@ methods (`checkValidity()`, `reportValidity()`, `setCustomValidity()`), as Input
 
 ### Tokens
 
-Input's tokens renamed `--minnow-textarea-*` (background, text, border, radius, padding, focus
+Input's tokens renamed `--gs-textarea-*` (background, text, border, radius, padding, focus
 ring, hint and error colors, disabled and read-only), plus:
 
-| Token                                                                                  | Fallback                     | Used for                                                                          |
-| -------------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------- |
-| `--minnow-textarea-count-fg`                                                           | `--minnow-color-text-subtle` | The count                                                                         |
-| `--minnow-textarea-count-fg-limit`                                                     | `--minnow-color-danger-icon` | The count at the limit (plus its words)                                           |
-| `--minnow-textarea-max-block-size`                                                     | `none`                       | `resize="auto"`: a height cap in length units when `max-rows` isn't set (Stage 6) |
-| `--minnow-textarea-count-font-size`, `-line-height`, `-font-weight`, `-letter-spacing` | `--minnow-type-body-sm-*`    | The count's text, the body-sm role (CLAUDE.md section 4; added in Stage 6)        |
+| Token                                                                              | Fallback                 | Used for                                                                          |
+| ---------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------- |
+| `--gs-textarea-count-fg`                                                           | `--gs-color-text-subtle` | The count                                                                         |
+| `--gs-textarea-count-fg-limit`                                                     | `--gs-color-danger-icon` | The count at the limit (plus its words)                                           |
+| `--gs-textarea-max-block-size`                                                     | `none`                   | `resize="auto"`: a height cap in length units when `max-rows` isn't set (Stage 6) |
+| `--gs-textarea-count-font-size`, `-line-height`, `-font-weight`, `-letter-spacing` | `--gs-type-body-sm-*`    | The count's text, the body-sm role (CLAUDE.md section 4; added in Stage 6)        |
 
 ### Form behavior
 
@@ -250,11 +250,11 @@ the limit. Nothing as `role` / `aria-*` attributes on the host.
 
 ### Stage 3: scaffold (2026-12-01)
 
-- Files: `textarea.ts` (`MinnowTextarea`, registered as `minnow-textarea`, on `TextFieldMixin` and
-  `FormControlMixin` with `delegatesFocus`), `textarea.styles.ts` (the `--minnow-textarea-*` tokens
+- Files: `textarea.ts` (`GsTextarea`, registered as `gs-textarea`, on `TextFieldMixin` and
+  `FormControlMixin` with `delegatesFocus`), `textarea.styles.ts` (the `--gs-textarea-*` tokens
   mapped onto the shared text field's private properties), and `textarea.test.ts` (one smoke
-  test). Exported from `src/index.ts` (with the types `MinnowTextareaResize`,
-  `MinnowTextareaCountFormatter`, and `MinnowTextareaCountText`) and as `minnow/textarea`.
+  test). Exported from `src/index.ts` (with the types `GsTextareaResize`,
+  `GsTextareaCountFormatter`, and `GsTextareaCountText`) and as `gesso/textarea`.
 - Every approved property is typed, with its converter: `rows` falls back to 3 and `max-rows` to no
   limit for values that aren't positive integers, and an unknown `resize` reads as `auto` (as
   Input's `type`). The render already has the native `<textarea>`, the value, and `change`; the
@@ -262,8 +262,8 @@ the limit. Nothing as `role` / `aria-*` attributes on the host.
 - Checks: typecheck, ESLint, and Prettier clean; build and manifest (18 attributes, 10 parts,
   27 custom properties, `input` and `change` typed `Event`); `build:types` (47 elements) and
   `check:types` pass; the smoke test passes in Chromium, Firefox, and WebKit.
-- Change from the approved API: `--minnow-textarea-count-fg-limit` falls back to
-  `--minnow-color-danger-icon`, not `--minnow-color-danger-fg`. `danger-fg` is the near-black text
+- Change from the approved API: `--gs-textarea-count-fg-limit` falls back to
+  `--gs-color-danger-icon`, not `--gs-color-danger-fg`. `danger-fg` is the near-black text
   drawn on a danger background, so it wouldn't mark the limit; `danger-icon` is the red Input's
   error text uses (the Tokens table is updated).
 - For Stage 4: the shared text field types its native field as `HTMLInputElement`
@@ -294,7 +294,7 @@ the limit. Nothing as `role` / `aria-*` attributes on the host.
   registry, its tests' French translation, `docs/localization.spec.md`, and the docs site's term
   table; `countFormatter` overrides all three texts for one field.
 - **Also added:** `validationTarget()` (required, read-only, disabled, `minlength`, `maxlength` on
-  the inner textarea), the `[ariaTarget]()` hook for `<minnow-tooltip>`, and the selection
+  the inner textarea), the `[ariaTarget]()` hook for `<gs-tooltip>`, and the selection
   API (as Input).
 - **Addition to the approved API:** a `status` part for the live region, as Combobox has, since
   every structural shadow element gets a part (CLAUDE.md section 4).
@@ -319,7 +319,7 @@ the limit. Nothing as `role` / `aria-*` attributes on the host.
 
 ### Stage 5: keyboard and focus (2026-12-01)
 
-- **Keys:** none added; every key stays native (decision E: no Control / Command + Enter). Minnow
+- **Keys:** none added; every key stays native (decision E: no Control / Command + Enter). Gesso
   cancels nothing, so Enter inserts a line break and never submits (even with a default button),
   and Escape still reaches a dialog.
 - **Toolbar:** a `[toolbarItem]()` hook keeps every key in the textarea, as the toolbar already
@@ -348,7 +348,7 @@ the limit. Nothing as `role` / `aria-*` attributes on the host.
   `rows` and `max-rows` reach the styles as `--_rows` and `--_max-rows-size` on the shadow
   textarea (a `styleMap`, set through the CSSOM, so a Content Security Policy that blocks `style`
   attributes still allows it).
-- **Change from the approved API:** `--minnow-textarea-max-block-size` caps the height only when
+- **Change from the approved API:** `--gs-textarea-max-block-size` caps the height only when
   `max-rows` isn't set (`max-rows` wins), instead of both applying, since CSS can't take the
   smaller of a length and `none`. The Tokens table is updated.
 - **Layout:** the field aligns to the start, so adornments sit beside the first line (each at
@@ -356,11 +356,11 @@ the limit. Nothing as `role` / `aria-*` attributes on the host.
 - **The count:**
   - It sits below the field at the inline end, in `tabular-nums`, on the hint's row when there is
     one (amended 2026-12-09).
-  - It reads the body-sm type role through four new tokens (`--minnow-textarea-count-font-size`,
+  - It reads the body-sm type role through four new tokens (`--gs-textarea-count-font-size`,
     `-line-height`, `-font-weight`, `-letter-spacing`), as CLAUDE.md section 4 asks of secondary
     text. The hint and error keep Input's styles until the type plan's phase moves every text
     field together, so Textarea's hint matches Input's beside it.
-  - At `maxlength` it takes `--minnow-textarea-count-fg-limit` through an internal `at-limit`
+  - At `maxlength` it takes `--gs-textarea-count-fg-limit` through an internal `at-limit`
     custom state. The numbers ("10 / 10") carry the meaning, so the color isn't the only cue.
   - Disabled, it is the disabled color.
 - **Found and fixed:** in right-to-left the bidi algorithm drew "10 / 40" as "40 / 10". The
@@ -487,11 +487,10 @@ This is not the Stage 10 review: Stage 9 isn't done, so Stage 10 can't start (CL
 Checks run:
 
 - `npm run typecheck`: clean.
-- `npm run lint`: clean for Minnow's files. Prettier warns only about the two `.impeccable/`
-  design-tool files.
+- `npm run lint`: clean.
 - `npm run build`: succeeds.
 - `npm run docs:manifest`: gives the same file twice.
-- `build:cdn` and `check:cdn` pass; the autoloader maps `minnow-textarea`.
+- `build:cdn` and `check:cdn` pass; the autoloader maps `gs-textarea`.
 - `build:types` (47 elements) and `check:types` pass.
 - The full `npm test`: Chromium and WebKit pass 2144; Firefox passes 2142, with the two native drag
   tests skipped. No failures.
@@ -500,11 +499,11 @@ Checks run:
 | ----------------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Spec links the APG pattern; deviations listed with reasons                          | Met             | No APG pattern: the spec links the ARIA `textbox` role and the text field guidance it follows, and lists two deviations from native (no `wrap="hard"`, text content isn't the value). Stage 1 named the gap over a native `<textarea>`, as CLAUDE.md section 1 requires |
 | Semantics follow the placement rule; no unnecessary ARIA                            | Met             | A native `<textarea>` in the shadow root (section 3.3, native branch), named by a shadow `<label for>`, described by element reflection. The visible count is `aria-hidden`; the status region is the one ARIA role added. Nothing on the host (tested)                 |
-| Every APG key is implemented and tested                                             | Met             | No APG keyboard table: every key is native and Minnow adds none (decision E). Each row of the spec's keyboard table has a test with real keys, including Enter not submitting and the toolbar keeping keys                                                              |
+| Every APG key is implemented and tested                                             | Met             | No APG keyboard table: every key is native and Gesso adds none (decision E). Each row of the spec's keyboard table has a test with real keys, including Enter not submitting and the toolbar keeping keys                                                               |
 | Focus is visible, never lost, and restored where required                           | Met             | The shared field's ring (tested); one Tab stop; clicks on padding or the count focus the field; the caret survives re-renders. Nothing opens or closes                                                                                                                  |
 | axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met             | Nine single-state runs, the status announcing, and three variants × four states × light and dark × both directions                                                                                                                                                      |
 | Screen reader results recorded for the full matrix                                  | **Open**        | Stage 9: the plan and `demos/textarea-example.html` are ready, and every result cell is empty. The pass settles whether the shadow-root status is spoken in every pairing                                                                                               |
-| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met             | `--minnow-textarea-*` tokens with semantic fallbacks (the only raw value is the documented 1px of the visually-hidden rule); 11 parts documented; forced colors, RTL, reduced motion, 200%, and reflow tested                                                           |
+| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met             | `--gs-textarea-*` tokens with semantic fallbacks (the only raw value is the documented 1px of the visually-hidden rule); 11 parts documented; forced colors, RTL, reduced motion, 200%, and reflow tested                                                               |
 | Works in plain HTML with no framework; form behavior tested                         | Met             | Every docs example is plain HTML; 11 form tests (submission with line breaks, disabled, read-only, reset, restore, validity, user-invalid timing, custom validity, moves)                                                                                               |
 | JSDoc complete; manifest regenerated; docs page has examples for all states         | Met             | No undocumented public member in the manifest; 11 examples cover the count, growing, the resize modes, errors, the shortcut, variants, read-only and disabled, RTL, and tokens                                                                                          |
 | No breaking change without a changelog entry                                        | Met             | A new component: `.changeset/textarea.md` (minor). It also records the two new locale terms and the implicit-submission change (an Input beside a Textarea now submits on Enter, as natively, which is a fix)                                                           |
@@ -536,9 +535,9 @@ Checks run:
 **Also open for the reviewer to accept** (each recorded in Build results):
 
 - the `status` part, not in the approved API (Stage 4);
-- the count's limit color falling back to `--minnow-color-danger-icon`, not `-danger-fg`
+- the count's limit color falling back to `--gs-color-danger-icon`, not `-danger-fg`
   (Stage 3);
-- `--minnow-textarea-max-block-size` applying only without `max-rows` (Stage 6);
+- `--gs-textarea-max-block-size` applying only without `max-rows` (Stage 6);
 - the four count type tokens (Stage 6);
 - the announcement threshold for limits under 10: only "No characters left" (Stage 7).
 

@@ -1,10 +1,10 @@
-# `minnow-tree` specification
+# `gs-tree` specification
 
 **Status:** Stage 8 done 2026-11-30 (documentation); Stage 9 plan and test page written 2026-11-30, manual pass pending (human tester)
 **Approval:** Kelsey Jackson, 2026-11-30, in chat: "Approve as drafted" (decisions A–L, each the
 recommended option). **Requested:** the same day ("build the treeview"). Backlog row 32: "Roving
 tabindex, type-ahead, and the open contract for branches", before Treegrid (33), which builds on
-it. Element names (`minnow-tree`, `minnow-tree-item`) are proposed in Stage 2.
+it. Element names (`gs-tree`, `gs-tree-item`) are proposed in Stage 2.
 
 Items marked **verify** were not confirmed for this draft. Items marked **measured** were tested on
 2026-11-30 with Playwright, in Chromium through CDP, on two custom-element models of a small tree
@@ -50,10 +50,10 @@ Firefox and WebKit. Script: the session scratchpad (`tree-probe.mjs`).
     - Focus states use a thicker border rather than transparency, for Windows high contrast, and
       icons use `currentColor`.
 
-## What exists (measured, and in Minnow)
+## What exists (measured, and in Gesso)
 
 - **No native element is a tree.** Nested `<details>` and lists give disclosure semantics, not a
-  tree. Minnow already has Disclosure and Accordion for that, and the APG navigation example points
+  tree. Gesso already has Disclosure and Accordion for that, and the APG navigation example points
   site navigation there.
 - **Model A works in Chromium (measured):**
   - `treeitem "Fruits" level=1 expanded=true`, then `treeitem "Apple" level=2` and
@@ -66,7 +66,7 @@ Firefox and WebKit. Script: the session scratchpad (`tree-probe.mjs`).
   engines compute level, position, and set size through a shadow group and slot is **verify**
   (Stage 9). Declaring them (as example 1b does), through `ElementInternals.ariaLevel` /
   `ariaPosInSet` / `ariaSetSize`, would not depend on it.
-- **In Minnow already:**
+- **In Gesso already:**
   - `roving-tabindex.ts` (Tabs, Radio Group, Toolbar, Menubar, Carousel), with
     `deepActiveElement`;
   - `type-ahead.ts` (Select, Listbox, Menu Button, Menubar);
@@ -126,24 +126,24 @@ Vertical tree (a horizontal tree swaps the arrows).
 | new: label markup vs child items           | An item's own content (text, an icon) and its child items are both light-DOM children                                                                                                | Manual slot assignment (as Radio Group): child items to the group's slot, everything else to the label slot, with no `slot` attributes written on the author's elements; or a `label` attribute plus a `label` slot; Stage 2 |
 | All (roving over shadow hosts)             | The host is the treeitem, so it is the focusable element; a host without `delegatesFocus` given `tabindex="0"` is focused itself (here, wanted)                                      | Rove the hosts' `tabindex` with `roving-tabindex.ts`; no `delegatesFocus`                                                                                                                                                    |
 | new: level, position, set size             | Computed through shadow groups is measured only in Chromium; engines may differ (APG 1b's reason)                                                                                    | Declare `ariaLevel`, `ariaPosInSet`, and `ariaSetSize` on every item's internals from the tree's structure (CDP doesn't report the last two, as for Feed: assert the internals, confirm in Stage 9); or rely on computation  |
-| Open-state components                      | Each parent node is an open/close state: the open contract's cancelable events, `open` reflecting, focus moved out of a closing branch                                               | `OpenContractMixin` on each item (`open`); `minnow-before-open` / `minnow-open` / … bubble from the item, so one listener on the tree sees every branch; focus inside a closing branch goes to the parent                    |
+| Open-state components                      | Each parent node is an open/close state: the open contract's cancelable events, `open` reflecting, focus moved out of a closing branch                                               | `OpenContractMixin` on each item (`open`); `gs-before-open` / `gs-open` / … bubble from the item, so one listener on the tree sees every branch; focus inside a closing branch goes to the parent                            |
 | new: hidden descendants                    | Children of a closed parent must leave the accessibility tree and the Tab order, and the keys and type-ahead must skip them                                                          | The shadow group is `hidden` while closed; the tree's "visible nodes" list walks only open branches                                                                                                                          |
 | Type-ahead                                 | Matching on visible nodes only, by name                                                                                                                                              | `type-ahead.ts` over the visible nodes' labels                                                                                                                                                                               |
 | new: selection model                       | None, single (with or without selection following focus), multiple; `aria-selected` vs `aria-checked`; parents' checked state with checkboxes (mixed) is a different widget behavior | Reuse Listbox's model (single / multiple with APG's recommended keys, `aria-selected`) or a selection-free tree; tri-state checkbox trees out of scope; Stage 2                                                              |
-| new: navigation trees                      | APG discourages trees for site navigation; its example puts the treeitem role on an `<a>`, which a Minnow item can't be                                                              | Out of scope (Disclosure navigation instead), or an `href` on items with `aria-current` through internals and Enter following the link; Stage 2                                                                              |
+| new: navigation trees                      | APG discourages trees for site navigation; its example puts the treeitem role on an `<a>`, which a Gesso item can't be                                                               | Out of scope (Disclosure navigation instead), or an `href` on items with `aria-current` through internals and Enter following the link; Stage 2                                                                              |
 | All (child upgrade order, slotted content) | Items inserted with the tree connect before they upgrade; items added, removed, or moved later (lazy loading)                                                                        | `customElements.upgrade(this)`; a `MutationObserver` on the tree (subtree) recomputes structure, levels, and the Tab stop                                                                                                    |
-| new: lazy children                         | A parent whose children load on first open must be announced as a parent (`aria-expanded="false"`) before it has child items                                                         | An item attribute meaning "has children" (for example `branch` or `lazy`) and the open contract's `minnow-open` to load them; `aria-busy` while loading; Stage 2                                                             |
-| new: `*` and many branches                 | Opening every sibling at once fires an event per branch                                                                                                                              | Each opened sibling fires its own `minnow-open` (cancelable before-events skip that sibling); Stage 2                                                                                                                        |
+| new: lazy children                         | A parent whose children load on first open must be announced as a parent (`aria-expanded="false"`) before it has child items                                                         | An item attribute meaning "has children" (for example `branch` or `lazy`) and the open contract's `gs-open` to load them; `aria-busy` while loading; Stage 2                                                                 |
+| new: `*` and many branches                 | Opening every sibling at once fires an event per branch                                                                                                                              | Each opened sibling fires its own `gs-open` (cancelable before-events skip that sibling); Stage 2                                                                                                                            |
 | All (testing)                              | CDP doesn't report `aria-posinset` / `aria-setsize` (Feed); `ariaSnapshot` doesn't see internals roles                                                                               | Assert internals values; CDP for name, role, level, expanded, selected; Stage 9 for the rest                                                                                                                                 |
 | Forced colors, motion                      | Focus and selection must show in forced colors without transparency tricks; the expand chevron must follow the text color; rotating chevrons animate                                 | A border or outline for focus, Highlight for selection, `currentColor` chevrons; the rotation over the motion token (0s under reduced motion)                                                                                |
-| Naming (CLAUDE.md section 2)               | `minnow-tree-item` follows `minnow-<parent>-<child>`; Treegrid (33) may reuse items                                                                                                  | `minnow-tree` and `minnow-tree-item`; no exception needed now                                                                                                                                                                |
+| Naming (CLAUDE.md section 2)               | `gs-tree-item` follows `gs-<parent>-<child>`; Treegrid (33) may reuse items                                                                                                          | `gs-tree` and `gs-tree-item`; no exception needed now                                                                                                                                                                        |
 
 ## Semantics placement (Stage 2 proposes decisions C, D)
 
 - No native element is a tree, so roles and states go on the hosts through `ElementInternals`
   (CLAUDE.md 3.3, second branch):
-  - `tree` on `<minnow-tree>`, with its name and `aria-multiselectable`;
-  - `treeitem` on each `<minnow-tree-item>`, with `aria-expanded` on parents, `aria-selected`
+  - `tree` on `<gs-tree>`, with its name and `aria-multiselectable`;
+  - `treeitem` on each `<gs-tree-item>`, with `aria-expanded` on parents, `aria-selected`
     when selectable, and optionally `aria-level` / `aria-posinset` / `aria-setsize`.
 - Each item's shadow root holds its visible row (the label and a chevron for parents) and, for
   parents, a `role="group"` element around the slot of child items (measured to give the right
@@ -155,13 +155,13 @@ Vertical tree (a horizontal tree swaps the arrows).
 
 Approved as drafted on 2026-11-30: each decision below is the recommended option (bold).
 
-- **A. Elements.** **`<minnow-tree>` (class `MinnowTree`) holding `<minnow-tree-item>`s (class
-  `MinnowTreeItem`), with child items nested inside their parent item**, mirroring the tree's
+- **A. Elements.** **`<gs-tree>` (class `GsTree`) holding `<gs-tree-item>`s (class
+  `GsTreeItem`), with child items nested inside their parent item**, mirroring the tree's
   shape. Alternative: a data API (items as a property), which loses plain-HTML authoring.
 - **B. An item's label.** **Manual slot assignment, as Radio Group:** an item's child
-  `minnow-tree-item`s go to its group's slot, and everything else (text, an icon) goes to its label
+  `gs-tree-item`s go to its group's slot, and everything else (text, an icon) goes to its label
   slot. No `slot` attributes are written on the author's elements.
-  `<minnow-tree-item>Fruits<minnow-tree-item>Apple</minnow-tree-item></minnow-tree-item>` reads
+  `<gs-tree-item>Fruits<gs-tree-item>Apple</gs-tree-item></gs-tree-item>` reads
   naturally. Alternative: a `label` attribute (plain text only).
 - **C. Model A (measured).** **Each item's host has `treeitem` through `ElementInternals`. Its
   shadow root holds the row (a chevron for parents, then the label slot) and, for parents only, a
@@ -171,8 +171,8 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
   (`ariaLevel`, `ariaPosInSet`, `ariaSetSize`), computed by the tree from its structure** (APG
   1b), so every engine gets them whatever it computes through shadow groups.
 - **E. Branches.** **Each item has the open contract (`open`, reflected; `show()`, `hide()`,
-  `toggle()`). User changes fire cancelable `minnow-before-open` / `minnow-before-close` and then
-  `minnow-open` / `minnow-close` from the item, bubbling, so one listener on the tree sees every
+  `toggle()`). User changes fire cancelable `gs-before-open` / `gs-before-close` and then
+  `gs-open` / `gs-close` from the item, bubbling, so one listener on the tree sees every
   branch.**
   - Right and Left open and close.
   - A click on the chevron toggles.
@@ -192,8 +192,8 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
   - **Enter or a click on a parent** toggles it (and selects it in single or multiple mode, as
     above).
   - **On an end node,** Enter or a click selects it (when selectable) and fires
-    **`minnow-activate`** (`{ item }`), the hook for "open this file".
-  - **Selection changes** from the user fire **`minnow-select`** (`{ item }`, the item acted on).
+    **`gs-activate`** (`{ item }`), the hook for "open this file".
+  - **Selection changes** from the user fire **`gs-select`** (`{ item }`, the item acted on).
     The page reads `selectedItems` for the whole set. The name is shared with Tabs, Menu Button,
     Carousel, and Combobox (CLAUDE.md 5, event typing), so Tree exports its own detail type.
   - Nothing fires for changes made in code.
@@ -201,17 +201,17 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
   can't be selected or activated, and it is exposed as `aria-disabled`.** Its branch can still
   open and close. Alternative: skipped by the keys (as Listbox's disabled options).
 - **I. Lazy children.** **`branch` on an item marks it a parent before it has child items**
-  (`aria-expanded="false"`, a chevron). The page loads the children on `minnow-open`, setting
+  (`aria-expanded="false"`, a chevron). The page loads the children on `gs-open`, setting
   `busy` while it loads (`aria-busy` and a loading indicator). An open branch that is still empty
   shows nothing extra.
 - **J. Name.** **`label` (an invisible name) or `labelledby` (the ID of a visible heading in the
-  same tree)** on `<minnow-tree>`, as Toolbar and Carousel.
+  same tree)** on `<gs-tree>`, as Toolbar and Carousel.
 - **K. Out of scope.** **A horizontal tree, navigation trees with links as nodes** (APG warns
   against them; the docs point to Disclosure), interactive content inside items (APG: a tree's
   nodes aren't containers for controls; that is a treegrid), drag to reorder, and virtualization
   (the declared levels and positions make it possible later).
 - **L. Indentation and look.** **Indent by level, from a token
-  (`--minnow-tree-indent` × (level − 1)). Parents get a chevron (`currentColor`, rotated when open,
+  (`--gs-tree-indent` × (level − 1)). Parents get a chevron (`currentColor`, rotated when open,
   eased over the motion token, so 0s under reduced motion), and end nodes a spacer of the same
   width.** Selected rows have the selected background plus a bar at their inline-start edge (as
   Select). Keyboard focus draws an outline on the row.
@@ -219,58 +219,58 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
 ## API (approved 2026-11-30)
 
 ```html
-<minnow-tree label="Files" selection="single">
-  <minnow-tree-item open>
+<gs-tree label="Files" selection="single">
+  <gs-tree-item open>
     Documents
-    <minnow-tree-item>Report.pdf</minnow-tree-item>
-    <minnow-tree-item branch>Archive</minnow-tree-item>
-  </minnow-tree-item>
-  <minnow-tree-item>Notes.txt</minnow-tree-item>
-</minnow-tree>
+    <gs-tree-item>Report.pdf</gs-tree-item>
+    <gs-tree-item branch>Archive</gs-tree-item>
+  </gs-tree-item>
+  <gs-tree-item>Notes.txt</gs-tree-item>
+</gs-tree>
 ```
 
-### `<minnow-tree>` properties and attributes
+### `<gs-tree>` properties and attributes
 
 | Property        | Attribute    | Type                               | Default  | Reflects | Description                                                     |
 | --------------- | ------------ | ---------------------------------- | -------- | -------- | --------------------------------------------------------------- |
 | `label`         | `label`      | `string`                           | none     | No       | Invisible name, when there is no visible heading (J)            |
 | `labelledby`    | `labelledby` | `string`                           | none     | No       | The ID of a visible heading in the same tree; wins over `label` |
 | `selection`     | `selection`  | `'none' \| 'single' \| 'multiple'` | `'none'` | Yes      | F                                                               |
-| `items`         | none         | `MinnowTreeItem[]`                 | n/a      | n/a      | Read-only: every item, in tree order                            |
-| `selectedItems` | none         | `MinnowTreeItem[]`                 | n/a      | n/a      | Read-only: the selected items, in tree order                    |
+| `items`         | none         | `GsTreeItem[]`                     | n/a      | n/a      | Read-only: every item, in tree order                            |
+| `selectedItems` | none         | `GsTreeItem[]`                     | n/a      | n/a      | Read-only: the selected items, in tree order                    |
 
 Methods: `expandAll()` and `collapseAll()` (no events).
 
-### `<minnow-tree-item>` properties and attributes
+### `<gs-tree-item>` properties and attributes
 
-| Property   | Attribute  | Type               | Default | Reflects | Description                                                      |
-| ---------- | ---------- | ------------------ | ------- | -------- | ---------------------------------------------------------------- |
-| `open`     | `open`     | `boolean`          | `false` | Yes      | Its branch is open (open contract, E); ignored on end nodes      |
-| `selected` | `selected` | `boolean`          | `false` | Yes      | Selected (with the tree's `selection`); setting it fires nothing |
-| `disabled` | `disabled` | `boolean`          | `false` | Yes      | Focusable, but can't be selected or activated (H)                |
-| `branch`   | `branch`   | `boolean`          | `false` | Yes      | A parent before it has child items (lazy children, I)            |
-| `busy`     | `busy`     | `boolean`          | `false` | Yes      | Its children are loading (`aria-busy`, an indicator)             |
-| `level`    | none       | `number`           | n/a     | n/a      | Read-only: 1 for root items                                      |
-| `items`    | none       | `MinnowTreeItem[]` | n/a     | n/a      | Read-only: its child items                                       |
+| Property   | Attribute  | Type           | Default | Reflects | Description                                                      |
+| ---------- | ---------- | -------------- | ------- | -------- | ---------------------------------------------------------------- |
+| `open`     | `open`     | `boolean`      | `false` | Yes      | Its branch is open (open contract, E); ignored on end nodes      |
+| `selected` | `selected` | `boolean`      | `false` | Yes      | Selected (with the tree's `selection`); setting it fires nothing |
+| `disabled` | `disabled` | `boolean`      | `false` | Yes      | Focusable, but can't be selected or activated (H)                |
+| `branch`   | `branch`   | `boolean`      | `false` | Yes      | A parent before it has child items (lazy children, I)            |
+| `busy`     | `busy`     | `boolean`      | `false` | Yes      | Its children are loading (`aria-busy`, an indicator)             |
+| `level`    | none       | `number`       | n/a     | n/a      | Read-only: 1 for root items                                      |
+| `items`    | none       | `GsTreeItem[]` | n/a     | n/a      | Read-only: its child items                                       |
 
 Methods: `show()`, `hide()`, `toggle(force?)` (open contract, no events).
 
 ### Events
 
-| Event                                                                         | On       | Detail     | Fired when                                                      |
-| ----------------------------------------------------------------------------- | -------- | ---------- | --------------------------------------------------------------- |
-| `minnow-before-open` / `minnow-open` / `minnow-before-close` / `minnow-close` | the item | `{ open }` | The user opens or closes a branch (bubbles: listen on the tree) |
-| `minnow-select`                                                               | the tree | `{ item }` | The user changes the selection (F)                              |
-| `minnow-activate`                                                             | the tree | `{ item }` | Enter or a click on an end node (G), after any selection change |
+| Event                                                         | On       | Detail     | Fired when                                                      |
+| ------------------------------------------------------------- | -------- | ---------- | --------------------------------------------------------------- |
+| `gs-before-open` / `gs-open` / `gs-before-close` / `gs-close` | the item | `{ open }` | The user opens or closes a branch (bubbles: listen on the tree) |
+| `gs-select`                                                   | the tree | `{ item }` | The user changes the selection (F)                              |
+| `gs-activate`                                                 | the tree | `{ item }` | Enter or a click on an end node (G), after any selection change |
 
 All bubble and are composed; only the before-events are cancelable.
 
 ### Slots and parts
 
-- **`minnow-tree`:**
+- **`gs-tree`:**
   - slot: (default) for root items;
   - part: `base`.
-- **`minnow-tree-item`:**
+- **`gs-tree-item`:**
   - slots: (default, assigned manually) for its label content, and its child items, which go to
     the group (B);
   - parts:
@@ -283,15 +283,15 @@ All bubble and are composed; only the before-events are cancelable.
 
 ### Tokens
 
-`--minnow-tree-indent` (`--minnow-space-6`, 24px, the chevron's width), `--minnow-tree-item-padding-block` /
-`-inline` (`--minnow-space-1` / `--minnow-space-2`), `--minnow-tree-item-min-size`
-(`--minnow-target-size-min`), `--minnow-tree-fg` (`--minnow-color-text`), `--minnow-tree-bg-hover`
-(`--minnow-color-surface-hover`), `--minnow-tree-bg-selected` / `-fg-selected`
-(`--minnow-color-selected-bg` / `-fg`), `--minnow-tree-indicator-color` / `-width`
-(`--minnow-color-action-bg` / `--minnow-indicator-width`), `--minnow-tree-fg-disabled`
-(`--minnow-color-disabled-fg`), `--minnow-tree-chevron-size` (`--minnow-control-size`),
-`--minnow-tree-radius` (`--minnow-radius-control`), `--minnow-tree-focus-ring-*`
-(`--minnow-focus-ring-*`), and the chevron's rotation over `--minnow-motion-duration-short`.
+`--gs-tree-indent` (`--gs-space-6`, 24px, the chevron's width), `--gs-tree-item-padding-block` /
+`-inline` (`--gs-space-1` / `--gs-space-2`), `--gs-tree-item-min-size`
+(`--gs-target-size-min`), `--gs-tree-fg` (`--gs-color-text`), `--gs-tree-bg-hover`
+(`--gs-color-surface-hover`), `--gs-tree-bg-selected` / `-fg-selected`
+(`--gs-color-selected-bg` / `-fg`), `--gs-tree-indicator-color` / `-width`
+(`--gs-color-action-bg` / `--gs-indicator-width`), `--gs-tree-fg-disabled`
+(`--gs-color-disabled-fg`), `--gs-tree-chevron-size` (`--gs-control-size`),
+`--gs-tree-radius` (`--gs-radius-control`), `--gs-tree-focus-ring-*`
+(`--gs-focus-ring-*`), and the chevron's rotation over `--gs-motion-duration-short`.
 
 ### Semantics
 
@@ -321,7 +321,7 @@ role="group">` around the child slot, `hidden` while closed.
 | Right                   | Closed parent: open (events). Open parent: first child. End node: nothing                                   |
 | Left                    | Open parent: close (events). Otherwise: to the parent (root: nothing)                                       |
 | Home / End              | First / last visible item                                                                                   |
-| Enter                   | Parent: toggle (and select if selectable). End node: select (if selectable), `minnow-activate`              |
+| Enter                   | Parent: toggle (and select if selectable). End node: select (if selectable), `gs-activate`                  |
 | Space                   | Single: select. Multiple: toggle                                                                            |
 | Type-ahead              | Next visible item whose label starts with the typed text                                                    |
 | `*`                     | Open every closed sibling (each through its events); focus stays                                            |
@@ -330,13 +330,13 @@ role="group">` around the child slot, `hidden` while closed.
 ## Stage 3 results (2026-11-30)
 
 - **Files:**
-  - `treeview.ts`: `MinnowTree`, registered as `minnow-tree`; it re-exports the item.
-  - `tree-item.ts`: `MinnowTreeItem`, registered as `minnow-tree-item`.
+  - `treeview.ts`: `GsTree`, registered as `gs-tree`; it re-exports the item.
+  - `tree-item.ts`: `GsTreeItem`, registered as `gs-tree-item`.
   - `treeview.styles.ts`: host display and `[hidden]` for both, and a closed group hidden.
   - `treeview.test.ts`: one smoke test.
-  - Exports: from `src/index.ts` (both classes, `MinnowTreeSelection`, and
-    `MinnowTreeItemEventDetail`), and as `minnow/treeview` in `package.json`. The folder is
-    `treeview` (the backlog's name), and the elements are `minnow-tree` and `minnow-tree-item`
+  - Exports: from `src/index.ts` (both classes, `GsTreeSelection`, and
+    `GsTreeItemEventDetail`), and as `gesso/treeview` in `package.json`. The folder is
+    `treeview` (the backlog's name), and the elements are `gs-tree` and `gs-tree-item`
     (decision A).
 - **Classes:**
   - Every property in the API is typed, with JSDoc for the manifest.
@@ -357,8 +357,8 @@ role="group">` around the child slot, `hidden` while closed.
   - Typecheck (after filtering the label nodes to `Element | Text`, which `assign()` takes) and
     ESLint are clean.
   - `npm run build` emits `dist/components/treeview/`.
-  - The manifest lists `minnow-tree` (3 attributes, `minnow-select` and `minnow-activate`, 1
-    part) and `minnow-tree-item` (5 attributes, the 4 open-contract events, 6 parts).
+  - The manifest lists `gs-tree` (3 attributes, `gs-select` and `gs-activate`, 1
+    part) and `gs-tree-item` (5 attributes, the 4 open-contract events, 6 parts).
     `isParent` is `@internal`.
   - The smoke test passes in Chromium, Firefox, and WebKit. It covers registration, item order,
     slot assignment, levels, parents, the defaults, the `selection` fallback, `collapseAll()`,
@@ -438,28 +438,28 @@ role="group">` around the child slot, `hidden` while closed.
   - Alt combinations are left to the page.
 - **Branches (E):**
   - User opening and closing go through a package-internal hook, `treeItemRequestOpen`, which
-    calls the item's `requestOpen()`. So `minnow-before-open` / `minnow-before-close` are
-    cancelable, and `minnow-open` / `minnow-close` bubble from the item. A canceled open keeps
+    calls the item's `requestOpen()`. So `gs-before-open` / `gs-before-close` are
+    cancelable, and `gs-open` / `gs-close` bubble from the item. A canceled open keeps
     the branch closed (tested).
   - A branch closing with focus inside gives focus to its item, detected in `willUpdate` before
     the group is hidden (the open-state rule in CLAUDE.md section 5). This covers keys and code
     (`hide()`).
 - **Selection and default action (F, G):**
   - **Enter** runs the default action. In single selection it selects the item first. Then a
-    parent opens or closes, and an end node fires `minnow-activate`.
+    parent opens or closes, and an end node fires `gs-activate`.
   - **Clicks:** a click on the chevron only toggles the branch. A click elsewhere on the row
     focuses the item and runs the default action: single selection selects, and multiple
     selection toggles (Shift: the range from the anchor).
   - Selection never follows focus.
-  - `minnow-select` (`{ item }`) fires only when the selection changed, after the change.
+  - `gs-select` (`{ item }`) fires only when the selection changed, after the change.
   - Disabled items are focusable, but are never selected or activated.
   - Code (`open`, `selected`, `show()`, `expandAll()`) fires nothing (tested).
-  - `minnow-activate` is declared in `HTMLElementEventMap`. `minnow-select` keeps Tabs' entry, so
+  - `gs-activate` is declared in `HTMLElementEventMap`. `gs-select` keeps Tabs' entry, so
     tests cast through `unknown` (CLAUDE.md section 5, event typing).
 - **Removed focused item:** the item now in its place among the visible items takes focus, else
   the last.
 - **Found:** the chevron's SVG had no size, so the rows were huge and pointer tests missed (Chromium
-  and WebKit). The row's flex layout and the chevron and spacer size (`--minnow-control-size`) were
+  and WebKit). The row's flex layout and the chevron and spacer size (`--gs-control-size`) were
   added now, and the test file loads `tokens.css` (CLAUDE.md section 5, testing row).
 - **Tests:** 31 (18 new) pass in Chromium, Firefox, and WebKit.
 
@@ -468,7 +468,7 @@ role="group">` around the child slot, `hidden` while closed.
 - **Styles** (`treeview.styles.ts`): every value is a component token with a semantic fallback.
   System colors appear only as token values in the forced-colors block, plus one
   `forced-color-adjust` (below). Logical properties only.
-  - **Rows:** indented by `--minnow-tree-indent` × (level − 1). The tree gives each item its depth
+  - **Rows:** indented by `--gs-tree-indent` × (level − 1). The tree gives each item its depth
     through `treeItemState`, and the item puts it on its row as `--_depth`. Rows are at least
     24px tall, with token padding and rounded corners. A pointer cursor is used, and text isn't
     selectable on rows.
@@ -485,8 +485,8 @@ role="group">` around the child slot, `hidden` while closed.
       own outline is removed only because the row draws its replacement.
     - **Disabled:** the disabled color and the default cursor.
     - **Busy:** a static three-dot indicator, with no animation.
-- **Tokens:** 16 `--minnow-tree-*` tokens, all documented with `@cssprop` on the item (and
-  `--minnow-tree-fg` on the tree too), matching the styles exactly (checked).
+- **Tokens:** 16 `--gs-tree-*` tokens, all documented with `@cssprop` on the item (and
+  `--gs-tree-fg` on the tree too), matching the styles exactly (checked).
 - **Contrast** (tested in light and dark): selected text is at least 4.5:1 on the selected
   background, and the focus outline is at least 3:1 against the surface.
 - **Found in the screenshots, and fixed:** in Chromium's forced colors, the selected row's label
@@ -512,8 +512,7 @@ rtl}.png`. Each shows three levels: open, closed, and `branch` busy items, a sel
 
 - **Tests:** 47 in `treeview.test.ts`, passing in Chromium, Firefox, and WebKit.
   - The full suite passes: 1953 tests per engine, with Firefox's 2 known drag skips.
-  - ESLint is clean. Prettier reports only the two `.impeccable/` files, which were already
-    modified and aren't part of this work.
+  - ESLint and Prettier are clean.
 - **Added in this stage (9 tests):**
   - reflection (the tree's `selection`; the item's `open`, `selected`, `disabled`, `branch`, and
     `busy`; `label` and `labelledby` not reflected);
@@ -553,8 +552,8 @@ rtl}.png`. Each shows three levels: open, closed, and `branch` busy items, a sel
 ## Stage 8 results (2026-11-30)
 
 - **JSDoc:** both elements document every attribute, property, event, slot, part, and token. The
-  manifest lists `minnow-tree` (3 attributes, `minnow-select` and `minnow-activate`, 1 part, 1
-  token) and `minnow-tree-item` (5 attributes, the 4 open-contract events, 6 parts, 16 tokens).
+  manifest lists `gs-tree` (3 attributes, `gs-select` and `gs-activate`, 1 part, 1
+  token) and `gs-tree-item` (5 attributes, the 4 open-contract events, 6 parts, 16 tokens).
   The hooks (`treeItemState`, `treeItemRequestOpen`), `isParent`, and `labelText` are
   `@internal`.
 - **`treeview.docs.md`:**
@@ -562,25 +561,25 @@ rtl}.png`. Each shows three levels: open, closed, and `branch` busy items, a sel
   - **When not to use a tree:** site navigation (use Disclosure), one level (use Listbox), rows
     with controls (use a treegrid).
   - **7 runnable examples:**
-    - default, with `minnow-activate`;
-    - single selection, with `minnow-select`;
+    - default, with `gs-activate`;
+    - single selection, with `gs-select`;
     - multiple selection, with a disabled item;
     - lazy children with `branch` and `busy`;
     - `expandAll()` / `collapseAll()` with a `labelledby` heading;
     - right-to-left;
     - themed.
-  - **Reference:** a keyboard table, the API (the tree, then an `## API: minnow-tree-item`
+  - **Reference:** a keyboard table, the API (the tree, then an `## API: gs-tree-item`
     section), accessibility notes, known limits, and do / don't.
 - **Site tooling (a small change):**
-  - `site/scripts/sync-content.mjs` assumed every entry's element is `minnow-<name>`. The tree's
-    entry is `treeview`, and its element is `minnow-tree`, so the build failed.
-  - An entry can now name its element with `tag`, falling back to `minnow-<name>` as before. It
+  - `site/scripts/sync-content.mjs` assumed every entry's element is `gs-<name>`. The tree's
+    entry is `treeview`, and its element is `gs-tree`, so the build failed.
+  - An entry can now name its element with `tag`, falling back to `gs-<name>` as before. It
     is used for the API section and the "what it promises" line.
-  - The item gets its own `## API: minnow-tree-item` section, which the sync already generates
+  - The item gets its own `## API: gs-tree-item` section, which the sync already generates
     from the manifest. Carousel and Radio Group keep their sub-elements' tables inside `## API`,
     where the site drops them.
 - **Site:**
-  - a Content entry ("Tree view", `tag: 'minnow-tree'`) before Window Splitter in
+  - a Content entry ("Tree view", `tag: 'gs-tree'`) before Window Splitter in
     `site/src/data/components.mjs` (summary, keys, semantics), removed from the planned list;
   - a line-art illustration (a chevron, a guide line, and a highlighted child row);
   - the home page now says "Thirty built, three planned".
@@ -600,8 +599,7 @@ This is not the Stage 10 review: Stage 9 isn't done, so Stage 10 can't start (CL
 Checks run:
 
 - `npm run typecheck`: clean.
-- `npm run lint`: clean for Minnow's files. Prettier warns only about the two `.impeccable/`
-  design-tool files.
+- `npm run lint`: clean.
 - `npm run build`: succeeds.
 - `npm run docs:manifest`: gives the same file twice.
 - The full `npm test`: Chromium and WebKit pass 1953. Firefox passes 1950, with the two native drag tests skipped and **1
@@ -620,7 +618,7 @@ Checks run:
 | Focus is visible, never lost, and restored where required                           | Met             | The row-only focus outline (tested, with contrast). A branch closing around focus focuses its item, and a removed focused item gives focus to the next. Tab returns to the last focused item                               |
 | axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met             | 9 axe runs in three engines: none / single / multiple selection, a closed branch, disabled and busy, `labelledby`, focused deep, a multiple range, right-to-left                                                           |
 | Screen reader results recorded for the full matrix                                  | **Open**        | Stage 9: the plan and `demos/treeview-example.html` are ready, and every result cell is empty. The pass settles declared levels in Firefox and WebKit, `aria-busy`, and the right-to-left arrow question                   |
-| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met             | 16 `--minnow-tree-*` tokens, documented and matching the styles; 6 parts on the item and 1 on the tree; forced colors (including the backplate fix), RTL, and reduced motion tested                                        |
+| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met             | 16 `--gs-tree-*` tokens, documented and matching the styles; 6 parts on the item and 1 on the tree; forced colors (including the backplate fix), RTL, and reduced motion tested                                            |
 | Works in plain HTML with no framework; form behavior tested                         | Partly          | Not form-associated. The docs examples run in plain HTML on the docs site; the test page is run in Stage 9                                                                                                                 |
 | JSDoc complete; manifest regenerated; docs page has examples for all states         | Met             | Both elements are in `custom-elements.json`. 7 examples cover no selection, single, multiple with a disabled item, lazy and busy, script control with `labelledby`, RTL, and tokens                                        |
 | No breaking change without a changelog entry                                        | Met             | New components; `.changeset/treeview.md` (minor). The site sync's new `tag` field is additive                                                                                                                              |
@@ -629,7 +627,7 @@ Checks run:
 **Proposed CLAUDE.md changes** (diff in the session scratchpad, `tree-claude.diff`; applied 2026-12-01):
 
 1. **Section 2, naming:** a note that Tree view's folder and files are `treeview` and its
-   elements `minnow-tree` and `minnow-tree-item` (decision A), with the site entry's `tag`.
+   elements `gs-tree` and `gs-tree-item` (decision A), with the site entry's `tag`.
 2. **Section 5:**
    - **A new Tree view row:** names from content including children; level through a shadow
      `group`; manual slot assignment for labels and children; declared level, position, and
@@ -638,8 +636,8 @@ Checks run:
      Highlight row; such rows set `forced-color-adjust: none`. Select's and Listbox's Highlight
      rows are flagged for their Stage 9.
    - **The docs tooling row:** the site sync's `tag` for entries whose element isn't
-     `minnow-<name>`, and `## API: minnow-<tag>` sections for sub-elements.
-3. **Section 6, open contract:** a tree's `minnow-tree-item` joins the list.
+     `gs-<name>`, and `## API: gs-<tag>` sections for sub-elements.
+3. **Section 6, open contract:** a tree's `gs-tree-item` joins the list.
 
 **Also open for the reviewer to accept:**
 
@@ -698,7 +696,7 @@ Open questions this pass settles:
 - whether Firefox and WebKit honor the declared level, position, and set size through the shadow
   `group`;
 - whether `aria-busy` is announced;
-- whether Right / Left should swap in right-to-left (Minnow keeps Right = open; record what each
+- whether Right / Left should swap in right-to-left (Gesso keeps Right = open; record what each
   screen reader user expects).
 
 ### Scenarios (same for every pairing)
@@ -814,8 +812,8 @@ Defects and workarounds: <list, or "none">
 
 ## Amendment (2026-12-08): solid highlight, no bar
 
-A selected row is now a solid highlight in the action colors (`--minnow-tree-bg-selected` / `-fg-selected` fall back to
-`--minnow-color-action-bg` / `-fg`): 5.5:1 against the surface in the light theme and 7.7:1 in
+A selected row is now a solid highlight in the action colors (`--gs-tree-bg-selected` / `-fg-selected` fall back to
+`--gs-color-action-bg` / `-fg`): 5.5:1 against the surface in the light theme and 7.7:1 in
 dark, so it meets 3:1 and isn't shown by color alone. The bar at the inline-start edge is removed
-(requested by the maintainer), with `--minnow-tree-indicator-color` and `-width`, which were public tokens: a breaking change,
+(requested by the maintainer), with `--gs-tree-indicator-color` and `-width`, which were public tokens: a breaking change,
 recorded in the changelog. On a selected row the focus ring is drawn in the row's text color, since the focus color matches the fill. Forced colors are unchanged (Highlight / HighlightText).

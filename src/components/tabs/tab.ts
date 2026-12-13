@@ -12,20 +12,20 @@ function setTabRole(internals: ElementInternals): void {
 }
 
 /**
- * @internal Package-internal: `MinnowTabs` links a tab to its panel through this symbol, so the
+ * @internal Package-internal: `GsTabs` links a tab to its panel through this symbol, so the
  * tab's `ElementInternals` stay private (tabs.spec.md, Semantics placement).
  */
-export const linkPanel = Symbol('minnow.tabs.linkPanel');
+export const linkPanel = Symbol('gesso.tabs.linkPanel');
 
 /**
  * @internal Package-internal: applies the tab's ARIA states and custom states now, without
- * waiting for Lit's render, so `minnow-select` listeners see them (tabs.spec.md, decision B).
+ * waiting for Lit's render, so `gs-select` listeners see them (tabs.spec.md, decision B).
  */
-export const applyTabState = Symbol('minnow.tabs.applyTabState');
+export const applyTabState = Symbol('gesso.tabs.applyTabState');
 
 /**
- * One tab of a `<minnow-tabs>`: the control that selects its panel. Place it in the tabs'
- * `tab` slot. Its role (`tab`) and states are set through `ElementInternals`; `<minnow-tabs>`
+ * One tab of a `<gs-tabs>`: the control that selects its panel. Place it in the tabs'
+ * `tab` slot. Its role (`tab`) and states are set through `ElementInternals`; `<gs-tabs>`
  * links it to its panel and manages its `tabindex` (one Tab stop for the whole tablist).
  *
  * @summary Tab. Spec: src/components/tabs/tabs.spec.md
@@ -36,23 +36,23 @@ export const applyTabState = Symbol('minnow.tabs.applyTabState');
  *
  * @csspart base - The tab's content: the label and the start and end adornments.
  *
- * @cssprop --minnow-tab-fg - Unselected tab text. Falls back to `--minnow-color-text-subtle`.
- * @cssprop --minnow-tab-fg-selected - Selected tab text. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-tab-font-weight - Label weight, the same for every tab so selecting one moves nothing. Falls back to `--minnow-font-weight-medium`.
- * @cssprop --minnow-tab-bg-hover - Background of an unselected tab on hover. Falls back to `--minnow-color-surface-hover`.
- * @cssprop --minnow-tab-bg-selected - The selected tab's background (the raised key). Falls back to `--minnow-color-surface-key`.
- * @cssprop --minnow-tab-shadow-selected - The selected tab's key shadow. Falls back to `--minnow-shadow-control`; none in forced colors.
- * @cssprop --minnow-tab-indicator-color - The selected tab's edge (3:1 against the track). Falls back to `--minnow-color-border`; `Highlight` in forced colors.
- * @cssprop --minnow-tab-indicator-width - Width of every tab's edge (transparent unless selected). Falls back to `--minnow-border-width`; `--minnow-border-width-strong` in forced colors.
- * @cssprop --minnow-tab-padding-block - Block padding. Falls back to `--minnow-space-0`: the track's 40px minimum (`--minnow-size-control-min`) sets the height, and the tabs stretch to fill it.
- * @cssprop --minnow-tab-padding-inline - Inline padding. Falls back to `--minnow-space-3`.
- * @cssprop --minnow-tab-radius - Corner radius. Falls back to `--minnow-radius-tab`.
- * @cssprop --minnow-tab-fg-disabled - Disabled tab text. Falls back to `--minnow-color-disabled-fg`; `GrayText` in forced colors.
- * @cssprop --minnow-tab-min-size - Minimum block and inline size (24×24 CSS px target). Falls back to `--minnow-target-size-min`.
- * @cssprop --minnow-tab-focus-ring-color - Focus outline color. Falls back to `--minnow-focus-ring-color`.
+ * @cssprop --gs-tab-fg - Unselected tab text. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --gs-tab-fg-selected - Selected tab text. Falls back to `--gs-color-text`.
+ * @cssprop --gs-tab-font-weight - Label weight, the same for every tab so selecting one moves nothing. Falls back to `--gs-font-weight-medium`.
+ * @cssprop --gs-tab-bg-hover - Background of an unselected tab on hover. Falls back to `--gs-color-surface-hover`.
+ * @cssprop --gs-tab-bg-selected - The selected tab's background (the raised key). Falls back to `--gs-color-surface-key`.
+ * @cssprop --gs-tab-shadow-selected - The selected tab's key shadow. Falls back to `--gs-shadow-control`; none in forced colors.
+ * @cssprop --gs-tab-indicator-color - The selected tab's edge (3:1 against the track). Falls back to `--gs-color-border`; `Highlight` in forced colors.
+ * @cssprop --gs-tab-indicator-width - Width of every tab's edge (transparent unless selected). Falls back to `--gs-border-width`; `--gs-border-width-strong` in forced colors.
+ * @cssprop --gs-tab-padding-block - Block padding. Falls back to `--gs-space-0`: the track's 40px minimum (`--gs-size-control-min`) sets the height, and the tabs stretch to fill it.
+ * @cssprop --gs-tab-padding-inline - Inline padding. Falls back to `--gs-space-3`.
+ * @cssprop --gs-tab-radius - Corner radius. Falls back to `--gs-radius-tab`.
+ * @cssprop --gs-tab-fg-disabled - Disabled tab text. Falls back to `--gs-color-disabled-fg`; `GrayText` in forced colors.
+ * @cssprop --gs-tab-min-size - Minimum block and inline size (24×24 CSS px target). Falls back to `--gs-target-size-min`.
+ * @cssprop --gs-tab-focus-ring-color - Focus outline color. Falls back to `--gs-focus-ring-color`.
  */
-@customElement('minnow-tab')
-export class MinnowTab extends LitElement {
+@customElement('gs-tab')
+export class GsTab extends LitElement {
   static override styles = tabStyles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -104,6 +104,6 @@ export class MinnowTab extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-tab': MinnowTab;
+    'gs-tab': GsTab;
   }
 }

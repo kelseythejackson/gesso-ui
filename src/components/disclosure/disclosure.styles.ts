@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-disclosure. Every value is a component token with a semantic fallback from
+ * Styles for gs-disclosure. Every value is a component token with a semantic fallback from
  * src/tokens/tokens.css (CLAUDE.md section 4). Logical properties only.
  *
  * State styling uses `:host([open])` (open contract rule 1: `open` reflects). The state is
@@ -12,7 +12,7 @@ import { css } from 'lit';
  * hidden`, so it is not rendered, not focusable, and not in the accessibility tree. Its padding
  * applies only while open, so a closed disclosure takes no space below the button.
  *
- * Motion: the button's hover background eases over `--minnow-motion-duration-short`. Opening
+ * Motion: the button's hover background eases over `--gs-motion-duration-short`. Opening
  * and closing animate (spec, "Amendment: opening and closing animation", M1–M7): the content
  * fades, its padding eases, and where `interpolate-size` exists (Chromium) its height slides
  * between 0 and `auto`, clipped, with room for a focus ring (`overflow-clip-margin`). The
@@ -38,7 +38,7 @@ export const styles = css`
 
   /* The heading only carries semantics: the button inside it keeps its own look. */
   [part='heading'] {
-    margin: var(--minnow-space-0);
+    margin: var(--gs-space-0);
     font: inherit;
     letter-spacing: inherit;
   }
@@ -46,34 +46,34 @@ export const styles = css`
   [part='button'] {
     display: flex;
     align-items: center;
-    gap: var(--minnow-disclosure-gap, var(--minnow-space-2));
+    gap: var(--gs-disclosure-gap, var(--gs-space-2));
     box-sizing: border-box;
     /* A button sizes to its content even as a flex container; an accordion sets 100%. */
-    inline-size: var(--minnow-disclosure-button-inline-size, auto);
-    min-block-size: var(--minnow-disclosure-min-size, var(--minnow-target-size-min));
-    min-inline-size: var(--minnow-disclosure-min-size, var(--minnow-target-size-min));
-    margin: var(--minnow-space-0);
-    padding-block: var(--minnow-disclosure-padding-block, var(--minnow-space-2));
-    padding-inline: var(--minnow-disclosure-padding-inline, var(--minnow-space-2));
+    inline-size: var(--gs-disclosure-button-inline-size, auto);
+    min-block-size: var(--gs-disclosure-min-size, var(--gs-target-size-min));
+    min-inline-size: var(--gs-disclosure-min-size, var(--gs-target-size-min));
+    margin: var(--gs-space-0);
+    padding-block: var(--gs-disclosure-padding-block, var(--gs-space-2));
+    padding-inline: var(--gs-disclosure-padding-inline, var(--gs-space-2));
     border-style: none;
-    border-radius: var(--minnow-disclosure-radius, var(--minnow-radius-button));
-    background-color: var(--minnow-disclosure-bg, transparent);
-    color: var(--minnow-disclosure-fg, var(--minnow-color-text));
+    border-radius: var(--gs-disclosure-radius, var(--gs-radius-button));
+    background-color: var(--gs-disclosure-bg, transparent);
+    color: var(--gs-disclosure-fg, var(--gs-color-text));
     font: inherit;
-    font-weight: var(--minnow-disclosure-font-weight, var(--minnow-font-weight-strong));
+    font-weight: var(--gs-disclosure-font-weight, var(--gs-font-weight-strong));
     letter-spacing: inherit;
     text-align: start;
     cursor: pointer;
     transition-property: background-color;
-    transition-duration: var(--minnow-motion-duration-short);
-    transition-timing-function: var(--minnow-motion-easing);
+    transition-duration: var(--gs-motion-duration-short);
+    transition-timing-function: var(--gs-motion-easing);
   }
 
   [part='icon'] {
     display: inline-flex;
     flex: none;
-    inline-size: var(--minnow-disclosure-icon-size, var(--minnow-control-size));
-    block-size: var(--minnow-disclosure-icon-size, var(--minnow-control-size));
+    inline-size: var(--gs-disclosure-icon-size, var(--gs-control-size));
+    block-size: var(--gs-disclosure-icon-size, var(--gs-control-size));
   }
 
   [part='icon'] svg {
@@ -117,16 +117,16 @@ export const styles = css`
   /* Hover only on devices that hover, so touch does not leave a sticky hover color. */
   @media (hover: hover) {
     [part='button']:hover {
-      background-color: var(--minnow-disclosure-bg-hover, var(--minnow-color-surface-hover));
+      background-color: var(--gs-disclosure-bg-hover, var(--gs-color-surface-hover));
     }
   }
 
   /* Focus: replace the UA ring only where a visible replacement is drawn (CLAUDE.md 3.5). */
   [part='button']:focus-visible {
     outline-style: solid;
-    outline-width: var(--minnow-disclosure-focus-ring-width, var(--minnow-focus-ring-width));
-    outline-color: var(--minnow-disclosure-focus-ring-color, var(--minnow-focus-ring-color));
-    outline-offset: var(--minnow-disclosure-focus-ring-offset, var(--minnow-focus-ring-offset));
+    outline-width: var(--gs-disclosure-focus-ring-width, var(--gs-focus-ring-width));
+    outline-color: var(--gs-disclosure-focus-ring-color, var(--gs-focus-ring-color));
+    outline-offset: var(--gs-disclosure-focus-ring-offset, var(--gs-focus-ring-offset));
   }
 
   [part='button']:focus:not(:focus-visible) {
@@ -135,16 +135,16 @@ export const styles = css`
 
   /* Opening and closing (M1–M7). */
   [part='content'] {
-    --_motion: var(--minnow-disclosure-motion-duration, var(--minnow-motion-duration-medium));
+    --_motion: var(--gs-disclosure-motion-duration, var(--gs-motion-duration-medium));
     opacity: 1;
     transition-property: opacity, padding, block-size, content-visibility;
     transition-duration: var(--_motion);
-    transition-timing-function: var(--minnow-disclosure-motion-easing, var(--minnow-motion-easing));
+    transition-timing-function: var(--gs-disclosure-motion-easing, var(--gs-motion-easing));
     transition-behavior: allow-discrete;
   }
 
   :host([open]) [part='content'] {
-    padding: var(--minnow-disclosure-content-padding, var(--minnow-space-2));
+    padding: var(--gs-disclosure-content-padding, var(--gs-space-2));
   }
 
   :host(:not([open])) [part='content'] {
@@ -157,7 +157,7 @@ export const styles = css`
       interpolate-size: allow-keywords;
       block-size: auto;
       overflow: clip;
-      overflow-clip-margin: calc(var(--minnow-focus-ring-width) + var(--minnow-focus-ring-offset));
+      overflow-clip-margin: calc(var(--gs-focus-ring-width) + var(--gs-focus-ring-offset));
     }
 
     :host(:not([open])) [part='content'] {

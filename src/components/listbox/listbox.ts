@@ -13,39 +13,39 @@ import {
 import { clickDefaultButton, whenKeyUnhandled } from '../../internal/text-field.js';
 import { TypeAhead } from '../../internal/type-ahead.js';
 import {
-  MinnowOption,
+  GsOption,
   OPTION_CHANGE_EVENT,
   optionInternals,
   optionText,
   type OptionChangeDetail,
 } from '../select/option.js';
-import { MinnowOptionGroup, OPTION_GROUP_CHANGE_EVENT } from './option-group.js';
+import { GsOptionGroup, OPTION_GROUP_CHANGE_EVENT } from './option-group.js';
 import { styles } from './listbox.styles.js';
 
-export { MinnowOption, MinnowOptionGroup };
+export { GsOption, GsOptionGroup };
 
-/** Values accepted by `MinnowListbox.activation` (decision D). */
-export type MinnowListboxActivation = 'automatic' | 'manual';
+/** Values accepted by `GsListbox.activation` (decision D). */
+export type GsListboxActivation = 'automatic' | 'manual';
 
 /**
- * The options of a listbox: its `minnow-option` children and those of its `minnow-option-group`
+ * The options of a listbox: its `gs-option` children and those of its `gs-option-group`
  * children, in tree order.
  */
-function optionsOf(host: Element): MinnowOption[] {
-  const options: MinnowOption[] = [];
+function optionsOf(host: Element): GsOption[] {
+  const options: GsOption[] = [];
   for (const child of host.children) {
-    if (child instanceof MinnowOption) options.push(child);
-    else if (child instanceof MinnowOptionGroup) {
-      for (const inner of child.children) if (inner instanceof MinnowOption) options.push(inner);
+    if (child instanceof GsOption) options.push(child);
+    else if (child instanceof GsOptionGroup) {
+      for (const inner of child.children) if (inner instanceof GsOption) options.push(inner);
     }
   }
   return options;
 }
 
 /** Disabled by its own `disabled` or by a disabled group around it (native `optgroup`). */
-function optionDisabled(option: MinnowOption): boolean {
+function optionDisabled(option: GsOption): boolean {
   const parent = option.parentElement;
-  return option.disabled || (parent instanceof MinnowOptionGroup && parent.disabled);
+  return option.disabled || (parent instanceof GsOptionGroup && parent.disabled);
 }
 
 /**
@@ -67,11 +67,11 @@ const check = html`<span part="check" aria-hidden="true"
  * A list of options from which the user selects one, or several with `multiple`. Takes part in
  * forms. Implements the WAI-ARIA APG Listbox pattern with the listbox, its label, its groups, and
  * its options all in the shadow root, linked by same-tree IDs (listbox.spec.md decision A); the
- * `minnow-option` and `minnow-option-group` children are data, mirrored into it.
+ * `gs-option` and `gs-option-group` children are data, mirrored into it.
  *
  * @summary Listbox. Spec: src/components/listbox/listbox.spec.md
  *
- * @slot - `minnow-option` and `minnow-option-group` elements. Data only: hidden and mirrored into the list. Other content is ignored.
+ * @slot - `gs-option` and `gs-option-group` elements. Data only: hidden and mirrored into the list. Other content is ignored.
  * @slot label - Visible label, for markup; wins over the `label` attribute. Names the listbox.
  *
  * @attr {boolean} multiple - Lets the user select several options (Space toggles, Shift extends, Control or Command + A selects all).
@@ -82,8 +82,8 @@ const check = html`<span part="check" aria-hidden="true"
  * @attr {string} label - The visible label as plain text; the `label` slot wins over it, for markup.
  * @attr {boolean} hide-label - Hides the label visually; it stays the listbox's accessible name.
  * @prop {string} value - The value of the first selected option, or `''`. Setting it selects the first option with that value, and only it; a value no option has selects nothing.
- * @prop {MinnowOption[]} options - The options, in tree order (grouped ones included). Read-only.
- * @prop {MinnowOption[]} selectedOptions - The selected options, in tree order. Read-only.
+ * @prop {GsOption[]} options - The options, in tree order (grouped ones included). Read-only.
+ * @prop {GsOption[]} selectedOptions - The selected options, in tree order. Read-only.
  * @prop {boolean} multiple - Lets the user select several options.
  * @prop {'automatic' | 'manual'} activation - With one selection, whether selection follows the arrows.
  * @prop {boolean} disabled - Disables the listbox: removes it from the tab order and leaves it out of the form data and validation.
@@ -106,29 +106,29 @@ const check = html`<span part="check" aria-hidden="true"
  * @csspart option - Each option. Also `option-active` (the active option), `option-selected`, and `option-disabled`.
  * @csspart check - The selected indicator in each selected option.
  *
- * @cssprop --minnow-listbox-bg - Listbox background. Falls back to `--minnow-color-surface`.
- * @cssprop --minnow-listbox-fg - Option, group heading, and label text. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-listbox-border-color - Listbox border (3:1 against the page); CanvasText in forced colors. Falls back to `--minnow-color-border`.
- * @cssprop --minnow-listbox-border-color-hover - Outline of a hovered option. Falls back to `--minnow-color-action-bg`.
- * @cssprop --minnow-listbox-border-width - Listbox border and hover outline width. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-listbox-radius - Listbox and option corners. Falls back to `--minnow-radius-control`.
- * @cssprop --minnow-listbox-padding - Space between the listbox edge and the options. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-listbox-gap - Space between the label and the listbox. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-listbox-max-block-size - Listbox height before it scrolls. Falls back to `--minnow-size-listbox` (16rem).
- * @cssprop --minnow-listbox-option-padding-inline - Option and group heading inline padding. Falls back to `--minnow-space-3`.
- * @cssprop --minnow-listbox-option-padding-block - Option and group heading block padding. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-listbox-option-min-size - Minimum option height (24 CSS px target). Falls back to `--minnow-target-size-min`.
- * @cssprop --minnow-listbox-option-bg-selected - Selected option background; Highlight in forced colors. Falls back to `--minnow-color-selected-bg`.
- * @cssprop --minnow-listbox-option-fg-selected - Selected option text and check mark; HighlightText in forced colors. Falls back to `--minnow-color-selected-fg`.
- * @cssprop --minnow-listbox-group-label-fg - Group heading text. Falls back to `--minnow-color-text-subtle`.
- * @cssprop --minnow-listbox-fg-disabled - Disabled options, and a disabled listbox's text, border, and label. Falls back to `--minnow-color-disabled-fg`.
- * @cssprop --minnow-listbox-bg-disabled - A disabled listbox's background. Falls back to `--minnow-color-disabled-bg`.
- * @cssprop --minnow-listbox-focus-ring-color - The listbox's focus ring and the active option's outline. Falls back to `--minnow-focus-ring-color`.
- * @cssprop --minnow-listbox-focus-ring-width - Width of both. Falls back to `--minnow-focus-ring-width`.
- * @cssprop --minnow-listbox-focus-ring-offset - The listbox's focus ring offset. Falls back to `--minnow-focus-ring-offset`.
+ * @cssprop --gs-listbox-bg - Listbox background. Falls back to `--gs-color-surface`.
+ * @cssprop --gs-listbox-fg - Option, group heading, and label text. Falls back to `--gs-color-text`.
+ * @cssprop --gs-listbox-border-color - Listbox border (3:1 against the page); CanvasText in forced colors. Falls back to `--gs-color-border`.
+ * @cssprop --gs-listbox-border-color-hover - Outline of a hovered option. Falls back to `--gs-color-action-bg`.
+ * @cssprop --gs-listbox-border-width - Listbox border and hover outline width. Falls back to `--gs-border-width`.
+ * @cssprop --gs-listbox-radius - Listbox and option corners. Falls back to `--gs-radius-control`.
+ * @cssprop --gs-listbox-padding - Space between the listbox edge and the options. Falls back to `--gs-space-1`.
+ * @cssprop --gs-listbox-gap - Space between the label and the listbox. Falls back to `--gs-space-2`.
+ * @cssprop --gs-listbox-max-block-size - Listbox height before it scrolls. Falls back to `--gs-size-listbox` (16rem).
+ * @cssprop --gs-listbox-option-padding-inline - Option and group heading inline padding. Falls back to `--gs-space-3`.
+ * @cssprop --gs-listbox-option-padding-block - Option and group heading block padding. Falls back to `--gs-space-2`.
+ * @cssprop --gs-listbox-option-min-size - Minimum option height (24 CSS px target). Falls back to `--gs-target-size-min`.
+ * @cssprop --gs-listbox-option-bg-selected - Selected option background; Highlight in forced colors. Falls back to `--gs-color-selected-bg`.
+ * @cssprop --gs-listbox-option-fg-selected - Selected option text and check mark; HighlightText in forced colors. Falls back to `--gs-color-selected-fg`.
+ * @cssprop --gs-listbox-group-label-fg - Group heading text. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --gs-listbox-fg-disabled - Disabled options, and a disabled listbox's text, border, and label. Falls back to `--gs-color-disabled-fg`.
+ * @cssprop --gs-listbox-bg-disabled - A disabled listbox's background. Falls back to `--gs-color-disabled-bg`.
+ * @cssprop --gs-listbox-focus-ring-color - The listbox's focus ring and the active option's outline. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --gs-listbox-focus-ring-width - Width of both. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --gs-listbox-focus-ring-offset - The listbox's focus ring offset. Falls back to `--gs-focus-ring-offset`.
  */
-@customElement('minnow-listbox')
-export class MinnowListbox extends FormControlMixin(LitElement) {
+@customElement('gs-listbox')
+export class GsListbox extends FormControlMixin(LitElement) {
   static override styles = styles;
 
   /** `focus()` and a `<label for>` reach the listbox, the only focusable shadow element. */
@@ -141,7 +141,7 @@ export class MinnowListbox extends FormControlMixin(LitElement) {
   @property({ type: Boolean, reflect: true }) multiple = false;
 
   /** With one selection, whether selection follows the arrows (decision D). */
-  @property({ reflect: true }) activation: MinnowListboxActivation = 'automatic';
+  @property({ reflect: true }) activation: GsListboxActivation = 'automatic';
 
   /** At least one option must be selected for the form to submit. */
   @property({ type: Boolean, reflect: true }) required = false;
@@ -159,16 +159,16 @@ export class MinnowListbox extends FormControlMixin(LitElement) {
    * The active option (`aria-activedescendant`), kept as an element so it survives options being
    * added or removed; `activeIndex` is its place now.
    */
-  private activeOption: MinnowOption | null = null;
+  private activeOption: GsOption | null = null;
 
   /** Where the active option was, so a removed one is replaced by the next (Focus rules). */
   private lastActiveIndex = -1;
 
   /** The most recently selected option, where Shift ranges start (decisions B, C). */
-  private anchorOption: MinnowOption | null = null;
+  private anchorOption: GsOption | null = null;
 
   /** The active option last scrolled into view, so it is scrolled only when it changes. */
-  private scrolledOption: MinnowOption | null = null;
+  private scrolledOption: GsOption | null = null;
 
   private readonly typeAhead = new TypeAhead();
 
@@ -186,12 +186,12 @@ export class MinnowListbox extends FormControlMixin(LitElement) {
   }
 
   /** The options, in tree order (grouped ones included). */
-  get options(): MinnowOption[] {
+  get options(): GsOption[] {
     return optionsOf(this);
   }
 
   /** The selected options, in tree order. */
-  get selectedOptions(): MinnowOption[] {
+  get selectedOptions(): GsOption[] {
     return this.options.filter((o) => o.selected);
   }
 
@@ -240,7 +240,7 @@ export class MinnowListbox extends FormControlMixin(LitElement) {
     return this.renderRoot?.querySelector<HTMLSelectElement>('select') ?? null;
   }
 
-  /** @internal Description target for `<minnow-tooltip>`: the listbox. */
+  /** @internal Description target for `<gs-tooltip>`: the listbox. */
   [ariaTarget](): Element | null {
     return this.listbox;
   }
@@ -645,7 +645,7 @@ export class MinnowListbox extends FormControlMixin(LitElement) {
   }
 
   /** One mirrored option. `index` is its place in `options`. */
-  private renderOption(option: MinnowOption, index: number): TemplateResult {
+  private renderOption(option: GsOption, index: number): TemplateResult {
     const disabled = optionDisabled(option);
     const selected = option.selected;
     const parts = [
@@ -673,12 +673,12 @@ export class MinnowListbox extends FormControlMixin(LitElement) {
     let index = 0;
     let groupIndex = 0;
     for (const child of this.children) {
-      if (child instanceof MinnowOption) {
+      if (child instanceof GsOption) {
         items.push(this.renderOption(child, index++));
-      } else if (child instanceof MinnowOptionGroup) {
+      } else if (child instanceof GsOptionGroup) {
         const id = `group-label-${groupIndex++}`;
         const options = Array.from(child.children).filter(
-          (c): c is MinnowOption => c instanceof MinnowOption,
+          (c): c is GsOption => c instanceof GsOption,
         );
         items.push(
           html`<div part="group" role="group" aria-labelledby=${id}>
@@ -728,6 +728,6 @@ export class MinnowListbox extends FormControlMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-listbox': MinnowListbox;
+    'gs-listbox': GsListbox;
   }
 }

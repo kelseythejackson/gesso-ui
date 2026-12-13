@@ -1,7 +1,7 @@
 # Icon
 
-`<minnow-icon>` draws one small picture in the size and color of the text around it: one of
-Minnow's 29 built-in icons, an SVG file, an icon from a library you register, or your own inline
+`<gs-icon>` draws one small picture in the size and color of the text around it: one of
+Gesso's 29 built-in icons, an SVG file, an icon from a library you register, or your own inline
 `<svg>`. It is decorative and hidden from screen readers unless you give it a `label`, and the
 icons that point along the line (chevrons, arrows, "external") turn round in right-to-left.
 
@@ -14,46 +14,46 @@ Specification and design decisions: [`icon.spec.md`](./icon.spec.md). Visual spe
 ```html
 <!-- example: hero -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Booking B12 · 12–14 December</strong>
-  <ul class="mn-reset-list mn-stack mn-gap--3">
-    <li class="mn-cluster mn-gap--3 mn-align--start">
-      <minnow-icon name="success" style="color: var(--minnow-color-success-icon)"></minnow-icon>
-      <div class="mn-stack mn-gap--1">
+  <ul class="gs-reset-list gs-stack gs-gap--3">
+    <li class="gs-cluster gs-gap--3 gs-align--start">
+      <gs-icon name="success" style="color: var(--gs-color-success-icon)"></gs-icon>
+      <div class="gs-stack gs-gap--1">
         <span>Payment received</span>
-        <span class="mn-fg--subtle mn-text--sm">$240 on 3 December</span>
+        <span class="gs-fg--subtle gs-text--sm">$240 on 3 December</span>
       </div>
     </li>
-    <li class="mn-cluster mn-gap--3 mn-align--start">
-      <minnow-icon name="warning" style="color: var(--minnow-color-warning-icon)"></minnow-icon>
-      <div class="mn-stack mn-gap--1">
+    <li class="gs-cluster gs-gap--3 gs-align--start">
+      <gs-icon name="warning" style="color: var(--gs-color-warning-icon)"></gs-icon>
+      <div class="gs-stack gs-gap--1">
         <span>Your card expires next month</span>
-        <span class="mn-fg--subtle mn-text--sm">Update it before the balance is due</span>
+        <span class="gs-fg--subtle gs-text--sm">Update it before the balance is due</span>
       </div>
     </li>
-    <li class="mn-cluster mn-gap--3 mn-align--start">
-      <minnow-icon name="info" style="color: var(--minnow-color-info-icon)"></minnow-icon>
-      <div class="mn-stack mn-gap--1">
+    <li class="gs-cluster gs-gap--3 gs-align--start">
+      <gs-icon name="info" style="color: var(--gs-color-info-icon)"></gs-icon>
+      <div class="gs-stack gs-gap--1">
         <span>Arrive after 18:00?</span>
-        <span class="mn-fg--subtle mn-text--sm">Call the harbour office on channel 12</span>
+        <span class="gs-fg--subtle gs-text--sm">Call the harbour office on channel 12</span>
       </div>
     </li>
-    <li class="mn-cluster mn-gap--3 mn-align--start">
-      <minnow-icon name="danger" style="color: var(--minnow-color-danger-icon)"></minnow-icon>
-      <div class="mn-stack mn-gap--1">
+    <li class="gs-cluster gs-gap--3 gs-align--start">
+      <gs-icon name="danger" style="color: var(--gs-color-danger-icon)"></gs-icon>
+      <div class="gs-stack gs-gap--1">
         <span>Insurance certificate missing</span>
-        <span class="mn-fg--subtle mn-text--sm">Upload it before you arrive</span>
+        <span class="gs-fg--subtle gs-text--sm">Upload it before you arrive</span>
       </div>
     </li>
   </ul>
-  <div class="mn-cluster">
-    <minnow-button variant="primary">
-      <minnow-icon slot="start" name="download"></minnow-icon>
+  <div class="gs-cluster">
+    <gs-button variant="primary">
+      <gs-icon slot="start" name="download"></gs-icon>
       Download receipt
-    </minnow-button>
-    <minnow-button label="More actions"><minnow-icon name="more"></minnow-icon></minnow-button>
+    </gs-button>
+    <gs-button label="More actions"><gs-icon name="more"></gs-icon></gs-button>
   </div>
 </section>
 ```
@@ -63,11 +63,11 @@ Specification and design decisions: [`icon.spec.md`](./icon.spec.md). Visual spe
 With a bundler:
 
 ```js
-import 'minnow/icon'; // registers <minnow-icon>
+import 'gesso/icon'; // registers <gs-icon>
 ```
 
 ```html
-<minnow-button><minnow-icon slot="start" name="download"></minnow-icon>Download</minnow-button>
+<gs-button><gs-icon slot="start" name="download"></gs-icon>Download</gs-button>
 ```
 
 The button's text names it, so the icon has no `label` and isn't read.
@@ -96,118 +96,102 @@ text color. ↔ marks the six that mirror in right-to-left.
 ```html
 <!-- example: the-built-in-set -->
 <ul
-  class="mn-grid mn-grid--fill mn-width--full"
+  class="gs-grid gs-grid--fill gs-width--full"
   role="list"
   style="--mn-grid-min: 9rem; list-style: none; padding: 0; margin: 0"
 >
-  <li><minnow-icon name="check"></minnow-icon> check</li>
-  <li><minnow-icon name="close"></minnow-icon> close</li>
-  <li><minnow-icon name="plus"></minnow-icon> plus</li>
-  <li><minnow-icon name="minus"></minnow-icon> minus</li>
-  <li><minnow-icon name="chevron-up"></minnow-icon> chevron-up</li>
-  <li><minnow-icon name="chevron-down"></minnow-icon> chevron-down</li>
-  <li><minnow-icon name="chevron-start"></minnow-icon> chevron-start ↔</li>
-  <li><minnow-icon name="chevron-end"></minnow-icon> chevron-end ↔</li>
-  <li><minnow-icon name="arrow-up"></minnow-icon> arrow-up</li>
-  <li><minnow-icon name="arrow-down"></minnow-icon> arrow-down</li>
-  <li><minnow-icon name="arrow-start"></minnow-icon> arrow-start ↔</li>
-  <li><minnow-icon name="arrow-end"></minnow-icon> arrow-end ↔</li>
-  <li><minnow-icon name="sort"></minnow-icon> sort</li>
-  <li><minnow-icon name="info"></minnow-icon> info</li>
-  <li><minnow-icon name="success"></minnow-icon> success</li>
-  <li><minnow-icon name="warning"></minnow-icon> warning</li>
-  <li><minnow-icon name="danger"></minnow-icon> danger</li>
-  <li><minnow-icon name="copy"></minnow-icon> copy</li>
-  <li><minnow-icon name="download"></minnow-icon> download</li>
-  <li><minnow-icon name="upload"></minnow-icon> upload</li>
-  <li><minnow-icon name="external"></minnow-icon> external ↔</li>
-  <li><minnow-icon name="new-tab"></minnow-icon> new-tab ↔</li>
-  <li><minnow-icon name="eye"></minnow-icon> eye</li>
-  <li><minnow-icon name="eye-off"></minnow-icon> eye-off</li>
-  <li><minnow-icon name="person"></minnow-icon> person</li>
-  <li><minnow-icon name="more"></minnow-icon> more</li>
-  <li><minnow-icon name="grip"></minnow-icon> grip</li>
-  <li><minnow-icon name="play"></minnow-icon> play</li>
-  <li><minnow-icon name="pause"></minnow-icon> pause</li>
+  <li><gs-icon name="check"></gs-icon> check</li>
+  <li><gs-icon name="close"></gs-icon> close</li>
+  <li><gs-icon name="plus"></gs-icon> plus</li>
+  <li><gs-icon name="minus"></gs-icon> minus</li>
+  <li><gs-icon name="chevron-up"></gs-icon> chevron-up</li>
+  <li><gs-icon name="chevron-down"></gs-icon> chevron-down</li>
+  <li><gs-icon name="chevron-start"></gs-icon> chevron-start ↔</li>
+  <li><gs-icon name="chevron-end"></gs-icon> chevron-end ↔</li>
+  <li><gs-icon name="arrow-up"></gs-icon> arrow-up</li>
+  <li><gs-icon name="arrow-down"></gs-icon> arrow-down</li>
+  <li><gs-icon name="arrow-start"></gs-icon> arrow-start ↔</li>
+  <li><gs-icon name="arrow-end"></gs-icon> arrow-end ↔</li>
+  <li><gs-icon name="sort"></gs-icon> sort</li>
+  <li><gs-icon name="info"></gs-icon> info</li>
+  <li><gs-icon name="success"></gs-icon> success</li>
+  <li><gs-icon name="warning"></gs-icon> warning</li>
+  <li><gs-icon name="danger"></gs-icon> danger</li>
+  <li><gs-icon name="copy"></gs-icon> copy</li>
+  <li><gs-icon name="download"></gs-icon> download</li>
+  <li><gs-icon name="upload"></gs-icon> upload</li>
+  <li><gs-icon name="external"></gs-icon> external ↔</li>
+  <li><gs-icon name="new-tab"></gs-icon> new-tab ↔</li>
+  <li><gs-icon name="eye"></gs-icon> eye</li>
+  <li><gs-icon name="eye-off"></gs-icon> eye-off</li>
+  <li><gs-icon name="person"></gs-icon> person</li>
+  <li><gs-icon name="more"></gs-icon> more</li>
+  <li><gs-icon name="grip"></gs-icon> grip</li>
+  <li><gs-icon name="play"></gs-icon> play</li>
+  <li><gs-icon name="pause"></gs-icon> pause</li>
 </ul>
 ```
 
-The names are also exported as `ICON_NAMES`, with the type `MinnowIconName`. An unknown name draws
+The names are also exported as `ICON_NAMES`, with the type `GsIconName`. An unknown name draws
 nothing, fires `error`, and logs one warning.
 
 ### Sizes
 
 An icon is 1em square: the size of the text it sits in. Change the text size, or set
-`--minnow-icon-size`.
+`--gs-icon-size`.
 
 ```html
 <!-- example: sizes -->
-<p class="mn-cluster">
-  <span style="font-size: 0.75rem"><minnow-icon name="info"></minnow-icon> Caption</span>
-  <span><minnow-icon name="info"></minnow-icon> Body</span>
-  <span style="font-size: 1.5rem"><minnow-icon name="info"></minnow-icon> Heading</span>
-  <minnow-icon name="info" style="--minnow-icon-size: 3rem"></minnow-icon>
+<p class="gs-cluster">
+  <span style="font-size: 0.75rem"><gs-icon name="info"></gs-icon> Caption</span>
+  <span><gs-icon name="info"></gs-icon> Body</span>
+  <span style="font-size: 1.5rem"><gs-icon name="info"></gs-icon> Heading</span>
+  <gs-icon name="info" style="--gs-icon-size: 3rem"></gs-icon>
 </p>
 ```
 
-It sits on the text's line centered on the capitals (`--minnow-icon-vertical-align`, -0.125em).
+It sits on the text's line centered on the capitals (`--gs-icon-vertical-align`, -0.125em).
 Keep a named icon at 16px or larger; the caption size is for decorative icons.
 
 ### Colors
 
-The icon draws in the text color. Set `color` on it, or `--minnow-icon-color`. The tone colors
-are tokens: `--minnow-color-info-icon`, `-success-icon`, `-warning-icon`, and `-danger-icon`.
+The icon draws in the text color. Set `color` on it, or `--gs-icon-color`. The tone colors
+are tokens: `--gs-color-info-icon`, `-success-icon`, `-warning-icon`, and `-danger-icon`.
 
 ```html
 <!-- example: colors -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Harbour conditions</strong>
-  <ul class="mn-reset-list mn-grid mn-grid--cols-2 mn-gap--3">
-    <li class="mn-cluster mn-gap--3 mn-align--start">
-      <minnow-icon
-        name="info"
-        label="Information"
-        style="color: var(--minnow-color-info-icon)"
-      ></minnow-icon>
-      <div class="mn-stack mn-gap--1">
+  <ul class="gs-reset-list gs-grid gs-grid--cols-2 gs-gap--3">
+    <li class="gs-cluster gs-gap--3 gs-align--start">
+      <gs-icon name="info" label="Information" style="color: var(--gs-color-info-icon)"></gs-icon>
+      <div class="gs-stack gs-gap--1">
         <span>Wind</span>
-        <span class="mn-fg--subtle mn-text--sm">SW 12 knots</span>
+        <span class="gs-fg--subtle gs-text--sm">SW 12 knots</span>
       </div>
     </li>
-    <li class="mn-cluster mn-gap--3 mn-align--start">
-      <minnow-icon
-        name="success"
-        label="Calm"
-        style="color: var(--minnow-color-success-icon)"
-      ></minnow-icon>
-      <div class="mn-stack mn-gap--1">
+    <li class="gs-cluster gs-gap--3 gs-align--start">
+      <gs-icon name="success" label="Calm" style="color: var(--gs-color-success-icon)"></gs-icon>
+      <div class="gs-stack gs-gap--1">
         <span>Sea</span>
-        <span class="mn-fg--subtle mn-text--sm">Slight</span>
+        <span class="gs-fg--subtle gs-text--sm">Slight</span>
       </div>
     </li>
-    <li class="mn-cluster mn-gap--3 mn-align--start">
-      <minnow-icon
-        name="warning"
-        label="Warning"
-        style="color: var(--minnow-color-warning-icon)"
-      ></minnow-icon>
-      <div class="mn-stack mn-gap--1">
+    <li class="gs-cluster gs-gap--3 gs-align--start">
+      <gs-icon name="warning" label="Warning" style="color: var(--gs-color-warning-icon)"></gs-icon>
+      <div class="gs-stack gs-gap--1">
         <span>Gale warning</span>
-        <span class="mn-fg--subtle mn-text--sm">From 18:00</span>
+        <span class="gs-fg--subtle gs-text--sm">From 18:00</span>
       </div>
     </li>
-    <li class="mn-cluster mn-gap--3 mn-align--start">
-      <minnow-icon
-        name="danger"
-        label="Closed"
-        style="color: var(--minnow-color-danger-icon)"
-      ></minnow-icon>
-      <div class="mn-stack mn-gap--1">
+    <li class="gs-cluster gs-gap--3 gs-align--start">
+      <gs-icon name="danger" label="Closed" style="color: var(--gs-color-danger-icon)"></gs-icon>
+      <div class="gs-stack gs-gap--1">
         <span>Channel</span>
-        <span class="mn-fg--subtle mn-text--sm">Closed to 22:00</span>
+        <span class="gs-fg--subtle gs-text--sm">Closed to 22:00</span>
       </div>
     </li>
   </ul>
@@ -220,15 +204,15 @@ backgrounds.
 
 ### Stroke
 
-`--minnow-icon-stroke-width` changes the built-in icons' line weight (1.5 by default, in the 16 ×
+`--gs-icon-stroke-width` changes the built-in icons' line weight (1.5 by default, in the 16 ×
 16 grid). Icons from files keep their own.
 
 ```html
 <!-- example: stroke -->
-<p class="mn-cluster" style="font-size: 2rem">
-  <minnow-icon name="close" style="--minnow-icon-stroke-width: 1"></minnow-icon>
-  <minnow-icon name="close"></minnow-icon>
-  <minnow-icon name="close" style="--minnow-icon-stroke-width: 2.5"></minnow-icon>
+<p class="gs-cluster" style="font-size: 2rem">
+  <gs-icon name="close" style="--gs-icon-stroke-width: 1"></gs-icon>
+  <gs-icon name="close"></gs-icon>
+  <gs-icon name="close" style="--gs-icon-stroke-width: 2.5"></gs-icon>
 </p>
 ```
 
@@ -241,19 +225,15 @@ carries meaning the text doesn't, such as a status with no word for it.
 ```html
 <!-- example: decorative-or-named -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Before you arrive</strong>
-  <ul class="mn-reset-list mn-stack mn-gap--2">
-    <li><minnow-icon name="check"></minnow-icon> Booking confirmed</li>
-    <li><minnow-icon name="check"></minnow-icon> Gate code sent</li>
+  <ul class="gs-reset-list gs-stack gs-gap--2">
+    <li><gs-icon name="check"></gs-icon> Booking confirmed</li>
+    <li><gs-icon name="check"></gs-icon> Gate code sent</li>
     <li>
-      <minnow-icon
-        name="warning"
-        label="Warning"
-        style="color: var(--minnow-color-warning-icon)"
-      ></minnow-icon>
+      <gs-icon name="warning" label="Warning" style="color: var(--gs-color-warning-icon)"></gs-icon>
       Insurance expires in 5 days
     </li>
   </ul>
@@ -271,24 +251,24 @@ the icon: give [Button](/components/button/) a `label`, and give a native `<butt
 ```html
 <!-- example: in-buttons -->
 <section
-  class="mn-split mn-align--center mn-border mn-rounded--md mn-width--full"
+  class="gs-split gs-align--center gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-stack mn-gap--1">
+  <div class="gs-stack gs-gap--1">
     <strong>Berth plan.pdf</strong>
-    <span class="mn-fg--subtle mn-text--sm">PDF · 1.4 MB · page 1 of 3</span>
+    <span class="gs-fg--subtle gs-text--sm">PDF · 1.4 MB · page 1 of 3</span>
   </div>
-  <div class="mn-cluster mn-gap--2">
-    <minnow-button variant="primary">
-      <minnow-icon slot="start" name="download"></minnow-icon>
+  <div class="gs-cluster gs-gap--2">
+    <gs-button variant="primary">
+      <gs-icon slot="start" name="download"></gs-icon>
       Download
-    </minnow-button>
-    <minnow-button>
+    </gs-button>
+    <gs-button>
       Next page
-      <minnow-icon slot="end" name="chevron-end"></minnow-icon>
-    </minnow-button>
-    <minnow-button label="More actions"><minnow-icon name="more"></minnow-icon></minnow-button>
-    <button type="button" aria-label="Close"><minnow-icon name="close"></minnow-icon></button>
+      <gs-icon slot="end" name="chevron-end"></gs-icon>
+    </gs-button>
+    <gs-button label="More actions"><gs-icon name="more"></gs-icon></gs-button>
+    <button type="button" aria-label="Close"><gs-icon name="close"></gs-icon></button>
   </div>
 </section>
 ```
@@ -304,14 +284,14 @@ direction.
 
 ```html
 <!-- example: right-to-left -->
-<div class="mn-stack">
+<div class="gs-stack">
   <p>
-    <minnow-button>Next<minnow-icon slot="end" name="chevron-end"></minnow-icon></minnow-button>
-    <minnow-icon name="play"></minnow-icon>
+    <gs-button>Next<gs-icon slot="end" name="chevron-end"></gs-icon></gs-button>
+    <gs-icon name="play"></gs-icon>
   </p>
   <p dir="rtl" lang="ar">
-    <minnow-button>التالي<minnow-icon slot="end" name="chevron-end"></minnow-icon></minnow-button>
-    <minnow-icon name="play"></minnow-icon>
+    <gs-button>التالي<gs-icon slot="end" name="chevron-end"></gs-icon></gs-button>
+    <gs-icon name="play"></gs-icon>
   </p>
 </div>
 ```
@@ -326,17 +306,17 @@ color. A file is fetched once per page, however many icons use it.
 
 ```html
 <!-- example: from-a-file -->
-<minnow-card>
+<gs-card>
   <h3 slot="heading">Berth C12</h3>
-  <p class="mn-cluster mn-gap--2 mn-align--center">
+  <p class="gs-cluster gs-gap--2 gs-align--center">
     12 m · power, water ·
-    <minnow-icon
+    <gs-icon
       src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M8 1.5l1.9 4.1 4.5.5-3.4 3 1 4.4L8 11.3l-4 2.2 1-4.4-3.4-3 4.5-.5z'/%3E%3C/svg%3E"
-      style="color: var(--minnow-color-warning-icon)"
-    ></minnow-icon>
+      style="color: var(--gs-color-warning-icon)"
+    ></gs-icon>
     Favorite
   </p>
-</minnow-card>
+</gs-card>
 ```
 
 A file on another site needs CORS, and the page's `connect-src` must allow it. While it loads the
@@ -351,7 +331,7 @@ without it some browsers read the SVG as a second, unnamed image. Name the icon 
 ```html
 <!-- example: your-own-svg -->
 <p>
-  <minnow-icon label="Build bot">
+  <gs-icon label="Build bot">
     <svg
       aria-hidden="true"
       viewBox="0 0 16 16"
@@ -363,7 +343,7 @@ without it some browsers read the SVG as a second, unnamed image. Name the icon 
       <rect x="3" y="5" width="10" height="8" rx="2" />
       <path d="M8 2.5V5" />
     </svg>
-  </minnow-icon>
+  </gs-icon>
   Build bot
 </p>
 ```
@@ -376,7 +356,7 @@ Register a library once, with a function that turns an icon's name into its file
 `library` and `name` pick an icon from it. `mutate` can change each drawing before it's shown.
 
 ```js
-import { registerIconLibrary } from 'minnow/icon';
+import { registerIconLibrary } from 'gesso/icon';
 
 registerIconLibrary('brand', {
   resolve: (name) => `/icons/brand/${name}.svg`,
@@ -385,13 +365,13 @@ registerIconLibrary('brand', {
 ```
 
 ```html
-<minnow-icon library="brand" name="rocket" label="Launch"></minnow-icon>
+<gs-icon library="brand" name="rocket" label="Launch"></gs-icon>
 ```
 
 An icon whose library isn't registered yet waits, empty, and draws as soon as it is, so the order
 your scripts run in doesn't matter. If the library is still missing a second after the page has
 loaded, one warning names it. Registering the same name again replaces the library and redraws its
-icons; `unregisterIconLibrary(name)` removes it. The name `minnow` is reserved.
+icons; `unregisterIconLibrary(name)` removes it. The name `gesso` is reserved.
 
 ### Following the load
 
@@ -400,9 +380,9 @@ native `<img>` (they don't bubble). Built-in icons are drawn at once and fire no
 
 ```html
 <!-- example: following-the-load -->
-<minnow-icon id="watched" label="Favorite"></minnow-icon>
-<minnow-button id="good-file">Load a file</minnow-button>
-<minnow-button id="bad-file">Load a broken file</minnow-button>
+<gs-icon id="watched" label="Favorite"></gs-icon>
+<gs-button id="good-file">Load a file</gs-button>
+<gs-button id="bad-file">Load a broken file</gs-button>
 <p id="icon-status" role="status">Nothing loaded</p>
 <script>
   const icon = document.querySelector('#watched');
@@ -425,12 +405,12 @@ native `<img>` (they don't bubble). Built-in icons are drawn at once and fire no
 <!-- example: theming-with-tokens -->
 <style>
   .big-icons {
-    --minnow-icon-size: 1.5em;
-    --minnow-icon-color: var(--minnow-color-link);
-    --minnow-icon-stroke-width: 1.25;
+    --gs-icon-size: 1.5em;
+    --gs-icon-color: var(--gs-color-link);
+    --gs-icon-stroke-width: 1.25;
   }
 </style>
-<p class="big-icons"><minnow-icon name="external"></minnow-icon> Documentation</p>
+<p class="big-icons"><gs-icon name="external"></gs-icon> Documentation</p>
 ```
 
 The parts are `base` (the box) and `svg` (the drawing, when it isn't your own slotted SVG), for
@@ -478,9 +458,9 @@ states: `:state(labeled)`, `:state(loading)`, `:state(error)`, `:state(mirrored)
 
 - **Before the script loads,** built-in and file icons show nothing; only a slotted `<svg>` shows.
   Reserve the space so the line doesn't shift:
-  `minnow-icon:not(:defined) { display: inline-block; inline-size: 1em; block-size: 1em; }`
+  `gs-icon:not(:defined) { display: inline-block; inline-size: 1em; block-size: 1em; }`
 - **Trusted Types:** on a page that requires Trusted Types, loading from `src` or a library needs a
-  policy named `minnow-icon`. Add it to the `trusted-types` directive (with `lit-html`). Built-in
+  policy named `gs-icon`. Add it to the `trusted-types` directive (with `lit-html`). Built-in
   and slotted icons never need it.
 - **Files from another site** need CORS, and the page's `connect-src` must allow them.
 - **`:state(mirrored)`** is updated when the icon renders. The drawing itself turns round as soon as
@@ -496,5 +476,5 @@ states: `:state(labeled)`, `:state(loading)`, `:state(error)`, `:state(mirrored)
   so they point the right way in every language.
 - **Don't** put a click listener on an icon: wrap it in a button or a link.
 - **Don't** use color as the only difference between two icons.
-- **Don't** set `--minnow-icon-size` in pixels inside text that readers can enlarge; keep it in
+- **Don't** set `--gs-icon-size` in pixels inside text that readers can enlarge; keep it in
   `em` so the icon grows with the text.

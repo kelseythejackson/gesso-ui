@@ -7,7 +7,7 @@ import { styles } from './progress.styles.js';
 export const PROGRESS_SHAPES = ['bar', 'ring'] as const;
 
 /** `bar` (default) or `ring`. Appearance only: the semantics are the same. */
-export type MinnowProgressShape = (typeof PROGRESS_SHAPES)[number];
+export type GsProgressShape = (typeof PROGRESS_SHAPES)[number];
 
 /** Unknown `shape` values already warned about on this page (once per page). */
 let warnedShape = false;
@@ -17,19 +17,17 @@ export function resetProgressShapeWarning(): void {
   warnedShape = false;
 }
 
-const shapeConverter: ComplexAttributeConverter<MinnowProgressShape> = {
-  fromAttribute(value: string | null): MinnowProgressShape {
+const shapeConverter: ComplexAttributeConverter<GsProgressShape> = {
+  fromAttribute(value: string | null): GsProgressShape {
     if (value === null) return 'bar';
-    if ((PROGRESS_SHAPES as readonly string[]).includes(value)) return value as MinnowProgressShape;
+    if ((PROGRESS_SHAPES as readonly string[]).includes(value)) return value as GsProgressShape;
     if (!warnedShape) {
       warnedShape = true;
-      console.warn(
-        `<minnow-progress>: unknown shape "${value}". Use "bar", "ring"; showing "bar".`,
-      );
+      console.warn(`<gs-progress>: unknown shape "${value}". Use "bar", "ring"; showing "bar".`);
     }
     return 'bar';
   },
-  toAttribute: (value: MinnowProgressShape): string => value,
+  toAttribute: (value: GsProgressShape): string => value,
 };
 
 /**
@@ -66,19 +64,19 @@ const valueConverter: ComplexAttributeConverter<number | undefined> = {
  *
  * @cssstate indeterminate - No value is set: the amount of progress is unknown.
  *
- * @cssprop --minnow-progress-track-bg - The track. Falls back to `--minnow-color-surface-hover`.
- * @cssprop --minnow-progress-track-border - The bar's edge, 3:1 against the page. Falls back to `--minnow-color-border`; `CanvasText` in forced colors.
- * @cssprop --minnow-progress-fill - The fill, 3:1 against the track. Falls back to `--minnow-color-action-bg`; `CanvasText` in forced colors.
- * @cssprop --minnow-progress-block-size - The bar's thickness. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-progress-min-inline-size - The bar's shortest width, when nothing else sizes it. Falls back to `--minnow-size-meter` (10rem).
- * @cssprop --minnow-progress-radius - The bar's corners. Falls back to `--minnow-radius-full`.
- * @cssprop --minnow-progress-ring-size - The ring's diameter. Falls back to `--minnow-control-size`.
- * @cssprop --minnow-progress-ring-width - The ring's stroke. Falls back to `--minnow-border-width-strong`.
- * @cssprop --minnow-progress-gap - Space between the label, the indicator, and the value text. Falls back to `--minnow-space-1` (rows) and `--minnow-space-2` (beside).
- * @cssprop --minnow-progress-duration - One loop of the indeterminate animation (or, under reduced motion, of its fade). Falls back to `--minnow-motion-duration-loop` (1.5s).
+ * @cssprop --gs-progress-track-bg - The track. Falls back to `--gs-color-surface-hover`.
+ * @cssprop --gs-progress-track-border - The bar's edge, 3:1 against the page. Falls back to `--gs-color-border`; `CanvasText` in forced colors.
+ * @cssprop --gs-progress-fill - The fill, 3:1 against the track. Falls back to `--gs-color-action-bg`; `CanvasText` in forced colors.
+ * @cssprop --gs-progress-block-size - The bar's thickness. Falls back to `--gs-space-2`.
+ * @cssprop --gs-progress-min-inline-size - The bar's shortest width, when nothing else sizes it. Falls back to `--gs-size-meter` (10rem).
+ * @cssprop --gs-progress-radius - The bar's corners. Falls back to `--gs-radius-full`.
+ * @cssprop --gs-progress-ring-size - The ring's diameter. Falls back to `--gs-control-size`.
+ * @cssprop --gs-progress-ring-width - The ring's stroke. Falls back to `--gs-border-width-strong`.
+ * @cssprop --gs-progress-gap - Space between the label, the indicator, and the value text. Falls back to `--gs-space-1` (rows) and `--gs-space-2` (beside).
+ * @cssprop --gs-progress-duration - One loop of the indeterminate animation (or, under reduced motion, of its fade). Falls back to `--gs-motion-duration-loop` (1.5s).
  */
-@customElement('minnow-progress')
-export class MinnowProgress extends LitElement {
+@customElement('gs-progress')
+export class GsProgress extends LitElement {
   static override styles = styles;
 
   private readonly internals = this.attachInternals();
@@ -94,7 +92,7 @@ export class MinnowProgress extends LitElement {
   @property({ type: Number }) max = 1;
 
   /** `bar` (default) or `ring`. Reflects; unknown values read as `bar` and warn once per page. */
-  @property({ reflect: true, converter: shapeConverter }) shape: MinnowProgressShape = 'bar';
+  @property({ reflect: true, converter: shapeConverter }) shape: GsProgressShape = 'bar';
 
   /**
    * The visible label as plain text; the `label` slot, for markup, wins over it (CLAUDE.md
@@ -188,6 +186,6 @@ export class MinnowProgress extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-progress': MinnowProgress;
+    'gs-progress': GsProgress;
   }
 }

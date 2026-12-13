@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,7 +56,7 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <minnow-comparison before-label="Sketch" after-label="Painted">
+        <gs-comparison before-label="Sketch" after-label="Painted">
           <svg
             slot="before"
             role="img"
@@ -90,11 +90,11 @@
             <circle cx="90" cy="96" r="14" fill="#2f6b2a" />
             <path d="M90 110 V124" stroke="#6b4a2b" stroke-width="4" />
           </svg>
-        </minnow-comparison>
+        </gs-comparison>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: caption-slots</h2>
-        <minnow-comparison position="35">
+        <gs-comparison position="35">
           <span slot="before-label">Original <small>(2019)</small></span>
           <span slot="after-label">Restored <small>(2024)</small></span>
           <svg
@@ -121,16 +121,11 @@
             <path d="M0 130 Q80 90 160 120 T320 110 V180 H0Z" fill="#5a9e4b" />
             <circle cx="250" cy="45" r="18" fill="#f4c542" />
           </svg>
-        </minnow-comparison>
+        </gs-comparison>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: vertical</h2>
-        <minnow-comparison
-          orientation="vertical"
-          position="40"
-          before-label="Night"
-          after-label="Day"
-        >
+        <gs-comparison orientation="vertical" position="40" before-label="Night" after-label="Day">
           <svg
             slot="before"
             role="img"
@@ -155,12 +150,12 @@
             <path d="M0 130 Q80 90 160 120 T320 110 V180 H0Z" fill="#5a9e4b" />
             <circle cx="250" cy="45" r="18" fill="#f4c542" />
           </svg>
-        </minnow-comparison>
+        </gs-comparison>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: events</h2>
-        <div class="mn-stack mn-gap--2">
-          <minnow-comparison id="tuned-comparison" label="Color correction" position="50">
+        <div class="gs-stack gs-gap--2">
+          <gs-comparison id="tuned-comparison" label="Color correction" position="50">
             <svg
               slot="before"
               role="img"
@@ -185,7 +180,7 @@
               <path d="M0 130 Q80 90 160 120 T320 110 V180 H0Z" fill="#5a9e4b" />
               <circle cx="250" cy="45" r="18" fill="#f4c542" />
             </svg>
-          </minnow-comparison>
+          </gs-comparison>
           <p id="tuned-position" style="margin: 0">Showing 50% of the original</p>
         </div>
 
@@ -203,10 +198,10 @@
         <h2 class="stage9-label">Example: handle</h2>
         <style>
           .round-handle {
-            --minnow-comparison-handle-size: var(--minnow-space-8);
+            --gs-comparison-handle-size: var(--gs-space-8);
           }
         </style>
-        <minnow-comparison class="round-handle" before-label="A" after-label="B">
+        <gs-comparison class="round-handle" before-label="A" after-label="B">
           <span slot="handle" aria-hidden="true">↔</span>
           <svg
             slot="before"
@@ -234,12 +229,12 @@
             <circle cx="160" cy="104" r="12" fill="#2f6b2a" />
             <circle cx="230" cy="96" r="14" fill="#2f6b2a" />
           </svg>
-        </minnow-comparison>
+        </gs-comparison>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <minnow-comparison before-label="قبل" after-label="بعد" label="مقارنة">
+          <gs-comparison before-label="قبل" after-label="بعد" label="مقارنة">
             <svg
               slot="before"
               role="img"
@@ -267,20 +262,20 @@
               <rect width="320" height="180" fill="#bfe3f5" />
               <path d="M0 130 Q80 90 160 120 T320 110 V180 H0Z" fill="#5a9e4b" />
             </svg>
-          </minnow-comparison>
+          </gs-comparison>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming</h2>
         <style>
           .framed-comparison {
-            --minnow-comparison-radius: var(--minnow-radius-lg);
-            --minnow-comparison-divider-width: var(--minnow-scale-border-width-2);
-            --minnow-comparison-handle-bg: var(--minnow-color-surface-inverse);
-            --minnow-comparison-handle-fg: var(--minnow-color-text-inverse);
+            --gs-comparison-radius: var(--gs-radius-lg);
+            --gs-comparison-divider-width: var(--gs-scale-border-width-2);
+            --gs-comparison-handle-bg: var(--gs-color-surface-inverse);
+            --gs-comparison-handle-fg: var(--gs-color-text-inverse);
           }
         </style>
-        <minnow-comparison class="framed-comparison" position="60">
+        <gs-comparison class="framed-comparison" position="60">
           <svg
             slot="before"
             role="img"
@@ -308,7 +303,7 @@
             <rect width="320" height="180" fill="#bfe3f5" />
             <path d="M0 130 Q80 90 160 120 T320 110 V180 H0Z" fill="#5a9e4b" />
           </svg>
-        </minnow-comparison>
+        </gs-comparison>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Baseline: a native range</h2>
@@ -318,7 +313,7 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Images (S11): img elements with alt text</h2>
-        <minnow-comparison before-label="Winter" after-label="Summer" class="mn-max-width--sm">
+        <gs-comparison before-label="Winter" after-label="Summer" class="gs-max-width--sm">
           <img
             slot="before"
             width="320"
@@ -333,7 +328,7 @@
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23bfe3f5'/%3E%3Cpath d='M0 130 Q80 90 160 120 T320 110 V180 H0Z' fill='%235a9e4b'/%3E%3Ccircle cx='250' cy='45' r='18' fill='%23f4c542'/%3E%3C/svg%3E"
             alt="After: the same hillside green in summer"
           />
-        </minnow-comparison>
+        </gs-comparison>
       </div>
       <p><input aria-label="End here" /></p>
     </main>

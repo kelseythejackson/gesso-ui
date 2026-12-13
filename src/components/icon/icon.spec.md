@@ -1,4 +1,4 @@
-# `minnow-icon` specification
+# `gs-icon` specification
 
 **Status:** Stage 2 approved 2026-12-08; Stage 2b approved 2026-12-08 (`icon.visual.md`, Figma "Icon – spec mockup"; amendments V1–V4); Stage 3 done 2026-12-08 (scaffold, built-in set in `src/internal/icons.ts`, tokens); Stage 4 done 2026-12-08 (host role, sources, sanitizer; decision B amended, amendment S1); Stage 5 done 2026-12-08 (nothing to build: no focus, no keys; covered by the Stage 4 focus test); Stage 6 done 2026-12-08 (`icon.visual.md`, Build results); Stage 7 done 2026-12-08 (Build results below); Stage 8 done 2026-12-08 (`icon.docs.md`, docs site page); Stage 9 (cross-browser and screen readers, by hand) next
 **Approval:** Kelsey Jackson, 2026-12-08, in chat: "Approve A–K" (decisions A–K, each the
@@ -14,10 +14,10 @@ Link, Treeview, Treegrid, and Carousel.
 - WCAG 2.2 AA; last 2 versions of Chrome, Edge, Firefox, Safari (macOS and iOS); Lit 3.3 with
   shadow DOM (CLAUDE.md section 2).
 - An icon **shows** a small picture. It is never a control: an icon that does something is inside
-  a `minnow-button` (or a link), which is the control and owns the name.
+  a `gs-button` (or a link), which is the control and owns the name.
 - Items marked **measured** were run on 2026-12-08 with Playwright 1.65.0 in Chromium, Firefox,
   and WebKit, with axe-core 4.14.0 (script: the session scratchpad, `icon-probe.mjs`, using stand-in
-  elements that render the two candidate structures). Not Minnow icon code.
+  elements that render the two candidate structures). Not Gesso icon code.
 - Read: CLAUDE.md, `docs/backlog.md`, `docs/templates/component.spec.md`, `docs/guides/theming.md`
   sections 6–7, `src/tokens/tokens.css`, `src/internal/tone-icons.ts`, `src/internal/field.ts`,
   `avatar.spec.md` (decisions B and F), `badge.spec.md`, and every `<svg>` drawn in
@@ -28,23 +28,23 @@ Link, Treeview, Treegrid, and Carousel.
 
 |                 |                                                                                                                                                                                                                                                                    |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Element         | `minnow-icon`                                                                                                                                                                                                                                                      |
-| Class           | `MinnowIcon`                                                                                                                                                                                                                                                       |
+| Element         | `gs-icon`                                                                                                                                                                                                                                                          |
+| Class           | `GsIcon`                                                                                                                                                                                                                                                           |
 | APG pattern     | None. Naming follows the [`img` role](https://www.w3.org/TR/wai-aria-1.2/#img) and [WCAG 1.1.1 Non-text Content](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html); 1.4.11 (non-text contrast) and 1.4.1 (color alone) govern how icons are drawn |
 | Native element  | Inline `<svg>` (or `<img src="….svg">`). The gap it fills: one drawing set shared with the components, decorative by default with one way to name, `currentColor` and forced colors for icons from files, right-to-left mirroring, and safe loading of SVG files   |
 | Form-associated | No                                                                                                                                                                                                                                                                 |
 | Open contract   | No                                                                                                                                                                                                                                                                 |
 
-**Purpose.** Show an icon from Minnow's own set, a registered icon library, an SVG file, or the
+**Purpose.** Show an icon from Gesso's own set, a registered icon library, an SVG file, or the
 author's inline `<svg>`, sized from the surrounding text and drawn in its color, hidden from
 assistive technology unless it is given a name.
 
 **Use cases**
 
-- A decorative icon next to text: `<minnow-button><minnow-icon slot="start" name="download"></minnow-icon> Download</minnow-button>`.
-- A meaningful icon with no text beside it: `<minnow-icon name="warning" label="Warning"></minnow-icon> Disk almost full`.
+- A decorative icon next to text: `<gs-button><gs-icon slot="start" name="download"></gs-icon> Download</gs-button>`.
+- A meaningful icon with no text beside it: `<gs-icon name="warning" label="Warning"></gs-icon> Disk almost full`.
 - An app's own icon set (a folder of SVG files) used by name after `registerIconLibrary()`.
-- The same chevrons, checks, and × that Minnow's components draw, for pages that build their own
+- The same chevrons, checks, and × that Gesso's components draw, for pages that build their own
   controls.
 
 **Non-goals**
@@ -53,8 +53,8 @@ assistive technology unless it is given a name.
   read the ligature text.
 - Animated icons (spin, beat, shake). A loading indicator is Progress (`shape="ring"`); attention
   motion is Badge's `attention`.
-- Being a button. Clickable icons are `minnow-button` with `label` and a decorative icon.
-- Shipping a large general-purpose icon set. The built-in set is the icons Minnow's components
+- Being a button. Clickable icons are `gs-button` with `label` and a decorative icon.
+- Shipping a large general-purpose icon set. The built-in set is the icons Gesso's components
   need (decision E); apps bring their own through a library.
 
 ## Stage 1 decision: component, not a docs guide (decision A)
@@ -152,7 +152,7 @@ None. An icon is never a Tab stop and handles no keys.
 ## Focus rules
 
 - Focusable element: none. No `delegatesFocus`; `focus()` does nothing (as a `<span>`).
-- Every `<svg>` Minnow renders has `focusable="false"` (old Edge and IE focused SVGs; harmless
+- Every `<svg>` Gesso renders has `focusable="false"` (old Edge and IE focused SVGs; harmless
   now, kept as the house style).
 - An icon inside a control never takes the press: `pointer-events` stay on, but it has no
   listeners, so the press reaches the control.
@@ -168,13 +168,13 @@ None. An icon is never a Tab stop and handles no keys.
   the property names `internals`, `_internals`, or `internals_` (or the symbols `internals` and
   `privateInternals`, or a `globalThis._elementInternals` map), read from its source. Stage 1's
   stand-in stored them as `i`, so axe saw no role and reported `button-name`; with `internals`,
-  as every Minnow component stores them, axe's `getRole()` returns `img`, the button is named
+  as every Gesso component stores them, axe's `getRole()` returns `img`, the button is named
   "Settings", and there is no violation. That measurement was the reason for the original
   decision B, so B was amended to the host role (amendment S1). A test asserts axe reads the role
   and name, so a rename of the field is noticed.
-- **Minnow Button:** Button doesn't forward `aria-label`, and its docs give icon-only buttons
+- **Gesso Button:** Button doesn't forward `aria-label`, and its docs give icon-only buttons
   `label` with a decorative icon. That stays the advice: one name, on the control. A named
-  `minnow-icon` slotted into `minnow-button` does name the inner `<button>` ("Close dialog";
+  `gs-icon` slotted into `gs-button` does name the inner `<button>` ("Close dialog";
   measured, Chromium CDP, Stage 4), and axe passes it.
 - **Slotted `<svg>` (measured, Chromium CDP, Stage 4):** a slotted `<svg>` without
   `aria-hidden="true"` is exposed as a separate, unnamed image, inside a named icon and in a
@@ -183,7 +183,7 @@ None. An icon is never a Tab stop and handles no keys.
 - **Color alone (1.4.1):** an icon is often the non-color cue (tones, errors); the built-in set
   keeps the four tone shapes distinct.
 - **Non-text contrast (1.4.11):** an icon draws in `currentColor`, so its contrast is the text's
-  (4.5:1 for body text, above 3:1). An author color through `--minnow-icon-color` is the author's
+  (4.5:1 for body text, above 3:1). An author color through `--gs-icon-color` is the author's
   to check; the docs say so.
 - **Forced colors:** inline SVG in `currentColor` follows the forced text color (measured). No
   `forced-color-adjust: none`, no `box-shadow`.
@@ -191,21 +191,21 @@ None. An icon is never a Tab stop and handles no keys.
 
 ## Flagged risks
 
-| Source (CLAUDE.md section 5 row or "new") | Difficulty                                                                                                                                                                                                   | Mitigation                                                                                                                                                                                                                                                                                                                                                    | Status              |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| All                                       | IDREFs can't cross shadow roots                                                                                                                                                                              | None used: the name is an `aria-label` on the same element as the role                                                                                                                                                                                                                                                                                        | By design           |
-| All (testing)                             | The tree is read only in Chromium; axe sees `ElementInternals` only under known property names (measured, Stage 4)                                                                                           | Host role through `internals`, which axe reads; a test asserts axe's role and name for an icon-only button; Firefox and WebKit trees in Stage 9                                                                                                                                                                                                               | Mitigated (Stage 4) |
-| All (docs tooling)                        | `x.role =` in a class is listed as a public field                                                                                                                                                            | Not used: the role is a template attribute                                                                                                                                                                                                                                                                                                                    | By design           |
-| All (reflected properties)                | A `null` start rewrites the author's attribute                                                                                                                                                               | `name`, `src`, `library`, `label` start `undefined`; no reflection (styling uses custom states)                                                                                                                                                                                                                                                               | Planned             |
-| All (slotted content)                     | `slotchange` fires after the first render                                                                                                                                                                    | Whether a slotted `<svg>` exists is read from the light-DOM children in `willUpdate`; `slotchange` only requests an update                                                                                                                                                                                                                                    | Planned             |
-| Forced colors (all components)            | WebKit under emulation keeps author colors                                                                                                                                                                   | Nothing forced-colors-specific is set; `currentColor` does the work; checked on a real Windows theme in Stage 9                                                                                                                                                                                                                                               | Open (Stage 9)      |
-| Link                                      | Link's hint icons live in the author's light-DOM `<a>`, styled through `element.style`                                                                                                                       | Link takes the built-in shapes from the shared module, still written as light-DOM SVG; it does not render `<minnow-icon>` (decision E)                                                                                                                                                                                                                        | Follow-up           |
-| new: fetched SVG is code                  | An SVG file inlined into the page can carry `<script>`, event-handler attributes, `<foreignObject>` HTML, and `javascript:` links                                                                            | Parse, then keep only allowlisted elements and attributes (decision D); a file that fails parsing or has no `<svg>` root renders nothing and fires `error`                                                                                                                                                                                                    | Open                |
-| new: Trusted Types                        | `DOMParser.parseFromString()` is a Trusted Types sink in Chromium, Firefox, and WebKit (all three have `trustedTypes`; measured 2026-12-08), so `src` and libraries fail on pages that enforce Trusted Types | A `minnow-icon` policy is created when `trustedTypes` exists. Measured under `require-trusted-types-for 'script'`: with `trusted-types minnow-icon lit-html` icons load; without `minnow-icon` the engine reports the blocked policy and sink and nothing is drawn. The page lists the policy; documented in Stage 8. Built-in icons and the slot never parse | Measured (Stage 4)  |
-| new: CORS and CSP                         | `src` on another origin needs CORS; a `connect-src` policy can block it                                                                                                                                      | `fetch(url, { mode: 'cors', credentials: 'same-origin' })`; failure is `error`; documented                                                                                                                                                                                                                                                                    | Planned             |
-| new: unregistered library                 | An icon can be parsed before the page calls `registerIconLibrary()`                                                                                                                                          | It waits, empty, and resolves when the library registers (decision J); a library still unregistered at `DOMContentLoaded` + 1 s logs one warning                                                                                                                                                                                                              | Planned             |
-| new: SVG IDs                              | Gradients, masks, and clip paths in a file use IDs; two copies in one document would collide                                                                                                                 | Each icon's SVG sits in its own shadow root, where IDs are scoped: two files both using `id="g"` for a red and a blue gradient drew red and blue (screenshot pixels, all three engines, 2026-12-08); a test asserts each root resolves its own id                                                                                                             | Measured (Stage 4)  |
-| new: slotted `<svg>` exposed              | A slotted `<svg>` without `aria-hidden` is a second, unnamed image (Chromium CDP, Stage 4)                                                                                                                   | The docs require `aria-hidden="true"` on slotted SVGs; nothing is written on the author's element                                                                                                                                                                                                                                                             | Docs (Stage 8)      |
+| Source (CLAUDE.md section 5 row or "new") | Difficulty                                                                                                                                                                                                   | Mitigation                                                                                                                                                                                                                                                                                                                                        | Status              |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| All                                       | IDREFs can't cross shadow roots                                                                                                                                                                              | None used: the name is an `aria-label` on the same element as the role                                                                                                                                                                                                                                                                            | By design           |
+| All (testing)                             | The tree is read only in Chromium; axe sees `ElementInternals` only under known property names (measured, Stage 4)                                                                                           | Host role through `internals`, which axe reads; a test asserts axe's role and name for an icon-only button; Firefox and WebKit trees in Stage 9                                                                                                                                                                                                   | Mitigated (Stage 4) |
+| All (docs tooling)                        | `x.role =` in a class is listed as a public field                                                                                                                                                            | Not used: the role is a template attribute                                                                                                                                                                                                                                                                                                        | By design           |
+| All (reflected properties)                | A `null` start rewrites the author's attribute                                                                                                                                                               | `name`, `src`, `library`, `label` start `undefined`; no reflection (styling uses custom states)                                                                                                                                                                                                                                                   | Planned             |
+| All (slotted content)                     | `slotchange` fires after the first render                                                                                                                                                                    | Whether a slotted `<svg>` exists is read from the light-DOM children in `willUpdate`; `slotchange` only requests an update                                                                                                                                                                                                                        | Planned             |
+| Forced colors (all components)            | WebKit under emulation keeps author colors                                                                                                                                                                   | Nothing forced-colors-specific is set; `currentColor` does the work; checked on a real Windows theme in Stage 9                                                                                                                                                                                                                                   | Open (Stage 9)      |
+| Link                                      | Link's hint icons live in the author's light-DOM `<a>`, styled through `element.style`                                                                                                                       | Link takes the built-in shapes from the shared module, still written as light-DOM SVG; it does not render `<gs-icon>` (decision E)                                                                                                                                                                                                                | Follow-up           |
+| new: fetched SVG is code                  | An SVG file inlined into the page can carry `<script>`, event-handler attributes, `<foreignObject>` HTML, and `javascript:` links                                                                            | Parse, then keep only allowlisted elements and attributes (decision D); a file that fails parsing or has no `<svg>` root renders nothing and fires `error`                                                                                                                                                                                        | Open                |
+| new: Trusted Types                        | `DOMParser.parseFromString()` is a Trusted Types sink in Chromium, Firefox, and WebKit (all three have `trustedTypes`; measured 2026-12-08), so `src` and libraries fail on pages that enforce Trusted Types | A `gs-icon` policy is created when `trustedTypes` exists. Measured under `require-trusted-types-for 'script'`: with `trusted-types gs-icon lit-html` icons load; without `gs-icon` the engine reports the blocked policy and sink and nothing is drawn. The page lists the policy; documented in Stage 8. Built-in icons and the slot never parse | Measured (Stage 4)  |
+| new: CORS and CSP                         | `src` on another origin needs CORS; a `connect-src` policy can block it                                                                                                                                      | `fetch(url, { mode: 'cors', credentials: 'same-origin' })`; failure is `error`; documented                                                                                                                                                                                                                                                        | Planned             |
+| new: unregistered library                 | An icon can be parsed before the page calls `registerIconLibrary()`                                                                                                                                          | It waits, empty, and resolves when the library registers (decision J); a library still unregistered at `DOMContentLoaded` + 1 s logs one warning                                                                                                                                                                                                  | Planned             |
+| new: SVG IDs                              | Gradients, masks, and clip paths in a file use IDs; two copies in one document would collide                                                                                                                 | Each icon's SVG sits in its own shadow root, where IDs are scoped: two files both using `id="g"` for a red and a blue gradient drew red and blue (screenshot pixels, all three engines, 2026-12-08); a test asserts each root resolves its own id                                                                                                 | Measured (Stage 4)  |
+| new: slotted `<svg>` exposed              | A slotted `<svg>` without `aria-hidden` is a second, unnamed image (Chromium CDP, Stage 4)                                                                                                                   | The docs require `aria-hidden="true"` on slotted SVGs; nothing is written on the author's element                                                                                                                                                                                                                                                 | Docs (Stage 8)      |
 
 ## Semantics placement decision
 
@@ -236,23 +236,23 @@ than one given logs one warning per page.
 
 ### Module functions
 
-Exported from `minnow/components/icon/icon.js` (and the package root).
+Exported from `gesso/components/icon/icon.js` (and the package root).
 
 ```ts
-export interface MinnowIconLibrary {
+export interface GsIconLibrary {
   /** The URL of the SVG file for an icon name; `undefined` for an unknown name. */
   resolve(name: string): string | undefined;
   /** Optional: adjust each sanitized SVG before it is shown (e.g. set fill to currentColor). */
   mutate?(svg: SVGSVGElement): void;
 }
-export function registerIconLibrary(name: string, library: MinnowIconLibrary): void;
+export function registerIconLibrary(name: string, library: GsIconLibrary): void;
 export function unregisterIconLibrary(name: string): void;
 /** The built-in names, for docs and type checks. */
-export const ICON_NAMES: readonly MinnowIconName[];
-export type MinnowIconName = (typeof ICON_NAMES)[number];
+export const ICON_NAMES: readonly GsIconName[];
+export type GsIconName = (typeof ICON_NAMES)[number];
 ```
 
-Registering a name again replaces it; icons using that library re-resolve. `minnow` is reserved
+Registering a name again replaces it; icons using that library re-resolve. `gesso` is reserved
 for the built-in set.
 
 ### Methods
@@ -300,14 +300,14 @@ is ignored with one warning.
 
 ### Tokens
 
-| Component token                | Semantic fallback                                              | Used for                                             | Forced-colors value                    |
-| ------------------------------ | -------------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------- |
-| `--minnow-icon-size`           | `--minnow-size-icon` (new, `1em`)                              | Inline and block size                                | —                                      |
-| `--minnow-icon-color`          | `currentColor` (a CSS keyword, not a raw value)                | `color` of the base, so the drawing's `currentColor` | not set: the forced text color applies |
-| `--minnow-icon-stroke-width`   | `--minnow-stroke-width-icon` (new, `1.5`)                      | Stroke of built-in icons only (files keep their own) | —                                      |
-| `--minnow-icon-vertical-align` | `--minnow-space-icon-baseline` (new, `-0.125em`; amendment V4) | `vertical-align` of the host, in a line of text      | —                                      |
+| Component token            | Semantic fallback                                          | Used for                                             | Forced-colors value                    |
+| -------------------------- | ---------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------- |
+| `--gs-icon-size`           | `--gs-size-icon` (new, `1em`)                              | Inline and block size                                | —                                      |
+| `--gs-icon-color`          | `currentColor` (a CSS keyword, not a raw value)            | `color` of the base, so the drawing's `currentColor` | not set: the forced text color applies |
+| `--gs-icon-stroke-width`   | `--gs-stroke-width-icon` (new, `1.5`)                      | Stroke of built-in icons only (files keep their own) | —                                      |
+| `--gs-icon-vertical-align` | `--gs-space-icon-baseline` (new, `-0.125em`; amendment V4) | `vertical-align` of the host, in a line of text      | —                                      |
 
-`--minnow-size-icon` sits next to `--minnow-size-icon-inline` (0.875em, Link's hints), which stays
+`--gs-size-icon` sits next to `--gs-size-icon-inline` (0.875em, Link's hints), which stays
 for text-run hints. Three new semantic tokens (with V4) need adding to `tokens.css` and `docs/guides/theming.md`.
 
 ### Form behavior
@@ -317,8 +317,8 @@ for text-run hints. Three new semantic tokens (with V4) need adding to `tokens.c
 ## Built-in set (decision E)
 
 The shared module `src/internal/icons.ts` holds the drawings as Lit `svg` templates in the house
-style and replaces `tone-icons.ts`. `minnow-icon` renders them by name; components keep rendering
-the templates directly (no `<minnow-icon>` element inside them, so no extra element, no
+style and replaces `tone-icons.ts`. `gs-icon` renders them by name; components keep rendering
+the templates directly (no `<gs-icon>` element inside them, so no extra element, no
 registration order, and no change to their parts). Each component moves to the module in its own
 small change (follow-up), with a screenshot comparison.
 
@@ -338,12 +338,12 @@ are (one user each, and the triangle's three states are its own drawing).
 
 `icon.visual.md` open items 1–4, approved in chat ("Approve 1–4").
 
-| #   | Amendment                                                                                                                                                                                                     | Why                                                                                                             |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| V1  | `play` and `pause` join the built-in set: 29 names. `play` is a filled triangle and doesn't mirror.                                                                                                           | Carousel draws them today; Random Content's pause-control examples need them                                    |
-| V2  | When they move to the shared set, the field error (`src/internal/field.ts`) and Copy Button's error icon use `danger` (the octagon with ×) instead of a circle with `!`.                                      | One error shape across Alert, Toast, Tag, and fields                                                            |
-| V3  | One stroke weight, 1.5. Dialog's and Toast's close and Carousel's chevrons (1.75 today) move to 1.5 when they migrate; Checkbox's and the menu item's check keep 2 (drawn small inside a filled box).         | House style; Figma row 01                                                                                       |
-| V4  | The host sets `vertical-align: var(--minnow-icon-vertical-align, var(--minnow-space-icon-baseline))`, with a new semantic token `--minnow-space-icon-baseline: -0.125em` beside `--minnow-space-icon-inline`. | Measured in Chromium: centers the icon on the capitals at 16px and 32px; `middle` sits 1.8px low (Figma row 02) |
+| #   | Amendment                                                                                                                                                                                             | Why                                                                                                             |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| V1  | `play` and `pause` join the built-in set: 29 names. `play` is a filled triangle and doesn't mirror.                                                                                                   | Carousel draws them today; Random Content's pause-control examples need them                                    |
+| V2  | When they move to the shared set, the field error (`src/internal/field.ts`) and Copy Button's error icon use `danger` (the octagon with ×) instead of a circle with `!`.                              | One error shape across Alert, Toast, Tag, and fields                                                            |
+| V3  | One stroke weight, 1.5. Dialog's and Toast's close and Carousel's chevrons (1.75 today) move to 1.5 when they migrate; Checkbox's and the menu item's check keep 2 (drawn small inside a filled box). | House style; Figma row 01                                                                                       |
+| V4  | The host sets `vertical-align: var(--gs-icon-vertical-align, var(--gs-space-icon-baseline))`, with a new semantic token `--gs-space-icon-baseline: -0.125em` beside `--gs-space-icon-inline`.         | Measured in Chromium: centers the icon on the capitals at 16px and 32px; `middle` sits 1.8px low (Figma row 02) |
 
 ## Amendment from Stage 4 (approved 2026-12-08)
 
@@ -352,7 +352,7 @@ are (one user each, and the triangle's three states are its own drawing).
 | S1  | The role and name move to the host: `internals.role = 'img'` and `internals.ariaLabel` from the trimmed `label`, both `null` when decorative (set in a module-level function). `base` carries no ARIA. Decision B's deviation from CLAUDE.md 3.3 is withdrawn. | Stage 4 measured that axe reads internals stored as `internals` (role `img`, button named, no violation, all three engines); Stage 1's failure came from a stand-in that stored them as `i`. Approved in chat: "Switch to host role" |
 
 Follow-up, not an amendment: File Upload's 24px drop-zone icon becomes `upload` and keeps its
-1.75px stroke by setting `--minnow-icon-stroke-width` itself, in its migration change.
+1.75px stroke by setting `--gs-icon-stroke-width` itself, in its migration change.
 
 ## Loading, sanitizing, and caching (decisions C, D)
 
@@ -398,7 +398,7 @@ Follow-up, not an amendment: File Upload's 24px drop-zone icon becomes `upload` 
 - Reduced motion: nothing moves.
 - Forced colors: no rules needed; `currentColor` follows the forced text color.
 - Display: `:host { display: inline-block; }`, `[hidden]` honored, square box of
-  `--minnow-icon-size`, aligned with the text around it at `vertical-align: -0.125em` through tokens (amendment V4; was
+  `--gs-icon-size`, aligned with the text around it at `vertical-align: -0.125em` through tokens (amendment V4; was
   set in Stage 2b).
 
 ## Browser support and progressive enhancement
@@ -406,7 +406,7 @@ Follow-up, not an amendment: File Upload's 24px drop-zone icon becomes `upload` 
 - Platform features: custom elements, shadow DOM, custom states (`:state()`), `:dir()` (measured
   in all three), `fetch`, `DOMParser`. Nothing new to the library.
 - Before definition: nothing shows for `name` and `src` (no content); a slotted `<svg>` shows at its
-  own size. The docs give `mn-defined` for layout stability, and `width` / `height` on slotted SVGs.
+  own size. The docs give `gs-defined` for layout stability, and `width` / `height` on slotted SVGs.
 - Without JavaScript: only a slotted `<svg>` shows, so pages that must work without script use the
   slot with `aria-hidden="true"` on decorative SVGs.
 
@@ -420,7 +420,7 @@ Follow-up, not an amendment: File Upload's 24px drop-zone icon becomes `upload` 
 | Sprite sheets (`<use href="sprite.svg#id">`) | Cross-origin sprites are refused, no `load` / `error` fire, and `currentColor` reaches the clone only by inheritance; a library resolver pointing at single files covers it |
 | Icon fonts / ligatures                       | Text fallback when the font fails; ligature text may be read                                                                                                                |
 | `loading="lazy"`                             | Icon files are small and cached per URL; possible later as a non-breaking addition                                                                                          |
-| A tone `variant`                             | Color comes from the text around it or `--minnow-icon-color` (decision I)                                                                                                   |
+| A tone `variant`                             | Color comes from the text around it or `--gs-icon-color` (decision I)                                                                                                       |
 | Automatic mirroring by name pattern          | Guessing from names ("arrow") flips icons that mustn't flip (a download arrow, a sort arrow) (decision G)                                                                   |
 | Naming from a slotted SVG's `<title>`        | Engines differ in reading SVG titles; one name source (`label`) is simpler to test and explain                                                                              |
 
@@ -447,7 +447,7 @@ Each was approved as recommended; the alternatives are kept for the record.
 5. **Decision E: built-in set and sharing.** Recommendation: the 27 names above in
    `src/internal/icons.ts` (replacing `tone-icons.ts`), house style, components rendering the
    templates directly and moving over one at a time. Alternative: components render
-   `<minnow-icon>` (one more element per chevron, a registration dependency, and changes to parts
+   `<gs-icon>` (one more element per chevron, a registration dependency, and changes to parts
    such as Select's `icon`).
 6. **Decision F: `load` and `error`.** Recommendation: native-shaped, non-bubbling `load` and
    `error`, extending Avatar's CLAUDE.md section 6 exception to Icon. Alternative: no events; pages
@@ -455,23 +455,23 @@ Each was approved as recommended; the alternatives are kept for the record.
 7. **Decision G: right-to-left.** Recommendation: built-ins whose name says `start` / `end` (and
    `external`, `new-tab`) mirror themselves; a `mirror` boolean opts others in. Alternative: no
    automatic mirroring; authors set `mirror` on every directional icon.
-8. **Decision H: size.** Recommendation: `1em` through `--minnow-icon-size` →
-   new `--minnow-size-icon`, no `size` attribute. Alternative: `1rem` default (fixed, like the
+8. **Decision H: size.** Recommendation: `1em` through `--gs-icon-size` →
+   new `--gs-size-icon`, no `size` attribute. Alternative: `1rem` default (fixed, like the
    components' 16px icons), which doesn't follow headings.
-9. **Decision I: color.** Recommendation: `currentColor` with `--minnow-icon-color`; no `variant`.
+9. **Decision I: color.** Recommendation: `currentColor` with `--gs-icon-color`; no `variant`.
    Alternative: a tone `variant` (`info | success | warning | danger`) setting the
-   `--minnow-color-<tone>-icon` tokens.
+   `--gs-color-<tone>-icon` tokens.
 10. **Decision J: icons that wait for a library.** Recommendation: render empty, resolve when the
     library registers, one warning if it never does by load + 1 s. Alternative: fire `error` at
     once (pages that register late get empty icons until re-rendered).
-11. **Decision K: stroke width.** Recommendation: `--minnow-icon-stroke-width` →
-    new `--minnow-stroke-width-icon` (1.5), applied to built-in icons only. Alternative: no token;
+11. **Decision K: stroke width.** Recommendation: `--gs-icon-stroke-width` →
+    new `--gs-stroke-width-icon` (1.5), applied to built-in icons only. Alternative: no token;
     the `svg` part is the hook.
 
 ## Spec readiness: 7/10
 
 The naming model, forced colors, and `:dir()` are measured in all three engines; the sanitizer's
-Trusted Types path, SVG ID scoping, a named icon inside `minnow-button`, and the axe `getRole`
+Trusted Types path, SVG ID scoping, a named icon inside `gs-button`, and the axe `getRole`
 discrepancy were measured in Stage 4 (the last amended decision B, amendment S1); none changed the
 public API.
 
@@ -503,7 +503,7 @@ properties now use a converter that reads a removed attribute as `undefined`.
 | Loading / failed, not announced                     | `:state(loading)` and `:state(error)` in the `src` tests; "a loading, failed, or empty icon keeps its box"                                  |
 | Keyboard: none; focus: none                         | "takes no focus"                                                                                                                            |
 | Properties (five)                                   | Stage 7 defaults, attributes, `mirror`, removed-attribute tests; source tests                                                               |
-| Module functions                                    | library tests (register, wait, replace, reserved `minnow`, unregister, throwing callbacks, late warning); "Drawing: …" (`ICON_NAMES`, 29)   |
+| Module functions                                    | library tests (register, wait, replace, reserved `gesso`, unregister, throwing callbacks, late warning); "Drawing: …" (`ICON_NAMES`, 29)    |
 | Events `load`, `error` (not bubbling, not composed) | "fetches, draws, …"; "error from src: …"; "an unknown built-in name …"; "a built-in name … fires no load"                                   |
 | Source order (decision C)                           | "a child svg wins, …"; "src wins over name …"; "a library name never falls back …"                                                          |
 | Sanitizing (decision D)                             | "sanitizes: scripts, handlers, …"; "sanitizes javascript: and data: …"; "a file that is not SVG …"                                          |
@@ -522,7 +522,7 @@ Windows Contrast theme (Stage 9).
 
 ## Build results (Stage 8, docs, 2026-12-08)
 
-- JSDoc complete; the manifest (`npm run docs:manifest`) lists `minnow-icon` with its five
+- JSDoc complete; the manifest (`npm run docs:manifest`) lists `gs-icon` with its five
   attributes, `load` and `error`, the default slot, parts `base` and `svg`, the four tokens, and
   the module functions `registerIconLibrary` and `unregisterIconLibrary`. The package-internal
   `[resolveAgain]` member and `resetIconWarnings()` are marked `@internal` and left out.
@@ -534,8 +534,8 @@ Windows Contrast theme (Stage 9).
 - Docs site: Icon moved from the planned list to Content (`site/src/data/components.mjs`);
   `npm run docs:build` passes. Checked in the built site (Chromium): every example's icon draws
   (53 of 53; the load example's icon is empty until pressed), the load example reports "Loaded"
-  and "Failed", and the console has no errors. The built-in set needed `mn-grid--fill
-mn-width--full` to fill the example frame (CLAUDE.md section 5, docs tooling).
+  and "Failed", and the console has no errors. The built-in set needed `gs-grid--fill
+gs-width--full` to fill the example frame (CLAUDE.md section 5, docs tooling).
 - Screen reader wording in the docs is kept to what's measured; announcements are confirmed in
   Stage 9.
 

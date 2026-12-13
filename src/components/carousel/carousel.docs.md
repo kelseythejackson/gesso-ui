@@ -1,6 +1,6 @@
 # Carousel
 
-`<minnow-carousel>` shows a set of slides one at a time, with previous and next buttons, an
+`<gs-carousel>` shows a set of slides one at a time, with previous and next buttons, an
 optional row of dots to pick a slide, and optional automatic rotation with a button to stop and
 start it. It implements the
 [WAI-ARIA APG Carousel pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/): a landmark
@@ -11,71 +11,71 @@ Specification and design decisions: [`carousel.spec.md`](./carousel.spec.md).
 
 ```html
 <!-- example: hero -->
-<minnow-carousel label="Featured" picker="tabs" class="mn-width--full">
-  <minnow-carousel-slide label="Winter offer">
+<gs-carousel label="Featured" picker="tabs" class="gs-width--full">
+  <gs-carousel-slide label="Winter offer">
     <div
-      class="mn-grid mn-grid--cols-2 mn-gap--4 mn-align--center mn-border mn-rounded--md"
+      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="mn-stack mn-gap--2">
-        <span class="mn-fg--subtle mn-text--sm">Winter offer</span>
-        <strong class="mn-text--lg">20% off winter berths</strong>
+      <div class="gs-stack gs-gap--2">
+        <span class="gs-fg--subtle gs-text--sm">Winter offer</span>
+        <strong class="gs-text--lg">20% off winter berths</strong>
         <p>Book by 31 December for stays until March.</p>
-        <div><minnow-button variant="primary">See winter rates</minnow-button></div>
+        <div><gs-button variant="primary">See winter rates</gs-button></div>
       </div>
       <img
         alt=""
         width="400"
         height="200"
-        class="mn-rounded--md"
+        class="gs-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23cfe0f0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%235f8f6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
     </div>
-  </minnow-carousel-slide>
-  <minnow-carousel-slide label="New pontoon">
+  </gs-carousel-slide>
+  <gs-carousel-slide label="New pontoon">
     <div
-      class="mn-grid mn-grid--cols-2 mn-gap--4 mn-align--center mn-border mn-rounded--md"
+      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="mn-stack mn-gap--2">
-        <span class="mn-fg--subtle mn-text--sm">New pontoon</span>
-        <strong class="mn-text--lg">Pontoon C is open</strong>
+      <div class="gs-stack gs-gap--2">
+        <span class="gs-fg--subtle gs-text--sm">New pontoon</span>
+        <strong class="gs-text--lg">Pontoon C is open</strong>
         <p>Twenty new berths with shore power and water.</p>
-        <div><minnow-button variant="primary">Book a berth</minnow-button></div>
+        <div><gs-button variant="primary">Book a berth</gs-button></div>
       </div>
       <img
         alt=""
         width="400"
         height="200"
-        class="mn-rounded--md"
+        class="gs-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23d9e6ee'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%236d8c5a'/%3E%3Crect y='136' width='400' height='64' fill='%233d6b8f'/%3E%3C/svg%3E"
       />
     </div>
-  </minnow-carousel-slide>
-  <minnow-carousel-slide label="Free Wi-Fi">
+  </gs-carousel-slide>
+  <gs-carousel-slide label="Free Wi-Fi">
     <div
-      class="mn-grid mn-grid--cols-2 mn-gap--4 mn-align--center mn-border mn-rounded--md"
+      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="mn-stack mn-gap--2">
-        <span class="mn-fg--subtle mn-text--sm">Free Wi-Fi</span>
-        <strong class="mn-text--lg">Free Wi-Fi on every pontoon</strong>
+      <div class="gs-stack gs-gap--2">
+        <span class="gs-fg--subtle gs-text--sm">Free Wi-Fi</span>
+        <strong class="gs-text--lg">Free Wi-Fi on every pontoon</strong>
         <p>Join Harbourline-Guest; no password needed.</p>
-        <div><minnow-button variant="primary">How to connect</minnow-button></div>
+        <div><gs-button variant="primary">How to connect</gs-button></div>
       </div>
       <img
         alt=""
         width="400"
         height="200"
-        class="mn-rounded--md"
+        class="gs-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23f6d7b0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f29a5b'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%237a9a6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
     </div>
-  </minnow-carousel-slide>
-</minnow-carousel>
+  </gs-carousel-slide>
+</gs-carousel>
 ```
 
 ## Usage
@@ -83,15 +83,15 @@ Specification and design decisions: [`carousel.spec.md`](./carousel.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/carousel'; // registers <minnow-carousel> and <minnow-carousel-slide>
+import 'gesso/carousel'; // registers <gs-carousel> and <gs-carousel-slide>
 ```
 
 ```html
-<minnow-carousel label="Featured stories">
-  <minnow-carousel-slide label="Spring sale">…</minnow-carousel-slide>
-  <minnow-carousel-slide label="New in store">…</minnow-carousel-slide>
-  <minnow-carousel-slide label="Free returns">…</minnow-carousel-slide>
-</minnow-carousel>
+<gs-carousel label="Featured stories">
+  <gs-carousel-slide label="Spring sale">…</gs-carousel-slide>
+  <gs-carousel-slide label="New in store">…</gs-carousel-slide>
+  <gs-carousel-slide label="Free returns">…</gs-carousel-slide>
+</gs-carousel>
 ```
 
 Name the carousel with `label` (or point `labelledby` at a visible heading) and each slide with
@@ -121,14 +121,14 @@ Previous and next buttons; the carousel wraps from the last slide to the first.
 
 ```html
 <!-- example: default -->
-<minnow-carousel label="Getting started" class="mn-width--full">
-  <minnow-carousel-slide labelledby="step-1">
+<gs-carousel label="Getting started" class="gs-width--full">
+  <gs-carousel-slide labelledby="step-1">
     <div
-      class="mn-grid mn-grid--cols-2 mn-gap--4 mn-align--center mn-border mn-rounded--md"
+      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="mn-stack mn-gap--2">
-        <span class="mn-fg--subtle mn-text--sm">Step 1 of 3</span>
+      <div class="gs-stack gs-gap--2">
+        <span class="gs-fg--subtle gs-text--sm">Step 1 of 3</span>
         <h3 id="step-1">Create an account</h3>
         <p>It takes a minute, and you only need an email address.</p>
       </div>
@@ -136,19 +136,19 @@ Previous and next buttons; the carousel wraps from the last slide to the first.
         alt=""
         width="400"
         height="200"
-        class="mn-rounded--md"
+        class="gs-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23cfe0f0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%235f8f6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
     </div>
-  </minnow-carousel-slide>
-  <minnow-carousel-slide labelledby="step-2">
+  </gs-carousel-slide>
+  <gs-carousel-slide labelledby="step-2">
     <div
-      class="mn-grid mn-grid--cols-2 mn-gap--4 mn-align--center mn-border mn-rounded--md"
+      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="mn-stack mn-gap--2">
-        <span class="mn-fg--subtle mn-text--sm">Step 2 of 3</span>
+      <div class="gs-stack gs-gap--2">
+        <span class="gs-fg--subtle gs-text--sm">Step 2 of 3</span>
         <h3 id="step-2">Add your boat</h3>
         <p>Its name and length, so we can offer the right berths.</p>
       </div>
@@ -156,19 +156,19 @@ Previous and next buttons; the carousel wraps from the last slide to the first.
         alt=""
         width="400"
         height="200"
-        class="mn-rounded--md"
+        class="gs-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23d9e6ee'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%236d8c5a'/%3E%3Crect y='136' width='400' height='64' fill='%233d6b8f'/%3E%3C/svg%3E"
       />
     </div>
-  </minnow-carousel-slide>
-  <minnow-carousel-slide labelledby="step-3">
+  </gs-carousel-slide>
+  <gs-carousel-slide labelledby="step-3">
     <div
-      class="mn-grid mn-grid--cols-2 mn-gap--4 mn-align--center mn-border mn-rounded--md"
+      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="mn-stack mn-gap--2">
-        <span class="mn-fg--subtle mn-text--sm">Step 3 of 3</span>
+      <div class="gs-stack gs-gap--2">
+        <span class="gs-fg--subtle gs-text--sm">Step 3 of 3</span>
         <h3 id="step-3">Book your first berth</h3>
         <p>Choose dates and a pontoon, and pay at the office or online.</p>
       </div>
@@ -176,13 +176,13 @@ Previous and next buttons; the carousel wraps from the last slide to the first.
         alt=""
         width="400"
         height="200"
-        class="mn-rounded--md"
+        class="gs-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23f6d7b0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f29a5b'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%237a9a6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
     </div>
-  </minnow-carousel-slide>
-</minnow-carousel>
+  </gs-carousel-slide>
+</gs-carousel>
 ```
 
 ### Dots to pick a slide
@@ -192,47 +192,47 @@ between them and show each slide.
 
 ```html
 <!-- example: tabs -->
-<minnow-carousel label="Gallery" picker="tabs" class="mn-width--full">
-  <minnow-carousel-slide label="Harbour at dawn">
-    <figure class="mn-stack mn-gap--2" style="margin: 0">
+<gs-carousel label="Gallery" picker="tabs" class="gs-width--full">
+  <gs-carousel-slide label="Harbour at dawn">
+    <figure class="gs-stack gs-gap--2" style="margin: 0">
       <img
         alt="Harbour at dawn"
         width="400"
         height="200"
-        class="mn-rounded--md"
+        class="gs-rounded--md"
         style="inline-size: 100%; block-size: 14rem; object-fit: cover"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23f6d7b0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f29a5b'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%237a9a6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
-      <figcaption class="mn-fg--subtle mn-text--sm">Harbour at dawn</figcaption>
+      <figcaption class="gs-fg--subtle gs-text--sm">Harbour at dawn</figcaption>
     </figure>
-  </minnow-carousel-slide>
-  <minnow-carousel-slide label="Pontoon C">
-    <figure class="mn-stack mn-gap--2" style="margin: 0">
+  </gs-carousel-slide>
+  <gs-carousel-slide label="Pontoon C">
+    <figure class="gs-stack gs-gap--2" style="margin: 0">
       <img
         alt="Pontoon C"
         width="400"
         height="200"
-        class="mn-rounded--md"
+        class="gs-rounded--md"
         style="inline-size: 100%; block-size: 14rem; object-fit: cover"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23d9e6ee'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%236d8c5a'/%3E%3Crect y='136' width='400' height='64' fill='%233d6b8f'/%3E%3C/svg%3E"
       />
-      <figcaption class="mn-fg--subtle mn-text--sm">Pontoon C</figcaption>
+      <figcaption class="gs-fg--subtle gs-text--sm">Pontoon C</figcaption>
     </figure>
-  </minnow-carousel-slide>
-  <minnow-carousel-slide label="The lighthouse">
-    <figure class="mn-stack mn-gap--2" style="margin: 0">
+  </gs-carousel-slide>
+  <gs-carousel-slide label="The lighthouse">
+    <figure class="gs-stack gs-gap--2" style="margin: 0">
       <img
         alt="The lighthouse"
         width="400"
         height="200"
-        class="mn-rounded--md"
+        class="gs-rounded--md"
         style="inline-size: 100%; block-size: 14rem; object-fit: cover"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%231e2a44'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23e8e8f0'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%232c4a33'/%3E%3Crect y='136' width='400' height='64' fill='%23233a5a'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
-      <figcaption class="mn-fg--subtle mn-text--sm">The lighthouse</figcaption>
+      <figcaption class="gs-fg--subtle gs-text--sm">The lighthouse</figcaption>
     </figure>
-  </minnow-carousel-slide>
-</minnow-carousel>
+  </gs-carousel-slide>
+</gs-carousel>
 ```
 
 ### Automatic rotation
@@ -244,145 +244,145 @@ carousel and while the page is hidden. It starts stopped for people who prefer r
 
 ```html
 <!-- example: autoplay -->
-<minnow-carousel label="This week" autoplay picker="tabs" class="mn-width--full">
-  <minnow-carousel-slide label="Fireworks">
+<gs-carousel label="This week" autoplay picker="tabs" class="gs-width--full">
+  <gs-carousel-slide label="Fireworks">
     <div
-      class="mn-grid mn-grid--cols-2 mn-gap--4 mn-align--center mn-border mn-rounded--md"
+      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="mn-stack mn-gap--2">
-        <span class="mn-fg--subtle mn-text--sm">This week</span>
-        <strong class="mn-text--lg">Fireworks over the harbour</strong>
+      <div class="gs-stack gs-gap--2">
+        <span class="gs-fg--subtle gs-text--sm">This week</span>
+        <strong class="gs-text--lg">Fireworks over the harbour</strong>
         <p>31 December, 23:30, from the outer wall.</p>
       </div>
       <img
         alt=""
         width="400"
         height="200"
-        class="mn-rounded--md"
+        class="gs-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%231e2a44'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23e8e8f0'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%232c4a33'/%3E%3Crect y='136' width='400' height='64' fill='%23233a5a'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
     </div>
-  </minnow-carousel-slide>
-  <minnow-carousel-slide label="Winter offer">
+  </gs-carousel-slide>
+  <gs-carousel-slide label="Winter offer">
     <div
-      class="mn-grid mn-grid--cols-2 mn-gap--4 mn-align--center mn-border mn-rounded--md"
+      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="mn-stack mn-gap--2">
-        <span class="mn-fg--subtle mn-text--sm">This week</span>
-        <strong class="mn-text--lg">20% off winter berths</strong>
+      <div class="gs-stack gs-gap--2">
+        <span class="gs-fg--subtle gs-text--sm">This week</span>
+        <strong class="gs-text--lg">20% off winter berths</strong>
         <p>Book by 31 December for stays until March.</p>
       </div>
       <img
         alt=""
         width="400"
         height="200"
-        class="mn-rounded--md"
+        class="gs-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23cfe0f0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%235f8f6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
     </div>
-  </minnow-carousel-slide>
-  <minnow-carousel-slide label="Free Wi-Fi">
+  </gs-carousel-slide>
+  <gs-carousel-slide label="Free Wi-Fi">
     <div
-      class="mn-grid mn-grid--cols-2 mn-gap--4 mn-align--center mn-border mn-rounded--md"
+      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="mn-stack mn-gap--2">
-        <span class="mn-fg--subtle mn-text--sm">This week</span>
-        <strong class="mn-text--lg">Free Wi-Fi on every pontoon</strong>
+      <div class="gs-stack gs-gap--2">
+        <span class="gs-fg--subtle gs-text--sm">This week</span>
+        <strong class="gs-text--lg">Free Wi-Fi on every pontoon</strong>
         <p>Join Harbourline-Guest; no password needed.</p>
       </div>
       <img
         alt=""
         width="400"
         height="200"
-        class="mn-rounded--md"
+        class="gs-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23f6d7b0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f29a5b'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%237a9a6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
     </div>
-  </minnow-carousel-slide>
-</minnow-carousel>
+  </gs-carousel-slide>
+</gs-carousel>
 ```
 
 ### Reacting to changes
 
-`minnow-select` fires when a different slide shows, with the slide, its index, and its `cause`:
-`'user'` for the buttons and dots, `'rotation'` for automatic rotation. `minnow-toggle` fires when
+`gs-select` fires when a different slide shows, with the slide, its index, and its `cause`:
+`'user'` for the buttons and dots, `'rotation'` for automatic rotation. `gs-toggle` fires when
 someone presses the rotation button.
 
 ```html
 <!-- example: events -->
-<minnow-carousel id="tour" label="Tour" class="mn-width--full">
-  <minnow-carousel-slide label="Welcome">
+<gs-carousel id="tour" label="Tour" class="gs-width--full">
+  <gs-carousel-slide label="Welcome">
     <div
-      class="mn-grid mn-grid--cols-2 mn-gap--4 mn-align--center mn-border mn-rounded--md"
+      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="mn-stack mn-gap--2">
-        <span class="mn-fg--subtle mn-text--sm">Tour · 1 of 3</span>
-        <strong class="mn-text--lg">Welcome to Harbourline</strong>
+      <div class="gs-stack gs-gap--2">
+        <span class="gs-fg--subtle gs-text--sm">Tour · 1 of 3</span>
+        <strong class="gs-text--lg">Welcome to Harbourline</strong>
         <p>Book berths, pay fees, and get harbour news in one place.</p>
       </div>
       <img
         alt=""
         width="400"
         height="200"
-        class="mn-rounded--md"
+        class="gs-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23cfe0f0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%235f8f6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
     </div>
-  </minnow-carousel-slide>
-  <minnow-carousel-slide label="Your bookings">
+  </gs-carousel-slide>
+  <gs-carousel-slide label="Your bookings">
     <div
-      class="mn-grid mn-grid--cols-2 mn-gap--4 mn-align--center mn-border mn-rounded--md"
+      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="mn-stack mn-gap--2">
-        <span class="mn-fg--subtle mn-text--sm">Tour · 2 of 3</span>
-        <strong class="mn-text--lg">Your bookings</strong>
+      <div class="gs-stack gs-gap--2">
+        <span class="gs-fg--subtle gs-text--sm">Tour · 2 of 3</span>
+        <strong class="gs-text--lg">Your bookings</strong>
         <p>Every berth you have booked, with its dates and receipt.</p>
       </div>
       <img
         alt=""
         width="400"
         height="200"
-        class="mn-rounded--md"
+        class="gs-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23d9e6ee'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%236d8c5a'/%3E%3Crect y='136' width='400' height='64' fill='%233d6b8f'/%3E%3C/svg%3E"
       />
     </div>
-  </minnow-carousel-slide>
-  <minnow-carousel-slide label="Harbour news">
+  </gs-carousel-slide>
+  <gs-carousel-slide label="Harbour news">
     <div
-      class="mn-grid mn-grid--cols-2 mn-gap--4 mn-align--center mn-border mn-rounded--md"
+      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="mn-stack mn-gap--2">
-        <span class="mn-fg--subtle mn-text--sm">Tour · 3 of 3</span>
-        <strong class="mn-text--lg">Harbour news</strong>
+      <div class="gs-stack gs-gap--2">
+        <span class="gs-fg--subtle gs-text--sm">Tour · 3 of 3</span>
+        <strong class="gs-text--lg">Harbour news</strong>
         <p>Works, events, and weather warnings, as they happen.</p>
       </div>
       <img
         alt=""
         width="400"
         height="200"
-        class="mn-rounded--md"
+        class="gs-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23f6d7b0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f29a5b'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%237a9a6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
     </div>
-  </minnow-carousel-slide>
-</minnow-carousel>
+  </gs-carousel-slide>
+</gs-carousel>
 <p id="tour-status">Showing “Welcome”.</p>
 <script>
   {
     const tour = document.querySelector('#tour');
-    tour.addEventListener('minnow-select', (event) => {
+    tour.addEventListener('gs-select', (event) => {
       const by = event.detail.cause === 'user' ? 'chosen by you' : event.detail.cause;
       document.querySelector('#tour-status').textContent =
         `Showing “${event.detail.slide.label}” (${by}).`;
@@ -399,90 +399,90 @@ landmark list.
 
 ```html
 <!-- example: group -->
-<section class="mn-stack mn-gap--3 mn-width--full">
+<section class="gs-stack gs-gap--3 gs-width--full">
   <h3>You might also need</h3>
-  <minnow-carousel label="Related products" group>
-    <minnow-carousel-slide label="Lines and fenders">
-      <div class="mn-grid mn-grid--cols-3 mn-gap--3">
-        <div class="mn-stack mn-gap--1">
+  <gs-carousel label="Related products" group>
+    <gs-carousel-slide label="Lines and fenders">
+      <div class="gs-grid gs-grid--cols-3 gs-gap--3">
+        <div class="gs-stack gs-gap--1">
           <img
             alt=""
             width="400"
             height="200"
-            class="mn-rounded--md"
+            class="gs-rounded--md"
             style="inline-size: 100%; block-size: auto"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23cfe0f0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%235f8f6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
           />
           <span>Mooring line, 12 m</span>
-          <span class="mn-fg--subtle mn-text--sm">$48</span>
+          <span class="gs-fg--subtle gs-text--sm">$48</span>
         </div>
-        <div class="mn-stack mn-gap--1">
+        <div class="gs-stack gs-gap--1">
           <img
             alt=""
             width="400"
             height="200"
-            class="mn-rounded--md"
+            class="gs-rounded--md"
             style="inline-size: 100%; block-size: auto"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23d9e6ee'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%236d8c5a'/%3E%3Crect y='136' width='400' height='64' fill='%233d6b8f'/%3E%3C/svg%3E"
           />
           <span>Fender, cylinder</span>
-          <span class="mn-fg--subtle mn-text--sm">$24</span>
+          <span class="gs-fg--subtle gs-text--sm">$24</span>
         </div>
-        <div class="mn-stack mn-gap--1">
+        <div class="gs-stack gs-gap--1">
           <img
             alt=""
             width="400"
             height="200"
-            class="mn-rounded--md"
+            class="gs-rounded--md"
             style="inline-size: 100%; block-size: auto"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23f6d7b0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f29a5b'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%237a9a6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
           />
           <span>Boat hook</span>
-          <span class="mn-fg--subtle mn-text--sm">$32</span>
+          <span class="gs-fg--subtle gs-text--sm">$32</span>
         </div>
       </div>
-    </minnow-carousel-slide>
-    <minnow-carousel-slide label="Safety">
-      <div class="mn-grid mn-grid--cols-3 mn-gap--3">
-        <div class="mn-stack mn-gap--1">
+    </gs-carousel-slide>
+    <gs-carousel-slide label="Safety">
+      <div class="gs-grid gs-grid--cols-3 gs-gap--3">
+        <div class="gs-stack gs-gap--1">
           <img
             alt=""
             width="400"
             height="200"
-            class="mn-rounded--md"
+            class="gs-rounded--md"
             style="inline-size: 100%; block-size: auto"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%231e2a44'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23e8e8f0'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%232c4a33'/%3E%3Crect y='136' width='400' height='64' fill='%23233a5a'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
           />
           <span>Life jacket</span>
-          <span class="mn-fg--subtle mn-text--sm">$85</span>
+          <span class="gs-fg--subtle gs-text--sm">$85</span>
         </div>
-        <div class="mn-stack mn-gap--1">
+        <div class="gs-stack gs-gap--1">
           <img
             alt=""
             width="400"
             height="200"
-            class="mn-rounded--md"
+            class="gs-rounded--md"
             style="inline-size: 100%; block-size: auto"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23cfe0f0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%235f8f6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
           />
           <span>Throw line</span>
-          <span class="mn-fg--subtle mn-text--sm">$36</span>
+          <span class="gs-fg--subtle gs-text--sm">$36</span>
         </div>
-        <div class="mn-stack mn-gap--1">
+        <div class="gs-stack gs-gap--1">
           <img
             alt=""
             width="400"
             height="200"
-            class="mn-rounded--md"
+            class="gs-rounded--md"
             style="inline-size: 100%; block-size: auto"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23d9e6ee'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%236d8c5a'/%3E%3Crect y='136' width='400' height='64' fill='%233d6b8f'/%3E%3C/svg%3E"
           />
           <span>Hand flare</span>
-          <span class="mn-fg--subtle mn-text--sm">$18</span>
+          <span class="gs-fg--subtle gs-text--sm">$18</span>
         </div>
       </div>
-    </minnow-carousel-slide>
-  </minnow-carousel>
+    </gs-carousel-slide>
+  </gs-carousel>
 </section>
 ```
 
@@ -492,7 +492,7 @@ Every word the carousel adds is an attribute, and `slideLabelFormatter` names un
 
 ```html
 <!-- example: localized -->
-<minnow-carousel
+<gs-carousel
   id="es"
   lang="es"
   label="Destacados"
@@ -504,17 +504,17 @@ Every word the carousel adds is an attribute, and `slideLabelFormatter` names un
   stop-label="Detener presentación automática"
   picker-label="Elegir diapositiva"
   picker="tabs"
-  class="mn-width--full"
+  class="gs-width--full"
 >
-  <minnow-carousel-slide>
-    <p class="mn-border mn-rounded--md" style="padding: 1.5rem; margin: 0">Uno</p>
-  </minnow-carousel-slide>
-  <minnow-carousel-slide>
-    <p class="mn-border mn-rounded--md" style="padding: 1.5rem; margin: 0">Dos</p>
-  </minnow-carousel-slide>
-</minnow-carousel>
+  <gs-carousel-slide>
+    <p class="gs-border gs-rounded--md" style="padding: 1.5rem; margin: 0">Uno</p>
+  </gs-carousel-slide>
+  <gs-carousel-slide>
+    <p class="gs-border gs-rounded--md" style="padding: 1.5rem; margin: 0">Dos</p>
+  </gs-carousel-slide>
+</gs-carousel>
 <script>
-  customElements.whenDefined('minnow-carousel').then(() => {
+  customElements.whenDefined('gs-carousel').then(() => {
     document.querySelector('#es').slideLabelFormatter = (n, total) => `${n} de ${total}`;
   });
 </script>
@@ -522,27 +522,27 @@ Every word the carousel adds is an attribute, and `slideLabelFormatter` names un
 
 ### Theming with tokens
 
-The buttons use Button's `--minnow-button-*` tokens; the dots and the fade have their own.
+The buttons use Button's `--gs-button-*` tokens; the dots and the fade have their own.
 
 ```html
 <!-- example: theming-tokens -->
 <style>
   .quiet-carousel {
-    --minnow-button-bg: var(--minnow-color-surface);
-    --minnow-button-fg: var(--minnow-color-text);
-    --minnow-button-border-color: var(--minnow-color-border);
-    --minnow-carousel-tab-color-selected: var(--minnow-color-text);
-    --minnow-carousel-transition: 0s;
+    --gs-button-bg: var(--gs-color-surface);
+    --gs-button-fg: var(--gs-color-text);
+    --gs-button-border-color: var(--gs-color-border);
+    --gs-carousel-tab-color-selected: var(--gs-color-text);
+    --gs-carousel-transition: 0s;
   }
 </style>
-<minnow-carousel class="quiet-carousel mn-width--full" label="Quotes" picker="tabs">
-  <minnow-carousel-slide label="First quote">
+<gs-carousel class="quiet-carousel gs-width--full" label="Quotes" picker="tabs">
+  <gs-carousel-slide label="First quote">
     <blockquote style="margin: 0">“Small and sturdy.”</blockquote>
-  </minnow-carousel-slide>
-  <minnow-carousel-slide label="Second quote">
+  </gs-carousel-slide>
+  <gs-carousel-slide label="Second quote">
     <blockquote style="margin: 0">“Exactly what we needed.”</blockquote>
-  </minnow-carousel-slide>
-</minnow-carousel>
+  </gs-carousel-slide>
+</gs-carousel>
 ```
 
 ## Keyboard
@@ -559,44 +559,44 @@ The buttons use Button's `--minnow-button-*` tokens; the dots and the fade have 
 The Custom Elements Manifest (`custom-elements.json`, from `npm run docs:manifest`) is the
 complete reference. Summary:
 
-### `<minnow-carousel>`
+### `<gs-carousel>`
 
-| Property                                                               | Attribute                                    | Type                    | Default                     | Description                                            |
-| ---------------------------------------------------------------------- | -------------------------------------------- | ----------------------- | --------------------------- | ------------------------------------------------------ |
-| `label`                                                                | `label`                                      | `string`                | none                        | The carousel's name, without the word "carousel".      |
-| `labelledby`                                                           | `labelledby`                                 | `string`                | none                        | The ID of a visible label; wins over `label`.          |
-| `index`                                                                | `index`                                      | `number`                | `0`                         | The shown slide (0-based); setting it fires no events. |
-| `autoplay`                                                             | `autoplay`                                   | `boolean`               | `false`                     | Rotates automatically, with a stop / start button.     |
-| `interval`                                                             | `interval`                                   | `number`                | `6000`                      | Milliseconds per slide while rotating (at least 2000). |
-| `picker`                                                               | `picker`                                     | `'none' \| 'tabs'`      | `'none'`                    | Dots for choosing a slide.                             |
-| `group`                                                                | `group`                                      | `boolean`               | `false`                     | Not a landmark: the `group` role instead of `region`.  |
-| `playing`                                                              | none                                         | `boolean`               | n/a                         | Read-only: rotating right now.                         |
-| `slides`                                                               | none                                         | `MinnowCarouselSlide[]` | n/a                         | Read-only: the slides.                                 |
-| `roleDescription`, `slideRoleDescription`                              | `role-description`, `slide-role-description` | `string`                | locale: `carousel`, `slide` | The words for "carousel" and "slide".                  |
-| `previousLabel`, `nextLabel`, `startLabel`, `stopLabel`, `pickerLabel` | `previous-label`, …                          | `string`                | locale terms                | The controls' names.                                   |
-| `slideLabelFormatter`                                                  | none                                         | `(n, total) => string`  | locale: `slideOf`           | Names slides that have no `label`.                     |
+| Property                                                               | Attribute                                    | Type                   | Default                     | Description                                            |
+| ---------------------------------------------------------------------- | -------------------------------------------- | ---------------------- | --------------------------- | ------------------------------------------------------ |
+| `label`                                                                | `label`                                      | `string`               | none                        | The carousel's name, without the word "carousel".      |
+| `labelledby`                                                           | `labelledby`                                 | `string`               | none                        | The ID of a visible label; wins over `label`.          |
+| `index`                                                                | `index`                                      | `number`               | `0`                         | The shown slide (0-based); setting it fires no events. |
+| `autoplay`                                                             | `autoplay`                                   | `boolean`              | `false`                     | Rotates automatically, with a stop / start button.     |
+| `interval`                                                             | `interval`                                   | `number`               | `6000`                      | Milliseconds per slide while rotating (at least 2000). |
+| `picker`                                                               | `picker`                                     | `'none' \| 'tabs'`     | `'none'`                    | Dots for choosing a slide.                             |
+| `group`                                                                | `group`                                      | `boolean`              | `false`                     | Not a landmark: the `group` role instead of `region`.  |
+| `playing`                                                              | none                                         | `boolean`              | n/a                         | Read-only: rotating right now.                         |
+| `slides`                                                               | none                                         | `GsCarouselSlide[]`    | n/a                         | Read-only: the slides.                                 |
+| `roleDescription`, `slideRoleDescription`                              | `role-description`, `slide-role-description` | `string`               | locale: `carousel`, `slide` | The words for "carousel" and "slide".                  |
+| `previousLabel`, `nextLabel`, `startLabel`, `stopLabel`, `pickerLabel` | `previous-label`, …                          | `string`               | locale terms                | The controls' names.                                   |
+| `slideLabelFormatter`                                                  | none                                         | `(n, total) => string` | locale: `slideOf`           | Names slides that have no `label`.                     |
 
 Methods: `next()`, `previous()`, `goTo(index)` (wrapping, no events), `play()`, `pause()` (as the
 rotation button, no events).
 
-Events: `minnow-select` (`{ slide, index, cause }`), `minnow-toggle` (`{ pressed }`).
+Events: `gs-select` (`{ slide, index, cause }`), `gs-toggle` (`{ pressed }`).
 
 Parts: `base`, `controls`, `rotation`, `previous`, `next`, `picker`, `tab`, `slides`.
 
-### `<minnow-carousel-slide>`
+### `<gs-carousel-slide>`
 
 `label`, `labelledby` (a heading inside the slide). Part: `base`.
 
 ### Tokens
 
-| Token                                  | Falls back to                     |
-| -------------------------------------- | --------------------------------- |
-| `--minnow-carousel-gap`                | `--minnow-space-2`                |
-| `--minnow-carousel-tab-size`           | `--minnow-space-3`                |
-| `--minnow-carousel-tab-color`          | `--minnow-color-border`           |
-| `--minnow-carousel-tab-color-selected` | `--minnow-color-action-bg`        |
-| `--minnow-carousel-transition`         | `--minnow-motion-duration-medium` |
-| `--minnow-button-*`                    | As in Button (the three buttons)  |
+| Token                              | Falls back to                    |
+| ---------------------------------- | -------------------------------- |
+| `--gs-carousel-gap`                | `--gs-space-2`                   |
+| `--gs-carousel-tab-size`           | `--gs-space-3`                   |
+| `--gs-carousel-tab-color`          | `--gs-color-border`              |
+| `--gs-carousel-tab-color-selected` | `--gs-color-action-bg`           |
+| `--gs-carousel-transition`         | `--gs-motion-duration-medium`    |
+| `--gs-button-*`                    | As in Button (the three buttons) |
 
 ## Accessibility notes
 

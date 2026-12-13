@@ -33,27 +33,27 @@ import { styles } from './checkbox.styles.js';
  * @csspart indicator - The checkmark or dash drawn over the box.
  * @csspart label - Container for the default slot.
  *
- * @cssprop --minnow-checkbox-size - Box inline and block size. Falls back to `--minnow-size-check` (18px).
- * @cssprop --minnow-checkbox-radius - Box corner radius. Falls back to `--minnow-radius-box`.
- * @cssprop --minnow-checkbox-border-width - Box border width. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-checkbox-border-color - Box border when unchecked. Falls back to `--minnow-color-border`.
- * @cssprop --minnow-checkbox-border-color-hover - Box border when unchecked, on hover. Falls back to `--minnow-color-action-bg`.
- * @cssprop --minnow-checkbox-bg - Box background when unchecked. Falls back to `--minnow-color-surface`.
- * @cssprop --minnow-checkbox-bg-checked - Box background and border when checked or indeterminate. Falls back to `--minnow-color-action-bg`.
- * @cssprop --minnow-checkbox-bg-checked-hover - Box background and border when checked or indeterminate, on hover. Falls back to `--minnow-color-action-bg-hover`.
- * @cssprop --minnow-checkbox-indicator-color - Checkmark and dash. Falls back to `--minnow-color-action-fg`.
- * @cssprop --minnow-checkbox-fg - Label text. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-checkbox-border-color-disabled - Box border when disabled. Falls back to `--minnow-color-disabled-fg`.
- * @cssprop --minnow-checkbox-bg-disabled - Box background when disabled. Falls back to `--minnow-color-disabled-bg`.
- * @cssprop --minnow-checkbox-fg-disabled - Label text and indicator when disabled. Falls back to `--minnow-color-disabled-fg`.
- * @cssprop --minnow-checkbox-gap - Space between the box and the label. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-checkbox-min-size - Minimum block and inline size of `base` (24×24 CSS px target). Falls back to `--minnow-target-size-min`.
- * @cssprop --minnow-checkbox-focus-ring-color - Focus outline color. Falls back to `--minnow-focus-ring-color`.
- * @cssprop --minnow-checkbox-focus-ring-width - Focus outline width. Falls back to `--minnow-focus-ring-width`.
- * @cssprop --minnow-checkbox-focus-ring-offset - Focus outline offset. Falls back to `--minnow-focus-ring-offset`.
+ * @cssprop --gs-checkbox-size - Box inline and block size. Falls back to `--gs-size-check` (18px).
+ * @cssprop --gs-checkbox-radius - Box corner radius. Falls back to `--gs-radius-box`.
+ * @cssprop --gs-checkbox-border-width - Box border width. Falls back to `--gs-border-width`.
+ * @cssprop --gs-checkbox-border-color - Box border when unchecked. Falls back to `--gs-color-border`.
+ * @cssprop --gs-checkbox-border-color-hover - Box border when unchecked, on hover. Falls back to `--gs-color-action-bg`.
+ * @cssprop --gs-checkbox-bg - Box background when unchecked. Falls back to `--gs-color-surface`.
+ * @cssprop --gs-checkbox-bg-checked - Box background and border when checked or indeterminate. Falls back to `--gs-color-action-bg`.
+ * @cssprop --gs-checkbox-bg-checked-hover - Box background and border when checked or indeterminate, on hover. Falls back to `--gs-color-action-bg-hover`.
+ * @cssprop --gs-checkbox-indicator-color - Checkmark and dash. Falls back to `--gs-color-action-fg`.
+ * @cssprop --gs-checkbox-fg - Label text. Falls back to `--gs-color-text`.
+ * @cssprop --gs-checkbox-border-color-disabled - Box border when disabled. Falls back to `--gs-color-disabled-fg`.
+ * @cssprop --gs-checkbox-bg-disabled - Box background when disabled. Falls back to `--gs-color-disabled-bg`.
+ * @cssprop --gs-checkbox-fg-disabled - Label text and indicator when disabled. Falls back to `--gs-color-disabled-fg`.
+ * @cssprop --gs-checkbox-gap - Space between the box and the label. Falls back to `--gs-space-2`.
+ * @cssprop --gs-checkbox-min-size - Minimum block and inline size of `base` (24×24 CSS px target). Falls back to `--gs-target-size-min`.
+ * @cssprop --gs-checkbox-focus-ring-color - Focus outline color. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --gs-checkbox-focus-ring-width - Focus outline width. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --gs-checkbox-focus-ring-offset - Focus outline offset. Falls back to `--gs-focus-ring-offset`.
  */
-@customElement('minnow-checkbox')
-export class MinnowCheckbox extends CheckedStateMixin(LitElement) {
+@customElement('gs-checkbox')
+export class GsCheckbox extends CheckedStateMixin(LitElement) {
   static override styles = styles;
 
   /** Focus goes to the inner native input: one tab stop, no host `tabindex`. */
@@ -169,7 +169,7 @@ export class MinnowCheckbox extends CheckedStateMixin(LitElement) {
 
   /**
    * @internal Package-internal hook for the description controller
-   * (src/internal/describedby-controller.ts): descriptions such as a `minnow-tooltip` attach to
+   * (src/internal/describedby-controller.ts): descriptions such as a `gs-tooltip` attach to
    * the inner native checkbox, which is the element with the checkbox role.
    */
   [ariaTarget](): Element | null {
@@ -213,6 +213,6 @@ export class MinnowCheckbox extends CheckedStateMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-checkbox': MinnowCheckbox;
+    'gs-checkbox': GsCheckbox;
   }
 }

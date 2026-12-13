@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -59,56 +59,55 @@
         <h2 class="stage9-label">Example: default</h2>
         <aside
           aria-labelledby="tip-heading"
-          class="mn-stack mn-border mn-rounded--md"
+          class="gs-stack gs-border gs-rounded--md"
           style="padding: 1rem 1.5rem"
         >
           <h3 id="tip-heading">Did you know?</h3>
-          <minnow-random-content>
+          <gs-random-content>
             <p>Press Tab to move to the next link or button, and Shift + Tab to move back.</p>
             <p>Space scrolls the page down; Shift + Space scrolls it up.</p>
             <p>Control + F (Command + F on a Mac) finds words on the page.</p>
             <p>Control + plus (Command + plus) zooms in; Control + 0 resets the zoom.</p>
-          </minnow-random-content>
+          </gs-random-content>
         </aside>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: count</h2>
         <ul
-          class="mn-cluster mn-gap--2"
+          class="gs-cluster gs-gap--2"
           style="list-style: none; padding: 0; margin: 0"
           aria-label="Featured makers"
         >
-          <minnow-random-content count="3">
-            <li class="mn-border mn-rounded--md" style="padding: 0.5rem 1rem">Fern Pottery</li>
-            <li class="mn-border mn-rounded--md" style="padding: 0.5rem 1rem">Larch Joinery</li>
-            <li class="mn-border mn-rounded--md" style="padding: 0.5rem 1rem">Moss Textiles</li>
-            <li class="mn-border mn-rounded--md" style="padding: 0.5rem 1rem">Birch Bindery</li>
-            <li class="mn-border mn-rounded--md" style="padding: 0.5rem 1rem">Alder Glass</li>
-            <li class="mn-border mn-rounded--md" style="padding: 0.5rem 1rem">Rowan Leather</li>
-          </minnow-random-content>
+          <gs-random-content count="3">
+            <li class="gs-border gs-rounded--md" style="padding: 0.5rem 1rem">Fern Pottery</li>
+            <li class="gs-border gs-rounded--md" style="padding: 0.5rem 1rem">Larch Joinery</li>
+            <li class="gs-border gs-rounded--md" style="padding: 0.5rem 1rem">Moss Textiles</li>
+            <li class="gs-border gs-rounded--md" style="padding: 0.5rem 1rem">Birch Bindery</li>
+            <li class="gs-border gs-rounded--md" style="padding: 0.5rem 1rem">Alder Glass</li>
+            <li class="gs-border gs-rounded--md" style="padding: 0.5rem 1rem">Rowan Leather</li>
+          </gs-random-content>
         </ul>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: inline</h2>
         <p>
           Today's featured color is
-          <minnow-random-content
-            ><strong>teal</strong><strong>coral</strong
-            ><strong>ochre</strong></minnow-random-content
+          <gs-random-content
+            ><strong>teal</strong><strong>coral</strong><strong>ochre</strong></gs-random-content
           >.
         </p>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: sequence</h2>
-        <div class="mn-stack mn-gap--2">
-          <div role="status" class="mn-border mn-rounded--md" style="padding: 1rem 1.5rem">
-            <minnow-random-content id="facts" mode="sequence">
+        <div class="gs-stack gs-gap--2">
+          <div role="status" class="gs-border gs-rounded--md" style="padding: 1rem 1.5rem">
+            <gs-random-content id="facts" mode="sequence">
               <p style="margin: 0">Octopuses have three hearts.</p>
               <p style="margin: 0">A group of flamingos is called a flamboyance.</p>
               <p style="margin: 0">Honey found in ancient tombs can still be eaten.</p>
-            </minnow-random-content>
+            </gs-random-content>
           </div>
-          <minnow-button id="facts-next">Show another fact</minnow-button>
+          <gs-button id="facts-next">Show another fact</gs-button>
         </div>
         <script>
           document.querySelector('#facts-next').addEventListener('click', () => {
@@ -118,23 +117,23 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: animation</h2>
-        <div class="mn-stack mn-gap--3">
-          <minnow-select id="anim-choice" label="Animation" value="fade-up">
-            <minnow-option value="fade">fade</minnow-option>
-            <minnow-option value="fade-up">fade-up</minnow-option>
-            <minnow-option value="fade-down">fade-down</minnow-option>
-            <minnow-option value="fade-start">fade-start</minnow-option>
-            <minnow-option value="fade-end">fade-end</minnow-option>
-            <minnow-option value="none">none</minnow-option>
-          </minnow-select>
-          <div class="mn-border mn-rounded--md" style="padding: 1rem 1.5rem; overflow: hidden">
-            <minnow-random-content id="anim" animation="fade-up">
+        <div class="gs-stack gs-gap--3">
+          <gs-select id="anim-choice" label="Animation" value="fade-up">
+            <gs-option value="fade">fade</gs-option>
+            <gs-option value="fade-up">fade-up</gs-option>
+            <gs-option value="fade-down">fade-down</gs-option>
+            <gs-option value="fade-start">fade-start</gs-option>
+            <gs-option value="fade-end">fade-end</gs-option>
+            <gs-option value="none">none</gs-option>
+          </gs-select>
+          <div class="gs-border gs-rounded--md" style="padding: 1rem 1.5rem; overflow: hidden">
+            <gs-random-content id="anim" animation="fade-up">
               <p style="margin: 0">“Simplicity is the ultimate sophistication.”</p>
               <p style="margin: 0">“Less, but better.”</p>
               <p style="margin: 0">“Make it work, make it right, make it fast.”</p>
-            </minnow-random-content>
+            </gs-random-content>
           </div>
-          <minnow-button id="anim-next">Show another quote</minnow-button>
+          <gs-button id="anim-next">Show another quote</gs-button>
         </div>
         <script>
           {
@@ -148,21 +147,21 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: autoplay</h2>
-        <div class="mn-stack mn-gap--2">
-          <div class="mn-border mn-rounded--md" style="padding: 1rem 1.5rem; min-block-size: 3lh">
-            <minnow-random-content id="news" autoplay mode="sequence" animation="fade">
+        <div class="gs-stack gs-gap--2">
+          <div class="gs-border gs-rounded--md" style="padding: 1rem 1.5rem; min-block-size: 3lh">
+            <gs-random-content id="news" autoplay mode="sequence" animation="fade">
               <p style="margin: 0"><strong>New:</strong> hand-thrown mugs from local makers.</p>
               <p style="margin: 0"><strong>This week:</strong> 20% off garden tools.</p>
               <p style="margin: 0"><strong>Always:</strong> free returns for thirty days.</p>
-            </minnow-random-content>
+            </gs-random-content>
           </div>
-          <minnow-button id="news-toggle">Pause</minnow-button>
+          <gs-button id="news-toggle">Pause</gs-button>
         </div>
         <script>
           {
             const news = document.querySelector('#news');
             const toggle = document.querySelector('#news-toggle');
-            customElements.whenDefined('minnow-random-content').then(async () => {
+            customElements.whenDefined('gs-random-content').then(async () => {
               await news.updateComplete;
               // Starts "Play" for people who prefer reduced motion.
               let on = news.playing;
@@ -179,32 +178,32 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: selected-index</h2>
-        <minnow-random-content selected-index="2">
+        <gs-random-content selected-index="2">
           <p>Good morning.</p>
           <p>Good afternoon.</p>
           <p>Good evening.</p>
-        </minnow-random-content>
+        </gs-random-content>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: events</h2>
-        <minnow-random-content id="greeting">
+        <gs-random-content id="greeting">
           <p>Hello!</p>
           <p>Hi there!</p>
           <p>Welcome back!</p>
-        </minnow-random-content>
+        </gs-random-content>
         <p id="greeting-log">Waiting for the choice…</p>
         <script>
           {
             const greeting = document.querySelector('#greeting');
             const log = document.querySelector('#greeting-log');
             let seen = false;
-            greeting.addEventListener('minnow-select', (event) => {
+            greeting.addEventListener('gs-select', (event) => {
               seen = true;
               const { items, index, cause } = event.detail;
               log.textContent = `${cause}: item ${index}, “${items[0].textContent}”`;
             });
             // For listeners added late (a framework mounting after the element is defined):
-            customElements.whenDefined('minnow-random-content').then(async () => {
+            customElements.whenDefined('gs-random-content').then(async () => {
               await greeting.updateComplete;
               if (!seen) log.textContent = `Showing item ${greeting.selectedIndex}`;
             });
@@ -214,39 +213,39 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: no-js</h2>
         <style>
-          minnow-random-content:not(:defined) > :not(:first-child) {
+          gs-random-content:not(:defined) > :not(:first-child) {
             display: none;
           }
         </style>
-        <minnow-random-content>
+        <gs-random-content>
           <p>First item: shown before the script loads, and without JavaScript.</p>
           <p>Second item.</p>
           <p>Third item.</p>
-        </minnow-random-content>
+        </gs-random-content>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: empty</h2>
         <style>
-          .maybe-quote:has(minnow-random-content:state(empty)) {
+          .maybe-quote:has(gs-random-content:state(empty)) {
             display: none;
           }
         </style>
         <p>The box below is hidden, because its element has no items.</p>
-        <blockquote class="maybe-quote mn-border mn-rounded--md" style="padding: 1rem 1.5rem">
-          <minnow-random-content></minnow-random-content>
+        <blockquote class="maybe-quote gs-border gs-rounded--md" style="padding: 1rem 1.5rem">
+          <gs-random-content></gs-random-content>
         </blockquote>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
-        <div dir="rtl" lang="ar" class="mn-stack mn-gap--2">
-          <div class="mn-border mn-rounded--md" style="padding: 1rem 1.5rem; overflow: hidden">
-            <minnow-random-content id="rtl-tips" animation="fade-start" mode="sequence">
+        <div dir="rtl" lang="ar" class="gs-stack gs-gap--2">
+          <div class="gs-border gs-rounded--md" style="padding: 1rem 1.5rem; overflow: hidden">
+            <gs-random-content id="rtl-tips" animation="fade-start" mode="sequence">
               <p style="margin: 0">اضغط Tab للانتقال إلى الرابط التالي.</p>
               <p style="margin: 0">اضغط مسافة لتمرير الصفحة إلى الأسفل.</p>
               <p style="margin: 0">اضغط Control + F للبحث في الصفحة.</p>
-            </minnow-random-content>
+            </gs-random-content>
           </div>
-          <minnow-button id="rtl-next">نصيحة أخرى</minnow-button>
+          <gs-button id="rtl-next">نصيحة أخرى</gs-button>
         </div>
         <script>
           document.querySelector('#rtl-next').addEventListener('click', () => {
@@ -258,25 +257,20 @@
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .slow-quotes {
-            --minnow-random-content-animation-duration: 600ms;
-            --minnow-random-content-animation-distance: var(--minnow-space-6);
-            --minnow-random-content-animation-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
+            --gs-random-content-animation-duration: 600ms;
+            --gs-random-content-animation-distance: var(--gs-space-6);
+            --gs-random-content-animation-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
           }
         </style>
-        <div class="mn-stack mn-gap--2">
-          <div class="mn-border mn-rounded--md" style="padding: 1rem 1.5rem; overflow: hidden">
-            <minnow-random-content
-              id="slow"
-              class="slow-quotes"
-              animation="fade-up"
-              mode="sequence"
-            >
+        <div class="gs-stack gs-gap--2">
+          <div class="gs-border gs-rounded--md" style="padding: 1rem 1.5rem; overflow: hidden">
+            <gs-random-content id="slow" class="slow-quotes" animation="fade-up" mode="sequence">
               <p style="margin: 0">“Well begun is half done.”</p>
               <p style="margin: 0">“Little by little, one travels far.”</p>
               <p style="margin: 0">“Measure twice, cut once.”</p>
-            </minnow-random-content>
+            </gs-random-content>
           </div>
-          <minnow-button id="slow-next">Show another</minnow-button>
+          <gs-button id="slow-next">Show another</gs-button>
         </div>
         <script>
           document.querySelector('#slow-next').addEventListener('click', () => {
@@ -287,17 +281,17 @@
       <div class="stage9-example">
         <h2 class="stage9-label">T1: rotating links (focus pauses rotation)</h2>
         <p>Rotates every 3 seconds. Tab to the link: rotation pauses while focus is in it.</p>
-        <minnow-random-content id="t1" autoplay interval="3000" mode="sequence">
+        <gs-random-content id="t1" autoplay interval="3000" mode="sequence">
           <p><a href="#t1-a">Read the alpha guide</a></p>
           <p><a href="#t1-b">Read the bravo guide</a></p>
           <p><a href="#t1-c">Read the charlie guide</a></p>
-        </minnow-random-content>
+        </gs-random-content>
         <button type="button" id="t1-toggle">Pause</button>
         <script>
           {
             const el = document.querySelector('#t1');
             const toggle = document.querySelector('#t1-toggle');
-            customElements.whenDefined('minnow-random-content').then(async () => {
+            customElements.whenDefined('gs-random-content').then(async () => {
               await el.updateComplete;
               let on = el.playing;
               toggle.textContent = on ? 'Pause' : 'Play';
@@ -317,10 +311,10 @@
           Press the link. Three seconds later the item changes from code, and focus moves to the new
           link.
         </p>
-        <minnow-random-content id="t2" mode="sequence">
+        <gs-random-content id="t2" mode="sequence">
           <p><a href="#t2" id="t2-a">Delta: press me, then wait</a></p>
           <p><a href="#t2" id="t2-b">Echo: focus landed here</a></p>
-        </minnow-random-content>
+        </gs-random-content>
         <script>
           document.querySelector('#t2-a').addEventListener('click', (event) => {
             event.preventDefault();
@@ -334,10 +328,10 @@
           Press the link. Three seconds later the item changes to one with no link, and focus moves
           to it.
         </p>
-        <minnow-random-content id="t3" mode="sequence">
+        <gs-random-content id="t3" mode="sequence">
           <p><a href="#t3" id="t3-a">Foxtrot: press me, then wait</a></p>
           <p>Golf: this paragraph has focus now.</p>
-        </minnow-random-content>
+        </gs-random-content>
         <script>
           document.querySelector('#t3-a').addEventListener('click', (event) => {
             event.preventDefault();
@@ -358,7 +352,7 @@
         </p>
         <div id="t4-slot"></div>
         <template id="t4-template">
-          <minnow-random-content selected-index="0">
+          <gs-random-content selected-index="0">
             <figure>
               <img
                 loading="lazy"
@@ -389,10 +383,10 @@
               />
               <figcaption><a href="#t4-juliet">Juliet link</a> quokkajuliet</figcaption>
             </figure>
-          </minnow-random-content>
+          </gs-random-content>
         </template>
         <script>
-          customElements.whenDefined('minnow-random-content').then(() => {
+          customElements.whenDefined('gs-random-content').then(() => {
             document
               .querySelector('#t4-slot')
               .append(document.querySelector('#t4-template').content.cloneNode(true));

@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-toolbar. Every value is a `--minnow-toolbar-*` token with a semantic fallback
+ * Styles for gs-toolbar. Every value is a `--gs-toolbar-*` token with a semantic fallback
  * (CLAUDE.md section 4, decision K), read once into a private `--_*` property on `:host`.
  * Logical properties only.
  *
@@ -29,14 +29,14 @@ import { css } from 'lit';
 export const styles = css`
   :host {
     display: block;
-    --_gap: var(--minnow-toolbar-gap, var(--minnow-space-1));
-    --_padding: var(--minnow-toolbar-padding, var(--minnow-space-1) var(--minnow-space-2));
-    --_bg: var(--minnow-toolbar-bg, var(--minnow-color-surface-raised));
-    --_border-color: var(--minnow-toolbar-border-color, var(--minnow-color-border));
-    --_border-width: var(--minnow-toolbar-border-width, var(--minnow-space-0));
-    --_radius: var(--minnow-toolbar-radius, var(--minnow-radius-box));
-    --_separator: var(--minnow-toolbar-separator-color, var(--minnow-color-border-subtle));
-    --_toggle-bg-open: var(--minnow-toolbar-toggle-bg-open, var(--minnow-color-border-subtle));
+    --_gap: var(--gs-toolbar-gap, var(--gs-space-1));
+    --_padding: var(--gs-toolbar-padding, var(--gs-space-1) var(--gs-space-2));
+    --_bg: var(--gs-toolbar-bg, var(--gs-color-surface-raised));
+    --_border-color: var(--gs-toolbar-border-color, var(--gs-color-border));
+    --_border-width: var(--gs-toolbar-border-width, var(--gs-space-0));
+    --_radius: var(--gs-toolbar-radius, var(--gs-radius-box));
+    --_separator: var(--gs-toolbar-separator-color, var(--gs-color-border-subtle));
+    --_toggle-bg-open: var(--gs-toolbar-toggle-bg-open, var(--gs-color-border-subtle));
   }
 
   :host([hidden]) {
@@ -82,7 +82,7 @@ export const styles = css`
     flex-wrap: nowrap;
     align-items: center;
     gap: var(--_gap);
-    min-inline-size: var(--minnow-space-0);
+    min-inline-size: var(--gs-space-0);
   }
 
   /* Children keep their own width on the row, so the measured widths are their real ones. */
@@ -104,27 +104,27 @@ export const styles = css`
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    inline-size: var(--minnow-size-control-min);
-    block-size: var(--minnow-size-control-min);
-    margin: var(--minnow-space-0);
+    inline-size: var(--gs-size-control-min);
+    block-size: var(--gs-size-control-min);
+    margin: var(--gs-space-0);
     margin-inline-start: auto;
-    padding: var(--minnow-space-0);
-    border: var(--minnow-border-width) solid transparent;
-    border-radius: var(--minnow-radius-control);
+    padding: var(--gs-space-0);
+    border: var(--gs-border-width) solid transparent;
+    border-radius: var(--gs-radius-control);
     background-color: transparent;
-    color: var(--minnow-color-text-subtle);
+    color: var(--gs-color-text-subtle);
     font: inherit;
     cursor: pointer;
   }
 
   [part='toggle'] svg {
-    inline-size: var(--minnow-control-size);
-    block-size: var(--minnow-control-size);
+    inline-size: var(--gs-control-size);
+    block-size: var(--gs-control-size);
   }
 
   @media (hover: hover) {
     [part='toggle']:hover {
-      background-color: var(--minnow-color-surface-hover);
+      background-color: var(--gs-color-surface-hover);
     }
   }
 
@@ -133,8 +133,8 @@ export const styles = css`
   }
 
   [part='toggle']:focus-visible {
-    outline: var(--minnow-focus-ring-width) solid var(--minnow-focus-ring-color);
-    outline-offset: var(--minnow-focus-ring-offset);
+    outline: var(--gs-focus-ring-width) solid var(--gs-focus-ring-color);
+    outline-offset: var(--gs-focus-ring-offset);
   }
 
   [part='toggle']:focus:not(:focus-visible) {
@@ -147,23 +147,23 @@ export const styles = css`
     align-self: stretch;
     box-sizing: border-box;
     inline-size: 0;
-    margin: var(--minnow-space-2) var(--minnow-space-0);
+    margin: var(--gs-space-2) var(--gs-space-0);
     border: none;
-    border-inline-start: var(--minnow-border-width) solid var(--_separator);
+    border-inline-start: var(--gs-border-width) solid var(--_separator);
   }
 
   :host([orientation='vertical']) ::slotted([role='separator']) {
     inline-size: auto;
     block-size: 0;
-    margin: var(--minnow-space-0) var(--minnow-space-2);
+    margin: var(--gs-space-0) var(--gs-space-2);
     border-inline-start: none;
-    border-block-start: var(--minnow-border-width) solid var(--_separator);
+    border-block-start: var(--gs-border-width) solid var(--_separator);
   }
 
   @media (forced-colors: active) {
     :host {
       --_border-color: CanvasText;
-      --_border-width: var(--minnow-border-width);
+      --_border-width: var(--gs-border-width);
       --_separator: CanvasText;
       --_bg: Canvas;
     }

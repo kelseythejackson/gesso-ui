@@ -1,6 +1,6 @@
 # Select
 
-`<minnow-select>` lets people choose one option from a list. It implements the
+`<gs-select>` lets people choose one option from a list. It implements the
 [WAI-ARIA APG Combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/), select-only
 variant, following the
 [Select-Only Combobox example](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/):
@@ -8,29 +8,24 @@ a combobox that shows the value and opens a list of options. Focus stays on the 
 the list is open, and screen readers follow the active option. It takes part in forms like a
 native `<select>`.
 
-Options are `<minnow-option>` elements. They hold data only: the select draws the list itself.
+Options are `<gs-option>` elements. They hold data only: the select draws the list itself.
 
 Specification and design decisions: [`select.spec.md`](./select.spec.md).
 
 ```html
 <!-- example: hero -->
 <div
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Delivery</strong>
-  <div class="mn-cluster mn-align--end">
-    <minnow-input
-      name="postcode"
-      label="ZIP code"
-      value="02139"
-      autocomplete="postal-code"
-    ></minnow-input>
-    <minnow-select name="shipping" label="Shipping">
-      <minnow-option value="standard">Standard (5–7 days)</minnow-option>
-      <minnow-option value="express" selected>Express (2 days)</minnow-option>
-      <minnow-option value="overnight">Overnight</minnow-option>
-    </minnow-select>
+  <div class="gs-cluster gs-align--end">
+    <gs-input name="postcode" label="ZIP code" value="02139" autocomplete="postal-code"></gs-input>
+    <gs-select name="shipping" label="Shipping">
+      <gs-option value="standard">Standard (5–7 days)</gs-option>
+      <gs-option value="express" selected>Express (2 days)</gs-option>
+      <gs-option value="overnight">Overnight</gs-option>
+    </gs-select>
   </div>
 </div>
 ```
@@ -40,15 +35,15 @@ Specification and design decisions: [`select.spec.md`](./select.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/select'; // registers <minnow-select> and <minnow-option>
+import 'gesso/select'; // registers <gs-select> and <gs-option>
 ```
 
 ```html
-<minnow-select name="fruit" label="Favorite fruit">
-  <minnow-option value="apple">Apple</minnow-option>
-  <minnow-option value="banana" selected>Banana</minnow-option>
-  <minnow-option value="cherry">Cherry</minnow-option>
-</minnow-select>
+<gs-select name="fruit" label="Favorite fruit">
+  <gs-option value="apple">Apple</gs-option>
+  <gs-option value="banana" selected>Banana</gs-option>
+  <gs-option value="cherry">Cherry</gs-option>
+</gs-select>
 ```
 
 Give the select a visible label with `label` (or the `label` slot, for markup) and put the options in the default slot. Each option's
@@ -65,15 +60,15 @@ A native `<select>` needs no JavaScript and is often the better choice. Use it w
 - you want the platform's own picker on phones and tablets, which is easier to use on touch
   screens for long lists;
 - you need several selected values (`multiple`), option groups (`<optgroup>`), or a list box
-  shown open (`size`), which `<minnow-select>` does not support (for those, see
+  shown open (`size`), which `<gs-select>` does not support (for those, see
   [Listbox](/components/listbox/)).
 
-Use `<minnow-select>` when you want:
+Use `<gs-select>` when you want:
 
 - the same look, keyboard behavior, and semantics in every browser, including the list;
-- Minnow's tokens, parts, focus ring, and forced-colors styling;
-- `minnow-open` / `minnow-close` events and cancelable `minnow-before-open` /
-  `minnow-before-close`.
+- Gesso's tokens, parts, focus ring, and forced-colors styling;
+- `gs-open` / `gs-close` events and cancelable `gs-before-open` /
+  `gs-before-close`.
 
 ### Plain HTML setup
 
@@ -89,20 +84,20 @@ With no `selected` option, the first option that is not disabled is selected.
 ```html
 <!-- example: default -->
 <div
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-stack mn-gap--1">
+  <div class="gs-stack gs-gap--1">
     <strong>Mooring line</strong>
-    <span class="mn-fg--subtle">$4.00 per metre</span>
+    <span class="gs-fg--subtle">$4.00 per metre</span>
   </div>
-  <div class="mn-cluster mn-align--end">
-    <minnow-select name="size" label="Size">
-      <minnow-option>Small</minnow-option>
-      <minnow-option>Medium</minnow-option>
-      <minnow-option>Large</minnow-option>
-    </minnow-select>
-    <minnow-button variant="primary">Add to basket</minnow-button>
+  <div class="gs-cluster gs-align--end">
+    <gs-select name="size" label="Size">
+      <gs-option>Small</gs-option>
+      <gs-option>Medium</gs-option>
+      <gs-option>Large</gs-option>
+    </gs-select>
+    <gs-button variant="primary">Add to basket</gs-button>
   </div>
 </div>
 ```
@@ -116,13 +111,13 @@ message next to the select.
 ```html
 <!-- example: placeholder-required -->
 <form id="sel-required-form">
-  <minnow-select name="country" required label="Country">
-    <minnow-option value="">Choose a country</minnow-option>
-    <minnow-option value="ca">Canada</minnow-option>
-    <minnow-option value="mx">Mexico</minnow-option>
-    <minnow-option value="us">United States</minnow-option>
-  </minnow-select>
-  <p><minnow-button type="submit">Continue</minnow-button></p>
+  <gs-select name="country" required label="Country">
+    <gs-option value="">Choose a country</gs-option>
+    <gs-option value="ca">Canada</gs-option>
+    <gs-option value="mx">Mexico</gs-option>
+    <gs-option value="us">United States</gs-option>
+  </gs-select>
+  <p><gs-button type="submit">Continue</gs-button></p>
 </form>
 <script>
   document.querySelector('#sel-required-form').addEventListener('submit', (event) => {
@@ -138,11 +133,11 @@ wins, as natively.
 
 ```html
 <!-- example: preselected -->
-<minnow-select name="shipping" label="Shipping">
-  <minnow-option value="standard">Standard (5–7 days)</minnow-option>
-  <minnow-option value="express" selected>Express (2 days)</minnow-option>
-  <minnow-option value="overnight">Overnight</minnow-option>
-</minnow-select>
+<gs-select name="shipping" label="Shipping">
+  <gs-option value="standard">Standard (5–7 days)</gs-option>
+  <gs-option value="express" selected>Express (2 days)</gs-option>
+  <gs-option value="overnight">Overnight</gs-option>
+</gs-select>
 ```
 
 ### Disabled
@@ -152,10 +147,10 @@ A disabled select cannot be focused or opened, and it is not submitted. A disabl
 
 ```html
 <!-- example: disabled -->
-<minnow-select name="plan" disabled label="Plan">
-  <minnow-option selected>Team</minnow-option>
-  <minnow-option>Enterprise</minnow-option>
-</minnow-select>
+<gs-select name="plan" disabled label="Plan">
+  <gs-option selected>Team</gs-option>
+  <gs-option>Enterprise</gs-option>
+</gs-select>
 ```
 
 ### Disabled option
@@ -165,13 +160,13 @@ clicking it does nothing.
 
 ```html
 <!-- example: disabled-option -->
-<div class="mn-stack mn-gap--1">
-  <minnow-select name="time" label="Delivery time">
-    <minnow-option>Morning</minnow-option>
-    <minnow-option disabled>Afternoon (full)</minnow-option>
-    <minnow-option>Evening</minnow-option>
-  </minnow-select>
-  <span class="mn-fg--subtle mn-text--sm">Tomorrow, 9 December</span>
+<div class="gs-stack gs-gap--1">
+  <gs-select name="time" label="Delivery time">
+    <gs-option>Morning</gs-option>
+    <gs-option disabled>Afternoon (full)</gs-option>
+    <gs-option>Evening</gs-option>
+  </gs-select>
+  <span class="gs-fg--subtle gs-text--sm">Tomorrow, 9 December</span>
 </div>
 ```
 
@@ -183,14 +178,14 @@ option.
 ```html
 <!-- example: form -->
 <form id="sel-form">
-  <minnow-select name="drink" label="Drink">
-    <minnow-option value="coffee">Coffee</minnow-option>
-    <minnow-option value="tea" selected>Tea</minnow-option>
-    <minnow-option value="water">Water</minnow-option>
-  </minnow-select>
+  <gs-select name="drink" label="Drink">
+    <gs-option value="coffee">Coffee</gs-option>
+    <gs-option value="tea" selected>Tea</gs-option>
+    <gs-option value="water">Water</gs-option>
+  </gs-select>
   <p>
-    <minnow-button type="submit">Order</minnow-button>
-    <minnow-button type="reset">Reset</minnow-button>
+    <gs-button type="submit">Order</gs-button>
+    <gs-button type="reset">Reset</gs-button>
   </p>
   <output id="sel-form-result"></output>
 </form>
@@ -224,10 +219,10 @@ When the purpose is clear from what is around the select (a table column, a tool
     <tr>
       <td>Ada</td>
       <td>
-        <minnow-select name="role-ada" label="Role for Ada" hide-label>
-          <minnow-option selected>Editor</minnow-option>
-          <minnow-option>Viewer</minnow-option>
-        </minnow-select>
+        <gs-select name="role-ada" label="Role for Ada" hide-label>
+          <gs-option selected>Editor</gs-option>
+          <gs-option>Viewer</gs-option>
+        </gs-select>
       </td>
     </tr>
   </tbody>
@@ -242,13 +237,13 @@ Set `value` to change the selection, and listen for `change` to react to the use
 
 ```html
 <!-- example: controlled -->
-<minnow-select id="sel-theme" name="theme" label="Theme">
-  <minnow-option value="light">Light</minnow-option>
-  <minnow-option value="dark">Dark</minnow-option>
-  <minnow-option value="system" selected>Match the system</minnow-option>
-</minnow-select>
+<gs-select id="sel-theme" name="theme" label="Theme">
+  <gs-option value="light">Light</gs-option>
+  <gs-option value="dark">Dark</gs-option>
+  <gs-option value="system" selected>Match the system</gs-option>
+</gs-select>
 <p>
-  <minnow-button id="sel-theme-dark">Use dark</minnow-button>
+  <gs-button id="sel-theme-dark">Use dark</gs-button>
   <span id="sel-theme-status">Current: system</span>
 </p>
 <script>
@@ -273,25 +268,25 @@ token covers. See `docs/guides/theming.md`.
 <!-- example: themed -->
 <style>
   .sel-rounded {
-    --minnow-select-radius: 1rem;
-    --minnow-select-border-color: #1c43b3;
-    --minnow-select-option-bg-active: #dce6fd;
-    --minnow-select-option-fg-active: #111d45;
-    --minnow-select-listbox-max-block-size: 10rem;
+    --gs-select-radius: 1rem;
+    --gs-select-border-color: #1c43b3;
+    --gs-select-option-bg-active: #dce6fd;
+    --gs-select-option-fg-active: #111d45;
+    --gs-select-listbox-max-block-size: 10rem;
   }
-  .sel-rounded minnow-select::part(trigger) {
+  .sel-rounded gs-select::part(trigger) {
     font-weight: 600;
   }
 </style>
 <div class="sel-rounded">
-  <minnow-select name="flavour" label="Flavour">
-    <minnow-option>Vanilla</minnow-option>
-    <minnow-option selected>Chocolate</minnow-option>
-    <minnow-option>Strawberry</minnow-option>
-    <minnow-option>Pistachio</minnow-option>
-    <minnow-option>Mango</minnow-option>
-    <minnow-option>Coffee</minnow-option>
-  </minnow-select>
+  <gs-select name="flavour" label="Flavour">
+    <gs-option>Vanilla</gs-option>
+    <gs-option selected>Chocolate</gs-option>
+    <gs-option>Strawberry</gs-option>
+    <gs-option>Pistachio</gs-option>
+    <gs-option>Mango</gs-option>
+    <gs-option>Coffee</gs-option>
+  </gs-select>
 </div>
 ```
 
@@ -317,14 +312,14 @@ complete reference. Summary:
 
 ### Events
 
-| Event                 | Type                       | Fired when                                                                                                                             |
-| --------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `input`               | `Event`, bubbles, composed | The user committed a different option.                                                                                                 |
-| `change`              | `Event`, bubbles           | After `input`. Not composed, like a native `change`.                                                                                   |
-| `minnow-before-open`  | `CustomEvent`, `{ open }`  | The user is about to open the list. Cancelable.                                                                                        |
-| `minnow-before-close` | `CustomEvent`, `{ open }`  | The user is about to close it. Cancelable, except when focus is leaving (Tab or clicking elsewhere); a canceled close commits nothing. |
-| `minnow-open`         | `CustomEvent`, `{ open }`  | The list is open, with the active option in view.                                                                                      |
-| `minnow-close`        | `CustomEvent`, `{ open }`  | The list is closed; after `input` and `change` when the value changed.                                                                 |
+| Event             | Type                       | Fired when                                                                                                                             |
+| ----------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `input`           | `Event`, bubbles, composed | The user committed a different option.                                                                                                 |
+| `change`          | `Event`, bubbles           | After `input`. Not composed, like a native `change`.                                                                                   |
+| `gs-before-open`  | `CustomEvent`, `{ open }`  | The user is about to open the list. Cancelable.                                                                                        |
+| `gs-before-close` | `CustomEvent`, `{ open }`  | The user is about to close it. Cancelable, except when focus is leaving (Tab or clicking elsewhere); a canceled close commits nothing. |
+| `gs-open`         | `CustomEvent`, `{ open }`  | The list is open, with the active option in view.                                                                                      |
+| `gs-close`        | `CustomEvent`, `{ open }`  | The list is closed; after `input` and `change` when the value changed.                                                                 |
 
 None of them fire for changes made in code, or when the user chooses the option that is already
 selected. Native `click`, `focus`, `blur`, and `keydown` pass through from the combobox.
@@ -333,7 +328,7 @@ selected. Native `click`, `focus`, `blur`, and `keydown` pass through from the c
 
 | Slot      | Description                                                                                                        |
 | --------- | ------------------------------------------------------------------------------------------------------------------ |
-| (default) | `<minnow-option>` elements. Other content is ignored.                                                              |
+| (default) | `<gs-option>` elements. Other content is ignored.                                                                  |
 | `label`   | Visible label, for markup; wins over the `label` attribute. Names the select; clicking it focuses without opening. |
 
 ### Parts
@@ -350,38 +345,38 @@ selected. Native `click`, `focus`, `blur`, and `keydown` pass through from the c
 
 ### CSS custom properties
 
-| Token                                    | Falls back to                                                                    |
-| ---------------------------------------- | -------------------------------------------------------------------------------- |
-| `--minnow-select-bg`                     | `--minnow-color-surface`                                                         |
-| `--minnow-select-fg`                     | `--minnow-color-text`                                                            |
-| `--minnow-select-border-color`           | `--minnow-color-border`                                                          |
-| `--minnow-select-border-color-hover`     | `--minnow-color-action-bg`                                                       |
-| `--minnow-select-border-width`           | `--minnow-border-width`                                                          |
-| `--minnow-select-radius`                 | `--minnow-radius-control`                                                        |
-| `--minnow-select-padding-inline`         | `--minnow-space-3`                                                               |
-| `--minnow-select-padding-block`          | `--minnow-space-1` (the combobox), `--minnow-space-2` (options)                  |
-| `--minnow-select-gap`                    | `--minnow-space-2`                                                               |
-| `--minnow-select-min-size`               | `--minnow-size-control-min` (the combobox), `--minnow-target-size-min` (options) |
-| `--minnow-select-icon-size`              | `--minnow-control-size`                                                          |
-| `--minnow-select-bg-disabled`            | `--minnow-color-disabled-bg`                                                     |
-| `--minnow-select-fg-disabled`            | `--minnow-color-disabled-fg`                                                     |
-| `--minnow-select-listbox-bg`             | `--minnow-color-surface`                                                         |
-| `--minnow-select-listbox-border-color`   | `--minnow-color-border-subtle`                                                   |
-| `--minnow-select-listbox-radius`         | `--minnow-radius-popup`                                                          |
-| `--minnow-select-listbox-padding`        | `--minnow-space-1`                                                               |
-| `--minnow-select-listbox-shadow`         | `--minnow-shadow-raised`                                                         |
-| `--minnow-select-listbox-max-block-size` | `--minnow-popup-max-block-size`                                                  |
-| `--minnow-select-listbox-offset`         | `--minnow-space-1`                                                               |
-| `--minnow-select-option-bg-active`       | `--minnow-color-action-bg`                                                       |
-| `--minnow-select-option-fg-active`       | `--minnow-color-action-fg`                                                       |
-| `--minnow-select-option-radius`          | `--minnow-radius-control`                                                        |
-| `--minnow-select-focus-ring-color`       | `--minnow-focus-ring-color`                                                      |
-| `--minnow-select-focus-ring-width`       | `--minnow-focus-ring-width`                                                      |
-| `--minnow-select-focus-ring-offset`      | `--minnow-focus-ring-offset`                                                     |
+| Token                                | Falls back to                                                            |
+| ------------------------------------ | ------------------------------------------------------------------------ |
+| `--gs-select-bg`                     | `--gs-color-surface`                                                     |
+| `--gs-select-fg`                     | `--gs-color-text`                                                        |
+| `--gs-select-border-color`           | `--gs-color-border`                                                      |
+| `--gs-select-border-color-hover`     | `--gs-color-action-bg`                                                   |
+| `--gs-select-border-width`           | `--gs-border-width`                                                      |
+| `--gs-select-radius`                 | `--gs-radius-control`                                                    |
+| `--gs-select-padding-inline`         | `--gs-space-3`                                                           |
+| `--gs-select-padding-block`          | `--gs-space-1` (the combobox), `--gs-space-2` (options)                  |
+| `--gs-select-gap`                    | `--gs-space-2`                                                           |
+| `--gs-select-min-size`               | `--gs-size-control-min` (the combobox), `--gs-target-size-min` (options) |
+| `--gs-select-icon-size`              | `--gs-control-size`                                                      |
+| `--gs-select-bg-disabled`            | `--gs-color-disabled-bg`                                                 |
+| `--gs-select-fg-disabled`            | `--gs-color-disabled-fg`                                                 |
+| `--gs-select-listbox-bg`             | `--gs-color-surface`                                                     |
+| `--gs-select-listbox-border-color`   | `--gs-color-border-subtle`                                               |
+| `--gs-select-listbox-radius`         | `--gs-radius-popup`                                                      |
+| `--gs-select-listbox-padding`        | `--gs-space-1`                                                           |
+| `--gs-select-listbox-shadow`         | `--gs-shadow-raised`                                                     |
+| `--gs-select-listbox-max-block-size` | `--gs-popup-max-block-size`                                              |
+| `--gs-select-listbox-offset`         | `--gs-space-1`                                                           |
+| `--gs-select-option-bg-active`       | `--gs-color-action-bg`                                                   |
+| `--gs-select-option-fg-active`       | `--gs-color-action-fg`                                                   |
+| `--gs-select-option-radius`          | `--gs-radius-control`                                                    |
+| `--gs-select-focus-ring-color`       | `--gs-focus-ring-color`                                                  |
+| `--gs-select-focus-ring-width`       | `--gs-focus-ring-width`                                                  |
+| `--gs-select-focus-ring-offset`      | `--gs-focus-ring-offset`                                                 |
 
 ## More API
 
-The generated API above covers `<minnow-select>`. Its methods and the `<minnow-option>` element:
+The generated API above covers `<gs-select>`. Its methods and the `<gs-option>` element:
 
 ### Methods
 
@@ -394,7 +389,7 @@ The generated API above covers `<minnow-select>`. Its methods and the `<minnow-o
 | `reportValidity()`           | Like `checkValidity()`, and also shows the browser's validation message next to the select.              |
 | `setCustomValidity(message)` | Sets a custom validation message; an empty string clears it.                                             |
 
-### `minnow-option`
+### `gs-option`
 
 | Property          | Attribute  | Type      | Default  | Description                                                                               |
 | ----------------- | ---------- | --------- | -------- | ----------------------------------------------------------------------------------------- |
@@ -421,9 +416,9 @@ The generated API above covers `<minnow-select>`. Its methods and the `<minnow-o
   active option, as in the APG example; Escape and clicking the select again do not.
 - **Name:** the visible label, from `label` or the `label` slot (the slot wins); `hide-label`
   hides it and keeps it as the name. An
-  `aria-label` or `aria-labelledby` on `<minnow-select>` itself is not used, and an external
+  `aria-label` or `aria-labelledby` on `<gs-select>` itself is not used, and an external
   `<label for>` focuses the select but does not name it.
-- **Descriptions:** a `<minnow-tooltip for>` describes the select. An `aria-describedby` on
+- **Descriptions:** a `<gs-tooltip for>` describes the select. An `aria-describedby` on
   the element itself is not used. With a tooltip and the list both open, the first Escape
   closes the tooltip and the second the list.
 - **Invalid:** the select is announced as invalid only after the user has chosen an option or
@@ -448,7 +443,7 @@ The generated API above covers `<minnow-select>`. Its methods and the `<minnow-o
 - **Safari, near the bottom of the window:** a long list opens downward in the space left,
   scrolling inside a short box, instead of opening upward where there is more room.
 - **Click listeners:** when the user clicks an option, `input` and `change` fire before your
-  `click` listeners on `<minnow-select>` see the click.
+  `click` listeners on `<gs-select>` see the click.
 - Not supported: `multiple`, option groups, `size`, rich content in options, and searching (use
   [Combobox](/components/combobox/)).
 
