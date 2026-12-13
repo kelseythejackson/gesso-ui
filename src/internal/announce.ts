@@ -1,13 +1,20 @@
 /**
  * Page-level screen reader announcements (docs/format-and-announce.spec.md, Part 2 and decisions
- * H–N): two visually hidden live regions in the light DOM, `role="status"` and `role="alert"`,
- * created on first use, kept in the topmost modal dialog while one is open. Public through
- * `gesso-ui/announce`.
+ * H–N): two visually hidden live regions in the light DOM, `role="status"` and `role="alert"`, in
+ * one `<div data-gs-announcer>` container. Public through `gesso-ui/announce`.
  *
- * Stage 3 scaffold: the API and its types. The regions, the clear-then-set reveal, replacing,
- * clearing after `clearAfter`, and following modal dialogs come in Stage 4.
+ * - Nothing exists until the first `announce()`. The container is created empty, and every message
+ *   is set two frames after its region is cleared, so the region is in the tree before its content
+ *   changes and a repeated message is read again (decision I; Alert's and Copy Button's rules).
+ * - A call made before the previous message was set replaces it (decision J); a set message is
+ *   cleared after `clearAfter` milliseconds (default 7000).
+ * - The container sits at the end of `<body>`, or in the topmost modal dialog while one is open,
+ *   since content outside a modal is inert (decision K, Toast's rule through `modal-layer.ts`). Both
+ *   regions are emptied before each move; `moveBefore()` is used where it exists.
+ * - Live regions in every engine; `ariaNotify()` waits for Stage 9 (decision H).
  */
-import type { GsLanguage } from './format.js';
+import { resolveLanguage, type GsLanguage } from './format.js';
+import { onModalLayerChange, topModalLayer } from './modal-layer.js';
 
 /** Options for `announce()`. */
 export interface GsAnnounceOptions {
@@ -22,6 +29,132 @@ export interface GsAnnounceOptions {
   clearAfter?: number;
 }
 
+/** How long a set message stays by default (decision J). */
+const DEFAULT_CLEAR_AFTER = 7000;
+
+interface Announcer {
+  container: HTMLElement;
+  polite: HTMLElement;
+  assertive: HTMLElement;
+  /** The modal dialog the container is in, or `null` at the end of `<body>`. */
+  layer: Element | null;
+}
+
+/** One announcer per document (an iframe's document gets its own). */
+const announcers = new WeakMap<Document, Announcer>();
+
+/** The message waiting for its two frames, if any: a later call replaces it (decision J). */
+let pending: { id: number; resolve: () => void } | null = null;
+let nextId = 0;
+/** Each region's `clearAfter` timer. */
+const clearTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
+let unsubscribe: (() => void) | null = null;
+
+/** The visually hidden technique (1px box, clipped), written through `element.style` (decision N). */
+function hide(el: HTMLElement): void {
+  Object.assign(el.style, {
+    position: 'absolute',
+    inlineSize: '1px',
+    blockSize: '1px',
+    margin: '-1px',
+    padding: '0',
+    border: '0',
+    overflow: 'hidden',
+    clipPath: 'inset(50%)',
+    whiteSpace: 'nowrap',
+  });
+}
+
+function createAnnouncer(doc: Document): Announcer {
+  const container = doc.createElement('div');
+  container.dataset.gsAnnouncer = '';
+  hide(container);
+  const polite = doc.createElement('div');
+  polite.setAttribute('role', 'status');
+  const assertive = doc.createElement('div');
+  assertive.setAttribute('role', 'alert');
+  container.append(polite, assertive);
+  doc.body.append(container);
+  return { container, polite, assertive, layer: null };
+}
+
+/** The document's announcer, created (or re-created after a page removed it) on demand. */
+function announcerFor(doc: Document): Announcer {
+  let announcer = announcers.get(doc);
+  if (!announcer || !announcer.container.isConnected) {
+    if (announcer) clearRegions(announcer);
+    announcer = createAnnouncer(doc);
+    announcers.set(doc, announcer);
+  }
+  if (doc === document) {
+    unsubscribe ??= onModalLayerChange(placeInLayer);
+    placeInLayer();
+  }
+  return announcer;
+}
+
+/** Empties both regions and stops their timers. */
+function clearRegions(announcer: Announcer): void {
+  for (const region of [announcer.polite, announcer.assertive]) {
+    clearTimeout(clearTimers.get(region));
+    clearTimers.delete(region);
+    region.textContent = '';
+  }
+}
+
+/** Moves `node` into `parent` before `before`, with `moveBefore()` where it exists. */
+function move(parent: Node, node: Node, before: Node | null): void {
+  const movable = parent as Node & { moveBefore?(node: Node, child: Node | null): void };
+  if (typeof movable.moveBefore === 'function') {
+    try {
+      movable.moveBefore(node, before);
+      return;
+    } catch {
+      // Fall through to an ordinary insert.
+    }
+  }
+  parent.insertBefore(node, before);
+}
+
+/**
+ * Puts the container in the topmost modal dialog, or back at the end of `<body>` (decision K).
+ * Called when a Gesso dialog opens or closes, when a native dialog the container is in closes,
+ * and on every `announce()` (a native dialog opened since can't tell the module).
+ */
+function placeInLayer(): void {
+  const announcer = announcers.get(document);
+  if (!announcer?.container.isConnected) return;
+  const target = topModalLayer();
+  const layer = target?.container ?? null;
+  if (layer === announcer.layer && (layer || announcer.container.parentNode === document.body)) {
+    return;
+  }
+  const { container } = announcer;
+  // A region moved with its text in it may be read again (Toast row).
+  clearRegions(announcer);
+  if (announcer.layer?.localName === 'dialog') {
+    announcer.layer.removeEventListener('close', placeInLayer);
+  }
+  if (target) {
+    if (target.slot) container.setAttribute('slot', target.slot);
+    else container.removeAttribute('slot');
+    move(target.container, container, null);
+    if (target.container.localName === 'dialog') {
+      target.container.addEventListener('close', placeInLayer);
+    }
+  } else {
+    container.removeAttribute('slot');
+    move(document.body, container, null);
+  }
+  announcer.layer = layer;
+}
+
+/** Ends the pending message, if any, resolving its promise. */
+function cancelPending(): void {
+  pending?.resolve();
+  pending = null;
+}
+
 /**
  * Has screen readers speak `message` without moving focus. Each call clears the region and sets
  * the message two frames later, so the same message is read again; a call made before the
@@ -32,12 +165,50 @@ export interface GsAnnounceOptions {
  * @returns A promise that resolves once the message is in the region, or a later call replaced it.
  */
 export function announce(message: string, options: GsAnnounceOptions = {}): Promise<void> {
-  void message;
-  void options;
-  return Promise.resolve();
+  const doc = options.lang instanceof Element ? options.lang.ownerDocument : document;
+  const announcer = announcerFor(doc);
+  const region = options.politeness === 'assertive' ? announcer.assertive : announcer.polite;
+  cancelPending();
+  clearTimeout(clearTimers.get(region));
+  clearTimers.delete(region);
+  region.textContent = '';
+  const text = String(message ?? '').trim();
+  if (!text) return Promise.resolve();
+
+  const lang = resolveLanguage(options.lang);
+  const clearAfter = options.clearAfter ?? DEFAULT_CLEAR_AFTER;
+  const id = ++nextId;
+  return new Promise<void>((resolve) => {
+    pending = { id, resolve };
+    const view = doc.defaultView ?? window;
+    view.requestAnimationFrame(() => {
+      view.requestAnimationFrame(() => {
+        if (pending?.id !== id) return;
+        pending = null;
+        // The region may have been replaced if the page removed the container meanwhile.
+        const live = announcerFor(doc);
+        const target = region === announcer.assertive ? live.assertive : live.polite;
+        if (lang) target.setAttribute('lang', lang);
+        else target.removeAttribute('lang');
+        target.textContent = text;
+        if (clearAfter > 0) {
+          clearTimers.set(
+            target,
+            setTimeout(() => {
+              clearTimers.delete(target);
+              if (target.textContent === text) target.textContent = '';
+            }, clearAfter),
+          );
+        }
+        resolve();
+      });
+    });
+  });
 }
 
 /** Empties both regions and cancels a message not yet set (a view whose message no longer applies). */
 export function clearAnnouncements(): void {
-  // Stage 4.
+  cancelPending();
+  const announcer = announcers.get(document);
+  if (announcer) clearRegions(announcer);
 }

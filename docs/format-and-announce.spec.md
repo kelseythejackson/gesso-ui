@@ -1,6 +1,6 @@
 # Format module and announcer specification
 
-**Status:** Stage 3 (scaffold) done 2026-12-13; Stage 4 next. Stage 2 approved 2026-12-13; Stage 2b not needed (nothing is drawn)
+**Status:** Stage 4 (semantics) done 2026-12-13; Stage 5 next. Stage 2 approved 2026-12-13; Stage 2b not needed (nothing is drawn)
 **Approval:** Kelsey Jackson, 2026-12-13, in chat: "Approve as drafted" (decisions A–N; reviewer questions 1–4 each the recommended option).
 **Backlog:** CLAUDE.md section 9, row 50; `docs/robustness-backlog.plan.md` F1 and F2.
 
@@ -479,6 +479,30 @@ API.
 - Checks: smoke tests in `src/internal/format.test.ts` and `src/internal/announce.test.ts`;
   `typecheck`, `lint`, `check:cdn`, `check:types`, and `check:package` pass (the package check
   imports and type-checks both entries); the full suite passed in Chromium, Firefox, and WebKit.
+
+**Stage 4 (semantics), 2026-12-13.**
+
+- Format: the language fallback (decision C: the tag's first subtag, then `<html lang>`, then the
+  browser's default, one warning per bad tag) and the cache (decision E: kind, language, and
+  options in sorted key order, `undefined` values ignored; 100 at most, least recently used
+  dropped) are built. A constructor that throws caches nothing.
+- Decision D, corrected by measurement: invalid options throw what `Intl` throws, which is
+  `TypeError` for a missing `currency` and `RangeError` for an unknown unit (all three engines).
+  The decision's intent is unchanged: nothing is caught. An invalid date throws `RangeError` when
+  formatted, after its (valid) formatter is cached.
+- Announce: the container, its `role="status"` and `role="alert"` regions, the two-frame reveal,
+  last-wins replacement, `clearAfter`, `lang` on every call, `element.style` hiding, re-creation
+  after a page removes the container, and following the topmost modal through the `layer` slot
+  or as a native dialog's child (emptied before each move) are built (decisions I–N).
+- Chromium's tree, read through CDP (measured 2026-12-13 against the CDN build): both regions are
+  exposed, not ignored, `live=polite` / `live=assertive`, `atomic=true`, with their text, at the
+  end of `<body>` and inside an open Gesso dialog. A `role="status"` left outside the open modal
+  isn't in the tree at all, which is why the container moves. Firefox's and WebKit's trees, and
+  the announcements themselves, are Stage 9 checks.
+- Tests: `src/internal/format.test.ts` and `src/internal/announce.test.ts` (32 tests: each kind
+  against `Intl` in the same engine, the fallback and warning, errors, the cache and its order,
+  the regions' DOM, reveal timing, replacement, clearing, language, both kinds of modal, and axe
+  in the body and in a dialog), passing in Chromium, Firefox, and WebKit; the full suite passes.
 
 ## Screen reader results
 
