@@ -4,10 +4,8 @@
 **Approval:** Kelsey Jackson, 2026-12-01, in chat: "Approve as drafted" (decisions A–J; F, Shift +
 Arrow, decided by Gesso's rules: not added).
 **Requested:** Kelsey Jackson, 2026-12-01, in chat ("build a image comparison component"), with
-four references: shadcn's [Comparison](https://www.shadcn.io/ui/comparison), ARC UI's
-[Image Compare](https://arcui.dev/docs/components/image-compare/), Shoelace's
-[Image Comparer](https://shoelace.style/components/image-comparer), and Web Awesome's
-[Comparison](https://webawesome.com/docs/components/comparison/). **Not in the backlog**
+references: shadcn's [Comparison](https://www.shadcn.io/ui/comparison) and ARC UI's
+[Image Compare](https://arcui.dev/docs/components/image-compare/). **Not in the backlog**
 (CLAUDE.md section 9): a new row is proposed under "Backlog placement" below.
 
 Items marked **verify** were not confirmed by
@@ -37,21 +35,17 @@ range: 0 shows only one version, 100 only the other.
   window, each with its own content and name; here there is one picture and nothing is resized.
   A focusable `separator` also has thinner screen reader support than `slider`
   (`window-splitter.spec.md`, flagged risks) and no native element.
-- What the references do (read 2026-12-01; Shoelace's and Web Awesome's source read, shadcn's and
-  ARC's docs only):
+- What the references do (read 2026-12-01; shadcn's and ARC's docs):
 
-| Library     | Focusable control                                            | Name                          | Keys                                               | Pointer                                    | Notable                                                                   |
-| ----------- | ------------------------------------------------------------ | ----------------------------- | -------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------- |
-| shadcn      | `slider` (Base UI), 0–100                                    | "Divider position" (override) | Arrows, Shift × 10, Page Up / Down × 10, Home, End | Drag anywhere, click jumps; a `hover` mode | Any content; layers take no pointer events; `touch-action: pan-y`         |
-| ARC UI      | `slider` on the handle                                       | `label` attribute             | Arrows, Shift × 10, Home, End                      | Drag anywhere                              | `orientation` (vertical); `before-label` / `after-label` corner captions  |
-| Shoelace    | `role="scrollbar"`, `aria-valuenow/min/max`, `aria-controls` | **None** (unnamed)            | Left / Right, Shift × 10, Home, End                | Drag the divider only; no click to jump    | `handle` slot; `clip-path: inset()` on the after layer; archived May 2026 |
-| Web Awesome | Same as Shoelace                                             | **None**                      | Same as Shoelace                                   | Drag the divider only (pointer events)     | `:state(dragging)`; native-named `change` event                           |
+| Library | Focusable control         | Name                          | Keys                                               | Pointer                                    | Notable                                                                  |
+| ------- | ------------------------- | ----------------------------- | -------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------ |
+| shadcn  | `slider` (Base UI), 0–100 | "Divider position" (override) | Arrows, Shift × 10, Page Up / Down × 10, Home, End | Drag anywhere, click jumps; a `hover` mode | Any content; layers take no pointer events; `touch-action: pan-y`        |
+| ARC UI  | `slider` on the handle    | `label` attribute             | Arrows, Shift × 10, Home, End                      | Drag anywhere                              | `orientation` (vertical); `before-label` / `after-label` corner captions |
 
-Common to all four: a 0–100 position defaulting to 50, before and after content from the
+Common to both: a 0–100 position defaulting to 50, before and after content from the
 author (alt text is the author's job), Home and End, right-to-left mirroring, and an event when
-the position changes. Gaps in two or more: no name, the wrong role (`scrollbar`), no
-`aria-valuetext`, no Page Up / Page Down, no click-to-jump (so dragging is the only pointer
-route, which WCAG 2.5.7 does not allow).
+the position changes. Gaps among them: no `aria-valuetext`, no Page Up / Page Down, no
+click-to-jump (so dragging is the only pointer route, which WCAG 2.5.7 does not allow).
 
 - **Native element:** none for the whole widget. For the control, `<input type="range">`
   (CLAUDE.md 3.2). What it does here (**measured** in all three engines):
@@ -75,14 +69,14 @@ route, which WCAG 2.5.7 does not allow).
 
 ## Deviations
 
-| Deviation                                            | Reason                                                                                                                                                  | Source / evidence                                    |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| No APG pattern; the control follows Slider           | None exists; the divider's position is a range value                                                                                                    | This section                                         |
-| A native range instead of `scrollbar` or `separator` | CLAUDE.md 3.2; touch screen readers adjust a native range (Slider's deviation); `scrollbar` means scrolling content, which this isn't                   | Shoelace / Web Awesome use `scrollbar`; **measured** |
-| No Shift + Arrow × 10                                | Not in APG's Slider keys, and CLAUDE.md 3.4 allows no extras without a reason; Page Up / Page Down already move 10 (three of four references use Shift) | Decision F                                           |
-| Page Up / Page Down implemented by Gesso             | As Slider: a larger step in every engine                                                                                                                | `rangeKeyDelta()`                                    |
-| Both versions stay in the accessibility tree         | The clipped part is still part of the picture; each version's alt text names it. Nothing is hidden from assistive technology by the divider             | Decision D                                           |
-| Vertical: Up Arrow moves the divider up (decreases)  | The divider moves the way the arrow points (decision E); APG's Up increases. The value text says what is shown either way                               | Decisions C, E                                       |
+| Deviation                                            | Reason                                                                                                                                                  | Source / evidence |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| No APG pattern; the control follows Slider           | None exists; the divider's position is a range value                                                                                                    | This section      |
+| A native range instead of `scrollbar` or `separator` | CLAUDE.md 3.2; touch screen readers adjust a native range (Slider's deviation); `scrollbar` means scrolling content, which this isn't                   | **measured**      |
+| No Shift + Arrow × 10                                | Not in APG's Slider keys, and CLAUDE.md 3.4 allows no extras without a reason; Page Up / Page Down already move 10 (three of four references use Shift) | Decision F        |
+| Page Up / Page Down implemented by Gesso             | As Slider: a larger step in every engine                                                                                                                | `rangeKeyDelta()` |
+| Both versions stay in the accessibility tree         | The clipped part is still part of the picture; each version's alt text names it. Nothing is hidden from assistive technology by the divider             | Decision D        |
+| Vertical: Up Arrow moves the divider up (decreases)  | The divider moves the way the arrow points (decision E); APG's Up increases. The value text says what is shown either way                               | Decisions C, E    |
 
 ## Roles, states, and properties
 
@@ -163,8 +157,8 @@ up. No Shift + Arrow (decision F).
 - The before and after versions are the author's light-DOM content in two slots; their own
   semantics (alt text) are untouched.
 - Not form-associated: the position isn't a form value (none of the references submits it).
-- Cross-tree relationships: none. No `aria-controls` (Shoelace's points at its own frame, which
-  adds nothing a screen reader uses).
+- Cross-tree relationships: none. No `aria-controls`: it would point at the component's own frame,
+  which adds nothing a screen reader uses.
 
 ## Stage 2 decisions (2026-12-01)
 
@@ -240,7 +234,7 @@ The term formats the percentages itself, so a translation controls the spacing (
 None for changes in code. Why not `gs-change` (section 6 gives native-shaped events to form
 controls): the comparison's control _is_ a native range, whose composed `input` already reaches
 the page, so a `gs-` pair would duplicate it; re-dispatching the range's `change` is what
-Slider does and what Web Awesome's comparison fires. The Stage 10 diff adds Comparison to section
+Slider does. The Stage 10 diff adds Comparison to section
 6's native-shaped events rule as the one control that isn't form-associated.
 
 ### Slots

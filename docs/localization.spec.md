@@ -40,12 +40,6 @@ messages (already in the browser's language), and value formatters that have no 
 
 ## How others do it
 
-- **Shoelace / Web Awesome:** a shared registry (`registerTranslation()`) of translation objects
-  keyed by language code (`$code`, `$name`, `$dir`, then terms; a term is a string or a function
-  for counts and parameters). Each element resolves its language from its own `lang`, then the
-  nearest ancestor's, then `<html lang>`, falling back from a region (`fr-CA`) to the language
-  (`fr`) to English, and re-renders when `<html lang>` changes. Translations ship as separate
-  modules.
 - **Spectrum Web Components:** language comes from the surrounding `<sp-theme lang>`.
 - **Material Web:** no registry; every string is an attribute.
 
@@ -53,7 +47,7 @@ messages (already in the browser's language), and value formatters that have no 
 
 Approved as drafted on 2026-12-01: each decision below is the recommended option (bold).
 
-- **A. A registry, Shoelace's shape.** **`registerTranslation(...translations)`, exported from
+- **A. A registry.** **`registerTranslation(...translations)`, exported from
   `gesso-ui` and `gesso-ui/localize`. A translation is an object: `$code` (a language tag, `fr` or
   `fr-CA`), `$name` (its own name, "Français"), then any of the terms in decision D.** Terms left
   out fall back (decision B). Registering a code again merges the new terms over the old.

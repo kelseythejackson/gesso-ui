@@ -155,7 +155,7 @@ Approved as drafted on 2026-12-02: each decision below is the recommended option
     (removing the attribute, or setting `undefined`, makes it indeterminate), and a read-only
     `indeterminate` getter says which. `<gs-progress>` alone is a spinner-like busy bar, as
     `<progress>` alone is.
-  - Alternative: a boolean `indeterminate` attribute that wins over `value` (Shoelace's choice):
+  - Alternative: a boolean `indeterminate` attribute that wins over `value`:
     explicit, but two ways to say one thing and unlike the native element.
 - **D. Naming.**
   - **Recommended:** the Labels rule (CLAUDE.md section 6): `label` attribute or `label` slot,
@@ -200,7 +200,7 @@ Approved as drafted on 2026-12-02: each decision below is the recommended option
   - **Recommended:** `gs-progress` in `src/components/progress/`, one element, `shape` attribute
     (`bar` | `ring`, default `bar`, reflects). `shape` is its own attribute, not a `variant` value
     (section 6, Variants: one attribute per axis; `variant` stays free for emphasis or tone later).
-  - Alternative: two elements, `gs-progress` and `gs-spinner` (Shoelace, Spectrum).
+  - Alternative: two elements, `gs-progress` and `gs-spinner` (as Spectrum does).
 
 ### Deviations
 

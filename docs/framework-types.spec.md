@@ -21,9 +21,8 @@ they ship (decision F).
   description), public properties, slots, parts, CSS properties, and events. **Only 4 of the 77
   events say their type**: the rest have a name and a description, so a generator can't tell
   `gs-open`'s `detail: { open }` from `gs-select`'s.
-- **What others ship:** Shoelace generates VS Code and JetBrains data and React wrappers from its
-  manifest; Burton Smith's `custom-element-*-integration` packages generate JSX, Vue, Svelte, Solid,
-  VS Code, and JetBrains data from any manifest.
+- **What others ship:** Burton Smith's `custom-element-*-integration` packages generate JSX, Vue,
+  Svelte, Solid, VS Code, and JetBrains data from any manifest.
 
 ## How each framework types a custom element
 

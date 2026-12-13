@@ -1,7 +1,7 @@
 # Format module and announcer specification
 
-**Status:** Stage 1 done 2026-12-13; Stage 2 (API) next
-**Approval:** <reviewer, date> <!-- required before Stage 3 -->
+**Status:** Stage 2 approved 2026-12-13; Stage 2b not needed (nothing is drawn); Stage 3 (scaffold) next
+**Approval:** Kelsey Jackson, 2026-12-13, in chat: "Approve as drafted" (decisions A–N; reviewer questions 1–4 each the recommended option).
 **Backlog:** CLAUDE.md section 9, row 50; `docs/robustness-backlog.plan.md` F1 and F2.
 
 Two modules, not elements: `gesso-ui/format` (locale-aware formatting) and `gesso-ui/announce`
@@ -272,7 +272,7 @@ need focus.
 
 ---
 
-## Open questions for Stage 2
+## Stage 1 open questions (answered in Part 3)
 
 1. **`ariaNotify()` or a live region.** Recommendation: a live region in every engine for now,
    with `ariaNotify()` behind a check that Stage 9 has confirmed it in NVDA, VoiceOver (macOS and
@@ -292,10 +292,175 @@ need focus.
 6. **Two quick messages.** Recommendation: the newer replaces the older if the older hasn't been
    set yet; otherwise each is set in turn a frame apart. Alternative: always replace.
 
-## Stage 1 readiness: 8/10
+---
 
-Native baseline, risks, and requirements are measured or cited; the API is open by design, and two
-platform questions (`ariaNotify()` in Safari, and in screen readers) can only be settled in Stage 9.
+# Part 3: Stage 2, the API
+
+Drafted and approved 2026-12-13. Each decision answers a Stage 1 open question or risk; letters
+are stable IDs for later amendments.
+
+## Decisions
+
+| ID  | Decision                                                                                                                                                                                                                                                           | Answers            |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
+| A   | One function per kind (`formatNumber`, `formatBytes`, `formatDate`, `formatRelativeTime`, `formatDuration`, `formatList`), each `(value, options?, lang?)`, with the options of the matching `Intl` constructor. Authors who know `Intl` already know the options  | Stage 1 question 3 |
+| B   | The language argument is optional and takes an element (its `lang`, an ancestor's across shadow roots, else `<html lang>`, as the locale registry decides) or a language tag. Without it, `<html lang>`                                                            | Question 4; gap 1  |
+| C   | A language `Intl` rejects falls back, in order: the tag without its region and extensions, then `<html lang>`, then the browser's default. It warns once per bad tag. A component's render never fails on an author's `lang` typo                                  | Gap 2              |
+| D   | Invalid options throw `RangeError`, as `Intl` does (a missing `currency`, an unknown unit). The mistake is in the author's code, and a fallback would print a wrong value quietly                                                                                  | Question 2         |
+| E   | Formatters are cached by kind, resolved language, and options in sorted key order; at most 100, the least recently used dropped first                                                                                                                              | Gap 3; two risks   |
+| F   | `formatBytes` uses decimal units (1 kB = 1,000 bytes) and long names below 1 kB ("512 bytes"), as File Upload does today, so File Upload's text doesn't change. `unitDisplay` and `maximumFractionDigits` pass through                                             | Duplication        |
+| G   | `formatRelativeTime` takes a value and a unit, as `Intl.RelativeTimeFormat` does. Choosing the unit from two dates belongs to Relative Time (#54), which will add it here if a second component needs it                                                           | Scope              |
+| H   | The announcer uses a live region in every engine. `ariaNotify()` isn't used until Stage 9 confirms it in NVDA, VoiceOver (macOS and iOS), and TalkBack; switching then changes no API                                                                              | Question 1         |
+| I   | `announce()` always clears the region, then sets the text two frames later (Alert's reveal, Copy Button's repeat rule), so a repeated message is read again                                                                                                        | Gap 3              |
+| J   | A call made before the previous message was set replaces it (last wins). Once set, a message stays until the next call or until `clearAfter` passes (default 7,000 ms, so stale text isn't found later by browsing). Callers join simultaneous messages themselves | Question 6         |
+| K   | The regions live in the light DOM: at the end of `<body>`, or in the topmost modal dialog while one is open (Toast's rule, `modal-layer.ts`). They are emptied before every move, and moved with `moveBefore()` where it exists                                    | Gap 2; Toast row   |
+| L   | The dialog base's package-internal `toasts` slot is renamed `layer` and takes both regions. Package-internal, so not a breaking change                                                                                                                             | Question 5         |
+| M   | Each region's `lang` is set on every call: the call's `lang` option, else the page's language, so a message is spoken in the language it is written in                                                                                                             | WCAG 3.1.2         |
+| N   | The regions are hidden with `element.style` (Link's rule), so they work under a Content Security Policy that blocks `style` attributes and can't be undone by page CSS                                                                                             | Link row           |
+
+## Semantics placement decision
+
+- **Format:** none. The functions return strings; the element showing them owns any semantics.
+- **Announce:** branch A's spirit with no host: two plain light-DOM elements the module creates
+  and owns, `<div role="status">` and `<div role="alert">`, inside one container
+  `<div data-gs-announcer>`. Not a custom element: nothing to register, and nothing a page
+  could style or misuse.
+- Why light DOM and not a shadow root: a live region in a shadow root may not be read by every
+  screen reader (Copy Button row, unverified), and a region at the top of the document's own tree
+  is the case every screen reader supports.
+- Accessible name: none needed (`status` and `alert` take no name).
+- Cross-tree relationships: none. No IDREFs.
+
+## API: `gesso-ui/format`
+
+Also exported from `gesso-ui`. Every function is synchronous, returns a string, and fires
+nothing. `GsLanguage` is `Element | string`.
+
+| Function             | Signature                                                                                                         | Returns  | Description                                                                                        |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `formatNumber`       | `(value: number \| bigint, options?: Intl.NumberFormatOptions, lang?: GsLanguage)`                                | `string` | Numbers, currency, percent, units, compact notation                                                |
+| `formatBytes`        | `(bytes: number, options?: GsBytesFormatOptions, lang?: GsLanguage)`                                              | `string` | A size in decimal units: "512 bytes", "2.4 MB" (decision F)                                        |
+| `formatDate`         | `(value: Date \| number \| string, options?: Intl.DateTimeFormatOptions, lang?: GsLanguage)`                      | `string` | A date, a time, or both; a string is read by `new Date()`, and an invalid date throws `RangeError` |
+| `formatRelativeTime` | `(value: number, unit: Intl.RelativeTimeFormatUnit, options?: Intl.RelativeTimeFormatOptions, lang?: GsLanguage)` | `string` | "in 3 days", "yesterday" (with `numeric: 'auto'`)                                                  |
+| `formatDuration`     | `(duration: GsDuration, options?: GsDurationFormatOptions, lang?: GsLanguage)`                                    | `string` | "1 hour, 5 minutes"                                                                                |
+| `formatList`         | `(items: Iterable<string>, options?: Intl.ListFormatOptions, lang?: GsLanguage)`                                  | `string` | "red, green, and blue"                                                                             |
+
+Types, exported:
+
+```ts
+export type GsLanguage = Element | string;
+
+export interface GsBytesFormatOptions {
+  /** How the unit is written above 1 kB. Default 'short' ("2.4 MB"); 'long' gives "2.4 megabytes". */
+  unitDisplay?: 'short' | 'long' | 'narrow';
+  /** Default 1 (0 below 1 kB, where the value is whole bytes). */
+  maximumFractionDigits?: number;
+}
+
+/** The fields `Intl.DurationFormat` accepts; at least one is required. */
+export interface GsDuration {
+  years?: number;
+  months?: number;
+  weeks?: number;
+  days?: number;
+  hours?: number;
+  minutes?: number;
+  seconds?: number;
+  milliseconds?: number;
+  microseconds?: number;
+  nanoseconds?: number;
+}
+
+/** `Intl.DurationFormat` options, declared here while the TypeScript lib target is ES2022. */
+export interface GsDurationFormatOptions {
+  style?: 'long' | 'short' | 'narrow' | 'digital';
+  // …each unit's display option, as in ECMA-402
+}
+```
+
+## API: `gesso-ui/announce`
+
+Also exported from `gesso-ui`.
+
+| Function             | Signature                                        | Returns         | Description                                                                                                         |
+| -------------------- | ------------------------------------------------ | --------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `announce`           | `(message: string, options?: GsAnnounceOptions)` | `Promise<void>` | Clears the region, then sets `message` two frames later; resolves once it is set (or when a later call replaces it) |
+| `clearAnnouncements` | `()`                                             | `void`          | Empties both regions and cancels a message not yet set (a page leaving a view whose message no longer applies)      |
+
+```ts
+export interface GsAnnounceOptions {
+  /** 'polite' (default, role="status") waits for speech to finish; 'assertive' (role="alert") interrupts: failures only. */
+  politeness?: 'polite' | 'assertive';
+  /** The message's language, an element or a tag (as `GsLanguage`). Default: the page's language. */
+  lang?: GsLanguage;
+  /** Milliseconds the message stays in the region once set. Default 7000; 0 keeps it until the next call. */
+  clearAfter?: number;
+}
+```
+
+`politeness` takes ARIA's `aria-live` words, which Toast's `assertive` attribute already uses. An
+empty or whitespace-only message only clears.
+
+## Events, slots, parts, tokens, and built-in text
+
+None, for both modules. They render nothing a page styles, show no built-in text (the announcer
+speaks only what it's given), and fire no events.
+
+## Lifecycle
+
+- **Format:** stateless apart from the cache (decision E). Formatting is done when called; a
+  component that formats in `render()` re-formats when `LocalizeController` re-renders it after a
+  `<html lang>` change. Pages re-format themselves (documented).
+- **Announce:** nothing exists until the first `announce()`. The first call creates the
+  container in the calling element's document (`document` by default), then sets the message two
+  frames later, so the region is in the tree before its content changes (Alert row). The module
+  listens to `onModalLayerChange()` only while a container exists. The container stays for the
+  page's life: regions removed and re-added would risk missed messages.
+- A page that removes the container (`document.body.innerHTML = …` in an app shell) gets a new
+  one on the next call: each call checks `isConnected`.
+
+## Browser support and progressive enhancement
+
+- `Intl` features used: measured in all three engines (Stage 1 table). `Intl.DurationFormat`
+  types aren't in TypeScript's ES2022 lib: the module declares the parts it uses (Stage 3).
+- `moveBefore()`: Chromium and Firefox; WebKit falls back to re-inserting the emptied region
+  (Toast row).
+- Without JavaScript: neither module does anything; formatted text a page needs without scripts
+  must be written into the markup.
+- CDN: `dist/cdn/format.js` and `dist/cdn/announce.js`, beside `localize.js`, for autoloader pages.
+
+## Considered and left out
+
+| Feature                                            | Why not                                                                                                                         |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| A single `format(value, { type })`                 | Hides which `Intl` options apply; one function per kind types each option set exactly (decision A)                              |
+| `formatDateRange`                                  | No component needs it yet; Calendar or Date Picker can add it                                                                   |
+| Binary units in `formatBytes` (KiB)                | File Upload's text uses decimal units; a `base` option can be added later without a break                                       |
+| Parsing formatted text                             | Formatted entry (A1) needs it and decides its own approach                                                                      |
+| A queue of announcements                           | Live regions read the last change; a queue would be read inconsistently (MDN, `ariaNotify`). Callers join messages (decision J) |
+| `ariaNotify()` now                                 | Not in WebKit (measured); screen reader support unknown (decision H)                                                            |
+| A visible announcement option                      | Toast is the visible notification; Alert is the visible message                                                                 |
+| A custom element (`<gs-announcer>`)                | Nothing for a page to configure in markup; a function works the same in every framework                                         |
+| Moving the ten components' own regions onto it now | No behavior change to gain in this row; each may move later with its own tests (robustness plan)                                |
+
+## Open questions for the reviewer
+
+1. **Decision H (live region now, `ariaNotify()` later).** Recommendation: approve. Alternative:
+   `ariaNotify()` where present from the start, accepting unverified screen reader support.
+2. **Decision D (invalid options throw).** Recommendation: approve. Alternative: warn once and
+   format with defaults.
+3. **Decision J's `clearAfter` default of 7,000 ms.** Recommendation: approve; long enough for a
+   sentence at slow speech rates, short enough that stale text isn't found later. Alternative:
+   0 (keep until the next message).
+4. **Root exports.** Recommendation: export both modules from `gesso-ui` as well as their own
+   entries, as `registerTranslation` is. Alternative: their own entries only, so a page importing
+   the root for types doesn't see them.
+
+## Spec readiness: 8/10
+
+Every API row is decided with a reason and the Stage 1 risks each have an owner; what remains
+open (`ariaNotify()` in Safari and in screen readers) can only be settled in Stage 9 and changes no
+API.
 
 ## Screen reader results
 

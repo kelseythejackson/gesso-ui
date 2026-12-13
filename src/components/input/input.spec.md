@@ -87,13 +87,12 @@ the exception says to drop the component; see Flagged risks for the two that dec
 
 ### Prior art
 
-Not re-read for this draft (**verify** all three).
+Not re-read for this draft (**verify** both).
 
-| Library     | Element                                         | Label / hint / error                                                        | Notes                                                                                                |
-| ----------- | ----------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Web Awesome | `<wa-input>`, form-associated, shadow `<input>` | `label` and `hint` attributes and slots; no built-in error message          | Clear and password-toggle buttons built in; `with-clear`, `password-toggle`                          |
-| Spectrum WC | `<sp-textfield>`                                | Label is a separate `<sp-field-label for>`; help text in a `help-text` slot | Invalid and valid states with icons                                                                  |
-| Material    | `<md-outlined-text-field>`                      | Floating label (`label`), `supporting-text`, `error-text`                   | Floating labels shrink into the border; low contrast and motion are common complaints of that design |
+| Library     | Element                    | Label / hint / error                                                        | Notes                                                                                                |
+| ----------- | -------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Spectrum WC | `<sp-textfield>`           | Label is a separate `<sp-field-label for>`; help text in a `help-text` slot | Invalid and valid states with icons                                                                  |
+| Material    | `<md-outlined-text-field>` | Floating label (`label`), `supporting-text`, `error-text`                   | Floating labels shrink into the border; low contrast and motion are common complaints of that design |
 
 ## Deviations
 
@@ -665,7 +664,7 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
 - **E. Show password.** **Built in for `type="password"`, on by default, `no-reveal` to turn it
   off**: a toggle button after the text (`aria-pressed`, named by `reveal-label`), which keeps
   focus and caret; Edge's own reveal button is hidden so there is one. Helps WCAG 3.3.8.
-  Alternative: opt-in (`reveal`), as Web Awesome does.
+  Alternative: opt-in (`reveal`).
 - **F. Search clear.** **For `type="search"`: hide the engines' ×, show Gesso's clear button
   while there's a value, and make Escape clear in every engine (only when not empty).** Clearing
   fires `input` then `change` and keeps focus in the field. Alternative: keep native chrome

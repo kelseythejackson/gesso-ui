@@ -35,12 +35,11 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 ### Prior art
 
 Copy buttons are common in docs sites, and most of them do not announce anything to screen
-readers. Of the component libraries, Web Awesome (formerly Shoelace) has `<wa-copy-button>`
-(cited from memory, **verify**):
+readers. Some component libraries offer one (cited from memory, **verify**):
 
 - `value` and `from` attributes. `from` takes an ID, plus `id[attr]` and `id.prop` forms.
 - Icon-only, with a tooltip showing "Copy", "Copied" or "Error".
-- `wa-copy` and `wa-error` events.
+- Events for a copy and for an error.
 
 Gesso keeps `value` and `from`, but leaves out the selector forms and the changing tooltip:
 

@@ -9,7 +9,7 @@ K–M, each the recommended option); decision J chosen earlier the same day as J
 gs-select event"). The CLAUDE.md changes are applied: section 3.1's no-APG list, section 6's
 initial-content event exception, and section 9 row 49. The section 5 row for unrendered items
 was added on 2026-12-06 from the Stage 4 measurements. Decision N (2026-12-05, in chat: "No
-built-in button, like Web Awesome") removes the rotation button and adds an exception to CLAUDE.md
+built-in button") removes the rotation button and adds an exception to CLAUDE.md
 section 3.6: with `autoplay`, the page provides the pause control (WCAG 2.2.2).
 **Requested:** 2026-12-05 (`/component-spec-audit random-content`; purpose chosen in chat: "Show
 one child at random"; then "add autoplay, entrance animations, modes and an event on first
