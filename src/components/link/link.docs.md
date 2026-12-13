@@ -1,6 +1,6 @@
 # Link
 
-`<minnow-link>` wraps your own `<a href>` and adds what a plain link doesn't do: it tells people
+`<gs-link>` wraps your own `<a href>` and adds what a plain link doesn't do: it tells people
 when a link opens a new tab, goes to another site, or downloads a file, and it marks the current
 page. It follows the [WAI-ARIA APG Link pattern](https://www.w3.org/WAI/ARIA/apg/patterns/link/),
 which recommends a native link. Your `<a>` stays a real link, in the page's own markup, so it works
@@ -12,28 +12,24 @@ Specification and design decisions: [`link.spec.md`](./link.spec.md).
 ```html
 <!-- example: hero -->
 <article
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-stack mn-gap--1">
+  <div class="gs-stack gs-gap--1">
     <strong>Getting started with Harbourline</strong>
-    <span class="mn-fg--subtle mn-text--sm">Help center · 4 min read</span>
+    <span class="gs-fg--subtle gs-text--sm">Help center · 4 min read</span>
   </div>
   <p>
-    Read the <minnow-link><a href="/get-started/">Get started guide</a></minnow-link
+    Read the <gs-link><a href="/get-started/">Get started guide</a></gs-link
     >, the
-    <minnow-link external
-      ><a href="https://example.org/harbour-bylaws">harbour bylaws</a></minnow-link
-    >, and the
-    <minnow-link><a href="https://github.com/" target="_blank">release notes</a></minnow-link
+    <gs-link external><a href="https://example.org/harbour-bylaws">harbour bylaws</a></gs-link
+    >, and the <gs-link><a href="https://github.com/" target="_blank">release notes</a></gs-link
     >, or get the
-    <minnow-link file-info="PDF, 2 MB"
-      ><a href="/price-list.pdf" download>price list</a></minnow-link
-    >
+    <gs-link file-info="PDF, 2 MB"><a href="/price-list.pdf" download>price list</a></gs-link>
     before you book your first berth.
   </p>
-  <p class="mn-fg--subtle mn-text--sm">
-    Questions? <minnow-link><a href="#">Contact the harbour office</a></minnow-link
+  <p class="gs-fg--subtle gs-text--sm">
+    Questions? <gs-link><a href="#">Contact the harbour office</a></gs-link
     >.
   </p>
 </article>
@@ -44,28 +40,28 @@ Specification and design decisions: [`link.spec.md`](./link.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/link'; // registers <minnow-link>
+import 'gesso/link'; // registers <gs-link>
 ```
 
 ```html
 <p>
-  Read the <minnow-link><a href="/docs/">documentation</a></minnow-link
+  Read the <gs-link><a href="/docs/">documentation</a></gs-link
   >.
 </p>
 ```
 
 - Put exactly one `<a href>` inside. Anything else (no link, or two) gets nothing added, and a
   console warning is logged once per page.
-- Write the link as usual: `href`, `target`, `download`, and `rel` are yours. Minnow writes only
+- Write the link as usual: `href`, `target`, `download`, and `rel` are yours. Gesso writes only
   `aria-current` (when you set `current`) and a hint at the end of the link (when one applies).
 
 ### Link or a plain `<a>`?
 
-- **Links in running text that only need to look like Minnow:** the
-  [prose utility](/utilities/) (`mn-prose`) already styles plain links with the same colors,
+- **Links in running text that only need to look like Gesso:** the
+  [prose utility](/utilities/) (`gs-prose`) already styles plain links with the same colors,
   underline, and focus ring.
 - **Links that open a new tab, go to another site, or download a file, or that mark the current
-  page:** `<minnow-link>`.
+  page:** `<gs-link>`.
 - **Something that does an action on this page:** a [Button](/components/button/), not a link.
 
 ### Plain HTML setup
@@ -83,20 +79,19 @@ Visited links change color.
 ```html
 <!-- example: default -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-stack mn-gap--1">
+  <div class="gs-stack gs-gap--1">
     <strong>Welcome aboard, Ada</strong>
-    <span class="mn-fg--subtle mn-text--sm">Your account is ready</span>
+    <span class="gs-fg--subtle gs-text--sm">Your account is ready</span>
   </div>
   <p>
     Start with the
-    <minnow-link><a href="/get-started/">Get started guide</a></minnow-link
-    >, then <minnow-link><a href="#">set up berth alerts</a></minnow-link> so you hear when a space
-    opens.
+    <gs-link><a href="/get-started/">Get started guide</a></gs-link
+    >, then <gs-link><a href="#">set up berth alerts</a></gs-link> so you hear when a space opens.
   </p>
-  <div><minnow-button variant="primary">Book a berth</minnow-button></div>
+  <div><gs-button variant="primary">Book a berth</gs-button></div>
 </section>
 ```
 
@@ -109,17 +104,17 @@ G201).
 ```html
 <!-- example: new-tab -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-stack mn-gap--1">
+  <div class="gs-stack gs-gap--1">
     <strong>What’s new</strong>
-    <span class="mn-fg--subtle mn-text--sm">Version 2.4 · 2 December</span>
+    <span class="gs-fg--subtle gs-text--sm">Version 2.4 · 2 December</span>
   </div>
   <p>
     Bookings can now be shared with your crew. See the
-    <minnow-link><a href="https://github.com/" target="_blank">release notes</a></minnow-link> for
-    what changed.
+    <gs-link><a href="https://github.com/" target="_blank">release notes</a></gs-link> for what
+    changed.
   </p>
 </section>
 ```
@@ -132,26 +127,25 @@ automatic, since what counts as "another site" is yours to decide.
 ```html
 <!-- example: external -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Tide times, Penzance</strong>
-  <ul class="mn-reset-list mn-stack mn-gap--2">
-    <li class="mn-split mn-align--center">
+  <ul class="gs-reset-list gs-stack gs-gap--2">
+    <li class="gs-split gs-align--center">
       <span>Today</span>
-      <span class="mn-fg--subtle mn-text--sm">High 06:12 · 4.8 m</span>
+      <span class="gs-fg--subtle gs-text--sm">High 06:12 · 4.8 m</span>
       <span>Low 12:31 · 0.9 m</span>
     </li>
-    <li class="mn-split mn-align--center">
+    <li class="gs-split gs-align--center">
       <span>Tomorrow</span>
-      <span class="mn-fg--subtle mn-text--sm">High 06:58 · 4.7 m</span>
+      <span class="gs-fg--subtle gs-text--sm">High 06:58 · 4.7 m</span>
       <span>Low 13:15 · 1.0 m</span>
     </li>
   </ul>
-  <p class="mn-fg--subtle mn-text--sm">
+  <p class="gs-fg--subtle gs-text--sm">
     Tide data from the
-    <minnow-link external
-      ><a href="https://www.admiralty.co.uk/">UK Hydrographic Office</a></minnow-link
+    <gs-link external><a href="https://www.admiralty.co.uk/">UK Hydrographic Office</a></gs-link
     >.
   </p>
 </section>
@@ -165,28 +159,27 @@ format and size, which is read after it: "Price list (download) (PDF, 2 MB)".
 ```html
 <!-- example: download -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Harbour fees</strong>
-  <ul class="mn-reset-list mn-stack mn-gap--2">
-    <li class="mn-split mn-align--center">
+  <ul class="gs-reset-list gs-stack gs-gap--2">
+    <li class="gs-split gs-align--center">
       <span>Overnight berth, up to 12 m</span>
-      <span class="mn-fg--subtle mn-text--sm">$120</span>
+      <span class="gs-fg--subtle gs-text--sm">$120</span>
     </li>
-    <li class="mn-split mn-align--center">
+    <li class="gs-split gs-align--center">
       <span>Shore power, per night</span>
-      <span class="mn-fg--subtle mn-text--sm">$8</span>
+      <span class="gs-fg--subtle gs-text--sm">$8</span>
     </li>
-    <li class="mn-split mn-align--center">
+    <li class="gs-split gs-align--center">
       <span>Fuel dock</span>
-      <span class="mn-fg--subtle mn-text--sm">Market rate</span>
+      <span class="gs-fg--subtle gs-text--sm">Market rate</span>
     </li>
   </ul>
   <p>
     Get the full
-    <minnow-link file-info="PDF, 2 MB"
-      ><a href="/price-list.pdf" download>price list</a></minnow-link
+    <gs-link file-info="PDF, 2 MB"><a href="/price-list.pdf" download>price list</a></gs-link
     >.
   </p>
 </section>
@@ -203,24 +196,24 @@ trailing slash, the query, and the hash), and checks again on Back, Forward, and
 ```html
 <!-- example: current -->
 <div
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-split mn-align--center">
+  <div class="gs-split gs-align--center">
     <strong>Harbourline</strong>
     <nav aria-label="Harbourline">
-      <ul class="mn-cluster mn-gap--4 mn-reset-list" role="list">
+      <ul class="gs-cluster gs-gap--4 gs-reset-list" role="list">
         <li>
-          <minnow-link current="auto"><a href="/components/link/">Berths</a></minnow-link>
+          <gs-link current="auto"><a href="/components/link/">Berths</a></gs-link>
         </li>
         <li>
-          <minnow-link current="auto"><a href="/components/button/">Services</a></minnow-link>
+          <gs-link current="auto"><a href="/components/button/">Services</a></gs-link>
         </li>
         <li>
-          <minnow-link current="auto"><a href="/components/breadcrumb/">Weather</a></minnow-link>
+          <gs-link current="auto"><a href="/components/breadcrumb/">Weather</a></gs-link>
         </li>
         <li>
-          <minnow-link current="auto"><a href="/components/pagination/">Account</a></minnow-link>
+          <gs-link current="auto"><a href="/components/pagination/">Account</a></gs-link>
         </li>
       </ul>
     </nav>
@@ -240,8 +233,8 @@ it would change this page's address):
 
 ```js
 router.afterEach(async () => {
-  await customElements.whenDefined('minnow-link');
-  for (const link of document.querySelectorAll('nav minnow-link[current="auto"]')) {
+  await customElements.whenDefined('gs-link');
+  for (const link of document.querySelectorAll('nav gs-link[current="auto"]')) {
     link.checkCurrent();
   }
 });
@@ -252,19 +245,19 @@ page; mark those with `current` yourself.
 
 ### Translated hints
 
-The hints follow the page's language: register a translation once ([Translating Minnow](/localization/)),
+The hints follow the page's language: register a translation once ([Translating Gesso](/localization/)),
 or set `new-tab-label`, `external-label`, or `download-label` on one link.
 
 ```html
 <!-- example: labels -->
 <p lang="fr">
   Lisez les
-  <minnow-link new-tab-label="(s’ouvre dans un nouvel onglet)"
-    ><a href="https://github.com/" target="_blank">notes de version</a></minnow-link
+  <gs-link new-tab-label="(s’ouvre dans un nouvel onglet)"
+    ><a href="https://github.com/" target="_blank">notes de version</a></gs-link
   >
   ou téléchargez le
-  <minnow-link download-label="(téléchargement)" file-info="PDF, 2 Mo"
-    ><a href="/guide.pdf" download>guide</a></minnow-link
+  <gs-link download-label="(téléchargement)" file-info="PDF, 2 Mo"
+    ><a href="/guide.pdf" download>guide</a></gs-link
   >.
 </p>
 ```
@@ -277,15 +270,15 @@ Set component tokens on the link or any ancestor.
 <!-- example: themed -->
 <style>
   .link-themed {
-    --minnow-link-color: #1c43b3;
-    --minnow-link-color-hover: #111d45;
-    --minnow-link-underline-thickness: 2px;
-    --minnow-link-underline-offset: 0.3em;
+    --gs-link-color: #1c43b3;
+    --gs-link-color-hover: #111d45;
+    --gs-link-underline-thickness: 2px;
+    --gs-link-underline-offset: 0.3em;
   }
 </style>
 <p class="link-themed">
-  A <minnow-link><a href="/theming/guide/">themed link</a></minnow-link> and one that
-  <minnow-link><a href="https://github.com/" target="_blank">opens a new tab</a></minnow-link
+  A <gs-link><a href="/theming/guide/">themed link</a></gs-link> and one that
+  <gs-link><a href="https://github.com/" target="_blank">opens a new tab</a></gs-link
   >.
 </p>
 ```
@@ -294,7 +287,7 @@ When you change colors, check that links meet 4.5:1 against the background and t
 
 ## Keyboard
 
-A `<minnow-link>` adds no keys: its link is an ordinary link.
+A `<gs-link>` adds no keys: its link is an ordinary link.
 
 | Key                                  | Action                                                           |
 | ------------------------------------ | ---------------------------------------------------------------- |
@@ -325,20 +318,20 @@ Slot: the default slot holds your `<a href>`. Part: `base` (the inline wrapper).
 
 ### CSS custom properties
 
-| Token                                     | Falls back to                         |
-| ----------------------------------------- | ------------------------------------- |
-| `--minnow-link-color`                     | `--minnow-color-link`                 |
-| `--minnow-link-color-visited`             | `--minnow-color-link-visited`         |
-| `--minnow-link-color-hover`               | `--minnow-color-link`                 |
-| `--minnow-link-color-current`             | `--minnow-color-text`                 |
-| `--minnow-link-underline-thickness`       | `--minnow-border-width`               |
-| `--minnow-link-underline-thickness-hover` | `--minnow-focus-ring-width`           |
-| `--minnow-link-underline-offset`          | `--minnow-space-1`                    |
-| `--minnow-link-icon-size`                 | `--minnow-size-icon-inline` (0.875em) |
-| `--minnow-link-icon-gap`                  | `--minnow-space-icon-inline` (0.25em) |
-| `--minnow-link-focus-ring-color`          | `--minnow-focus-ring-color`           |
-| `--minnow-link-focus-ring-width`          | `--minnow-focus-ring-width`           |
-| `--minnow-link-focus-ring-offset`         | `--minnow-focus-ring-offset`          |
+| Token                                 | Falls back to                     |
+| ------------------------------------- | --------------------------------- |
+| `--gs-link-color`                     | `--gs-color-link`                 |
+| `--gs-link-color-visited`             | `--gs-color-link-visited`         |
+| `--gs-link-color-hover`               | `--gs-color-link`                 |
+| `--gs-link-color-current`             | `--gs-color-text`                 |
+| `--gs-link-underline-thickness`       | `--gs-border-width`               |
+| `--gs-link-underline-thickness-hover` | `--gs-focus-ring-width`           |
+| `--gs-link-underline-offset`          | `--gs-space-1`                    |
+| `--gs-link-icon-size`                 | `--gs-size-icon-inline` (0.875em) |
+| `--gs-link-icon-gap`                  | `--gs-space-icon-inline` (0.25em) |
+| `--gs-link-focus-ring-color`          | `--gs-focus-ring-color`           |
+| `--gs-link-focus-ring-width`          | `--gs-focus-ring-width`           |
+| `--gs-link-focus-ring-offset`         | `--gs-focus-ring-offset`          |
 
 Your page's own CSS for the `<a>` wins over these styles.
 
@@ -357,7 +350,7 @@ Your page's own CSS for the `<a>` wins over these styles.
 
 ## Known limits
 
-- One `<a href>` per `<minnow-link>`.
+- One `<a href>` per `<gs-link>`.
 - The underline stops before the icon.
 - `current="auto"` compares the address only; for "this section" matching (a parent page of the
   current one), set `current` yourself.

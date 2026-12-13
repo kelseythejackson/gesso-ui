@@ -2,122 +2,101 @@ import { css } from 'lit';
 import { textFieldStyles } from '../../internal/text-field.styles.js';
 
 /**
- * Styles for minnow-spinbutton. The field's layout, states, focus, forced colors, and motion are
+ * Styles for gs-spinbutton. The field's layout, states, focus, forced colors, and motion are
  * the shared text field's (`src/internal/text-field.styles.ts`, shared with Input). Its tokens
  * fall back to Input's, then Input's semantic fallbacks (spec, decision L), so a theme for Input
- * covers this field too. Spinbutton adds: the field's width (`--minnow-size-spinbutton`), the
+ * covers this field too. Spinbutton adds: the field's width (`--gs-size-spinbutton`), the
  * engines' spin arrows hidden, the number centered in tabular figures, and the − / + buttons in
  * the text color (unavailable ones in the disabled color). In right-to-left the − button is on
  * the right, at the inline start.
  */
 const tokens = css`
   :host {
-    --_gap: var(--minnow-spinbutton-gap, var(--minnow-input-gap, var(--minnow-space-2)));
-    --_fg: var(--minnow-spinbutton-fg, var(--minnow-input-fg, var(--minnow-color-text)));
-    --_bg: var(--minnow-spinbutton-bg, var(--minnow-input-bg, var(--minnow-color-surface)));
+    --_gap: var(--gs-spinbutton-gap, var(--gs-input-gap, var(--gs-space-2)));
+    --_fg: var(--gs-spinbutton-fg, var(--gs-input-fg, var(--gs-color-text)));
+    --_bg: var(--gs-spinbutton-bg, var(--gs-input-bg, var(--gs-color-surface)));
     --_bg-readonly: var(
-      --minnow-spinbutton-bg-readonly,
-      var(--minnow-input-bg-readonly, var(--minnow-color-surface-raised))
+      --gs-spinbutton-bg-readonly,
+      var(--gs-input-bg-readonly, var(--gs-color-surface-raised))
     );
     --_bg-disabled: var(
-      --minnow-spinbutton-bg-disabled,
-      var(--minnow-input-bg-disabled, var(--minnow-color-disabled-bg))
+      --gs-spinbutton-bg-disabled,
+      var(--gs-input-bg-disabled, var(--gs-color-disabled-bg))
     );
     --_fg-disabled: var(
-      --minnow-spinbutton-fg-disabled,
-      var(--minnow-input-fg-disabled, var(--minnow-color-disabled-fg))
+      --gs-spinbutton-fg-disabled,
+      var(--gs-input-fg-disabled, var(--gs-color-disabled-fg))
     );
     --_placeholder-fg: var(
-      --minnow-spinbutton-placeholder-fg,
-      var(--minnow-input-placeholder-fg, var(--minnow-color-text-subtle))
+      --gs-spinbutton-placeholder-fg,
+      var(--gs-input-placeholder-fg, var(--gs-color-text-subtle))
     );
-    --_hint-fg: var(
-      --minnow-spinbutton-hint-fg,
-      var(--minnow-input-hint-fg, var(--minnow-color-text-subtle))
-    );
+    --_hint-fg: var(--gs-spinbutton-hint-fg, var(--gs-input-hint-fg, var(--gs-color-text-subtle)));
     --_error-fg: var(
-      --minnow-spinbutton-error-fg,
-      var(--minnow-input-error-fg, var(--minnow-color-danger-icon))
+      --gs-spinbutton-error-fg,
+      var(--gs-input-error-fg, var(--gs-color-danger-icon))
     );
     --_border-width: var(
-      --minnow-spinbutton-border-width,
-      var(--minnow-input-border-width, var(--minnow-border-width))
+      --gs-spinbutton-border-width,
+      var(--gs-input-border-width, var(--gs-border-width))
     );
     --_border-color: var(
-      --minnow-spinbutton-border-color,
-      var(--minnow-input-border-color, var(--minnow-color-border))
+      --gs-spinbutton-border-color,
+      var(--gs-input-border-color, var(--gs-color-border))
     );
     --_border-color-hover: var(
-      --minnow-spinbutton-border-color-hover,
-      var(--minnow-input-border-color-hover, var(--minnow-color-action-bg))
+      --gs-spinbutton-border-color-hover,
+      var(--gs-input-border-color-hover, var(--gs-color-action-bg))
     );
     --_border-color-invalid: var(
-      --minnow-spinbutton-border-color-invalid,
-      var(--minnow-input-border-color-invalid, var(--minnow-color-danger-border))
+      --gs-spinbutton-border-color-invalid,
+      var(--gs-input-border-color-invalid, var(--gs-color-danger-border))
     );
-    --_radius: var(
-      --minnow-spinbutton-radius,
-      var(--minnow-input-radius, var(--minnow-radius-control))
-    );
+    --_radius: var(--gs-spinbutton-radius, var(--gs-input-radius, var(--gs-radius-control)));
     /* The buttons inside the field (clear, show password, step) are 6px buttons until a theme
        sets the field's own radius; then they follow it. */
-    --_button-radius: var(
-      --minnow-spinbutton-radius,
-      var(--minnow-input-radius, var(--minnow-radius-button))
-    );
+    --_button-radius: var(--gs-spinbutton-radius, var(--gs-input-radius, var(--gs-radius-button)));
     --_padding-inline: var(
-      --minnow-spinbutton-padding-inline,
-      var(--minnow-input-padding-inline, var(--minnow-space-3))
+      --gs-spinbutton-padding-inline,
+      var(--gs-input-padding-inline, var(--gs-space-3))
     );
     --_padding-block: var(
-      --minnow-spinbutton-padding-block,
-      var(--minnow-input-padding-block, var(--minnow-space-1))
+      --gs-spinbutton-padding-block,
+      var(--gs-input-padding-block, var(--gs-space-1))
     );
-    --_min-size: var(
-      --minnow-spinbutton-min-size,
-      var(--minnow-input-min-size, var(--minnow-target-size-min))
-    );
+    --_min-size: var(--gs-spinbutton-min-size, var(--gs-input-min-size, var(--gs-target-size-min)));
     --_control-min-size: var(
-      --minnow-spinbutton-min-size,
-      var(--minnow-input-min-size, var(--minnow-size-control-min))
+      --gs-spinbutton-min-size,
+      var(--gs-input-min-size, var(--gs-size-control-min))
     );
-    --_font-size: var(
-      --minnow-spinbutton-font-size,
-      var(--minnow-input-font-size, var(--minnow-font-size-md))
-    );
-    --_icon-size: var(
-      --minnow-spinbutton-icon-size,
-      var(--minnow-input-icon-size, var(--minnow-control-size))
-    );
+    --_font-size: var(--gs-spinbutton-font-size, var(--gs-input-font-size, var(--gs-font-size-md)));
+    --_icon-size: var(--gs-spinbutton-icon-size, var(--gs-input-icon-size, var(--gs-control-size)));
     --_button-bg-hover: var(
-      --minnow-spinbutton-button-bg-hover,
-      var(--minnow-input-button-bg-hover, var(--minnow-color-surface-hover))
+      --gs-spinbutton-button-bg-hover,
+      var(--gs-input-button-bg-hover, var(--gs-color-surface-hover))
     );
     --_ring-color: var(
-      --minnow-spinbutton-focus-ring-color,
-      var(--minnow-input-focus-ring-color, var(--minnow-focus-ring-color))
+      --gs-spinbutton-focus-ring-color,
+      var(--gs-input-focus-ring-color, var(--gs-focus-ring-color))
     );
     --_ring-width: var(
-      --minnow-spinbutton-focus-ring-width,
-      var(--minnow-input-focus-ring-width, var(--minnow-focus-ring-width))
+      --gs-spinbutton-focus-ring-width,
+      var(--gs-input-focus-ring-width, var(--gs-focus-ring-width))
     );
     --_ring-offset: var(
-      --minnow-spinbutton-focus-ring-offset,
-      var(--minnow-input-focus-ring-offset, var(--minnow-focus-ring-offset))
+      --gs-spinbutton-focus-ring-offset,
+      var(--gs-input-focus-ring-offset, var(--gs-focus-ring-offset))
     );
-    --_button-fg: var(
-      --minnow-spinbutton-button-fg,
-      var(--minnow-input-fg, var(--minnow-color-text))
-    );
+    --_button-fg: var(--gs-spinbutton-button-fg, var(--gs-input-fg, var(--gs-color-text)));
   }
 `;
 
 const own = css`
-  /* The engines' own spin arrows are hidden: Minnow draws named buttons (decision E). */
+  /* The engines' own spin arrows are hidden: Gesso draws named buttons (decision E). */
   [part='input']::-webkit-inner-spin-button,
   [part='input']::-webkit-outer-spin-button {
     appearance: none;
-    margin: var(--minnow-space-0);
+    margin: var(--gs-space-0);
   }
 
   [part='input'] {
@@ -129,7 +108,7 @@ const own = css`
   /* The field keeps a number's width (a few digits and both buttons), never wider than its
      container; the label and hint above and below it keep the full width. */
   [part='field'] {
-    inline-size: var(--minnow-spinbutton-inline-size, var(--minnow-size-spinbutton));
+    inline-size: var(--gs-spinbutton-inline-size, var(--gs-size-spinbutton));
     max-inline-size: 100%;
   }
 
@@ -148,7 +127,7 @@ const own = css`
      the input (spinbutton.ts, render). */
   [part='decrement-button'] {
     order: -2;
-    margin-inline-start: calc(-1 * var(--minnow-space-1));
+    margin-inline-start: calc(-1 * var(--gs-space-1));
   }
 
   [part='start'] {
@@ -156,7 +135,7 @@ const own = css`
   }
 
   [part='increment-button'] {
-    margin-inline-end: calc(-1 * var(--minnow-space-1));
+    margin-inline-end: calc(-1 * var(--gs-space-1));
   }
 
   @media (forced-colors: active) {

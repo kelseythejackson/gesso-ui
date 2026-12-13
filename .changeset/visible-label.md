@@ -1,5 +1,5 @@
 ---
-'minnow': minor
+'gesso': minor
 ---
 
 **Breaking:** in Input, Spinbutton, Select, Slider, Multi-Thumb Slider, Meter, Checkbox, and

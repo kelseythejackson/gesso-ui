@@ -1,4 +1,4 @@
-# `minnow-command-palette` specification
+# `gs-command-palette` specification
 
 **Status:** Stage 2 approved 2026-12-08 (Stage 1 decided **component**, decision A); Stage 2b drafted 2026-12-08 (`command-palette.visual.md`, Figma "Command Palette – spec mockup"), approved 2026-12-08 with amendments V1–V3; CLAUDE.md updated per decision N on 2026-12-08; Stage 3 (scaffold) done 2026-12-08; Stage 4 (semantics) done 2026-12-08 with amendment S1; Stage 5 (keyboard and focus) done 2026-12-08; Stage 6 (styling) done 2026-12-08; Stage 7 (tests) done 2026-12-08; Stage 8 (docs) done 2026-12-08; Stage 9 (cross-browser and screen readers) next
 **Approval:** Kelsey Jackson, 2026-12-08, in chat: "Approve as drafted" (decisions A–N, each the
@@ -24,8 +24,8 @@ Stage 1 decides component or documented composition" (CLAUDE.md section 9, `docs
 
 |                 |                                                                                                                                                  |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Element         | `minnow-command-palette`; sub-elements `minnow-command-palette-item`, `minnow-command-palette-group`                                             |
-| Class           | `MinnowCommandPalette` (`MinnowCommandPaletteItem`, `MinnowCommandPaletteGroup`)                                                                 |
+| Element         | `gs-command-palette`; sub-elements `gs-command-palette-item`, `gs-command-palette-group`                                                         |
+| Class           | `GsCommandPalette` (`GsCommandPaletteItem`, `GsCommandPaletteGroup`)                                                                             |
 | APG pattern     | [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) inside a [Dialog (Modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) |
 | Native element  | none for the combobox part (`<input list>` can't be styled or extended; combobox.spec.md); `<dialog>` for the modal                              |
 | Form-associated | No                                                                                                                                               |
@@ -53,17 +53,17 @@ any action in an app, and lets everyone find an action by name instead of by whe
 
 ## Stage 1: component or documented composition
 
-The backlog left this open. The composition `<minnow-dialog>` + `<minnow-combobox>` was checked
+The backlog left this open. The composition `<gs-dialog>` + `<gs-combobox>` was checked
 against what a palette needs, from the approved specs and the code:
 
-| Need                                                                       | `<minnow-dialog>` + `<minnow-combobox>` (approved behavior)                                                                                             | Covered? |
+| Need                                                                       | `<gs-dialog>` + `<gs-combobox>` (approved behavior)                                                                                                     | Covered? |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | The list sits in the dialog, under the field, and the dialog grows with it | The list is a `popover="manual"` placed by `anchored-popup.ts` over the dialog, capped at the popup height (combobox.spec.md decisions A, R; from code) | No       |
 | Every command shows as soon as it opens                                    | The list never opens on focus; it opens on typing or Down (decision H)                                                                                  | No       |
-| Enter runs the highlighted command and the palette closes                  | Enter puts the option's text in the field and closes the list only (decisions D, E); the page would close the dialog from `minnow-select`               | Partly   |
+| Enter runs the highlighted command and the palette closes                  | Enter puts the option's text in the field and closes the list only (decisions D, E); the page would close the dialog from `gs-select`                   | Partly   |
 | The first match is ready for Enter                                         | Yes, with `auto-select`                                                                                                                                 | Yes      |
 | One Escape closes the palette                                              | Escape closes the list, then clears the text, then the dialog closes: up to three presses (decision F; tested in a modal `<dialog>`)                    | No       |
-| Commands with an icon, a description, and a shortcut hint                  | `minnow-option` is text only (select.spec.md decision C)                                                                                                | No       |
+| Commands with an icon, a description, and a shortcut hint                  | `gs-option` is text only (select.spec.md decision C)                                                                                                    | No       |
 | Not a form value                                                           | Combobox is form-associated and validates (`restrict`, `required`); harmless but noise                                                                  | Partly   |
 | Results count announced                                                    | Yes (decision J)                                                                                                                                        | Yes      |
 | Filtering by words and by hidden keywords                                  | Word-start filter, yes; keywords would need a custom `filter` reading data attributes                                                                   | Partly   |
@@ -99,27 +99,27 @@ Combobox's filter, status, and active-option code; it adds the inline list and r
 
 ## Roles, states, and properties
 
-| Item               | Value(s)                                                                                                                             | Set on                                                                                           | Driven by                     | APG requirement                  |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ----------------------------- | -------------------------------- |
-| Dialog             | `dialog`, modal                                                                                                                      | Shadow `<dialog part="dialog">`, `showModal()`                                                   | `open`                        | Dialog                           |
-| Dialog name        | `label`, else the `commandPalette` term ("Command palette")                                                                          | Shadow `<dialog aria-label>`                                                                     | `label` (decision D)          | Dialog: required                 |
-| Combobox           | `combobox` on a native `<input type="text">`                                                                                         | Shadow `<input part="input">`                                                                    | always                        | Combobox: required               |
-| Combobox name      | the dialog's name (`label` or the term); the placeholder is never the name                                                           | Shadow `<label>` (visually hidden unless `show-label`) with `for`                                | `label` / term                | Combobox: required               |
-| Expanded           | `aria-expanded="true"`                                                                                                               | Input                                                                                            | always true while open        | Required                         |
-| Popup              | `aria-controls` the listbox                                                                                                          | Input → shadow listbox (same tree, ID)                                                           | always                        | Required                         |
-| Autocomplete       | `aria-autocomplete="list"`                                                                                                           | Input                                                                                            | always (no inline completion) | Required for list                |
-| Active option      | `ariaActiveDescendantElement` = the active item host; DOM focus stays in the input                                                   | Input (element reflection, pointing at a light-DOM item: an ancestor tree)                       | arrows, typing (first match)  | Required                         |
-| Listbox            | `listbox`, named like the combobox                                                                                                   | Shadow `<div part="listbox" role="listbox" aria-labelledby>` around the default slot             | always                        | Required                         |
-| Option             | `option`                                                                                                                             | Each `minnow-command-palette-item` host, `internals.role`                                        | always                        | Required                         |
-| Option name        | every visible part, comma-separated: the default slot, the `description` slot, the `end` slot ("Open file, Browse the disk, Ctrl O") | Item `internals.ariaLabel` (amendment S1)                                                        | content                       | Required                         |
-| Option description | none: the description is part of the name (amendment S1), so it isn't read twice                                                     | —                                                                                                | —                             | Optional                         |
-| Selected           | `aria-selected="true"` on the active item only                                                                                       | Item `internals.ariaSelected`                                                                    | active item                   | Required (APG examples)          |
-| Disabled           | `aria-disabled="true"`                                                                                                               | Item `internals.ariaDisabled`; also through a disabled group                                     | `disabled`                    | Listbox                          |
-| Shortcut           | `aria-keyshortcuts`                                                                                                                  | Item `internals.ariaKeyShortcuts`                                                                | `keyshortcuts` (decision K)   | Optional (ARIA 1.2)              |
-| Group              | `group`, named by its heading                                                                                                        | `minnow-command-palette-group` host `internals.role`; name by `internals.ariaLabel` from `label` | `label`                       | Listbox (optional)               |
-| Busy               | `aria-busy="true"` while `loading`                                                                                                   | Shadow listbox                                                                                   | `loading` (decision H)        | Not in APG; ARIA                 |
-| Results status     | `role="status"`, polite                                                                                                              | Shadow `<div part="status">`, visually hidden                                                    | Combobox decision J's rule    | Not in APG (Combobox decision J) |
-| Host semantics     | No `role` / `aria-*` attributes on any host                                                                                          | Hosts                                                                                            | CLAUDE.md 3.3                 |                                  |
+| Item               | Value(s)                                                                                                                             | Set on                                                                                       | Driven by                     | APG requirement                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------- |
+| Dialog             | `dialog`, modal                                                                                                                      | Shadow `<dialog part="dialog">`, `showModal()`                                               | `open`                        | Dialog                           |
+| Dialog name        | `label`, else the `commandPalette` term ("Command palette")                                                                          | Shadow `<dialog aria-label>`                                                                 | `label` (decision D)          | Dialog: required                 |
+| Combobox           | `combobox` on a native `<input type="text">`                                                                                         | Shadow `<input part="input">`                                                                | always                        | Combobox: required               |
+| Combobox name      | the dialog's name (`label` or the term); the placeholder is never the name                                                           | Shadow `<label>` (visually hidden unless `show-label`) with `for`                            | `label` / term                | Combobox: required               |
+| Expanded           | `aria-expanded="true"`                                                                                                               | Input                                                                                        | always true while open        | Required                         |
+| Popup              | `aria-controls` the listbox                                                                                                          | Input → shadow listbox (same tree, ID)                                                       | always                        | Required                         |
+| Autocomplete       | `aria-autocomplete="list"`                                                                                                           | Input                                                                                        | always (no inline completion) | Required for list                |
+| Active option      | `ariaActiveDescendantElement` = the active item host; DOM focus stays in the input                                                   | Input (element reflection, pointing at a light-DOM item: an ancestor tree)                   | arrows, typing (first match)  | Required                         |
+| Listbox            | `listbox`, named like the combobox                                                                                                   | Shadow `<div part="listbox" role="listbox" aria-labelledby>` around the default slot         | always                        | Required                         |
+| Option             | `option`                                                                                                                             | Each `gs-command-palette-item` host, `internals.role`                                        | always                        | Required                         |
+| Option name        | every visible part, comma-separated: the default slot, the `description` slot, the `end` slot ("Open file, Browse the disk, Ctrl O") | Item `internals.ariaLabel` (amendment S1)                                                    | content                       | Required                         |
+| Option description | none: the description is part of the name (amendment S1), so it isn't read twice                                                     | —                                                                                            | —                             | Optional                         |
+| Selected           | `aria-selected="true"` on the active item only                                                                                       | Item `internals.ariaSelected`                                                                | active item                   | Required (APG examples)          |
+| Disabled           | `aria-disabled="true"`                                                                                                               | Item `internals.ariaDisabled`; also through a disabled group                                 | `disabled`                    | Listbox                          |
+| Shortcut           | `aria-keyshortcuts`                                                                                                                  | Item `internals.ariaKeyShortcuts`                                                            | `keyshortcuts` (decision K)   | Optional (ARIA 1.2)              |
+| Group              | `group`, named by its heading                                                                                                        | `gs-command-palette-group` host `internals.role`; name by `internals.ariaLabel` from `label` | `label`                       | Listbox (optional)               |
+| Busy               | `aria-busy="true"` while `loading`                                                                                                   | Shadow listbox                                                                               | `loading` (decision H)        | Not in APG; ARIA                 |
+| Results status     | `role="status"`, polite                                                                                                              | Shadow `<div part="status">`, visually hidden                                                | Combobox decision J's rule    | Not in APG (Combobox decision J) |
+| Host semantics     | No `role` / `aria-*` attributes on any host                                                                                          | Hosts                                                                                        | CLAUDE.md 3.3                 |                                  |
 
 ## Keyboard
 
@@ -148,10 +148,10 @@ No keys beyond APG's are added (CLAUDE.md 3.4). Ctrl + N / Ctrl + P and the like
 - **On open:** the field, always (overrides Dialog's decision F order: `initialFocusSlots()` hook
   and an override of the initial-focus step), with its text selected if any.
 - **On choosing an item:** the palette closes and focus returns to the invoker **before**
-  `minnow-select` is dispatched, so a command that opens a dialog or moves focus keeps its own
+  `gs-select` is dispatched, so a command that opens a dialog or moves focus keeps its own
   focus (Menu Button's rule, `menu-activation.ts`; decision F).
 - **On close (Escape, close request, `hide()`):** focus returns to the invoker (Dialog's native
-  restoration), or the body if it's gone; the docs tell authors to move it from `minnow-close`.
+  restoration), or the body if it's gone; the docs tell authors to move it from `gs-close`.
 - **Items removed while active** (server results replaced): the first enabled match becomes
   active; focus never moves.
 - **Indicator:** the field shows the text field's ring while focused; the active item is shown
@@ -168,18 +168,18 @@ No keys beyond APG's are added (CLAUDE.md 3.4). Ctrl + N / Ctrl + P and the like
 | new: option name from content                    | A light-DOM item with the `option` role is named from all its flat-tree text. **Measured (Chromium):** `option "Open file Browse the diskCtrl O"`: the parts run together. Named from the default slot alone, axe 4.14's `label-content-name-mismatch` (WCAG 2.5.3, ACT 2ee8b8) fails every item with a description or `end` hint (measured in all three engines, Stage 4) | The item sets `internals.ariaLabel` to its default slot's, description's, and `end` hint's text, comma-separated, refreshed on text and slot mutations (amendment S1); shortcut through `ariaKeyShortcuts`. axe accepts the comma-separated form (measured)                                                                                                                                              | Done (Stage 4)    |
 | All (testing)                                    | CDP doesn't report some properties; axe sees internals roles only under the `internals` property names                                                                                                                                                                                                                                                                     | Store internals as `internals` (Icon's finding); assert `ariaKeyShortcuts` and `ariaDescription` on the internals object; Stage 9 confirms                                                                                                                                                                                                                                                               | Designed          |
 | Combobox                                         | `aria-activedescendant` from a shadow input has uneven screen reader support, mobile in particular                                                                                                                                                                                                                                                                         | Combobox's extra Stage 9 matrix; touch users swipe through the always-shown list                                                                                                                                                                                                                                                                                                                         | **verify**        |
-| Dialog, Drawer                                   | Built on `MinnowDialogBase`: naming, Escape's cancelability, focus return, toasts slot, modal layer                                                                                                                                                                                                                                                                        | Extend the base through its protected hooks, as Alert Dialog and Drawer; add an initial-focus hook if the base has none                                                                                                                                                                                                                                                                                  | Inherited         |
-| Menu Button                                      | A command opening another dialog would have focus returned to an element about to be hidden                                                                                                                                                                                                                                                                                | Close and restore focus first, then dispatch `minnow-select` (decision F)                                                                                                                                                                                                                                                                                                                                | Designed          |
+| Dialog, Drawer                                   | Built on `GsDialogBase`: naming, Escape's cancelability, focus return, toasts slot, modal layer                                                                                                                                                                                                                                                                            | Extend the base through its protected hooks, as Alert Dialog and Drawer; add an initial-focus hook if the base has none                                                                                                                                                                                                                                                                                  | Inherited         |
+| Menu Button                                      | A command opening another dialog would have focus returned to an element about to be hidden                                                                                                                                                                                                                                                                                | Close and restore focus first, then dispatch `gs-select` (decision F)                                                                                                                                                                                                                                                                                                                                    | Designed          |
 | Button, Copy Button, Menu Button (activation)    | An action run in the component's own `click` listener can't be canceled by the page                                                                                                                                                                                                                                                                                        | Clicks on an item run through `chooseAfterClick()` (`menu-activation.ts`): a canceled `click` on the item chooses nothing                                                                                                                                                                                                                                                                                | Designed          |
-| Select (Escape)                                  | A `<minnow-tooltip>` or other Escape consumer inside                                                                                                                                                                                                                                                                                                                       | Escape is the dialog's native close request; nothing in the palette consumes it                                                                                                                                                                                                                                                                                                                          | Designed          |
+| Select (Escape)                                  | A `<gs-tooltip>` or other Escape consumer inside                                                                                                                                                                                                                                                                                                                           | Escape is the dialog's native close request; nothing in the palette consumes it                                                                                                                                                                                                                                                                                                                          | Designed          |
 | All (child upgrade order), All (slotted content) | Items inserted with the palette, or replaced on every keystroke from a server                                                                                                                                                                                                                                                                                              | `customElements.upgrade(this)` in `connectedCallback`; read items from light-DOM children in `willUpdate`; items notify the palette (Combobox's `OPTION_CHANGE_EVENT` pattern); options arriving while typing re-run the active-item rule                                                                                                                                                                | Designed          |
 | new: filtering hides light-DOM items             | Filtered-out items must leave the accessibility tree and the active-item order; `hidden` on the author's elements would write into their markup                                                                                                                                                                                                                            | The palette sets a package-internal hidden state on each item (a custom state `:state(filtered)` with `display: none` in the item's `:host`), never an attribute (Random Content's "nothing written onto the items" rule); a group with no match hides itself the same way                                                                                                                               | Designed          |
 | Combobox (status)                                | A live region must exist before its content changes; repeated text                                                                                                                                                                                                                                                                                                         | Combobox's status rule (rendered empty, cleared then set a frame later, 1s after typing stops); a `statusTick` test hook                                                                                                                                                                                                                                                                                 | Inherited         |
 | Input                                            | Browser autofill's suggestion list covering the field; IME composition                                                                                                                                                                                                                                                                                                     | `autocomplete="off"` on the field; filtering waits for `compositionend`                                                                                                                                                                                                                                                                                                                                  | Designed          |
 | All (scrolling regions)                          | The list scrolls with nothing focusable in it                                                                                                                                                                                                                                                                                                                              | Not a Tab stop: the field controls it and the active item scrolls into view (`scrollOptionIntoView`); axe's `scrollable-region-focusable` is checked in Stage 4 (**verify** that `aria-activedescendant` satisfies it)                                                                                                                                                                                   | **verify**        |
 | Forced colors                                    | Active item and dialog edge; WebKit keeps token-supplied shadows                                                                                                                                                                                                                                                                                                           | Highlight / HighlightText with `forced-color-adjust: none` on the active row (Tree view's rule); `box-shadow: none` set directly                                                                                                                                                                                                                                                                         | Designed          |
-| new: dialog height jumping                       | The list grows and shrinks as the person types, so a centered dialog jumps                                                                                                                                                                                                                                                                                                 | The dialog is placed at a fixed block-start offset (`--minnow-command-palette-offset-block-start`), not centered, and only its bottom edge moves                                                                                                                                                                                                                                                         | Designed          |
-| All (event typing)                               | `minnow-select` is shared by Tabs, Menu Button, Carousel, Combobox, Tree view, Treegrid                                                                                                                                                                                                                                                                                    | Export the detail type only                                                                                                                                                                                                                                                                                                                                                                              | Designed          |
+| new: dialog height jumping                       | The list grows and shrinks as the person types, so a centered dialog jumps                                                                                                                                                                                                                                                                                                 | The dialog is placed at a fixed block-start offset (`--gs-command-palette-offset-block-start`), not centered, and only its bottom edge moves                                                                                                                                                                                                                                                             | Designed          |
+| All (event typing)                               | `gs-select` is shared by Tabs, Menu Button, Carousel, Combobox, Tree view, Treegrid                                                                                                                                                                                                                                                                                        | Export the detail type only                                                                                                                                                                                                                                                                                                                                                                              | Designed          |
 
 ## Semantics placement decision
 
@@ -203,110 +203,110 @@ No keys beyond APG's are added (CLAUDE.md 3.4). Ctrl + N / Ctrl + P and the like
 ## API
 
 ```html
-<minnow-command-palette id="palette" label="Commands">
-  <minnow-command-palette-group label="Files">
-    <minnow-command-palette-item value="open" keywords="browse load" keyshortcuts="Control+O">
-      <minnow-icon slot="start" name="upload"></minnow-icon>
+<gs-command-palette id="palette" label="Commands">
+  <gs-command-palette-group label="Files">
+    <gs-command-palette-item value="open" keywords="browse load" keyshortcuts="Control+O">
+      <gs-icon slot="start" name="upload"></gs-icon>
       Open file
       <span slot="description">Choose a file from your computer</span>
       <kbd slot="end">Ctrl O</kbd>
-    </minnow-command-palette-item>
-    <minnow-command-palette-item value="save">Save</minnow-command-palette-item>
-  </minnow-command-palette-group>
-  <minnow-command-palette-item value="theme">Switch theme</minnow-command-palette-item>
-</minnow-command-palette>
+    </gs-command-palette-item>
+    <gs-command-palette-item value="save">Save</gs-command-palette-item>
+  </gs-command-palette-group>
+  <gs-command-palette-item value="theme">Switch theme</gs-command-palette-item>
+</gs-command-palette>
 
-<minnow-button onclick="palette.show()">Search commands</minnow-button>
+<gs-button onclick="palette.show()">Search commands</gs-button>
 ```
 
-### Properties and attributes: `minnow-command-palette`
+### Properties and attributes: `gs-command-palette`
 
 From Dialog's base: `open`, `label` (here also the field's and list's name), `closeLabel` is
 **not** used (no close button, decision E), `returnValue`, `show()`, `hide()`, `toggle()`,
 `requestClose()`.
 
-| Property           | Attribute     | Type                                                                   | Default                                                 | Reflects | Observed | Native equivalent    | Description                                                                                                           |
-| ------------------ | ------------- | ---------------------------------------------------------------------- | ------------------------------------------------------- | -------- | -------- | -------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `open`             | `open`        | `boolean`                                                              | `false`                                                 | Yes      | Yes      | `dialog.open`        | Open contract; opens modally                                                                                          |
-| `label`            | `label`       | `string \| undefined`                                                  | `undefined` (the `commandPalette` term)                 | No       | Yes      | none                 | Names the dialog, the field, and the list (decision D)                                                                |
-| `showLabel`        | `show-label`  | `boolean`                                                              | `false`                                                 | Yes      | Yes      | none                 | Shows the label above the field; hidden by default (decision D)                                                       |
-| `placeholder`      | `placeholder` | `string \| undefined`                                                  | `undefined` (the `searchCommands` term)                 | No       | Yes      | `input.placeholder`  | The field's placeholder; never its name                                                                               |
-| `query`            | `query`       | `string`                                                               | `''`                                                    | No       | Yes      | none (`input.value`) | The field's text. Setting it filters in code, with no events; cleared on each open unless `keep-query`                |
-| `keepQuery`        | `keep-query`  | `boolean`                                                              | `false`                                                 | Yes      | Yes      | none                 | Keeps the text and active item between openings (decision I)                                                          |
-| `loading`          | `loading`     | `boolean`                                                              | `false`                                                 | Yes      | Yes      | none                 | Results are on their way: `aria-busy` on the list, a progress line, and the `loading` term in the status (decision H) |
-| `filter`           | —             | `((item: MinnowCommandPaletteItem, query: string) => boolean) \| null` | Combobox's word-start rule over the text and `keywords` | n/a      | n/a      | none                 | Replaces the filter; `null` shows the items as given, for server results (decision G)                                 |
-| `resultsFormatter` | —             | `((count: number) => string) \| undefined`                             | `undefined` (the `results` term)                        | n/a      | n/a      | none                 | Status words: "1 result", "5 results", "No results" (decision H)                                                      |
-| `items`            | —             | `MinnowCommandPaletteItem[]`                                           | read-only                                               | n/a      | n/a      | none                 | Every item, in order, groups included                                                                                 |
-| `matchingItems`    | —             | `MinnowCommandPaletteItem[]`                                           | read-only                                               | n/a      | n/a      | none                 | Items shown for the current query                                                                                     |
-| `activeItem`       | —             | `MinnowCommandPaletteItem \| null`                                     | read-only                                               | n/a      | n/a      | none                 | The highlighted item                                                                                                  |
+| Property           | Attribute     | Type                                                               | Default                                                 | Reflects | Observed | Native equivalent    | Description                                                                                                           |
+| ------------------ | ------------- | ------------------------------------------------------------------ | ------------------------------------------------------- | -------- | -------- | -------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `open`             | `open`        | `boolean`                                                          | `false`                                                 | Yes      | Yes      | `dialog.open`        | Open contract; opens modally                                                                                          |
+| `label`            | `label`       | `string \| undefined`                                              | `undefined` (the `commandPalette` term)                 | No       | Yes      | none                 | Names the dialog, the field, and the list (decision D)                                                                |
+| `showLabel`        | `show-label`  | `boolean`                                                          | `false`                                                 | Yes      | Yes      | none                 | Shows the label above the field; hidden by default (decision D)                                                       |
+| `placeholder`      | `placeholder` | `string \| undefined`                                              | `undefined` (the `searchCommands` term)                 | No       | Yes      | `input.placeholder`  | The field's placeholder; never its name                                                                               |
+| `query`            | `query`       | `string`                                                           | `''`                                                    | No       | Yes      | none (`input.value`) | The field's text. Setting it filters in code, with no events; cleared on each open unless `keep-query`                |
+| `keepQuery`        | `keep-query`  | `boolean`                                                          | `false`                                                 | Yes      | Yes      | none                 | Keeps the text and active item between openings (decision I)                                                          |
+| `loading`          | `loading`     | `boolean`                                                          | `false`                                                 | Yes      | Yes      | none                 | Results are on their way: `aria-busy` on the list, a progress line, and the `loading` term in the status (decision H) |
+| `filter`           | —             | `((item: GsCommandPaletteItem, query: string) => boolean) \| null` | Combobox's word-start rule over the text and `keywords` | n/a      | n/a      | none                 | Replaces the filter; `null` shows the items as given, for server results (decision G)                                 |
+| `resultsFormatter` | —             | `((count: number) => string) \| undefined`                         | `undefined` (the `results` term)                        | n/a      | n/a      | none                 | Status words: "1 result", "5 results", "No results" (decision H)                                                      |
+| `items`            | —             | `GsCommandPaletteItem[]`                                           | read-only                                               | n/a      | n/a      | none                 | Every item, in order, groups included                                                                                 |
+| `matchingItems`    | —             | `GsCommandPaletteItem[]`                                           | read-only                                               | n/a      | n/a      | none                 | Items shown for the current query                                                                                     |
+| `activeItem`       | —             | `GsCommandPaletteItem \| null`                                     | read-only                                               | n/a      | n/a      | none                 | The highlighted item                                                                                                  |
 
-### Properties and attributes: `minnow-command-palette-item`
+### Properties and attributes: `gs-command-palette-item`
 
 | Property       | Attribute      | Type                  | Default     | Reflects | Observed | Native equivalent   | Description                                                                                |
 | -------------- | -------------- | --------------------- | ----------- | -------- | -------- | ------------------- | ------------------------------------------------------------------------------------------ |
-| `value`        | `value`        | `string`              | the text    | No       | Yes      | `option.value`      | Identifies the command in `minnow-select` and becomes the palette's `returnValue`          |
+| `value`        | `value`        | `string`              | the text    | No       | Yes      | `option.value`      | Identifies the command in `gs-select` and becomes the palette's `returnValue`              |
 | `keywords`     | `keywords`     | `string`              | `''`        | No       | Yes      | none                | Space-separated extra words the filter matches (aliases); never shown or announced         |
 | `keyshortcuts` | `keyshortcuts` | `string \| undefined` | `undefined` | No       | Yes      | `aria-keyshortcuts` | The command's own shortcut, in `aria-keyshortcuts` syntax; exposed, not bound (decision K) |
 | `disabled`     | `disabled`     | `boolean`             | `false`     | Yes      | Yes      | `option.disabled`   | Shown, skipped by the arrows, never chosen (Combobox decision N)                           |
 
-`minnow-command-palette-group`: `label` (`string`, the visible heading and the group's name) and
+`gs-command-palette-group`: `label` (`string`, the visible heading and the group's name) and
 `disabled` (`boolean`, disables every item in it).
 
 ### Methods
 
-| Method                           | Signature                  | Returns | Fires events? | Description                                                     |
-| -------------------------------- | -------------------------- | ------- | ------------- | --------------------------------------------------------------- |
-| `show()` / `hide()` / `toggle()` | as Dialog                  | `void`  | no            | Open contract                                                   |
-| `requestClose(returnValue?)`     | as Dialog                  | `void`  | yes           | Closes as a user action (`minnow-before-close`, `minnow-close`) |
-| `focus()`                        | `(options?: FocusOptions)` | `void`  | no            | Focuses the field while open                                    |
+| Method                           | Signature                  | Returns | Fires events? | Description                                             |
+| -------------------------------- | -------------------------- | ------- | ------------- | ------------------------------------------------------- |
+| `show()` / `hide()` / `toggle()` | as Dialog                  | `void`  | no            | Open contract                                           |
+| `requestClose(returnValue?)`     | as Dialog                  | `void`  | yes           | Closes as a user action (`gs-before-close`, `gs-close`) |
+| `focus()`                        | `(options?: FocusOptions)` | `void`  | no            | Focuses the field while open                            |
 
 ### Events
 
 Native events that pass through: `input` from the field while typing (composed), `keydown`,
 `click` on items.
 
-| Event                 | Type / detail                                                          | Bubbles | Composed | Cancelable                                   | Fired when                                                                                                                                                  |
-| --------------------- | ---------------------------------------------------------------------- | ------- | -------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `minnow-select`       | `CustomEvent<MinnowCommandPaletteSelectEventDetail>` `{ item, value }` | Yes     | Yes      | No                                           | The person chose an item (Enter or click), after the palette closed and focus returned; dispatched on the item, so it bubbles through the palette           |
-| `minnow-before-close` | `{ open: false, returnValue }`                                         | Yes     | Yes      | Yes, except a non-cancelable Escape (Dialog) | Escape, `requestClose()`, or choosing an item (`returnValue` is the item's `value`). Canceling keeps the palette open, for multi-step commands (decision F) |
-| `minnow-close`        | `{ open: false, returnValue }`                                         | Yes     | Yes      | No                                           | After it closed and focus was restored                                                                                                                      |
-| `minnow-search`       | `CustomEvent<MinnowCommandPaletteSearchEventDetail>` `{ query }`       | Yes     | Yes      | No                                           | The person changed the text, after filtering; for pages that fetch results (decision G). Not during IME composition                                         |
+| Event             | Type / detail                                                      | Bubbles | Composed | Cancelable                                   | Fired when                                                                                                                                                  |
+| ----------------- | ------------------------------------------------------------------ | ------- | -------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gs-select`       | `CustomEvent<GsCommandPaletteSelectEventDetail>` `{ item, value }` | Yes     | Yes      | No                                           | The person chose an item (Enter or click), after the palette closed and focus returned; dispatched on the item, so it bubbles through the palette           |
+| `gs-before-close` | `{ open: false, returnValue }`                                     | Yes     | Yes      | Yes, except a non-cancelable Escape (Dialog) | Escape, `requestClose()`, or choosing an item (`returnValue` is the item's `value`). Canceling keeps the palette open, for multi-step commands (decision F) |
+| `gs-close`        | `{ open: false, returnValue }`                                     | Yes     | Yes      | No                                           | After it closed and focus was restored                                                                                                                      |
+| `gs-search`       | `CustomEvent<GsCommandPaletteSearchEventDetail>` `{ query }`       | Yes     | Yes      | No                                           | The person changed the text, after filtering; for pages that fetch results (decision G). Not during IME composition                                         |
 
 ```ts
-export interface MinnowCommandPaletteSelectEventDetail {
-  item: MinnowCommandPaletteItem;
+export interface GsCommandPaletteSelectEventDetail {
+  item: GsCommandPaletteItem;
   value: string;
 }
-export interface MinnowCommandPaletteSearchEventDetail {
+export interface GsCommandPaletteSearchEventDetail {
   query: string;
 }
 declare global {
   interface HTMLElementEventMap {
-    'minnow-search': CustomEvent<MinnowCommandPaletteSearchEventDetail>;
+    'gs-search': CustomEvent<GsCommandPaletteSearchEventDetail>;
   }
 }
-// minnow-select: already declared by Tabs; export the detail type only.
+// gs-select: already declared by Tabs; export the detail type only.
 ```
 
-`minnow-search` is new: native `input` already passes through, but it fires during composition
-and before the palette has filtered; `minnow-search` carries the settled query.
-`minnow-before-open` / `minnow-open` don't fire (opened from code, Dialog decision G).
+`gs-search` is new: native `input` already passes through, but it fires during composition
+and before the palette has filtered; `gs-search` carries the settled query.
+`gs-before-open` / `gs-open` don't fire (opened from code, Dialog decision G).
 
 ### Slots
 
-`minnow-command-palette`:
+`gs-command-palette`:
 
 | Slot      | Expected content                                           | Fallback                            | Empty behavior                                    |
 | --------- | ---------------------------------------------------------- | ----------------------------------- | ------------------------------------------------- |
-| (default) | `minnow-command-palette-item` and `-group` elements only   | none                                | The empty state shows                             |
+| (default) | `gs-command-palette-item` and `-group` elements only       | none                                | The empty state shows                             |
 | `label`   | Markup for the label                                       | `label` attribute text, else term   | —                                                 |
 | `start`   | A leading adornment in the field (a search icon)           | none                                | Hidden                                            |
 | `empty`   | What to show when nothing matches                          | the `noResults` term ("No results") | Shown only when nothing matches and not `loading` |
 | `footer`  | Hints or links under the list ("↑↓ to move, Enter to run") | none                                | Hidden                                            |
 | `toasts`  | (package-internal, from Dialog's base)                     | —                                   | —                                                 |
 
-`minnow-command-palette-item`: default (the name), `start` (an icon), `description` (secondary
-text), `end` (a visible shortcut, usually `<kbd>`). `minnow-command-palette-group`: `label` slot
+`gs-command-palette-item`: default (the name), `start` (an icon), `description` (secondary
+text), `end` (a visible shortcut, usually `<kbd>`). `gs-command-palette-group`: `label` slot
 (heading markup; wins over the attribute) and default (items).
 
 ### Parts
@@ -341,24 +341,24 @@ Item parts: `base`, `start`, `label`, `description`, `end`. Group parts: `base`,
 
 Dialog's box tokens are read through palette tokens, falling back to Dialog's then the semantic
 token (Drawer sets its own; here a theme for Dialog should carry over, as Combobox's field reads
-Input's): `--minnow-command-palette-bg`, `-fg`, `-radius`, `-shadow`, `-border-color`,
-`-backdrop`. `-border-color` falls back to Dialog's, then to `--minnow-color-border` (amendment V1), not
+Input's): `--gs-command-palette-bg`, `-fg`, `-radius`, `-shadow`, `-border-color`,
+`-backdrop`. `-border-color` falls back to Dialog's, then to `--gs-color-border` (amendment V1), not
 Dialog's `transparent`. New:
 
-| Component token                                                                                 | Semantic fallback                                 | Used for                                       | Forced-colors value                                    |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------ |
-| `--minnow-command-palette-padding` (amendment V2)                                               | `--minnow-space-3`                                | Box padding around the field, list, and footer | —                                                      |
-| `--minnow-command-palette-inline-size`                                                          | `--minnow-size-dialog` (32rem)                    | Width                                          | —                                                      |
-| `--minnow-command-palette-offset-block-start`                                                   | `--minnow-space-8` (no larger space token exists) | Distance from the viewport top                 | —                                                      |
-| `--minnow-command-palette-listbox-max-block-size`                                               | `--minnow-popup-max-block-size`                   | Tallest list before it scrolls                 | —                                                      |
-| `--minnow-command-palette-field-*`                                                              | Input's field tokens (`--minnow-input-*`)         | Field look, as Combobox                        | Text field's                                           |
-| `--minnow-command-palette-item-padding-*`                                                       | `--minnow-space-2` / `--minnow-space-3`           | Item spacing                                   | —                                                      |
-| `--minnow-command-palette-item-bg-active`, `-fg-active`, `-indicator-color`, `-indicator-width` | Combobox's option tokens' semantic fallbacks      | Active item                                    | Highlight / HighlightText                              |
-| `--minnow-command-palette-item-description-font-size` (and line height)                         | `--minnow-type-body-sm-*`                         | Description text                               | —                                                      |
-| `--minnow-command-palette-item-description-fg` (amendment V3)                                   | `--minnow-color-text-subtle`                      | Description and `end` hint text                | CanvasText                                             |
-| `--minnow-command-palette-group-label-fg`                                                       | `--minnow-color-text-subtle`                      | Group headings                                 | CanvasText                                             |
-| `--minnow-command-palette-empty-fg`                                                             | `--minnow-color-text-subtle`                      | Empty state                                    | CanvasText                                             |
-| `--minnow-command-palette-motion-duration`                                                      | `--minnow-motion-duration-loop`                   | Loading line                                   | — (opacity fade under reduced motion, Progress's rule) |
+| Component token                                                                             | Semantic fallback                             | Used for                                       | Forced-colors value                                    |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------ |
+| `--gs-command-palette-padding` (amendment V2)                                               | `--gs-space-3`                                | Box padding around the field, list, and footer | —                                                      |
+| `--gs-command-palette-inline-size`                                                          | `--gs-size-dialog` (32rem)                    | Width                                          | —                                                      |
+| `--gs-command-palette-offset-block-start`                                                   | `--gs-space-8` (no larger space token exists) | Distance from the viewport top                 | —                                                      |
+| `--gs-command-palette-listbox-max-block-size`                                               | `--gs-popup-max-block-size`                   | Tallest list before it scrolls                 | —                                                      |
+| `--gs-command-palette-field-*`                                                              | Input's field tokens (`--gs-input-*`)         | Field look, as Combobox                        | Text field's                                           |
+| `--gs-command-palette-item-padding-*`                                                       | `--gs-space-2` / `--gs-space-3`               | Item spacing                                   | —                                                      |
+| `--gs-command-palette-item-bg-active`, `-fg-active`, `-indicator-color`, `-indicator-width` | Combobox's option tokens' semantic fallbacks  | Active item                                    | Highlight / HighlightText                              |
+| `--gs-command-palette-item-description-font-size` (and line height)                         | `--gs-type-body-sm-*`                         | Description text                               | —                                                      |
+| `--gs-command-palette-item-description-fg` (amendment V3)                                   | `--gs-color-text-subtle`                      | Description and `end` hint text                | CanvasText                                             |
+| `--gs-command-palette-group-label-fg`                                                       | `--gs-color-text-subtle`                      | Group headings                                 | CanvasText                                             |
+| `--gs-command-palette-empty-fg`                                                             | `--gs-color-text-subtle`                      | Empty state                                    | CanvasText                                             |
+| `--gs-command-palette-motion-duration`                                                      | `--gs-motion-duration-loop`                   | Loading line                                   | — (opacity fade under reduced motion, Progress's rule) |
 
 ### Form behavior
 
@@ -372,7 +372,7 @@ Dialog's `transparent`. New:
   field).
 - `connectedCallback`: `customElements.upgrade(this)` (items may be read on connect).
 - Items notify the palette when their text, `value`, `keywords`, or `disabled` change (an
-  internal bubbling event, as `minnow-option`); groups pass their items' notifications on.
+  internal bubbling event, as `gs-option`); groups pass their items' notifications on.
 - `willUpdate`: compute matching items and the active item from light-DOM children.
 - `disconnectedCallback`: the status timer and any observer released; the dialog closes (base).
 
@@ -390,7 +390,7 @@ Dialog's `transparent`. New:
 
 - Uses `<dialog>` + `showModal()`, `ElementInternals` roles and ARIA mixin, element reflection
   (`ariaActiveDescendantElement`, measured present in all three engines), custom states.
-- Before definition: authors hide `minnow-command-palette:not(:defined)` (the no-JS recipe:
+- Before definition: authors hide `gs-command-palette:not(:defined)` (the no-JS recipe:
   `display: none`), since the items' text would otherwise lay out on the page.
 - Without JavaScript: nothing; a palette is a shortcut, so the docs require every command to be
   reachable elsewhere in the page (WCAG 2.1.1 doesn't require it, but a palette alone hides
@@ -401,19 +401,19 @@ Dialog's `transparent`. New:
 Approved as drafted on 2026-12-08: each decision below is the recommended option (bold).
 
 - **A. Component or composition.** **A component** (the Stage 1 table). Alternative: a docs
-  recipe of `<minnow-dialog>` + `<minnow-combobox auto-select>`, with its gaps documented (a
+  recipe of `<gs-dialog>` + `<gs-combobox auto-select>`, with its gaps documented (a
   popup list over the dialog, nothing shown until typing, three Escapes, text-only items).
-- **B. Base.** **Extend `MinnowDialogBase`** (as Alert Dialog and Drawer), with an initial-focus
-  hook that returns the field. Alternative: wrap a `<minnow-dialog>` in the shadow root (two
+- **B. Base.** **Extend `GsDialogBase`** (as Alert Dialog and Drawer), with an initial-focus
+  hook that returns the field. Alternative: wrap a `<gs-dialog>` in the shadow root (two
   hosts, two sets of tokens).
-- **C. Items.** **Light-DOM `minnow-command-palette-item` hosts with the `option` role through
+- **C. Items.** **Light-DOM `gs-command-palette-item` hosts with the `option` role through
   their own internals, referenced by `ariaActiveDescendantElement`**, named by `internals.ariaLabel`
   from their default slot (measured: the reference works in all three engines; the name from
   content runs together, so it's set). CLAUDE.md 3.3's composite branch gains a line allowing an
   active descendant in the light DOM through element reflection. Alternative: mirror items into
   the shadow root as Combobox does, text only, with `icon` and `shortcut` attributes, which
   breaks "no props for content that could be markup". Item names amended by S1 (Stage 4). New sub-element names, not
-  `minnow-option`: these items run commands and carry slots `minnow-option` doesn't have.
+  `gs-option`: these items run commands and carry slots `gs-option` doesn't have.
 - **D. Naming.** **`label`, else the `commandPalette` term ("Command palette")**, naming the
   dialog, the field, and the list; the label is visually hidden unless `show-label`, and the
   placeholder (`searchCommands` term, "Search commands…") is never the name. Alternative: a
@@ -423,15 +423,15 @@ Approved as drafted on 2026-12-08: each decision below is the recommended option
   (light dismiss on, unlike Dialog: nothing is lost). Alternative: Combobox's first-Escape-clears;
   or keep Dialog's close button (APG "strongly recommends" a visible close; a backdrop click
   serves pointer users here, **reviewer's call**).
-- **F. Choosing.** **Enter or a click on an enabled item: `minnow-before-close`
-  (`returnValue` = item `value`, cancelable), close, focus returns, then `minnow-select` on the
-  item.** Canceling `minnow-before-close` keeps it open (for a command that replaces the items,
-  e.g. "Switch theme…" listing themes), and `minnow-select` still fires. A canceled `click` on
-  the item chooses nothing (`chooseAfterClick()`). Alternative: fire `minnow-select` first and
+- **F. Choosing.** **Enter or a click on an enabled item: `gs-before-close`
+  (`returnValue` = item `value`, cancelable), close, focus returns, then `gs-select` on the
+  item.** Canceling `gs-before-close` keeps it open (for a command that replaces the items,
+  e.g. "Switch theme…" listing themes), and `gs-select` still fires. A canceled `click` on
+  the item chooses nothing (`chooseAfterClick()`). Alternative: fire `gs-select` first and
   close after, which loses focus to a closing dialog when the command opens another one.
 - **G. Filtering.** **Combobox's word-start rule (case- and accent-insensitive) over the item's
   name and `keywords`, keeping the author's order; `filter` replaces it; `filter = null` shows
-  items as given, with `minnow-search` for fetching.** Groups with no match hide with their
+  items as given, with `gs-search` for fetching.** Groups with no match hide with their
   heading. Alternative: substring matching, or fuzzy ranking (reorders items, so the list jumps
   as the person types; left out).
 - **H. Empty, loading, and status.** **`empty` slot (fallback `noResults` term), `loading`
@@ -439,7 +439,7 @@ Approved as drafted on 2026-12-08: each decision below is the recommended option
   with a new `results` term.** Alternative: reuse the `suggestions` term ("5 suggestions").
 - **I. Query on reopen.** **Cleared on every open**, with `keep-query` to keep it. Alternative:
   always kept.
-- **J. Nested pages.** **Not built in.** The docs show a recipe: cancel `minnow-before-close`,
+- **J. Nested pages.** **Not built in.** The docs show a recipe: cancel `gs-before-close`,
   swap the items, set `query = ''`, and handle Backspace on an empty field in the page.
   Alternative: a `page` API with breadcrumbs and Backspace-to-go-back (an extra key; later, if
   the recipe proves common).
@@ -452,7 +452,7 @@ Approved as drafted on 2026-12-08: each decision below is the recommended option
   (Toast's takes a bare key; this one would need modifier syntax).
 - **M. New terms.** `commandPalette` ("Command palette"), `searchCommands` ("Search commands…"),
   `noResults` ("No results"), `results(count)` ("1 result" / "n results" / "No results"), added
-  to `MinnowTranslationTerms`, English, and `docs/localization.spec.md`.
+  to `GsTranslationTerms`, English, and `docs/localization.spec.md`.
 - **N. CLAUDE.md.** Section 9 row 46 resolved as a component; section 3.3 composite branch line
   (decision C); section 5 rows added only for what Stage 4 measures. Shown as a diff first.
 
@@ -460,13 +460,13 @@ Approved as drafted on 2026-12-08: each decision below is the recommended option
 
 Approved 2026-12-08, in chat: "Approve 1–3" (`command-palette.visual.md`, open items 1–3).
 
-- **V1. Box edge by default.** `--minnow-command-palette-border-color` falls back to Dialog's, then to
-  `--minnow-color-border`: in dark the box is 1.00:1 against the dimmed page, and the 1px line is
+- **V1. Box edge by default.** `--gs-command-palette-border-color` falls back to Dialog's, then to
+  `--gs-color-border`: in dark the box is 1.00:1 against the dimmed page, and the 1px line is
   4.15:1 (as Drawer's amendment V1).
-- **V2. Box padding.** New `--minnow-command-palette-padding` → `--minnow-space-3` (12px) around the
+- **V2. Box padding.** New `--gs-command-palette-padding` → `--gs-space-3` (12px) around the
   field, list, and footer.
-- **V3. Description color.** New `--minnow-command-palette-item-description-fg` →
-  `--minnow-color-text-subtle`, for the item's `description` and `end` parts.
+- **V3. Description color.** New `--gs-command-palette-item-description-fg` →
+  `--gs-color-text-subtle`, for the item's `description` and `end` parts.
 
 ## Semantics amendments (Stage 4)
 
@@ -494,7 +494,7 @@ Approved 2026-12-08, in chat: "Name every part".
 | Built-in recent items                          | Storage is the page's; a "Recent" group of items covers it                                          |
 | Non-modal or inline (in-page) palette          | That's Combobox with `completion="none"` or a filtered Listbox                                      |
 | Virtualization                                 | As Combobox: a few hundred items; filter on the server beyond that                                  |
-| Items as links (`href`)                        | An option can't be a link; `minnow-select` navigates (docs example)                                 |
+| Items as links (`href`)                        | An option can't be a link; `gs-select` navigates (docs example)                                     |
 | Highlighting matched text                      | Combobox decision K (later, with the CSS Custom Highlight API)                                      |
 
 ## Open questions for the reviewer
@@ -504,7 +504,7 @@ Approved 2026-12-08, in chat: "Name every part".
    if Firefox's or WebKit's tree doesn't resolve the reference, fall back to mirroring.
 3. Escape and no close button (E)? Recommendation: one Escape, light dismiss, no button.
    Alternative: keep Dialog's close button.
-4. Close before `minnow-select` (F)? Recommendation: yes. Alternative: select first.
+4. Close before `gs-select` (F)? Recommendation: yes. Alternative: select first.
 5. Opening shortcut (L)? Recommendation: docs recipe. Alternative: `hotkey` attribute.
 6. The rest (B, D, G–K, M, N) as recommended.
 
@@ -518,15 +518,15 @@ decisions need the reviewer.
 
 ### Stage 3: scaffold (2026-12-08)
 
-- Files: `command-palette.ts` (extends `MinnowDialogBase`), `command-palette-item.ts`,
+- Files: `command-palette.ts` (extends `GsDialogBase`), `command-palette-item.ts`,
   `command-palette-group.ts`, `command-palette.styles.ts` (empty), `command-palette.test.ts`
-  (two smoke tests). Exported from `src/index.ts` and as `minnow/command-palette`.
+  (two smoke tests). Exported from `src/index.ts` and as `gesso/command-palette`.
 - Passing: typecheck, lint, build, and the smoke tests in Chromium, Firefox, and WebKit. The
   manifest lists all three elements with the approved attributes, slots, parts, and events.
 - `filter` reads `undefined` for the built-in rule, as Combobox's does; the spec's table says the
   default is the built-in rule, which this matches.
 - The item's `value` is an accessor over the `value` attribute, falling back to the name, as
-  `minnow-option`'s is, so it doesn't reflect a default.
+  `gs-option`'s is, so it doesn't reflect a default.
 - Carried to Stage 4:
   - The dialog base's `render()` puts its own handlers (`cancel`, `close`) on a private
     `<dialog>`, so the palette can't render its field and list without a protected hook in the
@@ -593,11 +593,11 @@ expanded autocomplete=list activedescendant` → `option "Open file, Browse the 
   all three engines (308 each).
 - **Filtering (decision G):** the built-in rule matches the name or `keywords`; `filter`
   replaces it, `filter = null` shows the items as given; setting `query` filters with no events.
-  Typing makes the first enabled match active, renders, then fires `minnow-search`; nothing
+  Typing makes the first enabled match active, renders, then fires `gs-search`; nothing
   happens while an IME composes, and `compositionend` filters once.
 - **Choosing (decision F):** Enter or a click on an enabled item calls `requestClose(value)`
-  (cancelable `minnow-before-close`), so the palette closes and focus returns before
-  `minnow-select` is dispatched on the item; a canceled close keeps it open and still chooses.
+  (cancelable `gs-before-close`), so the palette closes and focus returns before
+  `gs-select` is dispatched on the item; a canceled close keeps it open and still chooses.
   A canceled `click` chooses nothing; `el.click()` on an item chooses it. `pointerdown` on the
   list is canceled, so focus stays in the field.
 - **Opening (decision I):** each opening clears the text and starts from the first enabled item,
@@ -628,7 +628,7 @@ expanded autocomplete=list activedescendant` → `option "Open file, Browse the 
 - **Forced colors:** the box edge is CanvasText; `box-shadow: none` is set directly on the
   dialog; the active row is Highlight / HighlightText with `forced-color-adjust: none` on the
   row (CLAUDE.md section 5, forced-colors row).
-- **Motion:** the loading line slides over `--minnow-motion-duration-loop`; under reduced motion
+- **Motion:** the loading line slides over `--gs-motion-duration-loop`; under reduced motion
   it fades in opacity instead (Progress's rule).
 - **Right-to-left:** the active bar and the padding mirror through logical properties. The order
   of a `<kbd>` hint's keys and its ellipsis follow the author's markup, so the docs (Stage 8)
@@ -661,10 +661,10 @@ Methods:
 
 Events:
 
-- `minnow-search`, `minnow-before-close`, `minnow-close`, and `minnow-select`: their `bubbles`, `composed`, and `cancelable` flags, and their detail;
+- `gs-search`, `gs-before-close`, `gs-close`, and `gs-select`: their `bubbles`, `composed`, and `cancelable` flags, and their detail;
 - the field's native `input` passing through, once per key;
 - nothing fired for changes made in code;
-- no `minnow-search` when the text didn't change.
+- no `gs-search` when the text didn't change.
 
 Slots, parts, and states:
 
@@ -704,11 +704,11 @@ Coverage of the spec's tables:
 | Host semantics                                         | "writes no role or aria-* attributes on any host while open"; the scaffold tests                                                                                       |
 | Printable characters                                   | "Printable characters: …"; "keys with a modifier and keys while an IME composes are left alone"                                                                        |
 | Down Arrow, Up Arrow                                   | "Down Arrow: …"; "Up Arrow: …"                                                                                                                                         |
-| Enter                                                  | "Enter: chooses the active item; …"; "Enter: with no matches, does nothing"; "Enter: a canceled minnow-before-close …"                                                 |
+| Enter                                                  | "Enter: chooses the active item; …"; "Enter: with no matches, does nothing"; "Enter: a canceled gs-before-close …"                                                     |
 | Escape                                                 | "Escape: closes as a user action, …"                                                                                                                                   |
 | Tab / Shift + Tab                                      | "Tab / Shift+Tab: …"                                                                                                                                                   |
 | Left / Right / Home / End                              | "Left / Right / Home / End: …"                                                                                                                                         |
-| Backspace / Delete                                     | "Backspace / Delete: …"; "typing that changes nothing in the text fires no minnow-search"                                                                              |
+| Backspace / Delete                                     | "Backspace / Delete: …"; "typing that changes nothing in the text fires no gs-search"                                                                                  |
 | Page Up / Page Down                                    | "Page Up / Page Down: …"                                                                                                                                               |
 
 The Chromium tree was read through CDP in Stage 4. The Firefox and WebKit trees, and the announcements, are Stage 9 checks.
@@ -741,7 +741,7 @@ The Chromium tree was read through CDP in Stage 4. The Firefox and WebKit trees,
   - `label` is redeclared with the palette's own description. The inherited one spoke of a heading.
   - A stale "Stages 5 and 6" note is removed from the class description.
   - A new `@omit` tag, read by a plugin in `custom-elements-manifest.config.js`, drops Dialog's `close-label` and `no-close-button`. They do nothing here (decision E), and they're no longer in the API table or the framework typings. `check:types` passes.
-- **Found while running the examples:** `minnow-select` is dispatched on the item after the palette closes (decision F). A page that removes items in `minnow-close` therefore removes the chosen item before its event, and the event never reaches the page. The steps example resets when the palette opens instead, and the docs say so under the recipe and in Known limits.
+- **Found while running the examples:** `gs-select` is dispatched on the item after the palette closes (decision F). A page that removes items in `gs-close` therefore removes the chosen item before its event, and the event never reaches the page. The steps example resets when the palette opens instead, and the docs say so under the recipe and in Known limits.
 - **Tests:** 80, passing in Chromium, Firefox, and WebKit. Dialog, Alert Dialog, Drawer, Toast, and Combobox still pass.
 
 ## Screen reader results
@@ -754,8 +754,8 @@ The Chromium tree was read through CDP in Stage 4. The Firefox and WebKit trees,
 
 ## Amendment (2026-12-08): solid highlight, no bar
 
-The active item is now a solid highlight in the action colors (`--minnow-command-palette-item-bg-active` / `-fg-active` fall back to
-`--minnow-color-action-bg` / `-fg`): 5.5:1 against the surface in the light theme and 7.7:1 in
+The active item is now a solid highlight in the action colors (`--gs-command-palette-item-bg-active` / `-fg-active` fall back to
+`--gs-color-action-bg` / `-fg`): 5.5:1 against the surface in the light theme and 7.7:1 in
 dark, so it meets 3:1 and isn't shown by color alone. The bar at the inline-start edge is removed
-(requested by the maintainer), with `--minnow-command-palette-item-indicator-color` and `-width`, which were public tokens: a breaking change,
+(requested by the maintainer), with `--gs-command-palette-item-indicator-color` and `-width`, which were public tokens: a breaking change,
 recorded in the changelog. A focused disabled item keeps the disabled text and shows a ring inside its edge in the focus color instead of the highlight. Forced colors are unchanged (Highlight / HighlightText).

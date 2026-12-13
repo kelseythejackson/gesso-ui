@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -58,8 +58,8 @@
         <h2 class="stage9-label">Example: default</h2>
         <p>
           Start with the
-          <minnow-link><a href="/get-started/">Get started guide</a></minnow-link
-          >, then read about <minnow-link><a href="/theming/guide/">theming</a></minnow-link
+          <gs-link><a href="/get-started/">Get started guide</a></gs-link
+          >, then read about <gs-link><a href="/theming/guide/">theming</a></gs-link
           >.
         </p>
       </div>
@@ -67,7 +67,7 @@
         <h2 class="stage9-label">Example: new-tab</h2>
         <p>
           See the
-          <minnow-link><a href="https://github.com/" target="_blank">release notes</a></minnow-link>
+          <gs-link><a href="https://github.com/" target="_blank">release notes</a></gs-link>
           for what changed.
         </p>
       </div>
@@ -75,8 +75,8 @@
         <h2 class="stage9-label">Example: external</h2>
         <p>
           The pattern comes from the
-          <minnow-link external
-            ><a href="https://www.w3.org/WAI/ARIA/apg/">ARIA Authoring Practices</a></minnow-link
+          <gs-link external
+            ><a href="https://www.w3.org/WAI/ARIA/apg/">ARIA Authoring Practices</a></gs-link
           >.
         </p>
       </div>
@@ -84,25 +84,22 @@
         <h2 class="stage9-label">Example: download</h2>
         <p>
           Get the
-          <minnow-link file-info="PDF, 2 MB"
-            ><a href="/price-list.pdf" download>price list</a></minnow-link
+          <gs-link file-info="PDF, 2 MB"><a href="/price-list.pdf" download>price list</a></gs-link
           >.
         </p>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: current</h2>
         <nav aria-label="Guides">
-          <ul class="mn-cluster mn-gap--4 mn-reset-list" role="list">
+          <ul class="gs-cluster gs-gap--4 gs-reset-list" role="list">
             <li>
-              <minnow-link current="auto"><a href="/demos/link-example.html">Link</a></minnow-link>
+              <gs-link current="auto"><a href="/demos/link-example.html">Link</a></gs-link>
             </li>
             <li>
-              <minnow-link current="auto"><a href="/components/button/">Button</a></minnow-link>
+              <gs-link current="auto"><a href="/components/button/">Button</a></gs-link>
             </li>
             <li>
-              <minnow-link current="auto"
-                ><a href="/components/breadcrumb/">Breadcrumb</a></minnow-link
-              >
+              <gs-link current="auto"><a href="/components/breadcrumb/">Breadcrumb</a></gs-link>
             </li>
           </ul>
         </nav>
@@ -111,12 +108,12 @@
         <h2 class="stage9-label">Example: labels</h2>
         <p lang="fr">
           Lisez les
-          <minnow-link new-tab-label="(s’ouvre dans un nouvel onglet)"
-            ><a href="https://github.com/" target="_blank">notes de version</a></minnow-link
+          <gs-link new-tab-label="(s’ouvre dans un nouvel onglet)"
+            ><a href="https://github.com/" target="_blank">notes de version</a></gs-link
           >
           ou téléchargez le
-          <minnow-link download-label="(téléchargement)" file-info="PDF, 2 Mo"
-            ><a href="/guide.pdf" download>guide</a></minnow-link
+          <gs-link download-label="(téléchargement)" file-info="PDF, 2 Mo"
+            ><a href="/guide.pdf" download>guide</a></gs-link
           >.
         </p>
       </div>
@@ -124,12 +121,12 @@
         <h2 class="stage9-label">Example: rtl</h2>
         <p dir="rtl" lang="ar">
           اقرأ
-          <minnow-link new-tab-label="(يفتح في علامة تبويب جديدة)"
-            ><a href="https://github.com/" target="_blank">ملاحظات الإصدار</a></minnow-link
+          <gs-link new-tab-label="(يفتح في علامة تبويب جديدة)"
+            ><a href="https://github.com/" target="_blank">ملاحظات الإصدار</a></gs-link
           >
           أو
-          <minnow-link external external-label="(موقع خارجي)"
-            ><a href="https://www.w3.org/">موقع W3C</a></minnow-link
+          <gs-link external external-label="(موقع خارجي)"
+            ><a href="https://www.w3.org/">موقع W3C</a></gs-link
           >.
         </p>
       </div>
@@ -137,16 +134,15 @@
         <h2 class="stage9-label">Example: themed</h2>
         <style>
           .link-themed {
-            --minnow-link-color: #1c43b3;
-            --minnow-link-color-hover: #111d45;
-            --minnow-link-underline-thickness: 2px;
-            --minnow-link-underline-offset: 0.3em;
+            --gs-link-color: #1c43b3;
+            --gs-link-color-hover: #111d45;
+            --gs-link-underline-thickness: 2px;
+            --gs-link-underline-offset: 0.3em;
           }
         </style>
         <p class="link-themed">
-          A <minnow-link><a href="/theming/guide/">themed link</a></minnow-link> and one that
-          <minnow-link
-            ><a href="https://github.com/" target="_blank">opens a new tab</a></minnow-link
+          A <gs-link><a href="/theming/guide/">themed link</a></gs-link> and one that
+          <gs-link><a href="https://github.com/" target="_blank">opens a new tab</a></gs-link
           >.
         </p>
       </div>

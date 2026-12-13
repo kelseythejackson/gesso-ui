@@ -83,7 +83,7 @@ export const components = [
       ['Pressed', 'aria-pressed, only when toggle is set'],
       ['Disabled', 'Leaves the Tab order, like a native button'],
     ],
-    preview: '<minnow-button>Save changes</minnow-button>',
+    preview: '<gs-button>Save changes</gs-button>',
   },
   {
     name: 'copy-button',
@@ -111,7 +111,7 @@ export const components = [
       ['Result', 'A status message, “Copied” or “Couldn’t copy”, after the button'],
       ['Icons', 'Hidden from assistive technology; the result is shown by shape'],
     ],
-    preview: '<minnow-copy-button value="npm install minnow">Copy</minnow-copy-button>',
+    preview: '<gs-copy-button value="npm install gesso">Copy</gs-copy-button>',
   },
   {
     name: 'menu-button',
@@ -175,7 +175,7 @@ export const components = [
     ],
     summary: 'Groups related controls into one Tab stop; the arrow keys move between them.',
     pattern: { name: 'Toolbar', url: 'https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/' },
-    native: 'None; the element is the toolbar, over native or Minnow controls',
+    native: 'None; the element is the toolbar, over native or Gesso controls',
     forms: 'None; each control keeps its own form behavior',
     keys: [
       [['Tab'], 'Moves focus to the control that last had focus, then out of the toolbar'],
@@ -204,7 +204,7 @@ export const components = [
     summary: 'A bar of menus and submenus for an application’s commands, like File and Edit.',
     pattern: { name: 'Menu and Menubar', url: 'https://www.w3.org/WAI/ARIA/apg/patterns/menubar/' },
     native: 'None; the bar and each menu are the elements, with Menu Button’s items',
-    forms: 'None; minnow-select reports the item chosen',
+    forms: 'None; gs-select reports the item chosen',
     keys: [
       [['Tab'], 'Moves focus to the menubar item that last had focus, then out (closing menus)'],
       [['Right', 'Left'], 'Along the menubar; in a menu, open a submenu or move to the next menu'],
@@ -256,7 +256,7 @@ export const components = [
       ['State', 'Checked, unchecked, or mixed'],
       ['Disabled', 'Leaves the Tab order and the form data'],
     ],
-    preview: '<minnow-checkbox checked label="Weekly summary"></minnow-checkbox>',
+    preview: '<gs-checkbox checked label="Weekly summary"></gs-checkbox>',
   },
   {
     name: 'switch',
@@ -294,7 +294,7 @@ export const components = [
       ['State', 'On or off'],
       ['Disabled', 'Leaves the Tab order and the form data'],
     ],
-    preview: '<minnow-switch checked label="Wi-Fi"></minnow-switch>',
+    preview: '<gs-switch checked label="Wi-Fi"></gs-switch>',
   },
   {
     name: 'radio-group',
@@ -311,7 +311,7 @@ export const components = [
     ],
     summary: 'Lets people pick one option from a short list, all shown at once.',
     pattern: { name: 'Radio Group', url: 'https://www.w3.org/WAI/ARIA/apg/patterns/radio/' },
-    native: 'Native <input type="radio"> elements in a shadow fieldset, one per <minnow-radio>',
+    native: 'Native <input type="radio"> elements in a shadow fieldset, one per <gs-radio>',
     forms: 'Submits name=value of the checked radio; required, reset, restore',
     keys: [
       [['Tab'], 'Moves focus to the checked radio (or the first), then out of the group'],
@@ -327,7 +327,7 @@ export const components = [
       ['Description', 'The group’s hint and error; each radio’s own hint'],
     ],
     preview:
-      '<minnow-radio-group label="Size" hide-label orientation="horizontal"><minnow-radio value="s">S</minnow-radio><minnow-radio value="m" checked>M</minnow-radio><minnow-radio value="l">L</minnow-radio></minnow-radio-group>',
+      '<gs-radio-group label="Size" hide-label orientation="horizontal"><gs-radio value="s">S</gs-radio><gs-radio value="m" checked>M</gs-radio><gs-radio value="l">L</gs-radio></gs-radio-group>',
   },
   {
     name: 'select',
@@ -386,7 +386,7 @@ export const components = [
       ['Active option', 'aria-activedescendant; focus stays on the field'],
     ],
     preview:
-      '<minnow-select label="Size"><minnow-option>Small</minnow-option><minnow-option selected>Medium</minnow-option><minnow-option>Large</minnow-option></minnow-select>',
+      '<gs-select label="Size"><gs-option>Small</gs-option><gs-option selected>Medium</gs-option><gs-option>Large</gs-option></gs-select>',
   },
   {
     name: 'listbox',
@@ -431,7 +431,7 @@ export const components = [
       ['Active option', 'aria-activedescendant; focus stays on the list'],
     ],
     preview:
-      '<minnow-listbox label="Days" hide-label multiple><minnow-option selected>Mon</minnow-option><minnow-option>Tue</minnow-option><minnow-option selected>Wed</minnow-option></minnow-listbox>',
+      '<gs-listbox label="Days" hide-label multiple><gs-option selected>Mon</gs-option><gs-option>Tue</gs-option><gs-option selected>Wed</gs-option></gs-listbox>',
   },
   {
     name: 'combobox',
@@ -478,7 +478,7 @@ export const components = [
       ['Active option', 'aria-activedescendant; focus stays in the field; a results status'],
     ],
     preview:
-      '<minnow-combobox label="Country" hide-label value="Can"><minnow-option>Canada</minnow-option></minnow-combobox>',
+      '<gs-combobox label="Country" hide-label value="Can"><gs-option>Canada</gs-option></gs-combobox>',
   },
   {
     name: 'input',
@@ -655,7 +655,7 @@ export const components = [
     ],
     summary: 'A number field with − and + buttons, for quantities people nudge or type.',
     pattern: { name: 'Spinbutton', url: 'https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/' },
-    native: '<input type="number"> in Input\'s field, with named buttons drawn by Minnow',
+    native: '<input type="number"> in Input\'s field, with named buttons drawn by Gesso',
     forms: 'Submits name=value as typed; validated, reset, and restored like a native number field',
     keys: [
       [['Up'], 'Increases by one step'],
@@ -980,7 +980,7 @@ export const components = [
       url: 'https://www.w3.org/WAI/ARIA/apg/patterns/combobox/',
     },
     native: '<dialog> with showModal(), which it wraps, and an <input> as the combobox',
-    forms: 'None; choosing an item fires minnow-select and sets returnValue',
+    forms: 'None; choosing an item fires gs-select and sets returnValue',
     keys: [
       [['A–Z'], 'Types, narrows the list, and highlights the first match'],
       [['Down', 'Up'], 'Moves the highlight through the enabled items, wrapping'],
@@ -1251,7 +1251,7 @@ export const components = [
     ],
     summary: 'A stream of card articles that loads more as people read.',
     pattern: { name: 'Feed', url: 'https://www.w3.org/WAI/ARIA/apg/patterns/feed/' },
-    native: 'None: a feed of <minnow-card> articles, numbered by the feed',
+    native: 'None: a feed of <gs-card> articles, numbered by the feed',
     forms: 'None',
     keys: [
       [['Page Down'], 'Moves focus to the next article'],
@@ -1288,7 +1288,7 @@ export const components = [
     pattern: { name: 'Carousel', url: 'https://www.w3.org/WAI/ARIA/apg/patterns/carousel/' },
     native:
       'None; native buttons in the shadow root, slides with their roles through ElementInternals',
-    forms: 'None; minnow-select reports the slide shown',
+    forms: 'None; gs-select reports the slide shown',
     keys: [
       [['Tab'], 'Through the rotation button, previous, next, the dots, then the slide'],
       [['Enter', 'Space'], 'Press a button; focus stays on it'],
@@ -1319,7 +1319,7 @@ export const components = [
     summary: 'A native data table with sortable columns and a scroll area every keyboard can use.',
     pattern: { name: 'Table (sortable)', url: 'https://www.w3.org/WAI/ARIA/apg/patterns/table/' },
     native: 'Your own <table>, kept as written; sort buttons added to th[data-sort]',
-    forms: 'None; minnow-sort reports the column and direction',
+    forms: 'None; gs-sort reports the column and direction',
     keys: [
       [['Tab'], 'To each sort button; to the scroll area while it scrolls'],
       [['Enter', 'Space'], 'On a sort button: sort by that column; again, reverse'],
@@ -1335,7 +1335,7 @@ export const components = [
   },
   {
     name: 'treeview',
-    tag: 'minnow-tree',
+    tag: 'gs-tree',
     title: 'Tree view',
     group: 'Data',
     aliases: ['tree', 'file tree', 'nested list'],
@@ -1349,7 +1349,7 @@ export const components = [
     summary: 'A hierarchy of items whose branches open and close, with optional selection.',
     pattern: { name: 'Tree View', url: 'https://www.w3.org/WAI/ARIA/apg/patterns/treeview/' },
     native: 'None; tree and treeitem roles through ElementInternals, children in a shadow group',
-    forms: 'None; minnow-select and minnow-activate report the item',
+    forms: 'None; gs-select and gs-activate report the item',
     keys: [
       [['Up', 'Down'], 'Previous / next visible item'],
       [['Right'], 'Opens a closed branch, then moves to its first child'],
@@ -1386,7 +1386,7 @@ export const components = [
     pattern: { name: 'Treegrid', url: 'https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/' },
     native:
       'None; treegrid and cell roles through ElementInternals, each row role on a shadow element',
-    forms: 'None; minnow-select and minnow-activate report the row',
+    forms: 'None; gs-select and gs-activate report the row',
     keys: [
       [['Up', 'Down'], 'Previous / next visible row, or the same column in it'],
       [['Right'], 'Opens a closed row, then moves into its cells, then along them'],
@@ -1491,7 +1491,7 @@ export const components = [
       url: 'https://www.w3.org/WAI/ARIA/apg/patterns/carousel/',
     },
     native: 'None; the chosen children are assigned to a slot, the rest are not rendered',
-    forms: 'None; minnow-select reports the first choice and each rotation step',
+    forms: 'None; gs-select reports the first choice and each rotation step',
     keys: [[['Tab'], 'Through the shown items’ controls only; the others are skipped']],
     semantics: [
       ['Role', 'None of its own; each item keeps its own semantics'],
@@ -1520,10 +1520,10 @@ export const components = [
       url: 'https://www.w3.org/WAI/ARIA/apg/patterns/button/',
     },
     native: 'A native <button> for each remove control; the group is a list',
-    forms: 'None; minnow-remove tells your page which tag to remove',
+    forms: 'None; gs-remove tells your page which tag to remove',
     keys: [
       [['Tab'], 'Moves through the remove buttons; fixed and disabled tags are skipped'],
-      [['Enter'], 'On a remove button: fires minnow-remove, and focus moves once the tag is gone'],
+      [['Enter'], 'On a remove button: fires gs-remove, and focus moves once the tag is gone'],
       [['Space'], 'The same as Enter'],
     ],
     semantics: [
@@ -1536,7 +1536,7 @@ export const components = [
       ],
     ],
     preview:
-      '<minnow-tag-group label="Filters"><minnow-tag removable>Color: red</minnow-tag><minnow-tag removable variant="info">Size: M</minnow-tag></minnow-tag-group>',
+      '<gs-tag-group label="Filters"><gs-tag removable>Color: red</gs-tag><gs-tag removable variant="info">Size: M</gs-tag></gs-tag-group>',
   },
   {
     name: 'badge',
@@ -1562,7 +1562,7 @@ export const components = [
       ['Changes', 'Not announced; the page announces the ones that matter'],
     ],
     preview:
-      '<minnow-badge variant="info">Beta</minnow-badge> <minnow-badge variant="danger" solid count="125" label="125 unread"></minnow-badge> <minnow-badge variant="success" dot label="online"></minnow-badge>',
+      '<gs-badge variant="info">Beta</gs-badge> <gs-badge variant="danger" solid count="125" label="125 unread"></gs-badge> <gs-badge variant="success" dot label="online"></gs-badge>',
   },
   {
     name: 'avatar',
@@ -1597,7 +1597,7 @@ export const components = [
       ['Badge', 'A slotted badge is read after the name (“Ana Silva, Online”)'],
     ],
     preview:
-      '<minnow-avatar label="Ana Silva"></minnow-avatar> <minnow-avatar label="Design team" shape="square"></minnow-avatar> <minnow-avatar label="Bo Li"><minnow-badge slot="badge" dot variant="success" label="Online"></minnow-badge></minnow-avatar>',
+      '<gs-avatar label="Ana Silva"></gs-avatar> <gs-avatar label="Design team" shape="square"></gs-avatar> <gs-avatar label="Bo Li"><gs-badge slot="badge" dot variant="success" label="Online"></gs-badge></gs-avatar>',
   },
   {
     name: 'icon',
@@ -1628,7 +1628,7 @@ export const components = [
       ['Drawing', 'The SVG inside is always hidden; a slotted SVG needs aria-hidden="true"'],
     ],
     preview:
-      '<minnow-icon name="info" style="font-size: 1.5rem"></minnow-icon> <minnow-icon name="warning" style="font-size: 1.5rem"></minnow-icon> <minnow-icon name="chevron-end" style="font-size: 1.5rem"></minnow-icon> <minnow-icon name="download" style="font-size: 1.5rem"></minnow-icon>',
+      '<gs-icon name="info" style="font-size: 1.5rem"></gs-icon> <gs-icon name="warning" style="font-size: 1.5rem"></gs-icon> <gs-icon name="chevron-end" style="font-size: 1.5rem"></gs-icon> <gs-icon name="download" style="font-size: 1.5rem"></gs-icon>',
   },
   {
     name: 'pagination',
@@ -1645,7 +1645,7 @@ export const components = [
       url: 'https://www.w3.org/WAI/ARIA/apg/patterns/link/',
     },
     native: '<nav>, <ul>, and native <a> or <button> elements, which it puts together',
-    forms: 'None; links navigate, and buttons set page and fire minnow-select',
+    forms: 'None; links navigate, and buttons set page and fire gs-select',
     keys: [
       [
         ['Tab'],
@@ -1664,8 +1664,7 @@ export const components = [
         'Button mode: “Page 3 of 20” announced politely; focus moves to the current page if its control goes',
       ],
     ],
-    preview:
-      '<minnow-pagination page="3" total-pages="20" style="inline-size: 32rem"></minnow-pagination>',
+    preview: '<gs-pagination page="3" total-pages="20" style="inline-size: 32rem"></gs-pagination>',
   },
 ];
 

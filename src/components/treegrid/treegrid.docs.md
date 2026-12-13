@@ -1,27 +1,27 @@
 # Treegrid
 
-`<minnow-treegrid>` shows rows of cells, such as messages, files, or tasks, where any row can
+`<gs-treegrid>` shows rows of cells, such as messages, files, or tasks, where any row can
 open to show child rows. People move through it by row and by cell, open and close rows, and use
 links or buttons inside cells. It implements the
 [WAI-ARIA APG Treegrid pattern](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/), following
 its [e-mail inbox example](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/examples/treegrid-1/)
 with rows focused first.
 
-Rows are `<minnow-treegrid-row>` elements, nested the way the hierarchy is: a row holds its
-`<minnow-treegrid-cell>`s, then its child rows. The columns line up at every level.
+Rows are `<gs-treegrid-row>` elements, nested the way the hierarchy is: a row holds its
+`<gs-treegrid-cell>`s, then its child rows. The columns line up at every level.
 
 Specification and design decisions: [`treegrid.spec.md`](./treegrid.spec.md).
 
 ```html
 <!-- example: hero -->
-<minnow-treegrid label="Harbour office drive" selection="single">
-  <minnow-treegrid-row header>
-    <minnow-treegrid-cell>Name</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Size</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Edited</minnow-treegrid-cell>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row open>
-    <minnow-treegrid-cell row-header
+<gs-treegrid label="Harbour office drive" selection="single">
+  <gs-treegrid-row header>
+    <gs-treegrid-cell>Name</gs-treegrid-cell>
+    <gs-treegrid-cell>Size</gs-treegrid-cell>
+    <gs-treegrid-cell>Edited</gs-treegrid-cell>
+  </gs-treegrid-row>
+  <gs-treegrid-row open>
+    <gs-treegrid-cell row-header
       ><svg
         aria-hidden="true"
         width="16"
@@ -34,12 +34,12 @@ Specification and design decisions: [`treegrid.spec.md`](./treegrid.spec.md).
       >
         <path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
       </svg>
-      Bookings</minnow-treegrid-cell
+      Bookings</gs-treegrid-cell
     >
-    <minnow-treegrid-cell>3 files</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Today</minnow-treegrid-cell>
-    <minnow-treegrid-row selected>
-      <minnow-treegrid-cell row-header
+    <gs-treegrid-cell>3 files</gs-treegrid-cell>
+    <gs-treegrid-cell>Today</gs-treegrid-cell>
+    <gs-treegrid-row selected>
+      <gs-treegrid-cell row-header
         ><svg
           aria-hidden="true"
           width="16"
@@ -53,13 +53,13 @@ Specification and design decisions: [`treegrid.spec.md`](./treegrid.spec.md).
           <path d="M6 3h8l4 4v14H6z" />
           <path d="M14 3v4h4" />
         </svg>
-        Berth plan.pdf</minnow-treegrid-cell
+        Berth plan.pdf</gs-treegrid-cell
       >
-      <minnow-treegrid-cell>1.4 MB</minnow-treegrid-cell>
-      <minnow-treegrid-cell>Today, Grace Hopper</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-    <minnow-treegrid-row>
-      <minnow-treegrid-cell row-header
+      <gs-treegrid-cell>1.4 MB</gs-treegrid-cell>
+      <gs-treegrid-cell>Today, Grace Hopper</gs-treegrid-cell>
+    </gs-treegrid-row>
+    <gs-treegrid-row>
+      <gs-treegrid-cell row-header
         ><svg
           aria-hidden="true"
           width="16"
@@ -73,13 +73,13 @@ Specification and design decisions: [`treegrid.spec.md`](./treegrid.spec.md).
           <path d="M6 3h8l4 4v14H6z" />
           <path d="M14 3v4h4" />
         </svg>
-        Waiting list.xlsx</minnow-treegrid-cell
+        Waiting list.xlsx</gs-treegrid-cell
       >
-      <minnow-treegrid-cell>220 KB</minnow-treegrid-cell>
-      <minnow-treegrid-cell>Monday, Sam Rivera</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-    <minnow-treegrid-row>
-      <minnow-treegrid-cell row-header
+      <gs-treegrid-cell>220 KB</gs-treegrid-cell>
+      <gs-treegrid-cell>Monday, Sam Rivera</gs-treegrid-cell>
+    </gs-treegrid-row>
+    <gs-treegrid-row>
+      <gs-treegrid-cell row-header
         ><svg
           aria-hidden="true"
           width="16"
@@ -93,14 +93,14 @@ Specification and design decisions: [`treegrid.spec.md`](./treegrid.spec.md).
           <path d="M6 3h8l4 4v14H6z" />
           <path d="M14 3v4h4" />
         </svg>
-        Visitor form.pdf</minnow-treegrid-cell
+        Visitor form.pdf</gs-treegrid-cell
       >
-      <minnow-treegrid-cell>96 KB</minnow-treegrid-cell>
-      <minnow-treegrid-cell>2 December</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row>
-    <minnow-treegrid-cell row-header
+      <gs-treegrid-cell>96 KB</gs-treegrid-cell>
+      <gs-treegrid-cell>2 December</gs-treegrid-cell>
+    </gs-treegrid-row>
+  </gs-treegrid-row>
+  <gs-treegrid-row>
+    <gs-treegrid-cell row-header
       ><svg
         aria-hidden="true"
         width="16"
@@ -113,12 +113,12 @@ Specification and design decisions: [`treegrid.spec.md`](./treegrid.spec.md).
       >
         <path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
       </svg>
-      Invoices</minnow-treegrid-cell
+      Invoices</gs-treegrid-cell
     >
-    <minnow-treegrid-cell>48 files</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Yesterday</minnow-treegrid-cell>
-    <minnow-treegrid-row>
-      <minnow-treegrid-cell row-header
+    <gs-treegrid-cell>48 files</gs-treegrid-cell>
+    <gs-treegrid-cell>Yesterday</gs-treegrid-cell>
+    <gs-treegrid-row>
+      <gs-treegrid-cell row-header
         ><svg
           aria-hidden="true"
           width="16"
@@ -132,13 +132,13 @@ Specification and design decisions: [`treegrid.spec.md`](./treegrid.spec.md).
           <path d="M6 3h8l4 4v14H6z" />
           <path d="M14 3v4h4" />
         </svg>
-        November.pdf</minnow-treegrid-cell
+        November.pdf</gs-treegrid-cell
       >
-      <minnow-treegrid-cell>310 KB</minnow-treegrid-cell>
-      <minnow-treegrid-cell>Yesterday, Ada Moreno</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-  </minnow-treegrid-row>
-</minnow-treegrid>
+      <gs-treegrid-cell>310 KB</gs-treegrid-cell>
+      <gs-treegrid-cell>Yesterday, Ada Moreno</gs-treegrid-cell>
+    </gs-treegrid-row>
+  </gs-treegrid-row>
+</gs-treegrid>
 ```
 
 ## Usage
@@ -146,24 +146,24 @@ Specification and design decisions: [`treegrid.spec.md`](./treegrid.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/treegrid'; // registers <minnow-treegrid>, <minnow-treegrid-row>, <minnow-treegrid-cell>
+import 'gesso/treegrid'; // registers <gs-treegrid>, <gs-treegrid-row>, <gs-treegrid-cell>
 ```
 
 ```html
-<minnow-treegrid label="Inbox">
-  <minnow-treegrid-row header>
-    <minnow-treegrid-cell>Subject</minnow-treegrid-cell>
-    <minnow-treegrid-cell>From</minnow-treegrid-cell>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row open>
-    <minnow-treegrid-cell row-header>Launch plan</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Ana</minnow-treegrid-cell>
-    <minnow-treegrid-row>
-      <minnow-treegrid-cell row-header>Re: Launch plan</minnow-treegrid-cell>
-      <minnow-treegrid-cell>Ben</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-  </minnow-treegrid-row>
-</minnow-treegrid>
+<gs-treegrid label="Inbox">
+  <gs-treegrid-row header>
+    <gs-treegrid-cell>Subject</gs-treegrid-cell>
+    <gs-treegrid-cell>From</gs-treegrid-cell>
+  </gs-treegrid-row>
+  <gs-treegrid-row open>
+    <gs-treegrid-cell row-header>Launch plan</gs-treegrid-cell>
+    <gs-treegrid-cell>Ana</gs-treegrid-cell>
+    <gs-treegrid-row>
+      <gs-treegrid-cell row-header>Re: Launch plan</gs-treegrid-cell>
+      <gs-treegrid-cell>Ben</gs-treegrid-cell>
+    </gs-treegrid-row>
+  </gs-treegrid-row>
+</gs-treegrid>
 ```
 
 - Name the treegrid with `label`, or point `labelledby` at a visible heading.
@@ -191,47 +191,45 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 
 Tab moves to the first row. Down and Up move between rows; Right opens a closed row, and on an
 open row (or one with no children) moves into its cells; Left closes a row, and from the first
-cell goes back to the row. Enter on a row with no children fires `minnow-activate`.
+cell goes back to the row. Enter on a row with no children fires `gs-activate`.
 
 ```html
 <!-- example: default -->
-<minnow-treegrid id="tg-default" label="Inbox">
-  <minnow-treegrid-row header>
-    <minnow-treegrid-cell>Subject</minnow-treegrid-cell>
-    <minnow-treegrid-cell>From</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Received</minnow-treegrid-cell>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row open>
-    <minnow-treegrid-cell row-header>Lamp posts on pontoon C</minnow-treegrid-cell>
-    <minnow-treegrid-cell><a href="mailto:grace@example.com">Grace Hopper</a></minnow-treegrid-cell>
-    <minnow-treegrid-cell>Today</minnow-treegrid-cell>
-    <minnow-treegrid-row>
-      <minnow-treegrid-cell row-header>Re: Lamp posts on pontoon C</minnow-treegrid-cell>
-      <minnow-treegrid-cell><a href="mailto:sam@example.com">Sam Rivera</a></minnow-treegrid-cell>
-      <minnow-treegrid-cell>Today</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-    <minnow-treegrid-row>
-      <minnow-treegrid-cell row-header>Re: Lamp posts on pontoon C</minnow-treegrid-cell>
-      <minnow-treegrid-cell><a href="mailto:kai@example.com">Kai Tanaka</a></minnow-treegrid-cell>
-      <minnow-treegrid-cell>Today</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row>
-    <minnow-treegrid-cell row-header>Winter rates</minnow-treegrid-cell>
-    <minnow-treegrid-cell><a href="mailto:ada@example.com">Ada Moreno</a></minnow-treegrid-cell>
-    <minnow-treegrid-cell>Monday</minnow-treegrid-cell>
-    <minnow-treegrid-row>
-      <minnow-treegrid-cell row-header>Re: Winter rates</minnow-treegrid-cell>
-      <minnow-treegrid-cell
-        ><a href="mailto:grace@example.com">Grace Hopper</a></minnow-treegrid-cell
-      >
-      <minnow-treegrid-cell>Tuesday</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-  </minnow-treegrid-row>
-</minnow-treegrid>
+<gs-treegrid id="tg-default" label="Inbox">
+  <gs-treegrid-row header>
+    <gs-treegrid-cell>Subject</gs-treegrid-cell>
+    <gs-treegrid-cell>From</gs-treegrid-cell>
+    <gs-treegrid-cell>Received</gs-treegrid-cell>
+  </gs-treegrid-row>
+  <gs-treegrid-row open>
+    <gs-treegrid-cell row-header>Lamp posts on pontoon C</gs-treegrid-cell>
+    <gs-treegrid-cell><a href="mailto:grace@example.com">Grace Hopper</a></gs-treegrid-cell>
+    <gs-treegrid-cell>Today</gs-treegrid-cell>
+    <gs-treegrid-row>
+      <gs-treegrid-cell row-header>Re: Lamp posts on pontoon C</gs-treegrid-cell>
+      <gs-treegrid-cell><a href="mailto:sam@example.com">Sam Rivera</a></gs-treegrid-cell>
+      <gs-treegrid-cell>Today</gs-treegrid-cell>
+    </gs-treegrid-row>
+    <gs-treegrid-row>
+      <gs-treegrid-cell row-header>Re: Lamp posts on pontoon C</gs-treegrid-cell>
+      <gs-treegrid-cell><a href="mailto:kai@example.com">Kai Tanaka</a></gs-treegrid-cell>
+      <gs-treegrid-cell>Today</gs-treegrid-cell>
+    </gs-treegrid-row>
+  </gs-treegrid-row>
+  <gs-treegrid-row>
+    <gs-treegrid-cell row-header>Winter rates</gs-treegrid-cell>
+    <gs-treegrid-cell><a href="mailto:ada@example.com">Ada Moreno</a></gs-treegrid-cell>
+    <gs-treegrid-cell>Monday</gs-treegrid-cell>
+    <gs-treegrid-row>
+      <gs-treegrid-cell row-header>Re: Winter rates</gs-treegrid-cell>
+      <gs-treegrid-cell><a href="mailto:grace@example.com">Grace Hopper</a></gs-treegrid-cell>
+      <gs-treegrid-cell>Tuesday</gs-treegrid-cell>
+    </gs-treegrid-row>
+  </gs-treegrid-row>
+</gs-treegrid>
 <p id="tg-default-out">Press Enter on a reply.</p>
 <script>
-  document.querySelector('#tg-default').addEventListener('minnow-activate', (event) => {
+  document.querySelector('#tg-default').addEventListener('gs-activate', (event) => {
     const [subject, from] = event.detail.row.cells;
     document.querySelector('#tg-default-out').textContent =
       `Opened "${subject.textContent.trim()}" from ${from.textContent.trim()}.`;
@@ -244,43 +242,43 @@ A cell holding one link or button passes focus to it, so Enter follows the link.
 ### Single selection
 
 With `selection="single"`, Space, Enter on a row with no children, or a click selects a row.
-Moving with the arrow keys doesn't change the selection. `minnow-select` tells you a row was
+Moving with the arrow keys doesn't change the selection. `gs-select` tells you a row was
 chosen; `selectedRows` lists it.
 
 ```html
 <!-- example: single -->
-<minnow-treegrid id="tg-single" label="Winter works" selection="single">
-  <minnow-treegrid-row header>
-    <minnow-treegrid-cell>Task</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Owner</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Due</minnow-treegrid-cell>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row open>
-    <minnow-treegrid-cell row-header>Pontoon C repairs</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Grace Hopper</minnow-treegrid-cell>
-    <minnow-treegrid-cell>January</minnow-treegrid-cell>
-    <minnow-treegrid-row selected>
-      <minnow-treegrid-cell row-header>Replace decking</minnow-treegrid-cell>
-      <minnow-treegrid-cell>Sam Rivera</minnow-treegrid-cell>
-      <minnow-treegrid-cell>12 January</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-    <minnow-treegrid-row>
-      <minnow-treegrid-cell row-header>New lamp posts</minnow-treegrid-cell>
-      <minnow-treegrid-cell>Kai Tanaka</minnow-treegrid-cell>
-      <minnow-treegrid-cell>20 January</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row>
-    <minnow-treegrid-cell row-header>Dredge the channel</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Ada Moreno</minnow-treegrid-cell>
-    <minnow-treegrid-cell>February</minnow-treegrid-cell>
-  </minnow-treegrid-row>
-</minnow-treegrid>
+<gs-treegrid id="tg-single" label="Winter works" selection="single">
+  <gs-treegrid-row header>
+    <gs-treegrid-cell>Task</gs-treegrid-cell>
+    <gs-treegrid-cell>Owner</gs-treegrid-cell>
+    <gs-treegrid-cell>Due</gs-treegrid-cell>
+  </gs-treegrid-row>
+  <gs-treegrid-row open>
+    <gs-treegrid-cell row-header>Pontoon C repairs</gs-treegrid-cell>
+    <gs-treegrid-cell>Grace Hopper</gs-treegrid-cell>
+    <gs-treegrid-cell>January</gs-treegrid-cell>
+    <gs-treegrid-row selected>
+      <gs-treegrid-cell row-header>Replace decking</gs-treegrid-cell>
+      <gs-treegrid-cell>Sam Rivera</gs-treegrid-cell>
+      <gs-treegrid-cell>12 January</gs-treegrid-cell>
+    </gs-treegrid-row>
+    <gs-treegrid-row>
+      <gs-treegrid-cell row-header>New lamp posts</gs-treegrid-cell>
+      <gs-treegrid-cell>Kai Tanaka</gs-treegrid-cell>
+      <gs-treegrid-cell>20 January</gs-treegrid-cell>
+    </gs-treegrid-row>
+  </gs-treegrid-row>
+  <gs-treegrid-row>
+    <gs-treegrid-cell row-header>Dredge the channel</gs-treegrid-cell>
+    <gs-treegrid-cell>Ada Moreno</gs-treegrid-cell>
+    <gs-treegrid-cell>February</gs-treegrid-cell>
+  </gs-treegrid-row>
+</gs-treegrid>
 <p id="tg-single-out">Selected: Replace decking</p>
 <script>
   {
     const grid = document.querySelector('#tg-single');
-    grid.addEventListener('minnow-select', () => {
+    grid.addEventListener('gs-select', () => {
       document.querySelector('#tg-single-out').textContent =
         `Selected: ${grid.selectedRows.map((row) => row.cells[0].textContent.trim()).join(', ')}`;
     });
@@ -297,45 +295,45 @@ selects everything, or clears it. On a cell, Shift + Space selects its row.
 ```html
 <!-- example: multiple -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Share files with the auditor</strong>
-  <minnow-treegrid id="tg-share" label="Files to share" selection="multiple">
-    <minnow-treegrid-row header>
-      <minnow-treegrid-cell>Name</minnow-treegrid-cell>
-      <minnow-treegrid-cell>Size</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-    <minnow-treegrid-row open>
-      <minnow-treegrid-cell row-header>Reports</minnow-treegrid-cell>
-      <minnow-treegrid-cell>3 files</minnow-treegrid-cell>
-      <minnow-treegrid-row selected>
-        <minnow-treegrid-cell row-header>Accounts 2025.pdf</minnow-treegrid-cell>
-        <minnow-treegrid-cell>2 MB</minnow-treegrid-cell>
-      </minnow-treegrid-row>
-      <minnow-treegrid-row selected>
-        <minnow-treegrid-cell row-header>Berth income.xlsx</minnow-treegrid-cell>
-        <minnow-treegrid-cell>640 KB</minnow-treegrid-cell>
-      </minnow-treegrid-row>
-      <minnow-treegrid-row disabled>
-        <minnow-treegrid-cell row-header>Salaries.pdf (restricted)</minnow-treegrid-cell>
-        <minnow-treegrid-cell>1 MB</minnow-treegrid-cell>
-      </minnow-treegrid-row>
-    </minnow-treegrid-row>
-    <minnow-treegrid-row>
-      <minnow-treegrid-cell row-header>Notes.txt</minnow-treegrid-cell>
-      <minnow-treegrid-cell>4 KB</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-  </minnow-treegrid>
-  <div class="mn-cluster mn-gap--2">
-    <minnow-button id="tg-share-button" variant="primary">Share 2 files</minnow-button>
-    <minnow-button>Cancel</minnow-button>
+  <gs-treegrid id="tg-share" label="Files to share" selection="multiple">
+    <gs-treegrid-row header>
+      <gs-treegrid-cell>Name</gs-treegrid-cell>
+      <gs-treegrid-cell>Size</gs-treegrid-cell>
+    </gs-treegrid-row>
+    <gs-treegrid-row open>
+      <gs-treegrid-cell row-header>Reports</gs-treegrid-cell>
+      <gs-treegrid-cell>3 files</gs-treegrid-cell>
+      <gs-treegrid-row selected>
+        <gs-treegrid-cell row-header>Accounts 2025.pdf</gs-treegrid-cell>
+        <gs-treegrid-cell>2 MB</gs-treegrid-cell>
+      </gs-treegrid-row>
+      <gs-treegrid-row selected>
+        <gs-treegrid-cell row-header>Berth income.xlsx</gs-treegrid-cell>
+        <gs-treegrid-cell>640 KB</gs-treegrid-cell>
+      </gs-treegrid-row>
+      <gs-treegrid-row disabled>
+        <gs-treegrid-cell row-header>Salaries.pdf (restricted)</gs-treegrid-cell>
+        <gs-treegrid-cell>1 MB</gs-treegrid-cell>
+      </gs-treegrid-row>
+    </gs-treegrid-row>
+    <gs-treegrid-row>
+      <gs-treegrid-cell row-header>Notes.txt</gs-treegrid-cell>
+      <gs-treegrid-cell>4 KB</gs-treegrid-cell>
+    </gs-treegrid-row>
+  </gs-treegrid>
+  <div class="gs-cluster gs-gap--2">
+    <gs-button id="tg-share-button" variant="primary">Share 2 files</gs-button>
+    <gs-button>Cancel</gs-button>
   </div>
 </section>
 <script>
   {
     const grid = document.querySelector('#tg-share');
-    grid.addEventListener('minnow-select', () => {
+    grid.addEventListener('gs-select', () => {
       const count = grid.selectedRows.length;
       document.querySelector('#tg-share-button').textContent =
         count === 1 ? 'Share 1 file' : `Share ${count} files`;
@@ -356,44 +354,40 @@ focused, so Tab doesn't walk the whole grid.
 
 ```html
 <!-- example: widgets -->
-<minnow-treegrid id="tg-widgets" label="Pontoon alerts">
-  <minnow-treegrid-row header>
-    <minnow-treegrid-cell>Pontoon</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Notify</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Actions</minnow-treegrid-cell>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row open>
-    <minnow-treegrid-cell row-header>Pontoon C</minnow-treegrid-cell>
-    <minnow-treegrid-cell
-      ><minnow-switch label="Notify about Pontoon C" checked></minnow-switch
-    ></minnow-treegrid-cell>
-    <minnow-treegrid-cell>
-      <minnow-button>Open</minnow-button>
-      <minnow-button>Archive</minnow-button>
-    </minnow-treegrid-cell>
-    <minnow-treegrid-row>
-      <minnow-treegrid-cell row-header>Berth C12</minnow-treegrid-cell>
-      <minnow-treegrid-cell
-        ><minnow-switch label="Notify about Berth C12" checked></minnow-switch
-      ></minnow-treegrid-cell>
-      <minnow-treegrid-cell><minnow-button>Open</minnow-button></minnow-treegrid-cell>
-    </minnow-treegrid-row>
-    <minnow-treegrid-row>
-      <minnow-treegrid-cell row-header>Berth C14</minnow-treegrid-cell>
-      <minnow-treegrid-cell
-        ><minnow-switch label="Notify about Berth C14"></minnow-switch
-      ></minnow-treegrid-cell>
-      <minnow-treegrid-cell><minnow-button>Open</minnow-button></minnow-treegrid-cell>
-    </minnow-treegrid-row>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row>
-    <minnow-treegrid-cell row-header>Pontoon D</minnow-treegrid-cell>
-    <minnow-treegrid-cell
-      ><minnow-switch label="Notify about Pontoon D"></minnow-switch
-    ></minnow-treegrid-cell>
-    <minnow-treegrid-cell><minnow-button>Open</minnow-button></minnow-treegrid-cell>
-  </minnow-treegrid-row>
-</minnow-treegrid>
+<gs-treegrid id="tg-widgets" label="Pontoon alerts">
+  <gs-treegrid-row header>
+    <gs-treegrid-cell>Pontoon</gs-treegrid-cell>
+    <gs-treegrid-cell>Notify</gs-treegrid-cell>
+    <gs-treegrid-cell>Actions</gs-treegrid-cell>
+  </gs-treegrid-row>
+  <gs-treegrid-row open>
+    <gs-treegrid-cell row-header>Pontoon C</gs-treegrid-cell>
+    <gs-treegrid-cell
+      ><gs-switch label="Notify about Pontoon C" checked></gs-switch
+    ></gs-treegrid-cell>
+    <gs-treegrid-cell>
+      <gs-button>Open</gs-button>
+      <gs-button>Archive</gs-button>
+    </gs-treegrid-cell>
+    <gs-treegrid-row>
+      <gs-treegrid-cell row-header>Berth C12</gs-treegrid-cell>
+      <gs-treegrid-cell
+        ><gs-switch label="Notify about Berth C12" checked></gs-switch
+      ></gs-treegrid-cell>
+      <gs-treegrid-cell><gs-button>Open</gs-button></gs-treegrid-cell>
+    </gs-treegrid-row>
+    <gs-treegrid-row>
+      <gs-treegrid-cell row-header>Berth C14</gs-treegrid-cell>
+      <gs-treegrid-cell><gs-switch label="Notify about Berth C14"></gs-switch></gs-treegrid-cell>
+      <gs-treegrid-cell><gs-button>Open</gs-button></gs-treegrid-cell>
+    </gs-treegrid-row>
+  </gs-treegrid-row>
+  <gs-treegrid-row>
+    <gs-treegrid-cell row-header>Pontoon D</gs-treegrid-cell>
+    <gs-treegrid-cell><gs-switch label="Notify about Pontoon D"></gs-switch></gs-treegrid-cell>
+    <gs-treegrid-cell><gs-button>Open</gs-button></gs-treegrid-cell>
+  </gs-treegrid-row>
+</gs-treegrid>
 ```
 
 Give each widget a name that makes sense on its own ("Notify about Tokens", not "Notify"), since
@@ -402,32 +396,32 @@ fields, selects, sliders, menu buttons) aren't supported in cells.
 
 ### Loading child rows when a row opens
 
-Mark a row `branch` when its children aren't there yet. When it opens (`minnow-open`), set `busy`,
+Mark a row `branch` when its children aren't there yet. When it opens (`gs-open`), set `busy`,
 add the rows, then clear `busy`. Screen readers hear it as collapsed before it loads, and as busy
 while it loads.
 
 ```html
 <!-- example: lazy -->
-<minnow-treegrid id="tg-lazy" label="Chandlery orders">
-  <minnow-treegrid-row header>
-    <minnow-treegrid-cell>Order</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Total</minnow-treegrid-cell>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row branch data-lines="Mooring line, 12 m × 2|$96;Fender, cylinder|$24">
-    <minnow-treegrid-cell row-header>Order 1042 · Sam Rivera</minnow-treegrid-cell>
-    <minnow-treegrid-cell>$120</minnow-treegrid-cell>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row branch data-lines="Boat hook|$32;Throw line|$16">
-    <minnow-treegrid-cell row-header>Order 1043 · Ada Moreno</minnow-treegrid-cell>
-    <minnow-treegrid-cell>$48</minnow-treegrid-cell>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row branch data-lines="Boat hook|$32">
-    <minnow-treegrid-cell row-header>Order 1044 · Kai Tanaka</minnow-treegrid-cell>
-    <minnow-treegrid-cell>$32</minnow-treegrid-cell>
-  </minnow-treegrid-row>
-</minnow-treegrid>
+<gs-treegrid id="tg-lazy" label="Chandlery orders">
+  <gs-treegrid-row header>
+    <gs-treegrid-cell>Order</gs-treegrid-cell>
+    <gs-treegrid-cell>Total</gs-treegrid-cell>
+  </gs-treegrid-row>
+  <gs-treegrid-row branch data-lines="Mooring line, 12 m × 2|$96;Fender, cylinder|$24">
+    <gs-treegrid-cell row-header>Order 1042 · Sam Rivera</gs-treegrid-cell>
+    <gs-treegrid-cell>$120</gs-treegrid-cell>
+  </gs-treegrid-row>
+  <gs-treegrid-row branch data-lines="Boat hook|$32;Throw line|$16">
+    <gs-treegrid-cell row-header>Order 1043 · Ada Moreno</gs-treegrid-cell>
+    <gs-treegrid-cell>$48</gs-treegrid-cell>
+  </gs-treegrid-row>
+  <gs-treegrid-row branch data-lines="Boat hook|$32">
+    <gs-treegrid-cell row-header>Order 1044 · Kai Tanaka</gs-treegrid-cell>
+    <gs-treegrid-cell>$32</gs-treegrid-cell>
+  </gs-treegrid-row>
+</gs-treegrid>
 <script>
-  document.querySelector('#tg-lazy').addEventListener('minnow-open', (event) => {
+  document.querySelector('#tg-lazy').addEventListener('gs-open', (event) => {
     const row = event.target;
     if (row.rows.length > 0) return; // already loaded
     row.busy = true;
@@ -435,8 +429,8 @@ while it loads.
       // A stand-in for fetch(): each order's lines are in its data-lines attribute.
       for (const line of row.dataset.lines.split(';')) {
         const [item, price] = line.split('|');
-        const child = document.createElement('minnow-treegrid-row');
-        child.innerHTML = `<minnow-treegrid-cell row-header>${item}</minnow-treegrid-cell><minnow-treegrid-cell>${price}</minnow-treegrid-cell>`;
+        const child = document.createElement('gs-treegrid-row');
+        child.innerHTML = `<gs-treegrid-cell row-header>${item}</gs-treegrid-cell><gs-treegrid-cell>${price}</gs-treegrid-cell>`;
         row.append(child);
       }
       row.busy = false;
@@ -447,67 +441,67 @@ while it loads.
 
 ### Column sizes, scrolling, and opening everything
 
-Columns size to their content by default. Set `--minnow-treegrid-columns` to any grid column
-template to size them yourself, and `--minnow-treegrid-max-block-size` to make the treegrid
+Columns size to their content by default. Set `--gs-treegrid-columns` to any grid column
+template to size them yourself, and `--gs-treegrid-max-block-size` to make the treegrid
 scroll; Page Down and Page Up then move a screenful. `expandAll()` and `collapseAll()` open or
 close every row, without events. A heading names this one through `labelledby`, and the
-`mn-width--full` utility class lets it fill the width its `fr` columns share.
+`gs-width--full` utility class lets it fill the width its `fr` columns share.
 
 ```html
 <!-- example: controlled -->
 <style>
   #tg-outline {
-    --minnow-treegrid-columns: minmax(12rem, 2fr) 1fr 6rem;
-    --minnow-treegrid-max-block-size: 16rem;
+    --gs-treegrid-columns: minmax(12rem, 2fr) 1fr 6rem;
+    --gs-treegrid-max-block-size: 16rem;
   }
 </style>
 <p>
-  <minnow-button id="tg-open-all">Open all</minnow-button>
-  <minnow-button id="tg-close-all">Close all</minnow-button>
+  <gs-button id="tg-open-all">Open all</gs-button>
+  <gs-button id="tg-close-all">Close all</gs-button>
 </p>
 <h3 id="tg-outline-heading">Budget</h3>
-<minnow-treegrid id="tg-outline" class="mn-width--full" labelledby="tg-outline-heading">
-  <minnow-treegrid-row header>
-    <minnow-treegrid-cell>Line</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Team</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Amount</minnow-treegrid-cell>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row>
-    <minnow-treegrid-cell row-header>People</minnow-treegrid-cell>
-    <minnow-treegrid-cell>All</minnow-treegrid-cell>
-    <minnow-treegrid-cell>€640k</minnow-treegrid-cell>
-    <minnow-treegrid-row>
-      <minnow-treegrid-cell row-header>Salaries</minnow-treegrid-cell>
-      <minnow-treegrid-cell>All</minnow-treegrid-cell>
-      <minnow-treegrid-cell>€580k</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-    <minnow-treegrid-row>
-      <minnow-treegrid-cell row-header>Training</minnow-treegrid-cell>
-      <minnow-treegrid-cell>All</minnow-treegrid-cell>
-      <minnow-treegrid-cell>€60k</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row>
-    <minnow-treegrid-cell row-header>Tools</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Engineering</minnow-treegrid-cell>
-    <minnow-treegrid-cell>€90k</minnow-treegrid-cell>
-    <minnow-treegrid-row>
-      <minnow-treegrid-cell row-header>Hosting</minnow-treegrid-cell>
-      <minnow-treegrid-cell>Engineering</minnow-treegrid-cell>
-      <minnow-treegrid-cell>€55k</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-    <minnow-treegrid-row>
-      <minnow-treegrid-cell row-header>Licenses</minnow-treegrid-cell>
-      <minnow-treegrid-cell>Engineering</minnow-treegrid-cell>
-      <minnow-treegrid-cell>€35k</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-  </minnow-treegrid-row>
-  <minnow-treegrid-row>
-    <minnow-treegrid-cell row-header>Travel</minnow-treegrid-cell>
-    <minnow-treegrid-cell>Sales</minnow-treegrid-cell>
-    <minnow-treegrid-cell>€40k</minnow-treegrid-cell>
-  </minnow-treegrid-row>
-</minnow-treegrid>
+<gs-treegrid id="tg-outline" class="gs-width--full" labelledby="tg-outline-heading">
+  <gs-treegrid-row header>
+    <gs-treegrid-cell>Line</gs-treegrid-cell>
+    <gs-treegrid-cell>Team</gs-treegrid-cell>
+    <gs-treegrid-cell>Amount</gs-treegrid-cell>
+  </gs-treegrid-row>
+  <gs-treegrid-row>
+    <gs-treegrid-cell row-header>People</gs-treegrid-cell>
+    <gs-treegrid-cell>All</gs-treegrid-cell>
+    <gs-treegrid-cell>€640k</gs-treegrid-cell>
+    <gs-treegrid-row>
+      <gs-treegrid-cell row-header>Salaries</gs-treegrid-cell>
+      <gs-treegrid-cell>All</gs-treegrid-cell>
+      <gs-treegrid-cell>€580k</gs-treegrid-cell>
+    </gs-treegrid-row>
+    <gs-treegrid-row>
+      <gs-treegrid-cell row-header>Training</gs-treegrid-cell>
+      <gs-treegrid-cell>All</gs-treegrid-cell>
+      <gs-treegrid-cell>€60k</gs-treegrid-cell>
+    </gs-treegrid-row>
+  </gs-treegrid-row>
+  <gs-treegrid-row>
+    <gs-treegrid-cell row-header>Tools</gs-treegrid-cell>
+    <gs-treegrid-cell>Engineering</gs-treegrid-cell>
+    <gs-treegrid-cell>€90k</gs-treegrid-cell>
+    <gs-treegrid-row>
+      <gs-treegrid-cell row-header>Hosting</gs-treegrid-cell>
+      <gs-treegrid-cell>Engineering</gs-treegrid-cell>
+      <gs-treegrid-cell>€55k</gs-treegrid-cell>
+    </gs-treegrid-row>
+    <gs-treegrid-row>
+      <gs-treegrid-cell row-header>Licenses</gs-treegrid-cell>
+      <gs-treegrid-cell>Engineering</gs-treegrid-cell>
+      <gs-treegrid-cell>€35k</gs-treegrid-cell>
+    </gs-treegrid-row>
+  </gs-treegrid-row>
+  <gs-treegrid-row>
+    <gs-treegrid-cell row-header>Travel</gs-treegrid-cell>
+    <gs-treegrid-cell>Sales</gs-treegrid-cell>
+    <gs-treegrid-cell>€40k</gs-treegrid-cell>
+  </gs-treegrid-row>
+</gs-treegrid>
 <script>
   {
     const grid = document.querySelector('#tg-outline');
@@ -528,33 +522,33 @@ Set component tokens on the treegrid or any ancestor; they reach every row and c
 <!-- example: themed -->
 <style>
   .tg-themed {
-    --minnow-treegrid-header-bg: #111d45;
-    --minnow-treegrid-header-fg: #ffffff;
-    --minnow-treegrid-bg-selected: #1c43b3;
-    --minnow-treegrid-fg-selected: #ffffff;
-    --minnow-treegrid-cell-padding-block: 0.25rem;
-    --minnow-treegrid-radius: 0;
+    --gs-treegrid-header-bg: #111d45;
+    --gs-treegrid-header-fg: #ffffff;
+    --gs-treegrid-bg-selected: #1c43b3;
+    --gs-treegrid-fg-selected: #ffffff;
+    --gs-treegrid-cell-padding-block: 0.25rem;
+    --gs-treegrid-radius: 0;
   }
 </style>
 <div class="tg-themed">
-  <minnow-treegrid label="Departments" selection="single">
-    <minnow-treegrid-row header>
-      <minnow-treegrid-cell>Department</minnow-treegrid-cell>
-      <minnow-treegrid-cell>People</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-    <minnow-treegrid-row open>
-      <minnow-treegrid-cell row-header>Engineering</minnow-treegrid-cell>
-      <minnow-treegrid-cell>42</minnow-treegrid-cell>
-      <minnow-treegrid-row selected>
-        <minnow-treegrid-cell row-header>Platform</minnow-treegrid-cell>
-        <minnow-treegrid-cell>12</minnow-treegrid-cell>
-      </minnow-treegrid-row>
-    </minnow-treegrid-row>
-    <minnow-treegrid-row>
-      <minnow-treegrid-cell row-header>Marketing</minnow-treegrid-cell>
-      <minnow-treegrid-cell>9</minnow-treegrid-cell>
-    </minnow-treegrid-row>
-  </minnow-treegrid>
+  <gs-treegrid label="Departments" selection="single">
+    <gs-treegrid-row header>
+      <gs-treegrid-cell>Department</gs-treegrid-cell>
+      <gs-treegrid-cell>People</gs-treegrid-cell>
+    </gs-treegrid-row>
+    <gs-treegrid-row open>
+      <gs-treegrid-cell row-header>Engineering</gs-treegrid-cell>
+      <gs-treegrid-cell>42</gs-treegrid-cell>
+      <gs-treegrid-row selected>
+        <gs-treegrid-cell row-header>Platform</gs-treegrid-cell>
+        <gs-treegrid-cell>12</gs-treegrid-cell>
+      </gs-treegrid-row>
+    </gs-treegrid-row>
+    <gs-treegrid-row>
+      <gs-treegrid-cell row-header>Marketing</gs-treegrid-cell>
+      <gs-treegrid-cell>9</gs-treegrid-cell>
+    </gs-treegrid-row>
+  </gs-treegrid>
 </div>
 ```
 
@@ -565,20 +559,20 @@ outline 3:1.
 
 On a row:
 
-| Key                                         | Action                                                                                                     |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Tab / Shift + Tab                           | Into the treegrid (the selected row, else the first); the row's widgets; out                               |
-| Right                                       | Closed row: opens it. Open row, or no children: its first cell                                             |
-| Left                                        | Open row: closes it. Otherwise: its parent row                                                             |
-| Down / Up                                   | Next / previous visible row                                                                                |
-| Page Down / Page Up                         | A screenful of rows down / up                                                                              |
-| Home / End, Control + Home / End            | First / last visible row                                                                                   |
-| Enter                                       | Row with children: opens or closes it. Otherwise: `minnow-activate` (selects it first, with one selection) |
-| Space                                       | One selection: selects. Several: adds or removes                                                           |
-| Shift + Down / Up                           | Several: move and select                                                                                   |
-| Shift + Space                               | Several: select from the last selected row to here                                                         |
-| Control + Shift + Home / End (Command, Mac) | Several: select to the first / last visible row                                                            |
-| Control + A (Command + A, Mac)              | Several: select all, or clear all                                                                          |
+| Key                                         | Action                                                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Tab / Shift + Tab                           | Into the treegrid (the selected row, else the first); the row's widgets; out                           |
+| Right                                       | Closed row: opens it. Open row, or no children: its first cell                                         |
+| Left                                        | Open row: closes it. Otherwise: its parent row                                                         |
+| Down / Up                                   | Next / previous visible row                                                                            |
+| Page Down / Page Up                         | A screenful of rows down / up                                                                          |
+| Home / End, Control + Home / End            | First / last visible row                                                                               |
+| Enter                                       | Row with children: opens or closes it. Otherwise: `gs-activate` (selects it first, with one selection) |
+| Space                                       | One selection: selects. Several: adds or removes                                                       |
+| Shift + Down / Up                           | Several: move and select                                                                               |
+| Shift + Space                               | Several: select from the last selected row to here                                                     |
+| Control + Shift + Home / End (Command, Mac) | Several: select to the first / last visible row                                                        |
+| Control + A (Command + A, Mac)              | Several: select all, or clear all                                                                      |
 
 On a cell (or the widget in it):
 
@@ -599,84 +593,84 @@ In right-to-left, Left and Right swap, so they follow the screen.
 The Custom Elements Manifest (`custom-elements.json`, from `npm run docs:manifest`) is the complete
 reference. Summary:
 
-### `minnow-treegrid`
+### `gs-treegrid`
 
 | Property       | Attribute    | Type                               | Default  | Description                                                |
 | -------------- | ------------ | ---------------------------------- | -------- | ---------------------------------------------------------- |
 | `label`        | `label`      | `string`                           | none     | The treegrid's name, when there's no visible heading.      |
 | `labelledby`   | `labelledby` | `string`                           | none     | The ID of a visible heading that names the treegrid; wins. |
 | `selection`    | `selection`  | `'none' \| 'single' \| 'multiple'` | `'none'` | Whether rows can be selected. Reflects.                    |
-| `rows`         | none         | `MinnowTreegridRow[]`              | n/a      | Read-only: every row (not the header row), in order.       |
-| `visibleRows`  | none         | `MinnowTreegridRow[]`              | n/a      | Read-only: the rows people can reach (inside open rows).   |
-| `selectedRows` | none         | `MinnowTreegridRow[]`              | n/a      | Read-only: the selected rows, in order.                    |
+| `rows`         | none         | `GsTreegridRow[]`                  | n/a      | Read-only: every row (not the header row), in order.       |
+| `visibleRows`  | none         | `GsTreegridRow[]`                  | n/a      | Read-only: the rows people can reach (inside open rows).   |
+| `selectedRows` | none         | `GsTreegridRow[]`                  | n/a      | Read-only: the selected rows, in order.                    |
 
 Methods: `expandAll()` and `collapseAll()`, without events.
 
 ### Events
 
-| Event                                                                         | On           | Detail          | Fired when                                                                                              |
-| ----------------------------------------------------------------------------- | ------------ | --------------- | ------------------------------------------------------------------------------------------------------- |
-| `minnow-before-open` / `minnow-open` / `minnow-before-close` / `minnow-close` | the row      | `{ open }`      | People open or close a row (they bubble; listen on the treegrid). The before-events are cancelable.     |
-| `minnow-select`                                                               | the treegrid | `{ row }`       | People change the selection.                                                                            |
-| `minnow-activate`                                                             | the treegrid | `{ row, cell }` | Enter on a row with no children, or on one of its cells without a widget (`cell` is `null` on the row). |
+| Event                                                         | On           | Detail          | Fired when                                                                                              |
+| ------------------------------------------------------------- | ------------ | --------------- | ------------------------------------------------------------------------------------------------------- |
+| `gs-before-open` / `gs-open` / `gs-before-close` / `gs-close` | the row      | `{ open }`      | People open or close a row (they bubble; listen on the treegrid). The before-events are cancelable.     |
+| `gs-select`                                                   | the treegrid | `{ row }`       | People change the selection.                                                                            |
+| `gs-activate`                                                 | the treegrid | `{ row, cell }` | Enter on a row with no children, or on one of its cells without a widget (`cell` is `null` on the row). |
 
 Nothing fires for changes made in code.
 
 ### Slots and parts
 
-- `minnow-treegrid`: the default slot holds the top-level rows; part `base` (the grid, which
+- `gs-treegrid`: the default slot holds the top-level rows; part `base` (the grid, which
   scrolls).
-- `minnow-treegrid-row`: its cells, then its child rows, go in directly (no `slot` attributes);
+- `gs-treegrid-row`: its cells, then its child rows, go in directly (no `slot` attributes);
   parts `base`, `row`, and `group`.
-- `minnow-treegrid-cell`: its content goes in directly; parts `base`, `toggle` (the chevron),
+- `gs-treegrid-cell`: its content goes in directly; parts `base`, `toggle` (the chevron),
   `spacer`, `busy`, and `content`.
 
 ### CSS custom properties
 
-| Token                                   | Falls back to                   |
-| --------------------------------------- | ------------------------------- |
-| `--minnow-treegrid-columns`             | one `auto` column per cell      |
-| `--minnow-treegrid-max-block-size`      | `none`                          |
-| `--minnow-treegrid-radius`              | `--minnow-radius-control`       |
-| `--minnow-treegrid-fg`                  | `--minnow-color-text`           |
-| `--minnow-treegrid-bg`                  | `--minnow-color-surface`        |
-| `--minnow-treegrid-header-fg`           | `--minnow-color-text`           |
-| `--minnow-treegrid-header-bg`           | `--minnow-color-surface-raised` |
-| `--minnow-treegrid-border-color`        | `--minnow-color-border-subtle`  |
-| `--minnow-treegrid-border-width`        | `--minnow-border-width`         |
-| `--minnow-treegrid-bg-hover`            | `--minnow-color-surface-hover`  |
-| `--minnow-treegrid-bg-selected`         | `--minnow-color-action-bg`      |
-| `--minnow-treegrid-fg-selected`         | `--minnow-color-action-fg`      |
-| `--minnow-treegrid-fg-disabled`         | `--minnow-color-disabled-fg`    |
-| `--minnow-treegrid-indent`              | `--minnow-space-6` (24px)       |
-| `--minnow-treegrid-cell-padding-block`  | `--minnow-space-2`              |
-| `--minnow-treegrid-cell-padding-inline` | `--minnow-space-3`              |
-| `--minnow-treegrid-row-min-size`        | `--minnow-target-size-min`      |
-| `--minnow-treegrid-chevron-size`        | `--minnow-control-size`         |
-| `--minnow-treegrid-focus-ring-color`    | `--minnow-focus-ring-color`     |
-| `--minnow-treegrid-focus-ring-width`    | `--minnow-focus-ring-width`     |
-| `--minnow-treegrid-focus-ring-offset`   | `--minnow-focus-ring-offset`    |
+| Token                               | Falls back to               |
+| ----------------------------------- | --------------------------- |
+| `--gs-treegrid-columns`             | one `auto` column per cell  |
+| `--gs-treegrid-max-block-size`      | `none`                      |
+| `--gs-treegrid-radius`              | `--gs-radius-control`       |
+| `--gs-treegrid-fg`                  | `--gs-color-text`           |
+| `--gs-treegrid-bg`                  | `--gs-color-surface`        |
+| `--gs-treegrid-header-fg`           | `--gs-color-text`           |
+| `--gs-treegrid-header-bg`           | `--gs-color-surface-raised` |
+| `--gs-treegrid-border-color`        | `--gs-color-border-subtle`  |
+| `--gs-treegrid-border-width`        | `--gs-border-width`         |
+| `--gs-treegrid-bg-hover`            | `--gs-color-surface-hover`  |
+| `--gs-treegrid-bg-selected`         | `--gs-color-action-bg`      |
+| `--gs-treegrid-fg-selected`         | `--gs-color-action-fg`      |
+| `--gs-treegrid-fg-disabled`         | `--gs-color-disabled-fg`    |
+| `--gs-treegrid-indent`              | `--gs-space-6` (24px)       |
+| `--gs-treegrid-cell-padding-block`  | `--gs-space-2`              |
+| `--gs-treegrid-cell-padding-inline` | `--gs-space-3`              |
+| `--gs-treegrid-row-min-size`        | `--gs-target-size-min`      |
+| `--gs-treegrid-chevron-size`        | `--gs-control-size`         |
+| `--gs-treegrid-focus-ring-color`    | `--gs-focus-ring-color`     |
+| `--gs-treegrid-focus-ring-width`    | `--gs-focus-ring-width`     |
+| `--gs-treegrid-focus-ring-offset`   | `--gs-focus-ring-offset`    |
 
-## API: minnow-treegrid-row
+## API: gs-treegrid-row
 
 The rows' own API (generated from the manifest on the docs site):
 
-| Property   | Attribute  | Type                   | Default | Description                                             |
-| ---------- | ---------- | ---------------------- | ------- | ------------------------------------------------------- |
-| `open`     | `open`     | `boolean`              | `false` | Its child rows are shown. Reflects.                     |
-| `selected` | `selected` | `boolean`              | `false` | Selected (when the treegrid has `selection`). Reflects. |
-| `disabled` | `disabled` | `boolean`              | `false` | Reachable, but can't be selected or activated.          |
-| `branch`   | `branch`   | `boolean`              | `false` | A row whose child rows aren't loaded yet.               |
-| `busy`     | `busy`     | `boolean`              | `false` | Its child rows are loading.                             |
-| `header`   | `header`   | `boolean`              | `false` | The column header row; counts on the first row only.    |
-| `level`    | none       | `number`               | n/a     | Read-only: 1 for top-level rows.                        |
-| `rows`     | none       | `MinnowTreegridRow[]`  | n/a     | Read-only: its child rows.                              |
-| `cells`    | none       | `MinnowTreegridCell[]` | n/a     | Read-only: its cells.                                   |
+| Property   | Attribute  | Type               | Default | Description                                             |
+| ---------- | ---------- | ------------------ | ------- | ------------------------------------------------------- |
+| `open`     | `open`     | `boolean`          | `false` | Its child rows are shown. Reflects.                     |
+| `selected` | `selected` | `boolean`          | `false` | Selected (when the treegrid has `selection`). Reflects. |
+| `disabled` | `disabled` | `boolean`          | `false` | Reachable, but can't be selected or activated.          |
+| `branch`   | `branch`   | `boolean`          | `false` | A row whose child rows aren't loaded yet.               |
+| `busy`     | `busy`     | `boolean`          | `false` | Its child rows are loading.                             |
+| `header`   | `header`   | `boolean`          | `false` | The column header row; counts on the first row only.    |
+| `level`    | none       | `number`           | n/a     | Read-only: 1 for top-level rows.                        |
+| `rows`     | none       | `GsTreegridRow[]`  | n/a     | Read-only: its child rows.                              |
+| `cells`    | none       | `GsTreegridCell[]` | n/a     | Read-only: its cells.                                   |
 
 Methods: `show()`, `hide()`, and `toggle(force?)` open and close it without events; `focus()`
 focuses the row.
 
-## API: minnow-treegrid-cell
+## API: gs-treegrid-cell
 
 The cells' own API (generated from the manifest on the docs site):
 
@@ -696,7 +690,7 @@ The cells' own API (generated from the manifest on the docs site):
 - **Focus:** one Tab stop, which roves between rows and cells. Closing a row with focus inside it
   moves focus to the row; removing the focused row moves focus to the row now in its place.
 - **Widgets:** a cell's single widget takes the cell's focus. Tab reaches only the focused row's
-  widgets; Minnow sets `tabindex="-1"` on widgets in other rows and puts your own value back when
+  widgets; Gesso sets `tabindex="-1"` on widgets in other rows and puts your own value back when
   their row is focused or when they leave the treegrid.
 - **Selection:** never follows focus. Selected rows have a solid background in the action
   color, at least 3:1 against the grid (not color alone). Links and buttons in a selected row
@@ -730,4 +724,4 @@ The cells' own API (generated from the manifest on the docs site):
 | Use a treegrid for rows with child rows, several columns, and actions.    | Use one when a Table or a Tree view would do.                 |
 | Put at most one widget in most cells, named so it makes sense on its own. | Put text fields, selects, or sliders in cells.                |
 | Use `branch` and `busy` for child rows that load later.                   | Leave a row that will have children looking like it has none. |
-| Listen for `minnow-activate` and `minnow-select`.                         | Expect events when your code sets `open` or `selected`.       |
+| Listen for `gs-activate` and `gs-select`.                                 | Expect events when your code sets `open` or `selected`.       |

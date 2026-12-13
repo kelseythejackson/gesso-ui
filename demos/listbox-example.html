@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,47 +56,47 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <minnow-listbox name="size" label="Size">
-          <minnow-option>Small</minnow-option>
-          <minnow-option>Medium</minnow-option>
-          <minnow-option>Large</minnow-option>
-          <minnow-option>Extra large</minnow-option>
-        </minnow-listbox>
+        <gs-listbox name="size" label="Size">
+          <gs-option>Small</gs-option>
+          <gs-option>Medium</gs-option>
+          <gs-option>Large</gs-option>
+          <gs-option>Extra large</gs-option>
+        </gs-listbox>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: multiple</h2>
-        <minnow-listbox name="days" label="Delivery days" multiple>
-          <minnow-option value="mon" selected>Monday</minnow-option>
-          <minnow-option value="tue">Tuesday</minnow-option>
-          <minnow-option value="wed" selected>Wednesday</minnow-option>
-          <minnow-option value="thu">Thursday</minnow-option>
-          <minnow-option value="fri">Friday</minnow-option>
-        </minnow-listbox>
+        <gs-listbox name="days" label="Delivery days" multiple>
+          <gs-option value="mon" selected>Monday</gs-option>
+          <gs-option value="tue">Tuesday</gs-option>
+          <gs-option value="wed" selected>Wednesday</gs-option>
+          <gs-option value="thu">Thursday</gs-option>
+          <gs-option value="fri">Friday</gs-option>
+        </gs-listbox>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: groups</h2>
-        <minnow-listbox name="toppings" label="Toppings" multiple>
-          <minnow-option-group label="Vegetables">
-            <minnow-option selected>Peppers</minnow-option>
-            <minnow-option>Onions</minnow-option>
-            <minnow-option>Olives</minnow-option>
-          </minnow-option-group>
-          <minnow-option-group label="Meat">
-            <minnow-option>Ham</minnow-option>
-            <minnow-option>Chicken</minnow-option>
-          </minnow-option-group>
-          <minnow-option-group label="Sold out" disabled>
-            <minnow-option>Anchovies</minnow-option>
-          </minnow-option-group>
-        </minnow-listbox>
+        <gs-listbox name="toppings" label="Toppings" multiple>
+          <gs-option-group label="Vegetables">
+            <gs-option selected>Peppers</gs-option>
+            <gs-option>Onions</gs-option>
+            <gs-option>Olives</gs-option>
+          </gs-option-group>
+          <gs-option-group label="Meat">
+            <gs-option>Ham</gs-option>
+            <gs-option>Chicken</gs-option>
+          </gs-option-group>
+          <gs-option-group label="Sold out" disabled>
+            <gs-option>Anchovies</gs-option>
+          </gs-option-group>
+        </gs-listbox>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: manual</h2>
-        <minnow-listbox id="lb-manual" label="Preview a theme" activation="manual">
-          <minnow-option value="paper">Paper</minnow-option>
-          <minnow-option value="ink">Ink</minnow-option>
-          <minnow-option value="sea">Sea</minnow-option>
-        </minnow-listbox>
+        <gs-listbox id="lb-manual" label="Preview a theme" activation="manual">
+          <gs-option value="paper">Paper</gs-option>
+          <gs-option value="ink">Ink</gs-option>
+          <gs-option value="sea">Sea</gs-option>
+        </gs-listbox>
         <p id="lb-manual-status">Previewing: nothing yet</p>
         <script>
           {
@@ -110,29 +110,29 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: disabled</h2>
-        <div class="mn-stack mn-stack--gap-4">
-          <minnow-listbox label="Seat" name="seat">
-            <minnow-option>Window</minnow-option>
-            <minnow-option disabled>Middle (taken)</minnow-option>
-            <minnow-option>Aisle</minnow-option>
-          </minnow-listbox>
-          <minnow-listbox label="Meal" disabled>
-            <minnow-option selected>Standard</minnow-option>
-            <minnow-option>Vegetarian</minnow-option>
-          </minnow-listbox>
+        <div class="gs-stack gs-stack--gap-4">
+          <gs-listbox label="Seat" name="seat">
+            <gs-option>Window</gs-option>
+            <gs-option disabled>Middle (taken)</gs-option>
+            <gs-option>Aisle</gs-option>
+          </gs-listbox>
+          <gs-listbox label="Meal" disabled>
+            <gs-option selected>Standard</gs-option>
+            <gs-option>Vegetarian</gs-option>
+          </gs-listbox>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: form</h2>
-        <form id="lb-form" class="mn-stack mn-stack--gap-4">
-          <minnow-listbox name="topics" label="Topics to follow" multiple required>
-            <minnow-option value="design">Design</minnow-option>
-            <minnow-option value="code">Code</minnow-option>
-            <minnow-option value="research">Research</minnow-option>
-          </minnow-listbox>
+        <form id="lb-form" class="gs-stack gs-stack--gap-4">
+          <gs-listbox name="topics" label="Topics to follow" multiple required>
+            <gs-option value="design">Design</gs-option>
+            <gs-option value="code">Code</gs-option>
+            <gs-option value="research">Research</gs-option>
+          </gs-listbox>
           <div>
-            <minnow-button type="submit">Save</minnow-button>
-            <minnow-button type="reset">Reset</minnow-button>
+            <gs-button type="submit">Save</gs-button>
+            <gs-button type="reset">Reset</gs-button>
           </div>
           <output id="lb-form-out"></output>
         </form>
@@ -151,24 +151,24 @@
         <h2 class="stage9-label">Example: hidden-label</h2>
         <section>
           <h3>Sort by</h3>
-          <minnow-listbox label="Sort by" hide-label name="sort">
-            <minnow-option selected>Newest</minnow-option>
-            <minnow-option>Oldest</minnow-option>
-            <minnow-option>Most popular</minnow-option>
-          </minnow-listbox>
+          <gs-listbox label="Sort by" hide-label name="sort">
+            <gs-option selected>Newest</gs-option>
+            <gs-option>Oldest</gs-option>
+            <gs-option>Most popular</gs-option>
+          </gs-listbox>
         </section>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: controlled</h2>
-        <minnow-listbox id="lb-ctl" label="Columns" multiple>
-          <minnow-option value="name" selected>Name</minnow-option>
-          <minnow-option value="email">Email</minnow-option>
-          <minnow-option value="phone">Phone</minnow-option>
-          <minnow-option value="city">City</minnow-option>
-        </minnow-listbox>
+        <gs-listbox id="lb-ctl" label="Columns" multiple>
+          <gs-option value="name" selected>Name</gs-option>
+          <gs-option value="email">Email</gs-option>
+          <gs-option value="phone">Phone</gs-option>
+          <gs-option value="city">City</gs-option>
+        </gs-listbox>
         <p>
-          <minnow-button id="lb-ctl-all">Show all</minnow-button>
-          <minnow-button id="lb-ctl-none">Show none</minnow-button>
+          <gs-button id="lb-ctl-all">Show all</gs-button>
+          <gs-button id="lb-ctl-none">Show none</gs-button>
           <span id="lb-ctl-status">Showing: name</span>
         </p>
         <script>
@@ -193,62 +193,62 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: long</h2>
-        <minnow-listbox name="country" label="Country">
-          <minnow-option>Argentina</minnow-option>
-          <minnow-option>Australia</minnow-option>
-          <minnow-option>Brazil</minnow-option>
-          <minnow-option>Canada</minnow-option>
-          <minnow-option>Denmark</minnow-option>
-          <minnow-option>Egypt</minnow-option>
-          <minnow-option>France</minnow-option>
-          <minnow-option>Germany</minnow-option>
-          <minnow-option>India</minnow-option>
-          <minnow-option>Japan</minnow-option>
-          <minnow-option>Kenya</minnow-option>
-          <minnow-option>Mexico</minnow-option>
-          <minnow-option>New Zealand</minnow-option>
-          <minnow-option>Norway</minnow-option>
-          <minnow-option>Portugal</minnow-option>
-          <minnow-option>Spain</minnow-option>
-        </minnow-listbox>
+        <gs-listbox name="country" label="Country">
+          <gs-option>Argentina</gs-option>
+          <gs-option>Australia</gs-option>
+          <gs-option>Brazil</gs-option>
+          <gs-option>Canada</gs-option>
+          <gs-option>Denmark</gs-option>
+          <gs-option>Egypt</gs-option>
+          <gs-option>France</gs-option>
+          <gs-option>Germany</gs-option>
+          <gs-option>India</gs-option>
+          <gs-option>Japan</gs-option>
+          <gs-option>Kenya</gs-option>
+          <gs-option>Mexico</gs-option>
+          <gs-option>New Zealand</gs-option>
+          <gs-option>Norway</gs-option>
+          <gs-option>Portugal</gs-option>
+          <gs-option>Spain</gs-option>
+        </gs-listbox>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <minnow-listbox name="city" label="المدينة">
-            <minnow-option selected>القاهرة</minnow-option>
-            <minnow-option>عمّان</minnow-option>
-            <minnow-option>بيروت</minnow-option>
-          </minnow-listbox>
+          <gs-listbox name="city" label="المدينة">
+            <gs-option selected>القاهرة</gs-option>
+            <gs-option>عمّان</gs-option>
+            <gs-option>بيروت</gs-option>
+          </gs-listbox>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: themed</h2>
         <style>
           .lb-themed {
-            --minnow-listbox-radius: 0.75rem;
-            --minnow-listbox-border-color: #1c43b3;
-            --minnow-listbox-option-bg-selected: #dce6fd;
-            --minnow-listbox-option-fg-selected: #111d45;
-            --minnow-listbox-max-block-size: 10rem;
+            --gs-listbox-radius: 0.75rem;
+            --gs-listbox-border-color: #1c43b3;
+            --gs-listbox-option-bg-selected: #dce6fd;
+            --gs-listbox-option-fg-selected: #111d45;
+            --gs-listbox-max-block-size: 10rem;
           }
-          .lb-themed minnow-listbox::part(group-label) {
+          .lb-themed gs-listbox::part(group-label) {
             text-transform: uppercase;
             letter-spacing: 0.05em;
           }
         </style>
         <div class="lb-themed">
-          <minnow-listbox name="flavour" label="Flavours" multiple>
-            <minnow-option-group label="Classic">
-              <minnow-option selected>Vanilla</minnow-option>
-              <minnow-option>Chocolate</minnow-option>
-              <minnow-option>Strawberry</minnow-option>
-            </minnow-option-group>
-            <minnow-option-group label="Seasonal">
-              <minnow-option>Pistachio</minnow-option>
-              <minnow-option>Mango</minnow-option>
-            </minnow-option-group>
-          </minnow-listbox>
+          <gs-listbox name="flavour" label="Flavours" multiple>
+            <gs-option-group label="Classic">
+              <gs-option selected>Vanilla</gs-option>
+              <gs-option>Chocolate</gs-option>
+              <gs-option>Strawberry</gs-option>
+            </gs-option-group>
+            <gs-option-group label="Seasonal">
+              <gs-option>Pistachio</gs-option>
+              <gs-option>Mango</gs-option>
+            </gs-option-group>
+          </gs-listbox>
         </div>
       </div>
       <p><input aria-label="End here" /></p>

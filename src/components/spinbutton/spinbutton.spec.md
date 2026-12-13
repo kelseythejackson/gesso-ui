@@ -1,4 +1,4 @@
-# `minnow-spinbutton` specification
+# `gs-spinbutton` specification
 
 **Status:** Stage 8 done 2026-11-30 (docs page, site entry, changeset; examples checked in the docs site); Stage 9 plan and test page (`demos/spinbutton-example.html`) written 2026-11-30, manual results pending; Stage 10 dry run 2026-11-30 (one item open: Stage 9); section 5 updated 2026-11-30
 **Approval:** Kelsey Jackson, 2026-11-30, in chat: "Approve as drafted" (decisions A–L, each the
@@ -67,8 +67,8 @@ valuemax=20`).
 
 | Deviation                                                                               | Reason                                                                                                                                                                           | Source / evidence                                                          |
 | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Home, End, Page Up, and Page Down handled by Minnow                                     | The native number field ignores them (**measured**); APG asks for Home / End and offers the Page keys                                                                            | **measured**                                                               |
-| Increase and decrease buttons drawn by Minnow, not the engine's                         | The engine arrows differ, are too small for 24 × 24 (WCAG 2.5.8), and aren't named; APG's example draws its own                                                                  | APG example; WCAG 2.5.8                                                    |
+| Home, End, Page Up, and Page Down handled by Gesso                                      | The native number field ignores them (**measured**); APG asks for Home / End and offers the Page keys                                                                            | **measured**                                                               |
+| Increase and decrease buttons drawn by Gesso, not the engine's                          | The engine arrows differ, are too small for 24 × 24 (WCAG 2.5.8), and aren't named; APG's example draws its own                                                                  | APG example; WCAG 2.5.8                                                    |
 | The mouse wheel doesn't change the value                                                | Chromium changes it when the page is scrolled over a focused field (**measured**); Firefox and WebKit don't                                                                      | **measured**                                                               |
 | Text typed outside the range is kept and marked invalid, not clamped                    | Native behavior (**measured**), and APG allows it: clamping while typing fights the user ("1" on the way to "12" with min 5)                                                     | APG: `aria-invalid` when outside                                           |
 | While the control is disabled, the buttons are natively `disabled`, not `aria-disabled` | A disabled control's parts are out of reach together, as the field is; `aria-disabled` stays for a limit and read-only, where the buttons should stay discoverable               | Stage 4                                                                    |
@@ -126,7 +126,7 @@ screen reader users expect).
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
 | Input (whole row)                      | No form owner for a shadow input: Enter submits nothing; autofill; engine buttons                                                                                                                                                     | Reuse Input's field: implicit submission, label / hint / error wiring, user-invalid. Stage 2: share code with Input (an internal field base) or compose it                                                | Done (shared text field)        |
 | Slider (Page keys, Firefox `change`)   | Page keys missing natively; Firefox's stray `change` after a script-set value (**measured** here too)                                                                                                                                 | `rangeKeyDelta()` and `defaultPageStep()` from `src/internal/range.ts`; pass `change` on only after an `input` (as Slider)                                                                                | Done                            |
-| new: native number or text with a role | `type="number"` is native (CLAUDE.md 3.2) but filters letters and commas differently per engine, and Firefox reports `''` with `badInput`; a text field with `role="spinbutton"` needs every key in script and its values set as ARIA | Stage 2 decision. Recommendation to weigh: native `type="number"` (role, values, and validity for free), with Minnow's keys and buttons                                                                   | Decided (B)                     |
+| new: native number or text with a role | `type="number"` is native (CLAUDE.md 3.2) but filters letters and commas differently per engine, and Firefox reports `''` with `badInput`; a text field with `role="spinbutton"` needs every key in script and its values set as ARIA | Stage 2 decision. Recommendation to weigh: native `type="number"` (role, values, and validity for free), with Gesso's keys and buttons                                                                    | Decided (B)                     |
 | new: mouse wheel                       | Chromium changes a focused number on wheel                                                                                                                                                                                            | A `wheel` listener on the input that cancels the native change only while it is focused (the page still scrolls) **verify** cancellation per engine                                                       | Done (measured)                 |
 | new: increase / decrease buttons       | Names, target size, focus, announcements                                                                                                                                                                                              | Shadow `<button>`s 24px or larger, named (and nameable, for other languages), `tabindex="-1"`, disabled at the limits; announce through a live region if focus moves to them (Copy Button and Alert rows) | Done (E, F)                     |
 | new: values while typing               | Typed text can be out of range or not a number, and screen readers read the value                                                                                                                                                     | Keep native: invalid, not clamped; `aria-invalid` after user interaction (Input's rule); Stage 2 decides whether to clamp on blur                                                                         | Decided (K)                     |
@@ -156,10 +156,10 @@ screen reader users expect).
 
 ## API (approved 2026-11-30)
 
-Element `<minnow-spinbutton>`, class `MinnowSpinbutton` (decision A), in
+Element `<gs-spinbutton>`, class `GsSpinbutton` (decision A), in
 `src/components/spinbutton/`. Form-associated through `FormControlMixin(LitElement)`, with
 `delegatesFocus`. A shadow `<input type="number">` (decision B) inside Input's field: the same
-label, hint, error, start / end adornments, focus ring, and invalid rules as `<minnow-input>`,
+label, hint, error, start / end adornments, focus ring, and invalid rules as `<gs-input>`,
 from code shared with it (decision J). Everything not listed works as in Input.
 
 ### Properties and attributes
@@ -192,12 +192,12 @@ vertical buttons stacked at the end.
 
 | Event                                     | Detail    | Cancelable | Fired when                                                                                                                                         |
 | ----------------------------------------- | --------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `input` (native)                          | `Event`   | No         | Passes through from the field as the user types or presses Up / Down; dispatched by Minnow for Home, End, the Page keys, and the buttons           |
+| `input` (native)                          | `Event`   | No         | Passes through from the field as the user types or presses Up / Down; dispatched by Gesso for Home, End, the Page keys, and the buttons            |
 | `change`                                  | `Event`   | No         | Re-dispatched on the host after the field's `change`, only after an `input` (Firefox's stray `change`; as Slider); after each key and button press |
 | `invalid` (native)                        | `Event`   | Yes        | As Input                                                                                                                                           |
 | `focus`, `blur`, `keydown`, `beforeinput` | as native | as native  | Pass through or retarget                                                                                                                           |
 
-No `minnow-` events; none for changes in code.
+No `gs-` events; none for changes in code.
 
 ### Slots
 
@@ -224,14 +224,14 @@ No `minnow-` events; none for changes in code.
 
 ### Tokens
 
-Each `--minnow-spinbutton-*` token falls back to the matching `--minnow-input-*` token, then
+Each `--gs-spinbutton-*` token falls back to the matching `--gs-input-*` token, then
 Input's semantic fallback, so theming Input themes the spinbutton's field too (decision L, as
 Multi-Thumb Slider with Slider). Field tokens: background, text, placeholder, border color (also
 hover and invalid), border width, radius, padding, gap, minimum size, font size, icon size, hint,
 error, disabled and read-only colors, focus ring. Button tokens:
-`--minnow-spinbutton-button-bg-hover` (falls back to `--minnow-input-button-bg-hover`) and
-`--minnow-spinbutton-button-fg` (falls back to `--minnow-input-fg`). The field's inline size:
-`--minnow-spinbutton-inline-size` → `--minnow-size-spinbutton` (a new global size, about 10rem:
+`--gs-spinbutton-button-bg-hover` (falls back to `--gs-input-button-bg-hover`) and
+`--gs-spinbutton-button-fg` (falls back to `--gs-input-fg`). The field's inline size:
+`--gs-spinbutton-inline-size` → `--gs-size-spinbutton` (a new global size, about 10rem:
 wide enough for the buttons and a few digits, so it doesn't stretch like a text field).
 
 ### Form behavior
@@ -242,7 +242,7 @@ wide enough for the buttons and a few digits, so it doesn't stretch like a text 
 - Validity: from the native field (decision B), so `required`, the limits, the step, and text that
   isn't a number block submission with the browser's messages; shown after user interaction
   (Input's user-invalid rule); `error` as Input.
-- Enter submits the form as Input does (implicit submission); a `<minnow-spinbutton>` counts as a
+- Enter submits the form as Input does (implicit submission); a `<gs-spinbutton>` counts as a
   field that blocks implicit submission, as a native number field does.
 - Disabled fieldset: `fieldset-disabled.ts`.
 
@@ -260,9 +260,9 @@ wide enough for the buttons and a few digits, so it doesn't stretch like a text 
 
 ## Stage 3 results (2026-11-30)
 
-- **Files:** `spinbutton.ts` (`MinnowSpinbutton`, registered as `minnow-spinbutton`),
+- **Files:** `spinbutton.ts` (`GsSpinbutton`, registered as `gs-spinbutton`),
   `spinbutton.styles.ts` (host display and `[hidden]` only), `spinbutton.test.ts` (one smoke
-  test). Exported from `src/index.ts` and as `minnow/spinbutton` in `package.json`.
+  test). Exported from `src/index.ts` and as `gesso/spinbutton` in `package.json`.
 - **Class:** every property in the API table, typed, with JSDoc for the manifest (`@attr`,
   `@slot`, `@fires`, `@csspart`; `@cssprop` comes with the tokens in Stage 6). Converters: `value`
   reads a number or `null`; `min` / `max` a number or none (Slider's shared `optionalNumber`);
@@ -285,7 +285,7 @@ wide enough for the buttons and a few digits, so it doesn't stretch like a text 
   `aria-invalid` (with the host's `ariaInvalid`, CLAUDE.md section 5, form-associated hosts); the
   description (hint, then error, then a tooltip's); Enter's implicit submission, which now
   recognizes any field marked `blocksImplicitSubmission` (Input and Spinbutton) instead of only
-  `MinnowInput`; the field's pointer handling; the error icon. `src/internal/text-field.styles.ts`
+  `GsInput`; the field's pointer handling; the error icon. `src/internal/text-field.styles.ts`
   holds the field's styles, reading private properties each component maps from its tokens.
   Input uses both, with the same public API (manifest attributes unchanged) and its 67 tests
   passing in all three engines. One change in passing: the `invalid` listener is added in
@@ -336,11 +336,11 @@ One test per keyboard row, with real key events in Chromium, Firefox, and WebKit
 | Home / End           | To the limits; without one, and with Shift, they stay text keys (not prevented); a maximum off the step goes to the last step below it      |
 | Page Up / Page Down  | The page step within the limits; ten steps without limits; `page-step`; an empty field starts from 0 into the limits (as native `stepUp()`) |
 | Text editing, typing | Typing keeps the text; letters as each engine does (Chromium and WebKit drop them; Firefox keeps them, `badInput`)                          |
-| Enter                | Submits through a native default button and a `<minnow-button type="submit">`; doesn't submit a form of two fields with no button           |
+| Enter                | Submits through a native default button and a `<gs-button type="submit">`; doesn't submit a form of two fields with no button               |
 | Modifiers, read-only | Not handled                                                                                                                                 |
 | Tab                  | One stop, the field; the buttons are skipped                                                                                                |
 
-Also: Firefox's stray `change` after a Minnow-set value doesn't reach the host; decimal steps
+Also: Firefox's stray `change` after a Gesso-set value doesn't reach the host; decimal steps
 without floating-point noise; `stepUp()` / `stepDown()` within the limits, no events.
 
 **Buttons (decision E):** a mouse press steps once, keeps focus in the field (or moves it there
@@ -358,7 +358,7 @@ scroll everywhere; canceling the wheel event would stop the scroll too. The test
 with a synthetic wheel (the test runner has no wheel): read-only during the event, restored after,
 a read-only field left read-only, an unfocused field left alone.
 
-**Found and fixed (Input too):** Enter's implicit submission clicked a `<minnow-button
+**Found and fixed (Input too):** Enter's implicit submission clicked a `<gs-button
 type="submit">` host, but the button acts only on clicks on its inner `<button>`, so nothing
 submitted. The shared text field now clicks the inner button. New tests in both files (Input 68).
 
@@ -370,14 +370,14 @@ drag tests skipped.
 - **Shared field look:** the field, label, hint, error, focus ring (on the field while the number
   field has focus), hover, read-only, disabled, user-invalid, and forced-colors rules are the
   shared text field's (Stage 4), so Spinbutton and Input look the same.
-- **Spinbutton's own:** the field is `--minnow-spinbutton-inline-size` wide, falling back to a new
-  global `--minnow-size-spinbutton` (10rem, in `tokens.css` and the theming guide), never wider
+- **Spinbutton's own:** the field is `--gs-spinbutton-inline-size` wide, falling back to a new
+  global `--gs-size-spinbutton` (10rem, in `tokens.css` and the theming guide), never wider
   than its container, while the label and hint keep the full width; the engines' spin arrows are
   hidden; the number is centered in tabular figures; the − / + buttons use the text color
-  (`--minnow-spinbutton-button-fg`) and, when unavailable (`aria-disabled` at a limit or
+  (`--gs-spinbutton-button-fg`) and, when unavailable (`aria-disabled` at a limit or
   read-only), the disabled color; ButtonText in forced colors. In right-to-left the − button sits
   at the inline start, on the right. No motion beyond the shared edge-color ease.
-- **Tokens (decision L):** 25 `--minnow-spinbutton-*` tokens, each falling back to the matching
+- **Tokens (decision L):** 25 `--gs-spinbutton-*` tokens, each falling back to the matching
   Input token, then Input's semantic fallback; all documented with `@cssprop`. No raw values (the
   status region's 1px is the visually-hidden technique, as Copy Button's).
 - **Contrast** (measured in the tests, light and dark): field edge and error edge 3:1 or more
@@ -441,14 +441,14 @@ tab).
   changes, a form with validation, without buttons, read-only and disabled, right-to-left,
   theming), the keyboard table, the API, accessibility notes, known limits, and do/don't.
 - **Site:** listed under Form controls after Slider, with an illustration; removed from Planned; the
-  home page counts twenty-one built, twelve planned. `--minnow-size-spinbutton` is in the theming
+  home page counts twenty-one built, twelve planned. `--gs-size-spinbutton` is in the theming
   guide (`docs/guides/theming.md`). `npm run docs:build` succeeds.
 - **Examples checked** on the docs site (Chromium, 1440px): all nine render with their values
   ("3 nights" as the words); + on the tickets example updated the total ($75); submitting the
   rooms form empty showed "Please fill out this field." and didn't submit; with 2 it submitted
   `rooms=2`; axe reports no violations in the examples in light or dark.
 - **Changeset:** `.changeset/spinbutton.md` (minor), including Input's shared field and its Enter
-  fix with a `<minnow-button>` default button.
+  fix with a `<gs-button>` default button.
 
 ## Stage 10 checklist, dry run (2026-11-30)
 
@@ -456,10 +456,8 @@ This is not the Stage 10 review: Stage 9 is not done, so Stage 10 cannot start (
 section 7). It runs the section 8 checklist early, to find gaps before the review.
 
 Checks run: `npm test` 1328 in Chromium and WebKit, Firefox 1326 and the two native drag tests
-skipped (background tab); `npm run typecheck` clean; `npm run lint` clean for Minnow's files
-(Prettier warns only about `.impeccable/config.json` and `.impeccable/hook.cache.json`, design-tool
-files outside the library); `npm run build` succeeds; `npm run docs:manifest` gives the same file
-twice.
+skipped (background tab); `npm run typecheck` clean; `npm run lint` clean; `npm run build` succeeds;
+`npm run docs:manifest` gives the same file twice.
 
 | Checklist item (CLAUDE.md section 8)                                                | Status      | Evidence or gap                                                                                                                                                                                                                                                                                                                             |
 | ----------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -469,11 +467,11 @@ twice.
 | Focus is visible, never lost, and restored where required                           | Met (fixed) | The field's ring while the number field has focus; one Tab stop; a mouse press on a button keeps or moves focus to the field. Found in Stage 7: delegated focus landed on the − button; fixed with the DOM order                                                                                                                            |
 | axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met         | 12 axe variants in three engines; the nine docs examples in light and dark: no violations                                                                                                                                                                                                                                                   |
 | Screen reader results recorded for the full matrix                                  | **Open**    | Stage 9: the plan and `demos/spinbutton-example.html` are ready; every result cell is empty. It also settles whether VoiceOver on iOS adjusts a number field and what is read for a field without limits (CDP shows 0 and 0)                                                                                                                |
-| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | 25 tokens through Input's then semantic tokens (decision L) and a new `--minnow-size-spinbutton`; the status region's 1px is the visually-hidden technique; 11 parts documented; forced colors and RTL tested; only the shared edge-color ease, which reduced motion turns off                                                              |
+| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | 25 tokens through Input's then semantic tokens (decision L) and a new `--gs-size-spinbutton`; the status region's 1px is the visually-hidden technique; 11 parts documented; forced colors and RTL tested; only the shared edge-color ease, which reduced motion turns off                                                                  |
 | Works in plain HTML with no framework; form behavior tested                         | Partly      | Form: the text as submitted, required and limits, custom validity, reset, restore, Enter (Stages 4, 5, 7). The plain-HTML test page is run in Stage 9                                                                                                                                                                                       |
 | JSDoc complete; manifest regenerated; docs page has examples for all states         | Met         | Every public item in `custom-elements.json` (the shared field's reset callback now internal); nine examples cover limits and renamed buttons, words, decimals, events, a form with validation, no buttons, read-only and disabled, RTL, tokens                                                                                              |
-| No breaking change without a changelog entry                                        | Met         | New component; Input's move onto the shared field keeps its API (manifest attributes unchanged), and its Enter fix with a `<minnow-button>` default button is in `.changeset/spinbutton.md` (minor)                                                                                                                                         |
-| Section 5 updated with any new difficulty                                           | Met (fixed) | Applied 2026-11-30 after the diff was approved: a Spinbutton row; All (delegated focus) and All (reflected properties) rows; Input's shared field and `<minnow-button>` default; two testing notes                                                                                                                                          |
+| No breaking change without a changelog entry                                        | Met         | New component; Input's move onto the shared field keeps its API (manifest attributes unchanged), and its Enter fix with a `<gs-button>` default button is in `.changeset/spinbutton.md` (minor)                                                                                                                                             |
+| Section 5 updated with any new difficulty                                           | Met (fixed) | Applied 2026-11-30 after the diff was approved: a Spinbutton row; All (delegated focus) and All (reflected properties) rows; Input's shared field and `<gs-button>` default; two testing notes                                                                                                                                              |
 
 **Also open for the reviewer to accept:** two public read-only helpers beyond the API table
 (`valueText`, `effectivePageStep`; Stage 8), and the departures above.
@@ -613,7 +611,7 @@ Versions tested: iOS \_\_\_, device \_\_\_
 | Rendering          | Each field 10rem wide with − at the start and + at the end, the number centered, no engine spin arrows; same look as Input's field; light and dark themes                                                          |        |      |         |                |              |
 | Buttons            | Clicking − and + steps once; focus stays in (or moves to) the field; at a limit the button looks unavailable and does nothing; hover background on devices that hover                                              |        |      |         |                |              |
 | Keys               | Up / Down a step; Page Up / Page Down a tenth of the range ("Parcel weight": `page-step` 5); Home / End to the limits; in "Length of stay" (no maximum) End moves the caret instead; a key at a limit does nothing |        |      |         |                |              |
-| Mouse wheel        | Click into "Quantity", then scroll the page with the wheel over it: the page scrolls and the number doesn't change (Chrome changed it before Minnow's guard)                                                       |        |      |         |                |              |
+| Mouse wheel        | Click into "Quantity", then scroll the page with the wheel over it: the page scrolls and the number doesn't change (Chrome changed it before Gesso's guard)                                                        |        |      |         |                |              |
 | Typing             | Type "1a2" in "Quantity": Chrome, Edge, Safari show 12; Firefox keeps "1a2" and shows the field invalid on leaving it. Type "2,5" in "Parcel weight": note what happens                                            |        |      |         |                |              |
 | Validation         | "Rooms" empty + "Check availability": not submitted, the message under the field, red edge; Enter in "Rooms" with 2 submits                                                                                        |        |      |         |                |              |
 | Mobile keyboards   | iOS: "Quantity" opens a number pad; "Parcel weight" a pad with a decimal point. Others: "n/a"                                                                                                                      |        |      |         |                |              |
@@ -646,10 +644,10 @@ later.
 
 Approved as drafted on 2026-11-30: each decision below is the recommended option (bold).
 
-- **A. Element name.** **`<minnow-spinbutton>`**, the APG and backlog name. Alternative:
-  `<minnow-number-field>`, plainer for authors.
+- **A. Element name.** **`<gs-spinbutton>`**, the APG and backlog name. Alternative:
+  `<gs-number-field>`, plainer for authors.
 - **B. Native element.** **`<input type="number">`**: native spinbutton role, value, limits, and
-  validity (CLAUDE.md 3.2); Minnow adds the keys, buttons, and wheel guard. The engines' different
+  validity (CLAUDE.md 3.2); Gesso adds the keys, buttons, and wheel guard. The engines' different
   handling of letters and commas is kept and documented (Firefox: invalid; Chromium and WebKit:
   dropped). Alternative: `<input type="text" role="spinbutton">` as APG's example, one behavior for
   typed text everywhere, but every key, value, and validity in script.
@@ -680,5 +678,5 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
 - **K. Out-of-range text.** **Kept and invalid, as native; no clamping on blur.** Alternative:
   clamp to the limits on blur (and on Enter), which changes what the user typed.
 - **L. Tokens.** **Fall back to Input's tokens, then the semantic ones**, so one theme covers both
-  fields; a new global `--minnow-size-spinbutton` for the default width. Alternative: semantic
+  fields; a new global `--gs-size-spinbutton` for the default width. Alternative: semantic
   fallbacks only.

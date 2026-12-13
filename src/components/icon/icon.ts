@@ -3,13 +3,13 @@ import { classMap } from 'lit/directives/class-map.js';
 import type { PropertyValues, TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { MIRRORED_ICONS, iconTemplate, isIconName } from '../../internal/icons.js';
-import type { MinnowIconName } from '../../internal/icons.js';
+import type { GsIconName } from '../../internal/icons.js';
 import { styles } from './icon.styles.js';
 
-export { ICON_NAMES, type MinnowIconName } from '../../internal/icons.js';
+export { ICON_NAMES, type GsIconName } from '../../internal/icons.js';
 
 /** A library registered with `registerIconLibrary()` (icon.spec.md, decision D). */
-export interface MinnowIconLibrary {
+export interface GsIconLibrary {
   /** The URL of the SVG for a name, or `undefined` when the library has no such icon. */
   resolve(name: string): string | undefined;
   /** Changes the sanitized `<svg>` before it is shown (a class, a fill). */
@@ -20,12 +20,12 @@ export interface MinnowIconLibrary {
 type IconStatus = 'empty' | 'builtin' | 'slotted' | 'loading' | 'loaded' | 'error';
 
 /** The built-in set's name, which a page can't register (decision D). */
-const RESERVED_LIBRARY = 'minnow';
+const RESERVED_LIBRARY = 'gesso';
 
-const libraries = new Map<string, MinnowIconLibrary>();
+const libraries = new Map<string, GsIconLibrary>();
 
 /** Connected icons with a `library`, re-resolved when that library is registered or removed. */
-const libraryIcons = new Set<MinnowIcon>();
+const libraryIcons = new Set<GsIcon>();
 
 /** @internal Package-internal: makes an icon resolve its source again on the next update. */
 const resolveAgain = Symbol('resolveAgain');
@@ -35,15 +35,13 @@ function refreshLibrary(name: string): void {
 }
 
 /**
- * Registers an icon library under `name`, for `<minnow-icon library="name">`. Registering the same
- * name again replaces it, and icons using it resolve again. `minnow` is reserved for the built-in
+ * Registers an icon library under `name`, for `<gs-icon library="name">`. Registering the same
+ * name again replaces it, and icons using it resolve again. `gesso` is reserved for the built-in
  * set and throws.
  */
-export function registerIconLibrary(name: string, library: MinnowIconLibrary): void {
+export function registerIconLibrary(name: string, library: GsIconLibrary): void {
   if (name === RESERVED_LIBRARY) {
-    throw new Error(
-      `minnow-icon: "${RESERVED_LIBRARY}" is the built-in set and can't be registered.`,
-    );
+    throw new Error(`gs-icon: "${RESERVED_LIBRARY}" is the built-in set and can't be registered.`);
   }
   libraries.set(name, library);
   refreshLibrary(name);
@@ -63,7 +61,7 @@ const warned = new Set<string>();
 function warnOnce(key: string, message: string): void {
   if (warned.has(key)) return;
   warned.add(key);
-  console.warn(`minnow-icon: ${message}`);
+  console.warn(`gs-icon: ${message}`);
 }
 
 /** Libraries already being watched for the late-registration warning (decision J). */
@@ -155,7 +153,7 @@ interface TrustedTypePolicyLike {
 let parsePolicy: TrustedTypePolicyLike | null | undefined;
 
 /**
- * The text to give `DOMParser`: through a `minnow-icon` Trusted Types policy where the platform
+ * The text to give `DOMParser`: through a `gs-icon` Trusted Types policy where the platform
  * has Trusted Types (the parser is a sink), else the string. The policy passes the text through:
  * parsing as `image/svg+xml` runs nothing, and the result is sanitized before it is shown.
  */
@@ -170,7 +168,7 @@ function parserInput(text: string): string {
     ).trustedTypes;
     try {
       parsePolicy = tt
-        ? (tt.createPolicy('minnow-icon', { createHTML: (s) => s }) as TrustedTypePolicyLike)
+        ? (tt.createPolicy('gs-icon', { createHTML: (s) => s }) as TrustedTypePolicyLike)
         : null;
     } catch {
       parsePolicy = null;
@@ -284,13 +282,13 @@ const hasText = (node: Node): boolean =>
  * @csspart base - The wrapper around the drawing.
  * @csspart svg - The drawn `<svg>` (built-in, `src`, or library).
  *
- * @cssprop --minnow-icon-size - Width and height. Default `--minnow-size-icon` (1em).
- * @cssprop --minnow-icon-color - Stroke and fill color. Default `currentColor`.
- * @cssprop --minnow-icon-stroke-width - Built-in icons' stroke, in viewBox units. Default `--minnow-stroke-width-icon` (1.5).
- * @cssprop --minnow-icon-vertical-align - Offset from the text baseline. Default `--minnow-space-icon-baseline` (-0.125em).
+ * @cssprop --gs-icon-size - Width and height. Default `--gs-size-icon` (1em).
+ * @cssprop --gs-icon-color - Stroke and fill color. Default `currentColor`.
+ * @cssprop --gs-icon-stroke-width - Built-in icons' stroke, in viewBox units. Default `--gs-stroke-width-icon` (1.5).
+ * @cssprop --gs-icon-vertical-align - Offset from the text baseline. Default `--gs-space-icon-baseline` (-0.125em).
  */
-@customElement('minnow-icon')
-export class MinnowIcon extends LitElement {
+@customElement('gs-icon')
+export class GsIcon extends LitElement {
   static override styles = styles;
 
   /** Only the first child `<svg>` is shown; other content is ignored (Slots). */
@@ -503,7 +501,7 @@ export class MinnowIcon extends LitElement {
 
   /** A built-in that points along the line, so it mirrors in right-to-left (decision G). */
   private get directional(): boolean {
-    return this.builtin && MIRRORED_ICONS.has(this.name as MinnowIconName);
+    return this.builtin && MIRRORED_ICONS.has(this.name as GsIconName);
   }
 
   /**
@@ -525,6 +523,6 @@ export class MinnowIcon extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-icon': MinnowIcon;
+    'gs-icon': GsIcon;
   }
 }

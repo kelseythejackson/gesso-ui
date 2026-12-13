@@ -1,8 +1,8 @@
-# `minnow-comparison` specification
+# `gs-comparison` specification
 
 **Status:** Stage 1 done 2026-12-01; Stage 2 approved 2026-12-01; Stage 3 done 2026-12-01; Stage 4 done 2026-12-01; Stage 5 done 2026-12-01; Stage 6 done 2026-12-01; Stage 7 done 2026-12-01; Stage 8 done 2026-12-01; Stage 9 plan and test page (`demos/comparison-example.html`) written 2026-12-01, manual pass next; Stage 10 checklist dry run 2026-12-01 (CLAUDE.md diff applied 2026-12-01)
 **Approval:** Kelsey Jackson, 2026-12-01, in chat: "Approve as drafted" (decisions A–J; F, Shift +
-Arrow, decided by Minnow's rules: not added).
+Arrow, decided by Gesso's rules: not added).
 **Requested:** Kelsey Jackson, 2026-12-01, in chat ("build a image comparison component"), with
 four references: shadcn's [Comparison](https://www.shadcn.io/ui/comparison), ARC UI's
 [Image Compare](https://arcui.dev/docs/components/image-compare/), Shoelace's
@@ -28,7 +28,7 @@ range: 0 shows only one version, 100 only the other.
 
 - **No APG pattern** for this widget. The control the user operates is a
   [Slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider/): one value in a range, moved with the
-  arrows, Home, and End. Minnow's Slider research applies (`slider.spec.md`, "APG pattern link":
+  arrows, Home, and End. Gesso's Slider research applies (`slider.spec.md`, "APG pattern link":
   the pattern's warning that touch screen readers may not adjust an ARIA slider, the Color
   Viewer example's visible value and focus ring). APG was not re-read for this draft (the fetch
   proxy blocks w3.org).
@@ -64,7 +64,7 @@ route, which WCAG 2.5.7 does not allow).
   - Chromium's tree (CDP): `slider "Divider" orientation=horizontal valuemin=0 valuemax=100`;
     vertical reports `orientation=vertical`.
   - Page Up from 50 gave 60 with `step="1"` in all three. Slider measured Page Up as one step with
-    `step="5"`; the rule differs by step and Minnow already handles the Page keys
+    `step="5"`; the rule differs by step and Gesso already handles the Page keys
     (`rangeKeyDelta()`), so this doesn't change the plan.
   - Vertical: Up Arrow from 50 gave 49 in Chromium and 51 in Firefox and WebKit (CLAUDE.md
     section 5, Slider row). A click in the vertical box did not move it (50 in all three):
@@ -80,7 +80,7 @@ route, which WCAG 2.5.7 does not allow).
 | No APG pattern; the control follows Slider           | None exists; the divider's position is a range value                                                                                                    | This section                                         |
 | A native range instead of `scrollbar` or `separator` | CLAUDE.md 3.2; touch screen readers adjust a native range (Slider's deviation); `scrollbar` means scrolling content, which this isn't                   | Shoelace / Web Awesome use `scrollbar`; **measured** |
 | No Shift + Arrow × 10                                | Not in APG's Slider keys, and CLAUDE.md 3.4 allows no extras without a reason; Page Up / Page Down already move 10 (three of four references use Shift) | Decision F                                           |
-| Page Up / Page Down implemented by Minnow            | As Slider: a larger step in every engine                                                                                                                | `rangeKeyDelta()`                                    |
+| Page Up / Page Down implemented by Gesso             | As Slider: a larger step in every engine                                                                                                                | `rangeKeyDelta()`                                    |
 | Both versions stay in the accessibility tree         | The clipped part is still part of the picture; each version's alt text names it. Nothing is hidden from assistive technology by the divider             | Decision D                                           |
 | Vertical: Up Arrow moves the divider up (decreases)  | The divider moves the way the arrow points (decision E); APG's Up increases. The value text says what is shown either way                               | Decisions C, E                                       |
 
@@ -102,16 +102,16 @@ On the shadow `<input type="range">` (branch A, as Slider). Nothing on the host.
 
 All on the focused divider (the shadow range).
 
-| Key         | Action                                                                    | Provided natively?                                                        | Test    |
-| ----------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------- |
-| Right Arrow | Moves the divider right one step                                          | Yes in left-to-right; Minnow keeps it moving right in RTL                 | Stage 5 |
-| Left Arrow  | Moves the divider left one step                                           | Yes in left-to-right; as above                                            | Stage 5 |
-| Up Arrow    | Horizontal: increases one step. Vertical: moves the divider up one step   | Horizontal yes; vertical differs by engine (**measured**), Minnow handles | Stage 5 |
-| Down Arrow  | Horizontal: decreases one step. Vertical: moves the divider down one step | As Up Arrow                                                               | Stage 5 |
-| Home        | 0: the divider at the start edge (only the after version shown)           | Yes                                                                       | Stage 5 |
-| End         | 100: the divider at the end edge (only the before version shown)          | Yes                                                                       | Stage 5 |
-| Page Up     | Increases by a larger amount                                              | Engine-dependent (**measured**: 10 with step 1); Minnow handles           | Stage 5 |
-| Page Down   | Decreases by a larger amount                                              | As Page Up                                                                | Stage 5 |
+| Key         | Action                                                                    | Provided natively?                                                       | Test    |
+| ----------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------- |
+| Right Arrow | Moves the divider right one step                                          | Yes in left-to-right; Gesso keeps it moving right in RTL                 | Stage 5 |
+| Left Arrow  | Moves the divider left one step                                           | Yes in left-to-right; as above                                           | Stage 5 |
+| Up Arrow    | Horizontal: increases one step. Vertical: moves the divider up one step   | Horizontal yes; vertical differs by engine (**measured**), Gesso handles | Stage 5 |
+| Down Arrow  | Horizontal: decreases one step. Vertical: moves the divider down one step | As Up Arrow                                                              | Stage 5 |
+| Home        | 0: the divider at the start edge (only the after version shown)           | Yes                                                                      | Stage 5 |
+| End         | 100: the divider at the end edge (only the before version shown)          | Yes                                                                      | Stage 5 |
+| Page Up     | Increases by a larger amount                                              | Engine-dependent (**measured**: 10 with step 1); Gesso handles           | Stage 5 |
+| Page Down   | Decreases by a larger amount                                              | As Page Up                                                               | Stage 5 |
 
 The arrows move the divider the way they point (decision E): in right-to-left, Right Arrow still
 moves it right, which decreases `position` (the start edge is on the right). `rangeKeyDelta()`
@@ -138,7 +138,7 @@ up. No Shift + Arrow (decision F).
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | Slider (native range)                 | Engine pseudo-elements for the thumb; Page keys; arrows differ in right-to-left and vertical                                                                           | Reuse Slider's approach and `src/internal/range.ts` (`rangeKeyDelta()`, `sanitize`, `defaultPageStep`)                                                                                | Planned |
 | new: a thumb as tall as the frame     | The pseudo-element's size can't be a percentage of the frame reliably; the frame's height comes from the images                                                        | A private custom property holding the frame's block size, set from a `ResizeObserver` (or a container query unit; **verify** which engines resolve `cqb` in the thumb pseudo-element) | Verify  |
-| new: vertical orientation             | Arrow direction differs by engine (**measured**); click-to-jump in a vertical range didn't move it in the probe; which way is "up" for the value                       | Included (decision C): `writing-mode: vertical-lr` with the minimum at the top; Minnow handles Up / Down so each moves the divider the way it points; Stage 4 re-measures clicks      | Planned |
+| new: vertical orientation             | Arrow direction differs by engine (**measured**); click-to-jump in a vertical range didn't move it in the probe; which way is "up" for the value                       | Included (decision C): `writing-mode: vertical-lr` with the minimum at the top; Gesso handles Up / Down so each moves the divider the way it points; Stage 4 re-measures clicks       | Planned |
 | new: touch scrolling                  | A full-frame range may take horizontal swipes (fine) and vertical ones (the page should scroll); shadcn sets `pan-y`                                                   | `touch-action: pan-y` on a horizontal range (`pan-x` vertical); **verify** on iOS and Android in Stage 9                                                                              | Verify  |
 | new: the value has no meaning alone   | "60" doesn't say what is shown                                                                                                                                         | Value text from the captions ("60% before"); localized terms (CLAUDE.md section 6, Built-in text); a formatter to override                                                            | Planned |
 | new: the name                         | Two of the four references leave the control unnamed                                                                                                                   | A localized default name, overridable with `label`; axe checks it                                                                                                                     | Planned |
@@ -153,7 +153,7 @@ up. No Shift + Arrow (decision F).
 | All (testing)                         | CDP doesn't report `aria-valuetext`                                                                                                                                    | Assert the attribute; confirm in Stage 9                                                                                                                                              | Planned |
 | All (testing), Slider row             | Firefox drags a native range only in the foreground tab                                                                                                                | The same skip rule as Slider's drag test                                                                                                                                              | Planned |
 | All (slotted content)                 | `slotchange` fires after the first render                                                                                                                              | Read the slotted versions in `willUpdate`                                                                                                                                             | Planned |
-| Description controller                | `<minnow-tooltip>` on the comparison                                                                                                                                   | `[ariaTarget]()` returns the shadow range                                                                                                                                             | Planned |
+| Description controller                | `<gs-tooltip>` on the comparison                                                                                                                                       | `[ariaTarget]()` returns the shadow range                                                                                                                                             | Planned |
 
 ## Semantics placement decision
 
@@ -168,19 +168,19 @@ up. No Shift + Arrow (decision F).
 
 ## Stage 2 decisions (2026-12-01)
 
-Answered by Kelsey Jackson in chat; F was left to Minnow's rules.
+Answered by Kelsey Jackson in chat; F was left to Gesso's rules.
 
 | #   | Question                | Decision                                                                                                                                                                                                                                                                                                                                                    |
 | --- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A   | Name                    | `minnow-comparison`, class `MinnowComparison`, folder `src/components/comparison/`. Any visual content, not only images                                                                                                                                                                                                                                     |
+| A   | Name                    | `gs-comparison`, class `GsComparison`, folder `src/components/comparison/`. Any visual content, not only images                                                                                                                                                                                                                                             |
 | B   | The value               | `position`, a percentage 0–100 (no `min` / `max` / `step` attributes; one step is 1, a page 10): where the divider sits, measured from the start edge (inline start, or the top when vertical). The before version is on the start side, so `position` is how much of the before version shows: 0 shows only the after version, 100 only the before version |
 | C   | Vertical orientation    | In this version: `orientation="vertical"` stacks the versions, before on top                                                                                                                                                                                                                                                                                |
 | D   | Content limits          | None for now: no restriction and no warnings (interactive content, missing alt). The docs say what works and why                                                                                                                                                                                                                                            |
 | E   | Arrows in right-to-left | The divider moves the way the arrow points: Right Arrow moves it right in either direction. Vertical: Down moves it down                                                                                                                                                                                                                                    |
-| F   | Shift + Arrow           | **Not added** (left to Minnow): APG's Slider has no Shift keys, CLAUDE.md 3.4 allows no extra key without a documented reason, and Page Up / Page Down already move 10. Slider and Multi-Thumb Slider don't have it either, so all range controls stay the same                                                                                             |
+| F   | Shift + Arrow           | **Not added** (left to Gesso): APG's Slider has no Shift keys, CLAUDE.md 3.4 allows no extra key without a documented reason, and Page Up / Page Down already move 10. Slider and Multi-Thumb Slider don't have it either, so all range controls stay the same                                                                                              |
 | G   | Hover mode              | No                                                                                                                                                                                                                                                                                                                                                          |
 | H   | Captions                | Yes: `before-label` / `after-label` attributes and slots (the attribute is the slot's fallback, as CLAUDE.md section 6, Labels), drawn in the frame's corners and used in the value text. A caption fades out while its side shows less than 10% (it stays in the accessibility tree)                                                                       |
-| I   | Events                  | `change` on the host after each change the user makes (each key; the end of a drag or click), with the native range's composed `input` passing through while it moves. Both native-shaped, as Slider: see "Events" for why these aren't `minnow-` events                                                                                                    |
+| I   | Events                  | `change` on the host after each change the user makes (each key; the end of a drag or click), with the native range's composed `input` passing through while it moves. Both native-shaped, as Slider: see "Events" for why these aren't `gs-` events                                                                                                        |
 | J   | Handle                  | Yes: a `handle` slot replacing the default grip                                                                                                                                                                                                                                                                                                             |
 
 Also settled here, from Stage 1's proposals: the native range (branch A), no `aria-controls`,
@@ -189,13 +189,13 @@ picture; can be added later as a minor change).
 
 ## API (approved 2026-12-01)
 
-Element `<minnow-comparison>`, class `MinnowComparison`. Not form-associated.
+Element `<gs-comparison>`, class `GsComparison`. Not form-associated.
 
 ```html
-<minnow-comparison before-label="Before" after-label="After">
+<gs-comparison before-label="Before" after-label="After">
   <img slot="before" src="garden-2019.jpg" alt="Before: the garden as bare soil, 2019" />
   <img slot="after" src="garden-2024.jpg" alt="After: the garden planted and in flower, 2024" />
-</minnow-comparison>
+</gs-comparison>
 ```
 
 ### Properties and attributes
@@ -214,7 +214,7 @@ visible value, more than two versions, a "reveal" animation.
 
 ### Built-in text (locale registry)
 
-New terms in `MinnowTranslationTerms` (CLAUDE.md section 6, Built-in text), with the English text,
+New terms in `GsTranslationTerms` (CLAUDE.md section 6, Built-in text), with the English text,
 added to `docs/localization.spec.md` and the docs' term table:
 
 | Term                | Type                                                                                 | English                                                                        |
@@ -231,15 +231,15 @@ The term formats the percentages itself, so a translation controls the spacing (
 
 ### Events
 
-| Event                      | Detail    | Cancelable | Fired when                                                                                                                                                                    |
-| -------------------------- | --------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `input` (native)           | `Event`   | No         | Passes through from the inner range while the position changes (each key, while dragging); dispatched on the inner range for keys Minnow handles (Page keys, arrows it turns) |
-| `change`                   | `Event`   | No         | Re-dispatched on the host (bubbles, not composed) after the inner range's `change`: after each key, and when a drag or click ends. Read `position` for the value              |
-| `focus`, `blur`, `keydown` | as native | as native  | Pass through or retarget                                                                                                                                                      |
+| Event                      | Detail    | Cancelable | Fired when                                                                                                                                                                   |
+| -------------------------- | --------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `input` (native)           | `Event`   | No         | Passes through from the inner range while the position changes (each key, while dragging); dispatched on the inner range for keys Gesso handles (Page keys, arrows it turns) |
+| `change`                   | `Event`   | No         | Re-dispatched on the host (bubbles, not composed) after the inner range's `change`: after each key, and when a drag or click ends. Read `position` for the value             |
+| `focus`, `blur`, `keydown` | as native | as native  | Pass through or retarget                                                                                                                                                     |
 
-None for changes in code. Why not `minnow-change` (section 6 gives native-shaped events to form
+None for changes in code. Why not `gs-change` (section 6 gives native-shaped events to form
 controls): the comparison's control _is_ a native range, whose composed `input` already reaches
-the page, so a `minnow-` pair would duplicate it; re-dispatching the range's `change` is what
+the page, so a `gs-` pair would duplicate it; re-dispatching the range's `change` is what
 Slider does and what Web Awesome's comparison fires. The Stage 10 diff adds Comparison to section
 6's native-shaped events rule as the one control that isn't form-associated.
 
@@ -270,24 +270,24 @@ No default slot: content outside the named slots isn't shown.
 
 ### Tokens
 
-| Component token                                                                             | Semantic fallback                                                     | Used for                                                                          |
-| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `--minnow-comparison-radius`                                                                | `--minnow-radius-none`                                                | The frame's corners                                                               |
-| `--minnow-comparison-divider-width`                                                         | `--minnow-border-width`                                               | The line                                                                          |
-| `--minnow-comparison-divider-color`                                                         | `--minnow-color-surface`                                              | The line                                                                          |
-| `--minnow-comparison-divider-edge-color`                                                    | `--minnow-color-text`                                                 | A 1px edge each side of the line, so it shows on light and dark pictures (1.4.11) |
-| `--minnow-comparison-handle-size`                                                           | `--minnow-target-size-min` (Stage 6: `--minnow-control-size` is 16px) | The grip, and the thumb's width along the track (at least 24px)                   |
-| `--minnow-comparison-handle-bg`                                                             | `--minnow-color-surface`                                              | The grip's fill                                                                   |
-| `--minnow-comparison-handle-fg`                                                             | `--minnow-color-text`                                                 | The grip's icon and edge                                                          |
-| `--minnow-comparison-label-bg`                                                              | `--minnow-color-surface-inverse`                                      | Caption background, so the text keeps 4.5:1 over any picture                      |
-| `--minnow-comparison-label-fg`                                                              | `--minnow-color-text-inverse`                                         | Caption text                                                                      |
-| `--minnow-comparison-label-font-size` / `-line-height` / `-font-weight` / `-letter-spacing` | `--minnow-type-label-sm-*`                                            | Caption text (CLAUDE.md section 4, type roles)                                    |
-| `--minnow-comparison-label-padding`                                                         | `--minnow-space-1` / `--minnow-space-2` (block / inline)              | Inside a caption                                                                  |
-| `--minnow-comparison-label-inset`                                                           | `--minnow-space-2`                                                    | From the frame's corner                                                           |
-| `--minnow-comparison-label-radius`                                                          | `--minnow-radius-sm`                                                  | Caption corners                                                                   |
-| `--minnow-comparison-focus-ring-color` / `-width` / `-offset`                               | `--minnow-focus-ring-*`                                               | The focus ring around the grip                                                    |
-| `--minnow-comparison-focus-ring-inner-color`                                                | `--minnow-color-surface`                                              | A second ring inside it, so one of the two keeps 3:1 against any picture          |
-| `--minnow-comparison-motion-duration`                                                       | `--minnow-motion-duration-short`                                      | The captions' fade (0s under `prefers-reduced-motion: reduce`)                    |
+| Component token                                                                         | Semantic fallback                                             | Used for                                                                          |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `--gs-comparison-radius`                                                                | `--gs-radius-none`                                            | The frame's corners                                                               |
+| `--gs-comparison-divider-width`                                                         | `--gs-border-width`                                           | The line                                                                          |
+| `--gs-comparison-divider-color`                                                         | `--gs-color-surface`                                          | The line                                                                          |
+| `--gs-comparison-divider-edge-color`                                                    | `--gs-color-text`                                             | A 1px edge each side of the line, so it shows on light and dark pictures (1.4.11) |
+| `--gs-comparison-handle-size`                                                           | `--gs-target-size-min` (Stage 6: `--gs-control-size` is 16px) | The grip, and the thumb's width along the track (at least 24px)                   |
+| `--gs-comparison-handle-bg`                                                             | `--gs-color-surface`                                          | The grip's fill                                                                   |
+| `--gs-comparison-handle-fg`                                                             | `--gs-color-text`                                             | The grip's icon and edge                                                          |
+| `--gs-comparison-label-bg`                                                              | `--gs-color-surface-inverse`                                  | Caption background, so the text keeps 4.5:1 over any picture                      |
+| `--gs-comparison-label-fg`                                                              | `--gs-color-text-inverse`                                     | Caption text                                                                      |
+| `--gs-comparison-label-font-size` / `-line-height` / `-font-weight` / `-letter-spacing` | `--gs-type-label-sm-*`                                        | Caption text (CLAUDE.md section 4, type roles)                                    |
+| `--gs-comparison-label-padding`                                                         | `--gs-space-1` / `--gs-space-2` (block / inline)              | Inside a caption                                                                  |
+| `--gs-comparison-label-inset`                                                           | `--gs-space-2`                                                | From the frame's corner                                                           |
+| `--gs-comparison-label-radius`                                                          | `--gs-radius-sm`                                              | Caption corners                                                                   |
+| `--gs-comparison-focus-ring-color` / `-width` / `-offset`                               | `--gs-focus-ring-*`                                           | The focus ring around the grip                                                    |
+| `--gs-comparison-focus-ring-inner-color`                                                | `--gs-color-surface`                                          | A second ring inside it, so one of the two keeps 3:1 against any picture          |
+| `--gs-comparison-motion-duration`                                                       | `--gs-motion-duration-short`                                  | The captions' fade (0s under `prefers-reduced-motion: reduce`)                    |
 
 Forced colors: divider and grip edge `CanvasText`, grip fill and captions `Canvas` / `CanvasText`,
 focus ring `Highlight`; `box-shadow: none` set directly (Card row). RTL: the start side is the
@@ -301,23 +301,23 @@ on `change`.
 
 ## Stage 3 results (2026-12-01)
 
-- `comparison.ts`: `MinnowComparison`, registered as `minnow-comparison`, with every approved
+- `comparison.ts`: `GsComparison`, registered as `gs-comparison`, with every approved
   property typed: `position` (number, default 50, reflects), `orientation` (reflects; an unknown
   value reads as `horizontal`), `before-label`, `after-label`, `label`, and `valueFormatter`
-  (property only). `delegatesFocus`; an empty render. Exports `MINNOW_COMPARISON_ORIENTATIONS`
-  and the types `MinnowComparisonOrientation` and `MinnowComparisonValueFormatter` (a `const`
+  (property only). `delegatesFocus`; an empty render. Exports `GS_COMPARISON_ORIENTATIONS`
+  and the types `GsComparisonOrientation` and `GsComparisonValueFormatter` (a `const`
   array and a union, as the variant rule in section 6). Full JSDoc: the manifest lists 5
   attributes, 5 slots, 8 parts, 21 custom properties, and the `input` and `change` events.
 - `comparison.styles.ts`: the host's `display` and `[hidden]` only.
 - `comparison.test.ts`: two smoke tests (defaults; attributes, and an unknown orientation),
   passing in Chromium, Firefox, and WebKit.
 - Locale registry: `comparisonDivider`, `comparisonBefore`, `comparisonAfter`, and
-  `comparisonValue` in `MinnowTranslationTerms` and the English; French in `localize.test.ts` and
+  `comparisonValue` in `GsTranslationTerms` and the English; French in `localize.test.ts` and
   the docs' example; both term tables (`docs/localization.spec.md`, the site's localization page).
   Change from the approved API: the value term takes numbers and formats the percentage itself
   (English "60%", French "60 %"), instead of the component formatting it with
   `Intl.NumberFormat`, so a translation decides the spacing.
-- Exported from `minnow` and `minnow/comparison` (`src/index.ts`, `package.json`).
+- Exported from `gesso` and `gesso/comparison` (`src/index.ts`, `package.json`).
 - Not yet: the site entry and illustration (Stage 8), the changeset (Stage 8).
 - Branch note: `main` doesn't have the Textarea work (it is on the `textarea` branch), which
   also adds terms after `sortedBy`; merging the two will need the term lists joined by hand.
@@ -359,7 +359,7 @@ orientation=horizontal valuemin=0 valuemax=100`, focusable; `slider "Garden" val
   divider on screen, through the shared `rangeKeyDelta()` (in right-to-left, Right decreases);
   vertical, Up moves the divider up (−1) and Down moves it down (+1) in every engine, where
   Firefox and WebKit natively increase on Up. Horizontal Up / Down, Home, and End stay native.
-  Minnow sets the range and fires its `input` and `change`, so handled keys look like native
+  Gesso sets the range and fires its `input` and `change`, so handled keys look like native
   ones; a key at an end changes nothing and fires nothing. Keys with Alt, Control, or Meta are
   left alone; Shift + Arrow moves one step, as native (decision F).
 - **Page keys when vertical:** Page Up increases (moves the divider down), as the keyboard table
@@ -421,8 +421,8 @@ orientation=horizontal valuemin=0 valuemax=100`, focusable; `slider "Garden" val
   two rings 3:1); the caption fade and reduced motion; component tokens; forced colors. The file
   now loads `tokens.css` (without it the thumb had no size and a click landed 3 off).
 - **Departures from the approved API (for reviewer sign-off):**
-  - `--minnow-comparison-handle-size` falls back to `--minnow-target-size-min` (24px), not
-    `--minnow-control-size`, which is 16px, below WCAG 2.5.8.
+  - `--gs-comparison-handle-size` falls back to `--gs-target-size-min` (24px), not
+    `--gs-control-size`, which is 16px, below WCAG 2.5.8.
   - The range is rendered before the divider (the focus ring needs the sibling selector); the
     reading order is unchanged (the divider is `aria-hidden`).
 - **Found (for CLAUDE.md section 5 in the Stage 10 diff):**
@@ -440,7 +440,7 @@ orientation=horizontal valuemin=0 valuemax=100`, focusable; `slider "Garden" val
   following); the events' shape (`input` composed from the range; `change` on the host, bubbling,
   not composed, a plain `Event`); no events for changes in code; `label` changes and the empty
   fallback; a formatter returning nothing; a caption slotted after the first render; the handle
-  slot and its fallback grip; a change of `<html lang>`; a `<minnow-tooltip>` describing the
+  slot and its fallback grip; a change of `<html lang>`; a `<gs-tooltip>` describing the
   range; not a form control (nothing in `FormData`, no `formAssociated`, no `form`); `hidden`,
   and moving the element; axe in the dark theme, right-to-left vertical with captions, with
   keyboard focus and a formatter, with markup captions and a custom handle, and in forced
@@ -448,8 +448,7 @@ orientation=horizontal valuemin=0 valuemax=100`, focusable; `slider "Garden" val
 - **Full suite:** Chromium 2130 and WebKit 2130 passed; Firefox 2126 passed with 4 skipped: the
   two Comparison drag tests and Slider's and Multi-Thumb Slider's, all by the background-tab
   rule (CLAUDE.md section 5, testing row). Run alone (`--concurrency 1`), the Comparison file
-  passes in Firefox with no skips. Typecheck, lint (apart from the two `.impeccable` files, as
-  before), and the build pass.
+  passes in Firefox with no skips. Typecheck, lint, and the build pass.
 
 ### Coverage map
 
@@ -492,7 +491,7 @@ orientation=horizontal valuemin=0 valuemax=100`, focusable; `slider "Garden" val
 - **Checks:** `docs:build` passes (its three warnings, about the `i18n` collection, the 404 entry,
   and the sitemap, appear on every build); the manifest is regenerated and identical across two
   runs; `build:cdn` / `check:cdn` and `build:types` / `check:types` pass (47 elements; the
-  typings for React, Preact, Solid, Vue, and Svelte include `minnow-comparison`).
+  typings for React, Preact, Solid, Vue, and Svelte include `gs-comparison`).
 - Every public property, attribute, event, slot, part, and custom property has JSDoc and appears
   on the generated page.
 
@@ -501,26 +500,25 @@ orientation=horizontal valuemin=0 valuemax=100`, focusable; `slider "Garden" val
 This is not the Stage 10 review: Stage 9 is not done, so Stage 10 cannot start (CLAUDE.md
 section 7). It runs the section 8 checklist early, to find gaps before the review. Checks re-run
 for it on 2026-12-01: `npm test` (Chromium 2130 and WebKit 2130 passed; Firefox 2126 passed, 4
-drag tests skipped by the background-tab rule), typecheck, and lint (only the two `.impeccable`
-files, not Minnow's).
+drag tests skipped by the background-tab rule), typecheck, and lint.
 
 | Checklist item (CLAUDE.md section 8)                                                | Status      | Evidence or gap                                                                                                                                                                                                                                                                                   |
 | ----------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Spec links the APG pattern; deviations listed with reasons                          | Met         | No APG pattern: links Slider (the control) and says why not Window Splitter (section 3.1's rule for a component without one); six deviations with reasons. APG was not re-read for this component (the fetch proxy blocks w3.org): Slider's research is reused, **verify**                        |
 | Semantics follow the placement rule; no unnecessary ARIA                            | Met         | Branch A: a native range in the shadow root; `aria-label` (term or `label`), `aria-valuetext` (both sides' shares), `aria-orientation` only when vertical; nothing on the host; the divider is `aria-hidden`. Chromium's tree via CDP: slider "Comparison divider", 0–100, vertical when vertical |
-| Every APG key is implemented and tested                                             | Met         | All eight Slider keys with real key events in three engines; Page keys and Left / Right through `rangeKeyDelta()`; vertical Up / Down handled by Minnow (deviation); Page Up increases when vertical (decided "Keep")                                                                             |
+| Every APG key is implemented and tested                                             | Met         | All eight Slider keys with real key events in three engines; Page keys and Left / Right through `rangeKeyDelta()`; vertical Up / Down handled by Gesso (deviation); Page Up increases when vertical (decided "Keep")                                                                              |
 | Focus is visible, never lost, and restored where required                           | Met         | Two-tone ring on the handle on the range's `:focus-visible`; one Tab stop where a native range is one (Safari's defaults leave it out); nothing focusable is removed                                                                                                                              |
 | axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met         | 11 axe tests (default, label and captions, caption slots, vertical, at an end, custom handle, dark, right-to-left vertical, keyboard focus with a formatter, markup captions with a handle, forced colors), in all three engines                                                                  |
 | Screen reader results recorded for the full matrix                                  | **Open**    | Stage 9: the plan, S1–S14, and `demos/comparison-example.html` are ready; every result cell is empty                                                                                                                                                                                              |
-| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | Tokens throughout (the handle falls back to `--minnow-target-size-min`, a departure below); 8 parts and 21 custom properties documented; forced colors, RTL, vertical, reduced motion (caption fade) tested; screenshots in three engines, dark, and 320px                                        |
+| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | Tokens throughout (the handle falls back to `--gs-target-size-min`, a departure below); 8 parts and 21 custom properties documented; forced colors, RTL, vertical, reduced motion (caption fade) tested; screenshots in three engines, dark, and 320px                                            |
 | Works in plain HTML with no framework; form behavior tested                         | Partly      | Not form-associated, so no form behavior (decided at Stage 2). The plain-HTML test page is run in Stage 9; `check:cdn` loads the no-build files in three engines                                                                                                                                  |
 | JSDoc complete; manifest regenerated; docs page has examples for all states         | Met         | Every public item in `custom-elements.json` (regenerates identically); seven examples: captions, caption slots, vertical, name / value words / events, custom handle, RTL, tokens; `docs:build` passes                                                                                            |
 | No breaking change without a changelog entry                                        | Met         | New component; `.changeset/comparison.md` (minor), including four new locale terms                                                                                                                                                                                                                |
 | Section 5 updated with any new difficulty                                           | Met (fixed) | Applied 2026-12-01 after the diff was approved: a new Comparison row and a note in the All (testing) row; also section 3.1, section 6 (native-shaped events), and section 9 (row 36)                                                                                                              |
 
 **Also open for the reviewer to accept** (departures from the approved API, recorded in Stages 3–8):
-`sanitizePosition()` is exported; the handle size falls back to `--minnow-target-size-min`, not
-`--minnow-control-size` (16px is under the 24px target); the range is rendered before the
+`sanitizePosition()` is exported; the handle size falls back to `--gs-target-size-min`, not
+`--gs-control-size` (16px is under the 24px target); the range is rendered before the
 divider (so the focus ring can use a sibling selector); `comparisonValue` takes numbers and writes
 the percent sign itself instead of `Intl.NumberFormat`.
 

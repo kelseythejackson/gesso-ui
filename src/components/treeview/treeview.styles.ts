@@ -1,12 +1,12 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-tree and minnow-tree-item (decision L). Every value is a component token with
+ * Styles for gs-tree and gs-tree-item (decision L). Every value is a component token with
  * a semantic fallback (CLAUDE.md section 4); system colors appear only as token values inside the
  * forced-colors blocks. Logical properties only, so indentation and the chevron follow the
  * direction.
  *
- * Each item's row is indented by `--minnow-tree-indent` × (level − 1); the item sets its depth on
+ * Each item's row is indented by `--gs-tree-indent` × (level − 1); the item sets its depth on
  * the row. Parents show a chevron (pointing to the inline end when closed, down when open; mirrored
  * in right-to-left), end nodes a spacer of the same width, so labels line up. The chevron turns
  * over the short motion token (0s under reduced motion); nothing else moves.
@@ -24,7 +24,7 @@ import { css } from 'lit';
 export const treeStyles = css`
   :host {
     display: block;
-    color: var(--minnow-tree-fg, var(--minnow-color-text));
+    color: var(--gs-tree-fg, var(--gs-color-text));
   }
 
   :host([hidden]) {
@@ -39,17 +39,17 @@ export const treeStyles = css`
 export const itemStyles = css`
   :host {
     display: block;
-    --_indent: var(--minnow-tree-indent, var(--minnow-space-6));
-    --_fg: var(--minnow-tree-fg, var(--minnow-color-text));
-    --_bg-hover: var(--minnow-tree-bg-hover, var(--minnow-color-surface-hover));
-    --_bg-selected: var(--minnow-tree-bg-selected, var(--minnow-color-action-bg));
-    --_fg-selected: var(--minnow-tree-fg-selected, var(--minnow-color-action-fg));
-    --_fg-disabled: var(--minnow-tree-fg-disabled, var(--minnow-color-disabled-fg));
-    --_chevron-size: var(--minnow-tree-chevron-size, var(--minnow-control-size));
-    --_radius: var(--minnow-tree-radius, var(--minnow-radius-control));
-    --_ring-color: var(--minnow-tree-focus-ring-color, var(--minnow-focus-ring-color));
-    --_ring-width: var(--minnow-tree-focus-ring-width, var(--minnow-focus-ring-width));
-    --_ring-offset: var(--minnow-tree-focus-ring-offset, var(--minnow-focus-ring-offset));
+    --_indent: var(--gs-tree-indent, var(--gs-space-6));
+    --_fg: var(--gs-tree-fg, var(--gs-color-text));
+    --_bg-hover: var(--gs-tree-bg-hover, var(--gs-color-surface-hover));
+    --_bg-selected: var(--gs-tree-bg-selected, var(--gs-color-action-bg));
+    --_fg-selected: var(--gs-tree-fg-selected, var(--gs-color-action-fg));
+    --_fg-disabled: var(--gs-tree-fg-disabled, var(--gs-color-disabled-fg));
+    --_chevron-size: var(--gs-tree-chevron-size, var(--gs-control-size));
+    --_radius: var(--gs-tree-radius, var(--gs-radius-control));
+    --_ring-color: var(--gs-tree-focus-ring-color, var(--gs-focus-ring-color));
+    --_ring-width: var(--gs-tree-focus-ring-width, var(--gs-focus-ring-width));
+    --_ring-offset: var(--gs-tree-focus-ring-offset, var(--gs-focus-ring-offset));
     outline: none;
   }
 
@@ -65,14 +65,13 @@ export const itemStyles = css`
     position: relative;
     display: flex;
     align-items: center;
-    gap: var(--minnow-space-1);
+    gap: var(--gs-space-1);
     box-sizing: border-box;
-    min-block-size: var(--minnow-tree-item-min-size, var(--minnow-target-size-min));
-    padding-block: var(--minnow-tree-item-padding-block, var(--minnow-space-1));
-    padding-inline-end: var(--minnow-tree-item-padding-inline, var(--minnow-space-2));
+    min-block-size: var(--gs-tree-item-min-size, var(--gs-target-size-min));
+    padding-block: var(--gs-tree-item-padding-block, var(--gs-space-1));
+    padding-inline-end: var(--gs-tree-item-padding-inline, var(--gs-space-2));
     padding-inline-start: calc(
-      var(--minnow-tree-item-padding-inline, var(--minnow-space-2)) + var(--_indent) *
-        var(--_depth, 0)
+      var(--gs-tree-item-padding-inline, var(--gs-space-2)) + var(--_indent) * var(--_depth, 0)
     );
     border-radius: var(--_radius);
     color: var(--_fg);
@@ -97,8 +96,8 @@ export const itemStyles = css`
 
   [part='chevron'] {
     transition-property: transform;
-    transition-duration: var(--minnow-motion-duration-short);
-    transition-timing-function: var(--minnow-motion-easing);
+    transition-duration: var(--gs-motion-duration-short);
+    transition-timing-function: var(--gs-motion-easing);
   }
 
   :host(:dir(rtl)) [part='chevron'] {
@@ -110,7 +109,7 @@ export const itemStyles = css`
   }
 
   [part='label'] {
-    min-inline-size: var(--minnow-space-0);
+    min-inline-size: var(--gs-space-0);
     overflow-wrap: anywhere;
   }
 
@@ -119,7 +118,7 @@ export const itemStyles = css`
     flex: none;
     inline-size: var(--_chevron-size);
     block-size: var(--_chevron-size);
-    color: var(--minnow-color-text-subtle);
+    color: var(--gs-color-text-subtle);
   }
 
   @media (hover: hover) {
@@ -156,10 +155,10 @@ export const itemStyles = css`
   /* System colors are set only as token values (CLAUDE.md section 4). */
   @media (forced-colors: active) {
     :host {
-      --minnow-tree-bg-selected: Highlight;
-      --minnow-tree-fg-selected: HighlightText;
-      --minnow-tree-focus-ring-color: CanvasText;
-      --minnow-tree-fg-disabled: GrayText;
+      --gs-tree-bg-selected: Highlight;
+      --gs-tree-fg-selected: HighlightText;
+      --gs-tree-focus-ring-color: CanvasText;
+      --gs-tree-fg-disabled: GrayText;
     }
 
     /* Chromium paints its text backplate (Canvas) behind the selected row's HighlightText,

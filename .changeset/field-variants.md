@@ -1,12 +1,12 @@
 ---
-'minnow': minor
+'gesso': minor
 ---
 
 Input takes a `variant` attribute: `outlined` (the default, unchanged), `filled` (a raised
 background with a bottom edge), or `underlined` (a bottom edge only). It changes appearance
 only; every state, the focus ring, and the error look the same in each, and the bottom edge keeps
-3:1 against the page. New tokens: `--minnow-input-filled-bg`, `--minnow-input-underline-width`,
-and the semantic `--minnow-border-width-strong` (2px). New exported type: `MinnowFieldVariant`.
+3:1 against the page. New tokens: `--gs-input-filled-bg`, `--gs-input-underline-width`,
+and the semantic `--gs-border-width-strong` (2px). New exported type: `GsFieldVariant`.
 
 An unknown `variant` on Input or Alert now logs one console warning per page, naming the
 accepted values; it still reads and looks like the default, as before. Input hosts now carry a

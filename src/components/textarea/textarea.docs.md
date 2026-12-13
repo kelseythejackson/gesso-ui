@@ -1,6 +1,6 @@
 # Textarea
 
-`<minnow-textarea>` is a multi-line text field for forms: a message, a description, a comment. A
+`<gs-textarea>` is a multi-line text field for forms: a message, a description, a comment. A
 native `<textarea>` does the typing, so Enter starts a new line, Tab moves on, and spellcheck and
 the platform's editing keys work as usual. Textarea adds what you'd otherwise wire up by hand: the
 same label, hint, and error message as [Input](/components/input/), connected for screen readers;
@@ -12,22 +12,22 @@ Specification and design decisions: [`textarea.spec.md`](./textarea.spec.md).
 ```html
 <!-- example: hero -->
 <form
-  class="mn-stack mn-gap--3 mn-align--stretch mn-nowrap mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-align--stretch gs-nowrap gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
   onsubmit="event.preventDefault()"
 >
-  <div class="mn-stack mn-gap--1">
+  <div class="gs-stack gs-gap--1">
     <strong>How was your stay?</strong>
-    <span class="mn-fg--subtle mn-text--sm">Westhaven Marina, 4–7 December</span>
+    <span class="gs-fg--subtle gs-text--sm">Westhaven Marina, 4–7 December</span>
   </div>
-  <minnow-textarea
+  <gs-textarea
     name="hero-feedback"
     label="Feedback"
     hint="What worked well, and what could be better?"
     maxlength="280"
     value="The checkout was quick, but I couldn’t find the delivery date."
-  ></minnow-textarea>
-  <div><minnow-button variant="primary" type="submit">Send feedback</minnow-button></div>
+  ></gs-textarea>
+  <div><gs-button variant="primary" type="submit">Send feedback</gs-button></div>
 </form>
 ```
 
@@ -36,16 +36,16 @@ Specification and design decisions: [`textarea.spec.md`](./textarea.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/textarea'; // registers <minnow-textarea>
+import 'gesso/textarea'; // registers <gs-textarea>
 ```
 
 ```html
-<minnow-textarea
+<gs-textarea
   name="message"
   label="Message"
   hint="Tell us what happened."
   maxlength="500"
-></minnow-textarea>
+></gs-textarea>
 ```
 
 Give the field a visible label with the `label` attribute, or with the `label` slot when it needs
@@ -57,7 +57,7 @@ The starting text goes in the `value` attribute. Text between the tags is ignore
 ### Textarea or a native `<textarea>`?
 
 - **Textarea** when you want the label, hint, error, and count handled, a field that grows with
-  its text, and the same look as Minnow's other fields.
+  its text, and the same look as Gesso's other fields.
 - **A native `<textarea>`** when the server needs `wrap="hard"` line breaks (Textarea doesn't
   support them), or when you'd rather write the label and description yourself.
 
@@ -72,12 +72,12 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 
 ```html
 <!-- example: default -->
-<div class="mn-stack">
-  <minnow-textarea
+<div class="gs-stack">
+  <gs-textarea
     name="message"
     label="Message"
     hint="Tell us what happened, and what you expected instead."
-  ></minnow-textarea>
+  ></gs-textarea>
 </div>
 ```
 
@@ -88,15 +88,10 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 
 ```html
 <!-- example: variants -->
-<div class="mn-stack">
-  <minnow-textarea name="v-outlined" label="Outlined" rows="2"></minnow-textarea>
-  <minnow-textarea name="v-filled" variant="filled" label="Filled" rows="2"></minnow-textarea>
-  <minnow-textarea
-    name="v-underlined"
-    variant="underlined"
-    label="Underlined"
-    rows="2"
-  ></minnow-textarea>
+<div class="gs-stack">
+  <gs-textarea name="v-outlined" label="Outlined" rows="2"></gs-textarea>
+  <gs-textarea name="v-filled" variant="filled" label="Filled" rows="2"></gs-textarea>
+  <gs-textarea name="v-underlined" variant="underlined" label="Underlined" rows="2"></gs-textarea>
 </div>
 ```
 
@@ -111,14 +106,14 @@ limit color when it's reached; the numbers say so too. Add `hide-count` to leave
 
 ```html
 <!-- example: count -->
-<div class="mn-stack">
-  <minnow-textarea
+<div class="gs-stack">
+  <gs-textarea
     name="bio"
     label="Short bio"
     hint="Shown on your public profile."
     maxlength="160"
     value="I design accessible forms and write about the web."
-  ></minnow-textarea>
+  ></gs-textarea>
 </div>
 ```
 
@@ -136,24 +131,24 @@ growing; after that it scrolls.
 ```html
 <!-- example: growing -->
 <form
-  class="mn-stack mn-gap--3 mn-align--stretch mn-nowrap mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-align--stretch gs-nowrap gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
   onsubmit="event.preventDefault()"
 >
-  <div class="mn-cluster mn-gap--2 mn-align--center">
-    <minnow-avatar initials="AM"></minnow-avatar>
+  <div class="gs-cluster gs-gap--2 gs-align--center">
+    <gs-avatar initials="AM"></gs-avatar>
     <strong>Ada Moreno</strong>
-    <span class="mn-fg--subtle mn-text--sm">2 h</span>
+    <span class="gs-fg--subtle gs-text--sm">2 h</span>
   </div>
   <p style="margin: 0">Can we move the crew briefing to 08:30?</p>
-  <minnow-textarea
+  <gs-textarea
     name="reply"
     label="Reply"
     rows="2"
     max-rows="6"
     hint="Grows up to six lines."
-  ></minnow-textarea>
-  <div><minnow-button variant="primary" type="submit">Post reply</minnow-button></div>
+  ></gs-textarea>
+  <div><gs-button variant="primary" type="submit">Post reply</gs-button></div>
 </form>
 ```
 
@@ -162,10 +157,9 @@ growing; after that it scrolls.
 
 ```html
 <!-- example: resize -->
-<div class="mn-stack">
-  <minnow-textarea name="r-vertical" label="Drag to resize" resize="vertical" rows="3">
-  </minnow-textarea>
-  <minnow-textarea name="r-none" label="Fixed height" resize="none" rows="3"> </minnow-textarea>
+<div class="gs-stack">
+  <gs-textarea name="r-vertical" label="Drag to resize" resize="vertical" rows="3"> </gs-textarea>
+  <gs-textarea name="r-none" label="Fixed height" resize="none" rows="3"> </gs-textarea>
 </div>
 ```
 
@@ -177,22 +171,22 @@ read with the field, and keeps the form from submitting until you clear it.
 ```html
 <!-- example: error -->
 <div
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-stack mn-gap--1">
+  <div class="gs-stack gs-gap--1">
     <strong
       ><span role="img" aria-label="4 out of 5 stars">★★★★☆</span> Lovely spot, noisy at
       night</strong
     >
-    <span class="mn-fg--subtle mn-text--sm">Guest review, 3 December</span>
+    <span class="gs-fg--subtle gs-text--sm">Guest review, 3 December</span>
   </div>
-  <minnow-textarea
+  <gs-textarea
     name="reply"
     label="Reply"
     value="Thanks!"
     error="Replies need a little more detail. Say what worked for you."
-  ></minnow-textarea>
+  ></gs-textarea>
 </div>
 ```
 
@@ -203,32 +197,32 @@ focused and aren't submitted. Neither has a resize handle.
 
 ```html
 <!-- example: states -->
-<div class="mn-stack">
-  <minnow-textarea
+<div class="gs-stack">
+  <gs-textarea
     name="terms"
     label="Terms you agreed to"
     readonly
     rows="2"
     value="You can cancel at any time. Refunds are prorated to the day."
-  ></minnow-textarea>
-  <minnow-textarea
+  ></gs-textarea>
+  <gs-textarea
     name="locked"
     label="Internal notes"
     disabled
     rows="2"
     value="Only admins can edit these."
-  ></minnow-textarea>
+  ></gs-textarea>
 </div>
 ```
 
 ### Your own count words
 
 The count's words ("12 of 200 characters", "20 characters left") come from the locale registry
-(the `characterCount` and `charactersLeft` terms); see [Translating Minnow](/localization/). Set
+(the `characterCount` and `charactersLeft` terms); see [Translating Gesso](/localization/). Set
 `countFormatter` to change them for one field:
 
 ```js
-document.querySelector('minnow-textarea').countFormatter = (count, max, left) => ({
+document.querySelector('gs-textarea').countFormatter = (count, max, left) => ({
   visible: `${left} left`,
   described: `${count} of ${max} characters used`,
   announced: `${left} characters left`,
@@ -241,25 +235,25 @@ document.querySelector('minnow-textarea').countFormatter = (count, max, left) =>
 <!-- example: theming -->
 <style>
   .soft-textarea {
-    --minnow-textarea-radius: var(--minnow-radius-lg);
-    --minnow-textarea-padding-inline: var(--minnow-space-4);
-    --minnow-textarea-count-fg-limit: var(--minnow-color-blue-600);
+    --gs-textarea-radius: var(--gs-radius-lg);
+    --gs-textarea-padding-inline: var(--gs-space-4);
+    --gs-textarea-count-fg-limit: var(--gs-color-blue-600);
   }
 </style>
-<div class="mn-stack">
-  <minnow-textarea
+<div class="gs-stack">
+  <gs-textarea
     class="soft-textarea"
     name="story"
     label="Your story"
     maxlength="40"
     value="Keep it short and sweet, like this one."
-  ></minnow-textarea>
+  ></gs-textarea>
 </div>
 ```
 
-`--minnow-textarea-max-block-size` caps a growing field's height in length units (`20rem`) when
+`--gs-textarea-max-block-size` caps a growing field's height in length units (`20rem`) when
 `max-rows` isn't set. The count's text reads the `body-sm` type role through
-`--minnow-textarea-count-font-size` and its line-height, weight, and letter-spacing tokens.
+`--gs-textarea-count-font-size` and its line-height, weight, and letter-spacing tokens.
 
 Keep the field's edge at 3:1 against the page, and the count and its limit color at 4.5:1. The
 typed text never goes below 16px, so Safari on iPhone doesn't zoom in on focus.
@@ -311,7 +305,7 @@ an attribute for plain text), `start`, `end`. Parts: `base`, `label`, `field`, `
 - **The count is announced only near the limit**, a second after typing pauses, and only while
   the field has focus, so it doesn't interrupt every keystroke.
 - **Enter adds a line**; Tab and Shift + Tab leave the field (no tab characters), as natively.
-  Minnow adds no keys.
+  Gesso adds no keys.
 - **Errors appear only after the user acts**: they leave a field they changed, or try to submit.
   The error has an icon as well as color.
 - **Placeholders aren't labels**: they disappear as you type.

@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys } from '@web/test-runner-commands';
-import { MinnowToolbar } from './toolbar.js';
+import { GsToolbar } from './toolbar.js';
 import '../button/button.js';
 import '../checkbox/checkbox.js';
 import '../switch/switch.js';
@@ -12,13 +12,13 @@ import '../input/input.js';
 import '../spinbutton/spinbutton.js';
 import '../slider/slider.js';
 import '../copy-button/copy-button.js';
-import type { MinnowRadioGroup } from '../radio-group/radio-group.js';
-import type { MinnowMenuButton } from '../menu-button/menu-button.js';
-import type { MinnowSelect } from '../select/select.js';
-import type { MinnowInput } from '../input/input.js';
-import type { MinnowSpinbutton } from '../spinbutton/spinbutton.js';
-import type { MinnowSlider } from '../slider/slider.js';
-import type { MinnowSwitch } from '../switch/switch.js';
+import type { GsRadioGroup } from '../radio-group/radio-group.js';
+import type { GsMenuButton } from '../menu-button/menu-button.js';
+import type { GsSelect } from '../select/select.js';
+import type { GsInput } from '../input/input.js';
+import type { GsSpinbutton } from '../spinbutton/spinbutton.js';
+import type { GsSlider } from '../slider/slider.js';
+import type { GsSwitch } from '../switch/switch.js';
 
 // Sizes come from tokens: without them some controls have no size (CLAUDE.md 5, testing row).
 before(async () => {
@@ -37,24 +37,24 @@ const internalsOf = (el: Element) => (el as unknown as WithInternals).internals;
 const ids = (els: readonly Element[] | null | undefined) => (els ?? []).map((e) => e.id).join();
 
 /** Renders markup in a wrapper and returns its first toolbar, rendered. */
-async function toolbar(markup: string): Promise<MinnowToolbar> {
+async function toolbar(markup: string): Promise<GsToolbar> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('minnow-toolbar')!;
+  const el = wrapper.querySelector('gs-toolbar')!;
   await el.updateComplete;
   return el;
 }
 
-const THREE = `<minnow-toolbar label="Format">
-  <minnow-button toggle>Bold</minnow-button>
-  <minnow-button toggle>Italic</minnow-button>
-  <minnow-button toggle>Underline</minnow-button>
-</minnow-toolbar>`;
+const THREE = `<gs-toolbar label="Format">
+  <gs-button toggle>Bold</gs-button>
+  <gs-button toggle>Italic</gs-button>
+  <gs-button toggle>Underline</gs-button>
+</gs-toolbar>`;
 
-describe('minnow-toolbar', () => {
+describe('gs-toolbar', () => {
   it('registers, renders its base, and starts horizontal with the toolbar role', async () => {
     const el = await toolbar(THREE);
-    await expect(customElements.get('minnow-toolbar') === MinnowToolbar).to.equal(true);
+    await expect(customElements.get('gs-toolbar') === GsToolbar).to.equal(true);
     await expect(el.shadowRoot?.querySelector('[part="base"] slot') !== null).to.equal(true);
     await expect(`${el.orientation} ${el.getAttribute('orientation')}`).to.equal(
       'horizontal horizontal',
@@ -62,7 +62,7 @@ describe('minnow-toolbar', () => {
   });
 });
 
-describe('minnow-toolbar semantics', () => {
+describe('gs-toolbar semantics', () => {
   it('the toolbar role on the host, through ElementInternals', async () => {
     const el = await toolbar(THREE);
     await expect(internalsOf(el).role).to.equal('toolbar');
@@ -77,8 +77,8 @@ describe('minnow-toolbar semantics', () => {
   it('labelledby names it by element reflection and wins over label', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<h2 id="tools">Drawing tools</h2>
-      <minnow-toolbar labelledby="tools" label="Ignored"><button>Pen</button></minnow-toolbar>`;
-    const el = wrapper.querySelector('minnow-toolbar')!;
+      <gs-toolbar labelledby="tools" label="Ignored"><button>Pen</button></gs-toolbar>`;
+    const el = wrapper.querySelector('gs-toolbar')!;
     await el.updateComplete;
     const i = internalsOf(el);
     await expect(`${i.ariaLabel} [${ids(i.ariaLabelledByElements)}]`).to.equal('null [tools]');
@@ -91,14 +91,14 @@ describe('minnow-toolbar semantics', () => {
   it('labelledby resolves in the toolbar’s own tree (a shadow root)', async () => {
     const host = await fixture<HTMLDivElement>(html`<div></div>`);
     const root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = `<span id="t">Inside</span><minnow-toolbar labelledby="t"></minnow-toolbar>`;
-    const el = root.querySelector('minnow-toolbar')!;
+    root.innerHTML = `<span id="t">Inside</span><gs-toolbar labelledby="t"></gs-toolbar>`;
+    const el = root.querySelector('gs-toolbar')!;
     await el.updateComplete;
     await expect(ids(internalsOf(el).ariaLabelledByElements)).to.equal('t');
   });
 
   it('no name without label or labelledby', async () => {
-    const el = await toolbar(`<minnow-toolbar><button>A</button></minnow-toolbar>`);
+    const el = await toolbar(`<gs-toolbar><button>A</button></gs-toolbar>`);
     const i = internalsOf(el);
     await expect(`${i.ariaLabel} ${i.ariaLabelledByElements === null}`).to.equal('null true');
   });
@@ -131,29 +131,29 @@ describe('minnow-toolbar semantics', () => {
       .filter((e) => e !== toggle && !toggle.contains(e))
       .flatMap((e) => e.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-')));
     await expect(`${shadowAria.join()}|${toggle.hidden}`).to.equal('|true');
-    const inner = el.querySelector('minnow-button')!.shadowRoot!.querySelector('button')!;
+    const inner = el.querySelector('gs-button')!.shadowRoot!.querySelector('button')!;
     await expect(inner.getAttribute('aria-pressed')).to.equal('false');
   });
 });
 
-describe('minnow-toolbar axe', () => {
+describe('gs-toolbar axe', () => {
   const variants: Array<[string, string]> = [
-    ['Minnow buttons, label', THREE],
+    ['Gesso buttons, label', THREE],
     [
       'labelledby, native controls, separator',
-      `<h2 id="t">Editor</h2><minnow-toolbar labelledby="t">
+      `<h2 id="t">Editor</h2><gs-toolbar labelledby="t">
         <button type="button" aria-pressed="false">Bold</button>
         <div role="separator"></div>
         <a href="#help">Help</a>
-        <minnow-checkbox label="Spell check"></minnow-checkbox>
-      </minnow-toolbar>`,
+        <gs-checkbox label="Spell check"></gs-checkbox>
+      </gs-toolbar>`,
     ],
     [
       'vertical, grouped',
-      `<minnow-toolbar label="Tools" orientation="vertical">
-        <div><minnow-button>Pen</minnow-button><minnow-button>Brush</minnow-button></div>
-        <div><minnow-button>Erase</minnow-button></div>
-      </minnow-toolbar>`,
+      `<gs-toolbar label="Tools" orientation="vertical">
+        <div><gs-button>Pen</gs-button><gs-button>Brush</gs-button></div>
+        <div><gs-button>Erase</gs-button></div>
+      </gs-toolbar>`,
     ],
   ];
   for (const [name, markup] of variants) {
@@ -205,26 +205,26 @@ async function buttonTabbable(): Promise<boolean> {
 }
 
 const BUTTONS = `<input id="before" aria-label="before" />
-<minnow-toolbar id="tb" label="Format">
-  <minnow-button id="b1" toggle>Bold</minnow-button>
+<gs-toolbar id="tb" label="Format">
+  <gs-button id="b1" toggle>Bold</gs-button>
   <button id="b2" type="button">Italic</button>
-  <minnow-button id="b3">Underline</minnow-button>
-</minnow-toolbar>
+  <gs-button id="b3">Underline</gs-button>
+</gs-toolbar>
 <input id="after" aria-label="after" />`;
 
-const tabindexes = (el: MinnowToolbar) =>
+const tabindexes = (el: GsToolbar) =>
   el.items.map((i) => `${i.id}=${i.getAttribute('tabindex')}`).join(' ');
 
-describe('minnow-toolbar roving tabindex', () => {
+describe('gs-toolbar roving tabindex', () => {
   it('items: every control at any depth, not separators, not inside another control', async () => {
-    const el = await toolbar(`<minnow-toolbar label="T">
-      <div><minnow-button id="a">A</minnow-button><a id="l" href="#x">Link</a></div>
+    const el = await toolbar(`<gs-toolbar label="T">
+      <div><gs-button id="a">A</gs-button><a id="l" href="#x">Link</a></div>
       <div role="separator" tabindex="-1"></div>
-      <minnow-menu-button id="m" label="More"><minnow-menu-item>One</minnow-menu-item></minnow-menu-button>
-      <minnow-radio-group id="r" label="R"><minnow-radio value="1">1</minnow-radio></minnow-radio-group>
-      <minnow-toolbar id="inner" label="Inner"><button id="nested">N</button></minnow-toolbar>
+      <gs-menu-button id="m" label="More"><gs-menu-item>One</gs-menu-item></gs-menu-button>
+      <gs-radio-group id="r" label="R"><gs-radio value="1">1</gs-radio></gs-radio-group>
+      <gs-toolbar id="inner" label="Inner"><button id="nested">N</button></gs-toolbar>
       <input id="i" aria-label="i" />
-    </minnow-toolbar>`);
+    </gs-toolbar>`);
     await expect(el.items.map((i) => i.id).join()).to.equal('a,l,m,r,i');
   });
 
@@ -236,7 +236,7 @@ describe('minnow-toolbar roving tabindex', () => {
   it('Tab: into the first control, then out; Shift+Tab back to the last focused one', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = BUTTONS;
-    const el = wrapper.querySelector('minnow-toolbar')!;
+    const el = wrapper.querySelector('gs-toolbar')!;
     await el.updateComplete;
     if (!(await buttonTabbable())) {
       // Safari's defaults: buttons aren't Tab stops, natively or here.
@@ -309,7 +309,7 @@ describe('minnow-toolbar roving tabindex', () => {
     const b2 = document.getElementById('b2') as HTMLButtonElement;
     b2.disabled = true;
     await expect(await press('b1', ['ArrowRight'])).to.equal('b3');
-    const b1 = el.querySelector('minnow-button')!;
+    const b1 = el.querySelector('gs-button')!;
     b1.focus();
     await sendKeys({ press: 'ArrowRight' }); // b3 is the stop now
     (document.getElementById('b3') as HTMLElement & { disabled: boolean }).disabled = true;
@@ -355,17 +355,17 @@ describe('minnow-toolbar roving tabindex', () => {
   });
 
   it('separators and plain text are not stops', async () => {
-    await toolbar(`<minnow-toolbar label="T"><button id="x1">A</button>
-      <span role="separator"></span><span>Text</span><button id="x2">B</button></minnow-toolbar>`);
+    await toolbar(`<gs-toolbar label="T"><button id="x1">A</button>
+      <span role="separator"></span><span>Text</span><button id="x2">B</button></gs-toolbar>`);
     await expect(await press('x1', ['ArrowRight'])).to.equal('x2');
   });
 });
 
-describe('minnow-toolbar with Minnow controls', () => {
+describe('gs-toolbar with Gesso controls', () => {
   it('Switch: the toolbar sets its tabindex, and toggling doesn’t reset it', async () => {
-    const el = await toolbar(`<minnow-toolbar label="T"><button id="s0">A</button>
-      <minnow-switch id="sw" label="Wrap"></minnow-switch></minnow-toolbar>`);
-    const sw = el.querySelector<MinnowSwitch>('minnow-switch')!;
+    const el = await toolbar(`<gs-toolbar label="T"><button id="s0">A</button>
+      <gs-switch id="sw" label="Wrap"></gs-switch></gs-toolbar>`);
+    const sw = el.querySelector<GsSwitch>('gs-switch')!;
     await expect(sw.getAttribute('tabindex')).to.equal('-1');
     sw.click();
     await sw.updateComplete;
@@ -378,20 +378,20 @@ describe('minnow-toolbar with Minnow controls', () => {
     sw.remove();
   });
 
-  const ALIGN = `<minnow-toolbar label="T">
+  const ALIGN = `<gs-toolbar label="T">
     <button id="bold">Bold</button>
-    <minnow-radio-group id="rg" label="Align" hide-label orientation="horizontal">
-      <minnow-radio value="l" checked>Left</minnow-radio>
-      <minnow-radio value="c">Center</minnow-radio>
-      <minnow-radio value="r" disabled>Right</minnow-radio>
-      <minnow-radio value="j">Justify</minnow-radio>
-    </minnow-radio-group>
+    <gs-radio-group id="rg" label="Align" hide-label orientation="horizontal">
+      <gs-radio value="l" checked>Left</gs-radio>
+      <gs-radio value="c">Center</gs-radio>
+      <gs-radio value="r" disabled>Right</gs-radio>
+      <gs-radio value="j">Justify</gs-radio>
+    </gs-radio-group>
     <button id="copy">Copy</button>
-  </minnow-toolbar>`;
+  </gs-toolbar>`;
 
   it('Radio Group: Right goes through each radio (skipping disabled), then on', async () => {
     const el = await toolbar(ALIGN);
-    const rg = el.querySelector<MinnowRadioGroup>('minnow-radio-group')!;
+    const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
     await expect(
       await press('bold', ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft']),
     ).to.equal('rg:l rg:c rg:j copy rg:j');
@@ -400,7 +400,7 @@ describe('minnow-toolbar with Minnow controls', () => {
 
   it('Radio Group: Down and Up move between its radios without checking, wrapping', async () => {
     const el = await toolbar(ALIGN);
-    const rg = el.querySelector<MinnowRadioGroup>('minnow-radio-group')!;
+    const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
     await expect(await press('rg', ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp'])).to.equal(
       'rg:c rg:j rg:l rg:j',
     );
@@ -409,7 +409,7 @@ describe('minnow-toolbar with Minnow controls', () => {
 
   it('Radio Group: Space and Enter check the focused radio, with input and change', async () => {
     const el = await toolbar(ALIGN);
-    const rg = el.querySelector<MinnowRadioGroup>('minnow-radio-group')!;
+    const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
     const events: string[] = [];
     rg.addEventListener('input', () => events.push(`i${rg.value}`));
     rg.addEventListener('change', () => events.push(`c${rg.value}`));
@@ -421,7 +421,7 @@ describe('minnow-toolbar with Minnow controls', () => {
 
   it('Radio Group: the roving tabindex is on its radios, never on its host', async () => {
     const el = await toolbar(ALIGN);
-    const rg = el.querySelector<MinnowRadioGroup>('minnow-radio-group')!;
+    const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
     const radios = () =>
       [...rg.shadowRoot!.querySelectorAll('input')].map((i) => i.getAttribute('tabindex')).join();
     await expect(`${rg.hasAttribute('tabindex')} ${radios()}`).to.equal('false -1,-1,-1,-1');
@@ -433,7 +433,7 @@ describe('minnow-toolbar with Minnow controls', () => {
 
   it('Radio Group: back outside a toolbar, its own keys return (move and check)', async () => {
     const el = await toolbar(ALIGN);
-    const rg = el.querySelector<MinnowRadioGroup>('minnow-radio-group')!;
+    const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
     const wrapper = el.parentElement!;
     wrapper.append(rg);
     await new Promise((r) => setTimeout(r));
@@ -443,11 +443,11 @@ describe('minnow-toolbar with Minnow controls', () => {
   });
 
   it('Menu Button: Down opens its menu; the toolbar leaves the open menu’s keys alone', async () => {
-    const el = await toolbar(`<minnow-toolbar label="T"><button id="m0">A</button>
-      <minnow-menu-button id="mb" label="Font"><minnow-menu-item id="serif">Serif</minnow-menu-item>
-      <minnow-menu-item id="sans">Sans</minnow-menu-item></minnow-menu-button>
-      <button id="m2">B</button></minnow-toolbar>`);
-    const mb = el.querySelector<MinnowMenuButton>('minnow-menu-button')!;
+    const el = await toolbar(`<gs-toolbar label="T"><button id="m0">A</button>
+      <gs-menu-button id="mb" label="Font"><gs-menu-item id="serif">Serif</gs-menu-item>
+      <gs-menu-item id="sans">Sans</gs-menu-item></gs-menu-button>
+      <button id="m2">B</button></gs-toolbar>`);
+    const mb = el.querySelector<GsMenuButton>('gs-menu-button')!;
     await expect(await press('mb', ['ArrowDown', 'ArrowRight', 'ArrowLeft'])).to.equal(
       'serif serif serif',
     );
@@ -458,19 +458,19 @@ describe('minnow-toolbar with Minnow controls', () => {
   });
 
   it('Menu Button in a vertical toolbar: Down moves on instead of opening', async () => {
-    const el = await toolbar(`<minnow-toolbar label="T" orientation="vertical">
-      <minnow-menu-button id="mb" label="Font"><minnow-menu-item>Serif</minnow-menu-item></minnow-menu-button>
-      <button id="m2">B</button></minnow-toolbar>`);
-    const mb = el.querySelector<MinnowMenuButton>('minnow-menu-button')!;
+    const el = await toolbar(`<gs-toolbar label="T" orientation="vertical">
+      <gs-menu-button id="mb" label="Font"><gs-menu-item>Serif</gs-menu-item></gs-menu-button>
+      <button id="m2">B</button></gs-toolbar>`);
+    const mb = el.querySelector<GsMenuButton>('gs-menu-button')!;
     await expect(await press('mb', ['ArrowDown'])).to.equal('m2');
     await expect(mb.open).to.equal(false);
   });
 
   it('Select: closed, Right moves on and Home stays (it opens the list)', async () => {
-    const el = await toolbar(`<minnow-toolbar label="T"><button id="s1">A</button>
-      <minnow-select id="se" label="Zoom" hide-label><minnow-option>100%</minnow-option>
-      <minnow-option>200%</minnow-option></minnow-select><button id="s3">B</button></minnow-toolbar>`);
-    const se = el.querySelector<MinnowSelect>('minnow-select')!;
+    const el = await toolbar(`<gs-toolbar label="T"><button id="s1">A</button>
+      <gs-select id="se" label="Zoom" hide-label><gs-option>100%</gs-option>
+      <gs-option>200%</gs-option></gs-select><button id="s3">B</button></gs-toolbar>`);
+    const se = el.querySelector<GsSelect>('gs-select')!;
     await expect(await press('se', ['ArrowRight'])).to.equal('s3');
     await press('se', ['Home']);
     await expect(`${focused()} ${se.open}`).to.equal('se true');
@@ -480,19 +480,19 @@ describe('minnow-toolbar with Minnow controls', () => {
   });
 
   it('Select in a vertical toolbar: Down moves on without opening', async () => {
-    const el = await toolbar(`<minnow-toolbar label="T" orientation="vertical">
-      <minnow-select id="se" label="Zoom" hide-label><minnow-option>100%</minnow-option></minnow-select>
-      <button id="s3">B</button></minnow-toolbar>`);
-    const se = el.querySelector<MinnowSelect>('minnow-select')!;
+    const el = await toolbar(`<gs-toolbar label="T" orientation="vertical">
+      <gs-select id="se" label="Zoom" hide-label><gs-option>100%</gs-option></gs-select>
+      <button id="s3">B</button></gs-toolbar>`);
+    const se = el.querySelector<GsSelect>('gs-select')!;
     await expect(await press('se', ['ArrowDown'])).to.equal('s3');
     await expect(se.open).to.equal(false);
   });
 
   it('Input: Left and Right edit until the caret reaches an edge; Home and End stay', async () => {
-    const el = await toolbar(`<minnow-toolbar label="T"><button id="i0">A</button>
-      <minnow-input id="in" label="Find" hide-label value="ab"></minnow-input>
-      <button id="i2">B</button></minnow-toolbar>`);
-    const input = el.querySelector<MinnowInput>('minnow-input')!;
+    const el = await toolbar(`<gs-toolbar label="T"><button id="i0">A</button>
+      <gs-input id="in" label="Find" hide-label value="ab"></gs-input>
+      <button id="i2">B</button></gs-toolbar>`);
+    const input = el.querySelector<GsInput>('gs-input')!;
     await press('in', ['End']);
     await expect(`${focused()} ${input.selectionStart}`).to.equal('in 2');
     await expect(await press('in', ['ArrowRight'])).to.equal('i2');
@@ -508,29 +508,29 @@ describe('minnow-toolbar with Minnow controls', () => {
   });
 
   it('Spinbutton: Left and Right move on; Up steps; Home stays', async () => {
-    const el = await toolbar(`<minnow-toolbar label="T"><button id="p0">A</button>
-      <minnow-spinbutton id="sp" label="Size" hide-label value="5" min="1" max="9"></minnow-spinbutton>
-      <button id="p2">B</button></minnow-toolbar>`);
-    const sp = el.querySelector<MinnowSpinbutton>('minnow-spinbutton')!;
+    const el = await toolbar(`<gs-toolbar label="T"><button id="p0">A</button>
+      <gs-spinbutton id="sp" label="Size" hide-label value="5" min="1" max="9"></gs-spinbutton>
+      <button id="p2">B</button></gs-toolbar>`);
+    const sp = el.querySelector<GsSpinbutton>('gs-spinbutton')!;
     await press('sp', ['ArrowUp', 'Home']);
     await expect(`${focused()} ${sp.value}`).to.equal('sp 1');
     await expect(await press('sp', ['ArrowRight'])).to.equal('p2');
   });
 
   it('Spinbutton in a vertical toolbar: Down moves on without stepping', async () => {
-    const el = await toolbar(`<minnow-toolbar label="T" orientation="vertical">
-      <minnow-spinbutton id="sp" label="Size" hide-label value="5"></minnow-spinbutton>
-      <button id="p2">B</button></minnow-toolbar>`);
-    const sp = el.querySelector<MinnowSpinbutton>('minnow-spinbutton')!;
+    const el = await toolbar(`<gs-toolbar label="T" orientation="vertical">
+      <gs-spinbutton id="sp" label="Size" hide-label value="5"></gs-spinbutton>
+      <button id="p2">B</button></gs-toolbar>`);
+    const sp = el.querySelector<GsSpinbutton>('gs-spinbutton')!;
     await expect(await press('sp', ['ArrowDown'])).to.equal('p2');
     await expect(sp.value).to.equal(5);
   });
 
   it('Slider: keeps Left, Right, Home, End; in a vertical toolbar Down moves on', async () => {
-    const el = await toolbar(`<minnow-toolbar label="T"><button id="l0">A</button>
-      <minnow-slider id="sl" label="Opacity" hide-label value="50"></minnow-slider>
-      <button id="l2">B</button></minnow-toolbar>`);
-    const sl = el.querySelector<MinnowSlider>('minnow-slider')!;
+    const el = await toolbar(`<gs-toolbar label="T"><button id="l0">A</button>
+      <gs-slider id="sl" label="Opacity" hide-label value="50"></gs-slider>
+      <button id="l2">B</button></gs-toolbar>`);
+    const sl = el.querySelector<GsSlider>('gs-slider')!;
     await press('sl', ['ArrowRight', 'End']);
     await expect(`${focused()} ${sl.value}`).to.equal('sl 100');
     el.orientation = 'vertical';
@@ -540,8 +540,8 @@ describe('minnow-toolbar with Minnow controls', () => {
   });
 
   it('native text field: same edge rule; native checkbox: the toolbar’s keys', async () => {
-    await toolbar(`<minnow-toolbar label="T"><input id="n0" type="checkbox" aria-label="c" />
-      <input id="n1" aria-label="t" value="x" /><button id="n2">B</button></minnow-toolbar>`);
+    await toolbar(`<gs-toolbar label="T"><input id="n0" type="checkbox" aria-label="c" />
+      <input id="n1" aria-label="t" value="x" /><button id="n2">B</button></gs-toolbar>`);
     await expect(await press('n0', ['ArrowRight'])).to.equal('n1');
     const field = document.getElementById('n1') as HTMLInputElement;
     field.setSelectionRange(0, 0);
@@ -552,7 +552,7 @@ describe('minnow-toolbar with Minnow controls', () => {
   });
 });
 
-describe('minnow-toolbar styling', () => {
+describe('gs-toolbar styling', () => {
   afterEach(async () => {
     await emulateMedia({ forcedColors: 'none' }).catch(() => undefined);
   });
@@ -567,12 +567,12 @@ describe('minnow-toolbar styling', () => {
     return computed;
   }
 
-  const base = (el: MinnowToolbar) =>
+  const base = (el: GsToolbar) =>
     getComputedStyle(el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!);
 
-  const SEPARATED = `<minnow-toolbar label="T">
+  const SEPARATED = `<gs-toolbar label="T">
     <button id="q1">A</button><div id="sep" role="separator"></div><button id="q2">B</button>
-  </minnow-toolbar>`;
+  </gs-toolbar>`;
 
   it('a wrapping band: raised surface, 4px gap, 4px / 8px padding, no border, rounded (decision L)', async () => {
     const el = await toolbar(SEPARATED);
@@ -581,18 +581,18 @@ describe('minnow-toolbar styling', () => {
       [s.display, s.flexDirection, s.flexWrap, s.columnGap, s.paddingTop, s.paddingLeft].join(),
     ).to.equal('flex,row,wrap,4px,4px,8px');
     await expect(`${s.borderTopWidth}|${s.backgroundColor}`).to.equal(
-      `0px|${resolveColor('var(--minnow-color-surface-raised)')}`,
+      `0px|${resolveColor('var(--gs-color-surface-raised)')}`,
     );
     await expect(Number.parseFloat(s.borderTopLeftRadius) > 0).to.equal(true);
   });
 
   it('reads its own tokens', async () => {
     const el = await toolbar(SEPARATED);
-    el.style.setProperty('--minnow-toolbar-gap', '13px');
-    el.style.setProperty('--minnow-toolbar-bg', 'rgb(1, 2, 3)');
-    el.style.setProperty('--minnow-toolbar-border-color', 'rgb(4, 5, 6)');
-    el.style.setProperty('--minnow-toolbar-padding', '7px');
-    el.style.setProperty('--minnow-toolbar-radius', '3px');
+    el.style.setProperty('--gs-toolbar-gap', '13px');
+    el.style.setProperty('--gs-toolbar-bg', 'rgb(1, 2, 3)');
+    el.style.setProperty('--gs-toolbar-border-color', 'rgb(4, 5, 6)');
+    el.style.setProperty('--gs-toolbar-padding', '7px');
+    el.style.setProperty('--gs-toolbar-radius', '3px');
     const s = base(el);
     await expect(
       [s.columnGap, s.backgroundColor, s.borderTopColor, s.paddingTop, s.borderTopLeftRadius].join(
@@ -603,7 +603,7 @@ describe('minnow-toolbar styling', () => {
 
   it('a separator child is a vertical line across the row, drawn by its border', async () => {
     const el = await toolbar(SEPARATED);
-    el.style.setProperty('--minnow-toolbar-separator-color', 'rgb(9, 8, 7)');
+    el.style.setProperty('--gs-toolbar-separator-color', 'rgb(9, 8, 7)');
     const sep = document.getElementById('sep')!;
     const s = getComputedStyle(sep);
     await expect(`${s.borderInlineStartStyle} ${s.borderInlineStartColor}`).to.equal(
@@ -660,9 +660,9 @@ describe('minnow-toolbar styling', () => {
   });
 });
 
-describe('minnow-toolbar properties and edges', () => {
+describe('gs-toolbar properties and edges', () => {
   it('defaults; only orientation reflects', async () => {
-    const el = await toolbar(`<minnow-toolbar><button>A</button></minnow-toolbar>`);
+    const el = await toolbar(`<gs-toolbar><button>A</button></gs-toolbar>`);
     await expect(`${el.label} ${el.labelledby} ${el.orientation}`).to.equal(
       'undefined undefined horizontal',
     );
@@ -684,7 +684,7 @@ describe('minnow-toolbar properties and edges', () => {
   it('fires no events of its own; keydown still reaches the page', async () => {
     const el = await toolbar(BUTTONS);
     const seen: string[] = [];
-    for (const type of ['minnow-select', 'minnow-toggle', 'change', 'input']) {
+    for (const type of ['gs-select', 'gs-toggle', 'change', 'input']) {
       el.addEventListener(type, () => seen.push(type));
     }
     let keys = 0;
@@ -694,42 +694,42 @@ describe('minnow-toolbar properties and edges', () => {
   });
 
   it('hidden and inert controls are skipped', async () => {
-    await toolbar(`<minnow-toolbar label="T"><button id="h1">A</button>
+    await toolbar(`<gs-toolbar label="T"><button id="h1">A</button>
       <button id="h2" hidden>B</button><div inert><button id="h3">C</button></div>
-      <button id="h4">D</button></minnow-toolbar>`);
+      <button id="h4">D</button></gs-toolbar>`);
     await expect(await press('h1', ['ArrowRight', 'ArrowRight'])).to.equal('h4 h1');
   });
 
   it('a disabled fieldset inside disables its controls for the arrows', async () => {
-    await toolbar(`<minnow-toolbar label="T"><button id="f1">A</button>
-      <fieldset disabled><button id="f2">B</button><minnow-button id="f3">C</minnow-button></fieldset>
-      <button id="f4">D</button></minnow-toolbar>`);
+    await toolbar(`<gs-toolbar label="T"><button id="f1">A</button>
+      <fieldset disabled><button id="f2">B</button><gs-button id="f3">C</gs-button></fieldset>
+      <button id="f4">D</button></gs-toolbar>`);
     await expect(await press('f1', ['ArrowRight'])).to.equal('f4');
   });
 
   it('a toolbar with one control, or none: the keys do nothing', async () => {
-    await toolbar(`<minnow-toolbar label="T"><button id="o1">A</button></minnow-toolbar>`);
+    await toolbar(`<gs-toolbar label="T"><button id="o1">A</button></gs-toolbar>`);
     await expect(await press('o1', ['ArrowRight', 'End'])).to.equal('o1 o1');
     (document.activeElement as HTMLElement).blur();
-    const none = await toolbar(`<minnow-toolbar label="T"><span>Text</span></minnow-toolbar>`);
+    const none = await toolbar(`<gs-toolbar label="T"><span>Text</span></gs-toolbar>`);
     none.focus();
     await expect(focused()).to.equal('body');
   });
 
   it('a nested toolbar moves among its own controls; the outer one skips them', async () => {
-    const el = await toolbar(`<minnow-toolbar label="Outer"><button id="o1">A</button>
-      <minnow-toolbar label="Inner"><button id="n1">X</button><button id="n2">Y</button></minnow-toolbar>
-      <button id="o2">B</button></minnow-toolbar>`);
+    const el = await toolbar(`<gs-toolbar label="Outer"><button id="o1">A</button>
+      <gs-toolbar label="Inner"><button id="n1">X</button><button id="n2">Y</button></gs-toolbar>
+      <button id="o2">B</button></gs-toolbar>`);
     await expect(el.items.map((i) => i.id).join()).to.equal('o1,o2');
     await expect(await press('n1', ['ArrowRight', 'ArrowRight'])).to.equal('n2 n1');
     await expect(await press('o1', ['ArrowRight'])).to.equal('o2');
   });
 
   it('changing orientation rejoins the controls with the new keys', async () => {
-    const el = await toolbar(`<minnow-toolbar label="T">
-      <minnow-menu-button id="mb" label="Font"><minnow-menu-item>Serif</minnow-menu-item></minnow-menu-button>
-      <button id="z2">B</button></minnow-toolbar>`);
-    const mb = el.querySelector<MinnowMenuButton>('minnow-menu-button')!;
+    const el = await toolbar(`<gs-toolbar label="T">
+      <gs-menu-button id="mb" label="Font"><gs-menu-item>Serif</gs-menu-item></gs-menu-button>
+      <button id="z2">B</button></gs-toolbar>`);
+    const mb = el.querySelector<GsMenuButton>('gs-menu-button')!;
     el.orientation = 'vertical';
     await el.updateComplete;
     await expect(await press('mb', ['ArrowDown'])).to.equal('z2');
@@ -742,8 +742,8 @@ describe('minnow-toolbar properties and edges', () => {
   });
 
   it('removed from the page: every control gets its own tabindex back', async () => {
-    const el = await toolbar(`<minnow-toolbar label="T"><button id="r1">A</button>
-      <button id="r2" tabindex="3">B</button></minnow-toolbar>`);
+    const el = await toolbar(`<gs-toolbar label="T"><button id="r1">A</button>
+      <button id="r2" tabindex="3">B</button></gs-toolbar>`);
     await expect(tabindexes(el)).to.equal('r1=0 r2=-1');
     el.remove();
     const r1 = el.querySelector('#r1')!;
@@ -754,9 +754,8 @@ describe('minnow-toolbar properties and edges', () => {
   });
 
   it('Space and Enter still activate the focused control', async () => {
-    const el =
-      await toolbar(`<minnow-toolbar label="T"><minnow-button id="t1" toggle>Bold</minnow-button>
-      <minnow-checkbox id="t2" label="Night"></minnow-checkbox></minnow-toolbar>`);
+    const el = await toolbar(`<gs-toolbar label="T"><gs-button id="t1" toggle>Bold</gs-button>
+      <gs-checkbox id="t2" label="Night"></gs-checkbox></gs-toolbar>`);
     const pressed = () => (el.querySelector('#t1') as HTMLElement & { pressed: boolean }).pressed;
     await press('t1', ['Space']);
     await expect(pressed()).to.equal(true);
@@ -770,13 +769,13 @@ describe('minnow-toolbar properties and edges', () => {
 
   it('Radio Group: Tab back into the toolbar lands on its checked radio (deviation C)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<input id="pre" aria-label="pre" /><minnow-toolbar label="T">
-      <minnow-radio-group id="rg2" label="Align" hide-label orientation="horizontal">
-        <minnow-radio value="l" checked>Left</minnow-radio><minnow-radio value="c">Center</minnow-radio>
-      </minnow-radio-group></minnow-toolbar><input id="post" aria-label="post" />`;
-    const el = wrapper.querySelector('minnow-toolbar')!;
+    wrapper.innerHTML = `<input id="pre" aria-label="pre" /><gs-toolbar label="T">
+      <gs-radio-group id="rg2" label="Align" hide-label orientation="horizontal">
+        <gs-radio value="l" checked>Left</gs-radio><gs-radio value="c">Center</gs-radio>
+      </gs-radio-group></gs-toolbar><input id="post" aria-label="post" />`;
+    const el = wrapper.querySelector('gs-toolbar')!;
     await el.updateComplete;
-    const radios = document.querySelector<MinnowRadioGroup>('#rg2')!;
+    const radios = document.querySelector<GsRadioGroup>('#rg2')!;
     await radios.updateComplete;
     // Where radios aren't Tab stops (Safari's defaults), there's nothing to compare.
     const probe = await fixture<HTMLDivElement>(
@@ -795,27 +794,27 @@ describe('minnow-toolbar properties and edges', () => {
   });
 });
 
-describe('minnow-toolbar axe, every state', () => {
+describe('gs-toolbar axe, every state', () => {
   const variants: Array<[string, string]> = [
     [
-      'Minnow controls of every kind',
-      `<minnow-toolbar label="Editor">
-        <minnow-button toggle>Bold</minnow-button>
+      'Gesso controls of every kind',
+      `<gs-toolbar label="Editor">
+        <gs-button toggle>Bold</gs-button>
         <div role="separator" aria-orientation="vertical"></div>
-        <minnow-radio-group label="Align" hide-label orientation="horizontal">
-          <minnow-radio value="l" checked>Left</minnow-radio><minnow-radio value="c">Center</minnow-radio>
-        </minnow-radio-group>
-        <minnow-menu-button label="Font"><minnow-menu-item>Serif</minnow-menu-item></minnow-menu-button>
-        <minnow-spinbutton label="Size" hide-label value="14"></minnow-spinbutton>
-        <minnow-select label="Zoom" hide-label><minnow-option>100%</minnow-option></minnow-select>
-        <minnow-switch label="Wrap"></minnow-switch>
-        <minnow-input label="Find" hide-label></minnow-input>
-      </minnow-toolbar>`,
+        <gs-radio-group label="Align" hide-label orientation="horizontal">
+          <gs-radio value="l" checked>Left</gs-radio><gs-radio value="c">Center</gs-radio>
+        </gs-radio-group>
+        <gs-menu-button label="Font"><gs-menu-item>Serif</gs-menu-item></gs-menu-button>
+        <gs-spinbutton label="Size" hide-label value="14"></gs-spinbutton>
+        <gs-select label="Zoom" hide-label><gs-option>100%</gs-option></gs-select>
+        <gs-switch label="Wrap"></gs-switch>
+        <gs-input label="Find" hide-label></gs-input>
+      </gs-toolbar>`,
     ],
     [
       'a disabled control and right-to-left',
-      `<div dir="rtl"><minnow-toolbar label="أدوات"><minnow-button>أ</minnow-button>
-        <minnow-button disabled>ب</minnow-button><button>ج</button></minnow-toolbar></div>`,
+      `<div dir="rtl"><gs-toolbar label="أدوات"><gs-button>أ</gs-button>
+        <gs-button disabled>ب</gs-button><button>ج</button></gs-toolbar></div>`,
     ],
   ];
   for (const [name, markup] of variants) {
@@ -832,10 +831,10 @@ describe('minnow-toolbar axe, every state', () => {
   });
 
   it('passes with a radio focused but not checked inside the toolbar', async () => {
-    const el = await toolbar(`<minnow-toolbar label="T"><button id="a1">A</button>
-      <minnow-radio-group id="ax" label="Align" hide-label orientation="horizontal">
-        <minnow-radio value="l" checked>Left</minnow-radio><minnow-radio value="c">Center</minnow-radio>
-      </minnow-radio-group></minnow-toolbar>`);
+    const el = await toolbar(`<gs-toolbar label="T"><button id="a1">A</button>
+      <gs-radio-group id="ax" label="Align" hide-label orientation="horizontal">
+        <gs-radio value="l" checked>Left</gs-radio><gs-radio value="c">Center</gs-radio>
+      </gs-radio-group></gs-toolbar>`);
     await press('ax', ['ArrowDown']);
     await expect(el.parentElement).to.be.accessible();
   });
@@ -858,13 +857,13 @@ const frames = (count = 2) =>
     requestAnimationFrame(tick);
   });
 
-describe('minnow-toolbar quiet buttons (decisions M and N)', () => {
-  const QUIET = `<minnow-toolbar label="T" style="--minnow-motion-duration-short: 0s">
-    <minnow-button id="m1">Cut</minnow-button>
-    <minnow-button id="m2" toggle pressed>Bold<span slot="end" id="m2i">B</span></minnow-button>
-    <minnow-button id="m3" variant="primary">Publish</minnow-button>
-    <minnow-menu-button id="m4" label="Font"><minnow-menu-item>Serif</minnow-menu-item></minnow-menu-button>
-  </minnow-toolbar>`;
+describe('gs-toolbar quiet buttons (decisions M and N)', () => {
+  const QUIET = `<gs-toolbar label="T" style="--gs-motion-duration-short: 0s">
+    <gs-button id="m1">Cut</gs-button>
+    <gs-button id="m2" toggle pressed>Bold<span slot="end" id="m2i">B</span></gs-button>
+    <gs-button id="m3" variant="primary">Publish</gs-button>
+    <gs-menu-button id="m4" label="Font"><gs-menu-item>Serif</gs-menu-item></gs-menu-button>
+  </gs-toolbar>`;
   const inner = (id: string) =>
     getComputedStyle(document.getElementById(id)!.shadowRoot!.querySelector('[part="base"]')!);
 
@@ -873,17 +872,15 @@ describe('minnow-toolbar quiet buttons (decisions M and N)', () => {
     const m1 = document.getElementById('m1')!;
     await expect(m1.matches(':state(in-toolbar)')).to.equal(true);
     await expect(`${inner('m1').backgroundColor}|${inner('m1').color}`).to.equal(
-      `rgba(0, 0, 0, 0)|${computedColor('var(--minnow-color-text)')}`,
+      `rgba(0, 0, 0, 0)|${computedColor('var(--gs-color-text)')}`,
     );
-    await expect(inner('m3').backgroundColor).to.equal(
-      computedColor('var(--minnow-color-action-bg)'),
-    );
+    await expect(inner('m3').backgroundColor).to.equal(computedColor('var(--gs-color-action-bg)'));
   });
 
   it('a pressed toggle is the solid action color, with the action text color', async () => {
     await toolbar(QUIET);
     await expect(`${inner('m2').backgroundColor}|${inner('m2').color}`).to.equal(
-      `${computedColor('var(--minnow-color-action-bg)')}|${computedColor('var(--minnow-color-action-fg)')}`,
+      `${computedColor('var(--gs-color-action-bg)')}|${computedColor('var(--gs-color-action-fg)')}`,
     );
   });
 
@@ -891,15 +888,15 @@ describe('minnow-toolbar quiet buttons (decisions M and N)', () => {
     await toolbar(QUIET);
     const m2 = document.getElementById('m2') as HTMLElement & { pressed: boolean };
     const end = () => getComputedStyle(m2.shadowRoot!.querySelector('[part="end"]')!).color;
-    await expect(end()).to.equal(computedColor('var(--minnow-color-action-fg)'));
+    await expect(end()).to.equal(computedColor('var(--gs-color-action-fg)'));
     m2.pressed = false;
     await (m2 as unknown as { updateComplete: Promise<unknown> }).updateComplete;
-    await expect(end()).to.equal(computedColor('var(--minnow-color-text-subtle)'));
+    await expect(end()).to.equal(computedColor('var(--gs-color-text-subtle)'));
   });
 
-  it('--minnow-button-fg-pressed sets a pressed toggle text color', async () => {
+  it('--gs-button-fg-pressed sets a pressed toggle text color', async () => {
     const el = await toolbar(QUIET);
-    el.style.setProperty('--minnow-button-fg-pressed', 'rgb(1, 2, 3)');
+    el.style.setProperty('--gs-button-fg-pressed', 'rgb(1, 2, 3)');
     await expect(inner('m2').color).to.equal('rgb(1, 2, 3)');
   });
 
@@ -916,37 +913,37 @@ describe('minnow-toolbar quiet buttons (decisions M and N)', () => {
 
   it('outside a toolbar a button keeps its default fill', async () => {
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div><minnow-button id="m5">A</minnow-button></div>`,
+      html`<div><gs-button id="m5">A</gs-button></div>`,
     );
     await expect(
       getComputedStyle(
-        wrapper.querySelector('minnow-button')!.shadowRoot!.querySelector('[part="base"]')!,
+        wrapper.querySelector('gs-button')!.shadowRoot!.querySelector('[part="base"]')!,
       ).backgroundColor,
     ).to.not.equal('rgba(0, 0, 0, 0)');
   });
 });
 
 /** A toolbar in a box `width` px wide: 90px native buttons with a separator after the third. */
-async function expandBar(width: number, extra = ''): Promise<MinnowToolbar> {
+async function expandBar(width: number, extra = ''): Promise<GsToolbar> {
   const btn = (id: string) =>
     `<button id="${id}" type="button" style="inline-size: 90px">${id}</button>`;
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.style.inlineSize = `${width}px`;
-  wrapper.innerHTML = `<minnow-toolbar id="xt" label="Editor" overflow="expand" ${extra}>
+  wrapper.innerHTML = `<gs-toolbar id="xt" label="Editor" overflow="expand" ${extra}>
     ${btn('x1')}${btn('x2')}${btn('x3')}<div id="xs" role="separator"></div>${btn('x4')}${btn('x5')}${btn('x6')}
-  </minnow-toolbar><input id="xafter" aria-label="after" />`;
-  const el = wrapper.querySelector('minnow-toolbar')!;
+  </gs-toolbar><input id="xafter" aria-label="after" />`;
+  const el = wrapper.querySelector('gs-toolbar')!;
   await el.updateComplete;
   await frames();
   return el;
 }
 
-const toggleOf = (el: MinnowToolbar) =>
+const toggleOf = (el: GsToolbar) =>
   el.shadowRoot!.querySelector<HTMLButtonElement>('[part="toggle"]')!;
 const shown = (id: string) => document.getElementById(id)!.getClientRects().length > 0;
 const shownIds = () => ['x1', 'x2', 'x3', 'xs', 'x4', 'x5', 'x6'].filter(shown).join();
 
-describe('minnow-toolbar overflow="expand"', () => {
+describe('gs-toolbar overflow="expand"', () => {
   it('defaults: overflow wrap (not reflected), closed, the locale name', async () => {
     const el = await toolbar(THREE);
     await expect(
@@ -986,12 +983,7 @@ describe('minnow-toolbar overflow="expand"', () => {
   it('pressing the toggle opens the overflow below the row, with the open contract events', async () => {
     const el = await expandBar(400);
     const seen: string[] = [];
-    for (const type of [
-      'minnow-before-open',
-      'minnow-open',
-      'minnow-before-close',
-      'minnow-close',
-    ]) {
+    for (const type of ['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close']) {
       el.addEventListener(type, (e) =>
         seen.push(`${type}:${(e as CustomEvent<{ open: boolean }>).detail.open}`),
       );
@@ -1007,14 +999,14 @@ describe('minnow-toolbar overflow="expand"', () => {
     toggleOf(el).click();
     await expect(`${el.open} ${shownIds()}`).to.equal('false x1,x2,x3');
     await expect(seen.join()).to.equal(
-      'minnow-before-open:true,minnow-open:true,minnow-before-close:false,minnow-close:false',
+      'gs-before-open:true,gs-open:true,gs-before-close:false,gs-close:false',
     );
   });
 
-  it('canceling minnow-before-open keeps it closed; code changes fire nothing', async () => {
+  it('canceling gs-before-open keeps it closed; code changes fire nothing', async () => {
     const el = await expandBar(400);
     let fired = 0;
-    el.addEventListener('minnow-before-open', (e) => {
+    el.addEventListener('gs-before-open', (e) => {
       fired++;
       e.preventDefault();
     });
@@ -1131,15 +1123,15 @@ describe('minnow-toolbar overflow="expand"', () => {
   });
 });
 
-describe('minnow-toolbar quiet Copy Button', () => {
+describe('gs-toolbar quiet Copy Button', () => {
   const part = (el: Element, name: string) =>
     el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
 
   it('in a toolbar: no fill or edge, 40px tall, the icon after the label in the subtle color', async () => {
-    await toolbar(`<minnow-toolbar label="T" style="--minnow-motion-duration-short: 0s">
-      <minnow-button>Cut</minnow-button>
-      <minnow-copy-button id="cb" value="x">Copy link</minnow-copy-button>
-    </minnow-toolbar>`);
+    await toolbar(`<gs-toolbar label="T" style="--gs-motion-duration-short: 0s">
+      <gs-button>Cut</gs-button>
+      <gs-copy-button id="cb" value="x">Copy link</gs-copy-button>
+    </gs-toolbar>`);
     const cb = document.getElementById('cb')!;
     const base = getComputedStyle(part(cb, 'base'));
     await expect(cb.matches(':state(in-toolbar)')).to.equal(true);
@@ -1150,25 +1142,25 @@ describe('minnow-toolbar quiet Copy Button', () => {
     const label = part(cb, 'label').getBoundingClientRect();
     await expect(icon.left > label.left).to.equal(true);
     await expect(getComputedStyle(part(cb, 'icon')).color).to.equal(
-      computedColor('var(--minnow-color-text-subtle)'),
+      computedColor('var(--gs-color-text-subtle)'),
     );
   });
 
   it('its tokens still win, and outside a toolbar it keeps its key look', async () => {
-    const el = await toolbar(`<minnow-toolbar label="T">
-      <minnow-copy-button id="cb2" value="x" style="--minnow-motion-duration-short: 0s"
-        >Copy</minnow-copy-button
+    const el = await toolbar(`<gs-toolbar label="T">
+      <gs-copy-button id="cb2" value="x" style="--gs-motion-duration-short: 0s"
+        >Copy</gs-copy-button
       >
-    </minnow-toolbar>`);
+    </gs-toolbar>`);
     const cb = document.getElementById('cb2')!;
-    cb.style.setProperty('--minnow-copy-button-bg', 'rgb(1, 2, 3)');
+    cb.style.setProperty('--gs-copy-button-bg', 'rgb(1, 2, 3)');
     await expect(getComputedStyle(part(cb, 'base')).backgroundColor).to.equal('rgb(1, 2, 3)');
-    cb.style.removeProperty('--minnow-copy-button-bg');
+    cb.style.removeProperty('--gs-copy-button-bg');
     el.after(cb);
     await frames(1);
     await expect(cb.matches(':state(in-toolbar)')).to.equal(false);
     await expect(getComputedStyle(part(cb, 'base')).backgroundColor).to.equal(
-      computedColor('var(--minnow-color-surface-key)'),
+      computedColor('var(--gs-color-surface-key)'),
     );
   });
 });

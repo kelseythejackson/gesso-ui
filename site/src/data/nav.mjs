@@ -3,7 +3,7 @@
 // shows that section's pages.
 import { components } from './components.mjs';
 
-export const repository = 'https://github.com/kelseythejackson/minnow-ui';
+export const repository = 'https://github.com/kelseythejackson/gesso-ui';
 
 export const sections = [
   { label: 'Get started', href: '/get-started/', prefixes: ['/get-started/'] },

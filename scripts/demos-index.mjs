@@ -30,7 +30,7 @@ const pages = readdirSync(demos)
 const items = pages
   .map(
     ({ file, name }) =>
-      `          <li><minnow-link><a href="./${file}">${escape(name)}</a></minnow-link></li>`,
+      `          <li><gs-link><a href="./${file}">${escape(name)}</a></gs-link></li>`,
   )
   .join('\n');
 
@@ -41,7 +41,7 @@ const html = `<!doctype html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Minnow test pages</title>
+    <title>Gesso test pages</title>
     <link rel="stylesheet" href="/src/tokens/tokens.css" />
     <link rel="stylesheet" href="/src/utilities/layout.css" />
     <link rel="stylesheet" href="/src/utilities/style.css" />
@@ -51,8 +51,8 @@ const html = `<!doctype html>
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -69,7 +69,7 @@ const html = `<!doctype html>
   </head>
   <body>
     <main>
-      <h1>Minnow test pages</h1>
+      <h1>Gesso test pages</h1>
       <p>
         One page per component, built from its docs examples for the Stage 9 browser and screen
         reader passes. Each page loads <code>/dist/</code>, so run <code>npm run build</code> first.

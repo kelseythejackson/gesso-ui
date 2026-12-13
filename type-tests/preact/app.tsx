@@ -1,37 +1,37 @@
-import type {} from 'minnow/preact';
+import type {} from 'gesso/preact';
 
 export const good = (
   <div>
-    <minnow-select
+    <gs-select
       label="Size"
       required
       hideLabel
-      onminnow-open={(e) => {
+      ongs-open={(e) => {
         const open: boolean = e.detail.open;
         return open;
       }}
       oninput={(e) => e.type}
     >
-      <minnow-option value="s">Small</minnow-option>
-    </minnow-select>
-    <minnow-tree selection="single" onminnow-select={(e) => e.detail.item.level} />
-    <minnow-treegrid onminnow-activate={(e) => e.detail.cell} />
-    <minnow-link current="auto" new-tab-label="(new tab)">
+      <gs-option value="s">Small</gs-option>
+    </gs-select>
+    <gs-tree selection="single" ongs-select={(e) => e.detail.item.level} />
+    <gs-treegrid ongs-activate={(e) => e.detail.cell} />
+    <gs-link current="auto" new-tab-label="(new tab)">
       <a href="/">Home</a>
-    </minnow-link>
-    <minnow-slider label="Volume" value={5} min={0} max={10} />
-    <minnow-dialog label="Settings" onminnow-close={(e) => e.detail.returnValue} />
+    </gs-link>
+    <gs-slider label="Volume" value={5} min={0} max={10} />
+    <gs-dialog label="Settings" ongs-close={(e) => e.detail.returnValue} />
   </div>
 );
 
 // @ts-expect-error: not 'none' | 'single' | 'multiple'
-export const badValue = <minnow-tree selection="several" />;
+export const badValue = <gs-tree selection="several" />;
 
 // @ts-expect-error: the open contract's detail has no 'nope'
-export const badDetail = <minnow-select onminnow-open={(e) => e.detail.nope} />;
+export const badDetail = <gs-select ongs-open={(e) => e.detail.nope} />;
 
 // @ts-expect-error: a slider's value is a number
-export const badType = <minnow-slider value="5" />;
+export const badType = <gs-slider value="5" />;
 
 // @ts-expect-error: no such element
-export const badTag = <minnow-nope />;
+export const badTag = <gs-nope />;

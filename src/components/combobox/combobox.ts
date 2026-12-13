@@ -12,21 +12,21 @@ import { ariaTarget } from '../../internal/describedby-controller.js';
 import { scrollOptionIntoView } from '../../internal/listbox-model.js';
 import { caretAtEdge, toolbarItem, type ToolbarItemHandle } from '../../internal/toolbar-item.js';
 import { optionalString, TextFieldMixin } from '../../internal/text-field.js';
-import { MinnowOption, OPTION_CHANGE_EVENT, optionText } from '../select/option.js';
-import { MinnowOptionGroup, OPTION_GROUP_CHANGE_EVENT } from '../listbox/option-group.js';
+import { GsOption, OPTION_CHANGE_EVENT, optionText } from '../select/option.js';
+import { GsOptionGroup, OPTION_GROUP_CHANGE_EVENT } from '../listbox/option-group.js';
 import { styles } from './combobox.styles.js';
 
-export { MinnowOption, MinnowOptionGroup };
+export { GsOption, GsOptionGroup };
 
-/** Values accepted by `MinnowCombobox.completion` (decision B). */
-export type MinnowComboboxCompletion = 'list' | 'both' | 'none';
+/** Values accepted by `GsCombobox.completion` (decision B). */
+export type GsComboboxCompletion = 'list' | 'both' | 'none';
 
 /** A filter: whether an option with this text matches what the user typed (decision C). */
-export type MinnowComboboxFilter = (optionText: string, typedText: string) => boolean;
+export type GsComboboxFilter = (optionText: string, typedText: string) => boolean;
 
-/** Detail of the combobox's `minnow-select` event: the option the user accepted (decision M). */
-export interface MinnowComboboxSelectEventDetail {
-  option: MinnowOption;
+/** Detail of the combobox's `gs-select` event: the option the user accepted (decision M). */
+export interface GsComboboxSelectEventDetail {
+  option: GsOption;
 }
 
 /**
@@ -40,10 +40,10 @@ function dispatchChange(host: HTMLElement): void {
   host.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-/** Dispatches `minnow-select` for an accepted option (decision M). */
-function dispatchSelect(host: HTMLElement, option: MinnowOption): void {
+/** Dispatches `gs-select` for an accepted option (decision M). */
+function dispatchSelect(host: HTMLElement, option: GsOption): void {
   host.dispatchEvent(
-    new CustomEvent<MinnowComboboxSelectEventDetail>('minnow-select', {
+    new CustomEvent<GsComboboxSelectEventDetail>('gs-select', {
       detail: { option },
       bubbles: true,
       composed: true,
@@ -56,13 +56,13 @@ function dispatchSelect(host: HTMLElement, option: MinnowOption): void {
  * Package-internal test hook: speaks the pending results status at once (as Carousel's
  * `rotationTick`). Not public API.
  */
-export const statusTick = Symbol('minnow.combobox.statusTick');
+export const statusTick = Symbol('gesso.combobox.statusTick');
 
 /** How long typing must pause before the results status speaks (decision J). */
 export const STATUS_DELAY = 1000;
 
 /** Accepted values for `completion`; anything else reads as `list`. */
-function toCompletion(value: unknown): MinnowComboboxCompletion {
+function toCompletion(value: unknown): GsComboboxCompletion {
   return value === 'both' || value === 'none' ? value : 'list';
 }
 
@@ -76,21 +76,21 @@ const collator = new Intl.Collator(undefined, { sensitivity: 'base', usage: 'sea
 export { startsWithMatch };
 
 /** Disabled by its own `disabled` or by a disabled group around it (as Listbox). */
-function optionDisabled(option: MinnowOption): boolean {
+function optionDisabled(option: GsOption): boolean {
   const parent = option.parentElement;
-  return option.disabled || (parent instanceof MinnowOptionGroup && parent.disabled);
+  return option.disabled || (parent instanceof GsOptionGroup && parent.disabled);
 }
 
 /**
- * The options of a combobox: its `minnow-option` children and those of its `minnow-option-group`
+ * The options of a combobox: its `gs-option` children and those of its `gs-option-group`
  * children, in tree order (as Listbox).
  */
-function optionsOf(host: Element): MinnowOption[] {
-  const options: MinnowOption[] = [];
+function optionsOf(host: Element): GsOption[] {
+  const options: GsOption[] = [];
   for (const child of host.children) {
-    if (child instanceof MinnowOption) options.push(child);
-    else if (child instanceof MinnowOptionGroup) {
-      for (const inner of child.children) if (inner instanceof MinnowOption) options.push(inner);
+    if (child instanceof GsOption) options.push(child);
+    else if (child instanceof GsOptionGroup) {
+      for (const inner of child.children) if (inner instanceof GsOption) options.push(inner);
     }
   }
   return options;
@@ -100,12 +100,12 @@ function optionsOf(host: Element): MinnowOption[] {
  * A text field with a list of suggestions that filters as the user types. Takes part in forms.
  * Implements the WAI-ARIA APG Combobox pattern (editable, with a listbox popup): the native input
  * with the combobox role, its label, the Open button, and the listbox with its options are all in
- * the shadow root, linked by same-tree IDs (combobox.spec.md decision A). The `minnow-option` and
- * `minnow-option-group` children are data, mirrored into the list.
+ * the shadow root, linked by same-tree IDs (combobox.spec.md decision A). The `gs-option` and
+ * `gs-option-group` children are data, mirrored into the list.
  *
  * @summary Combobox. Spec: src/components/combobox/combobox.spec.md
  *
- * @slot - `minnow-option` and `minnow-option-group` elements. Data only: hidden and mirrored into the list.
+ * @slot - `gs-option` and `gs-option-group` elements. Data only: hidden and mirrored into the list.
  * @slot label - Visible label, for markup; wins over the `label` attribute. Names the field and the list.
  * @slot hint - For markup; wins over the `hint` attribute. Describes the field.
  * @slot start - Leading adornment inside the field (a search icon).
@@ -128,19 +128,19 @@ function optionsOf(host: Element): MinnowOption[] {
  * @attr {string} error - Error message shown under the field and read with it; the form won't submit while it is set.
  * @attr {boolean} open - Whether the list is shown. Reflects.
  * @prop {string} value - The field's text. Setting it fires no events.
- * @prop {MinnowComboboxFilter | null} filter - Replaces the built-in filter; `null` shows the options as given.
+ * @prop {GsComboboxFilter | null} filter - Replaces the built-in filter; `null` shows the options as given.
  * @prop {(count: number) => string} resultsFormatter - The words of the results status. Default: the locale's `suggestions` term ("5 suggestions" in English).
- * @prop {MinnowOption[]} options - The options, in tree order (grouped ones included). Read-only.
- * @prop {MinnowOption | null} selectedOption - The option whose text is exactly the field's text (the one the user accepted first), or `null`. The form gets its `value`. Read-only.
- * @prop {MinnowOption[]} matchingOptions - The options that match the field's text now (all of them with `completion="none"`, `filter = null`, or an empty field). Read-only.
+ * @prop {GsOption[]} options - The options, in tree order (grouped ones included). Read-only.
+ * @prop {GsOption | null} selectedOption - The option whose text is exactly the field's text (the one the user accepted first), or `null`. The form gets its `value`. Read-only.
+ * @prop {GsOption[]} matchingOptions - The options that match the field's text now (all of them with `completion="none"`, `filter = null`, or an empty field). Read-only.
  *
  * @fires {Event} input - The text changed as the user typed (from the inner input), or an option was accepted. Native-shaped `Event`.
  * @fires {Event} change - An option was accepted, or focus left after an edit. Native-shaped `Event` (bubbles, not composed).
- * @fires {CustomEvent<MinnowComboboxSelectEventDetail>} minnow-select - The user accepted an option (key, click, or leaving the field), after `input` and `change`. `detail: { option }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-before-open - The user is about to open the list. Cancelable. `detail: { open: true }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-before-close - The user is about to close the list. Cancelable, except when focus is leaving. `detail: { open: false }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-open - The user opened the list. `detail: { open: true }`.
- * @fires {CustomEvent<MinnowOpenEventDetail>} minnow-close - The user closed the list. `detail: { open: false }`.
+ * @fires {CustomEvent<GsComboboxSelectEventDetail>} gs-select - The user accepted an option (key, click, or leaving the field), after `input` and `change`. `detail: { option }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-before-open - The user is about to open the list. Cancelable. `detail: { open: true }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-before-close - The user is about to close the list. Cancelable, except when focus is leaving. `detail: { open: false }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-open - The user opened the list. `detail: { open: true }`.
+ * @fires {CustomEvent<GsOpenEventDetail>} gs-close - The user closed the list. `detail: { open: false }`.
  *
  * @csspart base - Root: label, field, hint, error, and the list.
  * @csspart label - The `<label>` around the `label` slot.
@@ -158,45 +158,43 @@ function optionsOf(host: Element): MinnowOption[] {
  * @csspart error - The error message with its icon; shown only while there is an error.
  * @csspart error-icon - The error's icon, so the error is not shown by color alone.
  *
- * @cssprop --minnow-combobox-bg - Field background. Falls back to `--minnow-input-bg`, then `--minnow-color-surface`.
- * @cssprop --minnow-combobox-fg - Typed text and label. Falls back to `--minnow-input-fg`, then `--minnow-color-text`.
- * @cssprop --minnow-combobox-placeholder-fg - Placeholder text. Falls back to `--minnow-input-placeholder-fg`, then `--minnow-color-text-subtle`.
- * @cssprop --minnow-combobox-border-color - Field edge (3:1 against the page). Falls back to `--minnow-input-border-color`, then `--minnow-color-border`.
- * @cssprop --minnow-combobox-border-color-hover - Field edge on hover and while the list is open; hovered option outline. Falls back to `--minnow-input-border-color-hover`, then `--minnow-color-action-bg`.
- * @cssprop --minnow-combobox-border-color-invalid - Field edge when invalid. Falls back to `--minnow-input-border-color-invalid`, then `--minnow-color-danger-border`.
- * @cssprop --minnow-combobox-border-width - Field and list edge width. Falls back to `--minnow-input-border-width`, then `--minnow-border-width`.
- * @cssprop --minnow-combobox-radius - Field and option corners. Falls back to `--minnow-input-radius`, then `--minnow-radius-control`.
- * @cssprop --minnow-combobox-padding-inline - Field and option inline padding. Falls back to `--minnow-input-padding-inline`, then `--minnow-space-3`.
- * @cssprop --minnow-combobox-padding-block - Field and option block padding. Falls back to `--minnow-input-padding-block`, then `--minnow-space-1` for the field and `--minnow-space-2` for options.
- * @cssprop --minnow-combobox-min-size - Minimum field height, Open button, and option height. Falls back to `--minnow-input-min-size`, then `--minnow-size-control-min` (40px) for the field and `--minnow-target-size-min` (24 × 24) for the button and options.
- * @cssprop --minnow-combobox-font-size - Typed text; never below 16px. Falls back to `--minnow-input-font-size`, then `--minnow-font-size-md`.
- * @cssprop --minnow-combobox-icon-size - The chevron and error icon. Falls back to `--minnow-input-icon-size`, then `--minnow-control-size`.
- * @cssprop --minnow-combobox-gap - Space between label, field, hint, and error. Falls back to `--minnow-input-gap`, then `--minnow-space-2`.
- * @cssprop --minnow-combobox-hint-fg - Hint text and the adornment. Falls back to `--minnow-input-hint-fg`, then `--minnow-color-text-subtle`.
- * @cssprop --minnow-combobox-error-fg - Error text and icon. Falls back to `--minnow-input-error-fg`, then `--minnow-color-danger-icon`.
- * @cssprop --minnow-combobox-bg-disabled - Disabled field background. Falls back to `--minnow-input-bg-disabled`, then `--minnow-color-disabled-bg`.
- * @cssprop --minnow-combobox-fg-disabled - Disabled text and edge; disabled options. Falls back to `--minnow-input-fg-disabled`, then `--minnow-color-disabled-fg`.
- * @cssprop --minnow-combobox-bg-readonly - Read-only field background. Falls back to `--minnow-input-bg-readonly`, then `--minnow-color-surface-raised`.
- * @cssprop --minnow-combobox-button-fg - The Open button's chevron. Falls back to `--minnow-input-fg`, then `--minnow-color-text`.
- * @cssprop --minnow-combobox-button-bg-hover - The Open button on hover. Falls back to `--minnow-input-button-bg-hover`, then `--minnow-color-surface-hover`.
- * @cssprop --minnow-combobox-focus-ring-color - Focus ring color. Falls back to `--minnow-input-focus-ring-color`, then `--minnow-focus-ring-color`.
- * @cssprop --minnow-combobox-focus-ring-width - Focus ring width. Falls back to `--minnow-input-focus-ring-width`, then `--minnow-focus-ring-width`.
- * @cssprop --minnow-combobox-focus-ring-offset - Focus ring offset. Falls back to `--minnow-input-focus-ring-offset`, then `--minnow-focus-ring-offset`.
- * @cssprop --minnow-combobox-listbox-bg - List background. Falls back to `--minnow-color-surface`.
- * @cssprop --minnow-combobox-listbox-border-color - List edge; CanvasText in forced colors. Falls back to `--minnow-color-border-subtle`.
- * @cssprop --minnow-combobox-listbox-radius - List corners. Falls back to `--minnow-radius-popup`.
- * @cssprop --minnow-combobox-listbox-padding - Space between the list edge and the options. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-combobox-listbox-shadow - List elevation; none in forced colors. Falls back to `--minnow-shadow-raised`.
- * @cssprop --minnow-combobox-listbox-max-block-size - List height before it scrolls; never taller than the space available. Falls back to `--minnow-popup-max-block-size`.
- * @cssprop --minnow-combobox-listbox-offset - Gap between the field and the list. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-combobox-option-bg-active - Active option background; Highlight in forced colors. Falls back to `--minnow-color-action-bg`.
- * @cssprop --minnow-combobox-option-fg-active - Active option text; HighlightText in forced colors. Falls back to `--minnow-color-action-fg`.
- * @cssprop --minnow-combobox-group-label-fg - Group heading text. Falls back to `--minnow-color-text-subtle`.
+ * @cssprop --gs-combobox-bg - Field background. Falls back to `--gs-input-bg`, then `--gs-color-surface`.
+ * @cssprop --gs-combobox-fg - Typed text and label. Falls back to `--gs-input-fg`, then `--gs-color-text`.
+ * @cssprop --gs-combobox-placeholder-fg - Placeholder text. Falls back to `--gs-input-placeholder-fg`, then `--gs-color-text-subtle`.
+ * @cssprop --gs-combobox-border-color - Field edge (3:1 against the page). Falls back to `--gs-input-border-color`, then `--gs-color-border`.
+ * @cssprop --gs-combobox-border-color-hover - Field edge on hover and while the list is open; hovered option outline. Falls back to `--gs-input-border-color-hover`, then `--gs-color-action-bg`.
+ * @cssprop --gs-combobox-border-color-invalid - Field edge when invalid. Falls back to `--gs-input-border-color-invalid`, then `--gs-color-danger-border`.
+ * @cssprop --gs-combobox-border-width - Field and list edge width. Falls back to `--gs-input-border-width`, then `--gs-border-width`.
+ * @cssprop --gs-combobox-radius - Field and option corners. Falls back to `--gs-input-radius`, then `--gs-radius-control`.
+ * @cssprop --gs-combobox-padding-inline - Field and option inline padding. Falls back to `--gs-input-padding-inline`, then `--gs-space-3`.
+ * @cssprop --gs-combobox-padding-block - Field and option block padding. Falls back to `--gs-input-padding-block`, then `--gs-space-1` for the field and `--gs-space-2` for options.
+ * @cssprop --gs-combobox-min-size - Minimum field height, Open button, and option height. Falls back to `--gs-input-min-size`, then `--gs-size-control-min` (40px) for the field and `--gs-target-size-min` (24 × 24) for the button and options.
+ * @cssprop --gs-combobox-font-size - Typed text; never below 16px. Falls back to `--gs-input-font-size`, then `--gs-font-size-md`.
+ * @cssprop --gs-combobox-icon-size - The chevron and error icon. Falls back to `--gs-input-icon-size`, then `--gs-control-size`.
+ * @cssprop --gs-combobox-gap - Space between label, field, hint, and error. Falls back to `--gs-input-gap`, then `--gs-space-2`.
+ * @cssprop --gs-combobox-hint-fg - Hint text and the adornment. Falls back to `--gs-input-hint-fg`, then `--gs-color-text-subtle`.
+ * @cssprop --gs-combobox-error-fg - Error text and icon. Falls back to `--gs-input-error-fg`, then `--gs-color-danger-icon`.
+ * @cssprop --gs-combobox-bg-disabled - Disabled field background. Falls back to `--gs-input-bg-disabled`, then `--gs-color-disabled-bg`.
+ * @cssprop --gs-combobox-fg-disabled - Disabled text and edge; disabled options. Falls back to `--gs-input-fg-disabled`, then `--gs-color-disabled-fg`.
+ * @cssprop --gs-combobox-bg-readonly - Read-only field background. Falls back to `--gs-input-bg-readonly`, then `--gs-color-surface-raised`.
+ * @cssprop --gs-combobox-button-fg - The Open button's chevron. Falls back to `--gs-input-fg`, then `--gs-color-text`.
+ * @cssprop --gs-combobox-button-bg-hover - The Open button on hover. Falls back to `--gs-input-button-bg-hover`, then `--gs-color-surface-hover`.
+ * @cssprop --gs-combobox-focus-ring-color - Focus ring color. Falls back to `--gs-input-focus-ring-color`, then `--gs-focus-ring-color`.
+ * @cssprop --gs-combobox-focus-ring-width - Focus ring width. Falls back to `--gs-input-focus-ring-width`, then `--gs-focus-ring-width`.
+ * @cssprop --gs-combobox-focus-ring-offset - Focus ring offset. Falls back to `--gs-input-focus-ring-offset`, then `--gs-focus-ring-offset`.
+ * @cssprop --gs-combobox-listbox-bg - List background. Falls back to `--gs-color-surface`.
+ * @cssprop --gs-combobox-listbox-border-color - List edge; CanvasText in forced colors. Falls back to `--gs-color-border-subtle`.
+ * @cssprop --gs-combobox-listbox-radius - List corners. Falls back to `--gs-radius-popup`.
+ * @cssprop --gs-combobox-listbox-padding - Space between the list edge and the options. Falls back to `--gs-space-1`.
+ * @cssprop --gs-combobox-listbox-shadow - List elevation; none in forced colors. Falls back to `--gs-shadow-raised`.
+ * @cssprop --gs-combobox-listbox-max-block-size - List height before it scrolls; never taller than the space available. Falls back to `--gs-popup-max-block-size`.
+ * @cssprop --gs-combobox-listbox-offset - Gap between the field and the list. Falls back to `--gs-space-1`.
+ * @cssprop --gs-combobox-option-bg-active - Active option background; Highlight in forced colors. Falls back to `--gs-color-action-bg`.
+ * @cssprop --gs-combobox-option-fg-active - Active option text; HighlightText in forced colors. Falls back to `--gs-color-action-fg`.
+ * @cssprop --gs-combobox-group-label-fg - Group heading text. Falls back to `--gs-color-text-subtle`.
  */
-@customElement('minnow-combobox')
-export class MinnowCombobox extends OpenContractMixin(
-  TextFieldMixin(FormControlMixin(LitElement)),
-) {
+@customElement('gs-combobox')
+export class GsCombobox extends OpenContractMixin(TextFieldMixin(FormControlMixin(LitElement))) {
   static override styles = [anchoredPopupStyles, ...styles];
 
   /** Focus goes to the inner input, the first focusable shadow element (CLAUDE.md 5). */
@@ -205,14 +203,14 @@ export class MinnowCombobox extends OpenContractMixin(
     delegatesFocus: true,
   };
 
-  private completionValue: MinnowComboboxCompletion = 'list';
+  private completionValue: GsComboboxCompletion = 'list';
 
   /** `list` (default), `both`, or `none` (decision B); other values read as `list`. */
   @property({ reflect: true })
-  get completion(): MinnowComboboxCompletion {
+  get completion(): GsComboboxCompletion {
     return this.completionValue;
   }
-  set completion(value: MinnowComboboxCompletion) {
+  set completion(value: GsComboboxCompletion) {
     const old = this.completionValue;
     this.completionValue = toCompletion(value);
     this.requestUpdate('completion', old);
@@ -234,7 +232,7 @@ export class MinnowCombobox extends OpenContractMixin(
   @property({ attribute: 'value', converter: optionalString, reflect: true }) defaultValue = '';
 
   /** Replaces the built-in filter; `null` shows the options as given (decision C). */
-  @property({ attribute: false }) filter: MinnowComboboxFilter | null | undefined = undefined;
+  @property({ attribute: false }) filter: GsComboboxFilter | null | undefined = undefined;
 
   /** The words of the results status (decision J). */
   @property({ attribute: false }) resultsFormatter?: (count: number) => string;
@@ -253,10 +251,10 @@ export class MinnowCombobox extends OpenContractMixin(
    * The active option (`aria-activedescendant`), kept as an element so it survives the list being
    * filtered or changed. Moved by keys in Stage 5.
    */
-  protected activeOption: MinnowOption | null = null;
+  protected activeOption: GsOption | null = null;
 
   /** The option the user last accepted, preferred when several have the field's text (D). */
-  private acceptedOption: MinnowOption | null = null;
+  private acceptedOption: GsOption | null = null;
 
   /**
    * The text the user typed, which filters the list; with inline completion (`both`) the field
@@ -295,7 +293,7 @@ export class MinnowCombobox extends OpenContractMixin(
   }
 
   /** The options, in tree order (grouped ones included). */
-  get options(): MinnowOption[] {
+  get options(): GsOption[] {
     return optionsOf(this);
   }
 
@@ -303,7 +301,7 @@ export class MinnowCombobox extends OpenContractMixin(
    * The option whose text is exactly the field's text (the one the user accepted, if it still
    * is), or `null` (decision D). Its `value` is what the form gets.
    */
-  get selectedOption(): MinnowOption | null {
+  get selectedOption(): GsOption | null {
     const text = this.value;
     if (text === '') return null;
     const accepted = this.acceptedOption;
@@ -316,7 +314,7 @@ export class MinnowCombobox extends OpenContractMixin(
    * `completion="none"`, with `filter = null`, or with nothing typed; otherwise those the filter
    * accepts. Disabled options are listed (and skipped by the keys).
    */
-  get matchingOptions(): MinnowOption[] {
+  get matchingOptions(): GsOption[] {
     const options = this.options;
     const typed = this.typed ?? this.value;
     if (this.completion === 'none' || this.filter === null || typed === '') return options;
@@ -324,7 +322,7 @@ export class MinnowCombobox extends OpenContractMixin(
     return options.filter((o) => test(optionText(o), typed));
   }
 
-  /** @internal The element a `<minnow-tooltip>` describes: the input. */
+  /** @internal The element a `<gs-tooltip>` describes: the input. */
   [ariaTarget](): Element | null {
     return this.fieldInput;
   }
@@ -435,12 +433,12 @@ export class MinnowCombobox extends OpenContractMixin(
   }
 
   /** The enabled options in the list now, in order: what the arrows move through. */
-  private get navigable(): MinnowOption[] {
+  private get navigable(): GsOption[] {
     return this.matchingOptions.filter((o) => !optionDisabled(o));
   }
 
   /** Makes `option` active (or none); `auto` marks automatic selection (decision B). */
-  private setActive(option: MinnowOption | null, auto = false): void {
+  private setActive(option: GsOption | null, auto = false): void {
     this.activeOption = option;
     this.autoActive = option !== null && auto;
     this.requestUpdate();
@@ -452,7 +450,7 @@ export class MinnowCombobox extends OpenContractMixin(
   }
 
   /**
-   * Opens as a user action (cancelable `minnow-before-open`). Returns whether it is open. Never
+   * Opens as a user action (cancelable `gs-before-open`). Returns whether it is open. Never
    * opens while disabled, read-only, or with nothing to show.
    */
   private userOpen(): boolean {
@@ -506,9 +504,9 @@ export class MinnowCombobox extends OpenContractMixin(
 
   /**
    * Accepts `option` (decision M): the field gets its text, the list closes, then `input` and
-   * `change` (when the text changed) and `minnow-select`. Caret at the end while focused.
+   * `change` (when the text changed) and `gs-select`. Caret at the end while focused.
    */
-  private accept(option: MinnowOption, leaving = false): void {
+  private accept(option: GsOption, leaving = false): void {
     if (optionDisabled(option)) return;
     this.userClose(leaving, () => {
       const text = optionText(option);
@@ -613,7 +611,7 @@ export class MinnowCombobox extends OpenContractMixin(
   };
 
   /** The next or previous navigable option from the active one, wrapping (decision G). */
-  private step(dir: 1 | -1): MinnowOption | null {
+  private step(dir: 1 | -1): GsOption | null {
     const list = this.navigable;
     if (list.length === 0) return null;
     const at = this.activeOption ? list.indexOf(this.activeOption) : -1;
@@ -834,7 +832,7 @@ export class MinnowCombobox extends OpenContractMixin(
   }
 
   /** One mirrored option. `index` is its place in `options`, for its same-tree ID. */
-  private renderOption(option: MinnowOption, index: number): TemplateResult {
+  private renderOption(option: GsOption, index: number): TemplateResult {
     const active = option === this.activeOption;
     const disabled = optionDisabled(option);
     const parts = ['option', active ? 'option-active' : '', disabled ? 'option-disabled' : '']
@@ -858,12 +856,12 @@ export class MinnowCombobox extends OpenContractMixin(
     const items: TemplateResult[] = [];
     let groupIndex = 0;
     for (const child of this.children) {
-      if (child instanceof MinnowOption) {
+      if (child instanceof GsOption) {
         if (matching.has(child)) items.push(this.renderOption(child, options.indexOf(child)));
-      } else if (child instanceof MinnowOptionGroup) {
+      } else if (child instanceof GsOptionGroup) {
         const id = `group-label-${groupIndex++}`;
         const shown = [...child.children].filter(
-          (c): c is MinnowOption => c instanceof MinnowOption && matching.has(c),
+          (c): c is GsOption => c instanceof GsOption && matching.has(c),
         );
         if (shown.length === 0) continue;
         items.push(
@@ -955,6 +953,6 @@ export class MinnowCombobox extends OpenContractMixin(
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-combobox': MinnowCombobox;
+    'gs-combobox': GsCombobox;
   }
 }

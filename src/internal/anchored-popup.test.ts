@@ -21,7 +21,7 @@ class AnchoredPopupTest extends LitElement {
           data-align="start"
           data-match-anchor-width
           data-scroll
-          style="--_minnow-popup-max-block-size: 100px; box-sizing: border-box"
+          style="--_gs-popup-max-block-size: 100px; box-sizing: border-box"
         >
           ${Array.from({ length: 30 }, (_, i) => html`<div>Item ${i}</div>`)}
         </div>`

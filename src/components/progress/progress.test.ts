@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys } from '@web/test-runner-commands';
-import { MinnowProgress, resetProgressShapeWarning } from './progress.js';
+import { GsProgress, resetProgressShapeWarning } from './progress.js';
 
 const part = (el: Element, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part~="${name}"]`);
@@ -9,10 +9,10 @@ const part = (el: Element, name: string) =>
 const native = (el: Element) => part(el, 'native') as unknown as HTMLProgressElement;
 const ring = (el: Element) => el.shadowRoot!.querySelector<SVGSVGElement>('svg.ring');
 
-async function progress(markup: string): Promise<MinnowProgress> {
+async function progress(markup: string): Promise<GsProgress> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('minnow-progress')!;
+  const el = wrapper.querySelector('gs-progress')!;
   await el.updateComplete;
   return el;
 }
@@ -39,13 +39,13 @@ before(async () => {
   // keeps its old media query results when the emulated media changes, so a new element is
   // styled for the old media. One element connected for the whole file keeps it current
   // (CLAUDE.md section 5).
-  const keeper = document.createElement('minnow-progress');
+  const keeper = document.createElement('gs-progress');
   keeper.hidden = true;
   document.body.append(keeper);
 });
 
 afterEach(async () => {
-  document.documentElement.removeAttribute('data-minnow-theme');
+  document.documentElement.removeAttribute('data-gs-theme');
   document.documentElement.removeAttribute('dir');
   document.documentElement.removeAttribute('lang');
   await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
@@ -53,10 +53,10 @@ afterEach(async () => {
   );
 });
 
-describe('minnow-progress (scaffold)', () => {
+describe('gs-progress (scaffold)', () => {
   it('registers, renders, and has the native defaults: indeterminate, max 1, a bar', async () => {
-    const el = await fixture<MinnowProgress>(html`<minnow-progress></minnow-progress>`);
-    await expect(customElements.get('minnow-progress') === MinnowProgress).to.equal(true);
+    const el = await fixture<GsProgress>(html`<gs-progress></gs-progress>`);
+    await expect(customElements.get('gs-progress') === GsProgress).to.equal(true);
     await expect(el.shadowRoot !== null).to.equal(true);
     await expect(
       [String(el.value), el.max, el.shape, el.indeterminate, el.hideLabel].join(),
@@ -67,7 +67,7 @@ describe('minnow-progress (scaffold)', () => {
 
   it('reads its attributes; only shape and hide-label reflect', async () => {
     const el = await progress(
-      '<minnow-progress value="30" max="100" shape="ring" label="Upload" hide-label value-text="3 of 10 files"></minnow-progress>',
+      '<gs-progress value="30" max="100" shape="ring" label="Upload" hide-label value-text="3 of 10 files"></gs-progress>',
     );
     await expect(
       [el.value, el.max, el.shape, el.label, el.hideLabel, el.valueText].join(),
@@ -79,16 +79,16 @@ describe('minnow-progress (scaffold)', () => {
   });
 
   it('a removed value attribute reads as undefined, never null, and is indeterminate again', async () => {
-    const el = await progress('<minnow-progress value="0.5"></minnow-progress>');
+    const el = await progress('<gs-progress value="0.5"></gs-progress>');
     el.removeAttribute('value');
     await el.updateComplete;
     await expect([String(el.value), el.indeterminate].join()).to.equal('undefined,true');
   });
 });
 
-describe('minnow-progress semantics', () => {
+describe('gs-progress semantics', () => {
   it('renders a native progress with the value and max', async () => {
-    const el = await progress('<minnow-progress value="30" max="100" label="X"></minnow-progress>');
+    const el = await progress('<gs-progress value="30" max="100" label="X"></gs-progress>');
     const p = native(el);
     await expect([p.localName, p.value, p.max, p.position].join()).to.equal('progress,30,100,0.3');
     await expect(
@@ -97,7 +97,7 @@ describe('minnow-progress semantics', () => {
   });
 
   it('indeterminate (decision C): no value on the native progress, so no aria-valuenow', async () => {
-    const el = await progress('<minnow-progress label="X"></minnow-progress>');
+    const el = await progress('<gs-progress label="X"></gs-progress>');
     const p = native(el);
     await expect(
       [p.hasAttribute('value'), p.position, p.matches(':indeterminate')].join(),
@@ -122,12 +122,12 @@ describe('minnow-progress semantics', () => {
       ['value="2" max="abc"', '1,1'],
     ];
     for (const [attrs, expected] of cases) {
-      const el = await progress(`<minnow-progress ${attrs} label="X"></minnow-progress>`);
+      const el = await progress(`<gs-progress ${attrs} label="X"></gs-progress>`);
       await expect(`${attrs}: ${native(el).value},${native(el).max}`).to.equal(
         `${attrs}: ${expected}`,
       );
     }
-    const bad = await progress('<minnow-progress value="abc" label="X"></minnow-progress>');
+    const bad = await progress('<gs-progress value="abc" label="X"></gs-progress>');
     await expect([bad.indeterminate, native(bad).value, native(bad).position].join()).to.equal(
       'false,0,0',
     );
@@ -135,9 +135,9 @@ describe('minnow-progress semantics', () => {
 
   it('is named by its label (aria-labelledby, same tree): the label slot, or the label attribute', async () => {
     const slotted = await progress(
-      '<minnow-progress value="0.3"><span slot="label">Upload</span></minnow-progress>',
+      '<gs-progress value="0.3"><span slot="label">Upload</span></gs-progress>',
     );
-    const attr = await progress('<minnow-progress value="0.3" label="Upload"></minnow-progress>');
+    const attr = await progress('<gs-progress value="0.3" label="Upload"></gs-progress>');
     for (const el of [slotted, attr]) {
       await expect(
         [
@@ -151,7 +151,7 @@ describe('minnow-progress semantics', () => {
   });
 
   it('without a label, it is named "Loading" (decision D), with no visible label', async () => {
-    const el = await progress('<minnow-progress></minnow-progress>');
+    const el = await progress('<gs-progress></gs-progress>');
     await expect(
       [
         native(el).getAttribute('aria-label'),
@@ -165,7 +165,7 @@ describe('minnow-progress semantics', () => {
     document.documentElement.lang = 'fr';
     const { registerTranslation } = await import('../../internal/localize.js');
     registerTranslation({ $code: 'fr', $name: 'Français', loading: 'Chargement' });
-    const el = await progress('<minnow-progress></minnow-progress>');
+    const el = await progress('<gs-progress></gs-progress>');
     await expect(native(el).getAttribute('aria-label')).to.equal('Chargement');
     el.label = 'Envoi';
     await el.updateComplete;
@@ -173,7 +173,7 @@ describe('minnow-progress semantics', () => {
   });
 
   it('hide-label hides the label visually; it still names the progress bar', async () => {
-    const el = await progress('<minnow-progress label="Saving" hide-label></minnow-progress>');
+    const el = await progress('<gs-progress label="Saving" hide-label></gs-progress>');
     const r = part(el, 'label')!.getBoundingClientRect();
     await expect(
       [r.width <= 1 && r.height <= 1, native(el).getAttribute('aria-labelledby')].join(),
@@ -182,7 +182,7 @@ describe('minnow-progress semantics', () => {
 
   it('value-text sets aria-valuetext and is shown, hidden from screen readers', async () => {
     const el = await progress(
-      '<minnow-progress value="3" max="10" label="Files" value-text="3 of 10 files"></minnow-progress>',
+      '<gs-progress value="3" max="10" label="Files" value-text="3 of 10 files"></gs-progress>',
     );
     await expect(
       [
@@ -191,20 +191,18 @@ describe('minnow-progress semantics', () => {
         part(el, 'value')!.getAttribute('aria-hidden'),
       ].join(),
     ).to.equal('3 of 10 files,3 of 10 files,true');
-    const none = await progress('<minnow-progress value="3" max="10" label="X"></minnow-progress>');
+    const none = await progress('<gs-progress value="3" max="10" label="X"></gs-progress>');
     await expect(
       [native(none).hasAttribute('aria-valuetext'), part(none, 'value') === null].join(),
     ).to.equal('false,true');
   });
 
   it('draws a bar, or a ring, hidden from screen readers', async () => {
-    const bar = await progress('<minnow-progress value="0.3" label="X"></minnow-progress>');
+    const bar = await progress('<gs-progress value="0.3" label="X"></gs-progress>');
     await expect(
       [part(bar, 'track')!.getAttribute('aria-hidden'), part(bar, 'fill')!.localName].join(),
     ).to.equal('true,div');
-    const r = await progress(
-      '<minnow-progress shape="ring" value="0.3" label="X"></minnow-progress>',
-    );
+    const r = await progress('<gs-progress shape="ring" value="0.3" label="X"></gs-progress>');
     await expect(
       [
         ring(r)!.getAttribute('aria-hidden'),
@@ -216,7 +214,7 @@ describe('minnow-progress semantics', () => {
 
   it('keeps the native progress in the tree but out of sight', async () => {
     for (const shape of ['bar', 'ring']) {
-      const el = await progress(`<minnow-progress shape="${shape}" label="X"></minnow-progress>`);
+      const el = await progress(`<gs-progress shape="${shape}" label="X"></gs-progress>`);
       const cs = getComputedStyle(native(el));
       const r = native(el).getBoundingClientRect();
       await expect(
@@ -226,7 +224,7 @@ describe('minnow-progress semantics', () => {
   });
 
   it('updates when the value, max, label, or value text change', async () => {
-    const el = await progress('<minnow-progress value="0.2" label="A"></minnow-progress>');
+    const el = await progress('<gs-progress value="0.2" label="A"></gs-progress>');
     el.value = 40;
     el.max = 50;
     el.label = 'B';
@@ -244,7 +242,7 @@ describe('minnow-progress semantics', () => {
 
   it('is never focusable; the host carries no role or aria-*', async () => {
     for (const shape of ['bar', 'ring']) {
-      const el = await progress(`<minnow-progress shape="${shape}"></minnow-progress>`);
+      const el = await progress(`<gs-progress shape="${shape}"></gs-progress>`);
       el.focus();
       native(el).focus();
       await expect([shape, document.activeElement === el, hostAria(el)].join()).to.equal(
@@ -259,8 +257,8 @@ describe('minnow-progress semantics', () => {
     const original = console.warn;
     console.warn = (message: string) => warnings.push(message);
     try {
-      const a = await progress('<minnow-progress shape="donut"></minnow-progress>');
-      await progress('<minnow-progress shape="pie"></minnow-progress>');
+      const a = await progress('<gs-progress shape="donut"></gs-progress>');
+      await progress('<gs-progress shape="pie"></gs-progress>');
       await expect([a.shape, part(a, 'fill')!.localName, warnings.length].join()).to.equal(
         'bar,div,1',
       );
@@ -271,22 +269,22 @@ describe('minnow-progress semantics', () => {
   });
 });
 
-describe('minnow-progress axe', () => {
+describe('gs-progress axe', () => {
   it('passes: a slotted label, label, value text, indeterminate, and rings', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `
-      <minnow-progress value="0.6"><span slot="label">Upload</span></minnow-progress>
-      <minnow-progress value="30" max="100" label="Upload" value-text="30%"></minnow-progress>
-      <minnow-progress label="Loading results"></minnow-progress>
-      <minnow-progress></minnow-progress>
-      <minnow-progress shape="ring" label="Saving" hide-label></minnow-progress>
-      <minnow-progress shape="ring" value="0.4" label="Syncing" value-text="40%"></minnow-progress>`;
-    for (const p of wrapper.querySelectorAll('minnow-progress')) await p.updateComplete;
+      <gs-progress value="0.6"><span slot="label">Upload</span></gs-progress>
+      <gs-progress value="30" max="100" label="Upload" value-text="30%"></gs-progress>
+      <gs-progress label="Loading results"></gs-progress>
+      <gs-progress></gs-progress>
+      <gs-progress shape="ring" label="Saving" hide-label></gs-progress>
+      <gs-progress shape="ring" value="0.4" label="Syncing" value-text="40%"></gs-progress>`;
+    for (const p of wrapper.querySelectorAll('gs-progress')) await p.updateComplete;
     await expect(wrapper).to.be.accessible();
   });
 
   it("axe's blind spot (measured in Stage 1): a nameless native <progress> passes", async () => {
-    // Minnow always names its progress bar (decision D). If this starts failing, axe has learned
+    // Gesso always names its progress bar (decision D). If this starts failing, axe has learned
     // to report a nameless native progress bar: drop this test and update the spec.
     const wrapper = await fixture<HTMLDivElement>(
       html`<div><progress value="0.3"></progress></div>`,
@@ -297,23 +295,23 @@ describe('minnow-progress axe', () => {
   it('passes in the dark theme and right to left', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `
-      <div data-minnow-theme="dark" style="background: var(--minnow-color-surface); color: var(--minnow-color-text)">
-        <minnow-progress value="0.6" label="Upload"></minnow-progress>
-        <minnow-progress shape="ring" label="Saving"></minnow-progress>
+      <div data-gs-theme="dark" style="background: var(--gs-color-surface); color: var(--gs-color-text)">
+        <gs-progress value="0.6" label="Upload"></gs-progress>
+        <gs-progress shape="ring" label="Saving"></gs-progress>
       </div>
-      <div dir="rtl" lang="ar"><minnow-progress value="0.4" value-text="٤٠٪"><span slot="label">التحميل</span></minnow-progress></div>`;
-    for (const p of wrapper.querySelectorAll('minnow-progress')) await p.updateComplete;
+      <div dir="rtl" lang="ar"><gs-progress value="0.4" value-text="٤٠٪"><span slot="label">التحميل</span></gs-progress></div>`;
+    for (const p of wrapper.querySelectorAll('gs-progress')) await p.updateComplete;
     await expect(wrapper).to.be.accessible();
   });
 });
 
-describe('minnow-progress focus rules (no keyboard interaction)', () => {
+describe('gs-progress focus rules (no keyboard interaction)', () => {
   async function page(shape: string) {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="Before" />
-      <minnow-progress shape="${shape}" value="0.5" label="Upload"></minnow-progress>
+      <gs-progress shape="${shape}" value="0.5" label="Upload"></gs-progress>
       <input id="after" aria-label="After" />`;
-    const el = wrapper.querySelector('minnow-progress')!;
+    const el = wrapper.querySelector('gs-progress')!;
     await el.updateComplete;
     return { wrapper, el };
   }
@@ -349,7 +347,7 @@ describe('minnow-progress focus rules (no keyboard interaction)', () => {
   });
 });
 
-describe('minnow-progress styling', () => {
+describe('gs-progress styling', () => {
   function rgb(color: string): [number, number, number] {
     const [r, g, b] = (color.match(/[\d.]+/g) ?? []).map(Number);
     return [r, g, b];
@@ -380,51 +378,49 @@ describe('minnow-progress styling', () => {
   }
 
   /** The bar fill's width as a percentage of the track. */
-  function fillShare(el: MinnowProgress): number {
+  function fillShare(el: GsProgress): number {
     const track = part(el, 'track')!.getBoundingClientRect().width;
     return track ? Math.round((part(el, 'fill')!.getBoundingClientRect().width / track) * 100) : -1;
   }
 
   it('fills with the action color (decision I): 3:1 against the track, the track edge 3:1 against the page, light and dark', async () => {
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-minnow-theme', theme);
-      const page = resolve('color', 'var(--minnow-color-surface)');
-      const el = await progress('<minnow-progress value="0.5" label="X"></minnow-progress>');
+      document.documentElement.setAttribute('data-gs-theme', theme);
+      const page = resolve('color', 'var(--gs-color-surface)');
+      const el = await progress('<gs-progress value="0.5" label="X"></gs-progress>');
       const track = getComputedStyle(part(el, 'track')!);
       const fill = getComputedStyle(part(el, 'fill')!).backgroundColor;
       await expect(
         [
           theme,
-          fill === resolve('color', 'var(--minnow-color-action-bg)'),
+          fill === resolve('color', 'var(--gs-color-action-bg)'),
           contrast(fill, track.backgroundColor) >= 3,
           contrast(track.borderTopColor, page) >= 3,
         ].join(),
       ).to.equal(`${theme},true,true,true`);
-      const r = await progress(
-        '<minnow-progress shape="ring" value="0.5" label="X"></minnow-progress>',
-      );
+      const r = await progress('<gs-progress shape="ring" value="0.5" label="X"></gs-progress>');
       await expect(contrast(getComputedStyle(part(r, 'fill')!).stroke, page) >= 3).to.equal(true);
     }
   });
 
   it("the bar's fill is the value's share of the track", async () => {
     const el = await progress(
-      '<minnow-progress label="X" value="25" max="100" style="inline-size: 20rem"></minnow-progress>',
+      '<gs-progress label="X" value="25" max="100" style="inline-size: 20rem"></gs-progress>',
     );
     await expect(Math.abs(fillShare(el) - 25) <= 1).to.equal(true);
   });
 
   it("the ring's fill dash is the value's share of the circle, from the token sizes", async () => {
     const el = await progress(
-      '<minnow-progress shape="ring" value="25" max="100" label="X"></minnow-progress>',
+      '<gs-progress shape="ring" value="25" max="100" label="X"></gs-progress>',
     );
     const fill = getComputedStyle(part(el, 'fill')!);
     const box = ring(el)!.getBoundingClientRect();
     await expect(
       [
         numbers(fill.strokeDasharray).join(' '),
-        `${box.width}px` === resolve('inline-size', 'var(--minnow-control-size)'),
-        fill.strokeWidth === resolve('inline-size', 'var(--minnow-border-width-strong)'),
+        `${box.width}px` === resolve('inline-size', 'var(--gs-control-size)'),
+        fill.strokeWidth === resolve('inline-size', 'var(--gs-border-width-strong)'),
         fill.strokeOpacity,
       ].join(),
     ).to.equal('25 100,true,true,1');
@@ -433,12 +429,10 @@ describe('minnow-progress styling', () => {
     await expect(getComputedStyle(part(el, 'fill')!).strokeOpacity).to.equal('0');
   });
 
-  it('indeterminate: the bar sweeps a 40% segment and the ring turns, one loop per --minnow-progress-duration', async () => {
-    const bar = await progress(
-      '<minnow-progress label="X" style="inline-size: 20rem"></minnow-progress>',
-    );
+  it('indeterminate: the bar sweeps a 40% segment and the ring turns, one loop per --gs-progress-duration', async () => {
+    const bar = await progress('<gs-progress label="X" style="inline-size: 20rem"></gs-progress>');
     const barFill = getComputedStyle(part(bar, 'fill')!);
-    const r = await progress('<minnow-progress shape="ring" label="X"></minnow-progress>');
+    const r = await progress('<gs-progress shape="ring" label="X"></gs-progress>');
     const svgStyle = getComputedStyle(ring(r)!);
     await expect(
       [
@@ -449,14 +443,14 @@ describe('minnow-progress styling', () => {
         svgStyle.animationDuration,
         numbers(getComputedStyle(part(r, 'fill')!).strokeDasharray).join(' '),
       ].join(),
-    ).to.equal('minnow-progress-sweep,1.5s,true,minnow-progress-turn,1.5s,25 100');
-    bar.style.setProperty('--minnow-progress-duration', '3s');
+    ).to.equal('gs-progress-sweep,1.5s,true,gs-progress-turn,1.5s,25 100');
+    bar.style.setProperty('--gs-progress-duration', '3s');
     await expect(getComputedStyle(part(bar, 'fill')!).animationDuration).to.equal('3s');
   });
 
   it('puts the label above and the value text after the bar; a ring before its label', async () => {
     const el = await progress(
-      '<minnow-progress value="0.5" value-text="50%"><span slot="label">Upload</span></minnow-progress>',
+      '<gs-progress value="0.5" value-text="50%"><span slot="label">Upload</span></gs-progress>',
     );
     const [label, track, value] = ['label', 'track', 'value'].map((p) =>
       part(el, p)!.getBoundingClientRect(),
@@ -464,7 +458,7 @@ describe('minnow-progress styling', () => {
     await expect([label.bottom <= track.top + 1, value.left >= track.right - 1].join()).to.equal(
       'true,true',
     );
-    const r = await progress('<minnow-progress shape="ring" label="Saving"></minnow-progress>');
+    const r = await progress('<gs-progress shape="ring" label="Saving"></gs-progress>');
     await expect(
       ring(r)!.getBoundingClientRect().right <= part(r, 'label')!.getBoundingClientRect().left,
     ).to.equal(true);
@@ -472,9 +466,9 @@ describe('minnow-progress styling', () => {
 
   it('right to left: the bar fills from the right and the sweep runs leftward', async () => {
     document.documentElement.dir = 'rtl';
-    const el = await progress('<minnow-progress label="X" value="0.5"></minnow-progress>');
+    const el = await progress('<gs-progress label="X" value="0.5"></gs-progress>');
     const [t, f] = [part(el, 'track')!, part(el, 'fill')!].map((n) => n.getBoundingClientRect());
-    const busy = await progress('<minnow-progress label="X"></minnow-progress>');
+    const busy = await progress('<gs-progress label="X"></gs-progress>');
     await expect(
       [
         Math.abs(t.right - f.right) <= 2,
@@ -485,7 +479,7 @@ describe('minnow-progress styling', () => {
 
   it('a long value text wraps instead of squeezing the bar', async () => {
     const el = await progress(
-      '<minnow-progress label="X" value="0.7" style="inline-size: 20rem" value-text="7 of 10 files uploaded, about two minutes left"></minnow-progress>',
+      '<gs-progress label="X" value="0.7" style="inline-size: 20rem" value-text="7 of 10 files uploaded, about two minutes left"></gs-progress>',
     );
     const base = part(el, 'base')!.getBoundingClientRect().width;
     await expect(part(el, 'track')!.getBoundingClientRect().width / base >= 0.55).to.equal(true);
@@ -493,10 +487,10 @@ describe('minnow-progress styling', () => {
 
   it('in a shrink-to-fit container, the bar keeps its minimum width', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div style="display: flex"></div>`);
-    wrapper.innerHTML = '<minnow-progress value="0.5" label="X"></minnow-progress>';
-    const el = wrapper.querySelector('minnow-progress')!;
+    wrapper.innerHTML = '<gs-progress value="0.5" label="X"></gs-progress>';
+    const el = wrapper.querySelector('gs-progress')!;
     await el.updateComplete;
-    const min = parseFloat(resolve('inline-size', 'var(--minnow-size-meter)'));
+    const min = parseFloat(resolve('inline-size', 'var(--gs-size-meter)'));
     await expect(min > 100 && part(el, 'track')!.getBoundingClientRect().width >= min - 1).to.equal(
       true,
     );
@@ -508,17 +502,17 @@ describe('minnow-progress styling', () => {
       () => false,
     );
     if (!supported) return;
-    const el = await progress('<minnow-progress label="X" value="0.5"></minnow-progress>');
+    const el = await progress('<gs-progress label="X" value="0.5"></gs-progress>');
     await expect(
       getComputedStyle(part(el, 'fill')!).transitionDuration.split(',')[0].trim(),
     ).to.equal('0s');
-    const bar = await progress('<minnow-progress label="X"></minnow-progress>');
-    const r = await progress('<minnow-progress shape="ring" label="X"></minnow-progress>');
+    const bar = await progress('<gs-progress label="X"></gs-progress>');
+    const r = await progress('<gs-progress shape="ring" label="X"></gs-progress>');
     const barFill = getComputedStyle(part(bar, 'fill')!);
     const svgStyle = getComputedStyle(ring(r)!);
     await expect(
       [barFill.animationName, barFill.translate, svgStyle.animationName, svgStyle.rotate].join(),
-    ).to.equal('minnow-progress-fade,none,minnow-progress-fade,-90deg');
+    ).to.equal('gs-progress-fade,none,gs-progress-fade,-90deg');
   });
 
   it('forced colors: the bar edge and fill, and the ring fill, in CanvasText', async () => {
@@ -528,10 +522,8 @@ describe('minnow-progress styling', () => {
     );
     if (!supported || !matchMedia('(forced-colors: active)').matches) return;
     const canvasText = resolve('color', 'CanvasText');
-    const el = await progress('<minnow-progress label="X" value="0.5"></minnow-progress>');
-    const r = await progress(
-      '<minnow-progress shape="ring" label="X" value="0.5"></minnow-progress>',
-    );
+    const el = await progress('<gs-progress label="X" value="0.5"></gs-progress>');
+    const r = await progress('<gs-progress shape="ring" label="X" value="0.5"></gs-progress>');
     await expect([
       getComputedStyle(part(el, 'track')!).borderTopColor,
       getComputedStyle(part(el, 'fill')!).backgroundColor,
@@ -543,9 +535,9 @@ describe('minnow-progress styling', () => {
   });
 });
 
-describe('minnow-progress, more cases', () => {
+describe('gs-progress, more cases', () => {
   it('a label slot added later wins over the label attribute; removed, the attribute shows again', async () => {
-    const el = await progress('<minnow-progress value="0.5" label="Attr"></minnow-progress>');
+    const el = await progress('<gs-progress value="0.5" label="Attr"></gs-progress>');
     const span = document.createElement('span');
     span.slot = 'label';
     span.textContent = 'Slotted';
@@ -567,7 +559,7 @@ describe('minnow-progress, more cases', () => {
   });
 
   it('a slotted label added to an unlabeled progress bar replaces "Loading"', async () => {
-    const el = await progress('<minnow-progress></minnow-progress>');
+    const el = await progress('<gs-progress></gs-progress>');
     const span = document.createElement('span');
     span.slot = 'label';
     span.textContent = 'Upload';
@@ -582,9 +574,8 @@ describe('minnow-progress, more cases', () => {
   it("works inside another component's shadow root", async () => {
     const host = await fixture<HTMLDivElement>(html`<div></div>`);
     const root = host.attachShadow({ mode: 'open' });
-    root.innerHTML =
-      '<minnow-progress value="0.3"><span slot="label">Upload</span></minnow-progress>';
-    const el = root.querySelector('minnow-progress')!;
+    root.innerHTML = '<gs-progress value="0.3"><span slot="label">Upload</span></gs-progress>';
+    const el = root.querySelector('gs-progress')!;
     await el.updateComplete;
     await expect([native(el).value, native(el).getAttribute('aria-labelledby')].join()).to.equal(
       '0.3,label',
@@ -592,7 +583,7 @@ describe('minnow-progress, more cases', () => {
   });
 
   it('switching shape keeps the value and name', async () => {
-    const el = await progress('<minnow-progress value="0.3" label="Upload"></minnow-progress>');
+    const el = await progress('<gs-progress value="0.3" label="Upload"></gs-progress>');
     el.shape = 'ring';
     await el.updateComplete;
     await expect(

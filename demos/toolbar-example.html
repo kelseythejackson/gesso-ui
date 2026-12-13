@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,121 +56,115 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <minnow-toolbar label="Text formatting">
-          <minnow-button toggle>Bold</minnow-button>
-          <minnow-button toggle>Italic</minnow-button>
-          <minnow-button toggle>Underline</minnow-button>
-          <minnow-button toggle>Strikethrough</minnow-button>
-        </minnow-toolbar>
+        <gs-toolbar label="Text formatting">
+          <gs-button toggle>Bold</gs-button>
+          <gs-button toggle>Italic</gs-button>
+          <gs-button toggle>Underline</gs-button>
+          <gs-button toggle>Strikethrough</gs-button>
+        </gs-toolbar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: groups</h2>
-        <minnow-toolbar label="Document">
-          <div class="mn-cluster">
-            <minnow-button>Undo</minnow-button>
-            <minnow-button>Redo</minnow-button>
+        <gs-toolbar label="Document">
+          <div class="gs-cluster">
+            <gs-button>Undo</gs-button>
+            <gs-button>Redo</gs-button>
           </div>
           <div role="separator" aria-orientation="vertical"></div>
-          <div class="mn-cluster">
-            <minnow-button toggle>Bold</minnow-button>
-            <minnow-button toggle>Italic</minnow-button>
+          <div class="gs-cluster">
+            <gs-button toggle>Bold</gs-button>
+            <gs-button toggle>Italic</gs-button>
           </div>
           <div role="separator" aria-orientation="vertical"></div>
-          <minnow-copy-button value="Shared from the editor">Copy</minnow-copy-button>
-        </minnow-toolbar>
+          <gs-copy-button value="Shared from the editor">Copy</gs-copy-button>
+        </gs-toolbar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: editor</h2>
-        <minnow-toolbar label="Editor">
-          <minnow-button toggle>Bold</minnow-button>
-          <minnow-button toggle>Italic</minnow-button>
+        <gs-toolbar label="Editor">
+          <gs-button toggle>Bold</gs-button>
+          <gs-button toggle>Italic</gs-button>
           <div role="separator" aria-orientation="vertical"></div>
-          <minnow-radio-group label="Alignment" hide-label orientation="horizontal">
-            <minnow-radio value="left" checked>Left</minnow-radio>
-            <minnow-radio value="center">Center</minnow-radio>
-            <minnow-radio value="right">Right</minnow-radio>
-          </minnow-radio-group>
+          <gs-radio-group label="Alignment" hide-label orientation="horizontal">
+            <gs-radio value="left" checked>Left</gs-radio>
+            <gs-radio value="center">Center</gs-radio>
+            <gs-radio value="right">Right</gs-radio>
+          </gs-radio-group>
           <div role="separator" aria-orientation="vertical"></div>
-          <minnow-menu-button label="Font">
-            <minnow-menu-item type="radio" checked>Sans-serif</minnow-menu-item>
-            <minnow-menu-item type="radio">Serif</minnow-menu-item>
-            <minnow-menu-item type="radio">Monospace</minnow-menu-item>
-          </minnow-menu-button>
-          <minnow-spinbutton
-            label="Font size"
-            hide-label
-            value="14"
-            min="8"
-            max="40"
-          ></minnow-spinbutton>
-          <minnow-switch label="Spell check"></minnow-switch>
-        </minnow-toolbar>
+          <gs-menu-button label="Font">
+            <gs-menu-item type="radio" checked>Sans-serif</gs-menu-item>
+            <gs-menu-item type="radio">Serif</gs-menu-item>
+            <gs-menu-item type="radio">Monospace</gs-menu-item>
+          </gs-menu-button>
+          <gs-spinbutton label="Font size" hide-label value="14" min="8" max="40"></gs-spinbutton>
+          <gs-switch label="Spell check"></gs-switch>
+        </gs-toolbar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: labelledby</h2>
         <h3 id="table-actions">Selected rows</h3>
-        <minnow-toolbar labelledby="table-actions">
-          <minnow-button>Archive</minnow-button>
-          <minnow-button>Move</minnow-button>
-          <minnow-button>Delete</minnow-button>
-        </minnow-toolbar>
+        <gs-toolbar labelledby="table-actions">
+          <gs-button>Archive</gs-button>
+          <gs-button>Move</gs-button>
+          <gs-button>Delete</gs-button>
+        </gs-toolbar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: vertical</h2>
-        <minnow-toolbar label="Drawing tools" orientation="vertical" class="mn-max-width--xs">
-          <minnow-button toggle>Pen</minnow-button>
-          <minnow-button toggle>Highlighter</minnow-button>
-          <minnow-button toggle>Eraser</minnow-button>
+        <gs-toolbar label="Drawing tools" orientation="vertical" class="gs-max-width--xs">
+          <gs-button toggle>Pen</gs-button>
+          <gs-button toggle>Highlighter</gs-button>
+          <gs-button toggle>Eraser</gs-button>
           <div role="separator"></div>
-          <minnow-slider label="Stroke width" min="1" max="12" value="3"></minnow-slider>
-        </minnow-toolbar>
+          <gs-slider label="Stroke width" min="1" max="12" value="3"></gs-slider>
+        </gs-toolbar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: search-last</h2>
-        <minnow-toolbar label="Messages">
-          <minnow-button>Reply</minnow-button>
-          <minnow-button>Forward</minnow-button>
-          <minnow-button>Archive</minnow-button>
-          <minnow-input
+        <gs-toolbar label="Messages">
+          <gs-button>Reply</gs-button>
+          <gs-button>Forward</gs-button>
+          <gs-button>Archive</gs-button>
+          <gs-input
             type="search"
             label="Search messages"
             hide-label
             placeholder="Search"
-          ></minnow-input>
-        </minnow-toolbar>
+          ></gs-input>
+        </gs-toolbar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: disabled</h2>
-        <minnow-toolbar label="Clipboard">
-          <minnow-button>Cut</minnow-button>
-          <minnow-button disabled>Paste</minnow-button>
-          <minnow-button>Copy</minnow-button>
-        </minnow-toolbar>
+        <gs-toolbar label="Clipboard">
+          <gs-button>Cut</gs-button>
+          <gs-button disabled>Paste</gs-button>
+          <gs-button>Copy</gs-button>
+        </gs-toolbar>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <minnow-toolbar label="التنسيق">
-            <minnow-button toggle>عريض</minnow-button>
-            <minnow-button toggle>مائل</minnow-button>
-            <minnow-button toggle>تسطير</minnow-button>
-          </minnow-toolbar>
+          <gs-toolbar label="التنسيق">
+            <gs-button toggle>عريض</gs-button>
+            <gs-button toggle>مائل</gs-button>
+            <gs-button toggle>تسطير</gs-button>
+          </gs-toolbar>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .bare {
-            --minnow-toolbar-border-width: 0px;
-            --minnow-toolbar-padding: 0px;
-            --minnow-toolbar-gap: 0.25rem;
+            --gs-toolbar-border-width: 0px;
+            --gs-toolbar-padding: 0px;
+            --gs-toolbar-gap: 0.25rem;
           }
         </style>
-        <minnow-toolbar class="bare" label="View">
-          <minnow-button>Zoom in</minnow-button>
-          <minnow-button>Zoom out</minnow-button>
-          <minnow-button>Fit</minnow-button>
-        </minnow-toolbar>
+        <gs-toolbar class="bare" label="View">
+          <gs-button>Zoom in</gs-button>
+          <gs-button>Zoom out</gs-button>
+          <gs-button>Fit</gs-button>
+        </gs-toolbar>
       </div>
       <p><input aria-label="End here" /></p>
     </main>

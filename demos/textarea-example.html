@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,58 +56,57 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <div class="mn-stack mn-width--md">
-          <minnow-textarea
+        <div class="gs-stack gs-width--md">
+          <gs-textarea
             name="message"
             label="Message"
             hint="Tell us what happened, and what you expected instead."
-          ></minnow-textarea>
+          ></gs-textarea>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: count</h2>
-        <div class="mn-stack mn-width--md">
-          <minnow-textarea
+        <div class="gs-stack gs-width--md">
+          <gs-textarea
             name="bio"
             label="Short bio"
             hint="Shown on your public profile."
             maxlength="160"
             value="I design accessible forms and write about the web."
-          ></minnow-textarea>
+          ></gs-textarea>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: growing</h2>
-        <div class="mn-stack mn-width--md">
-          <minnow-textarea
+        <div class="gs-stack gs-width--md">
+          <gs-textarea
             name="notes"
             label="Notes"
             rows="2"
             max-rows="6"
             hint="Grows up to six lines."
-          ></minnow-textarea>
+          ></gs-textarea>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: resize</h2>
-        <div class="mn-stack mn-width--md">
-          <minnow-textarea name="r-vertical" label="Drag to resize" resize="vertical" rows="3">
-          </minnow-textarea>
-          <minnow-textarea name="r-none" label="Fixed height" resize="none" rows="3">
-          </minnow-textarea>
+        <div class="gs-stack gs-width--md">
+          <gs-textarea name="r-vertical" label="Drag to resize" resize="vertical" rows="3">
+          </gs-textarea>
+          <gs-textarea name="r-none" label="Fixed height" resize="none" rows="3"> </gs-textarea>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: validation</h2>
-        <form class="mn-stack mn-width--md" id="feedback-form">
-          <minnow-textarea
+        <form class="gs-stack gs-width--md" id="feedback-form">
+          <gs-textarea
             name="feedback"
             required
             minlength="20"
             label="Feedback"
             hint="At least 20 characters."
-          ></minnow-textarea>
-          <minnow-button type="submit">Send</minnow-button>
+          ></gs-textarea>
+          <gs-button type="submit">Send</gs-button>
           <p id="feedback-status" role="status"></p>
         </form>
 
@@ -120,26 +119,26 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: error</h2>
-        <div class="mn-stack mn-width--md">
-          <minnow-textarea
+        <div class="gs-stack gs-width--md">
+          <gs-textarea
             name="reply"
             label="Reply"
             value="Thanks!"
             error="Replies need a little more detail. Say what worked for you."
-          ></minnow-textarea>
+          ></gs-textarea>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: shortcut</h2>
-        <form class="mn-stack mn-width--md" id="chat-form">
-          <minnow-textarea
+        <form class="gs-stack gs-width--md" id="chat-form">
+          <gs-textarea
             id="chat-message"
             name="chat"
             label="Message"
             rows="2"
             hint="Press Control + Enter (Command + Enter on a Mac) to send."
-          ></minnow-textarea>
-          <minnow-button type="submit">Send</minnow-button>
+          ></gs-textarea>
+          <gs-button type="submit">Send</gs-button>
           <p id="chat-status" role="status"></p>
         </form>
 
@@ -159,75 +158,70 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: variants</h2>
-        <div class="mn-stack mn-width--md">
-          <minnow-textarea name="v-outlined" label="Outlined" rows="2"></minnow-textarea>
-          <minnow-textarea
-            name="v-filled"
-            variant="filled"
-            label="Filled"
-            rows="2"
-          ></minnow-textarea>
-          <minnow-textarea
+        <div class="gs-stack gs-width--md">
+          <gs-textarea name="v-outlined" label="Outlined" rows="2"></gs-textarea>
+          <gs-textarea name="v-filled" variant="filled" label="Filled" rows="2"></gs-textarea>
+          <gs-textarea
             name="v-underlined"
             variant="underlined"
             label="Underlined"
             rows="2"
-          ></minnow-textarea>
+          ></gs-textarea>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: states</h2>
-        <div class="mn-stack mn-width--md">
-          <minnow-textarea
+        <div class="gs-stack gs-width--md">
+          <gs-textarea
             name="terms"
             label="Terms you agreed to"
             readonly
             rows="2"
             value="You can cancel at any time. Refunds are prorated to the day."
-          ></minnow-textarea>
-          <minnow-textarea
+          ></gs-textarea>
+          <gs-textarea
             name="locked"
             label="Internal notes"
             disabled
             rows="2"
             value="Only admins can edit these."
-          ></minnow-textarea>
+          ></gs-textarea>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
-        <div class="mn-stack mn-width--md" dir="rtl" lang="ar">
-          <minnow-textarea
+        <div class="gs-stack gs-width--md" dir="rtl" lang="ar">
+          <gs-textarea
             name="comment"
             label="تعليق"
             hint="اكتب رأيك هنا."
             maxlength="200"
             value="خدمة ممتازة"
-          ></minnow-textarea>
+          ></gs-textarea>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming</h2>
         <style>
           .soft-textarea {
-            --minnow-textarea-radius: var(--minnow-radius-lg);
-            --minnow-textarea-padding-inline: var(--minnow-space-4);
-            --minnow-textarea-count-fg-limit: var(--minnow-color-blue-600);
+            --gs-textarea-radius: var(--gs-radius-lg);
+            --gs-textarea-padding-inline: var(--gs-space-4);
+            --gs-textarea-count-fg-limit: var(--gs-color-blue-600);
           }
         </style>
-        <div class="mn-stack mn-width--md">
-          <minnow-textarea
+        <div class="gs-stack gs-width--md">
+          <gs-textarea
             class="soft-textarea"
             name="story"
             label="Your story"
             maxlength="40"
             value="Keep it short and sweet, like this one."
-          ></minnow-textarea>
+          ></gs-textarea>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Baseline: a native textarea</h2>
-        <div class="mn-stack mn-width--md">
+        <div class="gs-stack gs-width--md">
           <label for="native-bio">Native bio</label>
           <textarea
             id="native-bio"
@@ -241,13 +235,13 @@ I design accessible forms.</textarea>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Near the limit (S5)</h2>
-        <div class="mn-stack mn-width--md">
-          <minnow-textarea
+        <div class="gs-stack gs-width--md">
+          <gs-textarea
             name="near"
             label="Tagline"
             maxlength="20"
             value="Small fish, big"
-          ></minnow-textarea>
+          ></gs-textarea>
         </div>
       </div>
       <p><input aria-label="End here" /></p>

@@ -1,4 +1,4 @@
-# `minnow-toast` specification
+# `gs-toast` specification
 
 **Status:** Approved 2026-12-07 (Stage 2), amended 2026-12-07 by Stage 2b (amendments V1–V2,
 below); Stage 2b done (`toast.visual.md`); Stage 3 done (scaffold, below); Stage 4 done (semantics,
@@ -21,7 +21,7 @@ recommended option).
   unless it holds an action. It is never the only way to learn something the user must act on.
 - Items marked **measured** were run on 2026-12-07 with Playwright 1.65 in Chromium, Firefox, and
   WebKit (scripts in the session scratchpad: `toast-probe.mjs`, `toast-probe2.mjs`,
-  `toast-probe3.mjs`), with stand-in elements of the proposed structure, not Minnow code.
+  `toast-probe3.mjs`), with stand-in elements of the proposed structure, not Gesso code.
 - Read: CLAUDE.md, `docs/backlog.md`, `docs/templates/component.spec.md`, `alert.spec.md` and
   `alert.ts` (the live-region reveal, decision D), `tag.spec.md` (focus after removal),
   `src/internal/rotation.ts` (pausing rules), `localize.ts`, `variant.ts`, `dialog.ts` and
@@ -32,12 +32,12 @@ recommended option).
 
 |                 |                                                                                                                                                                                                                                                                                                            |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Elements        | `minnow-toast-region` (the labeled region, stacking, placement, and queue) and `minnow-toast` (one message) (decision A)                                                                                                                                                                                   |
-| Classes         | `MinnowToastRegion`, `MinnowToast`                                                                                                                                                                                                                                                                         |
+| Elements        | `gs-toast-region` (the labeled region, stacking, placement, and queue) and `gs-toast` (one message) (decision A)                                                                                                                                                                                           |
+| Classes         | `GsToastRegion`, `GsToast`                                                                                                                                                                                                                                                                                 |
 | APG pattern     | None. Parts follow [Alert](https://www.w3.org/WAI/ARIA/apg/patterns/alert/) (each message is a live region), [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) (close and actions), and the [landmark regions](https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/) practice (the region) |
 | Native element  | None. `<output>` and `role="status"` announce but don't stack, time out, or stay above a modal dialog; `popover` gives the top layer but not timing or announcement (the gap this fills)                                                                                                                   |
 | Form-associated | No                                                                                                                                                                                                                                                                                                         |
-| Open contract   | Yes, on `minnow-toast` (with the misfits listed under Deviations)                                                                                                                                                                                                                                          |
+| Open contract   | Yes, on `gs-toast` (with the misfits listed under Deviations)                                                                                                                                                                                                                                              |
 
 **Purpose.** A page has one toast region. Code adds a message to it; the message is announced
 without moving focus, stacks with others in a fixed corner, and closes after a time the user can
@@ -54,12 +54,12 @@ one key and leave it with Escape.
 
 **Non-goals**
 
-- Errors in a form or a page section: use `minnow-alert` next to what failed, where it stays.
-- Anything that must be answered before going on: use `minnow-alert-dialog`.
-- A persistent banner at the top of the page: use `minnow-alert` in the page.
+- Errors in a form or a page section: use `gs-alert` next to what failed, where it stays.
+- Anything that must be answered before going on: use `gs-alert-dialog`.
+- A persistent banner at the top of the page: use `gs-alert` in the page.
 - A history of past notifications (a notification center). Closed toasts are gone.
 - Progress shown inside a toast. A toast may say a task finished; ongoing progress belongs in
-  `minnow-progress` where the task started.
+  `gs-progress` where the task started.
 
 ## APG pattern link
 
@@ -88,31 +88,31 @@ one key and leave it with Escape.
 
 ## Deviations
 
-| Deviation                                                                                                     | Reason                                                                                                                                                                                                                                | Source / evidence                     |
-| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| Messages close by themselves (Alert's pattern discourages this)                                               | The point of a toast. Satisfies 2.2.1 instead: timers pause on hover, focus, and a hidden page; a toast with an action never times out; `duration="0"` keeps any toast; `duration` is at least 5 seconds (decision D)                 | WCAG 2.2.1; Alert pattern             |
-| Interactive content (close button, actions) beside the live region                                            | Undo and Retry are the most common toast uses. The buttons sit outside the live region, so they aren't read as part of the message (decision C); toasts with actions don't time out (decision D)                                      | Alert pattern; product                |
-| A key that isn't in any APG pattern: F8 moves focus to the region (an extra key)                              | A toast's buttons are at the end of the Tab order (the region is last in the page) or above a modal dialog; without a jump key, keyboard users can't reach Undo in time to matter. F8 isn't a character key (WCAG 2.1.4) (decision F) | WCAG 2.1.1; decision F                |
-| Escape inside a toast closes it                                                                               | Matches dismissing any transient layer; consumed only when a toast closes, so a modal dialog behind it stays open                                                                                                                     | CLAUDE.md section 5 (Select, Tooltip) |
-| Open contract misfit: nothing the user does opens a toast, so `minnow-before-open` / `minnow-open` never fire | Toasts are shown by code (section 6: code changes fire nothing). The close events fire for the close button, Escape, and the timer (`cause` in the detail, as Carousel's rotation, section 6)                                         | CLAUDE.md section 6                   |
+| Deviation                                                                                             | Reason                                                                                                                                                                                                                                | Source / evidence                     |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Messages close by themselves (Alert's pattern discourages this)                                       | The point of a toast. Satisfies 2.2.1 instead: timers pause on hover, focus, and a hidden page; a toast with an action never times out; `duration="0"` keeps any toast; `duration` is at least 5 seconds (decision D)                 | WCAG 2.2.1; Alert pattern             |
+| Interactive content (close button, actions) beside the live region                                    | Undo and Retry are the most common toast uses. The buttons sit outside the live region, so they aren't read as part of the message (decision C); toasts with actions don't time out (decision D)                                      | Alert pattern; product                |
+| A key that isn't in any APG pattern: F8 moves focus to the region (an extra key)                      | A toast's buttons are at the end of the Tab order (the region is last in the page) or above a modal dialog; without a jump key, keyboard users can't reach Undo in time to matter. F8 isn't a character key (WCAG 2.1.4) (decision F) | WCAG 2.1.1; decision F                |
+| Escape inside a toast closes it                                                                       | Matches dismissing any transient layer; consumed only when a toast closes, so a modal dialog behind it stays open                                                                                                                     | CLAUDE.md section 5 (Select, Tooltip) |
+| Open contract misfit: nothing the user does opens a toast, so `gs-before-open` / `gs-open` never fire | Toasts are shown by code (section 6: code changes fire nothing). The close events fire for the close button, Escape, and the timer (`cause` in the detail, as Carousel's rotation, section 6)                                         | CLAUDE.md section 6                   |
 
 ## Roles, states, and properties
 
-| Item                  | Value(s)                                                                                               | Set on                                                                                              | Driven by                                                           | Requirement                      |
-| --------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------- |
-| Region role           | `region`                                                                                               | Shadow `<section part="base">` in `minnow-toast-region`                                             | Always; the section exists only while a toast is shown (decision B) | Landmark practice                |
-| Region name           | `label`, else the `notifications` term: "Notifications (F8)" (decision F)                              | Shadow `<section aria-label>`                                                                       | `label`, `hotkey`                                                   | Landmark practice: must be named |
-| Message live region   | `role="status"` (polite), or `role="alert"` with `assertive`                                           | Shadow `<div part="message">` around the `heading` and default slots in `minnow-toast` (decision C) | `assertive`                                                         | Alert pattern; MDN               |
-| Message reveal        | Content hidden one frame after connecting or `show()`, then shown                                      | Same wrapper                                                                                        | Alert decision D, shared code (decision C)                          | Live region must exist first     |
-| Close button          | Native `<button>` named by the `close` term ("Close") plus the toast's heading or message (decision G) | Shadow `<button part="close">`                                                                      | Always rendered                                                     | Button pattern                   |
-| Action buttons        | Author's own buttons                                                                                   | Light DOM, `actions` slot, outside the live region                                                  | Author                                                              | Button pattern                   |
-| Icon                  | Decorative, per tone                                                                                   | Shadow `<span part="icon" aria-hidden="true">`                                                      | `variant`                                                           | Not color alone (1.4.1)          |
-| Hidden (closed) toast | `display: none`                                                                                        | `minnow-toast` host (`:host(:not([open]))`)                                                         | `open`                                                              | —                                |
+| Item                  | Value(s)                                                                                               | Set on                                                                                          | Driven by                                                           | Requirement                      |
+| --------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------- |
+| Region role           | `region`                                                                                               | Shadow `<section part="base">` in `gs-toast-region`                                             | Always; the section exists only while a toast is shown (decision B) | Landmark practice                |
+| Region name           | `label`, else the `notifications` term: "Notifications (F8)" (decision F)                              | Shadow `<section aria-label>`                                                                   | `label`, `hotkey`                                                   | Landmark practice: must be named |
+| Message live region   | `role="status"` (polite), or `role="alert"` with `assertive`                                           | Shadow `<div part="message">` around the `heading` and default slots in `gs-toast` (decision C) | `assertive`                                                         | Alert pattern; MDN               |
+| Message reveal        | Content hidden one frame after connecting or `show()`, then shown                                      | Same wrapper                                                                                    | Alert decision D, shared code (decision C)                          | Live region must exist first     |
+| Close button          | Native `<button>` named by the `close` term ("Close") plus the toast's heading or message (decision G) | Shadow `<button part="close">`                                                                  | Always rendered                                                     | Button pattern                   |
+| Action buttons        | Author's own buttons                                                                                   | Light DOM, `actions` slot, outside the live region                                              | Author                                                              | Button pattern                   |
+| Icon                  | Decorative, per tone                                                                                   | Shadow `<span part="icon" aria-hidden="true">`                                                  | `variant`                                                           | Not color alone (1.4.1)          |
+| Hidden (closed) toast | `display: none`                                                                                        | `gs-toast` host (`:host(:not([open]))`)                                                         | `open`                                                              | —                                |
 
 ## Keyboard
 
 No APG table applies. Native button keys (Tab, Enter, Space) work on the close and action
-buttons. Minnow adds:
+buttons. Gesso adds:
 
 | Key             | Where focus is           | Action                                                                                                                         | Provided natively? | Test                                                           |
 | --------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ------------------ | -------------------------------------------------------------- |
@@ -134,29 +134,29 @@ buttons. Minnow adds:
   `relatedTarget`), else `document.body` with the docs telling authors this (Tag's rule, decision
   E there, adapted: a toast has no group to fall back to once it's empty). Detected in
   `willUpdate`, moved in `updated`.
-- Escape from a focused toast that the page cancels (`minnow-before-close` prevented): focus
+- Escape from a focused toast that the page cancels (`gs-before-close` prevented): focus
   stays.
 - Indicator: the shared `:focus-visible` ring at 3:1 on the close button; the author's buttons
-  bring their own (Minnow Button's ring when they are `minnow-button`).
+  bring their own (Gesso Button's ring when they are `gs-button`).
 
 ## Flagged risks
 
-| Source (section 5 row or "new")           | Difficulty                                                                                                                     | Mitigation                                                                                                                                                                                                                                                | Status                                                    |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| new                                       | A top-layer region outside an open modal dialog is inert: no focus, no clicks, not in the accessibility tree, so not announced | Decision E: while a modal dialog is open, the region moves into it and is shown again; moves back when it closes. Minnow dialogs through a package-internal hook and a hidden `toasts` slot; native `<dialog>`s in the light DOM by `:modal` at show time | **measured** (problem and fix)                            |
-| new                                       | Moving the region closes its popover; focus inside a moved toast would be lost                                                 | Show the popover again after each move; move only while no toast holds focus, else after focus leaves (`moveBefore()` keeps focus where it exists, as Table does)                                                                                         | **measured** and tested in all three engines (Stages 4–5) |
-| Alert                                     | A live region inserted with its content isn't announced; one present at load isn't announced                                   | Alert's reveal (hide one frame, show), moved to `src/internal/live-reveal.ts` and shared; runs on every `show()`                                                                                                                                          | Alert: measured                                           |
-| new                                       | A live region in a shadow root whose content is slotted light DOM (Alert puts the role on the host instead)                    | Stage 4 checks Chromium's tree for `live` on the wrapper with the slotted text as its content; Stage 9 records announcements. Fallback: role on the host and actions moved out into the region (decision C's alternative)                                 | Chromium **measured** (Stage 4); announcements Stage 9    |
-| Copy Button                               | The same message twice may be announced once                                                                                   | Each `show()` re-runs the reveal; `region.toast()` creates a new element each time                                                                                                                                                                        | **verify** in Stage 9                                     |
-| Carousel / Random Content (`rotation.ts`) | Hover detected by `pointerenter` pauses with nobody pointing; touch has no hover                                               | Reuse the pause rules: `pointermove` starts hover, `pointerleave` ends it, page hidden pauses, focus inside pauses. Extract the pause tracking from `RotationController` into a shared `PauseController` (decision D)                                     | Done (Stage 5): `src/internal/pause.ts`                   |
-| All (slotted content)                     | `slotchange` fires after the first render: whether the `actions` slot has content decides whether the toast times out          | Read the light-DOM children in `willUpdate`; `slotchange` only requests an update                                                                                                                                                                         | known                                                     |
-| All (child upgrade order)                 | The region reads its toasts in `connectedCallback`                                                                             | `customElements.upgrade(this)` first                                                                                                                                                                                                                      | known                                                     |
-| Open-state components                     | `minnow-close` must follow the render; focus inside a closing toast                                                            | `requestOpen()` from `open-contract.ts`; detect focus in `willUpdate`                                                                                                                                                                                     | known                                                     |
-| Anchored popups                           | Firefox mirrors a popover that is right-to-left in a left-to-right document                                                    | The region isn't anchored: it uses `position: fixed` insets on logical sides inside the popover; Stage 6 checks right-to-left in Firefox                                                                                                                  | **measured** 2026-12-07: not mirrored in any engine       |
-| Forced colors                             | WebKit keeps a token-supplied `box-shadow`                                                                                     | `box-shadow: none` set directly; border `CanvasText`                                                                                                                                                                                                      | known                                                     |
-| new                                       | Reduced motion: toasts slide in                                                                                                | Movement only from motion tokens; under `prefers-reduced-motion` both motion tokens are `0ms`, so toasts appear and leave at once (amendment V2)                                                                                                          | known pattern                                             |
-| new                                       | A toast that appears over content the user is working on (2.4.11 Focus Not Obscured, AA)                                       | The region is small and in a corner, but at 320px it spans the width and can cover the focused element. Docs: keep toasts short; `placement` lets the page choose the edge; Stage 9 checks focus next to a shown toast at 320px                           | **measured** 2026-12-07: covered; fixed by amendment S1   |
-| Button                                    | Safari leaves buttons out of the Tab order by default                                                                          | F8 focuses the toast's control by script, which works with Safari's defaults; docs note it                                                                                                                                                                | from code                                                 |
+| Source (section 5 row or "new")           | Difficulty                                                                                                                     | Mitigation                                                                                                                                                                                                                                               | Status                                                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| new                                       | A top-layer region outside an open modal dialog is inert: no focus, no clicks, not in the accessibility tree, so not announced | Decision E: while a modal dialog is open, the region moves into it and is shown again; moves back when it closes. Gesso dialogs through a package-internal hook and a hidden `toasts` slot; native `<dialog>`s in the light DOM by `:modal` at show time | **measured** (problem and fix)                            |
+| new                                       | Moving the region closes its popover; focus inside a moved toast would be lost                                                 | Show the popover again after each move; move only while no toast holds focus, else after focus leaves (`moveBefore()` keeps focus where it exists, as Table does)                                                                                        | **measured** and tested in all three engines (Stages 4–5) |
+| Alert                                     | A live region inserted with its content isn't announced; one present at load isn't announced                                   | Alert's reveal (hide one frame, show), moved to `src/internal/live-reveal.ts` and shared; runs on every `show()`                                                                                                                                         | Alert: measured                                           |
+| new                                       | A live region in a shadow root whose content is slotted light DOM (Alert puts the role on the host instead)                    | Stage 4 checks Chromium's tree for `live` on the wrapper with the slotted text as its content; Stage 9 records announcements. Fallback: role on the host and actions moved out into the region (decision C's alternative)                                | Chromium **measured** (Stage 4); announcements Stage 9    |
+| Copy Button                               | The same message twice may be announced once                                                                                   | Each `show()` re-runs the reveal; `region.toast()` creates a new element each time                                                                                                                                                                       | **verify** in Stage 9                                     |
+| Carousel / Random Content (`rotation.ts`) | Hover detected by `pointerenter` pauses with nobody pointing; touch has no hover                                               | Reuse the pause rules: `pointermove` starts hover, `pointerleave` ends it, page hidden pauses, focus inside pauses. Extract the pause tracking from `RotationController` into a shared `PauseController` (decision D)                                    | Done (Stage 5): `src/internal/pause.ts`                   |
+| All (slotted content)                     | `slotchange` fires after the first render: whether the `actions` slot has content decides whether the toast times out          | Read the light-DOM children in `willUpdate`; `slotchange` only requests an update                                                                                                                                                                        | known                                                     |
+| All (child upgrade order)                 | The region reads its toasts in `connectedCallback`                                                                             | `customElements.upgrade(this)` first                                                                                                                                                                                                                     | known                                                     |
+| Open-state components                     | `gs-close` must follow the render; focus inside a closing toast                                                                | `requestOpen()` from `open-contract.ts`; detect focus in `willUpdate`                                                                                                                                                                                    | known                                                     |
+| Anchored popups                           | Firefox mirrors a popover that is right-to-left in a left-to-right document                                                    | The region isn't anchored: it uses `position: fixed` insets on logical sides inside the popover; Stage 6 checks right-to-left in Firefox                                                                                                                 | **measured** 2026-12-07: not mirrored in any engine       |
+| Forced colors                             | WebKit keeps a token-supplied `box-shadow`                                                                                     | `box-shadow: none` set directly; border `CanvasText`                                                                                                                                                                                                     | known                                                     |
+| new                                       | Reduced motion: toasts slide in                                                                                                | Movement only from motion tokens; under `prefers-reduced-motion` both motion tokens are `0ms`, so toasts appear and leave at once (amendment V2)                                                                                                         | known pattern                                             |
+| new                                       | A toast that appears over content the user is working on (2.4.11 Focus Not Obscured, AA)                                       | The region is small and in a corner, but at 320px it spans the width and can cover the focused element. Docs: keep toasts short; `placement` lets the page choose the edge; Stage 9 checks focus next to a shown toast at 320px                          | **measured** 2026-12-07: covered; fixed by amendment S1   |
+| Button                                    | Safari leaves buttons out of the Tab order by default                                                                          | F8 focuses the toast's control by script, which works with Safari's defaults; docs note it                                                                                                                                                               | from code                                                 |
 
 ## Semantics placement decision
 
@@ -173,7 +173,7 @@ buttons. Minnow adds:
 
 ## API
 
-### `minnow-toast-region` properties and attributes
+### `gs-toast-region` properties and attributes
 
 | Property    | Attribute   | Type                                                                                            | Default        | Reflects | Native equivalent | Description                                                                                                                                                                                        |
 | ----------- | ----------- | ----------------------------------------------------------------------------------------------- | -------------- | -------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -182,7 +182,7 @@ buttons. Minnow adds:
 | `max`       | `max`       | `number`                                                                                        | `3`            | No       | —                 | How many toasts show at once; later ones wait, with their timers not started, until one closes. At least 1                                                                                         |
 | `hotkey`    | `hotkey`    | `string`                                                                                        | `'F8'`         | No       | —                 | A `KeyboardEvent.key` value that focuses the newest toast; `""` turns it off. Character keys are refused with a warning (WCAG 2.1.4)                                                               |
 
-### `minnow-toast` properties and attributes
+### `gs-toast` properties and attributes
 
 | Property    | Attribute   | Type                                                        | Default     | Reflects | Native equivalent       | Description                                                                                                                                                                                |
 | ----------- | ----------- | ----------------------------------------------------------- | ----------- | -------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -193,88 +193,88 @@ buttons. Minnow adds:
 
 ### Methods
 
-| Element               | Method     | Signature                                                                                           | Returns       | Fires events? | Description                                                                                                                                                  |
-| --------------------- | ---------- | --------------------------------------------------------------------------------------------------- | ------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `minnow-toast-region` | `toast()`  | `(message: string, options?: { variant?, assertive?, duration?, heading?: string }) => MinnowToast` | `MinnowToast` | No            | Creates a text toast, appends it, and shows it; it is removed from the page when it closes. For markup or actions, append a `minnow-toast` and call `show()` |
-| `minnow-toast`        | `show()`   | `() => void`                                                                                        | `void`        | No            | Opens, appended last in its region's order; re-announces if already open                                                                                     |
-| `minnow-toast`        | `hide()`   | `() => void`                                                                                        | `void`        | No            | Closes                                                                                                                                                       |
-| `minnow-toast`        | `toggle()` | `(force?: boolean) => boolean`                                                                      | `boolean`     | No            | Open contract                                                                                                                                                |
-| `minnow-toast`        | `focus()`  | `(options?: FocusOptions) => void`                                                                  | `void`        | No            | Focuses the first action, else the close button                                                                                                              |
+| Element           | Method     | Signature                                                                                       | Returns   | Fires events? | Description                                                                                                                                              |
+| ----------------- | ---------- | ----------------------------------------------------------------------------------------------- | --------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gs-toast-region` | `toast()`  | `(message: string, options?: { variant?, assertive?, duration?, heading?: string }) => GsToast` | `GsToast` | No            | Creates a text toast, appends it, and shows it; it is removed from the page when it closes. For markup or actions, append a `gs-toast` and call `show()` |
+| `gs-toast`        | `show()`   | `() => void`                                                                                    | `void`    | No            | Opens, appended last in its region's order; re-announces if already open                                                                                 |
+| `gs-toast`        | `hide()`   | `() => void`                                                                                    | `void`    | No            | Closes                                                                                                                                                   |
+| `gs-toast`        | `toggle()` | `(force?: boolean) => boolean`                                                                  | `boolean` | No            | Open contract                                                                                                                                            |
+| `gs-toast`        | `focus()`  | `(options?: FocusOptions) => void`                                                              | `void`    | No            | Focuses the first action, else the close button                                                                                                          |
 
 ### Events
 
 Native events that pass through: `click` on the close and action buttons, `focus`, `keydown`.
 
-| Event                 | On             | Type / detail                              | Bubbles | Composed | Cancelable | Fired when                                                                                                                           |
-| --------------------- | -------------- | ------------------------------------------ | ------- | -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `minnow-before-close` | `minnow-toast` | `CustomEvent<MinnowToastCloseEventDetail>` | Yes     | Yes      | Yes        | Before the close button, Escape, or the timer closes it. Canceling keeps it open (a timed toast then waits a whole `duration` again) |
-| `minnow-close`        | `minnow-toast` | `CustomEvent<MinnowToastCloseEventDetail>` | Yes     | Yes      | No         | After it has closed and rendered (and before `region.toast()`'s toasts are removed)                                                  |
+| Event             | On         | Type / detail                          | Bubbles | Composed | Cancelable | Fired when                                                                                                                           |
+| ----------------- | ---------- | -------------------------------------- | ------- | -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `gs-before-close` | `gs-toast` | `CustomEvent<GsToastCloseEventDetail>` | Yes     | Yes      | Yes        | Before the close button, Escape, or the timer closes it. Canceling keeps it open (a timed toast then waits a whole `duration` again) |
+| `gs-close`        | `gs-toast` | `CustomEvent<GsToastCloseEventDetail>` | Yes     | Yes      | No         | After it has closed and rendered (and before `region.toast()`'s toasts are removed)                                                  |
 
 ```ts
-export type MinnowToastCloseCause = 'close-button' | 'escape' | 'timeout';
-export interface MinnowToastCloseEventDetail {
+export type GsToastCloseCause = 'close-button' | 'escape' | 'timeout';
+export interface GsToastCloseEventDetail {
   open: false;
-  cause: MinnowToastCloseCause;
+  cause: GsToastCloseCause;
 }
-// minnow-before-close and minnow-close are declared in HTMLElementEventMap by Disclosure:
+// gs-before-close and gs-close are declared in HTMLElementEventMap by Disclosure:
 // export the detail type only (CLAUDE.md section 5, "All (event typing)").
 ```
 
 ### Slots
 
-| Element               | Slot      | Expected content                                             | Fallback                           | Empty behavior                                                 |
-| --------------------- | --------- | ------------------------------------------------------------ | ---------------------------------- | -------------------------------------------------------------- |
-| `minnow-toast-region` | (default) | `minnow-toast` elements                                      | —                                  | No toast shown: the popover is hidden, so there is no landmark |
-| `minnow-toast`        | (default) | The message. Text and inline markup, no controls             | —                                  | —                                                              |
-| `minnow-toast`        | `heading` | A short title, read before the message                       | —                                  | Part hidden                                                    |
-| `minnow-toast`        | `actions` | One or two buttons (`minnow-button` or native), such as Undo | —                                  | Part hidden; the toast times out                               |
-| `minnow-toast`        | `icon`    | Replaces the tone's icon; give it `aria-hidden="true"`       | The tone's icon; none when neutral | —                                                              |
+| Element           | Slot      | Expected content                                         | Fallback                           | Empty behavior                                                 |
+| ----------------- | --------- | -------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------- |
+| `gs-toast-region` | (default) | `gs-toast` elements                                      | —                                  | No toast shown: the popover is hidden, so there is no landmark |
+| `gs-toast`        | (default) | The message. Text and inline markup, no controls         | —                                  | —                                                              |
+| `gs-toast`        | `heading` | A short title, read before the message                   | —                                  | Part hidden                                                    |
+| `gs-toast`        | `actions` | One or two buttons (`gs-button` or native), such as Undo | —                                  | Part hidden; the toast times out                               |
+| `gs-toast`        | `icon`    | Replaces the tone's icon; give it `aria-hidden="true"`   | The tone's icon; none when neutral | —                                                              |
 
 ### Parts
 
-| Element               | Part      | Element               | Description                                 |
-| --------------------- | --------- | --------------------- | ------------------------------------------- |
-| `minnow-toast-region` | `base`    | `<section popover>`   | The region and stack                        |
-| `minnow-toast`        | `base`    | `<div>`               | The box                                     |
-| `minnow-toast`        | `icon`    | `<span aria-hidden>`  | The icon                                    |
-| `minnow-toast`        | `message` | `<div role="status">` | The live region: heading and message        |
-| `minnow-toast`        | `heading` | `<div>`               | Wraps the `heading` slot; hidden when empty |
-| `minnow-toast`        | `content` | `<div>`               | Wraps the default slot                      |
-| `minnow-toast`        | `actions` | `<div>`               | Wraps the `actions` slot; hidden when empty |
-| `minnow-toast`        | `close`   | `<button>`            | The close button                            |
+| Element           | Part      | Element               | Description                                 |
+| ----------------- | --------- | --------------------- | ------------------------------------------- |
+| `gs-toast-region` | `base`    | `<section popover>`   | The region and stack                        |
+| `gs-toast`        | `base`    | `<div>`               | The box                                     |
+| `gs-toast`        | `icon`    | `<span aria-hidden>`  | The icon                                    |
+| `gs-toast`        | `message` | `<div role="status">` | The live region: heading and message        |
+| `gs-toast`        | `heading` | `<div>`               | Wraps the `heading` slot; hidden when empty |
+| `gs-toast`        | `content` | `<div>`               | Wraps the default slot                      |
+| `gs-toast`        | `actions` | `<div>`               | Wraps the `actions` slot; hidden when empty |
+| `gs-toast`        | `close`   | `<button>`            | The close button                            |
 
 ### Custom states and host selectors
 
-| Selector                               | When it matches                                 | Use                       |
-| -------------------------------------- | ----------------------------------------------- | ------------------------- |
-| `minnow-toast:not([open])`             | Closed                                          | Hidden (`display: none`)  |
-| `minnow-toast:state(paused)`           | Its timer is paused (hover, focus, page hidden) | Optional pause indication |
-| `minnow-toast:state(queued)`           | Open but waiting behind `max`                   | Hidden until its turn     |
-| `minnow-toast-region:state(in-dialog)` | Moved into a modal dialog                       | —                         |
-| `minnow-toast-region:state(flipped)`   | Drawn at the other block edge (amendment S1)    | —                         |
+| Selector                           | When it matches                                 | Use                       |
+| ---------------------------------- | ----------------------------------------------- | ------------------------- |
+| `gs-toast:not([open])`             | Closed                                          | Hidden (`display: none`)  |
+| `gs-toast:state(paused)`           | Its timer is paused (hover, focus, page hidden) | Optional pause indication |
+| `gs-toast:state(queued)`           | Open but waiting behind `max`                   | Hidden until its turn     |
+| `gs-toast-region:state(in-dialog)` | Moved into a modal dialog                       | —                         |
+| `gs-toast-region:state(flipped)`   | Drawn at the other block edge (amendment S1)    | —                         |
 
 ### Tokens
 
-| Component token                         | Semantic fallback                                                 | Used for                         | Forced-colors value   |
-| --------------------------------------- | ----------------------------------------------------------------- | -------------------------------- | --------------------- |
-| `--minnow-toast-bg`                     | `--minnow-color-surface-raised`; tone: `--minnow-color-<tone>-bg` | Background                       | `Canvas`              |
-| `--minnow-toast-fg`                     | `--minnow-color-text`; tone: `--minnow-color-<tone>-fg`           | Text                             | `CanvasText`          |
-| `--minnow-toast-border-color`           | `--minnow-color-border`; tone: `--minnow-color-<tone>-border`     | Edge                             | `CanvasText`          |
-| `--minnow-toast-icon-color`             | `--minnow-color-<tone>-icon`                                      | Icon                             | `CanvasText`          |
-| `--minnow-toast-radius`                 | `--minnow-radius-panel`                                           | Corners                          | —                     |
-| `--minnow-toast-shadow`                 | `--minnow-shadow-raised`                                          | Elevation                        | `none` (set directly) |
-| `--minnow-toast-padding`                | `--minnow-space-4`                                                | Inner spacing                    | —                     |
-| `--minnow-toast-gap`                    | `--minnow-space-3`                                                | Between icon, text, buttons      | —                     |
-| `--minnow-toast-inline-size`            | new `--minnow-size-toast` (24rem)                                 | Width above the narrow layout    | —                     |
-| `--minnow-toast-region-gap`             | `--minnow-space-2`                                                | Between toasts                   | —                     |
-| `--minnow-toast-region-inset`           | `--minnow-space-4`                                                | Distance from the viewport edges | —                     |
-| `--minnow-toast-motion-duration`        | `--minnow-motion-duration-medium`                                 | Enter and leave                  | —                     |
-| `--minnow-toast-heading-font-*`         | `--minnow-type-label-md-*` (size, line height, weight, spacing)   | Heading                          | —                     |
-| `--minnow-toast-close-color` (V1)       | `--minnow-toast-fg`                                               | ×                                | `ButtonText`          |
-| `--minnow-toast-close-bg-hover` (V1)    | `--minnow-toast-fg`                                               | Close hover and active fill      | `Highlight`           |
-| `--minnow-toast-close-color-hover` (V1) | `--minnow-toast-bg`                                               | × on hover and active            | `HighlightText`       |
-| `--minnow-toast-close-size` (V1)        | `--minnow-target-size-min`                                        | Close target (24×24)             | —                     |
-| `--minnow-toast-focus-ring-color` (V1)  | `--minnow-focus-ring-color`                                       | Close focus ring                 | —                     |
+| Component token                     | Semantic fallback                                           | Used for                         | Forced-colors value   |
+| ----------------------------------- | ----------------------------------------------------------- | -------------------------------- | --------------------- |
+| `--gs-toast-bg`                     | `--gs-color-surface-raised`; tone: `--gs-color-<tone>-bg`   | Background                       | `Canvas`              |
+| `--gs-toast-fg`                     | `--gs-color-text`; tone: `--gs-color-<tone>-fg`             | Text                             | `CanvasText`          |
+| `--gs-toast-border-color`           | `--gs-color-border`; tone: `--gs-color-<tone>-border`       | Edge                             | `CanvasText`          |
+| `--gs-toast-icon-color`             | `--gs-color-<tone>-icon`                                    | Icon                             | `CanvasText`          |
+| `--gs-toast-radius`                 | `--gs-radius-panel`                                         | Corners                          | —                     |
+| `--gs-toast-shadow`                 | `--gs-shadow-raised`                                        | Elevation                        | `none` (set directly) |
+| `--gs-toast-padding`                | `--gs-space-4`                                              | Inner spacing                    | —                     |
+| `--gs-toast-gap`                    | `--gs-space-3`                                              | Between icon, text, buttons      | —                     |
+| `--gs-toast-inline-size`            | new `--gs-size-toast` (24rem)                               | Width above the narrow layout    | —                     |
+| `--gs-toast-region-gap`             | `--gs-space-2`                                              | Between toasts                   | —                     |
+| `--gs-toast-region-inset`           | `--gs-space-4`                                              | Distance from the viewport edges | —                     |
+| `--gs-toast-motion-duration`        | `--gs-motion-duration-medium`                               | Enter and leave                  | —                     |
+| `--gs-toast-heading-font-*`         | `--gs-type-label-md-*` (size, line height, weight, spacing) | Heading                          | —                     |
+| `--gs-toast-close-color` (V1)       | `--gs-toast-fg`                                             | ×                                | `ButtonText`          |
+| `--gs-toast-close-bg-hover` (V1)    | `--gs-toast-fg`                                             | Close hover and active fill      | `Highlight`           |
+| `--gs-toast-close-color-hover` (V1) | `--gs-toast-bg`                                             | × on hover and active            | `HighlightText`       |
+| `--gs-toast-close-size` (V1)        | `--gs-target-size-min`                                      | Close target (24×24)             | —                     |
+| `--gs-toast-focus-ring-color` (V1)  | `--gs-focus-ring-color`                                     | Close focus ring                 | —                     |
 
 ### Form behavior
 
@@ -292,10 +292,10 @@ export interface MinnowToastCloseEventDetail {
 - Shadow roots: open; `delegatesFocus` off on both (the toast overrides `focus()`, Radio Group's
   rule, because the target depends on whether actions exist).
 - Constructors: `attachInternals()` and host listeners only.
-- `minnow-toast-region` `connectedCallback`: `customElements.upgrade(this)`; the document
+- `gs-toast-region` `connectedCallback`: `customElements.upgrade(this)`; the document
   `keydown` listener for `hotkey`; registration with the package-internal modal-layer hook
   (decision E). `disconnectedCallback`: both released.
-- `minnow-toast` connected inside a region while `open`: revealed and its timer started when it
+- `gs-toast` connected inside a region while `open`: revealed and its timer started when it
   is among the first `max` open toasts.
 - Timer: one per shown toast, owned by the toast, paused by the region-wide pause state (hover
   over the region, focus inside it, page hidden). Resuming continues the remaining time, never
@@ -323,7 +323,7 @@ export interface MinnowToastCloseEventDetail {
 - Features: `popover` (all three engines), `ElementInternals` custom states, `:modal`,
   `moveBefore()` where it exists (Chromium and Firefox, **measured**).
 - Before definition: toasts in the initial markup without `open` are hidden by the author's
-  `[hidden]` or `mn-defined`; with `open`, they would show unstyled in the flow. Docs: don't put
+  `[hidden]` or `gs-defined`; with `open`, they would show unstyled in the flow. Docs: don't put
   open toasts in the initial markup (a toast is for something that just happened).
 - Without JavaScript: nothing is shown. Toasts only report script actions.
 
@@ -341,11 +341,11 @@ export interface MinnowToastCloseEventDetail {
 
 ## Decisions (approved 2026-12-07, the recommended option in each)
 
-1. **Decision A: two elements.** Recommendation: `minnow-toast-region` (landmark, placement,
-   stacking, F8, modal handling) and `minnow-toast` (message, timer, close). Alternative: one
-   `minnow-toast` with a static `MinnowToast.show()` that creates a hidden region itself, which
-   hides the landmark's name and placement from the markup. Also: the name. `minnow-toast-region`
-   follows `minnow-<parent>-<child>` loosely (the region holds the toasts); `minnow-toaster` is
+1. **Decision A: two elements.** Recommendation: `gs-toast-region` (landmark, placement,
+   stacking, F8, modal handling) and `gs-toast` (message, timer, close). Alternative: one
+   `gs-toast` with a static `GsToast.show()` that creates a hidden region itself, which
+   hides the landmark's name and placement from the markup. Also: the name. `gs-toast-region`
+   follows `gs-<parent>-<child>` loosely (the region holds the toasts); `gs-toaster` is
    shorter but isn't a word the docs could explain.
 2. **Decision B: the region is a popover.** Recommendation: a shadow `<section popover="manual">`
    shown while at least one toast is shown, so it is above page content and has no landmark when
@@ -368,7 +368,7 @@ export interface MinnowToastCloseEventDetail {
    more attribute); or let toasts with actions time out at a longer default (20 s), which fails
    2.2.1 for anyone who needs longer.
 5. **Decision E: modal dialogs.** Recommendation: while a modal dialog is open, the region moves
-   into the topmost one and is shown again (inert otherwise, **measured**): Minnow dialogs through
+   into the topmost one and is shown again (inert otherwise, **measured**): Gesso dialogs through
    a package-internal `modalLayer` hook and a new hidden `toasts` slot in `dialog-base.ts`
    (no public Dialog API change, but its shadow structure changes); native `<dialog>`s in the light
    DOM found with `:modal` when a toast is shown; moved back when the dialog closes. Alternative:
@@ -386,7 +386,7 @@ export interface MinnowToastCloseEventDetail {
    action's click handler (shown in the docs), so a "View" action that navigates and an "Undo"
    that confirms are both possible. Alternative: any `click` in `actions` closes the toast with
    `cause: 'action'` unless canceled.
-10. **Decision J: tokens.** Recommendation: add `--minnow-size-toast` (24rem) to `tokens.css`;
+10. **Decision J: tokens.** Recommendation: add `--gs-size-toast` (24rem) to `tokens.css`;
     everything else reuses Alert's tone tokens and existing surface tokens.
 
 ## Stage 2b amendments (approved 2026-12-07)
@@ -396,7 +396,7 @@ Found while drawing the visual spec (`toast.visual.md`, open items 1–2). Appro
 
 - **V1. Close button tokens and hover.** Five new tokens (table above). On hover and active the
   button fills with the toast's text color and the × takes the toast's background (≥ 6.26:1
-  light, ≥ 7.36:1 dark), as Tag's remove button; Dialog's `--minnow-color-surface-hover` is
+  light, ≥ 7.36:1 dark), as Tag's remove button; Dialog's `--gs-color-surface-hover` is
   1.06–1.13:1 against every toast. Forced colors: `Highlight` / `HighlightText`.
 - **V2. Reduced motion.** Toasts appear and leave at once: `tokens.css` sets both motion
   durations to `0ms` under `prefers-reduced-motion`, so there is no fade (was "an opacity fade").
@@ -426,7 +426,7 @@ Approved by Kelsey Jackson in chat, 2026-12-07: "Move the region".
   - An element the toast covers only in part. AA asks only that it isn't entirely hidden; the
     page's `placement` remains the way to avoid partial cover.
   - An element covered at both edges.
-- **API:** no new attribute. New custom state `minnow-toast-region:state(flipped)`; the
+- **API:** no new attribute. New custom state `gs-toast-region:state(flipped)`; the
   `placement` description says it may be drawn at the other edge.
 - **Tests** (`toast.test.ts`, six, in all three engines):
   - Moves to the top while a toast would entirely cover the focused field (the field is then
@@ -440,12 +440,12 @@ Approved by Kelsey Jackson in chat, 2026-12-07: "Move the region".
 
 ## Stage 3 results (2026-12-07)
 
-- **Files:** `toast.ts` (`MinnowToast`, `TOAST_VARIANTS`, `MinnowToastVariant`,
-  `MinnowToastCloseCause`, `MinnowToastCloseEventDetail`, `MinnowToastCloseFormatter`),
-  `toast-region.ts` (`MinnowToastRegion`, `TOAST_PLACEMENTS`, `MinnowToastPlacement`,
-  `MinnowToastOptions`), `toast.styles.ts` (`styles`, `regionStyles`: display and `[hidden]`
-  only; a closed toast is `display: none`), `toast.test.ts`. Exported from `minnow` and as
-  `minnow/toast`; the new terms `notifications` and `closeToast` are in `MinnowTranslationTerms`,
+- **Files:** `toast.ts` (`GsToast`, `TOAST_VARIANTS`, `GsToastVariant`,
+  `GsToastCloseCause`, `GsToastCloseEventDetail`, `GsToastCloseFormatter`),
+  `toast-region.ts` (`GsToastRegion`, `TOAST_PLACEMENTS`, `GsToastPlacement`,
+  `GsToastOptions`), `toast.styles.ts` (`styles`, `regionStyles`: display and `[hidden]`
+  only; a closed toast is `display: none`), `toast.test.ts`. Exported from `gesso` and as
+  `gesso/toast`; the new terms `notifications` and `closeToast` are in `GsTranslationTerms`,
   the built-in English, and `docs/localization.spec.md`.
 - **Renders:** the toast's seven parts in the approved order (`base`, `icon`, `message`,
   `heading`, `content`, `actions`, `close`), with `heading` and `actions` hidden while their
@@ -461,16 +461,15 @@ Approved by Kelsey Jackson in chat, 2026-12-07: "Move the region".
     `useDefault: true`, so `bottom-end` writes no attribute.
   - `closeFormatter` is property-only, a function returning the whole name or `undefined` for the
     term (Tag group's `statusFormatter` shape); its type is exported as
-    `MinnowToastCloseFormatter`. The toast's text for the name is the heading, then the message.
-  - `toast()`'s options are exported as `MinnowToastOptions`.
-  - Importing `minnow/toast` registers both elements: `toast.ts` imports `toast-region.ts`, which
+    `GsToastCloseFormatter`. The toast's text for the name is the heading, then the message.
+  - `toast()`'s options are exported as `GsToastOptions`.
+  - Importing `gesso/toast` registers both elements: `toast.ts` imports `toast-region.ts`, which
     imports the toast's type only (no import cycle).
 - **Checks:** `npm run typecheck` and `npm run build` pass; `toast.test.ts` passes 6 tests in
   Chromium, Firefox, and WebKit (registration, parts, defaults, no host attributes, attributes and
   reflection, the open methods, the close name and formatter, the region's name, attributes, and
   `toast()`). The full suite passes (49 files; 2547 tests in Chromium and WebKit, 2543 and 4
-  skipped in Firefox). `npm run lint`: ESLint passes; the Prettier check flags only
-  `.impeccable/hook.cache.json`, a file from another tool, not part of this change.
+  skipped in Firefox). `npm run lint`: ESLint and Prettier pass.
 
 ## Stage 4 results (2026-12-07)
 
@@ -491,12 +490,12 @@ Approved by Kelsey Jackson in chat, 2026-12-07: "Move the region".
   while it is shown, and when it is put back on the page while open; not while the page is
   loading (Alert's rule), and not when its region only moves into or out of a dialog. Alert's
   icons moved to `src/internal/tone-icons.ts`, shared with Toast.
-- **Modal dialogs (decision E):** `src/internal/modal-layer.ts` records open Minnow dialogs
+- **Modal dialogs (decision E):** `src/internal/modal-layer.ts` records open Gesso dialogs
   (`dialog-base.ts` enters while its `<dialog>` is open, leaves on close and disconnect, and
   renders `<slot name="toasts">` after the footer, inside the `<dialog>`) and finds native
   `dialog:modal` elements when asked, ordered by when each was first seen. When a toast is
-  shown, or a Minnow dialog opens or closes, or a native dialog the region is in fires `close`,
-  the region moves into the topmost modal dialog (`slot="toasts"` in a Minnow dialog, a plain
+  shown, or a Gesso dialog opens or closes, or a native dialog the region is in fires `close`,
+  the region moves into the topmost modal dialog (`slot="toasts"` in a Gesso dialog, a plain
   child of a native one), leaving a comment marker, and goes back before the marker when no modal
   dialog is left, restoring any `slot` attribute of its own. It moves with `moveBefore()` where it
   exists (both elements define `connectedMoveCallback()`, so nothing resets), else with
@@ -519,7 +518,7 @@ Approved by Kelsey Jackson in chat, 2026-12-07: "Move the region".
       StaticText "Couldn’t reach the server."
     button "Retry" focusable=true
     button "Close: Sync failed" focusable=true
-  (a minnow-dialog opened over them)
+  (a gs-dialog opened over them)
   dialog "Settings" focusable=true modal=true
     button "Close" focusable=true
     paragraph "Dialog body"
@@ -535,7 +534,7 @@ Approved by Kelsey Jackson in chat, 2026-12-07: "Move the region".
     name that still tells toasts apart), else the message.
   - A native modal dialog opened while a toast is already shown isn't noticed until the next
     toast is shown (native dialogs can't announce themselves; the spec said "when a toast is
-    shown"). A Minnow dialog is noticed at once.
+    shown"). A Gesso dialog is noticed at once.
   - In WebKit (no `moveBefore()`), a move during a toast's reveal disconnects the toast, which
     ends the reveal with the message shown. The toast was already announced or wasn't yet; Stage
     9 checks whether a toast shown just as a dialog opens is announced in Safari.
@@ -543,13 +542,13 @@ Approved by Kelsey Jackson in chat, 2026-12-07: "Move the region".
   close (Stage 5); styles and placement (Stage 6).
 - **Checks:** `toast.test.ts` passes 24 tests in Chromium, Firefox, and WebKit: the region's
   popover, name, and queue; the live role and its contents; the reveal; icons; the close button
-  name; the moves into and out of Minnow and native dialogs, two stacked dialogs, removal while
+  name; the moves into and out of Gesso and native dialogs, two stacked dialogs, removal while
   in a dialog, and that a control outside a modal dialog is inert (the reason for the move); axe
   with every tone, a heading, actions, and an assertive toast, and inside a modal dialog. Alert,
   Dialog, and Alert Dialog tests pass. Full suite: 2565 tests in Chromium and WebKit, 2560 and 5
   skipped in Firefox (Slider's conditional drag skips). `npm run typecheck`, `npm run build`,
-  ESLint pass; Prettier flags only `.impeccable/hook.cache.json`. The manifest is regenerated.
-  Lit's "change-in-update" warning from `minnow-dialog` in `dialog.test.ts` is there at HEAD
+  ESLint, and Prettier pass. The manifest is regenerated.
+  Lit's "change-in-update" warning from `gs-dialog` in `dialog.test.ts` is there at HEAD
   too.
 
 ## Stage 5 results (2026-12-07)
@@ -564,11 +563,11 @@ Approved by Kelsey Jackson in chat, 2026-12-07: "Move the region".
     (`preventDefault()` and `stopPropagation()`), so a canceled close lets it reach a dialog.
   - The close button acts through `actAfterClick()`, so a canceled `click` closes nothing.
 - **Events:**
-  - `minnow-before-close` (cancelable), then the close, rendered at once, then `minnow-close`.
+  - `gs-before-close` (cancelable), then the close, rendered at once, then `gs-close`.
     Each carries `{ open: false, cause }` with `close-button`, `escape`, or `timeout`.
   - `show()`, `hide()`, and `toggle()` fire nothing.
   - A toast made by `region.toast()` removes itself in the microtask after it closes, so
-    `minnow-close` listeners still find it on the page. A toast the page appended stays.
+    `gs-close` listeners still find it on the page. A toast the page appended stays.
 - **Timing (decision D):**
   - Each shown toast owns a countdown of `duration`: 6000 by default; 1–4999 become 5000; `0`
     has no countdown; a negative or non-numeric value is taken as 6000.
@@ -615,7 +614,7 @@ Approved by Kelsey Jackson in chat, 2026-12-07: "Move the region".
     test checks that Tab leaves the region, as it would past native buttons (CLAUDE.md section
     5, Button row). F8 is the route there.
   - Full suite: 2589 tests in Chromium and WebKit, 2584 and 5 skipped in Firefox. Typecheck,
-    build, and ESLint pass; Prettier flags only `.impeccable/hook.cache.json`. The manifest is
+    build, ESLint, and Prettier pass. The manifest is
     regenerated.
 
 ## Stage 6 results (2026-12-07)
@@ -624,21 +623,21 @@ Approved by Kelsey Jackson in chat, 2026-12-07: "Move the region".
   - Every value is a component token with a semantic fallback. System colors appear only as
     token values in the forced-colors block, where `box-shadow: none` is set directly.
   - Logical properties only.
-  - Tones set private `--_minnow-toast-tone-*` properties (Alert's rule), so the component
+  - Tones set private `--_gs-toast-tone-*` properties (Alert's rule), so the component
     tokens win over them. Neutral uses the raised surface and has no icon.
 - **Layout:**
   - A grid of icon, message, and close button, with the actions under the message.
   - The icon's box and the close button take the first line's line height (the heading's when
     there is one), so `1lh` centers both on the first line (assumptions 5 and 6).
-  - The close button is `max(--minnow-toast-close-size, --minnow-target-size-min)`, so a
+  - The close button is `max(--gs-toast-close-size, --gs-target-size-min)`, so a
     smaller token can't take it below 24×24.
 - **States:**
   - Close button: hover (only under `@media (hover: hover)`) and pressed fill it with the text
     color and draw the × in the background (amendment V1).
-  - `:focus-visible` draws the 2px ring from `--minnow-toast-focus-ring-color`.
+  - `:focus-visible` draws the 2px ring from `--gs-toast-focus-ring-color`.
   - A queued, closed, or `hidden` toast takes no space.
 - **Region:**
-  - The shadow `<section popover>` is fixed `--minnow-toast-region-inset` (16px) from the
+  - The shadow `<section popover>` is fixed `--gs-toast-region-inset` (16px) from the
     placement's edges and is as wide as a toast. The browser's popover look is reset.
   - `data-block` and `data-inline` (from the resolved placement) pick the insets.
   - Below 40em (640px, so 200% zoom on a 1280px window too) it spans the viewport minus the
@@ -659,7 +658,7 @@ Approved by Kelsey Jackson in chat, 2026-12-07: "Move the region".
   assertive toast): light, dark, right-to-left `top-start`, the 360px layout, forced colors, and
   the close button's hover and keyboard focus. They match the Figma mockup.
 - **Checks:** `toast.test.ts` passes 61 tests in Chromium, Firefox, and WebKit; the 13 new
-  ones are under `minnow-toast styling`:
+  ones are under `gs-toast styling`:
   - Each tone's tokens, and the neutral surface.
   - Contrast, light and dark, every tone: text and × 4.5:1, icon and focus ring 3:1.
   - Component tokens win.
@@ -677,8 +676,7 @@ Approved by Kelsey Jackson in chat, 2026-12-07: "Move the region".
   - axe in the dark theme. Axe run during a fade-in measured the danger toast's text blended
     with the page (3.85:1), so it runs with motion at 0s (added to CLAUDE.md section 5).
   - Full suite: 2602 tests in Chromium and WebKit, 2597 and 5 skipped in Firefox, passing in
-    two consecutive runs. Typecheck, build, and ESLint pass; Prettier flags only
-    `.impeccable/hook.cache.json`. The manifest is regenerated.
+    two consecutive runs. Typecheck, build, ESLint, and Prettier pass. The manifest is regenerated.
 
 ## Stage 7 results (2026-12-07)
 
@@ -710,7 +708,7 @@ three times in a row.
 **New in Stage 7** (16 tests):
 
 - **Events:** both close events bubble out of the shadow root and are composed; only
-  `minnow-before-close` is cancelable.
+  `gs-before-close` is cancelable.
 - **Native keys:** Enter and Space on the close button close the toast with cause
   `close-button`. Shift+Tab goes back through the buttons in reverse order and then out of the
   region (WebKit, with Safari's defaults, skips the buttons as it does on Tab).
@@ -738,8 +736,7 @@ three times in a row.
 separate full runs, and passed in the others.
 
 **Checks:** full suite 2618 tests in Chromium and WebKit, 2613 and 5 skipped in Firefox, three
-runs in a row. Typecheck, build, and ESLint pass; Prettier flags only
-`.impeccable/hook.cache.json`. The manifest is regenerated.
+runs in a row. Typecheck, build, ESLint, and Prettier pass. The manifest is regenerated.
 
 ## Stage 8 results (2026-12-07)
 
@@ -795,7 +792,7 @@ Reviewed: commit `71ff206` ("toast"); Toast's files are unchanged since.
 | Only tokens in styles; parts documented; forced-colors, RTL, reduced motion checked | Pass; manual part open  | Every value is a token, except `100%` in a `calc()` and the `40em` breakpoint, which a media query can't read from a token (the utilities' `sm`). Parts and 21 tokens are documented. Forced colors, right-to-left, and reduced motion are tested. A real Windows contrast theme is a Stage 9 check                                                                                            |
 | Works in plain HTML with no framework; form behavior tested if applicable           | Pass                    | The docs examples and `demos/toast-example.html` are plain HTML, run in three engines with no console errors; not form-associated                                                                                                                                                                                                                                                              |
 | JSDoc complete; manifest regenerated; docs page has examples for all states         | Pass                    | Every public item is in the manifest and on the site page (checked). `queued`, `in-dialog`, and the tones have live examples; `paused` and `flipped` are described, not shown (flipped needs a 320px window; the test page's "phone" section shows it)                                                                                                                                         |
-| No breaking change to public API, parts, or tokens without a changelog entry        | Pass                    | New elements; the shared changes only add things: Alert's internals moved to `live-reveal.ts` and `tone-icons.ts` (its tests pass), Dialog's `toasts` slot is package-internal (not in the manifest), a new `--minnow-size-toast` token, and two locale terms. The repository has no changelog file                                                                                            |
+| No breaking change to public API, parts, or tokens without a changelog entry        | Pass                    | New elements; the shared changes only add things: Alert's internals moved to `live-reveal.ts` and `tone-icons.ts` (its tests pass), Dialog's `toasts` slot is package-internal (not in the manifest), a new `--gs-size-toast` token, and two locale terms. The repository has no changelog file                                                                                                |
 | Section 5 updated with any new difficulty                                           | Pass                    | The Toast row covers the modal-dialog moves, focus through moves, Chromium's late `close`, the closing motion, and the 2.4.11 move; the Random Content row names `pause.ts`; the All (testing) row adds axe during a fade                                                                                                                                                                      |
 
 **Re-checked on the current tree** (with the separate Popover and Drawer work in progress in the

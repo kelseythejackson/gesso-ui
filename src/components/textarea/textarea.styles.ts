@@ -2,7 +2,7 @@ import { css } from 'lit';
 import { textFieldStyles, textFieldVariantStyles } from '../../internal/text-field.styles.js';
 
 /**
- * Styles for minnow-textarea. The field's layout, states, focus, forced colors, and motion are the
+ * Styles for gs-textarea. The field's layout, states, focus, forced colors, and motion are the
  * shared text field's (`src/internal/text-field.styles.ts`, shared with Input and Spinbutton);
  * this file maps Textarea's tokens onto it, each with a semantic fallback from
  * src/tokens/tokens.css (CLAUDE.md section 4), and adds what only Textarea has: rows, growing and
@@ -11,61 +11,49 @@ import { textFieldStyles, textFieldVariantStyles } from '../../internal/text-fie
  */
 const tokens = css`
   :host {
-    --_gap: var(--minnow-textarea-gap, var(--minnow-space-2));
-    --_fg: var(--minnow-textarea-fg, var(--minnow-color-text));
-    --_bg: var(--minnow-textarea-bg, var(--minnow-color-surface));
-    --_bg-readonly: var(--minnow-textarea-bg-readonly, var(--minnow-color-surface-raised));
-    --_bg-disabled: var(--minnow-textarea-bg-disabled, var(--minnow-color-disabled-bg));
-    --_fg-disabled: var(--minnow-textarea-fg-disabled, var(--minnow-color-disabled-fg));
-    --_placeholder-fg: var(--minnow-textarea-placeholder-fg, var(--minnow-color-text-subtle));
-    --_hint-fg: var(--minnow-textarea-hint-fg, var(--minnow-color-text-subtle));
-    --_error-fg: var(--minnow-textarea-error-fg, var(--minnow-color-danger-icon));
-    --_border-width: var(--minnow-textarea-border-width, var(--minnow-border-width));
-    --_border-color: var(--minnow-textarea-border-color, var(--minnow-color-border));
-    --_border-color-hover: var(--minnow-textarea-border-color-hover, var(--minnow-color-action-bg));
-    --_border-color-invalid: var(
-      --minnow-textarea-border-color-invalid,
-      var(--minnow-color-danger-border)
-    );
-    --_radius: var(--minnow-textarea-radius, var(--minnow-radius-control));
+    --_gap: var(--gs-textarea-gap, var(--gs-space-2));
+    --_fg: var(--gs-textarea-fg, var(--gs-color-text));
+    --_bg: var(--gs-textarea-bg, var(--gs-color-surface));
+    --_bg-readonly: var(--gs-textarea-bg-readonly, var(--gs-color-surface-raised));
+    --_bg-disabled: var(--gs-textarea-bg-disabled, var(--gs-color-disabled-bg));
+    --_fg-disabled: var(--gs-textarea-fg-disabled, var(--gs-color-disabled-fg));
+    --_placeholder-fg: var(--gs-textarea-placeholder-fg, var(--gs-color-text-subtle));
+    --_hint-fg: var(--gs-textarea-hint-fg, var(--gs-color-text-subtle));
+    --_error-fg: var(--gs-textarea-error-fg, var(--gs-color-danger-icon));
+    --_border-width: var(--gs-textarea-border-width, var(--gs-border-width));
+    --_border-color: var(--gs-textarea-border-color, var(--gs-color-border));
+    --_border-color-hover: var(--gs-textarea-border-color-hover, var(--gs-color-action-bg));
+    --_border-color-invalid: var(--gs-textarea-border-color-invalid, var(--gs-color-danger-border));
+    --_radius: var(--gs-textarea-radius, var(--gs-radius-control));
     /* The buttons inside the field (clear, show password, step) are 6px buttons until a theme
        sets the field's own radius; then they follow it. */
-    --_button-radius: var(--minnow-textarea-radius, var(--minnow-radius-button));
-    --_padding-inline: var(--minnow-textarea-padding-inline, var(--minnow-space-3));
-    --_padding-block: var(--minnow-textarea-padding-block, var(--minnow-space-2));
-    --_min-size: var(--minnow-textarea-min-size, var(--minnow-target-size-min));
-    --_control-min-size: var(--minnow-textarea-min-size, var(--minnow-size-control-min));
-    --_font-size: var(--minnow-textarea-font-size, var(--minnow-font-size-md));
-    --_icon-size: var(--minnow-textarea-icon-size, var(--minnow-control-size));
-    --_ring-color: var(--minnow-textarea-focus-ring-color, var(--minnow-focus-ring-color));
-    --_ring-width: var(--minnow-textarea-focus-ring-width, var(--minnow-focus-ring-width));
-    --_ring-offset: var(--minnow-textarea-focus-ring-offset, var(--minnow-focus-ring-offset));
-    --_filled-bg: var(--minnow-textarea-filled-bg, var(--minnow-color-surface-raised));
-    --_underline-width: var(--minnow-textarea-underline-width, var(--minnow-border-width-strong));
-    --_count-fg: var(--minnow-textarea-count-fg, var(--minnow-color-text-subtle));
-    --_count-fg-limit: var(--minnow-textarea-count-fg-limit, var(--minnow-color-danger-icon));
-    --_max-block-size: var(--minnow-textarea-max-block-size, none);
+    --_button-radius: var(--gs-textarea-radius, var(--gs-radius-button));
+    --_padding-inline: var(--gs-textarea-padding-inline, var(--gs-space-3));
+    --_padding-block: var(--gs-textarea-padding-block, var(--gs-space-2));
+    --_min-size: var(--gs-textarea-min-size, var(--gs-target-size-min));
+    --_control-min-size: var(--gs-textarea-min-size, var(--gs-size-control-min));
+    --_font-size: var(--gs-textarea-font-size, var(--gs-font-size-md));
+    --_icon-size: var(--gs-textarea-icon-size, var(--gs-control-size));
+    --_ring-color: var(--gs-textarea-focus-ring-color, var(--gs-focus-ring-color));
+    --_ring-width: var(--gs-textarea-focus-ring-width, var(--gs-focus-ring-width));
+    --_ring-offset: var(--gs-textarea-focus-ring-offset, var(--gs-focus-ring-offset));
+    --_filled-bg: var(--gs-textarea-filled-bg, var(--gs-color-surface-raised));
+    --_underline-width: var(--gs-textarea-underline-width, var(--gs-border-width-strong));
+    --_count-fg: var(--gs-textarea-count-fg, var(--gs-color-text-subtle));
+    --_count-fg-limit: var(--gs-textarea-count-fg-limit, var(--gs-color-danger-icon));
+    --_max-block-size: var(--gs-textarea-max-block-size, none);
   }
 `;
 
 const own = css`
   :host {
     /* The count is secondary text: the body-sm type role (CLAUDE.md section 4). */
-    --_count-font-size: var(
-      --minnow-textarea-count-font-size,
-      var(--minnow-type-body-sm-font-size)
-    );
-    --_count-line-height: var(
-      --minnow-textarea-count-line-height,
-      var(--minnow-type-body-sm-line-height)
-    );
-    --_count-font-weight: var(
-      --minnow-textarea-count-font-weight,
-      var(--minnow-type-body-sm-font-weight)
-    );
+    --_count-font-size: var(--gs-textarea-count-font-size, var(--gs-type-body-sm-font-size));
+    --_count-line-height: var(--gs-textarea-count-line-height, var(--gs-type-body-sm-line-height));
+    --_count-font-weight: var(--gs-textarea-count-font-weight, var(--gs-type-body-sm-font-weight));
     --_count-letter-spacing: var(
-      --minnow-textarea-count-letter-spacing,
-      var(--minnow-type-body-sm-letter-spacing)
+      --gs-textarea-count-letter-spacing,
+      var(--gs-type-body-sm-letter-spacing)
     );
   }
 

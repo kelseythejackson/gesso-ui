@@ -1,29 +1,29 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { MinnowCopyButton } from './copy-button.js';
+import { GsCopyButton } from './copy-button.js';
 import '../input/input.js';
 import { addDescription, removeDescription } from '../../internal/describedby-controller.js';
 
 /** The host's ElementInternals, where the custom states live (protected in the class). */
-function internalsOf(el: MinnowCopyButton): ElementInternals {
+function internalsOf(el: GsCopyButton): ElementInternals {
   return (el as unknown as { internals: ElementInternals }).internals;
 }
 
-const part = (el: MinnowCopyButton, name: string) =>
+const part = (el: GsCopyButton, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part~="${name}"]`)!;
-const base = (el: MinnowCopyButton) => part(el, 'base') as HTMLButtonElement;
-const status = (el: MinnowCopyButton) => part(el, 'status').textContent ?? '';
+const base = (el: GsCopyButton) => part(el, 'base') as HTMLButtonElement;
+const status = (el: GsCopyButton) => part(el, 'status').textContent ?? '';
 
 /** Which built-in icon wrapper is showing: 'copy', 'success', or 'error'. */
-function shownIcon(el: MinnowCopyButton): string[] {
+function shownIcon(el: GsCopyButton): string[] {
   return [...el.shadowRoot!.querySelectorAll<HTMLElement>('[data-icon]')]
     .filter((s) => !s.hidden)
     .map((s) => s.dataset.icon!);
 }
 
 /** Describes what has focus, as a string, so failed assertions print without serializing DOM. */
-function focusOf(el: MinnowCopyButton): string {
+function focusOf(el: GsCopyButton): string {
   const inner = el.shadowRoot?.activeElement;
   const outer = document.activeElement;
   if (inner === base(el)) return 'inner button';
@@ -32,7 +32,7 @@ function focusOf(el: MinnowCopyButton): string {
 }
 
 /** Focuses the button and presses a real key. */
-async function press(el: MinnowCopyButton, key: 'Enter' | 'Space'): Promise<void> {
+async function press(el: GsCopyButton, key: 'Enter' | 'Space'): Promise<void> {
   el.focus();
   await sendKeys({ press: key === 'Space' ? ' ' : key });
 }
@@ -81,7 +81,7 @@ function stubClipboard(writeText?: (text: string) => Promise<void>) {
 
 let clipboard: ReturnType<typeof stubClipboard>;
 
-describe('minnow-copy-button', () => {
+describe('gs-copy-button', () => {
   beforeEach(() => {
     clipboard = stubClipboard(() => Promise.resolve());
   });
@@ -92,12 +92,10 @@ describe('minnow-copy-button', () => {
 
   describe('scaffold', () => {
     it('registers, renders, and has the approved defaults', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button>Copy code</minnow-copy-button>`,
-      );
+      const el = await fixture<GsCopyButton>(html`<gs-copy-button>Copy code</gs-copy-button>`);
 
-      await expect(customElements.get('minnow-copy-button')).to.equal(MinnowCopyButton);
-      expect(el).to.be.instanceOf(MinnowCopyButton);
+      await expect(customElements.get('gs-copy-button')).to.equal(GsCopyButton);
+      expect(el).to.be.instanceOf(GsCopyButton);
 
       await expect(el.value).to.equal('');
       await expect(el.from).to.equal('');
@@ -110,25 +108,25 @@ describe('minnow-copy-button', () => {
 
       // Form-associated only for fieldset-disabled parity (spec decision 3).
       await expect(
-        (MinnowCopyButton as unknown as { formAssociated: boolean }).formAssociated,
+        (GsCopyButton as unknown as { formAssociated: boolean }).formAssociated,
       ).to.equal(true);
       await expect(el.form).to.equal(null);
     });
 
     it('reads its attributes', async () => {
-      const el = await fixture<MinnowCopyButton>(html`
-        <minnow-copy-button
-          value="npm install minnow"
+      const el = await fixture<GsCopyButton>(html`
+        <gs-copy-button
+          value="npm install gesso"
           from="snippet"
           label="Copy install command"
           feedback-duration="500"
           copied-label="Copié"
           error-label="Échec"
           disabled
-        ></minnow-copy-button>
+        ></gs-copy-button>
       `);
 
-      await expect(el.value).to.equal('npm install minnow');
+      await expect(el.value).to.equal('npm install gesso');
       await expect(el.from).to.equal('snippet');
       await expect(el.label).to.equal('Copy install command');
       await expect(el.feedbackDuration).to.equal(500);
@@ -140,9 +138,7 @@ describe('minnow-copy-button', () => {
 
   describe('semantics', () => {
     it('renders a native button, then an empty status region outside it', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button>Copy code</minnow-copy-button>`,
-      );
+      const el = await fixture<GsCopyButton>(html`<gs-copy-button>Copy code</gs-copy-button>`);
       const button = base(el);
       const region = part(el, 'status');
 
@@ -155,8 +151,8 @@ describe('minnow-copy-button', () => {
     });
 
     it('puts nothing on the host (CLAUDE.md 3.3)', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button label="Copy">Copy</minnow-copy-button>`,
+      const el = await fixture<GsCopyButton>(
+        html`<gs-copy-button label="Copy">Copy</gs-copy-button>`,
       );
       const attrs = el.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-'));
       await expect(attrs).to.deep.equal([]);
@@ -165,16 +161,14 @@ describe('minnow-copy-button', () => {
     });
 
     it('is named by its text, with no aria-label', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button>Copy code</minnow-copy-button>`,
-      );
+      const el = await fixture<GsCopyButton>(html`<gs-copy-button>Copy code</gs-copy-button>`);
       await expect(base(el).hasAttribute('aria-label')).to.equal(false);
       await expect(part(el, 'label').hidden).to.equal(false);
     });
 
     it('forwards label to aria-label on the inner button', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button label="Copy install command"></minnow-copy-button>`,
+      const el = await fixture<GsCopyButton>(
+        html`<gs-copy-button label="Copy install command"></gs-copy-button>`,
       );
       await expect(base(el).getAttribute('aria-label')).to.equal('Copy install command');
       await expect(part(el, 'label').hidden).to.equal(true);
@@ -189,11 +183,11 @@ describe('minnow-copy-button', () => {
       try {
         const wrapper = await fixture<HTMLElement>(html`
           <div>
-            <minnow-copy-button value="a"> </minnow-copy-button>
-            <minnow-copy-button value="b"></minnow-copy-button>
+            <gs-copy-button value="a"> </gs-copy-button>
+            <gs-copy-button value="b"></gs-copy-button>
           </div>
         `);
-        const [first, second] = wrapper.querySelectorAll('minnow-copy-button');
+        const [first, second] = wrapper.querySelectorAll('gs-copy-button');
 
         await expect(base(first).getAttribute('aria-label')).to.equal('Copy');
         await expect(base(second).getAttribute('aria-label')).to.equal('Copy');
@@ -202,32 +196,30 @@ describe('minnow-copy-button', () => {
         await waitFor(() => warnings.length > 0);
         await new Promise((r) => setTimeout(r, 100));
         await expect(warnings.length).to.equal(1);
-        await expect(String(warnings[0][0]).startsWith('minnow-copy-button:')).to.equal(true);
+        await expect(String(warnings[0][0]).startsWith('gs-copy-button:')).to.equal(true);
       } finally {
         console.warn = original;
       }
     });
 
     it('hides its icons from assistive technology and shows the copy icon at rest', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button>Copy code</minnow-copy-button>`,
-      );
+      const el = await fixture<GsCopyButton>(html`<gs-copy-button>Copy code</gs-copy-button>`);
       await expect(part(el, 'icon').getAttribute('aria-hidden')).to.equal('true');
       await expect(shownIcon(el)).to.deep.equal(['copy']);
     });
 
     it('disables the inner button with disabled or a disabled fieldset', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button disabled value="x">Copy</minnow-copy-button>`,
+      const el = await fixture<GsCopyButton>(
+        html`<gs-copy-button disabled value="x">Copy</gs-copy-button>`,
       );
       await expect(base(el).disabled).to.equal(true);
 
       const fieldset = await fixture<HTMLFieldSetElement>(html`
         <fieldset disabled>
-          <minnow-copy-button value="x">Copy</minnow-copy-button>
+          <gs-copy-button value="x">Copy</gs-copy-button>
         </fieldset>
       `);
-      const inside = fieldset.querySelector('minnow-copy-button')!;
+      const inside = fieldset.querySelector('gs-copy-button')!;
       await inside.updateComplete;
       await expect(base(inside).disabled).to.equal(true);
 
@@ -236,8 +228,8 @@ describe('minnow-copy-button', () => {
     });
 
     it('does not copy while disabled, and copies once enabled (el.click() is not vacuous)', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button disabled value="x">Copy</minnow-copy-button>`,
+      const el = await fixture<GsCopyButton>(
+        html`<gs-copy-button disabled value="x">Copy</gs-copy-button>`,
       );
       el.click();
       base(el).click();
@@ -252,8 +244,8 @@ describe('minnow-copy-button', () => {
 
   describe('copying and feedback', () => {
     it('el.click() copies synchronously, with one click reaching page listeners', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button value="abc">Copy</minnow-copy-button>`,
+      const el = await fixture<GsCopyButton>(
+        html`<gs-copy-button value="abc">Copy</gs-copy-button>`,
       );
       const clicks: boolean[] = [];
       el.addEventListener('click', (e) => clicks.push(e.target === el));
@@ -265,7 +257,7 @@ describe('minnow-copy-button', () => {
       const wrapper = await fixture<HTMLDivElement>(
         html`<div>
           <label for="cb-l">Copy the command</label
-          ><minnow-copy-button id="cb-l" value="npm i">Copy</minnow-copy-button>
+          ><gs-copy-button id="cb-l" value="npm i">Copy</gs-copy-button>
         </div>`,
       );
       wrapper.querySelector('label')!.click();
@@ -275,13 +267,13 @@ describe('minnow-copy-button', () => {
     it('preventDefault() on click, on the element or an ancestor, cancels the copy', async () => {
       const wrapper = await fixture<HTMLDivElement>(
         html`<div>
-          <minnow-copy-button id="a" value="a">A</minnow-copy-button
-          ><minnow-copy-button id="b" value="b">B</minnow-copy-button>
+          <gs-copy-button id="a" value="a">A</gs-copy-button
+          ><gs-copy-button id="b" value="b">B</gs-copy-button>
         </div>`,
       );
-      const [a, b] = [...wrapper.querySelectorAll<MinnowCopyButton>('minnow-copy-button')];
+      const [a, b] = [...wrapper.querySelectorAll<GsCopyButton>('gs-copy-button')];
       let copies = 0;
-      for (const el of [a, b]) el.addEventListener('minnow-copy', () => copies++);
+      for (const el of [a, b]) el.addEventListener('gs-copy', () => copies++);
       a.addEventListener('click', (e) => e.preventDefault());
       await clickCenter(a);
       await press(a, 'Enter');
@@ -295,29 +287,25 @@ describe('minnow-copy-button', () => {
     });
 
     it('a click whose propagation was stopped still copies', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button value="s">Copy</minnow-copy-button>`,
-      );
+      const el = await fixture<GsCopyButton>(html`<gs-copy-button value="s">Copy</gs-copy-button>`);
       el.addEventListener('click', (e) => e.stopPropagation());
       await clickCenter(el);
       await waitFor(() => clipboard.calls.length === 1);
       await expect(clipboard.calls).to.deep.equal(['s']);
     });
 
-    it('copies value, fires minnow-copy, announces, and returns to rest', async () => {
-      const el = await fixture<MinnowCopyButton>(html`
-        <minnow-copy-button value="npm install minnow" feedback-duration="500">
-          Copy
-        </minnow-copy-button>
+    it('copies value, fires gs-copy, announces, and returns to rest', async () => {
+      const el = await fixture<GsCopyButton>(html`
+        <gs-copy-button value="npm install gesso" feedback-duration="500"> Copy </gs-copy-button>
       `);
       const events: CustomEvent[] = [];
-      el.addEventListener('minnow-copy', (e) => events.push(e));
+      el.addEventListener('gs-copy', (e) => events.push(e));
 
       base(el).click();
       await waitFor(() => events.length === 1);
 
-      await expect(clipboard.calls).to.deep.equal(['npm install minnow']);
-      await expect(events[0].detail).to.deep.equal({ value: 'npm install minnow' });
+      await expect(clipboard.calls).to.deep.equal(['npm install gesso']);
+      await expect(events[0].detail).to.deep.equal({ value: 'npm install gesso' });
       await expect(events[0].bubbles && events[0].composed).to.equal(true);
       await expect(events[0].cancelable).to.equal(false);
 
@@ -338,36 +326,32 @@ describe('minnow-copy-button', () => {
     it('copies from an element in its own tree: text, or a form control value', async () => {
       const wrapper = await fixture<HTMLElement>(html`
         <div>
-          <pre id="cb-snippet">import 'minnow';</pre>
+          <pre id="cb-snippet">import 'gesso';</pre>
           <input id="cb-input" value="typed text" />
-          <minnow-input id="cb-minnow-input" value="field value"
-            ><span slot="label">Label text</span></minnow-input
+          <gs-input id="cb-gs-input" value="field value"
+            ><span slot="label">Label text</span></gs-input
           >
-          <minnow-copy-button from="cb-snippet">Copy code</minnow-copy-button>
-          <minnow-copy-button from="cb-input">Copy field</minnow-copy-button>
-          <minnow-copy-button from="cb-minnow-input">Copy Minnow field</minnow-copy-button>
+          <gs-copy-button from="cb-snippet">Copy code</gs-copy-button>
+          <gs-copy-button from="cb-input">Copy field</gs-copy-button>
+          <gs-copy-button from="cb-gs-input">Copy Gesso field</gs-copy-button>
         </div>
       `);
-      const [fromText, fromInput, fromMinnowInput] = wrapper.querySelectorAll('minnow-copy-button');
+      const [fromText, fromInput, fromGessoInput] = wrapper.querySelectorAll('gs-copy-button');
 
       base(fromText).click();
       base(fromInput).click();
-      base(fromMinnowInput).click();
+      base(fromGessoInput).click();
       await waitFor(() => clipboard.calls.length === 3);
-      // A minnow-input gives its value, not its label text.
-      await expect(clipboard.calls).to.deep.equal([
-        "import 'minnow';",
-        'typed text',
-        'field value',
-      ]);
+      // A gs-input gives its value, not its label text.
+      await expect(clipboard.calls).to.deep.equal(["import 'gesso';", 'typed text', 'field value']);
     });
 
     it('resolves from inside a shadow root', async () => {
       const host = await fixture<HTMLElement>(html`<div></div>`);
       const root = host.attachShadow({ mode: 'open' });
       root.innerHTML = `<span id="cb-inner">shadow text</span>
-        <minnow-copy-button from="cb-inner">Copy</minnow-copy-button>`;
-      const el = root.querySelector('minnow-copy-button')!;
+        <gs-copy-button from="cb-inner">Copy</gs-copy-button>`;
+      const el = root.querySelector('gs-copy-button')!;
       await el.updateComplete;
 
       base(el).click();
@@ -379,10 +363,10 @@ describe('minnow-copy-button', () => {
       const wrapper = await fixture<HTMLElement>(html`
         <div>
           <span id="cb-by-id">by id</span>
-          <minnow-copy-button from="cb-by-id">Copy</minnow-copy-button>
+          <gs-copy-button from="cb-by-id">Copy</gs-copy-button>
         </div>
       `);
-      const el = wrapper.querySelector('minnow-copy-button')!;
+      const el = wrapper.querySelector('gs-copy-button')!;
       const other = document.createElement('span');
       other.textContent = 'by element';
 
@@ -395,11 +379,11 @@ describe('minnow-copy-button', () => {
     });
 
     it('fails with nothing to copy: a missing id', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button from="cb-missing">Copy</minnow-copy-button>`,
+      const el = await fixture<GsCopyButton>(
+        html`<gs-copy-button from="cb-missing">Copy</gs-copy-button>`,
       );
       const errors: CustomEvent<{ error: unknown }>[] = [];
-      el.addEventListener('minnow-copy-error', (e) => errors.push(e));
+      el.addEventListener('gs-copy-error', (e) => errors.push(e));
 
       base(el).click();
       await expect(errors.length).to.equal(1);
@@ -416,11 +400,11 @@ describe('minnow-copy-button', () => {
       clipboard.restore();
       const denied = new DOMException('Denied', 'NotAllowedError');
       clipboard = stubClipboard(() => Promise.reject(denied));
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button value="x" error-label="Échec">Copy</minnow-copy-button>`,
+      const el = await fixture<GsCopyButton>(
+        html`<gs-copy-button value="x" error-label="Échec">Copy</gs-copy-button>`,
       );
       const errors: CustomEvent<{ error: unknown }>[] = [];
-      el.addEventListener('minnow-copy-error', (e) => errors.push(e));
+      el.addEventListener('gs-copy-error', (e) => errors.push(e));
 
       base(el).click();
       await waitFor(() => errors.length === 1);
@@ -431,11 +415,9 @@ describe('minnow-copy-button', () => {
     it('fails when there is no clipboard (an insecure page)', async () => {
       clipboard.restore();
       clipboard = stubClipboard();
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button value="x">Copy</minnow-copy-button>`,
-      );
+      const el = await fixture<GsCopyButton>(html`<gs-copy-button value="x">Copy</gs-copy-button>`);
       const errors: CustomEvent<{ error: unknown }>[] = [];
-      el.addEventListener('minnow-copy-error', (e) => errors.push(e));
+      el.addEventListener('gs-copy-error', (e) => errors.push(e));
 
       base(el).click();
       await expect(errors.length).to.equal(1);
@@ -445,8 +427,8 @@ describe('minnow-copy-button', () => {
     // The feedback timer used to start at the copy, so a duration shorter than that frame ended
     // the feedback first and the message was never shown or announced.
     it('announces even when the feedback ends sooner than the next frame', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button value="x" feedback-duration="1">Copy</minnow-copy-button>`,
+      const el = await fixture<GsCopyButton>(
+        html`<gs-copy-button value="x" feedback-duration="1">Copy</gs-copy-button>`,
       );
       const seen: string[] = [];
       const observer = new MutationObserver(() => seen.push(status(el)));
@@ -458,8 +440,8 @@ describe('minnow-copy-button', () => {
     });
 
     it('empties the status, then announces again, on a second copy', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button value="x" copied-label="Copié">Copy</minnow-copy-button>`,
+      const el = await fixture<GsCopyButton>(
+        html`<gs-copy-button value="x" copied-label="Copié">Copy</gs-copy-button>`,
       );
       base(el).click();
       await waitFor(() => status(el) === 'Copié');
@@ -476,10 +458,10 @@ describe('minnow-copy-button', () => {
     it('never submits its form, and a form reset ends the feedback', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-copy-button value="x">Copy</minnow-copy-button>
+          <gs-copy-button value="x">Copy</gs-copy-button>
         </form>
       `);
-      const el = form.querySelector('minnow-copy-button')!;
+      const el = form.querySelector('gs-copy-button')!;
       let submitted = false;
       form.addEventListener('submit', (e) => {
         submitted = true;
@@ -501,22 +483,22 @@ describe('minnow-copy-button', () => {
   describe('keyboard table', () => {
     for (const key of ['Enter', 'Space'] as const) {
       it(`${key} copies, announces, and keeps focus on the button`, async () => {
-        const el = await fixture<MinnowCopyButton>(
-          html`<minnow-copy-button value="npm install minnow">Copy</minnow-copy-button>`,
+        const el = await fixture<GsCopyButton>(
+          html`<gs-copy-button value="npm install gesso">Copy</gs-copy-button>`,
         );
         const events: CustomEvent[] = [];
-        el.addEventListener('minnow-copy', (e) => events.push(e));
+        el.addEventListener('gs-copy', (e) => events.push(e));
 
         await press(el, key);
         await waitFor(() => events.length === 1);
-        await expect(clipboard.calls).to.deep.equal(['npm install minnow']);
+        await expect(clipboard.calls).to.deep.equal(['npm install gesso']);
         await waitFor(() => status(el) === 'Copied');
         await expect(focusOf(el)).to.equal('inner button');
       });
 
       it(`${key} does nothing while disabled`, async () => {
-        const el = await fixture<MinnowCopyButton>(
-          html`<minnow-copy-button value="x" disabled>Copy</minnow-copy-button>`,
+        const el = await fixture<GsCopyButton>(
+          html`<gs-copy-button value="x" disabled>Copy</gs-copy-button>`,
         );
         await press(el, key);
         await wait(30);
@@ -528,10 +510,10 @@ describe('minnow-copy-button', () => {
     it('Space does not scroll the page', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div style="block-size: 300vh">
-          <minnow-copy-button value="x">Copy</minnow-copy-button>
+          <gs-copy-button value="x">Copy</gs-copy-button>
         </div>
       `);
-      const el = wrapper.querySelector('minnow-copy-button')!;
+      const el = wrapper.querySelector('gs-copy-button')!;
       el.focus();
       const before = window.scrollY;
       await sendKeys({ press: ' ' });
@@ -544,10 +526,10 @@ describe('minnow-copy-button', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="a" /><button id="native">Native</button><input id="b" />
-          <minnow-copy-button value="x">Copy</minnow-copy-button><input id="after" />
+          <gs-copy-button value="x">Copy</gs-copy-button><input id="after" />
         </div>
       `);
-      const el = wrapper.querySelector('minnow-copy-button')!;
+      const el = wrapper.querySelector('gs-copy-button')!;
       await expect(el.hasAttribute('tabindex')).to.equal(false);
 
       wrapper.querySelector<HTMLInputElement>('#a')!.focus();
@@ -571,7 +553,7 @@ describe('minnow-copy-button', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="before" />
-          <minnow-copy-button value="x" disabled>Copy</minnow-copy-button>
+          <gs-copy-button value="x" disabled>Copy</gs-copy-button>
           <input id="after" />
         </div>
       `);
@@ -583,9 +565,7 @@ describe('minnow-copy-button', () => {
 
   describe('focus rules', () => {
     it('host.focus() focuses the inner button', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button value="x">Copy</minnow-copy-button>`,
-      );
+      const el = await fixture<GsCopyButton>(html`<gs-copy-button value="x">Copy</gs-copy-button>`);
       el.focus();
       await expect(focusOf(el)).to.equal('inner button');
     });
@@ -594,11 +574,11 @@ describe('minnow-copy-button', () => {
       this.timeout(10000); // two feedback cycles, with room for a busy machine
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <minnow-copy-button value="x" feedback-duration="300">Copy</minnow-copy-button>
-          <minnow-copy-button from="cb-none" feedback-duration="300">Copy</minnow-copy-button>
+          <gs-copy-button value="x" feedback-duration="300">Copy</gs-copy-button>
+          <gs-copy-button from="cb-none" feedback-duration="300">Copy</gs-copy-button>
         </div>
       `);
-      for (const el of wrapper.querySelectorAll('minnow-copy-button')) {
+      for (const el of wrapper.querySelectorAll('gs-copy-button')) {
         const button = base(el);
         // Record every status change: polling can miss a short message on a busy machine.
         const seen: string[] = [];
@@ -622,8 +602,8 @@ describe('minnow-copy-button', () => {
     });
 
     it('copying again during feedback copies again and restarts the timer', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button value="x" feedback-duration="600">Copy</minnow-copy-button>`,
+      const el = await fixture<GsCopyButton>(
+        html`<gs-copy-button value="x" feedback-duration="600">Copy</gs-copy-button>`,
       );
       await press(el, 'Enter');
       await waitFor(() => status(el) === 'Copied');
@@ -640,10 +620,10 @@ describe('minnow-copy-button', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <button id="native">Native</button>
-          <minnow-copy-button value="clicked">Copy</minnow-copy-button>
+          <gs-copy-button value="clicked">Copy</gs-copy-button>
         </div>
       `);
-      const el = wrapper.querySelector('minnow-copy-button')!;
+      const el = wrapper.querySelector('gs-copy-button')!;
       await clickCenter(wrapper.querySelector('#native')!);
       const nativeFocusesOnClick = document.activeElement?.id === 'native';
       (document.activeElement as HTMLElement | null)?.blur();
@@ -669,7 +649,7 @@ describe('minnow-copy-button', () => {
       const still = document.createElement('style');
       still.id = 'cb-still';
       still.textContent =
-        ':root { --minnow-motion-duration-short: 0s; --minnow-motion-duration-medium: 0s; }';
+        ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
       document.head.append(still);
     });
 
@@ -712,38 +692,36 @@ describe('minnow-copy-button', () => {
       return computed;
     }
 
-    const styleOf = (el: MinnowCopyButton) => getComputedStyle(base(el));
-    const icon = (el: MinnowCopyButton, which: string) =>
+    const styleOf = (el: GsCopyButton) => getComputedStyle(base(el));
+    const icon = (el: GsCopyButton, which: string) =>
       el.shadowRoot!.querySelector(`[data-icon="${which}"] svg`)!;
 
     it('icon-only is square and meets the 24×24 CSS px minimum target size', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button value="x" label="Copy"></minnow-copy-button>`,
+      const el = await fixture<GsCopyButton>(
+        html`<gs-copy-button value="x" label="Copy"></gs-copy-button>`,
       );
       let rect = base(el).getBoundingClientRect();
       await expect(Math.abs(rect.width - rect.height) < 0.5).to.equal(true);
       await expect(rect.width >= 24 && rect.height >= 24).to.equal(true);
 
-      el.style.setProperty('--minnow-copy-button-padding-block', '0px');
-      el.style.setProperty('--minnow-copy-button-icon-size', '8px');
+      el.style.setProperty('--gs-copy-button-padding-block', '0px');
+      el.style.setProperty('--gs-copy-button-icon-size', '8px');
       rect = base(el).getBoundingClientRect();
       await expect(rect.width >= 24 && rect.height >= 24).to.equal(true);
     });
 
-    it('looks quiet: surface, text color, subtle edge; component tokens win', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button value="x">Copy</minnow-copy-button>`,
-      );
+    it('looks quiet: key surface, text color, subtle edge; component tokens win', async () => {
+      const el = await fixture<GsCopyButton>(html`<gs-copy-button value="x">Copy</gs-copy-button>`);
       const s = styleOf(el);
-      await expect(s.backgroundColor).to.equal(resolveColor('var(--minnow-color-surface)'));
-      await expect(s.color).to.equal(resolveColor('var(--minnow-color-text)'));
-      await expect(s.borderTopColor).to.equal(resolveColor('var(--minnow-color-border-subtle)'));
+      await expect(s.backgroundColor).to.equal(resolveColor('var(--gs-color-surface-key)'));
+      await expect(s.color).to.equal(resolveColor('var(--gs-color-text)'));
+      await expect(s.borderTopColor).to.equal(resolveColor('var(--gs-color-border-subtle)'));
       await expect(s.borderTopStyle).to.equal('solid');
       await expect(s.boxShadow).to.equal('none');
       await expect(s.borderTopLeftRadius).to.equal('6px');
 
-      el.style.setProperty('--minnow-copy-button-bg', 'rgb(1, 2, 3)');
-      el.style.setProperty('--minnow-copy-button-fg', 'rgb(4, 5, 6)');
+      el.style.setProperty('--gs-copy-button-bg', 'rgb(1, 2, 3)');
+      el.style.setProperty('--gs-copy-button-fg', 'rgb(4, 5, 6)');
       await expect(styleOf(el).backgroundColor).to.equal('rgb(1, 2, 3)');
       await expect(styleOf(el).color).to.equal('rgb(4, 5, 6)');
     });
@@ -751,11 +729,11 @@ describe('minnow-copy-button', () => {
     for (const theme of ['light', 'dark']) {
       it(`text and icons meet 4.5:1 in the ${theme} theme`, async () => {
         const wrapper = await fixture<HTMLDivElement>(html`
-          <div data-minnow-theme=${theme}>
-            <minnow-copy-button value="x">Copy</minnow-copy-button>
+          <div data-gs-theme=${theme}>
+            <gs-copy-button value="x">Copy</gs-copy-button>
           </div>
         `);
-        const el = wrapper.querySelector('minnow-copy-button')!;
+        const el = wrapper.querySelector('gs-copy-button')!;
         const s = styleOf(el);
         await expect(contrast(s.color, s.backgroundColor) >= 4.5).to.equal(true);
         // Icons are drawn in currentColor, so they share the text's contrast.
@@ -764,34 +742,32 @@ describe('minnow-copy-button', () => {
     }
 
     it('hover uses the hover background', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button value="x">Copy</minnow-copy-button>`,
-      );
+      const el = await fixture<GsCopyButton>(html`<gs-copy-button value="x">Copy</gs-copy-button>`);
       if (!matchMedia('(hover: hover)').matches) return;
       const rect = base(el).getBoundingClientRect();
       await sendMouse({ type: 'move', position: [Math.round(rect.x + 4), Math.round(rect.y + 4)] });
       // sendMouse resolves before pointerenter is delivered (CLAUDE.md section 5).
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       await expect(styleOf(el).backgroundColor).to.equal(
-        resolveColor('var(--minnow-color-surface-hover)'),
+        resolveColor('var(--gs-color-surface-hover)'),
       );
       await sendMouse({ type: 'move', position: [0, 0] });
     });
 
     it('disabled uses the disabled text color and cursor, with no hover', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button value="x" disabled>Copy</minnow-copy-button>`,
+      const el = await fixture<GsCopyButton>(
+        html`<gs-copy-button value="x" disabled>Copy</gs-copy-button>`,
       );
       const s = styleOf(el);
-      await expect(s.color).to.equal(resolveColor('var(--minnow-color-disabled-fg)'));
+      await expect(s.color).to.equal(resolveColor('var(--gs-color-disabled-fg)'));
       await expect(s.cursor).to.equal('not-allowed');
     });
 
     it('draws a focus-visible outline with at least 3:1 against the page', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><input /><minnow-copy-button value="x">Copy</minnow-copy-button></div>`,
+        html`<div><input /><gs-copy-button value="x">Copy</gs-copy-button></div>`,
       );
-      const el = wrapper.querySelector('minnow-copy-button')!;
+      const el = wrapper.querySelector('gs-copy-button')!;
       // Reach the button by keyboard. WebKit leaves buttons out of the Tab order, so there a
       // key press followed by programmatic focus is what counts as keyboard focus.
       wrapper.querySelector('input')!.focus();
@@ -810,19 +786,19 @@ describe('minnow-copy-button', () => {
     });
 
     it('sizes icons with the text, or with the icon-size token', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button value="x" style="font-size: 20px">Copy</minnow-copy-button>`,
+      const el = await fixture<GsCopyButton>(
+        html`<gs-copy-button value="x" style="font-size: 20px">Copy</gs-copy-button>`,
       );
       await expect(icon(el, 'copy').getBoundingClientRect().width).to.equal(20);
-      el.style.setProperty('--minnow-copy-button-icon-size', '12px');
+      el.style.setProperty('--gs-copy-button-icon-size', '12px');
       await expect(icon(el, 'copy').getBoundingClientRect().width).to.equal(12);
     });
 
     it('sizes a slotted icon the same way', async () => {
-      const el = await fixture<MinnowCopyButton>(html`
-        <minnow-copy-button value="x" style="font-size: 20px">
+      const el = await fixture<GsCopyButton>(html`
+        <gs-copy-button value="x" style="font-size: 20px">
           <span slot="copy-icon" style="background: currentColor"></span>Copy
-        </minnow-copy-button>
+        </gs-copy-button>
       `);
       const slotted = el.querySelector('[slot="copy-icon"]')!.getBoundingClientRect();
       await expect([slotted.width, slotted.height]).to.deep.equal([20, 20]);
@@ -839,11 +815,11 @@ describe('minnow-copy-button', () => {
               clip-path: none;
             }
           </style>
-          <minnow-copy-button value="x">Copy</minnow-copy-button>
-          <minnow-copy-button class="show" value="x">Copy</minnow-copy-button>
+          <gs-copy-button value="x">Copy</gs-copy-button>
+          <gs-copy-button class="show" value="x">Copy</gs-copy-button>
         </div>
       `);
-      const [hiddenStatus, shownStatus] = wrapper.querySelectorAll('minnow-copy-button');
+      const [hiddenStatus, shownStatus] = wrapper.querySelectorAll('gs-copy-button');
       base(hiddenStatus).click();
       base(shownStatus).click();
       await waitFor(() => status(shownStatus) === 'Copied' && status(hiddenStatus) === 'Copied');
@@ -854,8 +830,8 @@ describe('minnow-copy-button', () => {
     });
 
     it('honors [hidden] on the host and hides an empty label', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button hidden label="Copy"></minnow-copy-button>`,
+      const el = await fixture<GsCopyButton>(
+        html`<gs-copy-button hidden label="Copy"></gs-copy-button>`,
       );
       await expect(getComputedStyle(el).display).to.equal('none');
       await expect(getComputedStyle(part(el, 'label')).display).to.equal('none');
@@ -864,12 +840,12 @@ describe('minnow-copy-button', () => {
     it('places the icon before the label in reading direction (RTL)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <minnow-copy-button value="x">Copy</minnow-copy-button>
-          <minnow-copy-button value="x" dir="rtl">نسخ</minnow-copy-button>
+          <gs-copy-button value="x">Copy</gs-copy-button>
+          <gs-copy-button value="x" dir="rtl">نسخ</gs-copy-button>
         </div>
       `);
-      const [ltr, rtl] = wrapper.querySelectorAll('minnow-copy-button');
-      const x = (el: MinnowCopyButton, name: string) => part(el, name).getBoundingClientRect().x;
+      const [ltr, rtl] = wrapper.querySelectorAll('gs-copy-button');
+      const x = (el: GsCopyButton, name: string) => part(el, name).getBoundingClientRect().x;
       await expect(x(ltr, 'icon') < x(ltr, 'label')).to.equal(true);
       await expect(x(rtl, 'icon') > x(rtl, 'label')).to.equal(true);
     });
@@ -877,13 +853,13 @@ describe('minnow-copy-button', () => {
     it('animates the result icon in, and has no motion under reduced motion', async () => {
       document.getElementById('cb-still')!.remove();
       try {
-        const el = await fixture<MinnowCopyButton>(
-          html`<minnow-copy-button value="x">Copy</minnow-copy-button>`,
+        const el = await fixture<GsCopyButton>(
+          html`<gs-copy-button value="x">Copy</gs-copy-button>`,
         );
         base(el).click();
         await waitFor(() => el.matches(':state(copied)'));
         const arrive = getComputedStyle(icon(el, 'success').closest('[data-icon]')!);
-        await expect(arrive.animationName).to.equal('minnow-copy-button-arrive');
+        await expect(arrive.animationName).to.equal('gs-copy-button-arrive');
         await expect(arrive.animationDuration).to.equal('0.12s');
         await expect(styleOf(el).transitionDuration).to.equal('0.12s');
 
@@ -896,7 +872,7 @@ describe('minnow-copy-button', () => {
         const still = document.createElement('style');
         still.id = 'cb-still';
         still.textContent =
-          ':root { --minnow-motion-duration-short: 0s; --minnow-motion-duration-medium: 0s; }';
+          ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
         document.head.append(still);
       }
     });
@@ -909,8 +885,8 @@ describe('minnow-copy-button', () => {
       });
 
       it('gives the button a ButtonBorder edge, with icons in the button text color', async () => {
-        const el = await fixture<MinnowCopyButton>(
-          html`<minnow-copy-button value="x">Copy</minnow-copy-button>`,
+        const el = await fixture<GsCopyButton>(
+          html`<gs-copy-button value="x">Copy</gs-copy-button>`,
         );
         await expect(styleOf(el).borderTopColor).to.equal(resolveColor('ButtonBorder'));
         // The native button gets ButtonText from the forced palette (WebKit's emulation does
@@ -921,11 +897,11 @@ describe('minnow-copy-button', () => {
       it('shows the result icon by shape, and disabled text in GrayText', async () => {
         const wrapper = await fixture<HTMLDivElement>(html`
           <div>
-            <minnow-copy-button value="x">Copy</minnow-copy-button>
-            <minnow-copy-button value="x" disabled>Copy</minnow-copy-button>
+            <gs-copy-button value="x">Copy</gs-copy-button>
+            <gs-copy-button value="x" disabled>Copy</gs-copy-button>
           </div>
         `);
-        const [el, disabled] = wrapper.querySelectorAll('minnow-copy-button');
+        const [el, disabled] = wrapper.querySelectorAll('gs-copy-button');
         base(el).click();
         await waitFor(() => el.matches(':state(copied)'));
         await expect(shownIcon(el)).to.deep.equal(['success']);
@@ -937,9 +913,7 @@ describe('minnow-copy-button', () => {
 
   describe('properties and events', () => {
     it('label and disabled update when set in code', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button value="x"></minnow-copy-button>`,
-      );
+      const el = await fixture<GsCopyButton>(html`<gs-copy-button value="x"></gs-copy-button>`);
       el.label = 'Copy install command';
       await el.updateComplete;
       await expect(base(el).getAttribute('aria-label')).to.equal('Copy install command');
@@ -954,11 +928,9 @@ describe('minnow-copy-button', () => {
     });
 
     it('fires nothing and copies nothing when properties change in code', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button value="a">Copy</minnow-copy-button>`,
-      );
+      const el = await fixture<GsCopyButton>(html`<gs-copy-button value="a">Copy</gs-copy-button>`);
       const fired: string[] = [];
-      for (const type of ['minnow-copy', 'minnow-copy-error', 'click']) {
+      for (const type of ['gs-copy', 'gs-copy-error', 'click']) {
         el.addEventListener(type, () => fired.push(type));
       }
       el.value = 'b';
@@ -976,9 +948,7 @@ describe('minnow-copy-button', () => {
     });
 
     it('lets the native click pass through once, not re-emitted', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button value="x">Copy</minnow-copy-button>`,
-      );
+      const el = await fixture<GsCopyButton>(html`<gs-copy-button value="x">Copy</gs-copy-button>`);
       const clicks: Event[] = [];
       el.addEventListener('click', (e) => clicks.push(e));
       base(el).click();
@@ -987,13 +957,13 @@ describe('minnow-copy-button', () => {
       await expect(clicks[0].composed).to.equal(true);
     });
 
-    it('minnow-copy-error bubbles, is composed, and is not cancelable', async () => {
+    it('gs-copy-error bubbles, is composed, and is not cancelable', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><minnow-copy-button from="cb-none">Copy</minnow-copy-button></div>`,
+        html`<div><gs-copy-button from="cb-none">Copy</gs-copy-button></div>`,
       );
       const errors: CustomEvent<{ error: unknown }>[] = [];
-      wrapper.addEventListener('minnow-copy-error', (e) => errors.push(e));
-      base(wrapper.querySelector('minnow-copy-button')!).click();
+      wrapper.addEventListener('gs-copy-error', (e) => errors.push(e));
+      base(wrapper.querySelector('gs-copy-button')!).click();
       await expect(errors.length).to.equal(1);
       await expect(errors[0].bubbles && errors[0].composed).to.equal(true);
       await expect(errors[0].cancelable).to.equal(false);
@@ -1003,21 +973,19 @@ describe('minnow-copy-button', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <span id="cb-empty"></span>
-          <minnow-copy-button>Copy</minnow-copy-button>
-          <minnow-copy-button from="cb-empty">Copy</minnow-copy-button>
+          <gs-copy-button>Copy</gs-copy-button>
+          <gs-copy-button from="cb-empty">Copy</gs-copy-button>
         </div>
       `);
       const errors: Event[] = [];
-      wrapper.addEventListener('minnow-copy-error', (e) => errors.push(e));
-      for (const el of wrapper.querySelectorAll('minnow-copy-button')) base(el).click();
+      wrapper.addEventListener('gs-copy-error', (e) => errors.push(e));
+      for (const el of wrapper.querySelectorAll('gs-copy-button')) base(el).click();
       await expect(errors.length).to.equal(2);
       await expect(clipboard.calls).to.deep.equal([]);
     });
 
     it('feedbackDuration set in code applies to the next copy', async () => {
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button value="x">Copy</minnow-copy-button>`,
-      );
+      const el = await fixture<GsCopyButton>(html`<gs-copy-button value="x">Copy</gs-copy-button>`);
       el.feedbackDuration = 80;
       base(el).click();
       await waitFor(() => status(el) === 'Copied');
@@ -1028,11 +996,9 @@ describe('minnow-copy-button', () => {
       clipboard.restore();
       const pending: Array<() => void> = [];
       clipboard = stubClipboard(() => new Promise<void>((resolve) => pending.push(resolve)));
-      const el = await fixture<MinnowCopyButton>(
-        html`<minnow-copy-button value="x">Copy</minnow-copy-button>`,
-      );
+      const el = await fixture<GsCopyButton>(html`<gs-copy-button value="x">Copy</gs-copy-button>`);
       const copies: Event[] = [];
-      el.addEventListener('minnow-copy', (e) => copies.push(e));
+      el.addEventListener('gs-copy', (e) => copies.push(e));
 
       base(el).click();
       base(el).click();
@@ -1045,9 +1011,9 @@ describe('minnow-copy-button', () => {
 
     it('ends feedback when removed, and is at rest when added again', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><minnow-copy-button value="x">Copy</minnow-copy-button></div>`,
+        html`<div><gs-copy-button value="x">Copy</gs-copy-button></div>`,
       );
-      const el = wrapper.querySelector('minnow-copy-button')!;
+      const el = wrapper.querySelector('gs-copy-button')!;
       base(el).click();
       await waitFor(() => status(el) === 'Copied');
       el.remove();
@@ -1061,13 +1027,13 @@ describe('minnow-copy-button', () => {
 
   describe('slots', () => {
     it('shows slotted icons in place of the built-in ones, by state', async () => {
-      const el = await fixture<MinnowCopyButton>(html`
-        <minnow-copy-button from="cb-none">
+      const el = await fixture<GsCopyButton>(html`
+        <gs-copy-button from="cb-none">
           <span slot="copy-icon">C</span>
           <span slot="success-icon">S</span>
           <span slot="error-icon">E</span>
           Copy
-        </minnow-copy-button>
+        </gs-copy-button>
       `);
       const visible = (name: string) =>
         el.querySelector<HTMLElement>(`[slot="${name}"]`)!.getBoundingClientRect().width > 0;
@@ -1094,10 +1060,10 @@ describe('minnow-copy-button', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <form id="cb-form"><input name="q" value="1" /></form>
-          <minnow-copy-button form="cb-form" name="ignored" value="x">Copy</minnow-copy-button>
+          <gs-copy-button form="cb-form" name="ignored" value="x">Copy</gs-copy-button>
         </div>
       `);
-      const el = wrapper.querySelector('minnow-copy-button')!;
+      const el = wrapper.querySelector('gs-copy-button')!;
       const form = wrapper.querySelector('form')!;
       await expect(el.form).to.equal(form);
       await expect([...new FormData(form)]).to.deep.equal([['q', '1']]);
@@ -1109,11 +1075,11 @@ describe('minnow-copy-button', () => {
     it('a description added to the host lands on the inner <button>', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <minnow-copy-button value="x" label="Copy install command"></minnow-copy-button>
-          <p id="cb-desc">npm install minnow</p>
+          <gs-copy-button value="x" label="Copy install command"></gs-copy-button>
+          <p id="cb-desc">npm install gesso</p>
         </div>
       `);
-      const el = wrapper.querySelector('minnow-copy-button')!;
+      const el = wrapper.querySelector('gs-copy-button')!;
       await el.updateComplete;
       const desc = wrapper.querySelector('#cb-desc')!;
       const inner = base(el);
@@ -1131,9 +1097,9 @@ describe('minnow-copy-button', () => {
     it('passes at rest, icon-only, and disabled', async () => {
       const wrapper = await fixture<HTMLElement>(html`
         <div>
-          <minnow-copy-button value="x">Copy code</minnow-copy-button>
-          <minnow-copy-button value="x" label="Copy install command"></minnow-copy-button>
-          <minnow-copy-button value="x" disabled>Copy</minnow-copy-button>
+          <gs-copy-button value="x">Copy code</gs-copy-button>
+          <gs-copy-button value="x" label="Copy install command"></gs-copy-button>
+          <gs-copy-button value="x" disabled>Copy</gs-copy-button>
         </div>
       `);
       await expect(wrapper).to.be.accessible();
@@ -1142,11 +1108,11 @@ describe('minnow-copy-button', () => {
     it('passes after a copy and after a failure', async () => {
       const wrapper = await fixture<HTMLElement>(html`
         <div>
-          <minnow-copy-button value="x">Copy</minnow-copy-button>
-          <minnow-copy-button from="cb-nothing">Copy</minnow-copy-button>
+          <gs-copy-button value="x">Copy</gs-copy-button>
+          <gs-copy-button from="cb-nothing">Copy</gs-copy-button>
         </div>
       `);
-      const [ok, bad] = wrapper.querySelectorAll('minnow-copy-button');
+      const [ok, bad] = wrapper.querySelectorAll('gs-copy-button');
       base(ok).click();
       base(bad).click();
       await waitFor(() => status(ok) === 'Copied' && status(bad) === "Couldn't copy");
@@ -1156,18 +1122,18 @@ describe('minnow-copy-button', () => {
     it('passes in the dark theme, right to left, fieldset-disabled, and with slotted icons', async () => {
       const wrapper = await fixture<HTMLElement>(html`
         <div>
-          <div data-minnow-theme="dark">
-            <minnow-copy-button value="x">Copy</minnow-copy-button>
+          <div data-gs-theme="dark">
+            <gs-copy-button value="x">Copy</gs-copy-button>
           </div>
-          <div dir="rtl"><minnow-copy-button value="x">نسخ</minnow-copy-button></div>
+          <div dir="rtl"><gs-copy-button value="x">نسخ</gs-copy-button></div>
           <fieldset disabled>
             <legend>Install</legend>
-            <minnow-copy-button value="x">Copy</minnow-copy-button>
+            <gs-copy-button value="x">Copy</gs-copy-button>
           </fieldset>
-          <minnow-copy-button value="x">
+          <gs-copy-button value="x">
             <svg slot="copy-icon" viewBox="0 0 16 16"><rect width="16" height="16" /></svg>
             Copy
-          </minnow-copy-button>
+          </gs-copy-button>
         </div>
       `);
       await expect(wrapper).to.be.accessible();
@@ -1177,9 +1143,7 @@ describe('minnow-copy-button', () => {
       const original = console.warn;
       console.warn = () => undefined;
       try {
-        const el = await fixture<MinnowCopyButton>(
-          html`<minnow-copy-button value="x"></minnow-copy-button>`,
-        );
+        const el = await fixture<GsCopyButton>(html`<gs-copy-button value="x"></gs-copy-button>`);
         await wait(20);
         await expect(el).to.be.accessible();
       } finally {
@@ -1198,11 +1162,11 @@ function beforeFirstPaint<T>(check: () => T): Promise<T> {
   return new Promise((resolve) => requestAnimationFrame(() => resolve(check())));
 }
 
-describe('minnow-copy-button inserted and painted (slotchange audit)', () => {
+describe('gs-copy-button inserted and painted (slotchange audit)', () => {
   it('is named by its slotted text, not the "Copy" fallback, in the first paint', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = '<minnow-copy-button value="x">Copy link</minnow-copy-button>';
-    const el = wrapper.querySelector('minnow-copy-button')!;
+    wrapper.innerHTML = '<gs-copy-button value="x">Copy link</gs-copy-button>';
+    const el = wrapper.querySelector('gs-copy-button')!;
     const state = await beforeFirstPaint(() => {
       const base = el.shadowRoot!.querySelector('[part="base"]')!;
       const label = el.shadowRoot!.querySelector<HTMLElement>('[part="label"]')!;

@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-toast (toast.visual.md). Every value is a component token with a semantic
+ * Styles for gs-toast (toast.visual.md). Every value is a component token with a semantic
  * fallback from src/tokens/tokens.css (CLAUDE.md section 4); system colors appear only as token
  * values inside the forced-colors block, and `box-shadow: none` is set directly there. Logical
  * properties only.
@@ -11,27 +11,27 @@ import { css } from 'lit';
  * the first line's line height (the heading's when there is one, else the message's, which
  * inherits the page's), so `1lh` is that line (visual spec, assumption 5).
  *
- * Tones: each variant sets private `--_minnow-toast-tone-*` properties to its semantic tone tokens
+ * Tones: each variant sets private `--_gs-toast-tone-*` properties to its semantic tone tokens
  * (Alert's rule); the component tokens win over them. Neutral (no variant) uses the raised surface.
  *
  * Close button: transparent with the × in the text color; hover and pressed fill it with the text
  * color and draw the × in the background (amendment V1, Tag's remove button).
  *
- * Motion: a shown toast slides in from the region's edge (`--_minnow-toast-enter-offset`, set by
+ * Motion: a shown toast slides in from the region's edge (`--_gs-toast-enter-offset`, set by
  * the region per placement) and fades in; a closing one fades out, then takes no space. Both run
  * over the motion tokens, which reduced motion sets to 0 (amendment V2). Nothing waits for
  * `transitionend`.
  */
 export const styles = css`
   :host {
-    --_minnow-toast-tone-bg: var(--minnow-color-surface-raised);
-    --_minnow-toast-tone-fg: var(--minnow-color-text);
-    --_minnow-toast-tone-border: var(--minnow-color-border);
-    --_minnow-toast-tone-icon: var(--minnow-color-text);
+    --_gs-toast-tone-bg: var(--gs-color-surface-raised);
+    --_gs-toast-tone-fg: var(--gs-color-text);
+    --_gs-toast-tone-border: var(--gs-color-border);
+    --_gs-toast-tone-icon: var(--gs-color-text);
     display: block;
     transition-property: opacity, translate, display;
-    transition-duration: var(--minnow-toast-motion-duration, var(--minnow-motion-duration-medium));
-    transition-timing-function: var(--minnow-motion-easing);
+    transition-duration: var(--gs-toast-motion-duration, var(--gs-motion-duration-medium));
+    transition-timing-function: var(--gs-motion-easing);
     transition-behavior: allow-discrete;
   }
 
@@ -45,57 +45,56 @@ export const styles = css`
   @starting-style {
     :host([open]) {
       opacity: 0;
-      translate: 0 var(--_minnow-toast-enter-offset, var(--minnow-space-4));
+      translate: 0 var(--_gs-toast-enter-offset, var(--gs-space-4));
     }
   }
 
   :host([variant='info']) {
-    --_minnow-toast-tone-bg: var(--minnow-color-info-bg);
-    --_minnow-toast-tone-fg: var(--minnow-color-info-fg);
-    --_minnow-toast-tone-border: var(--minnow-color-info-border);
-    --_minnow-toast-tone-icon: var(--minnow-color-info-icon);
+    --_gs-toast-tone-bg: var(--gs-color-info-bg);
+    --_gs-toast-tone-fg: var(--gs-color-info-fg);
+    --_gs-toast-tone-border: var(--gs-color-info-border);
+    --_gs-toast-tone-icon: var(--gs-color-info-icon);
   }
 
   :host([variant='success']) {
-    --_minnow-toast-tone-bg: var(--minnow-color-success-bg);
-    --_minnow-toast-tone-fg: var(--minnow-color-success-fg);
-    --_minnow-toast-tone-border: var(--minnow-color-success-border);
-    --_minnow-toast-tone-icon: var(--minnow-color-success-icon);
+    --_gs-toast-tone-bg: var(--gs-color-success-bg);
+    --_gs-toast-tone-fg: var(--gs-color-success-fg);
+    --_gs-toast-tone-border: var(--gs-color-success-border);
+    --_gs-toast-tone-icon: var(--gs-color-success-icon);
   }
 
   :host([variant='warning']) {
-    --_minnow-toast-tone-bg: var(--minnow-color-warning-bg);
-    --_minnow-toast-tone-fg: var(--minnow-color-warning-fg);
-    --_minnow-toast-tone-border: var(--minnow-color-warning-border);
-    --_minnow-toast-tone-icon: var(--minnow-color-warning-icon);
+    --_gs-toast-tone-bg: var(--gs-color-warning-bg);
+    --_gs-toast-tone-fg: var(--gs-color-warning-fg);
+    --_gs-toast-tone-border: var(--gs-color-warning-border);
+    --_gs-toast-tone-icon: var(--gs-color-warning-icon);
   }
 
   :host([variant='danger']) {
-    --_minnow-toast-tone-bg: var(--minnow-color-danger-bg);
-    --_minnow-toast-tone-fg: var(--minnow-color-danger-fg);
-    --_minnow-toast-tone-border: var(--minnow-color-danger-border);
-    --_minnow-toast-tone-icon: var(--minnow-color-danger-icon);
+    --_gs-toast-tone-bg: var(--gs-color-danger-bg);
+    --_gs-toast-tone-fg: var(--gs-color-danger-fg);
+    --_gs-toast-tone-border: var(--gs-color-danger-border);
+    --_gs-toast-tone-icon: var(--gs-color-danger-icon);
   }
 
   [part='base'] {
-    --_minnow-toast-bg: var(--minnow-toast-bg, var(--_minnow-toast-tone-bg));
-    --_minnow-toast-fg: var(--minnow-toast-fg, var(--_minnow-toast-tone-fg));
-    --_minnow-toast-gap: var(--minnow-toast-gap, var(--minnow-space-3));
+    --_gs-toast-bg: var(--gs-toast-bg, var(--_gs-toast-tone-bg));
+    --_gs-toast-fg: var(--gs-toast-fg, var(--_gs-toast-tone-fg));
+    --_gs-toast-gap: var(--gs-toast-gap, var(--gs-space-3));
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       'message close'
       'actions .';
     align-items: start;
-    column-gap: var(--_minnow-toast-gap);
+    column-gap: var(--_gs-toast-gap);
     box-sizing: border-box;
-    padding: var(--minnow-toast-padding, var(--minnow-space-4));
-    border: var(--minnow-border-width) solid
-      var(--minnow-toast-border-color, var(--_minnow-toast-tone-border));
-    border-radius: var(--minnow-toast-radius, var(--minnow-radius-panel));
-    background-color: var(--_minnow-toast-bg);
-    color: var(--_minnow-toast-fg);
-    box-shadow: var(--minnow-toast-shadow, var(--minnow-shadow-raised));
+    padding: var(--gs-toast-padding, var(--gs-space-4));
+    border: var(--gs-border-width) solid var(--gs-toast-border-color, var(--_gs-toast-tone-border));
+    border-radius: var(--gs-toast-radius, var(--gs-radius-panel));
+    background-color: var(--_gs-toast-bg);
+    color: var(--_gs-toast-fg);
+    box-shadow: var(--gs-toast-shadow, var(--gs-shadow-raised));
   }
 
   [part='base'][data-icon] {
@@ -108,7 +107,7 @@ export const styles = css`
   /* The first line is the heading's when there is one. */
   [part='base'][data-heading] [part='icon'],
   [part='base'][data-heading] [part='close'] {
-    line-height: var(--minnow-toast-heading-line-height, var(--minnow-type-label-md-line-height));
+    line-height: var(--gs-toast-heading-line-height, var(--gs-type-label-md-line-height));
   }
 
   [part='icon'] {
@@ -116,34 +115,31 @@ export const styles = css`
     display: inline-grid;
     place-items: center;
     block-size: 1lh;
-    color: var(--minnow-toast-icon-color, var(--_minnow-toast-tone-icon));
+    color: var(--gs-toast-icon-color, var(--_gs-toast-tone-icon));
   }
 
   [part='icon'] svg,
   [part='icon'] ::slotted(svg) {
     display: block;
-    inline-size: var(--minnow-control-size);
-    block-size: var(--minnow-control-size);
+    inline-size: var(--gs-control-size);
+    block-size: var(--gs-control-size);
   }
 
   [part='message'] {
     grid-area: message;
     display: flex;
     flex-direction: column;
-    gap: var(--minnow-space-1);
-    min-inline-size: var(--minnow-space-0);
+    gap: var(--gs-space-1);
+    min-inline-size: var(--gs-space-0);
     /* A long word wraps instead of widening the toast (reflow, WCAG 1.4.10). */
     overflow-wrap: anywhere;
   }
 
   [part='heading'] {
-    font-size: var(--minnow-toast-heading-font-size, var(--minnow-type-label-md-font-size));
-    line-height: var(--minnow-toast-heading-line-height, var(--minnow-type-label-md-line-height));
-    font-weight: var(--minnow-toast-heading-font-weight, var(--minnow-type-label-md-font-weight));
-    letter-spacing: var(
-      --minnow-toast-heading-letter-spacing,
-      var(--minnow-type-label-md-letter-spacing)
-    );
+    font-size: var(--gs-toast-heading-font-size, var(--gs-type-label-md-font-size));
+    line-height: var(--gs-toast-heading-line-height, var(--gs-type-label-md-line-height));
+    font-weight: var(--gs-toast-heading-font-weight, var(--gs-type-label-md-font-weight));
+    letter-spacing: var(--gs-toast-heading-letter-spacing, var(--gs-type-label-md-letter-spacing));
   }
 
   [part='actions'] {
@@ -151,63 +147,63 @@ export const styles = css`
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--minnow-space-2);
-    margin-block-start: var(--_minnow-toast-gap);
+    gap: var(--gs-space-2);
+    margin-block-start: var(--_gs-toast-gap);
   }
 
   [part='close'] {
-    --_minnow-toast-close-size: max(
-      var(--minnow-toast-close-size, var(--minnow-target-size-min)),
-      var(--minnow-target-size-min)
+    --_gs-toast-close-size: max(
+      var(--gs-toast-close-size, var(--gs-target-size-min)),
+      var(--gs-target-size-min)
     );
     grid-area: close;
     display: inline-grid;
     place-items: center;
     box-sizing: border-box;
-    inline-size: var(--_minnow-toast-close-size);
-    block-size: var(--_minnow-toast-close-size);
+    inline-size: var(--_gs-toast-close-size);
+    block-size: var(--_gs-toast-close-size);
     /* Centered on the first line; pulled into the inline-end padding (visual spec, assumption 6). */
-    margin-block-start: calc((1lh - var(--_minnow-toast-close-size)) / 2);
-    margin-inline-end: calc(-1 * var(--minnow-space-1));
+    margin-block-start: calc((1lh - var(--_gs-toast-close-size)) / 2);
+    margin-inline-end: calc(-1 * var(--gs-space-1));
     padding: 0;
     border: 0;
-    border-radius: var(--minnow-radius-button);
+    border-radius: var(--gs-radius-button);
     background-color: transparent;
-    color: var(--minnow-toast-close-color, var(--_minnow-toast-fg));
+    color: var(--gs-toast-close-color, var(--_gs-toast-fg));
     font: inherit;
     line-height: inherit;
     cursor: pointer;
     appearance: none;
     transition-property: background-color, color;
-    transition-duration: var(--minnow-motion-duration-short);
-    transition-timing-function: var(--minnow-motion-easing);
+    transition-duration: var(--gs-motion-duration-short);
+    transition-timing-function: var(--gs-motion-easing);
   }
 
   [part='close'] svg {
     display: block;
-    inline-size: var(--minnow-control-size);
-    block-size: var(--minnow-control-size);
+    inline-size: var(--gs-control-size);
+    block-size: var(--gs-control-size);
   }
 
   /* Hover only on devices that hover, so touch doesn't leave a sticky fill. */
   @media (hover: hover) {
     [part='close']:hover {
-      background-color: var(--minnow-toast-close-bg-hover, var(--_minnow-toast-fg));
-      color: var(--minnow-toast-close-color-hover, var(--_minnow-toast-bg));
+      background-color: var(--gs-toast-close-bg-hover, var(--_gs-toast-fg));
+      color: var(--gs-toast-close-color-hover, var(--_gs-toast-bg));
     }
   }
 
   [part='close']:active {
-    background-color: var(--minnow-toast-close-bg-hover, var(--_minnow-toast-fg));
-    color: var(--minnow-toast-close-color-hover, var(--_minnow-toast-bg));
+    background-color: var(--gs-toast-close-bg-hover, var(--_gs-toast-fg));
+    color: var(--gs-toast-close-color-hover, var(--_gs-toast-bg));
   }
 
   /* Focus: replace the UA ring only where a visible replacement is drawn (CLAUDE.md 3.5). */
   [part='close']:focus-visible {
     outline-style: solid;
-    outline-width: var(--minnow-focus-ring-width);
-    outline-color: var(--minnow-toast-focus-ring-color, var(--minnow-focus-ring-color));
-    outline-offset: var(--minnow-focus-ring-offset);
+    outline-width: var(--gs-focus-ring-width);
+    outline-color: var(--gs-toast-focus-ring-color, var(--gs-focus-ring-color));
+    outline-offset: var(--gs-focus-ring-offset);
   }
 
   [part='close']:focus:not(:focus-visible) {
@@ -225,13 +221,13 @@ export const styles = css`
    */
   @media (forced-colors: active) {
     :host {
-      --minnow-toast-bg: Canvas;
-      --minnow-toast-fg: CanvasText;
-      --minnow-toast-border-color: CanvasText;
-      --minnow-toast-icon-color: CanvasText;
-      --minnow-toast-close-color: ButtonText;
-      --minnow-toast-close-bg-hover: Highlight;
-      --minnow-toast-close-color-hover: HighlightText;
+      --gs-toast-bg: Canvas;
+      --gs-toast-fg: CanvasText;
+      --gs-toast-border-color: CanvasText;
+      --gs-toast-icon-color: CanvasText;
+      --gs-toast-close-color: ButtonText;
+      --gs-toast-close-bg-hover: Highlight;
+      --gs-toast-close-color-hover: HighlightText;
     }
 
     [part='base'] {
@@ -241,8 +237,8 @@ export const styles = css`
 `;
 
 /**
- * `minnow-toast-region`: the host takes no space; its shadow `<section popover>` is the region,
- * fixed to a corner or edge of the viewport, `--minnow-toast-region-inset` from it, and as wide as
+ * `gs-toast-region`: the host takes no space; its shadow `<section popover>` is the region,
+ * fixed to a corner or edge of the viewport, `--gs-toast-region-inset` from it, and as wide as
  * a toast. Below 40em (the utilities' `sm` breakpoint) it spans the viewport minus the insets at
  * the top or bottom (visual spec, section 4.1). The browser's popover look (border, padding,
  * background, centering) is reset. The newest toast is last in the DOM and drawn last, so at bottom
@@ -258,15 +254,15 @@ export const regionStyles = css`
   }
 
   [part='base'] {
-    --_minnow-toast-region-inset: var(--minnow-toast-region-inset, var(--minnow-space-4));
+    --_gs-toast-region-inset: var(--gs-toast-region-inset, var(--gs-space-4));
     /* Toasts slide in from the region's edge: up from below at bottom placements. */
-    --_minnow-toast-enter-offset: var(--minnow-space-4);
+    --_gs-toast-enter-offset: var(--gs-space-4);
     position: fixed;
     inset: auto;
     box-sizing: border-box;
     inline-size: min(
-      var(--minnow-toast-inline-size, var(--minnow-size-toast)),
-      100% - 2 * var(--_minnow-toast-region-inset)
+      var(--gs-toast-inline-size, var(--gs-size-toast)),
+      100% - 2 * var(--_gs-toast-region-inset)
     );
     block-size: auto;
     max-block-size: none;
@@ -278,31 +274,31 @@ export const regionStyles = css`
     color: inherit;
     /* Stays in the top layer while its last toast fades out, where the engine supports it. */
     transition-property: display, overlay;
-    transition-duration: var(--minnow-toast-motion-duration, var(--minnow-motion-duration-medium));
+    transition-duration: var(--gs-toast-motion-duration, var(--gs-motion-duration-medium));
     transition-behavior: allow-discrete;
   }
 
   [part='base']:popover-open {
     display: flex;
     flex-direction: column;
-    gap: var(--minnow-toast-region-gap, var(--minnow-space-2));
+    gap: var(--gs-toast-region-gap, var(--gs-space-2));
   }
 
   [part='base'][data-block='bottom'] {
-    inset-block-end: var(--_minnow-toast-region-inset);
+    inset-block-end: var(--_gs-toast-region-inset);
   }
 
   [part='base'][data-block='top'] {
-    --_minnow-toast-enter-offset: calc(-1 * var(--minnow-space-4));
-    inset-block-start: var(--_minnow-toast-region-inset);
+    --_gs-toast-enter-offset: calc(-1 * var(--gs-space-4));
+    inset-block-start: var(--_gs-toast-region-inset);
   }
 
   [part='base'][data-inline='start'] {
-    inset-inline-start: var(--_minnow-toast-region-inset);
+    inset-inline-start: var(--_gs-toast-region-inset);
   }
 
   [part='base'][data-inline='end'] {
-    inset-inline-end: var(--_minnow-toast-region-inset);
+    inset-inline-end: var(--_gs-toast-region-inset);
   }
 
   [part='base'][data-inline='center'] {
@@ -313,7 +309,7 @@ export const regionStyles = css`
   /* Narrow layout: every placement spans the width at its edge. */
   @media (width < 40em) {
     [part='base'][data-inline] {
-      inset-inline: var(--_minnow-toast-region-inset);
+      inset-inline: var(--_gs-toast-region-inset);
       inline-size: auto;
       margin-inline: 0;
     }

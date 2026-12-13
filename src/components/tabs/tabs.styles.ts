@@ -1,14 +1,14 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-tabs, minnow-tab, and minnow-tab-panel. Every value is a component token
+ * Styles for gs-tabs, gs-tab, and gs-tab-panel. Every value is a component token
  * with a semantic fallback from src/tokens/tokens.css (CLAUDE.md section 4); system colors
  * appear only as token values inside the forced-colors blocks. Logical properties only, so the
  * tabs mirror in RTL.
  *
- * Look: a segmented control. The tablist is a track (`--minnow-color-surface-raised` with a
+ * Look: a segmented control. The tablist is a track (`--gs-color-surface-raised` with a
  * subtle edge) as wide as its tabs; the selected tab is a raised key on it
- * (`--minnow-color-surface-key`, the key shadow) with an edge in `--minnow-color-border`, which
+ * (`--gs-color-surface-key`, the key shadow) with an edge in `--gs-color-border`, which
  * meets 3:1 against the track, so selection is never color alone. Every tab has the same edge
  * width (transparent unless selected), so nothing shifts when the selection moves, and weight
  * doesn't change, so tabs don't change width.
@@ -18,7 +18,7 @@ import { css } from 'lit';
  * Forced colors: shadows are removed (directly, CLAUDE.md section 5); the selected tab's edge is
  * Highlight and 2px wide on every tab, the track's edge CanvasText, disabled text GrayText.
  *
- * Motion: colors and the shadow ease over `--minnow-motion-duration-short`, 0s under
+ * Motion: colors and the shadow ease over `--gs-motion-duration-short`, 0s under
  * prefers-reduced-motion. The key doesn't slide between tabs.
  */
 
@@ -37,28 +37,25 @@ export const tabsStyles = css`
     box-sizing: border-box;
     inline-size: fit-content;
     max-inline-size: 100%;
-    gap: var(--minnow-tabs-gap, var(--minnow-space-1));
-    padding: var(--minnow-tabs-padding, var(--minnow-space-1));
-    border: var(--minnow-tabs-border-width, var(--minnow-border-width)) solid
-      var(--minnow-tabs-border-color, var(--minnow-color-border-subtle));
+    gap: var(--gs-tabs-gap, var(--gs-space-1));
+    padding: var(--gs-tabs-padding, var(--gs-space-1));
+    border: var(--gs-tabs-border-width, var(--gs-border-width)) solid
+      var(--gs-tabs-border-color, var(--gs-color-border-subtle));
     /* Concentric with the tabs: their radius plus the track's padding. */
     border-radius: var(
-      --minnow-tabs-radius,
-      calc(
-        var(--minnow-tab-radius, var(--minnow-radius-tab)) +
-          var(--minnow-tabs-padding, var(--minnow-space-1))
-      )
+      --gs-tabs-radius,
+      calc(var(--gs-tab-radius, var(--gs-radius-tab)) + var(--gs-tabs-padding, var(--gs-space-1)))
     );
-    background-color: var(--minnow-tabs-bg, var(--minnow-color-surface-raised));
+    background-color: var(--gs-tabs-bg, var(--gs-color-surface-raised));
     /* As tall as a button or text field; the tabs stretch to fill it. */
-    min-block-size: var(--minnow-size-control-min);
+    min-block-size: var(--gs-size-control-min);
   }
 
   /* Vertical: the track is a column beside the panels. */
   :host([orientation='vertical']) [part='base'] {
     display: flex;
     align-items: flex-start;
-    gap: var(--minnow-tabs-gap, var(--minnow-space-1));
+    gap: var(--gs-tabs-gap, var(--gs-space-1));
   }
 
   :host([orientation='vertical']) [part='tablist'] {
@@ -69,12 +66,12 @@ export const tabsStyles = css`
 
   :host([orientation='vertical']) [part='panels'] {
     flex: 1 1 auto;
-    min-inline-size: var(--minnow-space-0);
+    min-inline-size: var(--gs-space-0);
   }
 
   @media (forced-colors: active) {
     :host {
-      --minnow-tabs-border-color: CanvasText;
+      --gs-tabs-border-color: CanvasText;
     }
   }
 `;
@@ -83,25 +80,22 @@ export const tabStyles = css`
   :host {
     display: inline-flex;
     box-sizing: border-box;
-    min-inline-size: var(--minnow-tab-min-size, var(--minnow-target-size-min));
-    min-block-size: var(--minnow-tab-min-size, var(--minnow-target-size-min));
+    min-inline-size: var(--gs-tab-min-size, var(--gs-target-size-min));
+    min-block-size: var(--gs-tab-min-size, var(--gs-target-size-min));
     align-items: center;
-    padding-block: var(--minnow-tab-padding-block, var(--minnow-space-0));
-    padding-inline: var(--minnow-tab-padding-inline, var(--minnow-space-3));
+    padding-block: var(--gs-tab-padding-block, var(--gs-space-0));
+    padding-inline: var(--gs-tab-padding-inline, var(--gs-space-3));
     border-style: solid;
     border-color: transparent;
-    border-width: var(
-      --_minnow-tab-edge,
-      var(--minnow-tab-indicator-width, var(--minnow-border-width))
-    );
-    border-radius: var(--minnow-tab-radius, var(--minnow-radius-tab));
-    color: var(--minnow-tab-fg, var(--minnow-color-text-subtle));
-    font-weight: var(--minnow-tab-font-weight, var(--minnow-font-weight-medium));
+    border-width: var(--_gs-tab-edge, var(--gs-tab-indicator-width, var(--gs-border-width)));
+    border-radius: var(--gs-tab-radius, var(--gs-radius-tab));
+    color: var(--gs-tab-fg, var(--gs-color-text-subtle));
+    font-weight: var(--gs-tab-font-weight, var(--gs-font-weight-medium));
     cursor: pointer;
     user-select: none;
     transition-property: background-color, border-color, color, box-shadow;
-    transition-duration: var(--minnow-motion-duration-short);
-    transition-timing-function: var(--minnow-motion-easing);
+    transition-duration: var(--gs-motion-duration-short);
+    transition-timing-function: var(--gs-motion-easing);
   }
 
   :host([hidden]) {
@@ -111,30 +105,30 @@ export const tabStyles = css`
   [part='base'] {
     display: inline-flex;
     align-items: center;
-    gap: var(--minnow-space-2);
+    gap: var(--gs-space-2);
   }
 
   :host(:state(selected)) {
-    border-color: var(--minnow-tab-indicator-color, var(--minnow-color-border));
-    background-color: var(--minnow-tab-bg-selected, var(--minnow-color-surface-key));
-    box-shadow: var(--minnow-tab-shadow-selected, var(--minnow-shadow-control));
-    color: var(--minnow-tab-fg-selected, var(--minnow-color-text));
+    border-color: var(--gs-tab-indicator-color, var(--gs-color-border));
+    background-color: var(--gs-tab-bg-selected, var(--gs-color-surface-key));
+    box-shadow: var(--gs-tab-shadow-selected, var(--gs-shadow-control));
+    color: var(--gs-tab-fg-selected, var(--gs-color-text));
   }
 
   /* Hover only on devices that hover, so touch doesn't leave a sticky hover color. The selected
      key keeps its own background. */
   @media (hover: hover) {
     :host(:hover:not(:state(disabled)):not(:state(selected))) {
-      background-color: var(--minnow-tab-bg-hover, var(--minnow-color-surface-hover));
+      background-color: var(--gs-tab-bg-hover, var(--gs-color-surface-hover));
     }
   }
 
   /* Focus: replace the UA ring only where a visible replacement is drawn (CLAUDE.md 3.5). */
   :host(:focus-visible) {
     outline-style: solid;
-    outline-width: var(--minnow-focus-ring-width);
-    outline-color: var(--minnow-tab-focus-ring-color, var(--minnow-focus-ring-color));
-    outline-offset: var(--minnow-focus-ring-offset);
+    outline-width: var(--gs-focus-ring-width);
+    outline-color: var(--gs-tab-focus-ring-color, var(--gs-focus-ring-color));
+    outline-offset: var(--gs-focus-ring-offset);
   }
 
   :host(:focus:not(:focus-visible)) {
@@ -142,7 +136,7 @@ export const tabStyles = css`
   }
 
   :host(:state(disabled)) {
-    color: var(--minnow-tab-fg-disabled, var(--minnow-color-disabled-fg));
+    color: var(--gs-tab-fg-disabled, var(--gs-color-disabled-fg));
     cursor: not-allowed;
   }
 
@@ -150,9 +144,9 @@ export const tabStyles = css`
      nothing shifts), no shadow, GrayText when disabled (token values only, except the shadow). */
   @media (forced-colors: active) {
     :host {
-      --_minnow-tab-edge: var(--minnow-border-width-strong);
-      --minnow-tab-indicator-color: Highlight;
-      --minnow-tab-fg-disabled: GrayText;
+      --_gs-tab-edge: var(--gs-border-width-strong);
+      --gs-tab-indicator-color: Highlight;
+      --gs-tab-fg-disabled: GrayText;
       box-shadow: none;
     }
 
@@ -165,14 +159,14 @@ export const tabStyles = css`
 export const tabPanelStyles = css`
   :host {
     display: block;
-    padding: var(--minnow-tab-panel-padding, var(--minnow-space-4));
+    padding: var(--gs-tab-panel-padding, var(--gs-space-4));
   }
 
   :host([hidden]) {
     display: none;
   }
 
-  /* A panel is shown only while its tab is selected (set by minnow-tabs). */
+  /* A panel is shown only while its tab is selected (set by gs-tabs). */
   :host(:not(:state(selected))) {
     display: none;
   }
@@ -180,9 +174,9 @@ export const tabPanelStyles = css`
   /* The panel is in the Tab order (APG), so it gets the same visible focus as the tabs. */
   :host(:focus-visible) {
     outline-style: solid;
-    outline-width: var(--minnow-focus-ring-width);
-    outline-color: var(--minnow-tab-focus-ring-color, var(--minnow-focus-ring-color));
-    outline-offset: calc(-1 * var(--minnow-focus-ring-width));
+    outline-width: var(--gs-focus-ring-width);
+    outline-color: var(--gs-tab-focus-ring-color, var(--gs-focus-ring-color));
+    outline-offset: calc(-1 * var(--gs-focus-ring-width));
   }
 
   :host(:focus:not(:focus-visible)) {

@@ -1,17 +1,17 @@
 import { html, type TemplateResult } from 'lit';
 import { expect, fixture, oneEvent } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { MinnowButton } from './button.js';
+import { GsButton } from './button.js';
 import { addDescription, removeDescription } from '../../internal/describedby-controller.js';
 
-function base(el: MinnowButton): HTMLButtonElement {
+function base(el: GsButton): HTMLButtonElement {
   const button = el.shadowRoot?.querySelector<HTMLButtonElement>('[part="base"]');
   if (!button) throw new Error('part="base" not rendered');
   return button;
 }
 
 /** Describes what has focus, as a string, so failed assertions print without serializing DOM. */
-function focusOf(el: MinnowButton): string {
+function focusOf(el: GsButton): string {
   const inner = el.shadowRoot?.activeElement;
   const outer = document.activeElement;
   if (inner === base(el)) return 'inner button';
@@ -31,7 +31,7 @@ async function clickCenter(target: Element): Promise<void> {
 type Key = 'Enter' | 'Space';
 
 /** Focuses the button and presses a real key. */
-async function press(el: MinnowButton, key: Key): Promise<void> {
+async function press(el: GsButton, key: Key): Promise<void> {
   el.focus();
   await sendKeys({ press: key === 'Space' ? ' ' : key });
 }
@@ -52,56 +52,53 @@ function captureSubmit(form: HTMLFormElement) {
   return result;
 }
 
-describe('minnow-button', () => {
+describe('gs-button', () => {
   describe('registration', () => {
     it('registers and renders', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button>Save</minnow-button>`);
-      expect(el).to.be.instanceOf(MinnowButton);
+      const el = await fixture<GsButton>(html`<gs-button>Save</gs-button>`);
+      expect(el).to.be.instanceOf(GsButton);
       // @open-wc/semantic-dom-diff types `.equal()` as returning a Promise, so await it.
-      await expect(customElements.get('minnow-button')).to.equal(MinnowButton);
+      await expect(customElements.get('gs-button')).to.equal(GsButton);
       await expect(el.shadowRoot).to.not.equal(null);
     });
   });
 
   describe('axe', () => {
     const states: [string, TemplateResult][] = [
-      ['default', html`<minnow-button>Save</minnow-button>`],
-      ['type="submit"', html`<form><minnow-button type="submit">Save</minnow-button></form>`],
-      ['type="reset"', html`<form><minnow-button type="reset">Reset</minnow-button></form>`],
-      ['disabled', html`<minnow-button disabled>Save</minnow-button>`],
-      ['variant="primary"', html`<minnow-button variant="primary">Save</minnow-button>`],
-      ['variant="success"', html`<minnow-button variant="success">Save</minnow-button>`],
-      ['variant="warning"', html`<minnow-button variant="warning">Save</minnow-button>`],
-      ['variant="danger"', html`<minnow-button variant="danger">Delete</minnow-button>`],
-      ['size="xs"', html`<minnow-button size="xs">Save</minnow-button>`],
-      ['size="xl"', html`<minnow-button size="xl">Save</minnow-button>`],
-      ['pill', html`<minnow-button pill>Save</minnow-button>`],
+      ['default', html`<gs-button>Save</gs-button>`],
+      ['type="submit"', html`<form><gs-button type="submit">Save</gs-button></form>`],
+      ['type="reset"', html`<form><gs-button type="reset">Reset</gs-button></form>`],
+      ['disabled', html`<gs-button disabled>Save</gs-button>`],
+      ['variant="primary"', html`<gs-button variant="primary">Save</gs-button>`],
+      ['variant="success"', html`<gs-button variant="success">Save</gs-button>`],
+      ['variant="warning"', html`<gs-button variant="warning">Save</gs-button>`],
+      ['variant="danger"', html`<gs-button variant="danger">Delete</gs-button>`],
+      ['size="xs"', html`<gs-button size="xs">Save</gs-button>`],
+      ['size="xl"', html`<gs-button size="xl">Save</gs-button>`],
+      ['pill', html`<gs-button pill>Save</gs-button>`],
       [
         'disabled by fieldset',
         html`<form>
           <fieldset disabled>
             <legend>Group</legend>
-            <minnow-button>Save</minnow-button>
+            <gs-button>Save</gs-button>
           </fieldset>
         </form>`,
       ],
       [
         'icon-only with label',
-        html`<minnow-button label="Close"><span aria-hidden="true">×</span></minnow-button>`,
+        html`<gs-button label="Close"><span aria-hidden="true">×</span></gs-button>`,
       ],
-      ['toggle, not pressed', html`<minnow-button toggle>Mute</minnow-button>`],
-      ['toggle, pressed', html`<minnow-button toggle pressed>Mute</minnow-button>`],
-      [
-        'toggle, pressed, disabled',
-        html`<minnow-button toggle pressed disabled>Mute</minnow-button>`,
-      ],
+      ['toggle, not pressed', html`<gs-button toggle>Mute</gs-button>`],
+      ['toggle, pressed', html`<gs-button toggle pressed>Mute</gs-button>`],
+      ['toggle, pressed, disabled', html`<gs-button toggle pressed disabled>Mute</gs-button>`],
       [
         'with start and end slots',
-        html`<minnow-button
-          ><span slot="start" aria-hidden="true">+</span>Add<span slot="end">3</span></minnow-button
+        html`<gs-button
+          ><span slot="start" aria-hidden="true">+</span>Add<span slot="end">3</span></gs-button
         >`,
       ],
-      ['right-to-left', html`<div dir="rtl"><minnow-button>حفظ</minnow-button></div>`],
+      ['right-to-left', html`<div dir="rtl"><gs-button>حفظ</gs-button></div>`],
     ];
 
     it('passes axe in every state and variant', async () => {
@@ -115,19 +112,15 @@ describe('minnow-button', () => {
   // One test per row of the spec's "Roles, states, and properties" table.
   describe('roles, states, and properties table', () => {
     it('Role: renders a native type="button" <button> as part="base"', async () => {
-      const el = await fixture<MinnowButton>(
-        html`<minnow-button type="submit">Save</minnow-button>`,
-      );
+      const el = await fixture<GsButton>(html`<gs-button type="submit">Save</gs-button>`);
       const button = base(el);
       await expect(button.localName).to.equal('button');
       await expect(button.type).to.equal('button');
     });
 
     it('Accessible name: slotted content names the button; label overrides via aria-label', async () => {
-      const el = await fixture<MinnowButton>(
-        html`<minnow-button
-          ><span slot="start">+</span>Save<span slot="end">3</span></minnow-button
-        >`,
+      const el = await fixture<GsButton>(
+        html`<gs-button><span slot="start">+</span>Save<span slot="end">3</span></gs-button>`,
       );
       // Slotted content is rendered inside the inner <button>, so it is the button's content.
       const slots = [...base(el).querySelectorAll('slot')];
@@ -145,7 +138,7 @@ describe('minnow-button', () => {
     });
 
     it('Description: nothing is set on the inner button until something describes it', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button>Save</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button>Save</gs-button>`);
       await expect(base(el).hasAttribute('aria-describedby')).to.equal(false);
       const described = (base(el) as Element & { ariaDescribedByElements?: Element[] | null })
         .ariaDescribedByElements;
@@ -153,7 +146,7 @@ describe('minnow-button', () => {
     });
 
     it('Disabled: native disabled from the property or a disabled fieldset', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button disabled>Save</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button disabled>Save</gs-button>`);
       await expect(base(el).disabled).to.equal(true);
       el.disabled = false;
       await el.updateComplete;
@@ -161,10 +154,10 @@ describe('minnow-button', () => {
 
       const form = await fixture<HTMLFormElement>(
         html`<form>
-          <fieldset disabled><minnow-button>Save</minnow-button></fieldset>
+          <fieldset disabled><gs-button>Save</gs-button></fieldset>
         </form>`,
       );
-      const inFieldset = form.querySelector('minnow-button')!;
+      const inFieldset = form.querySelector('gs-button')!;
       await inFieldset.updateComplete;
       await expect(base(inFieldset).disabled).to.equal(true);
       await expect(inFieldset.disabled).to.equal(false);
@@ -175,10 +168,10 @@ describe('minnow-button', () => {
     });
 
     it('Pressed: aria-pressed only when toggle is set, true/false from pressed', async () => {
-      const plain = await fixture<MinnowButton>(html`<minnow-button pressed>Mute</minnow-button>`);
+      const plain = await fixture<GsButton>(html`<gs-button pressed>Mute</gs-button>`);
       await expect(base(plain).hasAttribute('aria-pressed')).to.equal(false);
 
-      const el = await fixture<MinnowButton>(html`<minnow-button toggle>Mute</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button toggle>Mute</gs-button>`);
       await expect(base(el).getAttribute('aria-pressed')).to.equal('false');
 
       el.pressed = true;
@@ -191,20 +184,20 @@ describe('minnow-button', () => {
     });
 
     it('Hidden icons: an aria-hidden icon gives no name, so icon-only buttons need label', async () => {
-      const unlabeled = await fixture<MinnowButton>(
-        html`<minnow-button><span aria-hidden="true">×</span></minnow-button>`,
+      const unlabeled = await fixture<GsButton>(
+        html`<gs-button><span aria-hidden="true">×</span></gs-button>`,
       );
       await expect(unlabeled).not.to.be.accessible();
 
-      const labeled = await fixture<MinnowButton>(
-        html`<minnow-button label="Close"><span aria-hidden="true">×</span></minnow-button>`,
+      const labeled = await fixture<GsButton>(
+        html`<gs-button label="Close"><span aria-hidden="true">×</span></gs-button>`,
       );
       await expect(labeled).to.be.accessible();
     });
 
     it('Host semantics: never sprouts role or aria-* attributes on the host', async () => {
-      const el = await fixture<MinnowButton>(
-        html`<minnow-button toggle pressed disabled label="Mute">M</minnow-button>`,
+      const el = await fixture<GsButton>(
+        html`<gs-button toggle pressed disabled label="Mute">M</gs-button>`,
       );
       const sprouted = () =>
         el.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-'));
@@ -222,10 +215,8 @@ describe('minnow-button', () => {
   describe('keyboard table', () => {
     async function activatesFor(key: Key): Promise<void> {
       // type="button" (default): click fires once, no submission.
-      const form1 = await fixture<HTMLFormElement>(
-        html`<form><minnow-button>Act</minnow-button></form>`,
-      );
-      const act = form1.querySelector('minnow-button')!;
+      const form1 = await fixture<HTMLFormElement>(html`<form><gs-button>Act</gs-button></form>`);
+      const act = form1.querySelector('gs-button')!;
       let clicks = 0;
       act.addEventListener('click', () => clicks++);
       const submit1 = captureSubmit(form1);
@@ -236,11 +227,11 @@ describe('minnow-button', () => {
       // type="submit": submits with name=value, only for that submission.
       const form2 = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-button type="submit" name="action" value="save">Save</minnow-button>
+          <gs-button type="submit" name="action" value="save">Save</gs-button>
         </form>
       `);
       const submit2 = captureSubmit(form2);
-      await press(form2.querySelector('minnow-button')!, key);
+      await press(form2.querySelector('gs-button')!, key);
       await expect(submit2.entries).to.deep.equal([['action', 'save']]);
       await expect([...new FormData(form2)]).to.deep.equal([]);
 
@@ -248,17 +239,17 @@ describe('minnow-button', () => {
       const form3 = await fixture<HTMLFormElement>(html`
         <form>
           <input name="q" value="initial" />
-          <minnow-button type="reset">Reset</minnow-button>
+          <gs-button type="reset">Reset</gs-button>
         </form>
       `);
       const input = form3.querySelector('input')!;
       input.value = 'changed';
-      await press(form3.querySelector('minnow-button')!, key);
+      await press(form3.querySelector('gs-button')!, key);
       await expect(input.value).to.equal('initial');
 
-      // toggle: flips pressed and fires minnow-toggle.
-      const toggle = await fixture<MinnowButton>(html`<minnow-button toggle>Mute</minnow-button>`);
-      const toggled = oneEvent(toggle, 'minnow-toggle');
+      // toggle: flips pressed and fires gs-toggle.
+      const toggle = await fixture<GsButton>(html`<gs-button toggle>Mute</gs-button>`);
+      const toggled = oneEvent(toggle, 'gs-toggle');
       await press(toggle, key);
       const event = await toggled;
       await expect(toggle.pressed).to.equal(true);
@@ -268,9 +259,7 @@ describe('minnow-button', () => {
       await expect(toggle.pressed).to.equal(false);
 
       // disabled: nothing happens.
-      const disabled = await fixture<MinnowButton>(
-        html`<minnow-button toggle disabled>Mute</minnow-button>`,
-      );
+      const disabled = await fixture<GsButton>(html`<gs-button toggle disabled>Mute</gs-button>`);
       let disabledClicks = 0;
       disabled.addEventListener('click', () => disabledClicks++);
       await press(disabled, key);
@@ -286,9 +275,9 @@ describe('minnow-button', () => {
       await activatesFor('Space');
 
       const wrapper = await fixture<HTMLDivElement>(html`
-        <div style="block-size: 300vh"><minnow-button>Act</minnow-button></div>
+        <div style="block-size: 300vh"><gs-button>Act</gs-button></div>
       `);
-      const el = wrapper.querySelector('minnow-button')!;
+      const el = wrapper.querySelector('gs-button')!;
       el.focus();
       const before = window.scrollY;
       await sendKeys({ press: ' ' });
@@ -298,7 +287,7 @@ describe('minnow-button', () => {
 
   describe('properties', () => {
     it('type defaults to "button" and reflects each value', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button>Act</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button>Act</gs-button>`);
       await expect(el.type).to.equal('button');
       for (const type of ['submit', 'reset', 'button'] as const) {
         el.type = type;
@@ -310,28 +299,26 @@ describe('minnow-button', () => {
     });
 
     it('type ignores case and reads an unknown value as "button", as native does', async () => {
-      const el = await fixture<MinnowButton>(
-        html`<minnow-button type="SUBMIT">Act</minnow-button>`,
-      );
+      const el = await fixture<GsButton>(html`<gs-button type="SUBMIT">Act</gs-button>`);
       await expect(el.type).to.equal('submit');
       await expect(el.getAttribute('type')).to.equal('SUBMIT');
       el.setAttribute('type', 'bogus');
       await expect(el.type).to.equal('button');
-      el.type = 'Reset' as MinnowButton['type'];
+      el.type = 'Reset' as GsButton['type'];
       await expect(el.type).to.equal('reset');
 
       const form = await fixture<HTMLFormElement>(
-        html`<form><minnow-button type="Submit">Go</minnow-button></form>`,
+        html`<form><gs-button type="Submit">Go</gs-button></form>`,
       );
       const result = captureSubmit(form);
-      const button = form.querySelector<MinnowButton>('minnow-button')!;
+      const button = form.querySelector<GsButton>('gs-button')!;
       await button.updateComplete;
       button.click();
       await expect(result.submits).to.equal(1);
     });
 
     it("writes no default attributes onto the host and keeps the author's values", async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button>Act</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button>Act</gs-button>`);
       await expect(el.getAttributeNames().join()).to.equal('');
       await expect([el.type, el.name, el.value, el.variant, el.size].join()).to.equal(
         'button,,,default,m',
@@ -340,8 +327,8 @@ describe('minnow-button', () => {
       const warn = console.warn;
       console.warn = () => {};
       try {
-        const authored = await fixture<MinnowButton>(
-          html`<minnow-button variant="ghost" size="huge">Act</minnow-button>`,
+        const authored = await fixture<GsButton>(
+          html`<gs-button variant="ghost" size="huge">Act</gs-button>`,
         );
         await expect(
           [authored.getAttribute('variant'), authored.getAttribute('size')].join(),
@@ -353,7 +340,7 @@ describe('minnow-button', () => {
     });
 
     it('disabled defaults to false and reflects', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button>Act</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button>Act</gs-button>`);
       await expect(el.disabled).to.equal(false);
       el.disabled = true;
       await el.updateComplete;
@@ -363,7 +350,7 @@ describe('minnow-button', () => {
     });
 
     it('name and value default to empty strings and reflect', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button>Act</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button>Act</gs-button>`);
       await expect([el.name, el.value]).to.deep.equal(['', '']);
       el.name = 'action';
       el.value = 'save';
@@ -375,7 +362,7 @@ describe('minnow-button', () => {
     });
 
     it('label defaults to undefined and does not reflect', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button>Act</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button>Act</gs-button>`);
       await expect(el.label).to.equal(undefined);
       el.label = 'Close';
       await el.updateComplete;
@@ -385,7 +372,7 @@ describe('minnow-button', () => {
     });
 
     it('toggle and pressed default to false and reflect', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button>Act</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button>Act</gs-button>`);
       await expect([el.toggle, el.pressed]).to.deep.equal([false, false]);
       el.toggle = true;
       el.pressed = true;
@@ -397,31 +384,29 @@ describe('minnow-button', () => {
     });
 
     it('pressed is ignored unless toggle is set: activation does not flip it', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button pressed>Act</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button pressed>Act</gs-button>`);
       let events = 0;
-      el.addEventListener('minnow-toggle', () => events++);
+      el.addEventListener('gs-toggle', () => events++);
       await clickCenter(el);
       await expect(el.pressed).to.equal(true);
       await expect(events).to.equal(0);
     });
 
     it('form is the owning form, or null', async () => {
-      const loose = await fixture<MinnowButton>(html`<minnow-button>Act</minnow-button>`);
+      const loose = await fixture<GsButton>(html`<gs-button>Act</gs-button>`);
       await expect(loose.form).to.equal(null);
 
-      const form = await fixture<HTMLFormElement>(
-        html`<form><minnow-button>Save</minnow-button></form>`,
-      );
-      await expect(form.querySelector('minnow-button')!.form).to.equal(form);
+      const form = await fixture<HTMLFormElement>(html`<form><gs-button>Save</gs-button></form>`);
+      await expect(form.querySelector('gs-button')!.form).to.equal(form);
     });
   });
 
   describe('events', () => {
-    it('minnow-toggle fires on a user click with pressed already updated', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button toggle>Mute</minnow-button>`);
+    it('gs-toggle fires on a user click with pressed already updated', async () => {
+      const el = await fixture<GsButton>(html`<gs-button toggle>Mute</gs-button>`);
       let seenPressed: boolean | undefined;
-      el.addEventListener('minnow-toggle', () => (seenPressed = el.pressed));
-      const toggled = oneEvent(el, 'minnow-toggle');
+      el.addEventListener('gs-toggle', () => (seenPressed = el.pressed));
+      const toggled = oneEvent(el, 'gs-toggle');
       await clickCenter(el);
       const event = await toggled;
       await expect(event.detail).to.deep.equal({ pressed: true });
@@ -433,10 +418,10 @@ describe('minnow-button', () => {
       ]);
     });
 
-    it('minnow-toggle does not fire on programmatic changes', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button toggle>Mute</minnow-button>`);
+    it('gs-toggle does not fire on programmatic changes', async () => {
+      const el = await fixture<GsButton>(html`<gs-button toggle>Mute</gs-button>`);
       let events = 0;
-      el.addEventListener('minnow-toggle', () => events++);
+      el.addEventListener('gs-toggle', () => events++);
       el.pressed = true;
       await el.updateComplete;
       el.toggle = false;
@@ -445,18 +430,16 @@ describe('minnow-button', () => {
       await expect(events).to.equal(0);
     });
 
-    it('minnow-toggle does not fire while disabled', async () => {
-      const el = await fixture<MinnowButton>(
-        html`<minnow-button toggle disabled>Mute</minnow-button>`,
-      );
+    it('gs-toggle does not fire while disabled', async () => {
+      const el = await fixture<GsButton>(html`<gs-button toggle disabled>Mute</gs-button>`);
       let events = 0;
-      el.addEventListener('minnow-toggle', () => events++);
+      el.addEventListener('gs-toggle', () => events++);
       await clickCenter(el);
       await expect(events).to.equal(0);
     });
 
     it('native click passes through once and is not re-emitted', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button>Act</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button>Act</gs-button>`);
       const clicks: EventTarget[] = [];
       el.addEventListener('click', (e) => clicks.push(e.target!));
       await clickCenter(el);
@@ -465,8 +448,8 @@ describe('minnow-button', () => {
     });
 
     it('stops clicks on slotted content while disabled', async () => {
-      const el = await fixture<MinnowButton>(
-        html`<minnow-button disabled><span id="text">Act</span></minnow-button>`,
+      const el = await fixture<GsButton>(
+        html`<gs-button disabled><span id="text">Act</span></gs-button>`,
       );
       let clicks = 0;
       el.addEventListener('click', () => clicks++);
@@ -477,15 +460,15 @@ describe('minnow-button', () => {
     it('a click canceled by a page listener neither toggles nor submits (as native)', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-button toggle id="t">Mute</minnow-button>
-          <minnow-button type="submit" id="s">Save</minnow-button>
+          <gs-button toggle id="t">Mute</gs-button>
+          <gs-button type="submit" id="s">Save</gs-button>
         </form>
       `);
       const submit = captureSubmit(form);
-      const toggle = form.querySelector<MinnowButton>('#t')!;
-      const save = form.querySelector<MinnowButton>('#s')!;
+      const toggle = form.querySelector<GsButton>('#t')!;
+      const save = form.querySelector<GsButton>('#s')!;
       let toggles = 0;
-      toggle.addEventListener('minnow-toggle', () => toggles++);
+      toggle.addEventListener('gs-toggle', () => toggles++);
       for (const el of [toggle, save]) el.addEventListener('click', (e) => e.preventDefault());
       await clickCenter(toggle);
       await clickCenter(save);
@@ -498,11 +481,10 @@ describe('minnow-button', () => {
     it('a canceled click on an ancestor cancels too; a stopped click still acts', async () => {
       const wrapper = await fixture<HTMLDivElement>(
         html`<div>
-          <minnow-button toggle id="a">A</minnow-button
-          ><minnow-button toggle id="b">B</minnow-button>
+          <gs-button toggle id="a">A</gs-button><gs-button toggle id="b">B</gs-button>
         </div>`,
       );
-      const [a, b] = [...wrapper.querySelectorAll<MinnowButton>('minnow-button')];
+      const [a, b] = [...wrapper.querySelectorAll<GsButton>('gs-button')];
       a.addEventListener('click', (e) => e.stopPropagation());
       wrapper.addEventListener('click', (e) => e.preventDefault());
       await clickCenter(a);
@@ -511,11 +493,11 @@ describe('minnow-button', () => {
       await expect(`${a.pressed} ${b.pressed}`).to.equal('true false');
     });
 
-    it('page click listeners see the state before the action; minnow-toggle after', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button toggle>Mute</minnow-button>`);
+    it('page click listeners see the state before the action; gs-toggle after', async () => {
+      const el = await fixture<GsButton>(html`<gs-button toggle>Mute</gs-button>`);
       const seen: string[] = [];
       el.addEventListener('click', () => seen.push(`click ${el.pressed}`));
-      el.addEventListener('minnow-toggle', () => seen.push(`toggle ${el.pressed}`));
+      el.addEventListener('gs-toggle', () => seen.push(`toggle ${el.pressed}`));
       await clickCenter(el);
       await expect(seen.join(', ')).to.equal('click false, toggle true');
     });
@@ -523,13 +505,13 @@ describe('minnow-button', () => {
     it('el.click() activates like a native button, synchronously, with one click event', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-button toggle id="t">Mute</minnow-button>
-          <minnow-button type="submit" name="action" value="save" id="s">Save</minnow-button>
+          <gs-button toggle id="t">Mute</gs-button>
+          <gs-button type="submit" name="action" value="save" id="s">Save</gs-button>
         </form>
       `);
       const submit = captureSubmit(form);
-      const toggle = form.querySelector<MinnowButton>('#t')!;
-      const save = form.querySelector<MinnowButton>('#s')!;
+      const toggle = form.querySelector<GsButton>('#t')!;
+      const save = form.querySelector<GsButton>('#s')!;
       const clicks: boolean[] = [];
       toggle.addEventListener('click', (e) => clicks.push(e.target === toggle));
       toggle.click();
@@ -540,9 +522,7 @@ describe('minnow-button', () => {
     });
 
     it('el.click() does nothing while disabled, and a canceled el.click() does nothing', async () => {
-      const el = await fixture<MinnowButton>(
-        html`<minnow-button toggle disabled>Mute</minnow-button>`,
-      );
+      const el = await fixture<GsButton>(html`<gs-button toggle disabled>Mute</gs-button>`);
       el.click();
       await expect(el.pressed).to.equal(false);
       el.disabled = false;
@@ -556,19 +536,17 @@ describe('minnow-button', () => {
 
     it('an external <label for> activates it', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div>
-          <label for="lb">Mute</label><minnow-button toggle id="lb">M</minnow-button>
-        </div>`,
+        html`<div><label for="lb">Mute</label><gs-button toggle id="lb">M</gs-button></div>`,
       );
       wrapper.querySelector('label')!.click();
-      await expect(wrapper.querySelector<MinnowButton>('#lb')!.pressed).to.equal(true);
+      await expect(wrapper.querySelector<GsButton>('#lb')!.pressed).to.equal(true);
     });
 
     it('focus, blur, and keydown pass through to the host once', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><minnow-button>Act</minnow-button><input /></div>`,
+        html`<div><gs-button>Act</gs-button><input /></div>`,
       );
-      const el = wrapper.querySelector('minnow-button')!;
+      const el = wrapper.querySelector('gs-button')!;
       const seen: string[] = [];
       for (const type of ['focus', 'blur', 'keydown']) {
         el.addEventListener(type, () => seen.push(type));
@@ -585,11 +563,11 @@ describe('minnow-button', () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
           <input name="q" value="x" />
-          <minnow-button type="submit" name="action" value="save">Save</minnow-button>
+          <gs-button type="submit" name="action" value="save">Save</gs-button>
         </form>
       `);
       const submit = captureSubmit(form);
-      await clickCenter(form.querySelector('minnow-button')!);
+      await clickCenter(form.querySelector('gs-button')!);
       await expect(submit.submits).to.equal(1);
       await expect(submit.entries).to.deep.equal([
         ['q', 'x'],
@@ -602,25 +580,25 @@ describe('minnow-button', () => {
     it('includes name=value in a real (navigating) submission', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <iframe name="minnow-sink"></iframe>
-          <form action="/src/tokens/tokens.css" method="get" target="minnow-sink">
-            <minnow-button type="submit" name="action" value="save">Save</minnow-button>
+          <iframe name="gs-sink"></iframe>
+          <form action="/src/tokens/tokens.css" method="get" target="gs-sink">
+            <gs-button type="submit" name="action" value="save">Save</gs-button>
           </form>
         </div>
       `);
       const frame = wrapper.querySelector('iframe')!;
       const loaded = oneEvent(frame, 'load');
-      await clickCenter(wrapper.querySelector('minnow-button')!);
+      await clickCenter(wrapper.querySelector('gs-button')!);
       await loaded;
       await expect(frame.contentWindow!.location.search).to.equal('?action=save');
     });
 
     it('clears the value when the submit event is canceled', async () => {
       const form = await fixture<HTMLFormElement>(html`
-        <form><minnow-button type="submit" name="action" value="save">Save</minnow-button></form>
+        <form><gs-button type="submit" name="action" value="save">Save</gs-button></form>
       `);
       form.addEventListener('submit', (e) => e.preventDefault());
-      await clickCenter(form.querySelector('minnow-button')!);
+      await clickCenter(form.querySelector('gs-button')!);
       await expect([...new FormData(form)]).to.deep.equal([]);
     });
 
@@ -628,11 +606,11 @@ describe('minnow-button', () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
           <input name="q" required />
-          <minnow-button type="submit" name="action" value="save">Save</minnow-button>
+          <gs-button type="submit" name="action" value="save">Save</gs-button>
         </form>
       `);
       const submit = captureSubmit(form);
-      await clickCenter(form.querySelector('minnow-button')!);
+      await clickCenter(form.querySelector('gs-button')!);
       await expect(submit.submits).to.equal(0);
       await expect([...new FormData(form)]).to.deep.equal([['q', '']]);
     });
@@ -640,21 +618,21 @@ describe('minnow-button', () => {
     it('with two submit buttons, only the activated one is included', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-button type="submit" name="action" value="save">Save</minnow-button>
-          <minnow-button type="submit" name="action" value="delete">Delete</minnow-button>
+          <gs-button type="submit" name="action" value="save">Save</gs-button>
+          <gs-button type="submit" name="action" value="delete">Delete</gs-button>
         </form>
       `);
       const submit = captureSubmit(form);
-      await clickCenter(form.querySelectorAll('minnow-button')[1]);
+      await clickCenter(form.querySelectorAll('gs-button')[1]);
       await expect(submit.entries).to.deep.equal([['action', 'delete']]);
     });
 
     it('submits without an entry when name is empty', async () => {
       const form = await fixture<HTMLFormElement>(html`
-        <form><minnow-button type="submit" value="save">Save</minnow-button></form>
+        <form><gs-button type="submit" value="save">Save</gs-button></form>
       `);
       const submit = captureSubmit(form);
-      await clickCenter(form.querySelector('minnow-button')!);
+      await clickCenter(form.querySelector('gs-button')!);
       await expect(submit.submits).to.equal(1);
       await expect(submit.entries).to.deep.equal([]);
     });
@@ -662,9 +640,9 @@ describe('minnow-button', () => {
     it('does not submit when disabled, directly or via a disabled fieldset', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-button id="own" type="submit" disabled>Own</minnow-button>
+          <gs-button id="own" type="submit" disabled>Own</gs-button>
           <fieldset disabled>
-            <minnow-button id="inherited" type="submit">Fs</minnow-button>
+            <gs-button id="inherited" type="submit">Fs</gs-button>
           </fieldset>
         </form>
       `);
@@ -678,13 +656,13 @@ describe('minnow-button', () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
           <fieldset disabled>
-            <legend><minnow-button id="in-legend">L</minnow-button></legend>
-            <minnow-button id="in-body">B</minnow-button>
+            <legend><gs-button id="in-legend">L</gs-button></legend>
+            <gs-button id="in-body">B</gs-button>
           </fieldset>
         </form>
       `);
-      const inLegend = form.querySelector<MinnowButton>('#in-legend')!;
-      const inBody = form.querySelector<MinnowButton>('#in-body')!;
+      const inLegend = form.querySelector<GsButton>('#in-legend')!;
+      const inBody = form.querySelector<GsButton>('#in-body')!;
       await inLegend.updateComplete;
       await inBody.updateComplete;
       await expect(base(inLegend).disabled).to.equal(false);
@@ -694,11 +672,11 @@ describe('minnow-button', () => {
     it('combines its own disabled with a fieldset in either order', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <fieldset><minnow-button disabled>Save</minnow-button></fieldset>
+          <fieldset><gs-button disabled>Save</gs-button></fieldset>
         </form>
       `);
       const fieldset = form.querySelector('fieldset')!;
-      const el = form.querySelector('minnow-button')!;
+      const el = form.querySelector('gs-button')!;
 
       fieldset.disabled = true;
       el.disabled = false;
@@ -724,26 +702,26 @@ describe('minnow-button', () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
           <input name="q" value="initial" />
-          <minnow-button toggle pressed>Bold</minnow-button>
-          <minnow-button type="reset">Reset</minnow-button>
+          <gs-button toggle pressed>Bold</gs-button>
+          <gs-button type="reset">Reset</gs-button>
         </form>
       `);
       const input = form.querySelector('input')!;
       input.value = 'changed';
-      await clickCenter(form.querySelector('minnow-button[type="reset"]')!);
+      await clickCenter(form.querySelector('gs-button[type="reset"]')!);
       await expect(input.value).to.equal('initial');
-      await expect(form.querySelector('minnow-button')!.pressed).to.equal(true);
+      await expect(form.querySelector('gs-button')!.pressed).to.equal(true);
     });
 
     it('associates with a form by the host form attribute', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <form id="f"></form>
-          <minnow-button form="f" type="submit" name="action" value="go">Go</minnow-button>
+          <gs-button form="f" type="submit" name="action" value="go">Go</gs-button>
         </div>
       `);
       const form = wrapper.querySelector('form')!;
-      const el = wrapper.querySelector('minnow-button')!;
+      const el = wrapper.querySelector('gs-button')!;
       await expect(el.form === form).to.equal(true);
       const submit = captureSubmit(form);
       await clickCenter(el);
@@ -753,14 +731,14 @@ describe('minnow-button', () => {
     it('does nothing outside a form for type="submit" and type="reset"', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <minnow-button type="submit" name="a" value="b">Submit</minnow-button>
-          <minnow-button type="reset">Reset</minnow-button>
+          <gs-button type="submit" name="a" value="b">Submit</gs-button>
+          <gs-button type="reset">Reset</gs-button>
         </div>
       `);
       const errors: unknown[] = [];
       const onError = (e: ErrorEvent) => errors.push(e.error);
       window.addEventListener('error', onError);
-      for (const el of wrapper.querySelectorAll('minnow-button')) await clickCenter(el);
+      for (const el of wrapper.querySelectorAll('gs-button')) await clickCenter(el);
       window.removeEventListener('error', onError);
       await expect(errors.length).to.equal(0);
     });
@@ -771,13 +749,13 @@ describe('minnow-button', () => {
   // activation. Those tests assert parity with a native <button> in the same engine.
   describe('focus rules', () => {
     it('host.focus() focuses the inner button', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button>Act</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button>Act</gs-button>`);
       el.focus();
       await expect(focusOf(el)).to.equal('inner button');
     });
 
     it('focus stays on the button after activation', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button>Act</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button>Act</gs-button>`);
       el.focus();
       await sendKeys({ press: 'Enter' });
       await expect(focusOf(el)).to.equal('inner button');
@@ -787,10 +765,10 @@ describe('minnow-button', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="a" /><button id="native">Native</button><input id="b" />
-          <minnow-button>Act</minnow-button><input id="after" />
+          <gs-button>Act</gs-button><input id="after" />
         </div>
       `);
-      const el = wrapper.querySelector('minnow-button')!;
+      const el = wrapper.querySelector('gs-button')!;
       await expect(el.hasAttribute('tabindex')).to.equal(false);
 
       wrapper.querySelector<HTMLInputElement>('#a')!.focus();
@@ -810,7 +788,7 @@ describe('minnow-button', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="before" />
-          <minnow-button disabled>Act</minnow-button>
+          <gs-button disabled>Act</gs-button>
           <input id="after" />
         </div>
       `);
@@ -821,9 +799,9 @@ describe('minnow-button', () => {
 
     it('a click on the host focuses the inner button exactly when a native click would', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
-        <div><button id="native">Native</button> <minnow-button>Act</minnow-button></div>
+        <div><button id="native">Native</button> <gs-button>Act</gs-button></div>
       `);
-      const el = wrapper.querySelector('minnow-button')!;
+      const el = wrapper.querySelector('gs-button')!;
       await clickCenter(wrapper.querySelector('#native')!);
       const nativeFocusesOnClick = document.activeElement?.id === 'native';
       (document.activeElement as HTMLElement | null)?.blur();
@@ -836,16 +814,16 @@ describe('minnow-button', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <label for="native">L1</label><button id="native">Native</button> <label for="b">L2</label
-          ><minnow-button id="b">Act</minnow-button>
+          ><gs-button id="b">Act</gs-button>
         </div>
       `);
-      const el = wrapper.querySelector('minnow-button')!;
-      const [nativeLabel, minnowLabel] = wrapper.querySelectorAll('label');
+      const el = wrapper.querySelector('gs-button')!;
+      const [nativeLabel, gsLabel] = wrapper.querySelectorAll('label');
       await clickCenter(nativeLabel);
       const nativeFocusesFromLabel = document.activeElement?.id === 'native';
       (document.activeElement as HTMLElement | null)?.blur();
 
-      await clickCenter(minnowLabel);
+      await clickCenter(gsLabel);
       await expect(focusOf(el) === 'inner button').to.equal(nativeFocusesFromLabel);
     });
   });
@@ -863,7 +841,7 @@ describe('minnow-button', () => {
       // the real token values through prefers-reduced-motion.
       const still = document.createElement('style');
       still.textContent =
-        ':root { --minnow-motion-duration-short: 0s; --minnow-motion-duration-medium: 0s; }';
+        ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
       document.head.append(still);
     });
 
@@ -902,46 +880,46 @@ describe('minnow-button', () => {
       return computed;
     }
 
-    const styleOf = (el: MinnowButton) => getComputedStyle(base(el));
+    const styleOf = (el: GsButton) => getComputedStyle(base(el));
 
     it('meets the 24×24 CSS px minimum target size', async () => {
-      const el = await fixture<MinnowButton>(
-        html`<minnow-button label="Close"><span aria-hidden="true">x</span></minnow-button>`,
+      const el = await fixture<GsButton>(
+        html`<gs-button label="Close"><span aria-hidden="true">x</span></gs-button>`,
       );
-      el.style.setProperty('--minnow-button-padding-block', '0px');
-      el.style.setProperty('--minnow-button-padding-inline', '0px');
+      el.style.setProperty('--gs-button-padding-block', '0px');
+      el.style.setProperty('--gs-button-padding-inline', '0px');
       const rect = base(el).getBoundingClientRect();
       await expect(rect.width >= 24 && rect.height >= 24).to.equal(true);
     });
 
     it('reads component tokens before semantic fallbacks', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button>Save</minnow-button>`);
-      await expect(styleOf(el).backgroundColor).to.equal('rgb(29, 33, 32)');
-      el.style.setProperty('--minnow-button-bg', 'rgb(1, 2, 3)');
+      const el = await fixture<GsButton>(html`<gs-button>Save</gs-button>`);
+      await expect(styleOf(el).backgroundColor).to.equal('rgb(32, 29, 49)');
+      el.style.setProperty('--gs-button-bg', 'rgb(1, 2, 3)');
       await expect(styleOf(el).backgroundColor).to.equal('rgb(1, 2, 3)');
     });
 
     it('default text meets 4.5:1 against the background', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button>Save</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button>Save</gs-button>`);
       const s = styleOf(el);
       await expect(contrast(s.color, s.backgroundColor) >= 4.5).to.equal(true);
     });
 
-    it('has 6px corners from --minnow-radius-button', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button>Save</minnow-button>`);
+    it('has 6px corners from --gs-radius-button', async () => {
+      const el = await fixture<GsButton>(html`<gs-button>Save</gs-button>`);
       await expect(styleOf(el).borderTopLeftRadius).to.equal('6px');
     });
 
     it('has no shadow by default; a theme can add one', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button>Save</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button>Save</gs-button>`);
       await expect(styleOf(el).boxShadow).to.equal('none');
-      el.style.setProperty('--minnow-button-shadow', '0 1px 0 rgb(1, 2, 3)');
+      el.style.setProperty('--gs-button-shadow', '0 1px 0 rgb(1, 2, 3)');
       await expect(styleOf(el).boxShadow).to.equal('rgb(1, 2, 3) 0px 1px 0px 0px');
     });
 
     it('pill: fully rounded ends, over the radius token; reflects', async () => {
-      const el = await fixture<MinnowButton>(
-        html`<minnow-button style="--minnow-button-radius: 2px">Save</minnow-button>`,
+      const el = await fixture<GsButton>(
+        html`<gs-button style="--gs-button-radius: 2px">Save</gs-button>`,
       );
       await expect(styleOf(el).borderTopLeftRadius).to.equal('2px');
       el.pill = true;
@@ -951,11 +929,9 @@ describe('minnow-button', () => {
     });
 
     it('pressed toggle has the pressed background and an inner ring', async () => {
-      const el = await fixture<MinnowButton>(
-        html`<minnow-button toggle pressed>Bold</minnow-button>`,
-      );
+      const el = await fixture<GsButton>(html`<gs-button toggle pressed>Bold</gs-button>`);
       const s = styleOf(el);
-      await expect(s.backgroundColor).to.equal('rgb(83, 92, 88)');
+      await expect(s.backgroundColor).to.equal('rgb(91, 88, 103)');
       await expect(s.boxShadow).to.equal('none');
       await expect(s.borderTopColor).to.equal(s.color);
       await expect(s.borderTopWidth).to.equal('1px');
@@ -963,22 +939,20 @@ describe('minnow-button', () => {
     });
 
     it('disabled pressed toggle looks disabled and keeps its ring in the disabled text color', async () => {
-      const el = await fixture<MinnowButton>(
-        html`<minnow-button toggle pressed disabled>Bold</minnow-button>`,
-      );
+      const el = await fixture<GsButton>(html`<gs-button toggle pressed disabled>Bold</gs-button>`);
       const s = styleOf(el);
-      await expect(s.backgroundColor).to.equal(resolveColor('var(--minnow-color-disabled-bg)'));
-      await expect(s.color).to.equal(resolveColor('var(--minnow-color-disabled-fg)'));
+      await expect(s.backgroundColor).to.equal(resolveColor('var(--gs-color-disabled-bg)'));
+      await expect(s.color).to.equal(resolveColor('var(--gs-color-disabled-fg)'));
       await expect(s.borderTopColor).to.equal(s.color);
       await expect(contrast(s.color, s.backgroundColor) >= 4.5).to.equal(true);
       // The same toggle enabled shows the pressed fill: the two states differ.
       el.disabled = false;
       await el.updateComplete;
-      await expect(styleOf(el).backgroundColor).to.equal('rgb(83, 92, 88)');
+      await expect(styleOf(el).backgroundColor).to.equal('rgb(91, 88, 103)');
     });
 
     it('variant: default is dark, primary the action color, the rest their solid tones; 4.5:1 text', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button>Save</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button>Save</gs-button>`);
       await expect([el.variant, el.getAttribute('variant')].join()).to.equal('default,');
       const seen: string[] = [];
       for (const [variant, token] of [
@@ -988,12 +962,12 @@ describe('minnow-button', () => {
         ['warning', 'warning-solid'],
         ['danger', 'danger-solid'],
       ]) {
-        el.variant = variant as MinnowButton['variant'];
+        el.variant = variant as GsButton['variant'];
         await el.updateComplete;
         const s = styleOf(el);
         seen.push(
-          `${variant} ${s.backgroundColor === resolveColor(`var(--minnow-color-${token}-bg)`)} ${
-            s.color === resolveColor(`var(--minnow-color-${token}-fg)`)
+          `${variant} ${s.backgroundColor === resolveColor(`var(--gs-color-${token}-bg)`)} ${
+            s.color === resolveColor(`var(--gs-color-${token}-fg)`)
           } ${contrast(s.color, s.backgroundColor) >= 4.5}`,
         );
       }
@@ -1007,10 +981,8 @@ describe('minnow-button', () => {
     });
 
     it('variant: component tokens still win; an unknown value shows default', async () => {
-      const el = await fixture<MinnowButton>(
-        html`<minnow-button variant="danger" style="--minnow-button-bg: rgb(1, 2, 3)"
-          >Delete</minnow-button
-        >`,
+      const el = await fixture<GsButton>(
+        html`<gs-button variant="danger" style="--gs-button-bg: rgb(1, 2, 3)">Delete</gs-button>`,
       );
       await expect(styleOf(el).backgroundColor).to.equal('rgb(1, 2, 3)');
       const warn = console.warn;
@@ -1018,20 +990,20 @@ describe('minnow-button', () => {
       console.warn = (m: string) => warnings.push(m);
       try {
         el.setAttribute('variant', 'loud');
-        el.style.removeProperty('--minnow-button-bg');
+        el.style.removeProperty('--gs-button-bg');
         await el.updateComplete;
       } finally {
         console.warn = warn;
       }
       await expect(el.variant).to.equal('default');
       await expect(styleOf(el).backgroundColor).to.equal(
-        resolveColor('var(--minnow-color-neutral-solid-bg)'),
+        resolveColor('var(--gs-color-neutral-solid-bg)'),
       );
       await expect(warnings.length <= 1).to.equal(true);
     });
 
     it('size: block size, padding, and text size per step; aliases match', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button>Save</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button>Save</gs-button>`);
       const measure = async (size: string) => {
         el.setAttribute('size', size);
         await el.updateComplete;
@@ -1063,28 +1035,28 @@ describe('minnow-button', () => {
     it('size: each step keeps its height under a tall page line height; the token can change it', async () => {
       const wrapper = await fixture<HTMLDivElement>(
         html`<div style="line-height: 2; font-size: 16px">
-          <minnow-button size="xs">Extra small</minnow-button>
-          <minnow-button size="s">Small</minnow-button>
-          <minnow-button>Medium</minnow-button>
-          <minnow-button size="l">Large</minnow-button>
-          <minnow-button size="xl">Extra large</minnow-button>
-          <minnow-button size="xs"
+          <gs-button size="xs">Extra small</gs-button>
+          <gs-button size="s">Small</gs-button>
+          <gs-button>Medium</gs-button>
+          <gs-button size="l">Large</gs-button>
+          <gs-button size="xl">Extra large</gs-button>
+          <gs-button size="xs"
             ><span slot="start" style="display:inline-block;inline-size:12px;block-size:12px"></span
-            >Icon</minnow-button
+            >Icon</gs-button
           >
         </div>`,
       );
-      const buttons = [...wrapper.querySelectorAll('minnow-button')];
+      const buttons = [...wrapper.querySelectorAll('gs-button')];
       await Promise.all(buttons.map((b) => b.updateComplete));
       const heights = buttons.map((b) => base(b).getBoundingClientRect().height);
       await expect(heights).to.deep.equal([24, 32, 40, 48, 56, 24]);
       await expect(styleOf(buttons[0]).lineHeight).to.equal('15px');
-      buttons[2].style.setProperty('--minnow-button-line-height', '3');
+      buttons[2].style.setProperty('--gs-button-line-height', '3');
       await expect(base(buttons[2]).getBoundingClientRect().height > 40).to.equal(true);
     });
 
     it('size: xs keeps the 24px target; an unknown value shows m', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button size="xs">+</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button size="xs">+</gs-button>`);
       const rect = base(el).getBoundingClientRect();
       await expect(rect.width >= 24 && rect.height >= 24).to.equal(true);
       const warn = console.warn;
@@ -1101,18 +1073,18 @@ describe('minnow-button', () => {
     });
 
     it('disabled uses the disabled tokens', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button disabled>Save</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button disabled>Save</gs-button>`);
       const s = styleOf(el);
-      await expect(s.backgroundColor).to.equal('rgb(233, 235, 235)');
-      await expect(s.color).to.equal('rgb(95, 103, 100)');
+      await expect(s.backgroundColor).to.equal('rgb(237, 234, 232)');
+      await expect(s.color).to.equal('rgb(102, 99, 113)');
       await expect(s.cursor).to.equal('not-allowed');
     });
 
     it('draws a focus-visible outline with at least 3:1 against the page', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><input /><minnow-button>Save</minnow-button></div>`,
+        html`<div><input /><gs-button>Save</gs-button></div>`,
       );
-      const el = wrapper.querySelector('minnow-button')!;
+      const el = wrapper.querySelector('gs-button')!;
       // Reach the button by keyboard. WebKit leaves buttons out of the Tab order, so there a
       // key press followed by programmatic focus is what counts as keyboard focus.
       wrapper.querySelector('input')!.focus();
@@ -1132,13 +1104,13 @@ describe('minnow-button', () => {
     });
 
     it('honors [hidden] on the host', async () => {
-      const el = await fixture<MinnowButton>(html`<minnow-button hidden>Save</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button hidden>Save</gs-button>`);
       await expect(getComputedStyle(el).display).to.equal('none');
     });
 
     it('hides empty start and end containers and shows filled ones', async () => {
-      const el = await fixture<MinnowButton>(
-        html`<minnow-button><span slot="end">3</span>Inbox</minnow-button>`,
+      const el = await fixture<GsButton>(
+        html`<gs-button><span slot="end">3</span>Inbox</gs-button>`,
       );
       await el.updateComplete;
       const part = (name: string) => el.shadowRoot!.querySelector(`[part="${name}"]`)!;
@@ -1149,10 +1121,10 @@ describe('minnow-button', () => {
     it('places start and end by reading direction (RTL)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div dir="rtl">
-          <minnow-button><span slot="start">S</span>Label<span slot="end">E</span></minnow-button>
+          <gs-button><span slot="start">S</span>Label<span slot="end">E</span></gs-button>
         </div>
       `);
-      const el = wrapper.querySelector('minnow-button')!;
+      const el = wrapper.querySelector('gs-button')!;
       await el.updateComplete;
       const x = (name: string) =>
         el.shadowRoot!.querySelector(`[part="${name}"]`)!.getBoundingClientRect().x;
@@ -1161,7 +1133,7 @@ describe('minnow-button', () => {
 
     it('eases colors over the motion token, which reduced motion makes 0s', async () => {
       await emulateMedia({ reducedMotion: 'reduce' });
-      const el = await fixture<MinnowButton>(html`<minnow-button>Save</minnow-button>`);
+      const el = await fixture<GsButton>(html`<gs-button>Save</gs-button>`);
       const s = styleOf(el);
       await expect(s.transitionDuration).to.equal('0s');
       await expect(s.animationName).to.equal('none');
@@ -1175,27 +1147,25 @@ describe('minnow-button', () => {
       });
 
       it('gives the button a visible ButtonBorder edge', async () => {
-        const el = await fixture<MinnowButton>(html`<minnow-button>Save</minnow-button>`);
+        const el = await fixture<GsButton>(html`<gs-button>Save</gs-button>`);
         await expect(styleOf(el).borderTopColor).to.equal(resolveColor('ButtonBorder'));
         await expect(styleOf(el).borderTopStyle).to.equal('solid');
       });
 
       it('shows a pressed toggle with Highlight / HighlightText', async () => {
-        const el = await fixture<MinnowButton>(
-          html`<minnow-button toggle pressed>Bold</minnow-button>`,
-        );
+        const el = await fixture<GsButton>(html`<gs-button toggle pressed>Bold</gs-button>`);
         await expect(styleOf(el).backgroundColor).to.equal(resolveColor('Highlight'));
         await expect(styleOf(el).color).to.equal(resolveColor('HighlightText'));
       });
 
       it('shows disabled text in GrayText', async () => {
-        const el = await fixture<MinnowButton>(html`<minnow-button disabled>Save</minnow-button>`);
+        const el = await fixture<GsButton>(html`<gs-button disabled>Save</gs-button>`);
         await expect(styleOf(el).color).to.equal(resolveColor('GrayText'));
       });
 
       it('shows a disabled pressed toggle in GrayText on ButtonFace with a GrayText ring', async () => {
-        const el = await fixture<MinnowButton>(
-          html`<minnow-button toggle pressed disabled>Bold</minnow-button>`,
+        const el = await fixture<GsButton>(
+          html`<gs-button toggle pressed disabled>Bold</gs-button>`,
         );
         const s = styleOf(el);
         await expect(
@@ -1214,11 +1184,11 @@ describe('minnow-button', () => {
     it('a description added to the host lands on the inner <button>', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <minnow-button>Save</minnow-button>
+          <gs-button>Save</gs-button>
           <p id="desc">Saves the draft</p>
         </div>
       `);
-      const el = wrapper.querySelector<MinnowButton>('minnow-button')!;
+      const el = wrapper.querySelector<GsButton>('gs-button')!;
       await el.updateComplete;
       const desc = wrapper.querySelector('#desc')!;
       const inner = el.shadowRoot!.querySelector('[part="base"]')!;
@@ -1240,12 +1210,12 @@ function beforeFirstPaint<T>(check: () => T): Promise<T> {
   return new Promise((resolve) => requestAnimationFrame(() => resolve(check())));
 }
 
-describe('minnow-button inserted and painted (slotchange audit)', () => {
+describe('gs-button inserted and painted (slotchange audit)', () => {
   it('shows its start and end adornments in the first paint', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML =
-      '<minnow-button><span slot="start" aria-hidden="true">*</span>Save<span slot="end">(3)</span></minnow-button>';
-    const el = wrapper.querySelector('minnow-button')!;
+      '<gs-button><span slot="start" aria-hidden="true">*</span>Save<span slot="end">(3)</span></gs-button>';
+    const el = wrapper.querySelector('gs-button')!;
     const hidden = await beforeFirstPaint(() =>
       ['start', 'end'].map((p) =>
         String(el.shadowRoot!.querySelector<HTMLElement>(`[part="${p}"]`)!.hidden),

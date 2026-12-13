@@ -1,12 +1,12 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse, setViewport } from '@web/test-runner-commands';
-import { MinnowDrawer, DRAWER_PLACEMENTS } from './drawer.js';
+import { GsDrawer, DRAWER_PLACEMENTS } from './drawer.js';
 import { resetVariantWarnings } from '../../internal/variant.js';
-// Registered for the tests that put a Minnow button or select inside a drawer.
+// Registered for the tests that put a Gesso button or select inside a drawer.
 import '../button/button.js';
 import '../select/select.js';
-import { MinnowDialog } from '../dialog/dialog.js';
+import { GsDialog } from '../dialog/dialog.js';
 
 // Stage 3 smoke tests (drawer.spec.md). Behavior, keyboard, styling, and axe come in Stages 4–7.
 
@@ -22,20 +22,20 @@ before(async () => {
   // The slide would move the panel while tests read its box; the motion tests turn this off.
   const still = document.createElement('style');
   still.id = 'drawer-still';
-  still.textContent = ':root { --minnow-drawer-motion-duration: 0s; }';
+  still.textContent = ':root { --gs-drawer-motion-duration: 0s; }';
   document.head.append(still);
 });
 
-describe('minnow-drawer (scaffold)', () => {
+describe('gs-drawer (scaffold)', () => {
   it('registers, renders a native dialog, and starts closed at the end edge', async () => {
-    const el = await fixture<MinnowDrawer>(
-      html`<minnow-drawer
+    const el = await fixture<GsDrawer>(
+      html`<gs-drawer
         ><h2 slot="heading">Filters</h2>
-        <p>Body</p></minnow-drawer
+        <p>Body</p></gs-drawer
       >`,
     );
-    await expect(customElements.get('minnow-drawer')).to.equal(MinnowDrawer);
-    expect(el).to.be.instanceOf(MinnowDrawer);
+    await expect(customElements.get('gs-drawer')).to.equal(GsDrawer);
+    expect(el).to.be.instanceOf(GsDrawer);
     await expect(el.shadowRoot!.querySelector('dialog')?.getAttribute('part')).to.equal('dialog');
     await expect(el.open).to.equal(false);
     await expect(el.placement).to.equal('end');
@@ -46,8 +46,8 @@ describe('minnow-drawer (scaffold)', () => {
 
   it('reads each placement, keeps the author attribute, and reads unknown values as end', async () => {
     for (const placement of DRAWER_PLACEMENTS) {
-      const el = await fixture<MinnowDrawer>(
-        html`<minnow-drawer placement=${placement} label="Panel"></minnow-drawer>`,
+      const el = await fixture<GsDrawer>(
+        html`<gs-drawer placement=${placement} label="Panel"></gs-drawer>`,
       );
       await expect(el.placement).to.equal(placement);
       await expect(el.getAttribute('placement')).to.equal(placement);
@@ -57,8 +57,8 @@ describe('minnow-drawer (scaffold)', () => {
     const warnings: string[] = [];
     console.warn = (msg: string) => warnings.push(msg);
     try {
-      const el = await fixture<MinnowDrawer>(
-        html`<minnow-drawer placement="left" label="Panel"></minnow-drawer>`,
+      const el = await fixture<GsDrawer>(
+        html`<gs-drawer placement="left" label="Panel"></gs-drawer>`,
       );
       await expect(el.placement).to.equal('end');
     } finally {
@@ -72,7 +72,7 @@ describe('minnow-drawer (scaffold)', () => {
 const nativeDialog = (el: Element) => el.shadowRoot!.querySelector('dialog')!;
 
 /** Lit renders, then the top layer changes: a frame later. */
-async function settle(el: MinnowDrawer): Promise<void> {
+async function settle(el: GsDrawer): Promise<void> {
   await el.updateComplete;
   await new Promise((r) => requestAnimationFrame(r));
 }
@@ -86,8 +86,8 @@ async function openDrawer(attrs = '', content = FILTERS, dir = 'ltr') {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.dir = dir;
   wrapper.innerHTML = `<button id="opener">Filters</button><button id="outside">Outside</button>
-    <minnow-drawer ${attrs}>${content}</minnow-drawer>`;
-  const el = wrapper.querySelector('minnow-drawer')!;
+    <gs-drawer ${attrs}>${content}</gs-drawer>`;
+  const el = wrapper.querySelector('gs-drawer')!;
   await el.updateComplete;
   wrapper.querySelector<HTMLButtonElement>('#opener')!.focus();
   el.show();
@@ -95,27 +95,26 @@ async function openDrawer(attrs = '', content = FILTERS, dir = 'ltr') {
   return { wrapper, el };
 }
 
-async function close(el: MinnowDrawer): Promise<void> {
+async function close(el: GsDrawer): Promise<void> {
   el.hide();
   await settle(el);
 }
 
-describe('minnow-drawer semantics (Stage 4)', () => {
-  it('warns once per page when a drawer has no name, separately from minnow-dialog', async () => {
+describe('gs-drawer semantics (Stage 4)', () => {
+  it('warns once per page when a drawer has no name, separately from gs-dialog', async () => {
     // Module state: this must be the file's first nameless drawer.
     const warn = console.warn;
     const messages: string[] = [];
     console.warn = (msg: string) => messages.push(msg);
     try {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-      wrapper.innerHTML =
-        '<minnow-drawer><p>One</p></minnow-drawer><minnow-drawer><p>Two</p></minnow-drawer>';
+      wrapper.innerHTML = '<gs-drawer><p>One</p></gs-drawer><gs-drawer><p>Two</p></gs-drawer>';
       await new Promise((r) => setTimeout(r, 20));
     } finally {
       console.warn = warn;
     }
     await expect(messages.length).to.equal(1);
-    await expect(messages[0].startsWith('minnow-drawer:')).to.equal(true);
+    await expect(messages[0].startsWith('gs-drawer:')).to.equal(true);
   });
 
   it('is a native dialog with the implicit dialog role, shown modally', async () => {
@@ -150,7 +149,7 @@ describe('minnow-drawer semantics (Stage 4)', () => {
   });
 
   it('names the close button from the locale term, or close-label', async () => {
-    const button = (el: MinnowDrawer) =>
+    const button = (el: GsDrawer) =>
       el.shadowRoot!.querySelector<HTMLButtonElement>('[part="close-button"]')!;
     const name = (b: HTMLButtonElement) =>
       b.getAttribute('aria-label') ?? b.textContent.replace(/\s+/g, ' ').trim();
@@ -173,7 +172,7 @@ describe('minnow-drawer semantics (Stage 4)', () => {
   });
 
   it('placement adds no ARIA: the dialog is the same at every edge', async () => {
-    const snapshot = (el: MinnowDrawer) => {
+    const snapshot = (el: GsDrawer) => {
       const d = nativeDialog(el);
       return d
         .getAttributeNames()
@@ -203,7 +202,7 @@ describe('minnow-drawer semantics (Stage 4)', () => {
   });
 });
 
-describe('minnow-drawer axe (Stage 4)', () => {
+describe('gs-drawer axe (Stage 4)', () => {
   it('passes at every placement, with label, without a close button, and with light-dismiss', async function () {
     this.timeout(10000);
     const variants = [
@@ -235,19 +234,19 @@ function focused(): string {
   return a.id || a.getAttribute('part') || a.localName;
 }
 
-function recordCloses(el: MinnowDrawer): string[] {
+function recordCloses(el: GsDrawer): string[] {
   const log: string[] = [];
-  for (const t of ['minnow-before-close', 'minnow-close']) {
+  for (const t of ['gs-before-close', 'gs-close']) {
     el.addEventListener(t, (e) => {
       const d = (e as CustomEvent<{ returnValue: string }>).detail;
-      log.push(`${t.replace('minnow-', '')}:${d.returnValue}`);
+      log.push(`${t.replace('gs-', '')}:${d.returnValue}`);
     });
   }
   return log;
 }
 
 /** A viewport corner outside the panel: the backdrop, whatever edge the drawer is on. */
-function backdropPoint(el: MinnowDrawer): [number, number] {
+function backdropPoint(el: GsDrawer): [number, number] {
   const r = nativeDialog(el).getBoundingClientRect();
   const corners: [number, number][] = [
     [2, 2],
@@ -263,7 +262,7 @@ function backdropPoint(el: MinnowDrawer): [number, number] {
 const isWebKit = () =>
   navigator.userAgent.includes('AppleWebKit') && !navigator.userAgent.includes('Chrome');
 
-describe('minnow-drawer initial focus (Dialog decision F, inherited)', () => {
+describe('gs-drawer initial focus (Dialog decision F, inherited)', () => {
   const cases: [string, string, string][] = [
     [
       'the first control in the body, ahead of the footer',
@@ -297,7 +296,7 @@ describe('minnow-drawer initial focus (Dialog decision F, inherited)', () => {
   }
 });
 
-describe('minnow-drawer keyboard (Stage 5)', () => {
+describe('gs-drawer keyboard (Stage 5)', () => {
   it('Tab and Shift+Tab never reach the page behind, at every placement', async () => {
     for (const placement of DRAWER_PLACEMENTS) {
       const { el } = await openDrawer(
@@ -333,16 +332,16 @@ describe('minnow-drawer keyboard (Stage 5)', () => {
     }
   });
 
-  it('after a click inside, canceling minnow-before-close keeps it open on Escape', async () => {
+  it('after a click inside, canceling gs-before-close keeps it open on Escape', async () => {
     const { el } = await openDrawer();
     const body = el.shadowRoot!.querySelector('[part="body"]')!.getBoundingClientRect();
     await sendMouse({ type: 'click', position: [Math.round(body.x + 4), Math.round(body.y + 4)] });
     const stop = (e: Event) => e.preventDefault();
-    el.addEventListener('minnow-before-close', stop);
+    el.addEventListener('gs-before-close', stop);
     await sendKeys({ press: 'Escape' });
     await settle(el);
     await expect(el.open && nativeDialog(el).open).to.equal(true);
-    el.removeEventListener('minnow-before-close', stop);
+    el.removeEventListener('gs-before-close', stop);
     await sendKeys({ press: 'Escape' });
     await settle(el);
     await expect(el.open).to.equal(false);
@@ -352,10 +351,10 @@ describe('minnow-drawer keyboard (Stage 5)', () => {
     const { el } = await openDrawer(
       '',
       `<h2 slot="heading">Filters</h2>
-      <minnow-select id="sel" label="Size">
-        <minnow-option value="s">Small</minnow-option>
-        <minnow-option value="m">Medium</minnow-option>
-      </minnow-select>`,
+      <gs-select id="sel" label="Size">
+        <gs-option value="s">Small</gs-option>
+        <gs-option value="m">Medium</gs-option>
+      </gs-select>`,
     );
     const select = el.querySelector<HTMLElement & { open: boolean }>('#sel')!;
     await (select as unknown as { updateComplete: Promise<boolean> }).updateComplete;
@@ -372,7 +371,7 @@ describe('minnow-drawer keyboard (Stage 5)', () => {
   });
 });
 
-describe('minnow-drawer focus rules (Stage 5)', () => {
+describe('gs-drawer focus rules (Stage 5)', () => {
   it('the close button closes it, and focus returns to the opener', async () => {
     const { el } = await openDrawer();
     const log = recordCloses(el);
@@ -417,11 +416,11 @@ describe('minnow-drawer focus rules (Stage 5)', () => {
     );
   });
 
-  it('returns focus to a Minnow button invoker, inside its shadow root', async () => {
+  it('returns focus to a Gesso button invoker, inside its shadow root', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-button id="mb">Menu</minnow-button>
-      <minnow-drawer label="Menu" placement="start"><p><a href="#">Home</a></p></minnow-drawer>`;
-    const el = wrapper.querySelector('minnow-drawer')!;
+    wrapper.innerHTML = `<gs-button id="mb">Menu</gs-button>
+      <gs-drawer label="Menu" placement="start"><p><a href="#">Home</a></p></gs-drawer>`;
+    const el = wrapper.querySelector('gs-drawer')!;
     const invoker = wrapper.querySelector<HTMLElement>('#mb')!;
     await el.updateComplete;
     invoker.focus();
@@ -477,14 +476,14 @@ describe('minnow-drawer focus rules (Stage 5)', () => {
 // Plain buttons as filler content, styled from tokens: WebKit on Linux draws a native button in
 // a dark color scheme at 1.81:1 (CLAUDE.md section 5, "All (testing, Linux)").
 const FILLER_BUTTONS = `button {
-  color: var(--minnow-color-text, CanvasText);
-  background: var(--minnow-color-surface, Canvas);
+  color: var(--gs-color-text, CanvasText);
+  background: var(--gs-color-surface, Canvas);
   border: 1px solid currentColor;
 }`;
 
-describe('minnow-drawer styling (Stage 6)', () => {
+describe('gs-drawer styling (Stage 6)', () => {
   afterEach(async () => {
-    for (const d of document.querySelectorAll('minnow-drawer')) d.hide();
+    for (const d of document.querySelectorAll('gs-drawer')) d.hide();
     document.documentElement.style.removeProperty('font-size');
     await setViewport({ width: 800, height: 600 });
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
@@ -492,9 +491,9 @@ describe('minnow-drawer styling (Stage 6)', () => {
     );
   });
 
-  const panel = (el: MinnowDrawer) => nativeDialog(el);
-  const box = (el: MinnowDrawer) => getComputedStyle(panel(el));
-  const rect = (el: MinnowDrawer) => {
+  const panel = (el: GsDrawer) => nativeDialog(el);
+  const box = (el: GsDrawer) => getComputedStyle(panel(el));
+  const rect = (el: GsDrawer) => {
     const r = panel(el).getBoundingClientRect();
     return {
       l: Math.round(r.left),
@@ -506,11 +505,11 @@ describe('minnow-drawer styling (Stage 6)', () => {
     };
   };
   /** Physical sides as [top, right, bottom, left]. */
-  const borders = (el: MinnowDrawer) =>
+  const borders = (el: GsDrawer) =>
     ['Top', 'Right', 'Bottom', 'Left']
       .map((s) => box(el).getPropertyValue(`border-${s.toLowerCase()}-width`))
       .join(' ');
-  const radii = (el: MinnowDrawer) =>
+  const radii = (el: GsDrawer) =>
     [
       box(el).borderTopLeftRadius,
       box(el).borderTopRightRadius,
@@ -623,7 +622,7 @@ describe('minnow-drawer styling (Stage 6)', () => {
     }
   });
 
-  it('never leaves less than --minnow-space-8 of the page beside it (decision E)', async () => {
+  it('never leaves less than --gs-space-8 of the page beside it (decision E)', async () => {
     await setViewport({ width: 320, height: 600 });
     const { el } = await openDrawer();
     const r = rect(el);
@@ -641,13 +640,13 @@ describe('minnow-drawer styling (Stage 6)', () => {
   it('draws from drawer tokens; component tokens win, and Dialog tokens do not reach it', async () => {
     let { el } = await openDrawer();
     await expect([box(el).backgroundColor, box(el).color, box(el).borderLeftColor]).to.deep.equal([
-      resolve('--minnow-color-surface'),
-      resolve('--minnow-color-text'),
-      resolve('--minnow-color-border'),
+      resolve('--gs-color-surface'),
+      resolve('--gs-color-text'),
+      resolve('--gs-color-border'),
     ]);
     await close(el);
     ({ el } = await openDrawer(
-      'style="--minnow-drawer-bg: rgb(250, 240, 230); --minnow-drawer-size: 10rem; --minnow-drawer-radius: 0px; --minnow-drawer-border-color: rgb(1, 2, 3); --minnow-drawer-padding: 8px; --minnow-dialog-bg: rgb(9, 9, 9); --minnow-dialog-padding: 40px"',
+      'style="--gs-drawer-bg: rgb(250, 240, 230); --gs-drawer-size: 10rem; --gs-drawer-radius: 0px; --gs-drawer-border-color: rgb(1, 2, 3); --gs-drawer-padding: 8px; --gs-dialog-bg: rgb(9, 9, 9); --gs-dialog-padding: 40px"',
     ));
     const header = getComputedStyle(el.shadowRoot!.querySelector('[part="header"]')!);
     await expect(
@@ -664,15 +663,15 @@ describe('minnow-drawer styling (Stage 6)', () => {
   it('dims the page with the backdrop token, which a component token overrides', async () => {
     let { el } = await openDrawer();
     const backdrop = () => getComputedStyle(panel(el), '::backdrop').backgroundColor;
-    await expect(backdrop()).to.equal(resolve('--minnow-color-backdrop', 'background-color'));
+    await expect(backdrop()).to.equal(resolve('--gs-color-backdrop', 'background-color'));
     await close(el);
-    ({ el } = await openDrawer('style="--minnow-drawer-backdrop: rgb(0, 0, 128)"'));
+    ({ el } = await openDrawer('style="--gs-drawer-backdrop: rgb(0, 0, 128)"'));
     await expect(backdrop()).to.equal('rgb(0, 0, 128)');
   });
 
   it('text and the inner edge meet contrast in light and dark (visual spec 6.1)', async () => {
     for (const theme of ['light', 'dark']) {
-      const { el } = await openDrawer(`data-minnow-theme="${theme}"`);
+      const { el } = await openDrawer(`data-gs-theme="${theme}"`);
       const c = contrast(box(el).color, box(el).backgroundColor);
       await expect(`${theme}:${c >= 4.5}`).to.equal(`${theme}:true`);
       await close(el);
@@ -714,8 +713,8 @@ describe('minnow-drawer styling (Stage 6)', () => {
     try {
       const tall = `<h2 slot="heading">Terms</h2>${'<p>Line of terms text.</p>'.repeat(40)}`;
       for (const [attrs, content, dir] of [
-        ['data-minnow-theme="dark"', FILTERS, 'ltr'],
-        ['data-minnow-theme="dark" placement="bottom"', FILTERS, 'rtl'],
+        ['data-gs-theme="dark"', FILTERS, 'ltr'],
+        ['data-gs-theme="dark" placement="bottom"', FILTERS, 'rtl'],
         [
           'placement="top"',
           `<h2 slot="heading">Rename</h2><form method="dialog" id="f"><label>Name <input /></label></form><button slot="footer" form="f">Save</button>`,
@@ -734,14 +733,14 @@ describe('minnow-drawer styling (Stage 6)', () => {
   });
 });
 
-describe('minnow-drawer motion (Stage 6, decision D)', () => {
+describe('gs-drawer motion (Stage 6, decision D)', () => {
   const still = () => document.getElementById('drawer-still') as HTMLStyleElement;
   beforeEach(() => {
     still().disabled = true;
   });
   afterEach(async () => {
     still().disabled = false;
-    for (const d of document.querySelectorAll('minnow-drawer')) d.hide();
+    for (const d of document.querySelectorAll('gs-drawer')) d.hide();
     await emulateMedia({ reducedMotion: 'no-preference' }).catch(() => undefined);
   });
 
@@ -758,8 +757,8 @@ describe('minnow-drawer motion (Stage 6, decision D)', () => {
   it('opening slides the panel in from beyond its edge over the medium duration', async () => {
     for (const placement of DRAWER_PLACEMENTS) {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-      wrapper.innerHTML = `<minnow-drawer label="Panel" placement="${placement}"><p>Body</p></minnow-drawer>`;
-      const el = wrapper.querySelector('minnow-drawer')!;
+      wrapper.innerHTML = `<gs-drawer label="Panel" placement="${placement}"><p>Body</p></gs-drawer>`;
+      const el = wrapper.querySelector('gs-drawer')!;
       await el.updateComplete;
       el.show();
       await el.updateComplete;
@@ -780,8 +779,8 @@ describe('minnow-drawer motion (Stage 6, decision D)', () => {
   it('under reduced motion it appears at once (the duration token is 0s)', async () => {
     await emulateMedia({ reducedMotion: 'reduce' });
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = '<minnow-drawer label="Panel"><p>Body</p></minnow-drawer>';
-    const el = wrapper.querySelector('minnow-drawer')!;
+    wrapper.innerHTML = '<gs-drawer label="Panel"><p>Body</p></gs-drawer>';
+    const el = wrapper.querySelector('gs-drawer')!;
     await el.updateComplete;
     el.show();
     await el.updateComplete;
@@ -794,8 +793,8 @@ describe('minnow-drawer motion (Stage 6, decision D)', () => {
 
   it('closing slides out only where overlay can be transitioned (Chromium), at once elsewhere', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = '<minnow-drawer label="Panel"><p>Body</p></minnow-drawer>';
-    const el = wrapper.querySelector('minnow-drawer')!;
+    wrapper.innerHTML = '<gs-drawer label="Panel"><p>Body</p></gs-drawer>';
+    const el = wrapper.querySelector('gs-drawer')!;
     await el.updateComplete;
     el.show();
     await settle(el);
@@ -814,19 +813,19 @@ describe('minnow-drawer motion (Stage 6, decision D)', () => {
   });
 });
 
-describe('minnow-drawer properties, events, and edge cases (Stage 7)', () => {
-  const part = (el: MinnowDrawer, name: string) =>
+describe('gs-drawer properties, events, and edge cases (Stage 7)', () => {
+  const part = (el: GsDrawer, name: string) =>
     el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
 
   it('reads and reflects its attributes', async () => {
-    const el = await fixture<MinnowDrawer>(
-      html`<minnow-drawer
+    const el = await fixture<GsDrawer>(
+      html`<gs-drawer
         label="Menu"
         close-label="Close menu"
         no-close-button
         light-dismiss
         placement="top"
-      ></minnow-drawer>`,
+      ></gs-drawer>`,
     );
     await expect(
       [el.label, el.closeLabel, el.noCloseButton, el.lightDismiss, el.placement].join(),
@@ -862,19 +861,18 @@ describe('minnow-drawer properties, events, and edge cases (Stage 7)', () => {
 
   it('opens modally when open is set in markup', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML =
-      '<minnow-drawer open label="Menu"><p><a href="#">Home</a></p></minnow-drawer>';
-    const el = wrapper.querySelector('minnow-drawer')!;
+    wrapper.innerHTML = '<gs-drawer open label="Menu"><p><a href="#">Home</a></p></gs-drawer>';
+    const el = wrapper.querySelector('gs-drawer')!;
     await settle(el);
     await expect(nativeDialog(el).matches(':modal')).to.equal(true);
     await close(el);
   });
 
   it('show(), hide(), toggle(), and toggle(force) change it silently, returning the new state', async () => {
-    const el = await fixture<MinnowDrawer>(html`<minnow-drawer label="T"></minnow-drawer>`);
+    const el = await fixture<GsDrawer>(html`<gs-drawer label="T"></gs-drawer>`);
     const log = recordCloses(el);
     const opens: string[] = [];
-    for (const type of ['minnow-before-open', 'minnow-open'])
+    for (const type of ['gs-before-open', 'gs-open'])
       el.addEventListener(type, () => opens.push(type));
     await expect(el.toggle()).to.equal(true);
     await settle(el);
@@ -892,17 +890,17 @@ describe('minnow-drawer properties, events, and edge cases (Stage 7)', () => {
   });
 
   it('requestClose() on a closed drawer does nothing', async () => {
-    const el = await fixture<MinnowDrawer>(html`<minnow-drawer label="T"></minnow-drawer>`);
+    const el = await fixture<GsDrawer>(html`<gs-drawer label="T"></gs-drawer>`);
     const log = recordCloses(el);
     el.requestClose('x');
     await settle(el);
     await expect([log.join(), el.returnValue].join('|')).to.equal('|');
   });
 
-  it('requestClose(value) closes as a user action; a canceled minnow-before-close keeps it open', async () => {
+  it('requestClose(value) closes as a user action; a canceled gs-before-close keeps it open', async () => {
     const { el } = await openDrawer();
     const log = recordCloses(el);
-    el.addEventListener('minnow-before-close', (e) => e.preventDefault(), { once: true });
+    el.addEventListener('gs-before-close', (e) => e.preventDefault(), { once: true });
     el.requestClose('apply');
     await settle(el);
     await expect(el.open).to.equal(true);
@@ -916,11 +914,11 @@ describe('minnow-drawer properties, events, and edge cases (Stage 7)', () => {
   it('fires no open events, even when opened from a user click on the page', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML =
-      '<button id="b">Menu</button><minnow-drawer label="Menu"><p>Body</p></minnow-drawer>';
-    const el = wrapper.querySelector('minnow-drawer')!;
+      '<button id="b">Menu</button><gs-drawer label="Menu"><p>Body</p></gs-drawer>';
+    const el = wrapper.querySelector('gs-drawer')!;
     await el.updateComplete;
     const opens: string[] = [];
-    for (const type of ['minnow-before-open', 'minnow-open'])
+    for (const type of ['gs-before-open', 'gs-open'])
       el.addEventListener(type, () => opens.push(type));
     const button = wrapper.querySelector('button')!;
     button.addEventListener('click', () => el.show());
@@ -933,7 +931,7 @@ describe('minnow-drawer properties, events, and edge cases (Stage 7)', () => {
   it('close events bubble and are composed; only the before-event is cancelable', async () => {
     const { wrapper, el } = await openDrawer();
     const events: Event[] = [];
-    for (const type of ['minnow-before-close', 'minnow-close'])
+    for (const type of ['gs-before-close', 'gs-close'])
       wrapper.addEventListener(type, (e) => events.push(e));
     el.requestClose('ok');
     await settle(el);
@@ -941,7 +939,7 @@ describe('minnow-drawer properties, events, and edge cases (Stage 7)', () => {
       events
         .map((e) => `${e.type}:${String(e.bubbles && e.composed)}:${String(e.cancelable)}`)
         .join(),
-    ).to.equal('minnow-before-close:true:true,minnow-close:true:false');
+    ).to.equal('gs-before-close:true:true,gs-close:true:false');
   });
 
   it('light-dismiss set while open takes effect; a click inside never closes', async () => {
@@ -1011,10 +1009,10 @@ describe('minnow-drawer properties, events, and edge cases (Stage 7)', () => {
   it('over a dialog: Escape closes only the drawer, and focus returns inside the dialog', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<button id="opener">Open</button>
-      <minnow-dialog label="Settings"><p><button id="open-drawer">Help</button></p></minnow-dialog>
-      <minnow-drawer label="Help"><p><input id="in-drawer" aria-label="Search help" /></p></minnow-drawer>`;
-    const dialog = wrapper.querySelector<MinnowDialog>('minnow-dialog')!;
-    const el = wrapper.querySelector('minnow-drawer')!;
+      <gs-dialog label="Settings"><p><button id="open-drawer">Help</button></p></gs-dialog>
+      <gs-drawer label="Help"><p><input id="in-drawer" aria-label="Search help" /></p></gs-drawer>`;
+    const dialog = wrapper.querySelector<GsDialog>('gs-dialog')!;
+    const el = wrapper.querySelector('gs-drawer')!;
     await Promise.all([dialog.updateComplete, el.updateComplete]);
     wrapper.querySelector<HTMLButtonElement>('#opener')!.focus();
     dialog.show();

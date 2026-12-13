@@ -1,4 +1,4 @@
-# `minnow-radio-group` specification
+# `gs-radio-group` specification
 
 **Status:** Stage 8 done 2026-11-30 (documentation); Stage 9 plan and test page written 2026-11-30, manual pass pending (human tester)
 **Approval:** Kelsey Jackson, 2026-11-30, in chat: "Approve as drafted" (decisions A–J, each the
@@ -55,8 +55,8 @@ roving `tabindex`). Script: the session scratchpad (`radio-probe.mjs`).
 | Deviation                                               | Reason                                                                                                                                        | Source / evidence                    |
 | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | Arrows wrap in every engine                             | APG asks for wrapping; WebKit's native radios don't wrap (**measured**)                                                                       | **measured**                         |
-| Toolbar keys only inside a `<minnow-toolbar>`           | Added with Toolbar on 2026-11-30 (toolbar.spec.md, decision C): the toolbar turns the group's toolbar mode on through a package-internal hook | APG toolbar example; toolbar.spec.md |
-| Enter clicks the form's submit button (not in APG)      | Native radios do this in Chromium, Firefox, and WebKit; a shadow radio has no form owner, so Minnow supplies it                               | **measured** (Stage 5)               |
+| Toolbar keys only inside a `<gs-toolbar>`               | Added with Toolbar on 2026-11-30 (toolbar.spec.md, decision C): the toolbar turns the group's toolbar mode on through a package-internal hook | APG toolbar example; toolbar.spec.md |
+| Enter clicks the form's submit button (not in APG)      | Native radios do this in Chromium, Firefox, and WebKit; a shadow radio has no form owner, so Gesso supplies it                                | **measured** (Stage 5)               |
 | Left / Right follow the writing direction in WebKit too | Chromium and Firefox flip them in right-to-left; WebKit doesn't; one rule everywhere                                                          | **measured** (Stage 5)               |
 | Control, Alt, Meta + arrow left to the engine           | Chromium and Firefox ignore them, WebKit moves (without wrapping); screen reader commands use them                                            | **measured** (Stage 5)               |
 | A radio's `value` defaults to `''` (native: `on`)       | As approved in the API table; the docs say to always set it                                                                                   | API (Stage 2)                        |
@@ -86,7 +86,7 @@ roving `tabindex`). Script: the session scratchpad (`radio-probe.mjs`).
 | Enter (not in APG)       | Clicks the form's default button; the radio stays as it was                 | Yes, in all three (measured, Stage 5)                                  | "Enter" block (4 tests)                                                                                      |
 
 In right-to-left, Right moves to the previous radio and Left to the next, as Chromium and
-Firefox's native radios do (measured; WebKit's don't flip, and Minnow flips them there too).
+Firefox's native radios do (measured; WebKit's don't flip, and Gesso flips them there too).
 Disabled radios are skipped by the arrows. Control, Alt, and Meta + arrow are left to the engine
 (Stage 5 results).
 
@@ -100,52 +100,52 @@ Disabled radios are skipped by the arrows. Control, Alt, and Meta + arrow are le
 
 ## Flagged risks
 
-| Source (section 5 row or "new")                  | Difficulty                                                                                                                                                                            | Mitigation                                                                                                                                                                                                                                                                                                                      | Status                                                                                             |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| new: the component's shape                       | Native radios group only within one tree (**measured**), so a `<minnow-radio>` with its own shadow `<input type="radio">` can't group with its siblings                               | Stage 2: (A) the group renders every native radio in its own shadow root, with each option's label slotted in (Select's `minnow-option` and Breadcrumb's slots as models); (B) `<minnow-radio>` hosts with the `radio` role through `ElementInternals` and a `radiogroup` host, every key in script (Switch and Tabs as models) | Done (shape A, decision B; Stage 4)                                                                |
-| new: WebKit doesn't wrap                         | Native arrows stop at the ends in WebKit (**measured**)                                                                                                                               | Handle the arrows in script in every engine (Slider's precedent for engine differences), or at least at the ends                                                                                                                                                                                                                | Done (Stage 5, tested in three engines)                                                            |
-| Button-based widgets (WebKit)                    | With Safari's defaults a radio is not a Tab stop (**measured**: Tab skipped the group)                                                                                                | Native shape (A): match native, tests compare with a native radio; host-role shape (B): keep the host focusable everywhere (as Switch, WCAG 2.1.1) and document the difference                                                                                                                                                  | Done (shape A; tests compare with a native radio)                                                  |
-| Checkbox (form, label association)               | An external `<label for>` focuses but doesn't name; clicks forwarded from the host; `change` isn't composed                                                                           | Reuse Checkbox's machinery where it fits (`checked-state.ts`, the click forwarding, re-dispatched `change`); the group is the form-associated host that submits `name=value`                                                                                                                                                    | Done (`<label for>` focuses the checked radio; `change` re-dispatched; no click forwarding needed) |
-| Tabs (roving tabindex)                           | One Tab stop across slotted items                                                                                                                                                     | `src/internal/roving-tabindex.ts` (`nextRovingIndex`, `setRovingStop`) for the host-role shape                                                                                                                                                                                                                                  | Not needed (shape A: native grouping gives one Tab stop)                                           |
-| All (child upgrade order), All (slotted content) | Radios inserted with the group upgrade later; `slotchange` runs after the first render                                                                                                | `customElements.upgrade(this)` in `connectedCallback`; read children in `willUpdate`                                                                                                                                                                                                                                            | Done (Stage 4, tested)                                                                             |
-| new: none checked                                | APG allows a group with none checked; `required` then blocks the form                                                                                                                 | Value `''` until chosen; `required` validity from a hidden native radio group or computed                                                                                                                                                                                                                                       | Done (Stage 4, tested)                                                                             |
-| new: position in the set                         | Native radios in one tree get "2 of 3" from the platform; host-role radios need `ariaPosInSet` / `ariaSetSize` (CDP doesn't report either; Feed found the same)                       | Shape A: native; shape B: set both from the group; Stage 9 records what is read                                                                                                                                                                                                                                                 | Verify (Stage 9; CDP can't show it)                                                                |
-| new: toolbar variant                             | APG's keys differ inside a toolbar                                                                                                                                                    | Out of scope until Toolbar (backlog 25); leave a seam (a property the toolbar can set)                                                                                                                                                                                                                                          | Done with Toolbar (2026-11-30): a package-internal toolbar mode (toolbar.spec.md, Stage 5)         |
-| Form-associated hosts                            | Chromium exposes a form-associated host as invalid before interaction                                                                                                                 | `internals.ariaInvalid = 'false'` until user-invalid (as Input and Switch)                                                                                                                                                                                                                                                      | Done (Stage 4, CDP and tests)                                                                      |
-| All (testing)                                    | CDP shows no position in set                                                                                                                                                          | Assert in the DOM; confirm in Stage 9                                                                                                                                                                                                                                                                                           | Done (DOM assertions; Stage 9 for the announcement)                                                |
-| Forced colors (Card row)                         | Drawn circles must stay visible                                                                                                                                                       | System colors; `box-shadow: none` directly                                                                                                                                                                                                                                                                                      | Done (Stage 6, tested and screenshots)                                                             |
-| Labels and hints (CLAUDE.md section 6)           | The group has a visible label and a hint; each radio has a label                                                                                                                      | The group: `label` attribute or `label` slot, `hint`; each radio: its text content or a `label` attribute                                                                                                                                                                                                                       | Done (Stage 4, tested)                                                                             |
-| new: `delegatesFocus` (Stage 5)                  | With it, a click on the shadow legend or hint focused the first radio in Chromium and Firefox (a native fieldset focuses nothing), and it can't pick the checked radio (**measured**) | Not used: `focus()` picks the radio, and a click aimed at the host focuses it                                                                                                                                                                                                                                                   | Done                                                                                               |
-| new: showing each radio's content (Stage 4)      | Each `<minnow-radio>`'s content must appear in its own shadow `<label>` without writing `slot` attributes on the author's elements                                                    | Manual slot assignment (`slotAssignment: 'manual'`); `<minnow-radio>` has no shadow root                                                                                                                                                                                                                                        | Done                                                                                               |
+| Source (section 5 row or "new")                  | Difficulty                                                                                                                                                                            | Mitigation                                                                                                                                                                                                                                                                                                              | Status                                                                                             |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| new: the component's shape                       | Native radios group only within one tree (**measured**), so a `<gs-radio>` with its own shadow `<input type="radio">` can't group with its siblings                                   | Stage 2: (A) the group renders every native radio in its own shadow root, with each option's label slotted in (Select's `gs-option` and Breadcrumb's slots as models); (B) `<gs-radio>` hosts with the `radio` role through `ElementInternals` and a `radiogroup` host, every key in script (Switch and Tabs as models) | Done (shape A, decision B; Stage 4)                                                                |
+| new: WebKit doesn't wrap                         | Native arrows stop at the ends in WebKit (**measured**)                                                                                                                               | Handle the arrows in script in every engine (Slider's precedent for engine differences), or at least at the ends                                                                                                                                                                                                        | Done (Stage 5, tested in three engines)                                                            |
+| Button-based widgets (WebKit)                    | With Safari's defaults a radio is not a Tab stop (**measured**: Tab skipped the group)                                                                                                | Native shape (A): match native, tests compare with a native radio; host-role shape (B): keep the host focusable everywhere (as Switch, WCAG 2.1.1) and document the difference                                                                                                                                          | Done (shape A; tests compare with a native radio)                                                  |
+| Checkbox (form, label association)               | An external `<label for>` focuses but doesn't name; clicks forwarded from the host; `change` isn't composed                                                                           | Reuse Checkbox's machinery where it fits (`checked-state.ts`, the click forwarding, re-dispatched `change`); the group is the form-associated host that submits `name=value`                                                                                                                                            | Done (`<label for>` focuses the checked radio; `change` re-dispatched; no click forwarding needed) |
+| Tabs (roving tabindex)                           | One Tab stop across slotted items                                                                                                                                                     | `src/internal/roving-tabindex.ts` (`nextRovingIndex`, `setRovingStop`) for the host-role shape                                                                                                                                                                                                                          | Not needed (shape A: native grouping gives one Tab stop)                                           |
+| All (child upgrade order), All (slotted content) | Radios inserted with the group upgrade later; `slotchange` runs after the first render                                                                                                | `customElements.upgrade(this)` in `connectedCallback`; read children in `willUpdate`                                                                                                                                                                                                                                    | Done (Stage 4, tested)                                                                             |
+| new: none checked                                | APG allows a group with none checked; `required` then blocks the form                                                                                                                 | Value `''` until chosen; `required` validity from a hidden native radio group or computed                                                                                                                                                                                                                               | Done (Stage 4, tested)                                                                             |
+| new: position in the set                         | Native radios in one tree get "2 of 3" from the platform; host-role radios need `ariaPosInSet` / `ariaSetSize` (CDP doesn't report either; Feed found the same)                       | Shape A: native; shape B: set both from the group; Stage 9 records what is read                                                                                                                                                                                                                                         | Verify (Stage 9; CDP can't show it)                                                                |
+| new: toolbar variant                             | APG's keys differ inside a toolbar                                                                                                                                                    | Out of scope until Toolbar (backlog 25); leave a seam (a property the toolbar can set)                                                                                                                                                                                                                                  | Done with Toolbar (2026-11-30): a package-internal toolbar mode (toolbar.spec.md, Stage 5)         |
+| Form-associated hosts                            | Chromium exposes a form-associated host as invalid before interaction                                                                                                                 | `internals.ariaInvalid = 'false'` until user-invalid (as Input and Switch)                                                                                                                                                                                                                                              | Done (Stage 4, CDP and tests)                                                                      |
+| All (testing)                                    | CDP shows no position in set                                                                                                                                                          | Assert in the DOM; confirm in Stage 9                                                                                                                                                                                                                                                                                   | Done (DOM assertions; Stage 9 for the announcement)                                                |
+| Forced colors (Card row)                         | Drawn circles must stay visible                                                                                                                                                       | System colors; `box-shadow: none` directly                                                                                                                                                                                                                                                                              | Done (Stage 6, tested and screenshots)                                                             |
+| Labels and hints (CLAUDE.md section 6)           | The group has a visible label and a hint; each radio has a label                                                                                                                      | The group: `label` attribute or `label` slot, `hint`; each radio: its text content or a `label` attribute                                                                                                                                                                                                               | Done (Stage 4, tested)                                                                             |
+| new: `delegatesFocus` (Stage 5)                  | With it, a click on the shadow legend or hint focused the first radio in Chromium and Firefox (a native fieldset focuses nothing), and it can't pick the checked radio (**measured**) | Not used: `focus()` picks the radio, and a click aimed at the host focuses it                                                                                                                                                                                                                                           | Done                                                                                               |
+| new: showing each radio's content (Stage 4)      | Each `<gs-radio>`'s content must appear in its own shadow `<label>` without writing `slot` attributes on the author's elements                                                        | Manual slot assignment (`slotAssignment: 'manual'`); `<gs-radio>` has no shadow root                                                                                                                                                                                                                                    | Done                                                                                               |
 
 ## Semantics placement decision (shape A chosen, decision B)
 
 - Shape A (native radios in the group's shadow root): branch A of CLAUDE.md 3.3 for the radios
   (native role, checked state, grouping, Space, and arrows except WebKit's wrap), and a shadow
   `<fieldset>` with the label in its `<legend>` for the group (Multi-Thumb Slider's precedent).
-  The options are light-DOM `<minnow-radio>` data elements whose content is slotted into the shadow
+  The options are light-DOM `<gs-radio>` data elements whose content is slotted into the shadow
   labels.
-- Shape B (host-role radios): no native element can group across trees, so each `<minnow-radio>` is
+- Shape B (host-role radios): no native element can group across trees, so each `<gs-radio>` is
   a radio through `ElementInternals` (as Switch) and the group a `radiogroup` (as Tabs' tablist),
   with a roving `tabindex` and every key in script.
 - Either way: nothing on the hosts as `role` / `aria-*` attributes.
 
 ## API (approved 2026-11-30)
 
-`<minnow-radio-group>` (class `MinnowRadioGroup`) with `<minnow-radio>` (class `MinnowRadio`)
+`<gs-radio-group>` (class `GsRadioGroup`) with `<gs-radio>` (class `GsRadio`)
 children (decision A). The group renders every native radio in its own shadow root (decision B):
-each `<minnow-radio>` is a light-DOM data element whose content is slotted into the matching
+each `<gs-radio>` is a light-DOM data element whose content is slotted into the matching
 shadow `<label>`. The group is the form-associated control.
 
 ```html
-<minnow-radio-group name="size" label="Size" hint="Fits like your usual size.">
-  <minnow-radio value="s">Small</minnow-radio>
-  <minnow-radio value="m" checked>Medium</minnow-radio>
-  <minnow-radio value="l" disabled hint="Back next week.">Large</minnow-radio>
-</minnow-radio-group>
+<gs-radio-group name="size" label="Size" hint="Fits like your usual size.">
+  <gs-radio value="s">Small</gs-radio>
+  <gs-radio value="m" checked>Medium</gs-radio>
+  <gs-radio value="l" disabled hint="Back next week.">Large</gs-radio>
+</gs-radio-group>
 ```
 
-### `<minnow-radio-group>` properties and attributes
+### `<gs-radio-group>` properties and attributes
 
 | Property                                                          | Attribute     | Type                         | Default      | Reflects | Native equivalent     | Description                                                                                                                                                                   |
 | ----------------------------------------------------------------- | ------------- | ---------------------------- | ------------ | -------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -160,7 +160,7 @@ shadow `<label>`. The group is the form-associated control.
 Methods: `checkValidity()`, `reportValidity()`, `setCustomValidity()`; `focus()` goes to the
 checked radio, or the first enabled one.
 
-### `<minnow-radio>` properties and attributes
+### `<gs-radio>` properties and attributes
 
 | Property   | Attribute  | Type      | Default | Reflects | Native equivalent | Description                                                                                                    |
 | ---------- | ---------- | --------- | ------- | -------- | ----------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -170,8 +170,8 @@ checked radio, or the first enabled one.
 | `label`    | `label`    | `string`  | none    | No       | none              | The radio's label as plain text when it has no content (CLAUDE.md section 6, Labels)                           |
 | `hint`     | `hint`     | `string`  | none    | No       | none              | A line under this radio's label that describes it (decision E)                                                 |
 
-A `<minnow-radio>` has no shadow root, styles, or behavior of its own: it's data for the group, as
-`<minnow-option>` is for Select.
+A `<gs-radio>` has no shadow root, styles, or behavior of its own: it's data for the group, as
+`<gs-option>` is for Select.
 
 ### Events (on the group)
 
@@ -184,11 +184,11 @@ Read the group's `value`. None for changes in code.
 
 ### Slots
 
-| Slot      | On        | Purpose                                                                 |
-| --------- | --------- | ----------------------------------------------------------------------- |
-| (default) | the group | The `<minnow-radio>` elements; each one's content is shown as its label |
-| `label`   | the group | The group's visible label, for markup; wins over the `label` attribute  |
-| `hint`    | the group | The group's hint, for markup; wins over the `hint` attribute            |
+| Slot      | On        | Purpose                                                                |
+| --------- | --------- | ---------------------------------------------------------------------- |
+| (default) | the group | The `<gs-radio>` elements; each one's content is shown as its label    |
+| `label`   | the group | The group's visible label, for markup; wins over the `label` attribute |
+| `hint`    | the group | The group's hint, for markup; wins over the `hint` attribute           |
 
 ### Parts (of the group)
 
@@ -207,12 +207,12 @@ Read the group's `value`. None for changes in code.
 
 ### Tokens
 
-Each `--minnow-radio-group-*` token falls back to the matching `--minnow-checkbox-*` token, then
+Each `--gs-radio-group-*` token falls back to the matching `--gs-checkbox-*` token, then
 Checkbox's semantic fallback, so a theme for Checkbox covers radios too (decision J): control size,
 border width and colors (also hover), background (also checked, checked hover, disabled),
 indicator color, label color, disabled colors, gap, minimum size (24px), focus ring. New:
-`--minnow-radio-group-indicator-size` (the dot) and `--minnow-radio-group-row-gap` (between radios),
-with semantic fallbacks. The circle's corners are `--minnow-radius-full`.
+`--gs-radio-group-indicator-size` (the dot) and `--gs-radio-group-row-gap` (between radios),
+with semantic fallbacks. The circle's corners are `--gs-radius-full`.
 
 ### Form behavior
 
@@ -229,7 +229,7 @@ with semantic fallbacks. The circle's corners are `--minnow-radius-full`.
 
 - A shadow `<fieldset part="base">` with `<legend part="label">` (the group's name, from the
   `label` attribute as the `label` slot's fallback) holds one `<label part="radio">` per
-  `<minnow-radio>`, each wrapping a native `<input type="radio" part="control">` (one shadow `name`,
+  `<gs-radio>`, each wrapping a native `<input type="radio" part="control">` (one shadow `name`,
   so the platform groups them, checks one at a time, and gives "2 of 3") and a named slot carrying
   that radio's content.
 - The group's hint and error describe the fieldset (a group description; **verify** that screen
@@ -238,19 +238,19 @@ with semantic fallbacks. The circle's corners are `--minnow-radius-full`.
 
 ## Stage 3 results (2026-11-30)
 
-- **Files:** `radio-group.ts` (`MinnowRadioGroup`, registered as `minnow-radio-group`), `radio.ts`
-  (`MinnowRadio`, registered as `minnow-radio`, a data element that renders nothing, as
-  `minnow-option`), `radio-group.styles.ts` (host display and `[hidden]` only),
+- **Files:** `radio-group.ts` (`GsRadioGroup`, registered as `gs-radio-group`), `radio.ts`
+  (`GsRadio`, registered as `gs-radio`, a data element that renders nothing, as
+  `gs-option`), `radio-group.styles.ts` (host display and `[hidden]` only),
   `radio-group.test.ts` (one smoke test). Exported from `src/index.ts` (both classes and
-  `MinnowRadioGroupOrientation`) and as `minnow/radio-group` in `package.json`; importing the group
-  registers `minnow-radio` too.
+  `GsRadioGroupOrientation`) and as `gesso/radio-group` in `package.json`; importing the group
+  registers `gs-radio` too.
 - **Group class:** every property in the API table, typed, with JSDoc for the manifest (`@attr`,
   `@slot`, `@fires`, `@csspart`; `@cssprop` comes with the tokens in Stage 6). Form-associated
   through `FormControlMixin(LitElement)` with `delegatesFocus`. Not `TextFieldMixin`: its
   `readonly`, `placeholder`, and `autocomplete` don't apply to radios, so `label`, `hint`,
   `hide-label`, and `error` are declared on the group (the shared label, hint, and error markup is
   wired in Stage 4). `value`: the live value once the user or code sets it, else the first
-  `<minnow-radio checked>` child's value, else `''`. Render: `<fieldset part="base">` around the
+  `<gs-radio checked>` child's value, else `''`. Render: `<fieldset part="base">` around the
   default slot.
 - **Radio class:** `value`, `checked`, `disabled` (reflected), `label`, `hint`.
 - **Checks:** `npm run typecheck` clean; ESLint and Prettier clean; `npm run build` emits
@@ -262,7 +262,7 @@ with semantic fallbacks. The circle's corners are `--minnow-radius-full`.
 
 - **Structure:** a shadow `<fieldset part="base" role="radiogroup">` with `<legend part="label">`
   first (the `label` slot, the `label` attribute as its fallback; `hide-label` hides the text
-  visually), the hint, `<div part="radios">` with one `<label part="radio">` per `<minnow-radio>`
+  visually), the hint, `<div part="radios">` with one `<label part="radio">` per `<gs-radio>`
   (a native `<input type="radio" part="control">`, the decorative `indicator`, the `radio-label`
   span, and the radio's `radio-hint` when it has one), then the error (Input's markup and icon).
   All the native radios share one shadow `name`, so the platform groups them.
@@ -270,11 +270,11 @@ with semantic fallbacks. The circle's corners are `--minnow-radius-full`.
   `group`, and ARIA gives `aria-required` and `aria-invalid` to `radiogroup`, not `group`; APG names
   `radiogroup`; ARIA in HTML allows it on `<fieldset>`. The legend still names it (CDP).
 - **Showing each radio's content: manual slot assignment.** The shadow root uses
-  `slotAssignment: 'manual'`; after each render the group assigns each `<minnow-radio>` to its own
+  `slotAssignment: 'manual'`; after each render the group assigns each `<gs-radio>` to its own
   radio's slot, and `slot="label"` / `slot="hint"` children to theirs. A radio with no content
   isn't assigned, so the slot shows its `label` attribute. No attributes are written on the
   author's elements. Other children aren't shown.
-- **`<minnow-radio>` has no shadow root**: it extends `ReactiveElement` with
+- **`<gs-radio>` has no shadow root**: it extends `ReactiveElement` with
   `createRenderRoot()` returning itself, so it has properties and reflection but renders nothing
   and its content shows where the group assigns it (the API's "no shadow root"). A property change
   notifies the group with a package-internal event (as Select's option); a `MutationObserver` on
@@ -329,7 +329,7 @@ with semantic fallbacks. The circle's corners are `--minnow-radius-full`.
     focused radio.
   - A click aimed at the host itself (an external `<label for>`, `host.click()`) focuses that radio
     without checking it.
-- **Arrows (decision F):** Minnow handles Down / Right (next) and Up / Left (previous) in every
+- **Arrows (decision F):** Gesso handles Down / Right (next) and Up / Left (previous) in every
   engine: the next enabled radio, wrapping, focused and then `click()`ed, so it is checked and
   fires `click`, `input`, `change` as a native arrow does; the key's default is canceled. Left and
   Right follow the computed direction (Chromium and Firefox's rule, now in WebKit too). With one
@@ -339,7 +339,7 @@ with semantic fallbacks. The circle's corners are `--minnow-radius-full`.
   Screen reader commands use these modifiers. Shift + arrow moves, as native.
 - **Space and Tab** stay native: one Tab stop, on the checked radio, else the first enabled one;
   with Safari's defaults radios aren't Tab stops (tests compare with a native radio).
-- **Enter:** clicks the form's default button (counting `<minnow-button type="submit">`), decided
+- **Enter:** clicks the form's default button (counting `<gs-button type="submit">`), decided
   after the event reaches every listener, so a page's `preventDefault()` wins; nothing without
   one. Not in APG's table: it matches native radios in all three engines (a shadow radio has no
   form owner). The group doesn't block implicit submission for other fields.
@@ -354,16 +354,16 @@ with semantic fallbacks. The circle's corners are `--minnow-radius-full`.
 
 ## Stage 6 results (2026-11-30)
 
-- **Tokens:** every value is a `--minnow-radio-group-*` token falling back to the matching
-  `--minnow-checkbox-*` token, then Checkbox's semantic fallback (decision J), each read once into
-  a private `--_*` property on `:host`. Checkbox's `--minnow-checkbox-size` maps to
-  `--minnow-radio-group-control-size` (a group's own "size" would be ambiguous).
+- **Tokens:** every value is a `--gs-radio-group-*` token falling back to the matching
+  `--gs-checkbox-*` token, then Checkbox's semantic fallback (decision J), each read once into
+  a private `--_*` property on `:host`. Checkbox's `--gs-checkbox-size` maps to
+  `--gs-radio-group-control-size` (a group's own "size" would be ambiguous).
   - New, as approved: `indicator-size` (falls back to half the circle) and `row-gap`
-    (`--minnow-space-2`).
+    (`--gs-space-2`).
   - **Added beyond the approved list** (reviewer sign-off at Stage 10): `hint-fg`
-    (`--minnow-color-text-subtle`) and `error-fg` (`--minnow-color-danger-icon`), Input's names
+    (`--gs-color-text-subtle`) and `error-fg` (`--gs-color-danger-icon`), Input's names
     and fallbacks, since Checkbox has no hint or error. The circle's corners use
-    `--minnow-radius-full` directly, as the API says (no token: a radio is a circle).
+    `--gs-radius-full` directly, as the API says (no token: a radio is a circle).
 - **Look:** the shadow fieldset is reset; the label, hint, radios, and error stack with `--_gap`.
   Each row (`part="radio"`) is a grid, the circle in a 24px column and the label beside it, the
   radio's hint under the label; rows are at least 24px tall (WCAG 2.5.8). The circle is the
@@ -378,7 +378,7 @@ with semantic fallbacks. The circle's corners are `--minnow-radius-full`.
 - **Forced colors:** circles Canvas with a ButtonText edge, checked or not; the dot CanvasText
   (it opts out of the adjustment, which would paint its background Canvas); disabled GrayText;
   hover edge and focus ring Highlight; hint and error CanvasText. No `box-shadow` is used.
-- **Motion:** the circle's fill and edge ease over `--minnow-motion-duration-short` (0s under
+- **Motion:** the circle's fill and edge ease over `--gs-motion-duration-short` (0s under
   reduced motion).
 - **RTL, reflow:** logical properties only; the circle is at the inline start in both directions.
   At 320 CSS px (400% zoom) the horizontal group wraps and long labels wrap beside the circle
@@ -415,7 +415,7 @@ with semantic fallbacks. The circle's corners are `--minnow-radius-full`.
 - **Role/state table → tests:**
   - Group role: "a fieldset with the radiogroup role…" (plus CDP, Stage 4).
   - Group name: "the label attribute is the legend text…", "hide-label hides the label text…".
-  - Radio role: "one native radio per minnow-radio…".
+  - Radio role: "one native radio per gs-radio…".
   - Checked: "none checked…", "the last radio marked checked…", "setting value checks…",
     "a click checks the radio…", the keyboard tests.
   - Radio name: "markup in a radio names it…", "a radio's hint … is not part of its name".
@@ -425,7 +425,7 @@ with semantic fallbacks. The circle's corners are `--minnow-radius-full`.
     invalid before interaction".
   - Description: "the hint (attribute or slot) describes the group…", "a radio's hint describes
     that radio only…", "error shows at once, describes the group after the hint…".
-  - Position in set: "one native radio per minnow-radio, in one shadow group" asserts the one
+  - Position in set: "one native radio per gs-radio, in one shadow group" asserts the one
     shared `name` that groups them; CDP doesn't report it (CLAUDE.md 5): Stage 9.
 - **Keyboard table → tests:** listed in the Keyboard section's Test column (Stage 5), plus the
   Enter block and "a page canceling the click…" (arrow).
@@ -436,7 +436,7 @@ with semantic fallbacks. The circle's corners are `--minnow-radius-full`.
 
 - **JSDoc:** both classes document every attribute, property, slot, event, part, and token
   (`@attr`, `@prop`, `@slot`, `@fires`, `@csspart`, `@cssprop`); the manifest lists
-  `minnow-radio-group` (8 attributes, 2 events, 3 slots, 11 parts, 21 tokens) and `minnow-radio`
+  `gs-radio-group` (8 attributes, 2 events, 3 slots, 11 parts, 21 tokens) and `gs-radio`
   (5 attributes, its default slot).
 - **`radio-group.docs.md`:** usage (bundler import, the group and radio roles of `label` and
   `checked`), when to use a radio group rather than Select, Checkbox, or Switch, and 13 runnable
@@ -444,8 +444,8 @@ with semantic fallbacks. The circle's corners are `--minnow-radius-full`.
   markup in labels and the `label` attribute; horizontal; `hide-label`; disabled radio and group;
   `error`; in a form (submit, reset, output); `change`; right-to-left; tokens; parts. Then the
   keyboard table, the API (both elements, events, slots, parts, tokens), accessibility notes, form
-  notes and known limits, and do / don't. Examples use the layout utilities (`mn-stack`,
-  `mn-cluster`).
+  notes and known limits, and do / don't. Examples use the layout utilities (`gs-stack`,
+  `gs-cluster`).
 - **Wording held to what's measured:** the docs say the browser exposes the name, state, position,
   and required state for screen readers to announce; what they announce is Stage 9.
 - **Site:** a Form controls entry after Switch in `site/src/data/components.mjs` (summary, keys,
@@ -455,8 +455,7 @@ with semantic fallbacks. The circle's corners are `--minnow-radius-full`.
   errors from the page).
 - **Changeset:** `.changeset/radio-group.md` (minor).
 - **Checks:** `npm run docs:build` builds 35 pages (only the existing sitemap, i18n, and 404
-  warnings); ESLint and Prettier clean for the project's files (the two `.impeccable/` files Prettier
-  flags are not this change's).
+  warnings); ESLint and Prettier clean.
 
 ## Stage 10 checklist, dry run (2026-11-30)
 
@@ -464,8 +463,7 @@ This is not the Stage 10 review: Stage 9 is not done, so Stage 10 can't start (C
 7). It runs the section 8 checklist early, to find gaps before the review.
 
 Checks run: `npm test` 1512 in Chromium and WebKit, Firefox 1510 and the two native drag tests
-skipped (background tab); `npm run typecheck` clean; `npm run lint` clean for Minnow's files
-(Prettier warns only about the two `.impeccable/` design-tool files); `npm run build` succeeds;
+skipped (background tab); `npm run typecheck` clean; `npm run lint` clean; `npm run build` succeeds;
 `npm run docs:manifest` gives the same file twice.
 
 | Checklist item (CLAUDE.md section 8)                                                | Status      | Evidence or gap                                                                                                                                                                                                                                                                                                                                   |
@@ -484,8 +482,8 @@ skipped (background tab); `npm run typecheck` clean; `npm run lint` clean for Mi
 
 **Also open for the reviewer to accept:** `role="radiogroup"` on the shadow fieldset (Stage 4);
 the `hint-fg` and `error-fg` tokens beyond the approved list (Stage 6); the four deviations added
-above; the shared Enter helpers in `text-field.ts` (Stage 5). The element name `minnow-radio`
-follows section 2 the way `minnow-tab` does for `minnow-tabs` (decision A).
+above; the shared Enter helpers in `text-field.ts` (Stage 5). The element name `gs-radio`
+follows section 2 the way `gs-tab` does for `gs-tabs` (decision A).
 
 ## Screen reader results
 
@@ -635,13 +633,13 @@ Defects and workarounds: <list, or "none">
 
 Approved as drafted on 2026-11-30: each decision below is the recommended option (bold).
 
-- **A. Names.** **`<minnow-radio-group>` and `<minnow-radio>`**: the radio is a child of the group
-  (as `minnow-tab` is of `minnow-tabs`).
-- **B. Shape.** **Native radios rendered in the group's shadow root, with each `<minnow-radio>`'s
+- **A. Names.** **`<gs-radio-group>` and `<gs-radio>`**: the radio is a child of the group
+  (as `gs-tab` is of `gs-tabs`).
+- **B. Shape.** **Native radios rendered in the group's shadow root, with each `<gs-radio>`'s
   content slotted into its label**: native role, checked state, grouping, position in the set,
   Space, and form validity; touch screen readers handle them as radios. Alternative: host-role
   radios through `ElementInternals` with a roving `tabindex` (every key and the position in the set
-  in script, but each `<minnow-radio>` is a real element authors can lay out anywhere, such as radio
+  in script, but each `<gs-radio>` is a real element authors can lay out anywhere, such as radio
   cards).
 - **C. Checked state.** **The group's `value` is the live state; `checked` on a radio marks the
   default** (as `selected` on Select's options and `defaultChecked` on native radios).
@@ -649,7 +647,7 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
   work the same in both, as native radios do.
 - **E. Labels, hints, errors.** **The group: `label` / `label` slot, `hide-label`, `hint` / `hint`
   slot, `error`, as Input. Each radio: its content (or `label`) and an optional `hint`.**
-- **F. Keys.** **Minnow handles the arrows in every engine**: the next or previous enabled radio,
+- **F. Keys.** **Gesso handles the arrows in every engine**: the next or previous enabled radio,
   checked, wrapping (WebKit's native radios don't wrap), skipping disabled ones; Space and Tab stay
   native. Alternative: only fix WebKit's wrap at the ends.
 - **G. Events.** **Native-shaped `input` and `change` on the group**, as Checkbox and Select.

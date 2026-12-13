@@ -8,15 +8,15 @@ import {
   setRovingStop,
 } from '../../internal/roving-tabindex.js';
 import { TypeAhead } from '../../internal/type-ahead.js';
-import { MinnowMenuItem, barPlacement } from '../menu-button/menu-item.js';
-import { MinnowMenu, menuControl } from './menu.js';
+import { GsMenuItem, barPlacement } from '../menu-button/menu-item.js';
+import { GsMenu, menuControl } from './menu.js';
 import { styles } from './menubar.styles.js';
 import '../menu-button/menu-group.js';
 
-export { MinnowMenu };
+export { GsMenu };
 
 /** A row (menus open below) or a column (menus open to the side). */
-export type MinnowMenubarOrientation = 'horizontal' | 'vertical';
+export type GsMenubarOrientation = 'horizontal' | 'vertical';
 
 /**
  * Sets the host's role. A module function rather than an assignment in the class, which the
@@ -28,34 +28,34 @@ function setMenubarRole(internals: ElementInternals): void {
 
 /**
  * A persistent row of menu items, like a desktop application's menu bar, whose items open menus
- * (`<minnow-menu>`, each the next sibling of its item) and submenus. Implements the WAI-ARIA APG
- * Menu and Menubar pattern with Menu Button's `<minnow-menu-item>` and `<minnow-menu-group>`
+ * (`<gs-menu>`, each the next sibling of its item) and submenus. Implements the WAI-ARIA APG
+ * Menu and Menubar pattern with Menu Button's `<gs-menu-item>` and `<gs-menu-group>`
  * (menubar.spec.md).
  *
  * @summary Menubar. Spec: src/components/menubar/menubar.spec.md
  *
- * @slot - `minnow-menu-item` elements, each optionally followed by its `minnow-menu`.
+ * @slot - `gs-menu-item` elements, each optionally followed by its `gs-menu`.
  *
  * @attr {string} label - The menubar's name, when there's no visible label to point at.
  * @attr {string} labelledby - ID of a visible label in the menubar's tree; wins over `label`.
  * @attr {'horizontal' | 'vertical'} orientation - A row (menus open below) or a column (menus open to the side). Default `horizontal`.
  *
- * @fires {CustomEvent<MinnowMenuSelectEventDetail>} minnow-select - An item that isn't a parent was activated, once its `checked` has changed. `detail: { item, value, checked }`.
+ * @fires {CustomEvent<GsMenuSelectEventDetail>} gs-select - An item that isn't a parent was activated, once its `checked` has changed. `detail: { item, value, checked }`.
  *
  * @csspart base - The row (or column) of items.
  *
- * Menus and items read Menu Button's `--minnow-menu-*` tokens (see `<minnow-menu>`), so one theme covers both.
+ * Menus and items read Menu Button's `--gs-menu-*` tokens (see `<gs-menu>`), so one theme covers both.
  *
- * @cssprop --minnow-menubar-bg - The bar's background. Falls back to `--minnow-color-surface`.
- * @cssprop --minnow-menubar-gap - Space between the bar's items. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-menubar-padding - Space inside the bar's border. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-menubar-border-color - The bar's border. Falls back to `--minnow-color-border`.
- * @cssprop --minnow-menubar-border-width - The bar's border width. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-menubar-radius - The bar's corners. Falls back to `--minnow-radius-box`.
- * @cssprop --minnow-menubar-item-bg-open - An item whose menu is open, while focus is in that menu. Falls back to `--minnow-color-surface-hover`.
+ * @cssprop --gs-menubar-bg - The bar's background. Falls back to `--gs-color-surface`.
+ * @cssprop --gs-menubar-gap - Space between the bar's items. Falls back to `--gs-space-1`.
+ * @cssprop --gs-menubar-padding - Space inside the bar's border. Falls back to `--gs-space-1`.
+ * @cssprop --gs-menubar-border-color - The bar's border. Falls back to `--gs-color-border`.
+ * @cssprop --gs-menubar-border-width - The bar's border width. Falls back to `--gs-border-width`.
+ * @cssprop --gs-menubar-radius - The bar's corners. Falls back to `--gs-radius-box`.
+ * @cssprop --gs-menubar-item-bg-open - An item whose menu is open, while focus is in that menu. Falls back to `--gs-color-surface-hover`.
  */
-@customElement('minnow-menubar')
-export class MinnowMenubar extends LitElement {
+@customElement('gs-menubar')
+export class GsMenubar extends LitElement {
   static override styles = styles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -67,7 +67,7 @@ export class MinnowMenubar extends LitElement {
   @property() labelledby?: string;
 
   /** A row (menus open below) or a column (menus open to the side) (decision C). */
-  @property({ reflect: true }) orientation: MinnowMenubarOrientation = 'horizontal';
+  @property({ reflect: true }) orientation: GsMenubarOrientation = 'horizontal';
 
   constructor() {
     super();
@@ -76,12 +76,12 @@ export class MinnowMenubar extends LitElement {
 
   /** Items and menus come and go: each menu finds its parent item again; the roving stop too. */
   private readonly observer = new MutationObserver(() => {
-    for (const menu of this.querySelectorAll('minnow-menu')) menu.requestUpdate();
+    for (const menu of this.querySelectorAll('gs-menu')) menu.requestUpdate();
     this.syncTabindex();
   });
 
   /** The menubar item holding the Tab stop: the one that last had focus (decision K). */
-  private stopItem: MinnowMenuItem | null = null;
+  private stopItem: GsMenuItem | null = null;
 
   /** Set while Space activates a checkbox or radio item, which keeps the menu open (APG). */
   private keepOpen = false;
@@ -135,10 +135,8 @@ export class MinnowMenubar extends LitElement {
   }
 
   /** The menubar's own items, in order. */
-  get items(): MinnowMenuItem[] {
-    return [...this.children].filter(
-      (c): c is MinnowMenuItem => c instanceof MinnowMenuItem && !c.hidden,
-    );
+  get items(): GsMenuItem[] {
+    return [...this.children].filter((c): c is GsMenuItem => c instanceof GsMenuItem && !c.hidden);
   }
 
   /**
@@ -151,7 +149,7 @@ export class MinnowMenubar extends LitElement {
     setRovingStop(items, this.stopItem ?? undefined);
     const placement = this.orientation === 'vertical' ? 'column' : 'row';
     for (const item of items) item[barPlacement](placement);
-    for (const item of this.querySelectorAll<MinnowMenuItem>('minnow-menu minnow-menu-item')) {
+    for (const item of this.querySelectorAll<GsMenuItem>('gs-menu gs-menu-item')) {
       item[barPlacement](null);
       if (item.getAttribute('tabindex') !== '-1') item.setAttribute('tabindex', '-1');
     }
@@ -159,33 +157,33 @@ export class MinnowMenubar extends LitElement {
 
   // ---- Structure ----
 
-  /** The menu an item opens: its next sibling, when that's a `minnow-menu` (decision A). */
-  private menuOf(item: MinnowMenuItem): MinnowMenu | null {
+  /** The menu an item opens: its next sibling, when that's a `gs-menu` (decision A). */
+  private menuOf(item: GsMenuItem): GsMenu | null {
     const next = item.nextElementSibling;
-    return next instanceof MinnowMenu ? next : null;
+    return next instanceof GsMenu ? next : null;
   }
 
   /** The menu or menubar an item belongs to (a group's items belong to the group's menu). */
-  private containerOf(item: Element): MinnowMenu | MinnowMenubar | null {
-    const container = item.parentElement?.closest('minnow-menu, minnow-menubar');
-    if (container instanceof MinnowMenu) return container;
+  private containerOf(item: Element): GsMenu | GsMenubar | null {
+    const container = item.parentElement?.closest('gs-menu, gs-menubar');
+    if (container instanceof GsMenu) return container;
     return container === this ? this : null;
   }
 
   /** The items of a menu or of the menubar, in order (not those of its submenus). */
-  private itemsOf(container: Element): MinnowMenuItem[] {
+  private itemsOf(container: Element): GsMenuItem[] {
     if (container === this) return this.items;
-    return [...container.querySelectorAll('minnow-menu-item')].filter(
+    return [...container.querySelectorAll('gs-menu-item')].filter(
       (item) => !item.hidden && this.containerOf(item) === container,
     );
   }
 
   /** The menubar item an item is under (itself, for a menubar item). */
-  private topItemOf(item: MinnowMenuItem): MinnowMenuItem {
+  private topItemOf(item: GsMenuItem): GsMenuItem {
     let current = item;
-    for (let container = this.containerOf(current); container instanceof MinnowMenu;) {
+    for (let container = this.containerOf(current); container instanceof GsMenu;) {
       const trigger = container.previousElementSibling;
-      if (!(trigger instanceof MinnowMenuItem)) break;
+      if (!(trigger instanceof GsMenuItem)) break;
       current = trigger;
       container = this.containerOf(current);
     }
@@ -193,24 +191,23 @@ export class MinnowMenubar extends LitElement {
   }
 
   /** The item an event is aimed at, if it's one of this menubar's items. */
-  private itemFromEvent(event: Event): MinnowMenuItem | null {
+  private itemFromEvent(event: Event): GsMenuItem | null {
     for (const node of event.composedPath()) {
       if (node === this) return null;
-      if (node instanceof MinnowMenuItem)
-        return node.closest('minnow-menubar') === this ? node : null;
+      if (node instanceof GsMenuItem) return node.closest('gs-menubar') === this ? node : null;
     }
     return null;
   }
 
   /** The open menus, outermost first. */
-  private get openMenus(): MinnowMenu[] {
-    return [...this.querySelectorAll('minnow-menu')].filter((menu) => menu.open);
+  private get openMenus(): GsMenu[] {
+    return [...this.querySelectorAll('gs-menu')].filter((menu) => menu.open);
   }
 
   // ---- Opening and closing (user actions) ----
 
   /** Opens `item`'s menu as a user action; focuses its first or last item, or none. */
-  private openMenu(item: MinnowMenuItem, focus: 'first' | 'last' | 'none'): boolean {
+  private openMenu(item: GsMenuItem, focus: 'first' | 'last' | 'none'): boolean {
     const menu = this.menuOf(item);
     if (!menu || item.disabled) return false;
     if (!menu.open && !menu[menuControl](true)) return false;
@@ -227,7 +224,7 @@ export class MinnowMenubar extends LitElement {
   }
 
   /** Closes the open submenus of `container` other than `keep`'s. */
-  private closeSubmenusOf(container: Element, keep: MinnowMenuItem | null): void {
+  private closeSubmenusOf(container: Element, keep: GsMenuItem | null): void {
     for (const other of this.itemsOf(container)) {
       const menu = this.menuOf(other);
       if (menu?.open && other !== keep) menu[menuControl](false);
@@ -267,10 +264,10 @@ export class MinnowMenubar extends LitElement {
     const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
     const back = rtl ? 'ArrowRight' : 'ArrowLeft';
     if (container === this) this.handleBarKey(event, item, forward);
-    else this.handleMenuKey(event, item, container as MinnowMenu, forward, back);
+    else this.handleMenuKey(event, item, container as GsMenu, forward, back);
   };
 
-  private handleBarKey(event: KeyboardEvent, item: MinnowMenuItem, forward: string): void {
+  private handleBarKey(event: KeyboardEvent, item: GsMenuItem, forward: string): void {
     const items = this.items;
     const vertical = this.orientation === 'vertical';
     const target = nextRovingIndex(event.key, items.indexOf(item), items.length, {
@@ -319,7 +316,7 @@ export class MinnowMenubar extends LitElement {
   }
 
   /** Closes every open menu except `item`'s own. */
-  private closeOthers(item: MinnowMenuItem): void {
+  private closeOthers(item: GsMenuItem): void {
     for (const menu of this.openMenus.reverse()) {
       if (menu !== this.menuOf(item)) menu[menuControl](false);
     }
@@ -327,8 +324,8 @@ export class MinnowMenubar extends LitElement {
 
   private handleMenuKey(
     event: KeyboardEvent,
-    item: MinnowMenuItem,
-    menu: MinnowMenu,
+    item: GsMenuItem,
+    menu: GsMenu,
     forward: string,
     back: string,
   ): void {
@@ -344,7 +341,7 @@ export class MinnowMenubar extends LitElement {
     const parent = this.menuOf(item) !== null;
     const horizontalBar = this.orientation === 'horizontal';
     const trigger = menu.previousElementSibling;
-    const topLevel = trigger instanceof MinnowMenuItem && this.containerOf(trigger) === this;
+    const topLevel = trigger instanceof GsMenuItem && this.containerOf(trigger) === this;
     switch (event.key) {
       case forward:
         event.preventDefault();
@@ -377,7 +374,7 @@ export class MinnowMenubar extends LitElement {
   }
 
   /** Right / Left out of a menu in a horizontal menubar: the neighboring menubar item. */
-  private moveFromMenu(item: MinnowMenuItem, step: 1 | -1): void {
+  private moveFromMenu(item: GsMenuItem, step: 1 | -1): void {
     const items = this.items;
     const top = this.topItemOf(item);
     const index = items.indexOf(top);
@@ -386,7 +383,7 @@ export class MinnowMenubar extends LitElement {
   }
 
   /** Enter or Space on an item: a `click`, so per-item listeners work (as Menu Button). */
-  private activateByKey(item: MinnowMenuItem, space: boolean): void {
+  private activateByKey(item: GsMenuItem, space: boolean): void {
     this.keepOpen = space && (item.type === 'checkbox' || item.type === 'radio');
     try {
       item.click();
@@ -395,7 +392,7 @@ export class MinnowMenubar extends LitElement {
     }
   }
 
-  private typeAheadIn(event: KeyboardEvent, container: Element, item: MinnowMenuItem): void {
+  private typeAheadIn(event: KeyboardEvent, container: Element, item: GsMenuItem): void {
     if (!TypeAhead.isTypeAheadKey(event)) return;
     if (this.typeAheadContainer !== container) {
       this.typeAhead.reset();
@@ -465,7 +462,7 @@ export class MinnowMenubar extends LitElement {
       this.openMenu(item, 'none');
       return;
     }
-    if (!(container as MinnowMenu).open) return;
+    if (!(container as GsMenu).open) return;
     if (deepActiveElement() !== item) item.focus();
     this.closeSubmenusOf(container, item);
     if (this.menuOf(item) && !this.menuOf(item)?.open) this.openMenu(item, 'none');
@@ -474,7 +471,7 @@ export class MinnowMenubar extends LitElement {
   /** Pressing a menu's padding, a separator, or a group label doesn't move focus away. */
   private readonly handleMousedown = (event: MouseEvent): void => {
     const path = event.composedPath();
-    if (path.some((n) => n instanceof MinnowMenu) && !this.itemFromEvent(event)) {
+    if (path.some((n) => n instanceof GsMenu) && !this.itemFromEvent(event)) {
       event.preventDefault();
     }
   };
@@ -504,7 +501,7 @@ export class MinnowMenubar extends LitElement {
 
   /** Closes every open menu, without events (decision L). */
   closeAll(): void {
-    for (const menu of [...this.querySelectorAll('minnow-menu')].reverse()) menu.hide();
+    for (const menu of [...this.querySelectorAll('gs-menu')].reverse()) menu.hide();
   }
 
   override render() {
@@ -514,6 +511,6 @@ export class MinnowMenubar extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-menubar': MinnowMenubar;
+    'gs-menubar': GsMenubar;
   }
 }

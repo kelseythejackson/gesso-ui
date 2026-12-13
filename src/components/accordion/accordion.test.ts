@@ -1,12 +1,12 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys } from '@web/test-runner-commands';
-import { MinnowAccordion } from './accordion.js';
-import { MinnowAccordionItem } from './accordion-item.js';
-import { MinnowDisclosure } from '../disclosure/disclosure.js';
+import { GsAccordion } from './accordion.js';
+import { GsAccordionItem } from './accordion-item.js';
+import { GsDisclosure } from '../disclosure/disclosure.js';
 import { resetVariantWarnings } from '../../internal/variant.js';
 
-type Item = MinnowAccordionItem;
+type Item = GsAccordionItem;
 
 const shadow = (el: Element, selector: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(selector);
@@ -17,55 +17,53 @@ const content = (item: Item) => shadow(item, '[part="content"]')!;
 /** Lets the accordion's MutationObserver run and any render it causes finish. */
 async function settle(...els: Element[]): Promise<void> {
   await new Promise((r) => setTimeout(r));
-  await Promise.all(els.map((el) => (el as MinnowAccordion | Item).updateComplete));
+  await Promise.all(els.map((el) => (el as GsAccordion | Item).updateComplete));
 }
 
 /** Records open-contract events from every item, in order, as "index:type". */
-function recordEvents(el: MinnowAccordion): string[] {
+function recordEvents(el: GsAccordion): string[] {
   const log: string[] = [];
-  const items = [...el.querySelectorAll('minnow-accordion-item')];
-  for (const type of ['minnow-before-open', 'minnow-open', 'minnow-before-close', 'minnow-close']) {
+  const items = [...el.querySelectorAll('gs-accordion-item')];
+  for (const type of ['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close']) {
     el.addEventListener(type, (e) => log.push(`${items.indexOf(e.target as Item)}:${type}`));
   }
   return log;
 }
 
 const threeItems = (attrs = '') => `
-  <minnow-accordion ${attrs}>
-    <minnow-accordion-item><span slot="summary">Shipping</span><p>Ships in 2–3 days.</p></minnow-accordion-item>
-    <minnow-accordion-item><span slot="summary">Returns</span><p>Free returns. <a href="#r">Policy</a></p></minnow-accordion-item>
-    <minnow-accordion-item><span slot="summary">Warranty</span><p>Two years.</p></minnow-accordion-item>
-  </minnow-accordion>`;
+  <gs-accordion ${attrs}>
+    <gs-accordion-item><span slot="summary">Shipping</span><p>Ships in 2–3 days.</p></gs-accordion-item>
+    <gs-accordion-item><span slot="summary">Returns</span><p>Free returns. <a href="#r">Policy</a></p></gs-accordion-item>
+    <gs-accordion-item><span slot="summary">Warranty</span><p>Two years.</p></gs-accordion-item>
+  </gs-accordion>`;
 
-async function accordion(attrs = ''): Promise<{ el: MinnowAccordion; items: Item[] }> {
+async function accordion(attrs = ''): Promise<{ el: GsAccordion; items: Item[] }> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = threeItems(attrs);
-  const el = wrapper.querySelector('minnow-accordion')!;
-  const items = [...el.querySelectorAll('minnow-accordion-item')];
+  const el = wrapper.querySelector('gs-accordion')!;
+  const items = [...el.querySelectorAll('gs-accordion-item')];
   await settle(el, ...items);
   return { el, items };
 }
 
-describe('minnow-accordion (scaffold)', () => {
+describe('gs-accordion (scaffold)', () => {
   it('registers both elements and has the approved defaults', async () => {
-    const el = await fixture<MinnowAccordion>(html`
-      <minnow-accordion>
-        <minnow-accordion-item>
+    const el = await fixture<GsAccordion>(html`
+      <gs-accordion>
+        <gs-accordion-item>
           <span slot="summary">Shipping</span>
           <p>Ships in 2–3 days.</p>
-        </minnow-accordion-item>
-      </minnow-accordion>
+        </gs-accordion-item>
+      </gs-accordion>
     `);
-    const item = el.querySelector('minnow-accordion-item')!;
+    const item = el.querySelector('gs-accordion-item')!;
     await item.updateComplete;
 
-    await expect(customElements.get('minnow-accordion') === MinnowAccordion).to.equal(true);
-    await expect(customElements.get('minnow-accordion-item') === MinnowAccordionItem).to.equal(
-      true,
-    );
-    expect(el).to.be.instanceOf(MinnowAccordion);
+    await expect(customElements.get('gs-accordion') === GsAccordion).to.equal(true);
+    await expect(customElements.get('gs-accordion-item') === GsAccordionItem).to.equal(true);
+    expect(el).to.be.instanceOf(GsAccordion);
     // Decision A: an item is a disclosure, with all of its API.
-    expect(item).to.be.instanceOf(MinnowDisclosure);
+    expect(item).to.be.instanceOf(GsDisclosure);
     await expect(el.shadowRoot !== null && item.shadowRoot !== null).to.equal(true);
 
     await expect(el.headingLevel).to.equal(3);
@@ -81,8 +79,8 @@ describe('minnow-accordion (scaffold)', () => {
   });
 
   it('reads its attributes and reflects exclusive and regions', async () => {
-    const el = await fixture<MinnowAccordion>(html`
-      <minnow-accordion heading-level="2" exclusive regions></minnow-accordion>
+    const el = await fixture<GsAccordion>(html`
+      <gs-accordion heading-level="2" exclusive regions></gs-accordion>
     `);
     await expect(el.headingLevel).to.equal(2);
     await expect(el.exclusive && el.regions).to.equal(true);
@@ -94,21 +92,21 @@ describe('minnow-accordion (scaffold)', () => {
   });
 
   it('adds heading-level and region to Disclosure, unset by default', async () => {
-    const plain = await fixture<MinnowDisclosure>(
-      html`<minnow-disclosure><span slot="summary">More</span></minnow-disclosure>`,
+    const plain = await fixture<GsDisclosure>(
+      html`<gs-disclosure><span slot="summary">More</span></gs-disclosure>`,
     );
     await expect(plain.headingLevel === undefined).to.equal(true);
     await expect(plain.region).to.equal(false);
 
-    const set = await fixture<MinnowDisclosure>(
-      html`<minnow-disclosure heading-level="4" region></minnow-disclosure>`,
+    const set = await fixture<GsDisclosure>(
+      html`<gs-disclosure heading-level="4" region></gs-disclosure>`,
     );
     await expect(set.headingLevel).to.equal(4);
     await expect(set.region).to.equal(true);
   });
 });
 
-describe('minnow-accordion semantics', () => {
+describe('gs-accordion semantics', () => {
   it("wraps each header button in a native h3, as the heading's only element", async () => {
     const { items } = await accordion();
     for (const item of items) {
@@ -147,7 +145,7 @@ describe('minnow-accordion semantics', () => {
 
   it('gives items added later the heading level', async () => {
     const { el } = await accordion('heading-level="2"');
-    const added = document.createElement('minnow-accordion-item');
+    const added = document.createElement('gs-accordion-item');
     added.innerHTML = '<span slot="summary">Added</span><p>Late.</p>';
     el.append(added);
     await settle(el, added);
@@ -157,12 +155,12 @@ describe('minnow-accordion semantics', () => {
   it('renders no heading on a plain disclosure unless heading-level is set, and ignores invalid levels', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`
       <div>
-        <minnow-disclosure><span slot="summary">A</span></minnow-disclosure>
-        <minnow-disclosure heading-level="4"><span slot="summary">B</span></minnow-disclosure>
-        <minnow-disclosure heading-level="7"><span slot="summary">C</span></minnow-disclosure>
+        <gs-disclosure><span slot="summary">A</span></gs-disclosure>
+        <gs-disclosure heading-level="4"><span slot="summary">B</span></gs-disclosure>
+        <gs-disclosure heading-level="7"><span slot="summary">C</span></gs-disclosure>
       </div>
     `);
-    const [a, b, c] = wrapper.querySelectorAll('minnow-disclosure');
+    const [a, b, c] = wrapper.querySelectorAll('gs-disclosure');
     await Promise.all([a, b, c].map((d) => d.updateComplete));
     await expect(shadow(a, '[part="heading"]') === null).to.equal(true);
     await expect(shadow(b, '[part="heading"]')!.localName).to.equal('h4');
@@ -225,7 +223,7 @@ describe('minnow-accordion semantics', () => {
   });
 });
 
-describe('minnow-accordion exclusive mode', () => {
+describe('gs-accordion exclusive mode', () => {
   it('lets several panels open when not exclusive', async () => {
     const { items } = await accordion();
     button(items[0]).click();
@@ -233,25 +231,25 @@ describe('minnow-accordion exclusive mode', () => {
     await expect(items.map((i) => String(i.open)).join()).to.equal('true,false,true');
   });
 
-  it('closes the open item when the user opens another; it fires minnow-close only', async () => {
+  it('closes the open item when the user opens another; it fires gs-close only', async () => {
     const { el, items } = await accordion('exclusive');
     button(items[0]).click();
     const log = recordEvents(el);
     button(items[1]).click();
 
     await expect(items.map((i) => String(i.open)).join()).to.equal('false,true,false');
-    await expect(log.join()).to.equal('1:minnow-before-open,1:minnow-open,0:minnow-close');
+    await expect(log.join()).to.equal('1:gs-before-open,1:gs-open,0:gs-close');
     await expect(button(items[0]).getAttribute('aria-expanded')).to.equal('false');
   });
 
   it("leaves the open item alone when the user's open is canceled", async () => {
     const { el, items } = await accordion('exclusive');
     button(items[0]).click();
-    items[1].addEventListener('minnow-before-open', (e) => e.preventDefault());
+    items[1].addEventListener('gs-before-open', (e) => e.preventDefault());
     const log = recordEvents(el);
     button(items[1]).click();
     await expect(items.map((i) => String(i.open)).join()).to.equal('true,false,false');
-    await expect(log.join()).to.equal('1:minnow-before-open');
+    await expect(log.join()).to.equal('1:gs-before-open');
   });
 
   it('closing the open item leaves the accordion with none open', async () => {
@@ -275,13 +273,13 @@ describe('minnow-accordion exclusive mode', () => {
   it('keeps the first open item when markup, or turning exclusive on, finds several open', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `
-      <minnow-accordion exclusive>
-        <minnow-accordion-item><span slot="summary">A</span></minnow-accordion-item>
-        <minnow-accordion-item open><span slot="summary">B</span></minnow-accordion-item>
-        <minnow-accordion-item open><span slot="summary">C</span></minnow-accordion-item>
-      </minnow-accordion>`;
-    const el = wrapper.querySelector('minnow-accordion')!;
-    const items = [...el.querySelectorAll('minnow-accordion-item')];
+      <gs-accordion exclusive>
+        <gs-accordion-item><span slot="summary">A</span></gs-accordion-item>
+        <gs-accordion-item open><span slot="summary">B</span></gs-accordion-item>
+        <gs-accordion-item open><span slot="summary">C</span></gs-accordion-item>
+      </gs-accordion>`;
+    const el = wrapper.querySelector('gs-accordion')!;
+    const items = [...el.querySelectorAll('gs-accordion-item')];
     await settle(el, ...items);
     await expect(items.map((i) => String(i.open)).join()).to.equal('false,true,false');
 
@@ -296,15 +294,15 @@ describe('minnow-accordion exclusive mode', () => {
   it('coordinates only its own items in nested accordions', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `
-      <minnow-accordion exclusive id="outer">
-        <minnow-accordion-item open id="o1"><span slot="summary">Outer 1</span>
-          <minnow-accordion id="inner">
-            <minnow-accordion-item id="i1"><span slot="summary">Inner 1</span></minnow-accordion-item>
-            <minnow-accordion-item id="i2"><span slot="summary">Inner 2</span></minnow-accordion-item>
-          </minnow-accordion>
-        </minnow-accordion-item>
-        <minnow-accordion-item id="o2"><span slot="summary">Outer 2</span></minnow-accordion-item>
-      </minnow-accordion>`;
+      <gs-accordion exclusive id="outer">
+        <gs-accordion-item open id="o1"><span slot="summary">Outer 1</span>
+          <gs-accordion id="inner">
+            <gs-accordion-item id="i1"><span slot="summary">Inner 1</span></gs-accordion-item>
+            <gs-accordion-item id="i2"><span slot="summary">Inner 2</span></gs-accordion-item>
+          </gs-accordion>
+        </gs-accordion-item>
+        <gs-accordion-item id="o2"><span slot="summary">Outer 2</span></gs-accordion-item>
+      </gs-accordion>`;
     const get = (id: string) => wrapper.querySelector<Item>(`#${id}`)!;
     const all = ['o1', 'o2', 'i1', 'i2'].map(get);
     await settle(...all, wrapper.querySelector('#outer')!, wrapper.querySelector('#inner')!);
@@ -330,22 +328,22 @@ describe('minnow-accordion exclusive mode', () => {
   });
 });
 
-describe('minnow-accordion axe', () => {
+describe('gs-accordion axe', () => {
   it('passes closed, open, exclusive, with regions, and nested', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `
       <h2>Help</h2>
       ${threeItems('exclusive')}
       ${threeItems('regions heading-level="3"')}
-      <minnow-accordion>
-        <minnow-accordion-item open><span slot="summary">Outer</span>
-          <minnow-accordion heading-level="4">
-            <minnow-accordion-item open><span slot="summary">Inner</span><p>Nested.</p></minnow-accordion-item>
-          </minnow-accordion>
-        </minnow-accordion-item>
-      </minnow-accordion>`;
-    const items = [...wrapper.querySelectorAll('minnow-accordion-item')];
-    await settle(...wrapper.querySelectorAll('minnow-accordion'), ...items);
+      <gs-accordion>
+        <gs-accordion-item open><span slot="summary">Outer</span>
+          <gs-accordion heading-level="4">
+            <gs-accordion-item open><span slot="summary">Inner</span><p>Nested.</p></gs-accordion-item>
+          </gs-accordion>
+        </gs-accordion-item>
+      </gs-accordion>`;
+    const items = [...wrapper.querySelectorAll('gs-accordion-item')];
+    await settle(...wrapper.querySelectorAll('gs-accordion'), ...items);
     button(items[0]).click();
     button(items[4]).click();
     await expect(wrapper).to.be.accessible();
@@ -362,7 +360,7 @@ function focused(): string {
     el = el.shadowRoot.activeElement;
   }
   if (!el || el === document.body) return 'body';
-  if (host instanceof MinnowDisclosure && el.getAttribute('part') === 'button') {
+  if (host instanceof GsDisclosure && el.getAttribute('part') === 'button') {
     return host.querySelector('[slot="summary"]')?.textContent?.trim() ?? '?';
   }
   return el.id || el.textContent?.trim() || el.localName;
@@ -381,7 +379,7 @@ async function tabStops(start: HTMLElement, stop: string, back = false): Promise
   return stops;
 }
 
-describe('minnow-accordion keyboard table', () => {
+describe('gs-accordion keyboard table', () => {
   for (const key of ['Enter', 'Space'] as const) {
     it(`${key} opens a closed header and closes an open one; focus stays on it`, async () => {
       const { el, items } = await accordion();
@@ -395,9 +393,7 @@ describe('minnow-accordion keyboard table', () => {
       await press();
       await expect(items[1].open).to.equal(false);
       await expect(focused()).to.equal('Returns');
-      await expect(log.join()).to.equal(
-        '1:minnow-before-open,1:minnow-open,1:minnow-before-close,1:minnow-close',
-      );
+      await expect(log.join()).to.equal('1:gs-before-open,1:gs-open,1:gs-before-close,1:gs-close');
     });
 
     it(`${key} in an exclusive accordion closes the open item, and focus stays put`, async () => {
@@ -414,8 +410,8 @@ describe('minnow-accordion keyboard table', () => {
   it('Space does not scroll the page', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div style="block-size: 300vh"></div>`);
     wrapper.innerHTML = threeItems();
-    const items = [...wrapper.querySelectorAll('minnow-accordion-item')];
-    await settle(wrapper.querySelector('minnow-accordion')!, ...items);
+    const items = [...wrapper.querySelectorAll('gs-accordion-item')];
+    await settle(wrapper.querySelector('gs-accordion')!, ...items);
     items[0].focus();
     const before = window.scrollY;
     await sendKeys({ press: ' ' });
@@ -437,8 +433,8 @@ describe('minnow-accordion keyboard table', () => {
       <input id="middle" />
       ${threeItems()}
       <input id="end" />`;
-    const items = [...wrapper.querySelectorAll('minnow-accordion-item')];
-    await settle(wrapper.querySelector('minnow-accordion')!, ...items);
+    const items = [...wrapper.querySelectorAll('gs-accordion-item')];
+    await settle(wrapper.querySelector('gs-accordion')!, ...items);
     items[1].open = true; // its "Policy" link becomes reachable; item 2 stays closed
     await settle(...items);
 
@@ -459,14 +455,14 @@ describe('minnow-accordion keyboard table', () => {
   it('closed panels are skipped by Tab', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="s" />${threeItems()}<input id="e" />`;
-    const items = [...wrapper.querySelectorAll('minnow-accordion-item')];
-    await settle(wrapper.querySelector('minnow-accordion')!, ...items);
+    const items = [...wrapper.querySelectorAll('gs-accordion-item')];
+    await settle(wrapper.querySelector('gs-accordion')!, ...items);
     const stops = await tabStops(wrapper.querySelector('#s')!, 'e');
     await expect(stops.includes('#r') || stops.includes('Policy')).to.equal(false);
   });
 });
 
-describe('minnow-accordion focus rules', () => {
+describe('gs-accordion focus rules', () => {
   it('the accordion host is never focusable; each header is one stop', async () => {
     const { el, items } = await accordion();
     await expect(el.tabIndex).to.equal(-1);
@@ -486,7 +482,7 @@ describe('minnow-accordion focus rules', () => {
   });
 });
 
-describe('minnow-accordion styling', () => {
+describe('gs-accordion styling', () => {
   // Components read semantic tokens as fallbacks, so the test page needs the token sheet.
   before(async () => {
     const link = document.createElement('link');
@@ -498,7 +494,7 @@ describe('minnow-accordion styling', () => {
     const still = document.createElement('style');
     still.id = 'acc-still';
     still.textContent =
-      ':root { --minnow-motion-duration-short: 0s; --minnow-motion-duration-medium: 0s; }';
+      ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
     document.head.append(still);
   });
 
@@ -547,19 +543,19 @@ describe('minnow-accordion styling', () => {
     return computed;
   }
 
-  const base = (el: MinnowAccordion) => getComputedStyle(shadow(el, '[part="base"]')!);
+  const base = (el: GsAccordion) => getComputedStyle(shadow(el, '[part="base"]')!);
   const buttonStyle = (item: Item) => getComputedStyle(button(item));
 
   it('draws a box with an edge on the surface; component tokens win', async () => {
     const { el } = await accordion();
     const s = base(el);
     await expect(s.borderTopStyle).to.equal('solid');
-    await expect(s.borderTopColor).to.equal(resolveColor('var(--minnow-color-border-subtle)'));
-    await expect(s.borderTopLeftRadius).to.equal(resolveLength('var(--minnow-radius-box)'));
-    await expect(s.backgroundColor).to.equal(resolveColor('var(--minnow-color-surface)'));
+    await expect(s.borderTopColor).to.equal(resolveColor('var(--gs-color-border-subtle)'));
+    await expect(s.borderTopLeftRadius).to.equal(resolveLength('var(--gs-radius-box)'));
+    await expect(s.backgroundColor).to.equal(resolveColor('var(--gs-color-surface)'));
 
-    el.style.setProperty('--minnow-accordion-border-color', 'rgb(1, 2, 3)');
-    el.style.setProperty('--minnow-accordion-radius', '12px');
+    el.style.setProperty('--gs-accordion-border-color', 'rgb(1, 2, 3)');
+    el.style.setProperty('--gs-accordion-radius', '12px');
     await expect(base(el).borderTopColor).to.equal('rgb(1, 2, 3)');
     await expect(base(el).borderTopLeftRadius).to.equal('12px');
   });
@@ -569,26 +565,26 @@ describe('minnow-accordion styling', () => {
     const tops = items.map((i) => getComputedStyle(i).borderTopStyle);
     await expect(tops.join()).to.equal('none,solid,solid');
     await expect(getComputedStyle(items[1]).borderTopColor).to.equal(
-      resolveColor('var(--minnow-color-border-subtle)'),
+      resolveColor('var(--gs-color-border-subtle)'),
     );
   });
 
   it("gives headers roomier padding, full width, and the 24px minimum; an item's own value wins", async () => {
     const { items } = await accordion();
     const s = buttonStyle(items[0]);
-    await expect(s.paddingTop).to.equal(resolveLength('var(--minnow-space-3)'));
-    await expect(s.paddingInlineStart).to.equal(resolveLength('var(--minnow-space-4)'));
+    await expect(s.paddingTop).to.equal(resolveLength('var(--gs-space-3)'));
+    await expect(s.paddingInlineStart).to.equal(resolveLength('var(--gs-space-4)'));
     const rect = button(items[0]).getBoundingClientRect();
     await expect(Math.abs(rect.width - items[0].getBoundingClientRect().width) < 1).to.equal(true);
     await expect(rect.height >= 24).to.equal(true);
 
-    items[1].style.setProperty('--minnow-disclosure-padding-inline', '40px');
+    items[1].style.setProperty('--gs-disclosure-padding-inline', '40px');
     await expect(buttonStyle(items[1]).paddingInlineStart).to.equal('40px');
   });
 
   it("rounds the outer headers to the box's inner corners, square elsewhere", async () => {
     const { items } = await accordion();
-    const inner = `${parseFloat(resolveLength('var(--minnow-radius-box)')) - 1}px`;
+    const inner = `${parseFloat(resolveLength('var(--gs-radius-box)')) - 1}px`;
     const corners = (item: Item) => {
       const s = buttonStyle(item);
       return [s.borderTopLeftRadius, s.borderBottomLeftRadius].join(' ');
@@ -610,10 +606,10 @@ describe('minnow-accordion styling', () => {
 
   for (const theme of ['light', 'dark']) {
     it(`header text meets 4.5:1 in the ${theme} theme`, async () => {
-      const wrapper = await fixture<HTMLDivElement>(html`<div data-minnow-theme=${theme}></div>`);
+      const wrapper = await fixture<HTMLDivElement>(html`<div data-gs-theme=${theme}></div>`);
       wrapper.innerHTML = threeItems();
-      const el = wrapper.querySelector('minnow-accordion')!;
-      const items = [...el.querySelectorAll('minnow-accordion-item')];
+      const el = wrapper.querySelector('gs-accordion')!;
+      const items = [...el.querySelectorAll('gs-accordion-item')];
       await settle(el, ...items);
       await expect(contrast(buttonStyle(items[0]).color, base(el).backgroundColor) >= 4.5).to.equal(
         true,
@@ -624,8 +620,8 @@ describe('minnow-accordion styling', () => {
   it('draws the focus ring inside the header, at 3:1 or more', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" />${threeItems()}`;
-    const el = wrapper.querySelector('minnow-accordion')!;
-    const items = [...el.querySelectorAll('minnow-accordion-item')];
+    const el = wrapper.querySelector('gs-accordion')!;
+    const items = [...el.querySelectorAll('gs-accordion-item')];
     await settle(el, ...items);
     // Reach the header by keyboard. WebKit leaves buttons out of the Tab order, so there a key
     // press followed by programmatic focus is what counts as keyboard focus.
@@ -667,8 +663,8 @@ describe('minnow-accordion styling', () => {
   it('places the icon at the end in RTL, which is the left', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div dir="rtl"></div>`);
     wrapper.innerHTML = threeItems();
-    const el = wrapper.querySelector('minnow-accordion')!;
-    const items = [...el.querySelectorAll('minnow-accordion-item')];
+    const el = wrapper.querySelector('gs-accordion')!;
+    const items = [...el.querySelectorAll('gs-accordion-item')];
     await settle(el, ...items);
     const { icon, summary, inner } = iconLayout(items[0]);
     await expect(icon.right <= summary.left).to.equal(true);
@@ -683,22 +679,22 @@ describe('minnow-accordion styling', () => {
 
     const wrapper = await fixture<HTMLDivElement>(html`<div dir="rtl"></div>`);
     wrapper.innerHTML = threeItems('icon-placement="start"');
-    const el = wrapper.querySelector('minnow-accordion')!;
-    const rtlItems = [...el.querySelectorAll('minnow-accordion-item')];
+    const el = wrapper.querySelector('gs-accordion')!;
+    const rtlItems = [...el.querySelectorAll('gs-accordion-item')];
     await settle(el, ...rtlItems);
     const rtl = iconLayout(rtlItems[0]);
     await expect(rtl.icon.left >= rtl.summary.right).to.equal(true);
   });
 
   it('a standalone disclosure keeps the icon at its start, next to the text; end on request', async () => {
-    const plain = await fixture<MinnowDisclosure>(
-      html`<minnow-disclosure><span slot="summary">More details</span></minnow-disclosure>`,
+    const plain = await fixture<GsDisclosure>(
+      html`<gs-disclosure><span slot="summary">More details</span></gs-disclosure>`,
     );
     const p = iconLayout(plain);
     await expect(p.icon.right <= p.summary.left).to.equal(true);
-    const end = await fixture<MinnowDisclosure>(
-      html`<minnow-disclosure icon-placement="end"
-        ><span slot="summary">More details</span></minnow-disclosure
+    const end = await fixture<GsDisclosure>(
+      html`<gs-disclosure icon-placement="end"
+        ><span slot="summary">More details</span></gs-disclosure
       >`,
     );
     const e = iconLayout(end);
@@ -726,7 +722,7 @@ describe('minnow-accordion styling', () => {
       const still = document.createElement('style');
       still.id = 'acc-still';
       still.textContent =
-        ':root { --minnow-motion-duration-short: 0s; --minnow-motion-duration-medium: 0s; }';
+        ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
       document.head.append(still);
     }
   });
@@ -745,7 +741,7 @@ describe('minnow-accordion styling', () => {
   });
 });
 
-describe('minnow-accordion properties, events, and edge cases', () => {
+describe('gs-accordion properties, events, and edge cases', () => {
   it('falls back to level 3 for an invalid heading-level', async () => {
     const { el, items } = await accordion('heading-level="9"');
     await expect(items.map((i) => heading(i)!.localName).join()).to.equal('h3,h3,h3');
@@ -768,11 +764,11 @@ describe('minnow-accordion properties, events, and edge cases', () => {
     await expect(items.map((i) => String(i.open)).join()).to.equal('true,false,false');
   });
 
-  it("the sibling's minnow-close has the open contract's shape", async () => {
+  it("the sibling's gs-close has the open contract's shape", async () => {
     const { el, items } = await accordion('exclusive');
     button(items[0]).click();
     const closes: CustomEvent<{ open: boolean }>[] = [];
-    el.addEventListener('minnow-close', (e) => closes.push(e));
+    el.addEventListener('gs-close', (e) => closes.push(e));
     button(items[1]).click();
     await expect(closes.length).to.equal(1);
     await expect(closes[0].target === items[0]).to.equal(true);
@@ -803,15 +799,15 @@ describe('minnow-accordion properties, events, and edge cases', () => {
     panel.removeAttribute('hidden'); // what the browser does before firing beforematch
     panel.dispatchEvent(new Event('beforematch'));
     await expect(items.map((i) => String(i.open)).join()).to.equal('false,false,true');
-    await expect(log.join()).to.equal('2:minnow-before-open,2:minnow-open,0:minnow-close');
+    await expect(log.join()).to.equal('2:gs-before-open,2:gs-open,0:gs-close');
   });
 
   it('an item outside an accordion acts like a plain disclosure', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `
-      <minnow-accordion-item open id="a"><span slot="summary">A</span></minnow-accordion-item>
-      <minnow-accordion-item open id="b"><span slot="summary">B</span></minnow-accordion-item>`;
-    const [a, b] = [...wrapper.querySelectorAll('minnow-accordion-item')];
+      <gs-accordion-item open id="a"><span slot="summary">A</span></gs-accordion-item>
+      <gs-accordion-item open id="b"><span slot="summary">B</span></gs-accordion-item>`;
+    const [a, b] = [...wrapper.querySelectorAll('gs-accordion-item')];
     await settle(a, b);
     await expect(heading(a) === null).to.equal(true);
     await expect(a.open && b.open).to.equal(true);
@@ -820,11 +816,11 @@ describe('minnow-accordion properties, events, and edge cases', () => {
   });
 
   it('a standalone disclosure can have a heading, a region, and a label', async () => {
-    const el = await fixture<MinnowDisclosure>(html`
-      <minnow-disclosure heading-level="2" region label="Delivery options" open>
+    const el = await fixture<GsDisclosure>(html`
+      <gs-disclosure heading-level="2" region label="Delivery options" open>
         <span slot="summary">Delivery</span>
         <p>Courier or pickup.</p>
-      </minnow-disclosure>
+      </gs-disclosure>
     `);
     const b = shadow(el, '[part="button"]')!;
     await expect(shadow(el, '[part="heading"]')!.localName).to.equal('h2');
@@ -838,14 +834,14 @@ describe('minnow-accordion properties, events, and edge cases', () => {
   it('renders other children but does not coordinate them', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `
-      <minnow-accordion exclusive>
-        <minnow-accordion-item open><span slot="summary">A</span></minnow-accordion-item>
-        <minnow-disclosure open id="plain"><span slot="summary">Plain</span></minnow-disclosure>
+      <gs-accordion exclusive>
+        <gs-accordion-item open><span slot="summary">A</span></gs-accordion-item>
+        <gs-disclosure open id="plain"><span slot="summary">Plain</span></gs-disclosure>
         <p id="note">A note.</p>
-      </minnow-accordion>`;
-    const el = wrapper.querySelector('minnow-accordion')!;
-    const plain = wrapper.querySelector<MinnowDisclosure>('#plain')!;
-    await settle(el, plain, el.querySelector('minnow-accordion-item')!);
+      </gs-accordion>`;
+    const el = wrapper.querySelector('gs-accordion')!;
+    const plain = wrapper.querySelector<GsDisclosure>('#plain')!;
+    await settle(el, plain, el.querySelector('gs-accordion-item')!);
     await expect(plain.open).to.equal(true);
     await expect(plain.headingLevel === undefined).to.equal(true);
     await expect(wrapper.querySelector('#note')!.getBoundingClientRect().height > 0).to.equal(true);
@@ -868,38 +864,38 @@ describe('minnow-accordion properties, events, and edge cases', () => {
   it('controls inside a panel belong to the page form', async () => {
     const wrapper = await fixture<HTMLFormElement>(html`<form></form>`);
     wrapper.innerHTML = `
-      <minnow-accordion>
-        <minnow-accordion-item><span slot="summary">Address</span>
+      <gs-accordion>
+        <gs-accordion-item><span slot="summary">Address</span>
           <label>City <input name="city" value="Oslo" /></label>
-        </minnow-accordion-item>
-      </minnow-accordion>`;
-    await settle(wrapper.querySelector('minnow-accordion')!);
+        </gs-accordion-item>
+      </gs-accordion>`;
+    await settle(wrapper.querySelector('gs-accordion')!);
     await expect(JSON.stringify([...new FormData(wrapper)])).to.equal('[["city","Oslo"]]');
   });
 });
 
-describe('minnow-accordion axe, more variants', () => {
+describe('gs-accordion axe, more variants', () => {
   it('passes in the dark theme, right to left, at other levels, and for standalone items', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `
       <h1>Store</h1>
-      <div data-minnow-theme="dark">${threeItems('heading-level="2"')}</div>
+      <div data-gs-theme="dark">${threeItems('heading-level="2"')}</div>
       <div dir="rtl" lang="ar">
-        <minnow-accordion heading-level="2" regions>
-          <minnow-accordion-item open><span slot="summary">الشحن</span><p>يُشحن خلال يومين.</p></minnow-accordion-item>
-        </minnow-accordion>
+        <gs-accordion heading-level="2" regions>
+          <gs-accordion-item open><span slot="summary">الشحن</span><p>يُشحن خلال يومين.</p></gs-accordion-item>
+        </gs-accordion>
       </div>
-      <minnow-disclosure heading-level="2" region open><span slot="summary">Delivery</span><p>Courier.</p></minnow-disclosure>
-      <minnow-accordion-item><span slot="summary">Standalone item</span><p>Text.</p></minnow-accordion-item>`;
+      <gs-disclosure heading-level="2" region open><span slot="summary">Delivery</span><p>Courier.</p></gs-disclosure>
+      <gs-accordion-item><span slot="summary">Standalone item</span><p>Text.</p></gs-accordion-item>`;
     await settle(
-      ...wrapper.querySelectorAll('minnow-accordion'),
-      ...wrapper.querySelectorAll('minnow-accordion-item, minnow-disclosure'),
+      ...wrapper.querySelectorAll('gs-accordion'),
+      ...wrapper.querySelectorAll('gs-accordion-item, gs-disclosure'),
     );
     await expect(wrapper).to.be.accessible();
   });
 });
 
-describe('minnow-accordion icon-placement (amendment)', () => {
+describe('gs-accordion icon-placement (amendment)', () => {
   let warnings: string[] = [];
   const original = console.warn;
   beforeEach(() => {
@@ -922,8 +918,8 @@ describe('minnow-accordion icon-placement (amendment)', () => {
   });
 
   it('a disclosure is unset by default, writes nothing, and reflects a value set in code', async () => {
-    const el = await fixture<MinnowDisclosure>(
-      html`<minnow-disclosure><span slot="summary">More</span></minnow-disclosure>`,
+    const el = await fixture<GsDisclosure>(
+      html`<gs-disclosure><span slot="summary">More</span></gs-disclosure>`,
     );
     await expect(el.iconPlacement === undefined && !el.hasAttribute('icon-placement')).to.equal(
       true,
@@ -947,12 +943,12 @@ describe('minnow-accordion icon-placement (amendment)', () => {
 
   it("an item's own icon-placement wins, from markup or set later", async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-accordion>
-      <minnow-accordion-item icon-placement="start"><span slot="summary">A</span>One</minnow-accordion-item>
-      <minnow-accordion-item><span slot="summary">B</span>Two</minnow-accordion-item>
-    </minnow-accordion>`;
-    const el = wrapper.querySelector('minnow-accordion')!;
-    const items = [...el.querySelectorAll('minnow-accordion-item')];
+    wrapper.innerHTML = `<gs-accordion>
+      <gs-accordion-item icon-placement="start"><span slot="summary">A</span>One</gs-accordion-item>
+      <gs-accordion-item><span slot="summary">B</span>Two</gs-accordion-item>
+    </gs-accordion>`;
+    const el = wrapper.querySelector('gs-accordion')!;
+    const items = [...el.querySelectorAll('gs-accordion-item')];
     await settle(el, ...items);
     await expect(placements(items)).to.equal('start/start,end/end');
 
@@ -977,7 +973,7 @@ describe('minnow-accordion icon-placement (amendment)', () => {
 
   it('gives items added later the placement', async () => {
     const { el, items } = await accordion('icon-placement="start"');
-    const added = document.createElement('minnow-accordion-item');
+    const added = document.createElement('gs-accordion-item');
     added.innerHTML = '<span slot="summary">Care</span><p>Wash cold.</p>';
     el.append(added);
     await settle(el, ...items, added);
@@ -987,33 +983,31 @@ describe('minnow-accordion icon-placement (amendment)', () => {
   it('an unknown value reads as the default and warns once per element', async () => {
     const { el } = await accordion('icon-placement="sideways"');
     await expect(el.iconPlacement).to.equal('end');
-    const plain = await fixture<MinnowDisclosure>(
-      html`<minnow-disclosure icon-placement="Left"
-        ><span slot="summary">More</span></minnow-disclosure
-      >`,
+    const plain = await fixture<GsDisclosure>(
+      html`<gs-disclosure icon-placement="Left"><span slot="summary">More</span></gs-disclosure>`,
     );
-    await fixture(html`<minnow-disclosure icon-placement="top"></minnow-disclosure>`);
+    await fixture(html`<gs-disclosure icon-placement="top"></gs-disclosure>`);
     // A disclosure's own unknown value shows as start (it matches no style).
     const box = (part: string) => shadow(plain, `[part="${part}"]`)!.getBoundingClientRect();
     await expect(box('icon').right <= box('summary').left).to.equal(true);
     await expect(warnings).to.deep.equal([
-      '<minnow-accordion>: unknown icon-placement "sideways". Use "end", "start"; showing "end".',
-      '<minnow-disclosure>: unknown icon-placement "Left". Use "end", "start"; showing "start".',
+      '<gs-accordion>: unknown icon-placement "sideways". Use "end", "start"; showing "end".',
+      '<gs-disclosure>: unknown icon-placement "Left". Use "end", "start"; showing "start".',
     ]);
   });
 
   it("an item's unknown value is replaced by the accordion's, and warns", async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-accordion>
-      <minnow-accordion-item icon-placement="middle"><span slot="summary">A</span>One</minnow-accordion-item>
-    </minnow-accordion>`;
-    const el = wrapper.querySelector('minnow-accordion')!;
-    const item = el.querySelector('minnow-accordion-item')!;
+    wrapper.innerHTML = `<gs-accordion>
+      <gs-accordion-item icon-placement="middle"><span slot="summary">A</span>One</gs-accordion-item>
+    </gs-accordion>`;
+    const el = wrapper.querySelector('gs-accordion')!;
+    const item = el.querySelector('gs-accordion-item')!;
     await settle(el, item);
     await settle(el, item);
     await expect(placements([item])).to.equal('end/end');
     await expect(warnings).to.deep.equal([
-      '<minnow-accordion-item>: unknown icon-placement "middle". Use "end", "start"; showing "end".',
+      '<gs-accordion-item>: unknown icon-placement "middle". Use "end", "start"; showing "end".',
     ]);
   });
 
@@ -1028,14 +1022,14 @@ describe('minnow-accordion icon-placement (amendment)', () => {
   });
 });
 
-describe('minnow-accordion read right after insertion (slotchange audit)', () => {
+describe('gs-accordion read right after insertion (slotchange audit)', () => {
   it('applies exclusive and heading-level to its items synchronously after the markup is inserted', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-accordion exclusive heading-level="4">
-      <minnow-accordion-item open><span slot="summary">A</span>One</minnow-accordion-item>
-      <minnow-accordion-item open><span slot="summary">B</span>Two</minnow-accordion-item>
-    </minnow-accordion>`;
-    const items = [...wrapper.querySelectorAll('minnow-accordion-item')];
+    wrapper.innerHTML = `<gs-accordion exclusive heading-level="4">
+      <gs-accordion-item open><span slot="summary">A</span>One</gs-accordion-item>
+      <gs-accordion-item open><span slot="summary">B</span>Two</gs-accordion-item>
+    </gs-accordion>`;
+    const items = [...wrapper.querySelectorAll('gs-accordion-item')];
     const opened = items.map((i) => String((i as unknown as { open: boolean }).open));
     const levels = items.map((i) =>
       String((i as unknown as { headingLevel: number }).headingLevel),

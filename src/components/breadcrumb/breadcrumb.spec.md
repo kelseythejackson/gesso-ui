@@ -1,6 +1,6 @@
-# `minnow-breadcrumb` specification
+# `gs-breadcrumb` specification
 
-**Status:** Stages 1–8 done, revised 2026-11-29 for `minnow-breadcrumb-item` children; Stage 9 next
+**Status:** Stages 1–8 done, revised 2026-11-29 for `gs-breadcrumb-item` children; Stage 9 next
 **Approval:** Kelsey Jackson, 2026-11-29, in chat ("Approve as drafted"): all eight Reviewer
 decisions, A–H, as recommended.
 
@@ -37,7 +37,7 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 | Keyboard     | Not applicable: links are in the Tab order as usual                                                |
 | Separators   | Not in the pattern; the example draws them with CSS so they aren't announced                       |
 
-## Revision (2026-11-29): crumbs are `<minnow-breadcrumb-item>`
+## Revision (2026-11-29): crumbs are `<gs-breadcrumb-item>`
 
 After Stage 8, the reviewer asked for item children ("the children should be breadcrumb-item")
 and chose items that render their own link (over items that wrap an author's `<a>`, or both).
@@ -64,16 +64,16 @@ children); the "Revision results" section after them records the rework.
 
 ## Roles, states, and properties
 
-| Item           | Value(s)                                       | Set on                                                                         | Driven by                                  | Requirement |
-| -------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------ | ----------- |
-| Landmark       | `navigation` (native)                          | `minnow-breadcrumb`'s shadow `<nav part="base">`                               | Always                                     | APG         |
-| Landmark name  | "Breadcrumb" by default                        | Shadow `<nav aria-label>`                                                      | `label` (decision D)                       | APG         |
-| List           | `list` / `listitem` (native)                   | Shadow `<ol part="list">` and one `<li part="item">` per item                  | The `minnow-breadcrumb-item` children      | APG example |
-| Link           | `link` (native)                                | `minnow-breadcrumb-item`'s shadow `<a part="link" href>`, named by its content | `href`                                     | APG         |
-| Text crumb     | Text                                           | The item's shadow `<span part="text">` (no `href`)                             | No `href`                                  | APG         |
-| Current page   | `aria-current="page"`                          | The item's shadow `<a>` or `<span>`                                            | `current`, else the last item (decision C) | APG         |
-| Separators     | None (decorative)                              | Drawn in the parent's shadow `<li>` with CSS, not text                         | Decision E                                 | APG example |
-| Host semantics | No `role` / `aria-*` attributes on either host | Hosts                                                                          | CLAUDE.md 3.3                              |             |
+| Item           | Value(s)                                       | Set on                                                                     | Driven by                                  | Requirement |
+| -------------- | ---------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------ | ----------- |
+| Landmark       | `navigation` (native)                          | `gs-breadcrumb`'s shadow `<nav part="base">`                               | Always                                     | APG         |
+| Landmark name  | "Breadcrumb" by default                        | Shadow `<nav aria-label>`                                                  | `label` (decision D)                       | APG         |
+| List           | `list` / `listitem` (native)                   | Shadow `<ol part="list">` and one `<li part="item">` per item              | The `gs-breadcrumb-item` children          | APG example |
+| Link           | `link` (native)                                | `gs-breadcrumb-item`'s shadow `<a part="link" href>`, named by its content | `href`                                     | APG         |
+| Text crumb     | Text                                           | The item's shadow `<span part="text">` (no `href`)                         | No `href`                                  | APG         |
+| Current page   | `aria-current="page"`                          | The item's shadow `<a>` or `<span>`                                        | `current`, else the last item (decision C) | APG         |
+| Separators     | None (decorative)                              | Drawn in the parent's shadow `<li>` with CSS, not text                     | Decision E                                 | APG example |
+| Host semantics | No `role` / `aria-*` attributes on either host | Hosts                                                                      | CLAUDE.md 3.3                              |             |
 
 ## Keyboard
 
@@ -97,7 +97,7 @@ keys and no Tab stops.
 ## Semantics placement decision
 
 - **Branch A, native elements in shadow roots:** the parent renders `<nav aria-label>` → `<ol>` →
-  one `<li>` per item, each holding a named slot; each `minnow-breadcrumb-item` renders an
+  one `<li>` per item, each holding a named slot; each `gs-breadcrumb-item` renders an
   `<a href>` (or a `<span>` without `href`) around its slotted text. The flat tree is
   navigation → list → listitem → (item) → link.
 - `aria-current="page"` goes on the item's shadow `<a>` or `<span>`; nothing on either host. The
@@ -106,16 +106,16 @@ keys and no Tab stops.
 
 ## API
 
-### `minnow-breadcrumb`
+### `gs-breadcrumb`
 
 | Property | Attribute | Type     | Default        | Reflects | Description                                                                                        |
 | -------- | --------- | -------- | -------------- | -------- | -------------------------------------------------------------------------------------------------- |
 | `label`  | `label`   | `string` | `'Breadcrumb'` | No       | The landmark's name (`aria-label` on the `nav`). For translation, or to tell two breadcrumbs apart |
 
-No methods, no events. Children: `<minnow-breadcrumb-item>` elements, in order; other children
+No methods, no events. Children: `<gs-breadcrumb-item>` elements, in order; other children
 aren't shown.
 
-### `minnow-breadcrumb-item`
+### `gs-breadcrumb-item`
 
 | Property  | Attribute | Type                  | Default     | Reflects | Description                                                                                |
 | --------- | --------- | --------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------ |
@@ -124,34 +124,34 @@ aren't shown.
 
 ### Slots
 
-| Element                  | Slot      | Purpose                                                                                  |
-| ------------------------ | --------- | ---------------------------------------------------------------------------------------- |
-| `minnow-breadcrumb`      | (default) | The `minnow-breadcrumb-item`s. Each is moved into its own list item (`slot="crumb-<n>"`) |
-| `minnow-breadcrumb-item` | (default) | The crumb's text. Names the link                                                         |
+| Element              | Slot      | Purpose                                                                              |
+| -------------------- | --------- | ------------------------------------------------------------------------------------ |
+| `gs-breadcrumb`      | (default) | The `gs-breadcrumb-item`s. Each is moved into its own list item (`slot="crumb-<n>"`) |
+| `gs-breadcrumb-item` | (default) | The crumb's text. Names the link                                                     |
 
 ### Parts
 
-| Element                  | Part        | Element  | Description                                                                       |
-| ------------------------ | ----------- | -------- | --------------------------------------------------------------------------------- |
-| `minnow-breadcrumb`      | `base`      | `<nav>`  | The landmark                                                                      |
-| `minnow-breadcrumb`      | `list`      | `<ol>`   | The list                                                                          |
-| `minnow-breadcrumb`      | `item`      | `<li>`   | Each crumb's list item                                                            |
-| `minnow-breadcrumb`      | `separator` | `<span>` | The drawn separator before each crumb after the first; hidden from screen readers |
-| `minnow-breadcrumb-item` | `link`      | `<a>`    | The link, when there's an `href`                                                  |
-| `minnow-breadcrumb-item` | `text`      | `<span>` | The text, when there's no `href`                                                  |
+| Element              | Part        | Element  | Description                                                                       |
+| -------------------- | ----------- | -------- | --------------------------------------------------------------------------------- |
+| `gs-breadcrumb`      | `base`      | `<nav>`  | The landmark                                                                      |
+| `gs-breadcrumb`      | `list`      | `<ol>`   | The list                                                                          |
+| `gs-breadcrumb`      | `item`      | `<li>`   | Each crumb's list item                                                            |
+| `gs-breadcrumb`      | `separator` | `<span>` | The drawn separator before each crumb after the first; hidden from screen readers |
+| `gs-breadcrumb-item` | `link`      | `<a>`    | The link, when there's an `href`                                                  |
+| `gs-breadcrumb-item` | `text`      | `<span>` | The text, when there's no `href`                                                  |
 
 ### Tokens
 
-| Component token                        | Semantic fallback            | Used for                    |
-| -------------------------------------- | ---------------------------- | --------------------------- |
-| `--minnow-breadcrumb-gap`              | `--minnow-space-2`           | Space around each separator |
-| `--minnow-breadcrumb-separator-size`   | `--minnow-space-2`           | The chevron's box           |
-| `--minnow-breadcrumb-separator-color`  | `--minnow-color-text-subtle` | The separator               |
-| `--minnow-breadcrumb-link-color`       | `--minnow-color-text`        | Links (decision F)          |
-| `--minnow-breadcrumb-current-color`    | `--minnow-color-text-subtle` | The current page            |
-| `--minnow-breadcrumb-focus-ring-color` | `--minnow-focus-ring-color`  | Link focus ring             |
+| Component token                    | Semantic fallback        | Used for                    |
+| ---------------------------------- | ------------------------ | --------------------------- |
+| `--gs-breadcrumb-gap`              | `--gs-space-2`           | Space around each separator |
+| `--gs-breadcrumb-separator-size`   | `--gs-space-2`           | The chevron's box           |
+| `--gs-breadcrumb-separator-color`  | `--gs-color-text-subtle` | The separator               |
+| `--gs-breadcrumb-link-color`       | `--gs-color-text`        | Links (decision F)          |
+| `--gs-breadcrumb-current-color`    | `--gs-color-text-subtle` | The current page            |
+| `--gs-breadcrumb-focus-ring-color` | `--gs-focus-ring-color`  | Link focus ring             |
 
-Set on `minnow-breadcrumb`, they reach the items by inheritance.
+Set on `gs-breadcrumb`, they reach the items by inheritance.
 
 - **Wrapping:** the list wraps onto more lines on narrow screens; separators stay with the
   crumb they precede.
@@ -166,7 +166,7 @@ Set on `minnow-breadcrumb`, they reach the items by inheritance.
 
 - **Files:** `breadcrumb.ts`, `breadcrumb.styles.ts` (host display and `[hidden]`), and
   `breadcrumb.test.ts`.
-- **Exports:** `src/index.ts` exports `MinnowBreadcrumb`; `package.json` has a `./breadcrumb`
+- **Exports:** `src/index.ts` exports `GsBreadcrumb`; `package.json` has a `./breadcrumb`
   export.
 - **Class:** `label` (`'Breadcrumb'`, not reflected); an empty render. JSDoc stubs list the
   default slot and four parts, and the manifest picks them up.
@@ -240,7 +240,7 @@ stage tests that the component changes nothing about how the links behave.
 
 - **List:** a wrapping flex row with no markers or indent; each item is the separator then the
   crumb, so a separator stays with the crumb after it when the trail wraps.
-- **Separator (decision E):** a small square (`--minnow-breadcrumb-separator-size`) with its
+- **Separator (decision E):** a small square (`--gs-breadcrumb-separator-size`) with its
   block-start and inline-end borders, rotated 45°: a chevron pointing toward the inline end, in
   the subtle text color. In RTL the logical borders land on the other side and `:host(:dir(rtl))`
   turns it the other way. No text and no generated content.
@@ -315,27 +315,27 @@ All pass three times in Chromium, Firefox, and WebKit.
   fixes from the slotchange audit.
 - **Checked in the browser pane:** every example renders its items and marks the right crumb
   (the last link; nothing on a text crumb; the author's own mark kept); the Navigation group shows
-  in the sidebar. The only console errors were the three stale "minnow-dialog already defined"
+  in the sidebar. The only console errors were the three stale "gs-dialog already defined"
   entries from Stage 3's hot reloads (unchanged timestamps).
 
-## Revision results (2026-11-29): `minnow-breadcrumb-item`
+## Revision results (2026-11-29): `gs-breadcrumb-item`
 
 Stages 3–8 were redone for item children (decisions B, C, F, H revised; see "Revision" near the
 top).
 
 - **Built:**
-  - `breadcrumb-item.ts` (`MinnowBreadcrumbItem`): `href` and `current` (reflects). It renders
+  - `breadcrumb-item.ts` (`GsBreadcrumbItem`): `href` and `current` (reflects). It renders
     `<a part="link" href>` around its slot, or `<span part="text">` without `href`, with
     `aria-current="page"` when `current` or when the parent implies it (a package-internal symbol,
     `setImpliedCurrent`).
-  - `breadcrumb.ts`: the parent reads only `minnow-breadcrumb-item` children (after
+  - `breadcrumb.ts`: the parent reads only `gs-breadcrumb-item` children (after
     `customElements.upgrade(this)`), assigns each a `crumb-<n>` slot and tells the last item it's
     current when none is marked, all in `willUpdate`. It no longer writes `aria-current` on any
     element of the author's.
   - `breadcrumb.styles.ts`: `breadcrumbStyles` (list, separators, forced-color tokens) and
     `breadcrumbItemStyles` (the link, its hover, focus ring, 24×24 target, the current color).
     Tokens set on the breadcrumb reach the items by inheritance.
-  - `src/index.ts` exports `MinnowBreadcrumbItem`.
+  - `src/index.ts` exports `GsBreadcrumbItem`.
 - **Chromium's tree via CDP:** unchanged from the first design: navigation "Breadcrumb" → list →
   listitem → link, and a text crumb as text in its list item; the item hosts add no nodes.
 - **Tests:** the file was rewritten for items: 33 tests (the earlier coverage, plus an item
@@ -343,7 +343,7 @@ top).
   and non-item children not shown). All pass three times in Chromium, Firefox, and WebKit; the
   full suite passes.
 - **Docs and site:** every example uses items; "Marking the current page" uses `current`; an
-  "API: minnow-breadcrumb-item" section; known limits now name the link features a rendered link
+  "API: gs-breadcrumb-item" section; known limits now name the link features a rendered link
   doesn't have (`target`, `download`, `rel`, router links). The site entry and the changeset say
   "item". `npm run docs:build` passes; the manifest lists both elements.
 - **Checked in the browser pane:** each example renders its items, links, and text, and marks
@@ -502,7 +502,7 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
   - **Recommended:** a landmark, an ordered list, separators, and the current page marked. No
     collapsing, no dropdowns in crumbs.
 - **B. How crumbs are written.** _Revised 2026-11-29 at the reviewer's request._
-  - **Approved:** `<minnow-breadcrumb-item href="…">Text</minnow-breadcrumb-item>` children; the
+  - **Approved:** `<gs-breadcrumb-item href="…">Text</gs-breadcrumb-item>` children; the
     item renders its own `<a>` (or text without `href`). The parent still sets
     `slot="crumb-<n>"` on each item to put it in its own `<li>`.
   - Earlier approved option, replaced: the author's own `<a>` elements as children.
@@ -528,5 +528,5 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
   - **Recommended:** wrap onto more lines; no collapsing in this version.
   - Alternative: collapse middle crumbs into a "…" Menu Button.
 - **H. Name and files.** _Revised with B._
-  - **Approved:** `minnow-breadcrumb` and `minnow-breadcrumb-item` in `src/components/breadcrumb/`
+  - **Approved:** `gs-breadcrumb` and `gs-breadcrumb-item` in `src/components/breadcrumb/`
     (`breadcrumb.ts`, `breadcrumb-item.ts`); importing `breadcrumb.ts` registers both.

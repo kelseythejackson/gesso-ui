@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse, resetMouse } from '@web/test-runner-commands';
-import { MinnowWindowSplitter } from './window-splitter.js';
+import { GsWindowSplitter } from './window-splitter.js';
 
 // Sizes come from tokens (the splitter's 24px hit area): loaded once for the whole file.
 before(async () => {
@@ -23,31 +23,27 @@ const frames = (n = 2) =>
   });
 
 /** Renders markup in a wrapper and waits for every splitter in it. */
-async function splitter(markup: string): Promise<MinnowWindowSplitter> {
+async function splitter(markup: string): Promise<GsWindowSplitter> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const els = [...wrapper.querySelectorAll('minnow-window-splitter')];
+  const els = [...wrapper.querySelectorAll('gs-window-splitter')];
   await Promise.all(els.map((e) => e.updateComplete));
   return els[0];
 }
 
-const part = (el: MinnowWindowSplitter, name: string) =>
+const part = (el: GsWindowSplitter, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
-const sep = (el: MinnowWindowSplitter) => part(el, 'splitter');
-const attr = (el: MinnowWindowSplitter, name: string) => sep(el).getAttribute(name);
+const sep = (el: GsWindowSplitter) => part(el, 'splitter');
+const attr = (el: GsWindowSplitter, name: string) => sep(el).getAttribute(name);
 
 const PANES = `<nav slot="primary" id="toc"><h2 id="toc-h">Table of contents</h2></nav>
   <article slot="secondary"><h2>Chapter 1</h2></article>`;
 
-describe('minnow-window-splitter', () => {
+describe('gs-window-splitter', () => {
   it('registers, renders, and starts at 50%, vertical, primary at the start', async () => {
-    const el = await fixture<MinnowWindowSplitter>(
-      html`<minnow-window-splitter></minnow-window-splitter>`,
-    );
-    await expect(el instanceof MinnowWindowSplitter).to.equal(true);
-    await expect(customElements.get('minnow-window-splitter') === MinnowWindowSplitter).to.equal(
-      true,
-    );
+    const el = await fixture<GsWindowSplitter>(html`<gs-window-splitter></gs-window-splitter>`);
+    await expect(el instanceof GsWindowSplitter).to.equal(true);
+    await expect(customElements.get('gs-window-splitter') === GsWindowSplitter).to.equal(true);
     await expect(el.shadowRoot?.querySelector('[part="base"]') !== null).to.equal(true);
     await expect([el.value, el.orientation, el.primaryPosition, el.collapsed].join()).to.equal(
       '50,vertical,start,false',
@@ -55,11 +51,9 @@ describe('minnow-window-splitter', () => {
   });
 });
 
-describe('minnow-window-splitter semantics', () => {
+describe('gs-window-splitter semantics', () => {
   it('a focusable separator between the panes, in reading order', async () => {
-    const el = await splitter(
-      `<minnow-window-splitter label="Contents">${PANES}</minnow-window-splitter>`,
-    );
+    const el = await splitter(`<gs-window-splitter label="Contents">${PANES}</gs-window-splitter>`);
     const order = [...part(el, 'base').children].map((c) => c.getAttribute('part')).join('>');
     await expect(
       [
@@ -73,7 +67,7 @@ describe('minnow-window-splitter semantics', () => {
 
   it('value, minimum, maximum, and orientation', async () => {
     const el = await splitter(
-      `<minnow-window-splitter label="A" value="30" min="10" max="80">${PANES}</minnow-window-splitter>`,
+      `<gs-window-splitter label="A" value="30" min="10" max="80">${PANES}</gs-window-splitter>`,
     );
     await expect(
       ['aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-orientation']
@@ -90,14 +84,14 @@ describe('minnow-window-splitter semantics', () => {
 
   it('the minimum reported is 0 (the pane can always collapse); the value keeps within min and max', async () => {
     const el = await splitter(
-      `<minnow-window-splitter label="A" min="20" value="5">${PANES}</minnow-window-splitter>`,
+      `<gs-window-splitter label="A" min="20" value="5">${PANES}</gs-window-splitter>`,
     );
     await expect([el.value, attr(el, 'aria-valuemin')].join()).to.equal('20,0');
   });
 
   it('named by the primary pane’s heading (labelledby), else by label', async () => {
     const el = await splitter(
-      `<minnow-window-splitter labelledby="toc-h" label="Ignored">${PANES}</minnow-window-splitter>`,
+      `<gs-window-splitter labelledby="toc-h" label="Ignored">${PANES}</gs-window-splitter>`,
     );
     await expect(
       [
@@ -106,7 +100,7 @@ describe('minnow-window-splitter semantics', () => {
       ].join(),
     ).to.equal('toc-h,false');
     const labeled = await splitter(
-      `<minnow-window-splitter label="Sidebar">${PANES}</minnow-window-splitter>`,
+      `<gs-window-splitter label="Sidebar">${PANES}</gs-window-splitter>`,
     );
     await expect(
       [attr(labeled, 'aria-label'), (sep(labeled).ariaLabelledByElements ?? []).length].join(),
@@ -115,15 +109,13 @@ describe('minnow-window-splitter semantics', () => {
 
   it('a labelledby ID that isn’t found falls back to label', async () => {
     const el = await splitter(
-      `<minnow-window-splitter labelledby="nope" label="Sidebar">${PANES}</minnow-window-splitter>`,
+      `<gs-window-splitter labelledby="nope" label="Sidebar">${PANES}</gs-window-splitter>`,
     );
     await expect(attr(el, 'aria-label')).to.equal('Sidebar');
   });
 
   it('controls the primary pane (element reflection to the slotted element)', async () => {
-    const el = await splitter(
-      `<minnow-window-splitter label="A">${PANES}</minnow-window-splitter>`,
-    );
+    const el = await splitter(`<gs-window-splitter label="A">${PANES}</gs-window-splitter>`);
     await expect((sep(el).ariaControlsElements ?? []).map((e) => e.id).join()).to.equal('toc');
     const other = document.createElement('aside');
     other.id = 'side';
@@ -137,7 +129,7 @@ describe('minnow-window-splitter semantics', () => {
 
   it('valueFormatter gives aria-valuetext, with the collapse', async () => {
     const el = await splitter(
-      `<minnow-window-splitter label="A" value="30">${PANES}</minnow-window-splitter>`,
+      `<gs-window-splitter label="A" value="30">${PANES}</gs-window-splitter>`,
     );
     await expect(sep(el).hasAttribute('aria-valuetext')).to.equal(false);
     el.valueFormatter = (v, collapsed) => (collapsed ? 'Collapsed' : `${v}%`);
@@ -152,7 +144,7 @@ describe('minnow-window-splitter semantics', () => {
 
   it('collapsed: the primary pane is hidden and inert; expand() restores the size', async () => {
     const el = await splitter(
-      `<minnow-window-splitter label="A" value="35">${PANES}</minnow-window-splitter>`,
+      `<gs-window-splitter label="A" value="35">${PANES}</gs-window-splitter>`,
     );
     el.collapse();
     await el.updateComplete;
@@ -170,7 +162,7 @@ describe('minnow-window-splitter semantics', () => {
 
   it('primary-position end: the primary pane comes after the splitter', async () => {
     const el = await splitter(
-      `<minnow-window-splitter label="A" primary-position="end">${PANES}</minnow-window-splitter>`,
+      `<gs-window-splitter label="A" primary-position="end">${PANES}</gs-window-splitter>`,
     );
     const order = [...part(el, 'base').children].map((c) => c.getAttribute('part')).join('>');
     await expect(order).to.equal('secondary>splitter>primary');
@@ -178,7 +170,7 @@ describe('minnow-window-splitter semantics', () => {
 
   it('disabled: not focusable, aria-disabled', async () => {
     const el = await splitter(
-      `<minnow-window-splitter label="A" disabled>${PANES}</minnow-window-splitter>`,
+      `<gs-window-splitter label="A" disabled>${PANES}</gs-window-splitter>`,
     );
     await expect([sep(el).hasAttribute('tabindex'), attr(el, 'aria-disabled')].join()).to.equal(
       'false,true',
@@ -192,24 +184,24 @@ describe('minnow-window-splitter semantics', () => {
 
   it('no role or aria on the host', async () => {
     const el = await splitter(
-      `<minnow-window-splitter label="A" collapsed disabled orientation="horizontal">${PANES}</minnow-window-splitter>`,
+      `<gs-window-splitter label="A" collapsed disabled orientation="horizontal">${PANES}</gs-window-splitter>`,
     );
     const attrs = el.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-'));
     await expect(attrs.join()).to.equal('');
   });
 });
 
-describe('minnow-window-splitter values', () => {
+describe('gs-window-splitter values', () => {
   it('number attributes: bad values fall back to the defaults', async () => {
     const el = await splitter(
-      `<minnow-window-splitter label="A" value="x" min="" max="nope" step="?">${PANES}</minnow-window-splitter>`,
+      `<gs-window-splitter label="A" value="x" min="" max="nope" step="?">${PANES}</gs-window-splitter>`,
     );
     await expect([el.value, el.min, el.max, el.step].join()).to.equal('50,0,100,5');
   });
 
   it('value keeps within min and max, in any step; until set, it follows the default', async () => {
     const el = await splitter(
-      `<minnow-window-splitter label="A" min="10" max="90">${PANES}</minnow-window-splitter>`,
+      `<gs-window-splitter label="A" min="10" max="90">${PANES}</gs-window-splitter>`,
     );
     el.defaultValue = 33.3;
     await el.updateComplete;
@@ -223,11 +215,9 @@ describe('minnow-window-splitter values', () => {
   });
 
   it('changes made in code fire no events', async () => {
-    const el = await splitter(
-      `<minnow-window-splitter label="A">${PANES}</minnow-window-splitter>`,
-    );
+    const el = await splitter(`<gs-window-splitter label="A">${PANES}</gs-window-splitter>`);
     let events = 0;
-    el.addEventListener('minnow-resize', () => events++);
+    el.addEventListener('gs-resize', () => events++);
     el.value = 20;
     el.collapse();
     el.expand();
@@ -237,24 +227,18 @@ describe('minnow-window-splitter values', () => {
   });
 });
 
-describe('minnow-window-splitter axe', () => {
+describe('gs-window-splitter axe', () => {
   const variants: Array<[string, string]> = [
     [
       'labelledby a heading',
-      `<minnow-window-splitter labelledby="toc-h">${PANES}</minnow-window-splitter>`,
+      `<gs-window-splitter labelledby="toc-h">${PANES}</gs-window-splitter>`,
     ],
     [
       'label, horizontal, primary at the end',
-      `<minnow-window-splitter label="Files" orientation="horizontal" primary-position="end">${PANES}</minnow-window-splitter>`,
+      `<gs-window-splitter label="Files" orientation="horizontal" primary-position="end">${PANES}</gs-window-splitter>`,
     ],
-    [
-      'collapsed',
-      `<minnow-window-splitter label="Contents" collapsed>${PANES}</minnow-window-splitter>`,
-    ],
-    [
-      'disabled',
-      `<minnow-window-splitter label="Contents" disabled>${PANES}</minnow-window-splitter>`,
-    ],
+    ['collapsed', `<gs-window-splitter label="Contents" collapsed>${PANES}</gs-window-splitter>`],
+    ['disabled', `<gs-window-splitter label="Contents" disabled>${PANES}</gs-window-splitter>`],
   ];
   for (const [name, markup] of variants) {
     it(`passes: ${name}`, async () => {
@@ -265,29 +249,29 @@ describe('minnow-window-splitter axe', () => {
 });
 
 /** A splitter in a 424 × 200 box: 400px of travel for the primary pane (24px splitter). */
-async function sized(attrs: string, dir = 'ltr'): Promise<MinnowWindowSplitter> {
+async function sized(attrs: string, dir = 'ltr'): Promise<GsWindowSplitter> {
   const wrapper = await fixture<HTMLDivElement>(
     html`<div style="inline-size: 424px; block-size: 224px"></div>`,
   );
   wrapper.dir = dir;
-  wrapper.innerHTML = `<minnow-window-splitter ${attrs}>${PANES}</minnow-window-splitter>`;
-  const el = wrapper.querySelector('minnow-window-splitter')!;
+  wrapper.innerHTML = `<gs-window-splitter ${attrs}>${PANES}</gs-window-splitter>`;
+  const el = wrapper.querySelector('gs-window-splitter')!;
   await el.updateComplete;
   el.scrollIntoView({ block: 'center' });
   await frames();
   return el;
 }
 
-/** Records minnow-resize details as "value/collapsed". */
-function record(el: MinnowWindowSplitter): string[] {
+/** Records gs-resize details as "value/collapsed". */
+function record(el: GsWindowSplitter): string[] {
   const events: string[] = [];
-  el.addEventListener('minnow-resize', (e) => {
+  el.addEventListener('gs-resize', (e) => {
     events.push(`${e.detail.value}${e.detail.collapsed ? 'c' : ''}`);
   });
   return events;
 }
 
-async function press(el: MinnowWindowSplitter, keys: string[]) {
+async function press(el: GsWindowSplitter, keys: string[]) {
   sep(el).focus();
   const values: string[] = [];
   for (const key of keys) {
@@ -298,8 +282,8 @@ async function press(el: MinnowWindowSplitter, keys: string[]) {
   return values.join(' ');
 }
 
-describe('minnow-window-splitter keyboard', () => {
-  it('vertical, primary on the left: Right grows it, Left shrinks it; each fires minnow-resize', async () => {
+describe('gs-window-splitter keyboard', () => {
+  it('vertical, primary on the left: Right grows it, Left shrinks it; each fires gs-resize', async () => {
     const el = await sized('label="A" value="50"');
     const events = record(el);
     await expect(await press(el, ['ArrowRight', 'ArrowRight', 'ArrowLeft'])).to.equal('55 60 55');
@@ -366,8 +350,8 @@ describe('minnow-window-splitter keyboard', () => {
 
   it('disabled: not a Tab stop; keys do nothing', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<button id="b">Before</button><minnow-window-splitter label="A" disabled>${PANES}</minnow-window-splitter><button id="a">After</button>`;
-    const el = wrapper.querySelector('minnow-window-splitter')!;
+    wrapper.innerHTML = `<button id="b">Before</button><gs-window-splitter label="A" disabled>${PANES}</gs-window-splitter><button id="a">After</button>`;
+    const el = wrapper.querySelector('gs-window-splitter')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLButtonElement>('#b')!.focus();
     // The pane's link comes before the splitter; the splitter isn't a stop.
@@ -377,15 +361,15 @@ describe('minnow-window-splitter keyboard', () => {
       const a = document.activeElement;
       stops.push(a?.id || a?.localName || '');
     }
-    await expect(stops.includes('minnow-window-splitter')).to.equal(false);
+    await expect(stops.includes('gs-window-splitter')).to.equal(false);
     sep(el).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await expect(el.collapsed).to.equal(false);
   });
 
   it('Tab reaches the splitter between the panes’ contents', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-window-splitter label="A"><nav slot="primary"><input id="p" aria-label="P" /></nav><article slot="secondary"><input id="s" aria-label="S" /></article></minnow-window-splitter>`;
-    const el = wrapper.querySelector('minnow-window-splitter')!;
+    wrapper.innerHTML = `<gs-window-splitter label="A"><nav slot="primary"><input id="p" aria-label="P" /></nav><article slot="secondary"><input id="s" aria-label="S" /></article></gs-window-splitter>`;
+    const el = wrapper.querySelector('gs-window-splitter')!;
     await el.updateComplete;
     // Text fields, not links: Safari's defaults leave links out of the Tab order.
     wrapper.querySelector<HTMLInputElement>('#p')!.focus();
@@ -405,13 +389,13 @@ describe('minnow-window-splitter keyboard', () => {
   });
 });
 
-describe('minnow-window-splitter pointer', () => {
+describe('gs-window-splitter pointer', () => {
   afterEach(async () => {
     await resetMouse();
   });
 
   /** The splitter's center in viewport pixels. */
-  const center = (el: MinnowWindowSplitter): [number, number] => {
+  const center = (el: GsWindowSplitter): [number, number] => {
     const r = sep(el).getBoundingClientRect();
     return [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)];
   };
@@ -444,7 +428,7 @@ describe('minnow-window-splitter pointer', () => {
     ).to.equal('100,24');
   });
 
-  it('dragging moves the splitter with the pointer, fires minnow-resize, and focuses it', async () => {
+  it('dragging moves the splitter with the pointer, fires gs-resize, and focuses it', async () => {
     const el = await sized('label="A" value="25"');
     const events = record(el);
     const [x, y] = center(el);
@@ -517,9 +501,9 @@ describe('minnow-window-splitter pointer', () => {
   });
 });
 
-describe('minnow-window-splitter styling', () => {
+describe('gs-window-splitter styling', () => {
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-minnow-theme');
+    document.documentElement.removeAttribute('data-gs-theme');
     await emulateMedia({ forcedColors: 'none' }).catch(() => undefined);
     await resetMouse();
   });
@@ -550,7 +534,7 @@ describe('minnow-window-splitter styling', () => {
     return computed;
   }
 
-  const line = (el: MinnowWindowSplitter, horizontal = false) => {
+  const line = (el: GsWindowSplitter, horizontal = false) => {
     const cs = getComputedStyle(part(el, 'handle'));
     return horizontal
       ? { color: cs.borderTopColor, width: cs.borderTopWidth }
@@ -577,14 +561,14 @@ describe('minnow-window-splitter styling', () => {
   it('meets contrast in light and dark: the line, the active line, and the focus ring on the page', async () => {
     const results: string[] = [];
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-minnow-theme', theme);
+      document.documentElement.setAttribute('data-gs-theme', theme);
       const el = await sized('label="A"');
-      const page = resolve('var(--minnow-color-surface)');
+      const page = resolve('var(--gs-color-surface)');
       const check = (name: string, fg: string, min: number) =>
         results.push(`${theme} ${name} ${contrast(fg, page).toFixed(2)}/${min}`);
       check('line', line(el).color, 3);
-      check('active line', resolve('var(--minnow-color-action-bg)'), 3);
-      check('focus ring', resolve('var(--minnow-focus-ring-color)'), 3);
+      check('active line', resolve('var(--gs-color-action-bg)'), 3);
+      check('focus ring', resolve('var(--gs-focus-ring-color)'), 3);
     }
     const failing = results.filter((r) => {
       const [value, min] = r.split(' ').pop()!.split('/').map(Number);
@@ -597,8 +581,8 @@ describe('minnow-window-splitter styling', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div style="inline-size: 424px; block-size: 224px"></div>`,
     );
-    wrapper.innerHTML = `<minnow-window-splitter label="A"><div slot="primary"><input aria-label="P" /></div><div slot="secondary"></div></minnow-window-splitter>`;
-    const el = wrapper.querySelector('minnow-window-splitter')!;
+    wrapper.innerHTML = `<gs-window-splitter label="A"><div slot="primary"><input aria-label="P" /></div><div slot="secondary"></div></gs-window-splitter>`;
+    const el = wrapper.querySelector('gs-window-splitter')!;
     await el.updateComplete;
     wrapper.querySelector('input')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -608,7 +592,7 @@ describe('minnow-window-splitter styling', () => {
         sep(el).matches(':focus-visible'),
         cs.outlineStyle,
         parseFloat(cs.outlineWidth) >= 2,
-        line(el).color === resolve('var(--minnow-color-action-bg)'),
+        line(el).color === resolve('var(--gs-color-action-bg)'),
       ].join(),
     ).to.equal('true,solid,true,true');
   });
@@ -626,7 +610,7 @@ describe('minnow-window-splitter styling', () => {
     await frames();
     const dragging = line(el).color;
     await sendMouse({ type: 'up' });
-    const active = resolve('var(--minnow-color-action-bg)');
+    const active = resolve('var(--gs-color-action-bg)');
     const supportsHover = matchMedia('(hover: hover)').matches;
     await expect([!supportsHover || hover === active, dragging === active].join()).to.equal(
       'true,true',
@@ -636,7 +620,7 @@ describe('minnow-window-splitter styling', () => {
   it('disabled: the line takes the disabled color, and the cursor is the default', async () => {
     const el = await sized('label="A" disabled');
     await expect([line(el).color, getComputedStyle(sep(el)).cursor].join('|')).to.equal(
-      [resolve('var(--minnow-color-disabled-fg)'), 'default'].join('|'),
+      [resolve('var(--gs-color-disabled-fg)'), 'default'].join('|'),
     );
   });
 
@@ -651,7 +635,7 @@ describe('minnow-window-splitter styling', () => {
 
   it('takes its line from its tokens', async () => {
     const el = await sized(
-      'label="A" style="--minnow-window-splitter-line-color: rgb(1, 2, 3); --minnow-window-splitter-line-width: 3px; --minnow-window-splitter-size: 32px"',
+      'label="A" style="--gs-window-splitter-line-color: rgb(1, 2, 3); --gs-window-splitter-line-width: 3px; --gs-window-splitter-size: 32px"',
     );
     await expect(
       [line(el).color, line(el).width, Math.round(sep(el).getBoundingClientRect().width)].join(),
@@ -672,24 +656,24 @@ describe('minnow-window-splitter styling', () => {
   });
 
   it('passes axe in the dark theme', async () => {
-    document.documentElement.setAttribute('data-minnow-theme', 'dark');
+    document.documentElement.setAttribute('data-gs-theme', 'dark');
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div style="background: var(--minnow-color-surface); block-size: 200px"></div>`,
+      html`<div style="background: var(--gs-color-surface); block-size: 200px"></div>`,
     );
-    wrapper.innerHTML = `<minnow-window-splitter labelledby="toc-h">${PANES}</minnow-window-splitter>`;
-    await wrapper.querySelector('minnow-window-splitter')!.updateComplete;
+    wrapper.innerHTML = `<gs-window-splitter labelledby="toc-h">${PANES}</gs-window-splitter>`;
+    await wrapper.querySelector('gs-window-splitter')!.updateComplete;
     await expect(wrapper).to.be.accessible();
   });
 });
 
-describe('minnow-window-splitter API (Stage 7)', () => {
-  it('minnow-resize: a CustomEvent from the host that bubbles, is composed, and isn’t cancelable', async () => {
+describe('gs-window-splitter API (Stage 7)', () => {
+  it('gs-resize: a CustomEvent from the host that bubbles, is composed, and isn’t cancelable', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div style="block-size: 200px"></div>`);
-    wrapper.innerHTML = `<minnow-window-splitter label="A">${PANES}</minnow-window-splitter>`;
-    const el = wrapper.querySelector('minnow-window-splitter')!;
+    wrapper.innerHTML = `<gs-window-splitter label="A">${PANES}</gs-window-splitter>`;
+    const el = wrapper.querySelector('gs-window-splitter')!;
     await el.updateComplete;
     const seen: string[] = [];
-    wrapper.addEventListener('minnow-resize', (e) =>
+    wrapper.addEventListener('gs-resize', (e) =>
       seen.push(
         [e.target === el, e.bubbles, e.composed, e.cancelable, JSON.stringify(e.detail)].join(),
       ),
@@ -708,14 +692,14 @@ describe('minnow-window-splitter API (Stage 7)', () => {
 
   it('min above max: max is min (as the shared range model)', async () => {
     const el = await splitter(
-      `<minnow-window-splitter label="A" min="60" max="40" value="10">${PANES}</minnow-window-splitter>`,
+      `<gs-window-splitter label="A" min="60" max="40" value="10">${PANES}</gs-window-splitter>`,
     );
     await expect([el.value, attr(el, 'aria-valuemax')].join()).to.equal('60,60');
   });
 
   it('min and max changes re-clamp the value', async () => {
     const el = await splitter(
-      `<minnow-window-splitter label="A" value="50">${PANES}</minnow-window-splitter>`,
+      `<gs-window-splitter label="A" value="50">${PANES}</gs-window-splitter>`,
     );
     el.max = 30;
     await el.updateComplete;
@@ -723,9 +707,7 @@ describe('minnow-window-splitter API (Stage 7)', () => {
   });
 
   it('label and labelledby changes update the name', async () => {
-    const el = await splitter(
-      `<minnow-window-splitter label="A">${PANES}</minnow-window-splitter>`,
-    );
+    const el = await splitter(`<gs-window-splitter label="A">${PANES}</gs-window-splitter>`);
     el.label = 'B';
     await el.updateComplete;
     const byLabel = attr(el, 'aria-label');
@@ -777,14 +759,14 @@ describe('minnow-window-splitter API (Stage 7)', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div style="inline-size: 600px; block-size: 300px"></div>`,
     );
-    wrapper.innerHTML = `<minnow-window-splitter id="outer" label="Outer" value="40">
+    wrapper.innerHTML = `<gs-window-splitter id="outer" label="Outer" value="40">
       <nav slot="primary">Nav</nav>
-      <minnow-window-splitter slot="secondary" id="inner" label="Inner" orientation="horizontal" value="50">
+      <gs-window-splitter slot="secondary" id="inner" label="Inner" orientation="horizontal" value="50">
         <section slot="primary">Top</section><section slot="secondary">Bottom</section>
-      </minnow-window-splitter>
-    </minnow-window-splitter>`;
-    const outer = wrapper.querySelector<MinnowWindowSplitter>('#outer')!;
-    const inner = wrapper.querySelector<MinnowWindowSplitter>('#inner')!;
+      </gs-window-splitter>
+    </gs-window-splitter>`;
+    const outer = wrapper.querySelector<GsWindowSplitter>('#outer')!;
+    const inner = wrapper.querySelector<GsWindowSplitter>('#inner')!;
     await outer.updateComplete;
     await inner.updateComplete;
     sep(inner).focus();
@@ -796,8 +778,8 @@ describe('minnow-window-splitter API (Stage 7)', () => {
 
   it('collapsed from code with focus elsewhere doesn’t move focus', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<input id="out" aria-label="Out" /><minnow-window-splitter label="A">${PANES}</minnow-window-splitter>`;
-    const el = wrapper.querySelector('minnow-window-splitter')!;
+    wrapper.innerHTML = `<input id="out" aria-label="Out" /><gs-window-splitter label="A">${PANES}</gs-window-splitter>`;
+    const el = wrapper.querySelector('gs-window-splitter')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#out')!.focus();
     el.collapse();
@@ -806,31 +788,31 @@ describe('minnow-window-splitter API (Stage 7)', () => {
   });
 });
 
-describe('minnow-window-splitter axe (Stage 7 variants)', () => {
+describe('gs-window-splitter axe (Stage 7 variants)', () => {
   it('passes with a value formatter, fixed, and nested', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div style="block-size: 300px"></div>`);
-    wrapper.innerHTML = `<minnow-window-splitter id="o" label="Sidebar" fixed>
+    wrapper.innerHTML = `<gs-window-splitter id="o" label="Sidebar" fixed>
       <nav slot="primary"><h2 id="nav-h">Navigation</h2></nav>
-      <minnow-window-splitter slot="secondary" labelledby="files-h" orientation="horizontal">
+      <gs-window-splitter slot="secondary" labelledby="files-h" orientation="horizontal">
         <section slot="primary"><h2 id="files-h">Files</h2></section><section slot="secondary">Editor</section>
-      </minnow-window-splitter>
-    </minnow-window-splitter>`;
-    const els = [...wrapper.querySelectorAll('minnow-window-splitter')];
+      </gs-window-splitter>
+    </gs-window-splitter>`;
+    const els = [...wrapper.querySelectorAll('gs-window-splitter')];
     els[0].valueFormatter = (v, c) => (c ? 'Collapsed' : `${v} percent`);
     await Promise.all(els.map((e) => e.updateComplete));
     await expect(wrapper).to.be.accessible();
   });
 });
 
-describe('minnow-window-splitter scrolling panes', () => {
+describe('gs-window-splitter scrolling panes', () => {
   const tall = '<p style="block-size: 600px; margin: 0">Long</p>';
 
   async function inBox(primary: string, secondary = '<div>Short</div>') {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div style="inline-size: 424px; block-size: 200px"></div>`,
     );
-    wrapper.innerHTML = `<minnow-window-splitter label="A"><div slot="primary">${primary}</div><div slot="secondary">${secondary}</div></minnow-window-splitter>`;
-    const el = wrapper.querySelector('minnow-window-splitter')!;
+    wrapper.innerHTML = `<gs-window-splitter label="A"><div slot="primary">${primary}</div><div slot="secondary">${secondary}</div></gs-window-splitter>`;
+    const el = wrapper.querySelector('gs-window-splitter')!;
     await el.updateComplete;
     await frames(3);
     return el;

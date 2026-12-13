@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-slider. Every value is a component token with a semantic fallback from
+ * Styles for gs-slider. Every value is a component token with a semantic fallback from
  * src/tokens/tokens.css (CLAUDE.md section 4); system colors appear only as token values inside
  * the forced-colors block. Logical properties, so the fill grows from the inline start.
  *
@@ -28,17 +28,14 @@ import { css } from 'lit';
 export const styles = css`
   :host {
     display: block;
-    --_thumb: var(--minnow-slider-thumb-size, var(--minnow-control-size));
-    --_track: var(--minnow-slider-track-size, var(--minnow-space-1));
-    --_fill-color: var(--minnow-slider-fill, var(--minnow-color-action-bg));
-    --_track-color: var(--minnow-slider-track-bg, var(--minnow-color-surface-hover));
-    --_edge: var(--minnow-slider-track-border-color, var(--minnow-color-border));
-    --_thumb-bg: var(--minnow-slider-thumb-bg, var(--minnow-color-surface));
-    --_thumb-edge: var(--minnow-slider-thumb-border-color, var(--minnow-color-action-bg));
-    --_thumb-edge-width: var(
-      --minnow-slider-thumb-border-width,
-      var(--minnow-scale-border-width-2)
-    );
+    --_thumb: var(--gs-slider-thumb-size, var(--gs-control-size));
+    --_track: var(--gs-slider-track-size, var(--gs-space-1));
+    --_fill-color: var(--gs-slider-fill, var(--gs-color-action-bg));
+    --_track-color: var(--gs-slider-track-bg, var(--gs-color-surface-hover));
+    --_edge: var(--gs-slider-track-border-color, var(--gs-color-border));
+    --_thumb-bg: var(--gs-slider-thumb-bg, var(--gs-color-surface));
+    --_thumb-edge: var(--gs-slider-thumb-border-color, var(--gs-color-action-bg));
+    --_thumb-edge-width: var(--gs-slider-thumb-border-width, var(--gs-scale-border-width-2));
     --_fill-direction: to right;
   }
 
@@ -62,18 +59,18 @@ export const styles = css`
   [part='base'] {
     display: flex;
     flex-direction: column;
-    gap: var(--minnow-slider-gap, var(--minnow-space-2));
+    gap: var(--gs-slider-gap, var(--gs-space-2));
   }
 
   [part='header'] {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--minnow-slider-gap, var(--minnow-space-2));
+    gap: var(--gs-slider-gap, var(--gs-space-2));
   }
 
   [part='label'] {
-    font-weight: var(--minnow-font-weight-medium);
+    font-weight: var(--gs-font-weight-medium);
   }
 
   /* hide-label: the label stays the accessible name but isn't shown (CLAUDE.md section 6, Labels).
@@ -89,14 +86,14 @@ export const styles = css`
 
   [part='value'] {
     margin-inline-start: auto;
-    color: var(--minnow-slider-value-fg, var(--minnow-color-text));
+    color: var(--gs-slider-value-fg, var(--gs-color-text));
     font-variant-numeric: tabular-nums;
   }
 
   [part='track'] {
     display: flex;
     align-items: center;
-    gap: var(--minnow-slider-gap, var(--minnow-space-2));
+    gap: var(--gs-slider-gap, var(--gs-space-2));
   }
 
   [part='start'],
@@ -104,23 +101,23 @@ export const styles = css`
     display: inline-flex;
     flex: none;
     align-items: center;
-    color: var(--minnow-slider-hint-fg, var(--minnow-color-text-subtle));
+    color: var(--gs-slider-hint-fg, var(--gs-color-text-subtle));
   }
 
   [part='hint'] {
-    color: var(--minnow-slider-hint-fg, var(--minnow-color-text-subtle));
+    color: var(--gs-slider-hint-fg, var(--gs-color-text-subtle));
   }
 
-  /* The native input, drawn by Minnow. */
+  /* The native input, drawn by Gesso. */
   [part='input'] {
     flex: 1;
     box-sizing: border-box;
-    min-inline-size: var(--minnow-slider-min-inline-size, var(--minnow-size-meter));
-    block-size: var(--minnow-slider-min-size, var(--minnow-target-size-min));
-    margin: var(--minnow-space-0);
-    padding: var(--minnow-space-0);
+    min-inline-size: var(--gs-slider-min-inline-size, var(--gs-size-meter));
+    block-size: var(--gs-slider-min-size, var(--gs-target-size-min));
+    margin: var(--gs-space-0);
+    padding: var(--gs-space-0);
     background: none;
-    border-radius: var(--minnow-radius-full);
+    border-radius: var(--gs-radius-full);
     cursor: pointer;
     appearance: none;
     -webkit-appearance: none;
@@ -130,8 +127,8 @@ export const styles = css`
   [part='input']::-webkit-slider-runnable-track {
     box-sizing: border-box;
     block-size: var(--_track);
-    border: var(--minnow-border-width) solid var(--_edge);
-    border-radius: var(--minnow-radius-full);
+    border: var(--gs-border-width) solid var(--_edge);
+    border-radius: var(--gs-radius-full);
     background: linear-gradient(
       var(--_fill-direction),
       var(--_fill-color) calc(var(--_thumb) / 2 + (100% - var(--_thumb)) * var(--_fill)),
@@ -142,8 +139,8 @@ export const styles = css`
   [part='input']::-moz-range-track {
     box-sizing: border-box;
     block-size: var(--_track);
-    border: var(--minnow-border-width) solid var(--_edge);
-    border-radius: var(--minnow-radius-full);
+    border: var(--gs-border-width) solid var(--_edge);
+    border-radius: var(--gs-radius-full);
     background: linear-gradient(
       var(--_fill-direction),
       var(--_fill-color) calc(var(--_thumb) / 2 + (100% - var(--_thumb)) * var(--_fill)),
@@ -156,9 +153,9 @@ export const styles = css`
     box-sizing: border-box;
     inline-size: var(--_thumb);
     block-size: var(--_thumb);
-    margin-block-start: calc((var(--_track) - var(--_thumb)) / 2 - var(--minnow-border-width));
+    margin-block-start: calc((var(--_track) - var(--_thumb)) / 2 - var(--gs-border-width));
     border: var(--_thumb-edge-width) solid var(--_thumb-edge);
-    border-radius: var(--minnow-radius-full);
+    border-radius: var(--gs-radius-full);
     background: var(--_thumb-bg);
     -webkit-appearance: none;
     appearance: none;
@@ -169,7 +166,7 @@ export const styles = css`
     inline-size: var(--_thumb);
     block-size: var(--_thumb);
     border: var(--_thumb-edge-width) solid var(--_thumb-edge);
-    border-radius: var(--minnow-radius-full);
+    border-radius: var(--gs-radius-full);
     background: var(--_thumb-bg);
   }
 
@@ -183,25 +180,25 @@ export const styles = css`
     flex: none;
     writing-mode: vertical-lr;
     direction: rtl;
-    min-inline-size: var(--minnow-slider-vertical-block-size, var(--minnow-size-meter));
-    inline-size: var(--minnow-slider-vertical-block-size, var(--minnow-size-meter));
-    block-size: var(--minnow-slider-min-size, var(--minnow-target-size-min));
+    min-inline-size: var(--gs-slider-vertical-block-size, var(--gs-size-meter));
+    inline-size: var(--gs-slider-vertical-block-size, var(--gs-size-meter));
+    block-size: var(--gs-slider-min-size, var(--gs-target-size-min));
   }
 
   /* In a vertical writing mode the block axis is horizontal: the thumb's centering margin above
      still applies, and Chromium puts the track at the block start, so center it in the 24px box. */
   :host([orientation='vertical']) [part='input']::-webkit-slider-runnable-track {
     margin-block-start: calc(
-      (var(--minnow-slider-min-size, var(--minnow-target-size-min)) - var(--_track)) / 2
+      (var(--gs-slider-min-size, var(--gs-target-size-min)) - var(--_track)) / 2
     );
   }
 
   /* Focus: a ring around the slider (CLAUDE.md 3.5). */
   [part='input']:focus-visible {
     outline-style: solid;
-    outline-width: var(--minnow-slider-focus-ring-width, var(--minnow-focus-ring-width));
-    outline-color: var(--minnow-slider-focus-ring-color, var(--minnow-focus-ring-color));
-    outline-offset: var(--minnow-slider-focus-ring-offset, var(--minnow-focus-ring-offset));
+    outline-width: var(--gs-slider-focus-ring-width, var(--gs-focus-ring-width));
+    outline-color: var(--gs-slider-focus-ring-color, var(--gs-focus-ring-color));
+    outline-offset: var(--gs-slider-focus-ring-offset, var(--gs-focus-ring-offset));
   }
 
   [part='input']:focus:not(:focus-visible) {
@@ -209,9 +206,9 @@ export const styles = css`
   }
 
   :host(:state(disabled)) {
-    --_fill-color: var(--minnow-slider-fg-disabled, var(--minnow-color-disabled-fg));
-    --_edge: var(--minnow-slider-fg-disabled, var(--minnow-color-disabled-fg));
-    --_thumb-edge: var(--minnow-slider-fg-disabled, var(--minnow-color-disabled-fg));
+    --_fill-color: var(--gs-slider-fg-disabled, var(--gs-color-disabled-fg));
+    --_edge: var(--gs-slider-fg-disabled, var(--gs-color-disabled-fg));
+    --_thumb-edge: var(--gs-slider-fg-disabled, var(--gs-color-disabled-fg));
   }
 
   :host(:state(disabled)) [part='input'] {
@@ -219,14 +216,14 @@ export const styles = css`
   }
 
   :host(:state(disabled)) [part='base'] {
-    color: var(--minnow-slider-fg-disabled, var(--minnow-color-disabled-fg));
+    color: var(--gs-slider-fg-disabled, var(--gs-color-disabled-fg));
   }
 
   :host(:state(disabled)) [part='value'],
   :host(:state(disabled)) [part='hint'],
   :host(:state(disabled)) [part='start'],
   :host(:state(disabled)) [part='end'] {
-    color: var(--minnow-slider-fg-disabled, var(--minnow-color-disabled-fg));
+    color: var(--gs-slider-fg-disabled, var(--gs-color-disabled-fg));
   }
 
   @media (forced-colors: active) {
@@ -236,7 +233,7 @@ export const styles = css`
       --_fill-color: Highlight;
       --_thumb-bg: Highlight;
       --_thumb-edge: CanvasText;
-      --minnow-slider-focus-ring-color: Highlight;
+      --gs-slider-focus-ring-color: Highlight;
     }
 
     :host(:state(disabled)) {

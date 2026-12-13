@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-comparison. Every value is a component token with a semantic fallback
+ * Styles for gs-comparison. Every value is a component token with a semantic fallback
  * (CLAUDE.md section 4), read once into private properties on the host so the forced-colors
  * block can swap them for system colors.
  *
@@ -38,19 +38,19 @@ import { css } from 'lit';
  */
 export const styles = css`
   :host {
-    --_line: var(--minnow-comparison-divider-width, var(--minnow-border-width));
-    --_line-color: var(--minnow-comparison-divider-color, var(--minnow-color-surface));
-    --_edge: var(--minnow-comparison-divider-edge-color, var(--minnow-color-text));
-    --_handle: var(--minnow-comparison-handle-size, var(--minnow-target-size-min));
-    --_handle-bg: var(--minnow-comparison-handle-bg, var(--minnow-color-surface));
-    --_handle-fg: var(--minnow-comparison-handle-fg, var(--minnow-color-text));
-    --_label-bg: var(--minnow-comparison-label-bg, var(--minnow-color-surface-inverse));
-    --_label-fg: var(--minnow-comparison-label-fg, var(--minnow-color-text-inverse));
-    --_ring-color: var(--minnow-comparison-focus-ring-color, var(--minnow-focus-ring-color));
-    --_ring-width: var(--minnow-comparison-focus-ring-width, var(--minnow-focus-ring-width));
-    --_ring-offset: var(--minnow-comparison-focus-ring-offset, var(--minnow-focus-ring-offset));
-    --_ring-inner: var(--minnow-comparison-focus-ring-inner-color, var(--minnow-color-surface));
-    --_motion: var(--minnow-comparison-motion-duration, var(--minnow-motion-duration-short));
+    --_line: var(--gs-comparison-divider-width, var(--gs-border-width));
+    --_line-color: var(--gs-comparison-divider-color, var(--gs-color-surface));
+    --_edge: var(--gs-comparison-divider-edge-color, var(--gs-color-text));
+    --_handle: var(--gs-comparison-handle-size, var(--gs-target-size-min));
+    --_handle-bg: var(--gs-comparison-handle-bg, var(--gs-color-surface));
+    --_handle-fg: var(--gs-comparison-handle-fg, var(--gs-color-text));
+    --_label-bg: var(--gs-comparison-label-bg, var(--gs-color-surface-inverse));
+    --_label-fg: var(--gs-comparison-label-fg, var(--gs-color-text-inverse));
+    --_ring-color: var(--gs-comparison-focus-ring-color, var(--gs-focus-ring-color));
+    --_ring-width: var(--gs-comparison-focus-ring-width, var(--gs-focus-ring-width));
+    --_ring-offset: var(--gs-comparison-focus-ring-offset, var(--gs-focus-ring-offset));
+    --_ring-inner: var(--gs-comparison-focus-ring-inner-color, var(--gs-color-surface));
+    --_motion: var(--gs-comparison-motion-duration, var(--gs-motion-duration-short));
     display: block;
   }
 
@@ -64,7 +64,7 @@ export const styles = css`
     isolation: isolate;
     inline-size: fit-content;
     max-inline-size: 100%;
-    border-radius: var(--minnow-comparison-radius, var(--minnow-radius-none));
+    border-radius: var(--gs-comparison-radius, var(--gs-radius-none));
   }
 
   [part='before'] ::slotted(*) {
@@ -99,24 +99,18 @@ export const styles = css`
   [part='after-label'] {
     position: absolute;
     z-index: 1;
-    inset-block-start: var(--minnow-comparison-label-inset, var(--minnow-space-2));
-    padding-block: var(--minnow-comparison-label-padding, var(--minnow-space-1));
-    padding-inline: var(--minnow-comparison-label-padding, var(--minnow-space-2));
-    border-radius: var(--minnow-comparison-label-radius, var(--minnow-radius-sm));
+    inset-block-start: var(--gs-comparison-label-inset, var(--gs-space-2));
+    padding-block: var(--gs-comparison-label-padding, var(--gs-space-1));
+    padding-inline: var(--gs-comparison-label-padding, var(--gs-space-2));
+    border-radius: var(--gs-comparison-label-radius, var(--gs-radius-sm));
     background: var(--_label-bg);
     color: var(--_label-fg);
-    font-size: var(--minnow-comparison-label-font-size, var(--minnow-type-label-sm-font-size));
-    line-height: var(
-      --minnow-comparison-label-line-height,
-      var(--minnow-type-label-sm-line-height)
-    );
-    font-weight: var(
-      --minnow-comparison-label-font-weight,
-      var(--minnow-type-label-sm-font-weight)
-    );
+    font-size: var(--gs-comparison-label-font-size, var(--gs-type-label-sm-font-size));
+    line-height: var(--gs-comparison-label-line-height, var(--gs-type-label-sm-line-height));
+    font-weight: var(--gs-comparison-label-font-weight, var(--gs-type-label-sm-font-weight));
     letter-spacing: var(
-      --minnow-comparison-label-letter-spacing,
-      var(--minnow-type-label-sm-letter-spacing)
+      --gs-comparison-label-letter-spacing,
+      var(--gs-type-label-sm-letter-spacing)
     );
     pointer-events: none;
     transition: opacity var(--_motion);
@@ -128,16 +122,16 @@ export const styles = css`
   }
 
   [part='before-label'] {
-    inset-inline-start: var(--minnow-comparison-label-inset, var(--minnow-space-2));
+    inset-inline-start: var(--gs-comparison-label-inset, var(--gs-space-2));
   }
 
   [part='after-label'] {
-    inset-inline-end: var(--minnow-comparison-label-inset, var(--minnow-space-2));
+    inset-inline-end: var(--gs-comparison-label-inset, var(--gs-space-2));
   }
 
   :host([orientation='vertical']) [part='after-label'] {
-    inset-block: auto var(--minnow-comparison-label-inset, var(--minnow-space-2));
-    inset-inline: var(--minnow-comparison-label-inset, var(--minnow-space-2)) auto;
+    inset-block: auto var(--gs-comparison-label-inset, var(--gs-space-2));
+    inset-inline: var(--gs-comparison-label-inset, var(--gs-space-2)) auto;
   }
 
   [data-faded] {
@@ -226,8 +220,8 @@ export const styles = css`
     justify-content: center;
     box-sizing: content-box;
     inline-size: var(--_line);
-    margin-inline-start: calc(var(--_line) / -2 - var(--minnow-border-width));
-    border-inline: var(--minnow-border-width) solid var(--_edge);
+    margin-inline-start: calc(var(--_line) / -2 - var(--gs-border-width));
+    border-inline: var(--gs-border-width) solid var(--_edge);
     background: var(--_line-color);
     pointer-events: none;
   }
@@ -238,9 +232,9 @@ export const styles = css`
     inline-size: auto;
     block-size: var(--_line);
     margin-inline-start: 0;
-    margin-block-start: calc(var(--_line) / -2 - var(--minnow-border-width));
+    margin-block-start: calc(var(--_line) / -2 - var(--gs-border-width));
     border-inline: 0;
-    border-block: var(--minnow-border-width) solid var(--_edge);
+    border-block: var(--gs-border-width) solid var(--_edge);
   }
 
   [part='handle'] {
@@ -251,8 +245,8 @@ export const styles = css`
     box-sizing: border-box;
     inline-size: var(--_handle);
     block-size: var(--_handle);
-    border: var(--minnow-border-width) solid var(--_handle-fg);
-    border-radius: var(--minnow-radius-full);
+    border: var(--gs-border-width) solid var(--_handle-fg);
+    border-radius: var(--gs-radius-full);
     background: var(--_handle-bg);
     color: var(--_handle-fg);
   }
@@ -281,7 +275,7 @@ export const styles = css`
 
     [part='before-label'],
     [part='after-label'] {
-      border: var(--minnow-border-width) solid CanvasText;
+      border: var(--gs-border-width) solid CanvasText;
     }
 
     [part='handle'],

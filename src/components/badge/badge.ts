@@ -9,16 +9,16 @@ import { styles } from './badge.styles.js';
 export const BADGE_VARIANTS = ['info', 'success', 'warning', 'danger'] as const;
 
 /** `info`, `success`, `warning`, or `danger`; `undefined` (no attribute) is neutral. */
-export type MinnowBadgeVariant = (typeof BADGE_VARIANTS)[number];
+export type GsBadgeVariant = (typeof BADGE_VARIANTS)[number];
 
 /** The attention motions (badge.spec.md, decision K). */
 export const BADGE_ATTENTIONS = ['pulse', 'bounce'] as const;
 
 /** `pulse` or `bounce`; `undefined` (no attribute) is no motion. */
-export type MinnowBadgeAttention = (typeof BADGE_ATTENTIONS)[number];
+export type GsBadgeAttention = (typeof BADGE_ATTENTIONS)[number];
 
 /** Overrides the `badgeOverflow` term for one badge: the shown text above `max`, given it formatted. */
-export type MinnowBadgeOverflowFormatter = (max: string) => string;
+export type GsBadgeOverflowFormatter = (max: string) => string;
 
 /** The default `max`. */
 const DEFAULT_MAX = 99;
@@ -37,7 +37,7 @@ function optionalEnum<T extends string>(
     fromAttribute(value: string | null): T | undefined {
       if (value === null) return undefined;
       if ((values as readonly string[]).includes(value)) return value as T;
-      warnUnknownVariant('minnow-badge', value, values, fallback, attribute);
+      warnUnknownVariant('gs-badge', value, values, fallback, attribute);
       return undefined;
     },
     toAttribute(value: T | undefined): string | null {
@@ -90,26 +90,26 @@ const READ = 'read';
  * @csspart base - The badge: fill, edge, radius, and text.
  * @csspart ring - The attention ring, present only with `attention`.
  *
- * @cssprop --minnow-badge-bg - Fill. Falls back to `--minnow-color-surface-hover`, the variant's `--minnow-color-<tone>-bg`, or with `solid` or `dot` the tone's solid fill (info: `--minnow-color-info-border`); `Canvas` in forced colors (a dot: `CanvasText`).
- * @cssprop --minnow-badge-fg - Text. Falls back to `--minnow-color-text`, the variant's `--minnow-color-<tone>-fg`, or with `solid` the tone's solid text (info: `--minnow-color-text-inverse`); `CanvasText` in forced colors.
- * @cssprop --minnow-badge-border-color - Edge. Falls back to `transparent`; `CanvasText` in forced colors.
- * @cssprop --minnow-badge-border-width - Edge width. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-badge-radius - Corners. Falls back to half the one-line height: a pill on one line, rounded corners when the text wraps.
- * @cssprop --minnow-badge-padding-inline - Inline padding. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-badge-gap - Space between an icon and the text. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-badge-font-size - Text size. Falls back to `--minnow-type-label-sm-font-size`.
- * @cssprop --minnow-badge-line-height - Text line height. Falls back to `--minnow-type-label-sm-line-height`.
- * @cssprop --minnow-badge-font-weight - Text weight. Falls back to `--minnow-type-label-sm-font-weight`.
- * @cssprop --minnow-badge-letter-spacing - Text letter spacing. Falls back to `--minnow-type-label-sm-letter-spacing`.
- * @cssprop --minnow-badge-dot-size - The dot's diameter. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-badge-pulse-color - The attention ring. Falls back to the variant's `--minnow-color-<tone>-border`, else `--minnow-color-border`; `CanvasText` in forced colors.
- * @cssprop --minnow-badge-ring-offset - Gap between the badge and the attention ring. Falls back to `--minnow-focus-ring-offset`.
- * @cssprop --minnow-badge-bounce-distance - How far `attention="bounce"` lifts the badge. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-badge-corner-outline-color - The outline around a `corner` badge. Falls back to `--minnow-color-surface`; `Canvas` in forced colors.
- * @cssprop --minnow-badge-corner-outline-width - Its width. Falls back to twice `--minnow-border-width`.
+ * @cssprop --gs-badge-bg - Fill. Falls back to `--gs-color-surface-hover`, the variant's `--gs-color-<tone>-bg`, or with `solid` or `dot` the tone's solid fill (info: `--gs-color-info-border`); `Canvas` in forced colors (a dot: `CanvasText`).
+ * @cssprop --gs-badge-fg - Text. Falls back to `--gs-color-text`, the variant's `--gs-color-<tone>-fg`, or with `solid` the tone's solid text (info: `--gs-color-text-inverse`); `CanvasText` in forced colors.
+ * @cssprop --gs-badge-border-color - Edge. Falls back to `transparent`; `CanvasText` in forced colors.
+ * @cssprop --gs-badge-border-width - Edge width. Falls back to `--gs-border-width`.
+ * @cssprop --gs-badge-radius - Corners. Falls back to half the one-line height: a pill on one line, rounded corners when the text wraps.
+ * @cssprop --gs-badge-padding-inline - Inline padding. Falls back to `--gs-space-1`.
+ * @cssprop --gs-badge-gap - Space between an icon and the text. Falls back to `--gs-space-1`.
+ * @cssprop --gs-badge-font-size - Text size. Falls back to `--gs-type-label-sm-font-size`.
+ * @cssprop --gs-badge-line-height - Text line height. Falls back to `--gs-type-label-sm-line-height`.
+ * @cssprop --gs-badge-font-weight - Text weight. Falls back to `--gs-type-label-sm-font-weight`.
+ * @cssprop --gs-badge-letter-spacing - Text letter spacing. Falls back to `--gs-type-label-sm-letter-spacing`.
+ * @cssprop --gs-badge-dot-size - The dot's diameter. Falls back to `--gs-space-2`.
+ * @cssprop --gs-badge-pulse-color - The attention ring. Falls back to the variant's `--gs-color-<tone>-border`, else `--gs-color-border`; `CanvasText` in forced colors.
+ * @cssprop --gs-badge-ring-offset - Gap between the badge and the attention ring. Falls back to `--gs-focus-ring-offset`.
+ * @cssprop --gs-badge-bounce-distance - How far `attention="bounce"` lifts the badge. Falls back to `--gs-space-1`.
+ * @cssprop --gs-badge-corner-outline-color - The outline around a `corner` badge. Falls back to `--gs-color-surface`; `Canvas` in forced colors.
+ * @cssprop --gs-badge-corner-outline-width - Its width. Falls back to twice `--gs-border-width`.
  */
-@customElement('minnow-badge')
-export class MinnowBadge extends LitElement {
+@customElement('gs-badge')
+export class GsBadge extends LitElement {
   static override styles = styles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -129,7 +129,7 @@ export class MinnowBadge extends LitElement {
 
   /** Tone, appearance only: `info`, `success`, `warning`, `danger`, or `undefined` (neutral). */
   @property({ reflect: true, converter: optionalEnum(BADGE_VARIANTS, 'variant', 'neutral') })
-  variant: MinnowBadgeVariant | undefined;
+  variant: GsBadgeVariant | undefined;
 
   /** The tone's solid fill instead of its soft tint. */
   @property({ type: Boolean, reflect: true }) solid = false;
@@ -142,7 +142,7 @@ export class MinnowBadge extends LitElement {
 
   /** `pulse` or `bounce`: three runs, then still. `undefined` is no motion. */
   @property({ reflect: true, converter: optionalEnum(BADGE_ATTENTIONS, 'attention', 'none') })
-  attention: MinnowBadgeAttention | undefined;
+  attention: GsBadgeAttention | undefined;
 
   /** A number shown in place of the slotted text. `undefined` until set. */
   @property({ converter: countAttribute }) count: number | undefined;
@@ -160,7 +160,7 @@ export class MinnowBadge extends LitElement {
    * Overrides the `badgeOverflow` term for this badge (English: `${max}+`, "99+"). Given `max`,
    * formatted for the page's language. `undefined` until set.
    */
-  @property({ attribute: false }) overflowFormatter: MinnowBadgeOverflowFormatter | undefined;
+  @property({ attribute: false }) overflowFormatter: GsBadgeOverflowFormatter | undefined;
 
   /** Runs the current `attention` again from the start. Does nothing without `attention`. */
   replayAttention(): void {
@@ -234,7 +234,7 @@ export class MinnowBadge extends LitElement {
     ) {
       warned.textless = true;
       console.warn(
-        '<minnow-badge>: a dot has no text. Give it a label or slotted text, so its meaning is not color alone (WCAG 1.4.1).',
+        '<gs-badge>: a dot has no text. Give it a label or slotted text, so its meaning is not color alone (WCAG 1.4.1).',
       );
     }
   }
@@ -294,6 +294,6 @@ export class MinnowBadge extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-badge': MinnowBadge;
+    'gs-badge': GsBadge;
   }
 }

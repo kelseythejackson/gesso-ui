@@ -1,17 +1,17 @@
 import { html, type TemplateResult } from 'lit';
 import { expect, fixture, oneEvent } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { MinnowCheckbox } from './checkbox.js';
+import { GsCheckbox } from './checkbox.js';
 import { addDescription, removeDescription } from '../../internal/describedby-controller.js';
 
-function control(el: MinnowCheckbox): HTMLInputElement {
+function control(el: GsCheckbox): HTMLInputElement {
   const input = el.shadowRoot?.querySelector<HTMLInputElement>('[part="control"]');
   if (!input) throw new Error('part="control" not rendered');
   return input;
 }
 
 /** Describes what has focus, as a string, so failed assertions print without serializing DOM. */
-function focusOf(el: MinnowCheckbox): string {
+function focusOf(el: GsCheckbox): string {
   const inner = el.shadowRoot?.activeElement;
   const outer = document.activeElement;
   if (inner === control(el)) return 'inner input';
@@ -36,7 +36,7 @@ async function clickCenter(target: Element | Text): Promise<void> {
 }
 
 /** Counts `click`, `input`, and `change` events that reach host listeners. */
-function countEvents(el: MinnowCheckbox) {
+function countEvents(el: GsCheckbox) {
   const counts = { click: 0, input: 0, change: 0 };
   for (const type of ['click', 'input', 'change'] as const) {
     el.addEventListener(type, () => counts[type]++);
@@ -55,53 +55,44 @@ function captureSubmit(form: HTMLFormElement) {
   return result;
 }
 
-describe('minnow-checkbox', () => {
+describe('gs-checkbox', () => {
   describe('registration', () => {
     it('registers and renders', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
-      expect(el).to.be.instanceOf(MinnowCheckbox);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      expect(el).to.be.instanceOf(GsCheckbox);
       // @open-wc/semantic-dom-diff types `.equal()` as returning a Promise, so await it.
-      await expect(customElements.get('minnow-checkbox')).to.equal(MinnowCheckbox);
+      await expect(customElements.get('gs-checkbox')).to.equal(GsCheckbox);
       await expect(el.shadowRoot).to.not.equal(null);
     });
   });
 
   describe('axe', () => {
     const states: [string, TemplateResult][] = [
-      ['unchecked', html`<minnow-checkbox>Agree</minnow-checkbox>`],
-      ['checked', html`<minnow-checkbox checked>Agree</minnow-checkbox>`],
-      ['indeterminate', html`<minnow-checkbox indeterminate>All condiments</minnow-checkbox>`],
-      ['disabled', html`<minnow-checkbox disabled>Agree</minnow-checkbox>`],
-      ['checked, disabled', html`<minnow-checkbox checked disabled>Agree</minnow-checkbox>`],
-      ['required', html`<form><minnow-checkbox required>Agree</minnow-checkbox></form>`],
-      ['label prop, no visible text', html`<minnow-checkbox label="Select row"></minnow-checkbox>`],
+      ['unchecked', html`<gs-checkbox>Agree</gs-checkbox>`],
+      ['checked', html`<gs-checkbox checked>Agree</gs-checkbox>`],
+      ['indeterminate', html`<gs-checkbox indeterminate>All condiments</gs-checkbox>`],
+      ['disabled', html`<gs-checkbox disabled>Agree</gs-checkbox>`],
+      ['checked, disabled', html`<gs-checkbox checked disabled>Agree</gs-checkbox>`],
+      ['required', html`<form><gs-checkbox required>Agree</gs-checkbox></form>`],
+      ['label prop, no visible text', html`<gs-checkbox label="Select row"></gs-checkbox>`],
       [
         'in a fieldset group, disabled by fieldset',
         html`<form>
           <fieldset disabled>
             <legend>Sandwich condiments</legend>
-            <minnow-checkbox name="c" value="lettuce">Lettuce</minnow-checkbox>
-            <minnow-checkbox name="c" value="tomato" checked>Tomato</minnow-checkbox>
+            <gs-checkbox name="c" value="lettuce">Lettuce</gs-checkbox>
+            <gs-checkbox name="c" value="tomato" checked>Tomato</gs-checkbox>
           </fieldset>
         </form>`,
       ],
-      ['right-to-left', html`<div dir="rtl"><minnow-checkbox>موافق</minnow-checkbox></div>`],
-      [
-        'indeterminate and checked',
-        html`<minnow-checkbox indeterminate checked>All</minnow-checkbox>`,
-      ],
-      [
-        'indeterminate, disabled',
-        html`<minnow-checkbox indeterminate disabled>All</minnow-checkbox>`,
-      ],
+      ['right-to-left', html`<div dir="rtl"><gs-checkbox>موافق</gs-checkbox></div>`],
+      ['indeterminate and checked', html`<gs-checkbox indeterminate checked>All</gs-checkbox>`],
+      ['indeterminate, disabled', html`<gs-checkbox indeterminate disabled>All</gs-checkbox>`],
       [
         'wrapped in a native label (label text also in the default slot)',
-        html`<label><minnow-checkbox>Agree</minnow-checkbox></label>`,
+        html`<label><gs-checkbox>Agree</gs-checkbox></label>`,
       ],
-      [
-        'slotted element label text',
-        html`<minnow-checkbox><b>Agree</b> to terms</minnow-checkbox>`,
-      ],
+      ['slotted element label text', html`<gs-checkbox><b>Agree</b> to terms</gs-checkbox>`],
     ];
 
     it('passes axe in every state and variant', async () => {
@@ -114,12 +105,12 @@ describe('minnow-checkbox', () => {
     it('passes axe when invalid: required and reported, and with a custom error', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-checkbox id="req" required>Agree</minnow-checkbox>
-          <minnow-checkbox id="custom">Subscribe</minnow-checkbox>
+          <gs-checkbox id="req" required>Agree</gs-checkbox>
+          <gs-checkbox id="custom">Subscribe</gs-checkbox>
         </form>
       `);
-      const req = form.querySelector<MinnowCheckbox>('#req')!;
-      const custom = form.querySelector<MinnowCheckbox>('#custom')!;
+      const req = form.querySelector<GsCheckbox>('#req')!;
+      const custom = form.querySelector<GsCheckbox>('#custom')!;
       custom.setCustomValidity('Choose at least one list');
       await expect(req.checkValidity() || custom.checkValidity()).to.equal(false);
       await expect(form).to.be.accessible();
@@ -129,7 +120,7 @@ describe('minnow-checkbox', () => {
   // One test per row of the spec's "Roles, states, and properties" table.
   describe('roles, states, and properties table', () => {
     it('Role: renders a native checkbox input as part="control" inside a label part="base"', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       const input = control(el);
       await expect(input.localName).to.equal('input');
       await expect(input.type).to.equal('checkbox');
@@ -140,7 +131,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('Accessible name: default-slot text, or the label attribute as its fallback, inside the shadow label', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       const input = control(el);
       const slot = input.closest('label')!.querySelector('slot:not([name])') as HTMLSlotElement;
       const text = () =>
@@ -163,8 +154,8 @@ describe('minnow-checkbox', () => {
     });
 
     it('hide-label: the label is visually hidden and still names the checkbox', async () => {
-      const el = await fixture<MinnowCheckbox>(
-        html`<minnow-checkbox label="Agree" hide-label></minnow-checkbox>`,
+      const el = await fixture<GsCheckbox>(
+        html`<gs-checkbox label="Agree" hide-label></gs-checkbox>`,
       );
       const label = el.shadowRoot!.querySelector<HTMLElement>('[part="label"]')!;
       const r = label.getBoundingClientRect();
@@ -177,9 +168,9 @@ describe('minnow-checkbox', () => {
       // Known limitation until Reference Target ships: the label targets the host, not the
       // inner input. Asserted so a platform change that fixes it is noticed.
       const wrapper = await fixture<HTMLDivElement>(html`
-        <div><label for="cb">Agree</label><minnow-checkbox id="cb"></minnow-checkbox></div>
+        <div><label for="cb">Agree</label><gs-checkbox id="cb"></gs-checkbox></div>
       `);
-      const el = wrapper.querySelector('minnow-checkbox')!;
+      const el = wrapper.querySelector('gs-checkbox')!;
       await expect(el.labels.length).to.equal(1);
       await expect(control(el).labels?.length).to.equal(1); // only the empty shadow <label>
       await expect(wrapper).not.to.be.accessible();
@@ -188,9 +179,9 @@ describe('minnow-checkbox', () => {
     it('Accessible name: aria-label on the host is not forwarded, so axe reports "label"', async () => {
       // Measured 2026-11-12 in all three engines (spec, Flagged risks). Authors use `label`.
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><minnow-checkbox aria-label="Agree"></minnow-checkbox></div>`,
+        html`<div><gs-checkbox aria-label="Agree"></gs-checkbox></div>`,
       );
-      const el = wrapper.querySelector('minnow-checkbox')!;
+      const el = wrapper.querySelector('gs-checkbox')!;
       await expect(control(el).hasAttribute('aria-label')).to.equal(false);
       await expect(wrapper).not.to.be.accessible();
       el.label = 'Agree';
@@ -199,7 +190,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('Checked: the inner input follows checked', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       await expect(control(el).checked).to.equal(false);
       el.checked = true;
       await el.updateComplete;
@@ -210,8 +201,8 @@ describe('minnow-checkbox', () => {
     });
 
     it('Mixed: the inner input follows indeterminate, independent of checked', async () => {
-      const el = await fixture<MinnowCheckbox>(
-        html`<minnow-checkbox indeterminate checked>All</minnow-checkbox>`,
+      const el = await fixture<GsCheckbox>(
+        html`<gs-checkbox indeterminate checked>All</gs-checkbox>`,
       );
       await expect(control(el).indeterminate).to.equal(true);
       await expect(control(el).checked).to.equal(true);
@@ -222,9 +213,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('Disabled: native disabled from the property or a disabled fieldset', async () => {
-      const el = await fixture<MinnowCheckbox>(
-        html`<minnow-checkbox disabled>Agree</minnow-checkbox>`,
-      );
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox disabled>Agree</gs-checkbox>`);
       await expect(control(el).disabled).to.equal(true);
       el.disabled = false;
       await el.updateComplete;
@@ -232,10 +221,10 @@ describe('minnow-checkbox', () => {
 
       const form = await fixture<HTMLFormElement>(
         html`<form>
-          <fieldset disabled><minnow-checkbox>Agree</minnow-checkbox></fieldset>
+          <fieldset disabled><gs-checkbox>Agree</gs-checkbox></fieldset>
         </form>`,
       );
-      const inFieldset = form.querySelector('minnow-checkbox')!;
+      const inFieldset = form.querySelector('gs-checkbox')!;
       await inFieldset.updateComplete;
       await expect(control(inFieldset).disabled).to.equal(true);
       await expect(inFieldset.disabled).to.equal(false);
@@ -246,9 +235,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('Required: native required on the inner input', async () => {
-      const el = await fixture<MinnowCheckbox>(
-        html`<minnow-checkbox required>Agree</minnow-checkbox>`,
-      );
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox required>Agree</gs-checkbox>`);
       await expect(control(el).required).to.equal(true);
       el.required = false;
       await el.updateComplete;
@@ -257,9 +244,9 @@ describe('minnow-checkbox', () => {
 
     it('Invalid: required and unchecked is valueMissing on the host; checked is valid', async () => {
       const form = await fixture<HTMLFormElement>(
-        html`<form><minnow-checkbox required>Agree</minnow-checkbox></form>`,
+        html`<form><gs-checkbox required>Agree</gs-checkbox></form>`,
       );
-      const el = form.querySelector('minnow-checkbox')!;
+      const el = form.querySelector('gs-checkbox')!;
       await el.updateComplete;
       await expect(el.validity.valueMissing).to.equal(true);
       await expect(el.validationMessage).to.not.equal('');
@@ -276,16 +263,16 @@ describe('minnow-checkbox', () => {
         html`<form>
           <fieldset>
             <legend>Sandwich condiments</legend>
-            <minnow-checkbox>Lettuce</minnow-checkbox>
+            <gs-checkbox>Lettuce</gs-checkbox>
           </fieldset>
         </form>`,
       );
-      const el = form.querySelector('minnow-checkbox')!;
+      const el = form.querySelector('gs-checkbox')!;
       await expect(form.querySelector('fieldset')!.elements[0] === el).to.equal(true);
     });
 
     it('Description: not in this version, so nothing is set on the inner input', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       await expect(control(el).hasAttribute('aria-describedby')).to.equal(false);
       const described = (control(el) as Element & { ariaDescribedByElements?: Element[] | null })
         .ariaDescribedByElements;
@@ -293,9 +280,9 @@ describe('minnow-checkbox', () => {
     });
 
     it('Host semantics: never sprouts role or aria-* attributes on the host', async () => {
-      const el = await fixture<MinnowCheckbox>(
-        html`<minnow-checkbox checked indeterminate disabled required label="Agree"
-          >Agree</minnow-checkbox
+      const el = await fixture<GsCheckbox>(
+        html`<gs-checkbox checked indeterminate disabled required label="Agree"
+          >Agree</gs-checkbox
         >`,
       );
       const sprouted = () =>
@@ -315,9 +302,9 @@ describe('minnow-checkbox', () => {
   describe('keyboard table', () => {
     it('Space toggles, clears indeterminate, fires input then change, and does not scroll', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
-        <div style="block-size: 300vh"><minnow-checkbox>Agree</minnow-checkbox></div>
+        <div style="block-size: 300vh"><gs-checkbox>Agree</gs-checkbox></div>
       `);
-      const el = wrapper.querySelector('minnow-checkbox')!;
+      const el = wrapper.querySelector('gs-checkbox')!;
       const order: string[] = [];
       el.addEventListener('input', () => order.push(`input:${el.checked}`));
       el.addEventListener('change', () => order.push(`change:${el.checked}`));
@@ -343,9 +330,9 @@ describe('minnow-checkbox', () => {
 
     it('Space does nothing while disabled', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
-        <div><input id="before" /><minnow-checkbox disabled>Agree</minnow-checkbox></div>
+        <div><input id="before" /><gs-checkbox disabled>Agree</gs-checkbox></div>
       `);
-      const el = wrapper.querySelector('minnow-checkbox')!;
+      const el = wrapper.querySelector('gs-checkbox')!;
       const counts = countEvents(el);
       el.focus();
       await sendKeys({ press: ' ' });
@@ -357,10 +344,10 @@ describe('minnow-checkbox', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="a" /><input type="checkbox" id="native" /><input id="b" />
-          <minnow-checkbox>Agree</minnow-checkbox><input id="after" />
+          <gs-checkbox>Agree</gs-checkbox><input id="after" />
         </div>
       `);
-      const el = wrapper.querySelector('minnow-checkbox')!;
+      const el = wrapper.querySelector('gs-checkbox')!;
       await expect(el.hasAttribute('tabindex')).to.equal(false);
 
       wrapper.querySelector<HTMLInputElement>('#a')!.focus();
@@ -382,7 +369,7 @@ describe('minnow-checkbox', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="before" />
-          <minnow-checkbox disabled>Agree</minnow-checkbox>
+          <gs-checkbox disabled>Agree</gs-checkbox>
           <input id="after" />
         </div>
       `);
@@ -392,7 +379,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('Enter has no action (no extra keys, CLAUDE.md 3.4)', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       const counts = countEvents(el);
       el.focus();
       await sendKeys({ press: 'Enter' });
@@ -403,7 +390,7 @@ describe('minnow-checkbox', () => {
 
   describe('activation', () => {
     it('a click on the box toggles once, with one click, input, and change', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       const counts = countEvents(el);
       await clickCenter(control(el));
       await expect(el.checked).to.equal(true);
@@ -411,7 +398,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('a click on bare slotted label text toggles once, with one click', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       const counts = countEvents(el);
       await clickCenter(el.firstChild as Text);
       await expect(el.checked).to.equal(true);
@@ -419,9 +406,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('a click on slotted element label text toggles once, with one click', async () => {
-      const el = await fixture<MinnowCheckbox>(
-        html`<minnow-checkbox><span>Agree</span></minnow-checkbox>`,
-      );
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox><span>Agree</span></gs-checkbox>`);
       const counts = countEvents(el);
       await clickCenter(el.querySelector('span')!);
       await expect(el.checked).to.equal(true);
@@ -430,9 +415,9 @@ describe('minnow-checkbox', () => {
 
     it('an external <label for> toggles once (decision D)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
-        <div><label for="cb">Agree</label> <minnow-checkbox id="cb"></minnow-checkbox></div>
+        <div><label for="cb">Agree</label> <gs-checkbox id="cb"></gs-checkbox></div>
       `);
-      const el = wrapper.querySelector('minnow-checkbox')!;
+      const el = wrapper.querySelector('gs-checkbox')!;
       const counts = countEvents(el);
       await clickCenter(wrapper.querySelector('label')!);
       await expect(el.checked).to.equal(true);
@@ -441,9 +426,9 @@ describe('minnow-checkbox', () => {
 
     it('a wrapping <label> toggles once', async () => {
       const label = await fixture<HTMLLabelElement>(html`
-        <label><span id="text">Agree</span> <minnow-checkbox></minnow-checkbox></label>
+        <label><span id="text">Agree</span> <gs-checkbox></gs-checkbox></label>
       `);
-      const el = label.querySelector('minnow-checkbox')!;
+      const el = label.querySelector('gs-checkbox')!;
       const counts = countEvents(el);
       await clickCenter(label.querySelector('#text')!);
       await expect(el.checked).to.equal(true);
@@ -451,7 +436,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('host.click() toggles like input.click() (decision D)', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       const counts = countEvents(el);
       el.click();
       await expect(el.checked).to.equal(true);
@@ -459,7 +444,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('canceling click reverts the toggle, natively, with no input or change', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       const counts = countEvents(el);
       el.addEventListener('click', (e) => e.preventDefault());
       await clickCenter(control(el));
@@ -470,11 +455,9 @@ describe('minnow-checkbox', () => {
 
     it('does not toggle or fire events while disabled, by any route', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
-        <div>
-          <label for="cb">Agree</label> <minnow-checkbox id="cb" disabled>Agree</minnow-checkbox>
-        </div>
+        <div><label for="cb">Agree</label> <gs-checkbox id="cb" disabled>Agree</gs-checkbox></div>
       `);
-      const el = wrapper.querySelector('minnow-checkbox')!;
+      const el = wrapper.querySelector('gs-checkbox')!;
       const counts = countEvents(el);
       await clickCenter(control(el));
       await clickCenter(el.firstChild as Text);
@@ -485,7 +468,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('change is a plain Event that bubbles and is not composed', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       const changed = oneEvent(el, 'change');
       el.click();
       const event = await changed;
@@ -498,9 +481,7 @@ describe('minnow-checkbox', () => {
       // For host.click() (and an external <label for>), capture listeners above the host
       // also see the original click aimed at the host, before it is stopped and forwarded
       // (spec, Flagged risks). That click comes before the toggle.
-      const el = await fixture<MinnowCheckbox>(
-        html`<minnow-checkbox indeterminate>Agree</minnow-checkbox>`,
-      );
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox indeterminate>Agree</gs-checkbox>`);
       const seen: string[] = [];
       const record = (where: string) => () =>
         seen.push(`${where}:${el.checked}/${el.indeterminate}`);
@@ -523,9 +504,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('a canceled click restores checked and indeterminate on the host', async () => {
-      const el = await fixture<MinnowCheckbox>(
-        html`<minnow-checkbox indeterminate>Agree</minnow-checkbox>`,
-      );
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox indeterminate>Agree</gs-checkbox>`);
       let during = '';
       el.addEventListener('click', (e) => {
         during = `${el.checked}/${el.indeterminate}`;
@@ -539,7 +518,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('input reaches the host with checked already updated', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       let seen: boolean | undefined;
       el.addEventListener('input', () => (seen = el.checked));
       el.click();
@@ -547,7 +526,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('fires no events for programmatic changes', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       const counts = countEvents(el);
       el.checked = true;
       el.indeterminate = true;
@@ -558,7 +537,7 @@ describe('minnow-checkbox', () => {
 
   describe('properties', () => {
     it('checked defaults to false and has no attribute', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       await expect(el.checked).to.equal(false);
       el.checked = true;
       await el.updateComplete;
@@ -568,7 +547,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('defaultChecked defaults to false and reflects to the checked attribute', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       await expect(el.defaultChecked).to.equal(false);
       el.defaultChecked = true;
       await el.updateComplete;
@@ -581,7 +560,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('checked follows the checked attribute synchronously until dirty, as natively', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       el.setAttribute('checked', '');
       await expect(el.checked).to.equal(true); // no await: native checkedness updates at once
       el.removeAttribute('checked');
@@ -589,13 +568,13 @@ describe('minnow-checkbox', () => {
 
       // Upgrade: an element parsed with the attribute reports checked as soon as it is defined.
       const host = document.createElement('div');
-      host.innerHTML = '<minnow-checkbox checked>Upgraded</minnow-checkbox>';
-      const parsed = host.firstElementChild as MinnowCheckbox;
+      host.innerHTML = '<gs-checkbox checked>Upgraded</gs-checkbox>';
+      const parsed = host.firstElementChild as GsCheckbox;
       await expect(parsed.checked).to.equal(true);
     });
 
     it('setting checked in code makes it dirty, so the checked attribute no longer applies', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       el.checked = false; // same value, still a change by script (native)
       el.setAttribute('checked', '');
       await el.updateComplete;
@@ -604,7 +583,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('indeterminate defaults to false; the attribute sets it; it does not reflect', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>All</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>All</gs-checkbox>`);
       await expect(el.indeterminate).to.equal(false);
       el.setAttribute('indeterminate', '');
       await el.updateComplete;
@@ -618,7 +597,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('disabled and required default to false and reflect', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       await expect([el.disabled, el.required]).to.deep.equal([false, false]);
       el.disabled = true;
       el.required = true;
@@ -633,7 +612,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('name defaults to an empty string, value to "on"; both reflect', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       await expect([el.name, el.value]).to.deep.equal(['', 'on']);
       el.name = 'terms';
       el.value = 'accepted';
@@ -647,7 +626,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('label defaults to undefined and does not reflect', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox></minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox></gs-checkbox>`);
       await expect(el.label).to.equal(undefined);
       el.label = 'Select row';
       await el.updateComplete;
@@ -657,22 +636,20 @@ describe('minnow-checkbox', () => {
     });
 
     it('form is the owning form, or null', async () => {
-      const loose = await fixture<MinnowCheckbox>(html`<minnow-checkbox>A</minnow-checkbox>`);
+      const loose = await fixture<GsCheckbox>(html`<gs-checkbox>A</gs-checkbox>`);
       await expect(loose.form === null).to.equal(true);
-      const form = await fixture<HTMLFormElement>(
-        html`<form><minnow-checkbox>A</minnow-checkbox></form>`,
-      );
-      await expect(form.querySelector('minnow-checkbox')!.form === form).to.equal(true);
+      const form = await fixture<HTMLFormElement>(html`<form><gs-checkbox>A</gs-checkbox></form>`);
+      await expect(form.querySelector('gs-checkbox')!.form === form).to.equal(true);
     });
 
     it('labels lists associated external labels', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <label for="cb">For</label>
-          <label>Wrapping <minnow-checkbox id="cb">Agree</minnow-checkbox></label>
+          <label>Wrapping <gs-checkbox id="cb">Agree</gs-checkbox></label>
         </div>
       `);
-      const el = wrapper.querySelector('minnow-checkbox')!;
+      const el = wrapper.querySelector('gs-checkbox')!;
       const texts = [...el.labels].map((l) => (l.textContent ?? '').trim().split(/\s+/)[0]);
       await expect(texts).to.deep.equal(['For', 'Wrapping']);
     });
@@ -680,19 +657,17 @@ describe('minnow-checkbox', () => {
     it('willValidate is true, and false when disabled directly or by a fieldset', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-checkbox id="a">A</minnow-checkbox>
-          <minnow-checkbox id="b" disabled>B</minnow-checkbox>
-          <fieldset disabled><minnow-checkbox id="c">C</minnow-checkbox></fieldset>
+          <gs-checkbox id="a">A</gs-checkbox>
+          <gs-checkbox id="b" disabled>B</gs-checkbox>
+          <fieldset disabled><gs-checkbox id="c">C</gs-checkbox></fieldset>
         </form>
       `);
-      const will = (id: string) => form.querySelector<MinnowCheckbox>(`#${id}`)!.willValidate;
+      const will = (id: string) => form.querySelector<GsCheckbox>(`#${id}`)!.willValidate;
       await expect([will('a'), will('b'), will('c')]).to.deep.equal([true, false, false]);
     });
 
     it('validity and validationMessage are current right after a property change', async () => {
-      const el = await fixture<MinnowCheckbox>(
-        html`<minnow-checkbox required>Agree</minnow-checkbox>`,
-      );
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox required>Agree</gs-checkbox>`);
       await expect(el.validity.valueMissing).to.equal(true);
       el.checked = true; // no await: native validity updates synchronously
       await expect(el.validity.valid).to.equal(true);
@@ -702,9 +677,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('checkValidity() and reportValidity() return validity and fire invalid on the host', async () => {
-      const el = await fixture<MinnowCheckbox>(
-        html`<minnow-checkbox required>Agree</minnow-checkbox>`,
-      );
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox required>Agree</gs-checkbox>`);
       let invalid = 0;
       el.addEventListener('invalid', () => invalid++);
       await expect(el.checkValidity()).to.equal(false);
@@ -717,7 +690,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('setCustomValidity() sets customError with the message; an empty string clears it', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       el.setCustomValidity('Pick this one');
       await expect(el.validity.customError).to.equal(true);
       await expect(el.validationMessage).to.equal('Pick this one');
@@ -734,9 +707,9 @@ describe('minnow-checkbox', () => {
   describe('events', () => {
     it('change and input fire only on user action, never for code, reset, or restore', async () => {
       const form = await fixture<HTMLFormElement>(
-        html`<form><minnow-checkbox name="a">A</minnow-checkbox></form>`,
+        html`<form><gs-checkbox name="a">A</gs-checkbox></form>`,
       );
-      const el = form.querySelector('minnow-checkbox')!;
+      const el = form.querySelector('gs-checkbox')!;
       const counts = countEvents(el);
       el.checked = true;
       el.indeterminate = true;
@@ -754,7 +727,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('input passes through composed, once, and is not re-emitted', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       const events: Event[] = [];
       const onInput = (e: Event) => events.push(e);
       document.addEventListener('input', onInput);
@@ -772,8 +745,8 @@ describe('minnow-checkbox', () => {
       // Native-shaped: bubbles but not composed, like a native checkbox's change.
       const outer = await fixture<HTMLDivElement>(html`<div></div>`);
       const root = outer.attachShadow({ mode: 'open' });
-      root.innerHTML = '<minnow-checkbox>Agree</minnow-checkbox>';
-      const el = root.querySelector('minnow-checkbox')!;
+      root.innerHTML = '<gs-checkbox>Agree</gs-checkbox>';
+      const el = root.querySelector('gs-checkbox')!;
       await el.updateComplete;
       let inside = 0;
       let outside = 0;
@@ -785,9 +758,9 @@ describe('minnow-checkbox', () => {
 
     it('focus, blur, and keydown pass through to the host once', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><minnow-checkbox>Agree</minnow-checkbox><input /></div>`,
+        html`<div><gs-checkbox>Agree</gs-checkbox><input /></div>`,
       );
-      const el = wrapper.querySelector('minnow-checkbox')!;
+      const el = wrapper.querySelector('gs-checkbox')!;
       const seen: string[] = [];
       for (const type of ['focus', 'blur', 'keydown']) {
         el.addEventListener(type, () => seen.push(type));
@@ -800,9 +773,9 @@ describe('minnow-checkbox', () => {
 
     it('invalid fires on validation only, not on user toggles', async () => {
       const form = await fixture<HTMLFormElement>(
-        html`<form><minnow-checkbox required>Agree</minnow-checkbox></form>`,
+        html`<form><gs-checkbox required>Agree</gs-checkbox></form>`,
       );
-      const el = form.querySelector('minnow-checkbox')!;
+      const el = form.querySelector('gs-checkbox')!;
       let invalid = 0;
       el.addEventListener('invalid', () => invalid++);
       el.click();
@@ -817,13 +790,13 @@ describe('minnow-checkbox', () => {
     it('submits name=value only when checked, with the default value "on"', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-checkbox name="terms">Terms</minnow-checkbox>
-          <minnow-checkbox name="news" value="weekly" checked>News</minnow-checkbox>
-          <minnow-checkbox name="extra">Extra</minnow-checkbox>
+          <gs-checkbox name="terms">Terms</gs-checkbox>
+          <gs-checkbox name="news" value="weekly" checked>News</gs-checkbox>
+          <gs-checkbox name="extra">Extra</gs-checkbox>
         </form>
       `);
       const submit = captureSubmit(form);
-      const [terms] = form.querySelectorAll('minnow-checkbox');
+      const [terms] = form.querySelectorAll('gs-checkbox');
       terms.click();
       form.requestSubmit();
       await expect(submit.entries).to.deep.equal([
@@ -835,8 +808,8 @@ describe('minnow-checkbox', () => {
     it('submits when checked and indeterminate; not when unchecked and indeterminate', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-checkbox name="a" checked indeterminate>A</minnow-checkbox>
-          <minnow-checkbox name="b" indeterminate>B</minnow-checkbox>
+          <gs-checkbox name="a" checked indeterminate>A</gs-checkbox>
+          <gs-checkbox name="b" indeterminate>B</gs-checkbox>
         </form>
       `);
       await expect([...new FormData(form)]).to.deep.equal([['a', 'on']]);
@@ -844,19 +817,19 @@ describe('minnow-checkbox', () => {
 
     it('includes the value right after checked is set in code, without awaiting', async () => {
       const form = await fixture<HTMLFormElement>(
-        html`<form><minnow-checkbox name="a">A</minnow-checkbox></form>`,
+        html`<form><gs-checkbox name="a">A</gs-checkbox></form>`,
       );
       const submit = captureSubmit(form);
-      form.querySelector('minnow-checkbox')!.checked = true;
+      form.querySelector('gs-checkbox')!.checked = true;
       form.requestSubmit();
       await expect(submit.entries).to.deep.equal([['a', 'on']]);
     });
 
     it('follows value and name changes', async () => {
       const form = await fixture<HTMLFormElement>(
-        html`<form><minnow-checkbox name="a" checked>A</minnow-checkbox></form>`,
+        html`<form><gs-checkbox name="a" checked>A</gs-checkbox></form>`,
       );
-      const el = form.querySelector('minnow-checkbox')!;
+      const el = form.querySelector('gs-checkbox')!;
       el.value = 'yes';
       await el.updateComplete;
       await expect([...new FormData(form)]).to.deep.equal([['a', 'yes']]);
@@ -871,9 +844,9 @@ describe('minnow-checkbox', () => {
     it('includes name=value in a real (navigating) submission', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <iframe name="minnow-checkbox-sink"></iframe>
-          <form action="/src/tokens/tokens.css" method="get" target="minnow-checkbox-sink">
-            <minnow-checkbox name="terms" checked>Terms</minnow-checkbox>
+          <iframe name="gs-checkbox-sink"></iframe>
+          <form action="/src/tokens/tokens.css" method="get" target="gs-checkbox-sink">
+            <gs-checkbox name="terms" checked>Terms</gs-checkbox>
           </form>
         </div>
       `);
@@ -887,14 +860,14 @@ describe('minnow-checkbox', () => {
     it('is left out of the form data when disabled, directly or via a fieldset', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-checkbox name="a" checked disabled>A</minnow-checkbox>
-          <fieldset disabled><minnow-checkbox name="b" checked>B</minnow-checkbox></fieldset>
-          <minnow-checkbox name="c" checked>C</minnow-checkbox>
+          <gs-checkbox name="a" checked disabled>A</gs-checkbox>
+          <fieldset disabled><gs-checkbox name="b" checked>B</gs-checkbox></fieldset>
+          <gs-checkbox name="c" checked>C</gs-checkbox>
         </form>
       `);
       await expect([...new FormData(form)]).to.deep.equal([['c', 'on']]);
       form.querySelector('fieldset')!.disabled = false;
-      await form.querySelector<MinnowCheckbox>('[name="b"]')!.updateComplete;
+      await form.querySelector<GsCheckbox>('[name="b"]')!.updateComplete;
       await expect([...new FormData(form)]).to.deep.equal([
         ['b', 'on'],
         ['c', 'on'],
@@ -905,13 +878,13 @@ describe('minnow-checkbox', () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
           <fieldset disabled>
-            <legend><minnow-checkbox id="in-legend" name="l" checked>L</minnow-checkbox></legend>
-            <minnow-checkbox id="in-body" name="b" checked>B</minnow-checkbox>
+            <legend><gs-checkbox id="in-legend" name="l" checked>L</gs-checkbox></legend>
+            <gs-checkbox id="in-body" name="b" checked>B</gs-checkbox>
           </fieldset>
         </form>
       `);
-      const inLegend = form.querySelector<MinnowCheckbox>('#in-legend')!;
-      const inBody = form.querySelector<MinnowCheckbox>('#in-body')!;
+      const inLegend = form.querySelector<GsCheckbox>('#in-legend')!;
+      const inBody = form.querySelector<GsCheckbox>('#in-body')!;
       await inLegend.updateComplete;
       await inBody.updateComplete;
       await expect(control(inLegend).disabled).to.equal(false);
@@ -922,11 +895,11 @@ describe('minnow-checkbox', () => {
     it('combines its own disabled with a fieldset in either order', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <fieldset><minnow-checkbox disabled>A</minnow-checkbox></fieldset>
+          <fieldset><gs-checkbox disabled>A</gs-checkbox></fieldset>
         </form>
       `);
       const fieldset = form.querySelector('fieldset')!;
-      const el = form.querySelector('minnow-checkbox')!;
+      const el = form.querySelector('gs-checkbox')!;
 
       fieldset.disabled = true;
       el.disabled = false;
@@ -947,9 +920,9 @@ describe('minnow-checkbox', () => {
 
     it('a required, unchecked checkbox blocks submission until checked', async () => {
       const form = await fixture<HTMLFormElement>(
-        html`<form><minnow-checkbox name="terms" required>Terms</minnow-checkbox></form>`,
+        html`<form><gs-checkbox name="terms" required>Terms</gs-checkbox></form>`,
       );
-      const el = form.querySelector('minnow-checkbox')!;
+      const el = form.querySelector('gs-checkbox')!;
       const submit = captureSubmit(form);
       let invalid = 0;
       el.addEventListener('invalid', () => invalid++);
@@ -965,11 +938,11 @@ describe('minnow-checkbox', () => {
     it('reset restores defaultChecked, the form data, and validity', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-checkbox name="a" required>A</minnow-checkbox>
-          <minnow-checkbox name="b" checked>B</minnow-checkbox>
+          <gs-checkbox name="a" required>A</gs-checkbox>
+          <gs-checkbox name="b" checked>B</gs-checkbox>
         </form>
       `);
-      const [a, b] = [...form.querySelectorAll('minnow-checkbox')];
+      const [a, b] = [...form.querySelectorAll('gs-checkbox')];
       a.click();
       b.click();
       await expect([...new FormData(form)]).to.deep.equal([['a', 'on']]);
@@ -983,11 +956,11 @@ describe('minnow-checkbox', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <form id="cb-form"></form>
-          <minnow-checkbox form="cb-form" name="a" checked>A</minnow-checkbox>
+          <gs-checkbox form="cb-form" name="a" checked>A</gs-checkbox>
         </div>
       `);
       const form = wrapper.querySelector('form')!;
-      const el = wrapper.querySelector('minnow-checkbox')!;
+      const el = wrapper.querySelector('gs-checkbox')!;
       await expect(el.form === form).to.equal(true);
       await expect([...new FormData(form)]).to.deep.equal([['a', 'on']]);
     });
@@ -995,9 +968,7 @@ describe('minnow-checkbox', () => {
     it('formStateRestoreCallback receives the state saved with the value', async () => {
       // The browser passes back the state from setFormValue(value, state); check it round-trips
       // through the same values the component saves ("on" / "off").
-      const el = await fixture<MinnowCheckbox>(
-        html`<minnow-checkbox checked value="x">A</minnow-checkbox>`,
-      );
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox checked value="x">A</gs-checkbox>`);
       el.formStateRestoreCallback('off');
       await expect(el.checked).to.equal(false);
       el.formStateRestoreCallback('on');
@@ -1007,13 +978,13 @@ describe('minnow-checkbox', () => {
 
   describe('focus rules', () => {
     it('host.focus() focuses the inner input', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       el.focus();
       await expect(focusOf(el)).to.equal('inner input');
     });
 
     it('focus stays on the checkbox after activation', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       el.focus();
       await sendKeys({ press: ' ' });
       await expect(focusOf(el)).to.equal('inner input');
@@ -1023,10 +994,10 @@ describe('minnow-checkbox', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <label><input type="checkbox" id="native" /><span id="native-text">Native</span></label>
-          <minnow-checkbox><span>Agree</span></minnow-checkbox>
+          <gs-checkbox><span>Agree</span></gs-checkbox>
         </div>
       `);
-      const el = wrapper.querySelector('minnow-checkbox')!;
+      const el = wrapper.querySelector('gs-checkbox')!;
       const blur = () => (document.activeElement as HTMLElement | null)?.blur();
 
       await clickCenter(wrapper.querySelector('#native')!);
@@ -1047,16 +1018,16 @@ describe('minnow-checkbox', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <label for="native">L1</label><input type="checkbox" id="native" />
-          <label for="cb">L2</label><minnow-checkbox id="cb"></minnow-checkbox>
+          <label for="cb">L2</label><gs-checkbox id="cb"></gs-checkbox>
         </div>
       `);
-      const el = wrapper.querySelector('minnow-checkbox')!;
-      const [nativeLabel, minnowLabel] = wrapper.querySelectorAll('label');
+      const el = wrapper.querySelector('gs-checkbox')!;
+      const [nativeLabel, gsLabel] = wrapper.querySelectorAll('label');
       await clickCenter(nativeLabel);
       const nativeFocusesFromLabel = document.activeElement?.id === 'native';
       (document.activeElement as HTMLElement | null)?.blur();
 
-      await clickCenter(minnowLabel);
+      await clickCenter(gsLabel);
       await expect(focusOf(el) === 'inner input').to.equal(nativeFocusesFromLabel);
     });
   });
@@ -1065,11 +1036,11 @@ describe('minnow-checkbox', () => {
     it('reset restores defaultChecked and leaves indeterminate alone (native)', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-checkbox name="a" checked>A</minnow-checkbox>
-          <minnow-checkbox name="b">B</minnow-checkbox>
+          <gs-checkbox name="a" checked>A</gs-checkbox>
+          <gs-checkbox name="b">B</gs-checkbox>
         </form>
       `);
-      const [a, b] = [...form.querySelectorAll('minnow-checkbox')];
+      const [a, b] = [...form.querySelectorAll('gs-checkbox')];
       a.click();
       b.click();
       b.indeterminate = true;
@@ -1083,10 +1054,8 @@ describe('minnow-checkbox', () => {
     });
 
     it('the checked attribute applies until the state is dirty, and again after reset', async () => {
-      const form = await fixture<HTMLFormElement>(
-        html`<form><minnow-checkbox>A</minnow-checkbox></form>`,
-      );
-      const el = form.querySelector('minnow-checkbox')!;
+      const form = await fixture<HTMLFormElement>(html`<form><gs-checkbox>A</gs-checkbox></form>`);
+      const el = form.querySelector('gs-checkbox')!;
       el.setAttribute('checked', '');
       await el.updateComplete;
       await expect(el.checked).to.equal(true);
@@ -1107,7 +1076,7 @@ describe('minnow-checkbox', () => {
     });
 
     it('formStateRestoreCallback restores checkedness from the saved state', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>A</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>A</gs-checkbox>`);
       el.formStateRestoreCallback('on');
       await expect(el.checked).to.equal(true);
       el.formStateRestoreCallback('off');
@@ -1128,7 +1097,7 @@ describe('minnow-checkbox', () => {
       // the real token values through prefers-reduced-motion.
       const still = document.createElement('style');
       still.textContent =
-        ':root { --minnow-motion-duration-short: 0s; --minnow-motion-duration-medium: 0s; }';
+        ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
       document.head.append(still);
     });
 
@@ -1168,10 +1137,10 @@ describe('minnow-checkbox', () => {
       return computed;
     }
 
-    const part = (el: MinnowCheckbox, name: string) =>
+    const part = (el: GsCheckbox, name: string) =>
       el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
-    const styleOf = (el: MinnowCheckbox, name: string) => getComputedStyle(part(el, name));
-    const shown = (el: MinnowCheckbox, cls: 'check' | 'dash') =>
+    const styleOf = (el: GsCheckbox, name: string) => getComputedStyle(part(el, name));
+    const shown = (el: GsCheckbox, cls: 'check' | 'dash') =>
       getComputedStyle(el.shadowRoot!.querySelector(`.${cls}`)!).display !== 'none';
     const surface = () => {
       const page = getComputedStyle(document.body).backgroundColor;
@@ -1179,27 +1148,25 @@ describe('minnow-checkbox', () => {
     };
 
     it('meets the 24×24 CSS px minimum target size with no visible label', async () => {
-      const el = await fixture<MinnowCheckbox>(
-        html`<minnow-checkbox label="Select row"></minnow-checkbox>`,
-      );
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox label="Select row"></gs-checkbox>`);
       const rect = part(el, 'base').getBoundingClientRect();
       await expect(rect.width >= 24 && rect.height >= 24).to.equal(true);
     });
 
     it('draws the box at the control size and reads component tokens first', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       const box = part(el, 'control').getBoundingClientRect();
       await expect([box.width, box.height]).to.deep.equal([18, 18]);
       await expect(styleOf(el, 'control').appearance).to.equal('none');
-      el.style.setProperty('--minnow-checkbox-bg', 'rgb(1, 2, 3)');
+      el.style.setProperty('--gs-checkbox-bg', 'rgb(1, 2, 3)');
       await expect(styleOf(el, 'control').backgroundColor).to.equal('rgb(1, 2, 3)');
     });
 
     it('unchecked: visible border with at least 3:1 against the surface; no mark', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       const s = styleOf(el, 'control');
       await expect(s.borderTopStyle).to.equal('solid');
-      await expect(s.borderTopColor).to.equal('rgb(132, 139, 142)');
+      await expect(s.borderTopColor).to.equal('rgb(139, 136, 145)');
       await expect(contrast(s.borderTopColor, surface()) >= 3).to.equal(true);
       await expect([shown(el, 'check'), shown(el, 'dash')]).to.deep.equal([false, false]);
       const label = styleOf(el, 'base');
@@ -1207,11 +1174,9 @@ describe('minnow-checkbox', () => {
     });
 
     it('checked: filled box and checkmark with at least 3:1 contrast', async () => {
-      const el = await fixture<MinnowCheckbox>(
-        html`<minnow-checkbox checked>Agree</minnow-checkbox>`,
-      );
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox checked>Agree</gs-checkbox>`);
       const box = styleOf(el, 'control');
-      await expect(box.backgroundColor).to.equal('rgb(4, 120, 87)');
+      await expect(box.backgroundColor).to.equal('rgb(176, 38, 111)');
       await expect(contrast(box.backgroundColor, surface()) >= 3).to.equal(true);
       await expect([shown(el, 'check'), shown(el, 'dash')]).to.deep.equal([true, false]);
       const mark = styleOf(el, 'indicator').color;
@@ -1219,62 +1184,60 @@ describe('minnow-checkbox', () => {
     });
 
     it('indeterminate: dash instead of checkmark, whether or not checked', async () => {
-      const el = await fixture<MinnowCheckbox>(
-        html`<minnow-checkbox indeterminate checked>All</minnow-checkbox>`,
+      const el = await fixture<GsCheckbox>(
+        html`<gs-checkbox indeterminate checked>All</gs-checkbox>`,
       );
       await expect([shown(el, 'check'), shown(el, 'dash')]).to.deep.equal([false, true]);
-      await expect(styleOf(el, 'control').backgroundColor).to.equal('rgb(4, 120, 87)');
+      await expect(styleOf(el, 'control').backgroundColor).to.equal('rgb(176, 38, 111)');
       el.checked = false;
       await el.updateComplete;
       await expect([shown(el, 'check'), shown(el, 'dash')]).to.deep.equal([false, true]);
     });
 
     it('unchecked hover changes the border to the hover token (at least 3:1)', async () => {
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       if (!matchMedia('(hover: hover)').matches) return;
       const rect = part(el, 'base').getBoundingClientRect();
       await sendMouse({ type: 'move', position: [Math.round(rect.x + 2), Math.round(rect.y + 2)] });
       const border = styleOf(el, 'control').borderTopColor;
-      await expect(border).to.equal('rgb(4, 120, 87)');
+      await expect(border).to.equal('rgb(176, 38, 111)');
       await expect(contrast(border, surface()) >= 3).to.equal(true);
     });
 
     it('checked hover uses the hover token', async () => {
-      const el = await fixture<MinnowCheckbox>(
-        html`<minnow-checkbox checked>Agree</minnow-checkbox>`,
-      );
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox checked>Agree</gs-checkbox>`);
       if (!matchMedia('(hover: hover)').matches) return;
       const rect = part(el, 'base').getBoundingClientRect();
       await sendMouse({ type: 'move', position: [Math.round(rect.x + 2), Math.round(rect.y + 2)] });
-      await expect(styleOf(el, 'control').backgroundColor).to.equal('rgb(5, 104, 76)');
+      await expect(styleOf(el, 'control').backgroundColor).to.equal('rgb(151, 33, 95)');
     });
 
     it('disabled uses the disabled tokens, directly or via a fieldset, checked or not', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-checkbox disabled>A</minnow-checkbox>
-          <minnow-checkbox disabled checked>B</minnow-checkbox>
-          <fieldset disabled><minnow-checkbox>C</minnow-checkbox></fieldset>
+          <gs-checkbox disabled>A</gs-checkbox>
+          <gs-checkbox disabled checked>B</gs-checkbox>
+          <fieldset disabled><gs-checkbox>C</gs-checkbox></fieldset>
         </form>
       `);
-      const boxes = [...form.querySelectorAll('minnow-checkbox')];
+      const boxes = [...form.querySelectorAll('gs-checkbox')];
       await Promise.all(boxes.map((b) => b.updateComplete));
       for (const el of boxes) {
         const box = styleOf(el, 'control');
-        await expect(box.backgroundColor).to.equal('rgb(233, 235, 235)');
-        await expect(box.borderTopColor).to.equal('rgb(95, 103, 100)');
-        await expect(styleOf(el, 'base').color).to.equal('rgb(95, 103, 100)');
+        await expect(box.backgroundColor).to.equal('rgb(237, 234, 232)');
+        await expect(box.borderTopColor).to.equal('rgb(102, 99, 113)');
+        await expect(styleOf(el, 'base').color).to.equal('rgb(102, 99, 113)');
         await expect(styleOf(el, 'base').cursor).to.equal('not-allowed');
       }
-      await expect(styleOf(boxes[1], 'indicator').color).to.equal('rgb(95, 103, 100)');
+      await expect(styleOf(boxes[1], 'indicator').color).to.equal('rgb(102, 99, 113)');
       await expect(shown(boxes[1], 'check')).to.equal(true);
     });
 
     it('draws a focus-visible outline on the box with at least 3:1 against the page', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><input /><minnow-checkbox>Agree</minnow-checkbox></div>`,
+        html`<div><input /><gs-checkbox>Agree</gs-checkbox></div>`,
       );
-      const el = wrapper.querySelector('minnow-checkbox')!;
+      const el = wrapper.querySelector('gs-checkbox')!;
       // Reach it by keyboard. If the engine leaves checkboxes out of the Tab order, a key press
       // followed by programmatic focus is what counts as keyboard focus.
       wrapper.querySelector('input')!.focus();
@@ -1292,28 +1255,26 @@ describe('minnow-checkbox', () => {
     });
 
     it('honors [hidden] on the host', async () => {
-      const el = await fixture<MinnowCheckbox>(
-        html`<minnow-checkbox hidden>Agree</minnow-checkbox>`,
-      );
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox hidden>Agree</gs-checkbox>`);
       await expect(getComputedStyle(el).display).to.equal('none');
     });
 
     it('places the box at inline-start in both directions (RTL)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <minnow-checkbox id="ltr">Agree</minnow-checkbox>
-          <div dir="rtl"><minnow-checkbox id="rtl">موافق</minnow-checkbox></div>
+          <gs-checkbox id="ltr">Agree</gs-checkbox>
+          <div dir="rtl"><gs-checkbox id="rtl">موافق</gs-checkbox></div>
         </div>
       `);
       const x = (id: string, name: string) =>
-        part(wrapper.querySelector<MinnowCheckbox>(`#${id}`)!, name).getBoundingClientRect().x;
+        part(wrapper.querySelector<GsCheckbox>(`#${id}`)!, name).getBoundingClientRect().x;
       await expect(x('ltr', 'control') < x('ltr', 'label')).to.equal(true);
       await expect(x('rtl', 'control') > x('rtl', 'label')).to.equal(true);
     });
 
     it('has no motion, so reduced motion needs no override', async () => {
       await emulateMedia({ reducedMotion: 'reduce' });
-      const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       for (const name of ['base', 'control', 'indicator']) {
         const s = styleOf(el, name);
         await expect(s.transitionDuration).to.equal('0s');
@@ -1329,7 +1290,7 @@ describe('minnow-checkbox', () => {
       });
 
       it('gives the box a ButtonText edge, checked or not', async () => {
-        const el = await fixture<MinnowCheckbox>(html`<minnow-checkbox>Agree</minnow-checkbox>`);
+        const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
         await expect(styleOf(el, 'control').borderTopColor).to.equal(resolveColor('ButtonText'));
         el.checked = true;
         await el.updateComplete;
@@ -1337,9 +1298,7 @@ describe('minnow-checkbox', () => {
       });
 
       it('shows checked by a CanvasText mark on Canvas', async () => {
-        const el = await fixture<MinnowCheckbox>(
-          html`<minnow-checkbox checked>Agree</minnow-checkbox>`,
-        );
+        const el = await fixture<GsCheckbox>(html`<gs-checkbox checked>Agree</gs-checkbox>`);
         await expect(shown(el, 'check')).to.equal(true);
         await expect(styleOf(el, 'indicator').color).to.equal(resolveColor('CanvasText'));
         await expect(styleOf(el, 'control').backgroundColor).to.equal(resolveColor('Canvas'));
@@ -1347,10 +1306,10 @@ describe('minnow-checkbox', () => {
 
       it('shows disabled in GrayText, checked or not', async () => {
         for (const template of [
-          html`<minnow-checkbox disabled>Agree</minnow-checkbox>`,
-          html`<minnow-checkbox disabled checked>Agree</minnow-checkbox>`,
+          html`<gs-checkbox disabled>Agree</gs-checkbox>`,
+          html`<gs-checkbox disabled checked>Agree</gs-checkbox>`,
         ]) {
-          const el = await fixture<MinnowCheckbox>(template);
+          const el = await fixture<GsCheckbox>(template);
           await expect(styleOf(el, 'base').color).to.equal(resolveColor('GrayText'));
           await expect(styleOf(el, 'control').borderTopColor).to.equal(resolveColor('GrayText'));
           await expect(styleOf(el, 'indicator').color).to.equal(resolveColor('GrayText'));
@@ -1364,11 +1323,11 @@ describe('minnow-checkbox', () => {
     it('a description added to the host lands on the inner <input>', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <minnow-checkbox>Save</minnow-checkbox>
+          <gs-checkbox>Save</gs-checkbox>
           <p id="desc">Saves the draft</p>
         </div>
       `);
-      const el = wrapper.querySelector<MinnowCheckbox>('minnow-checkbox')!;
+      const el = wrapper.querySelector<GsCheckbox>('gs-checkbox')!;
       await el.updateComplete;
       const desc = wrapper.querySelector('#desc')!;
       const inner = el.shadowRoot!.querySelector('[part="control"]')!;

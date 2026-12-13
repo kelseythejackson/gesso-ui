@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1rem;
@@ -55,23 +55,23 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <minnow-meter class="mn-max-width--md" value="0.6" label="Battery"> </minnow-meter>
+        <gs-meter class="gs-max-width--md" value="0.6" label="Battery"> </gs-meter>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: value-text</h2>
-        <minnow-meter
-          class="mn-max-width--md"
+        <gs-meter
+          class="gs-max-width--md"
           value="72"
           max="100"
           value-text="72 GB of 100 GB used"
           label="Storage"
         >
-        </minnow-meter>
+        </gs-meter>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: regions</h2>
-        <div class="mn-stack mn-max-width--md">
-          <minnow-meter
+        <div class="gs-stack gs-max-width--md">
+          <gs-meter
             value="35"
             max="100"
             low="60"
@@ -80,8 +80,8 @@
             value-text="35 GB used"
             label="Storage (plenty left)"
           >
-          </minnow-meter>
-          <minnow-meter
+          </gs-meter>
+          <gs-meter
             value="72"
             max="100"
             low="60"
@@ -90,8 +90,8 @@
             value-text="72 GB used, filling up"
             label="Storage (filling up)"
           >
-          </minnow-meter>
-          <minnow-meter
+          </gs-meter>
+          <gs-meter
             value="92"
             max="100"
             low="60"
@@ -100,14 +100,14 @@
             value-text="92 GB used, almost full"
             label="Storage (almost full)"
           >
-          </minnow-meter>
+          </gs-meter>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: label</h2>
-        <p class="mn-max-width--md">
+        <p class="gs-max-width--md">
           Password strength
-          <minnow-meter
+          <gs-meter
             value="2"
             max="4"
             low="2"
@@ -115,21 +115,21 @@
             optimum="4"
             label="Password strength"
             value-text="Fair"
-          ></minnow-meter>
+          ></gs-meter>
         </p>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: update</h2>
-        <minnow-meter
-          class="mn-max-width--md"
+        <gs-meter
+          class="gs-max-width--md"
           id="signal-meter"
           value="3"
           max="5"
           value-text="3 of 5 bars"
           label="Signal"
         >
-        </minnow-meter>
-        <minnow-button id="signal-button">Move closer</minnow-button>
+        </gs-meter>
+        <gs-button id="signal-button">Move closer</gs-button>
 
         <script>
           const signalMeter = document.querySelector('#signal-meter');
@@ -141,26 +141,26 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
-        <div class="mn-max-width--md" dir="rtl" lang="ar">
-          <minnow-meter value="0.4" value-text="٤٠٪" label="البطارية"> </minnow-meter>
+        <div class="gs-max-width--md" dir="rtl" lang="ar">
+          <gs-meter value="0.4" value-text="٤٠٪" label="البطارية"> </gs-meter>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming</h2>
         <style>
           .thick-meter {
-            --minnow-meter-block-size: 1rem;
-            --minnow-meter-radius: 2px;
-            --minnow-meter-fill: var(--minnow-color-blue-600);
+            --gs-meter-block-size: 1rem;
+            --gs-meter-radius: 2px;
+            --gs-meter-fill: var(--gs-color-blue-600);
           }
         </style>
-        <minnow-meter
-          class="thick-meter mn-max-width--md"
+        <gs-meter
+          class="thick-meter gs-max-width--md"
           value="0.45"
           value-text="45%"
           label="Upload quota"
         >
-        </minnow-meter>
+        </gs-meter>
       </div>
     </main>
   </body>

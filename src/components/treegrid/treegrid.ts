@@ -3,9 +3,9 @@ import { customElement, property } from 'lit/decorators.js';
 import { pageIndex } from '../../internal/listbox-model.js';
 import { isToolbarItem, toolbarItem } from '../../internal/toolbar-item.js';
 import type { ToolbarItemHandle } from '../../internal/toolbar-item.js';
-import { MinnowTreegridCell } from './treegrid-cell.js';
+import { GsTreegridCell } from './treegrid-cell.js';
 import {
-  MinnowTreegridRow,
+  GsTreegridRow,
   TREEGRID_ROW_SELECT_EVENT,
   treegridRowRequestOpen,
   treegridRowState,
@@ -13,26 +13,26 @@ import {
 } from './treegrid-row.js';
 import { gridStyles } from './treegrid.styles.js';
 
-export { MinnowTreegridCell, MinnowTreegridRow };
+export { GsTreegridCell, GsTreegridRow };
 
-/** Values accepted by `MinnowTreegrid.selection` (decision G). */
-export type MinnowTreegridSelection = 'none' | 'single' | 'multiple';
+/** Values accepted by `GsTreegrid.selection` (decision G). */
+export type GsTreegridSelection = 'none' | 'single' | 'multiple';
 
 /**
- * Detail of the treegrid's `minnow-select` (decision H): the row acted on. Its own type, as the
+ * Detail of the treegrid's `gs-select` (decision H): the row acted on. Its own type, as the
  * event name is shared (CLAUDE.md section 5, event typing).
  */
-export interface MinnowTreegridSelectEventDetail {
-  row: MinnowTreegridRow;
+export interface GsTreegridSelectEventDetail {
+  row: GsTreegridRow;
 }
 
 /**
- * Detail of the treegrid's `minnow-activate` (decision H): the row, and the cell when Enter was
+ * Detail of the treegrid's `gs-activate` (decision H): the row, and the cell when Enter was
  * pressed on a cell (`null` on the row itself).
  */
-export interface MinnowTreegridActivateEventDetail {
-  row: MinnowTreegridRow;
-  cell: MinnowTreegridCell | null;
+export interface GsTreegridActivateEventDetail {
+  row: GsTreegridRow;
+  cell: GsTreegridCell | null;
 }
 
 /**
@@ -43,10 +43,10 @@ function setTreegridRole(internals: ElementInternals): void {
   internals.role = 'treegrid';
 }
 
-/** Dispatches `minnow-select` (decision H). A module function, as the other components' events. */
-function dispatchSelect(host: HTMLElement, row: MinnowTreegridRow): void {
+/** Dispatches `gs-select` (decision H). A module function, as the other components' events. */
+function dispatchSelect(host: HTMLElement, row: GsTreegridRow): void {
   host.dispatchEvent(
-    new CustomEvent<MinnowTreegridSelectEventDetail>('minnow-select', {
+    new CustomEvent<GsTreegridSelectEventDetail>('gs-select', {
       detail: { row },
       bubbles: true,
       composed: true,
@@ -54,14 +54,14 @@ function dispatchSelect(host: HTMLElement, row: MinnowTreegridRow): void {
   );
 }
 
-/** Dispatches `minnow-activate` (decision H). */
+/** Dispatches `gs-activate` (decision H). */
 function dispatchActivate(
   host: HTMLElement,
-  row: MinnowTreegridRow,
-  cell: MinnowTreegridCell | null,
+  row: GsTreegridRow,
+  cell: GsTreegridCell | null,
 ): void {
   host.dispatchEvent(
-    new CustomEvent<MinnowTreegridActivateEventDetail>('minnow-activate', {
+    new CustomEvent<GsTreegridActivateEventDetail>('gs-activate', {
       detail: { row, cell },
       bubbles: true,
       composed: true,
@@ -76,21 +76,21 @@ const NATIVE_FOCUSABLE =
 
 /** Where focus rests in the treegrid: a row itself (`cell` null), or one of its cells. */
 interface Stop {
-  row: MinnowTreegridRow;
-  cell: MinnowTreegridCell | null;
+  row: GsTreegridRow;
+  cell: GsTreegridCell | null;
 }
 
 /** Accepted values for `selection`; anything else reads as `none`. */
-function toSelection(value: unknown): MinnowTreegridSelection {
+function toSelection(value: unknown): GsTreegridSelection {
   return value === 'single' || value === 'multiple' ? value : 'none';
 }
 
 /** Every body row under `root`, in tree order (depth first); `visible` skips closed branches. */
-function rowsUnder(root: Element, visible: boolean): MinnowTreegridRow[] {
-  const out: MinnowTreegridRow[] = [];
+function rowsUnder(root: Element, visible: boolean): GsTreegridRow[] {
+  const out: GsTreegridRow[] = [];
   const walk = (parent: Element) => {
     for (const child of parent.children) {
-      if (!(child instanceof MinnowTreegridRow) || child.isHeader) continue;
+      if (!(child instanceof GsTreegridRow) || child.isHeader) continue;
       if (visible && child.hidden) continue;
       out.push(child);
       if (!visible || child.open) walk(child);
@@ -108,44 +108,44 @@ function rowsUnder(root: Element, visible: boolean): MinnowTreegridRow[] {
  *
  * @summary Treegrid. Spec: src/components/treegrid/treegrid.spec.md
  *
- * @slot - The root `minnow-treegrid-row`s, the first optionally a `header` row.
+ * @slot - The root `gs-treegrid-row`s, the first optionally a `header` row.
  *
  * @attr {string} label - The treegrid's name, when there is no visible heading to point at (an invisible name).
  * @attr {string} labelledby - The ID of a visible heading in the same tree; names the treegrid and wins over `label`.
  * @attr {'none' | 'single' | 'multiple'} selection - Whether rows can be selected: none (default), one, or several.
- * @prop {MinnowTreegridRow[]} rows - Every body row (not the header row), in tree order. Read-only.
- * @prop {MinnowTreegridRow[]} visibleRows - The body rows not inside a closed branch, in tree order. Read-only.
- * @prop {MinnowTreegridRow[]} selectedRows - The selected rows, in tree order. Read-only.
+ * @prop {GsTreegridRow[]} rows - Every body row (not the header row), in tree order. Read-only.
+ * @prop {GsTreegridRow[]} visibleRows - The body rows not inside a closed branch, in tree order. Read-only.
+ * @prop {GsTreegridRow[]} selectedRows - The selected rows, in tree order. Read-only.
  *
- * @fires {CustomEvent<MinnowTreegridSelectEventDetail>} minnow-select - The user changed the selection. `detail: { row }`, the row acted on.
- * @fires {CustomEvent<MinnowTreegridActivateEventDetail>} minnow-activate - The user pressed Enter on a leaf row, or on a cell without a widget in one. `detail: { row, cell }`.
+ * @fires {CustomEvent<GsTreegridSelectEventDetail>} gs-select - The user changed the selection. `detail: { row }`, the row acted on.
+ * @fires {CustomEvent<GsTreegridActivateEventDetail>} gs-activate - The user pressed Enter on a leaf row, or on a cell without a widget in one. `detail: { row, cell }`.
  *
  * @csspart base - The grid and its scroll container.
  *
- * @cssprop --minnow-treegrid-columns - The grid's column template. Falls back to one `auto` column per cell of the first row.
- * @cssprop --minnow-treegrid-max-block-size - Height at which the grid scrolls. Falls back to `none`.
- * @cssprop --minnow-treegrid-radius - The grid's corners. Falls back to `--minnow-radius-control`.
- * @cssprop --minnow-treegrid-fg - Text. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-treegrid-bg - Background. Falls back to `--minnow-color-surface`.
- * @cssprop --minnow-treegrid-header-fg - Header row text. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-treegrid-header-bg - Header row background. Falls back to `--minnow-color-surface-raised`.
- * @cssprop --minnow-treegrid-border-color - Row borders; CanvasText in forced colors. Falls back to `--minnow-color-border-subtle`.
- * @cssprop --minnow-treegrid-border-width - Row borders. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-treegrid-bg-hover - A body row on hover. Falls back to `--minnow-color-surface-hover`.
- * @cssprop --minnow-treegrid-bg-selected - Selected row; Highlight in forced colors. Falls back to `--minnow-color-action-bg`.
- * @cssprop --minnow-treegrid-fg-selected - Selected row text; HighlightText in forced colors. Falls back to `--minnow-color-action-fg`.
- * @cssprop --minnow-treegrid-fg-disabled - Disabled rows; GrayText in forced colors. Falls back to `--minnow-color-disabled-fg`.
- * @cssprop --minnow-treegrid-indent - Indent per level, in the first cell. Falls back to `--minnow-space-6` (24px).
- * @cssprop --minnow-treegrid-cell-padding-block - Cell block padding. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-treegrid-cell-padding-inline - Cell inline padding. Falls back to `--minnow-space-3`.
- * @cssprop --minnow-treegrid-row-min-size - Minimum row height (24 CSS px target). Falls back to `--minnow-target-size-min`.
- * @cssprop --minnow-treegrid-chevron-size - The chevron and busy indicator drawings (the chevron's target stays 24px). Falls back to `--minnow-control-size`.
- * @cssprop --minnow-treegrid-focus-ring-color - Row and cell focus; CanvasText in forced colors. Falls back to `--minnow-focus-ring-color`.
- * @cssprop --minnow-treegrid-focus-ring-width - Their width. Falls back to `--minnow-focus-ring-width`.
- * @cssprop --minnow-treegrid-focus-ring-offset - The cell ring's inset. Falls back to `--minnow-focus-ring-offset`.
+ * @cssprop --gs-treegrid-columns - The grid's column template. Falls back to one `auto` column per cell of the first row.
+ * @cssprop --gs-treegrid-max-block-size - Height at which the grid scrolls. Falls back to `none`.
+ * @cssprop --gs-treegrid-radius - The grid's corners. Falls back to `--gs-radius-control`.
+ * @cssprop --gs-treegrid-fg - Text. Falls back to `--gs-color-text`.
+ * @cssprop --gs-treegrid-bg - Background. Falls back to `--gs-color-surface`.
+ * @cssprop --gs-treegrid-header-fg - Header row text. Falls back to `--gs-color-text`.
+ * @cssprop --gs-treegrid-header-bg - Header row background. Falls back to `--gs-color-surface-raised`.
+ * @cssprop --gs-treegrid-border-color - Row borders; CanvasText in forced colors. Falls back to `--gs-color-border-subtle`.
+ * @cssprop --gs-treegrid-border-width - Row borders. Falls back to `--gs-border-width`.
+ * @cssprop --gs-treegrid-bg-hover - A body row on hover. Falls back to `--gs-color-surface-hover`.
+ * @cssprop --gs-treegrid-bg-selected - Selected row; Highlight in forced colors. Falls back to `--gs-color-action-bg`.
+ * @cssprop --gs-treegrid-fg-selected - Selected row text; HighlightText in forced colors. Falls back to `--gs-color-action-fg`.
+ * @cssprop --gs-treegrid-fg-disabled - Disabled rows; GrayText in forced colors. Falls back to `--gs-color-disabled-fg`.
+ * @cssprop --gs-treegrid-indent - Indent per level, in the first cell. Falls back to `--gs-space-6` (24px).
+ * @cssprop --gs-treegrid-cell-padding-block - Cell block padding. Falls back to `--gs-space-2`.
+ * @cssprop --gs-treegrid-cell-padding-inline - Cell inline padding. Falls back to `--gs-space-3`.
+ * @cssprop --gs-treegrid-row-min-size - Minimum row height (24 CSS px target). Falls back to `--gs-target-size-min`.
+ * @cssprop --gs-treegrid-chevron-size - The chevron and busy indicator drawings (the chevron's target stays 24px). Falls back to `--gs-control-size`.
+ * @cssprop --gs-treegrid-focus-ring-color - Row and cell focus; CanvasText in forced colors. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --gs-treegrid-focus-ring-width - Their width. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --gs-treegrid-focus-ring-offset - The cell ring's inset. Falls back to `--gs-focus-ring-offset`.
  */
-@customElement('minnow-treegrid')
-export class MinnowTreegrid extends LitElement {
+@customElement('gs-treegrid')
+export class GsTreegrid extends LitElement {
   static override styles = gridStyles;
 
   /** The treegrid's name, when there is no visible heading (decision M). */
@@ -154,14 +154,14 @@ export class MinnowTreegrid extends LitElement {
   /** The ID of a visible heading in the same tree; wins over `label` (decision M). */
   @property() labelledby?: string;
 
-  private selectionValue: MinnowTreegridSelection = 'none';
+  private selectionValue: GsTreegridSelection = 'none';
 
   /** `none` (default), `single`, or `multiple` (decision G); other values read as `none`. */
   @property({ reflect: true })
-  get selection(): MinnowTreegridSelection {
+  get selection(): GsTreegridSelection {
     return this.selectionValue;
   }
-  set selection(value: MinnowTreegridSelection) {
+  set selection(value: GsTreegridSelection) {
     const old = this.selectionValue;
     this.selectionValue = toSelection(value);
     this.requestUpdate('selection', old);
@@ -180,12 +180,12 @@ export class MinnowTreegrid extends LitElement {
   private stopIndex = 0;
 
   /** The most recently selected row, where Shift ranges start (multiple selection). */
-  private anchorRow: MinnowTreegridRow | null = null;
+  private anchorRow: GsTreegridRow | null = null;
 
-  /** Author widgets in cells whose `tabindex` Minnow manages, with their own value (decision D). */
+  /** Author widgets in cells whose `tabindex` Gesso manages, with their own value (decision D). */
   private readonly ownTabindex = new Map<HTMLElement, string | null>();
 
-  /** Minnow controls in cells that manage their own Tab stop (`toolbarItem`), decision D. */
+  /** Gesso controls in cells that manage their own Tab stop (`toolbarItem`), decision D. */
   private readonly handles = new Map<HTMLElement, ToolbarItemHandle>();
 
   constructor() {
@@ -196,8 +196,8 @@ export class MinnowTreegrid extends LitElement {
     this.addEventListener('click', this.handleClick);
     this.addEventListener('focusin', this.handleFocusIn);
     // Opening or closing a branch changes which rows are visible.
-    this.addEventListener('minnow-open', this.handleBranchChange);
-    this.addEventListener('minnow-close', this.handleBranchChange);
+    this.addEventListener('gs-open', this.handleBranchChange);
+    this.addEventListener('gs-close', this.handleBranchChange);
   }
 
   private readonly handleBranchChange = (): void => {
@@ -206,10 +206,10 @@ export class MinnowTreegrid extends LitElement {
 
   /**
    * The widgets in a cell (decision D): native focusable elements, elements with a non-negative
-   * `tabindex` of their own, and Minnow controls (a `toolbarItem` hook, or a shadow root that
+   * `tabindex` of their own, and Gesso controls (a `toolbarItem` hook, or a shadow root that
    * delegates focus), not looking inside a widget.
    */
-  private widgetsIn(cell: MinnowTreegridCell): HTMLElement[] {
+  private widgetsIn(cell: GsTreegridCell): HTMLElement[] {
     const out: HTMLElement[] = [];
     const walk = (parent: Element) => {
       for (const child of parent.children) {
@@ -239,7 +239,7 @@ export class MinnowTreegrid extends LitElement {
     return (isToolbarItem(widget) ? this.handleOf(widget).stops?.()[0] : undefined) ?? widget;
   }
 
-  /** The `toolbarItem` handle of a Minnow control in a cell, joined once. */
+  /** The `toolbarItem` handle of a Gesso control in a cell, joined once. */
   private handleOf(widget: HTMLElement & { [toolbarItem]?: unknown }): ToolbarItemHandle {
     let handle = this.handles.get(widget);
     if (!handle) {
@@ -250,7 +250,7 @@ export class MinnowTreegrid extends LitElement {
   }
 
   /**
-   * Puts a widget in the Tab order (its row has focus) or takes it out (decision D): a Minnow
+   * Puts a widget in the Tab order (its row has focus) or takes it out (decision D): a Gesso
    * control through its `toolbarItem` hook, anything else by `tabindex`, putting back the
    * author's own value.
    */
@@ -273,7 +273,7 @@ export class MinnowTreegrid extends LitElement {
     }
   }
 
-  /** Widgets that left the treegrid get their own `tabindex` back, and leave Minnow controls. */
+  /** Widgets that left the treegrid get their own `tabindex` back, and leave Gesso controls. */
   private releaseWidgets(current: Set<HTMLElement>): void {
     for (const [widget, own] of this.ownTabindex) {
       if (current.has(widget)) continue;
@@ -302,9 +302,9 @@ export class MinnowTreegrid extends LitElement {
     if (stop && stop.cell && stop.cell.parentElement !== stop.row)
       stop = { row: stop.row, cell: null };
     if (!stop || lost) {
-      let row: MinnowTreegridRow | null = null;
+      let row: GsTreegridRow | null = null;
       if (stop && lost && this.contains(stop.row)) {
-        for (let p = stop.row.parentElement; p instanceof MinnowTreegridRow; p = p.parentElement) {
+        for (let p = stop.row.parentElement; p instanceof GsTreegridRow; p = p.parentElement) {
           if (visible.includes(p)) {
             row = p;
             break;
@@ -367,9 +367,9 @@ export class MinnowTreegrid extends LitElement {
   /** The row and cell an event belongs to: the innermost of each in its path. */
   private stopOf(event: Event): Stop | null {
     const path = event.composedPath();
-    const row = path.find((n): n is MinnowTreegridRow => n instanceof MinnowTreegridRow);
+    const row = path.find((n): n is GsTreegridRow => n instanceof GsTreegridRow);
     if (!row || row.isHeader || !this.contains(row)) return null;
-    const cell = path.find((n): n is MinnowTreegridCell => n instanceof MinnowTreegridCell) ?? null;
+    const cell = path.find((n): n is GsTreegridCell => n instanceof GsTreegridCell) ?? null;
     return { row, cell: cell && cell.parentElement === row ? cell : null };
   }
 
@@ -383,16 +383,16 @@ export class MinnowTreegrid extends LitElement {
   };
 
   /** The row's parent row, or null for a root row. */
-  private parentOf(row: MinnowTreegridRow): MinnowTreegridRow | null {
+  private parentOf(row: GsTreegridRow): GsTreegridRow | null {
     const parent = row.parentElement;
-    return parent instanceof MinnowTreegridRow ? parent : null;
+    return parent instanceof GsTreegridRow ? parent : null;
   }
 
   /**
-   * Runs a user selection change and fires `minnow-select` when the selection changed (decision
+   * Runs a user selection change and fires `gs-select` when the selection changed (decision
    * H). `row` is the row acted on.
    */
-  private userSelect(row: MinnowTreegridRow, change: () => void): void {
+  private userSelect(row: GsTreegridRow, change: () => void): void {
     const before = this.rows.map((r) => r.selected).join();
     change();
     if (this.rows.map((r) => r.selected).join() === before) return;
@@ -400,7 +400,7 @@ export class MinnowTreegrid extends LitElement {
   }
 
   /** Single selection: select `row` only. */
-  private selectOnly(row: MinnowTreegridRow): void {
+  private selectOnly(row: GsTreegridRow): void {
     if (row.disabled) return;
     for (const other of this.rows) if (other !== row && other.selected) other.selected = false;
     row.selected = true;
@@ -408,14 +408,14 @@ export class MinnowTreegrid extends LitElement {
   }
 
   /** Multiple selection: toggle `row`; a newly selected row becomes the anchor. */
-  private toggleSelected(row: MinnowTreegridRow): void {
+  private toggleSelected(row: GsTreegridRow): void {
     if (row.disabled) return;
     row.selected = !row.selected;
     if (row.selected) this.anchorRow = row;
   }
 
   /** Multiple selection: add the enabled visible rows from `a` to `b` (either order). */
-  private selectRange(a: MinnowTreegridRow, b: MinnowTreegridRow): void {
+  private selectRange(a: GsTreegridRow, b: GsTreegridRow): void {
     const visible = this.visibleRows;
     const i = visible.indexOf(a);
     const j = visible.indexOf(b);
@@ -429,7 +429,7 @@ export class MinnowTreegrid extends LitElement {
    * Space on a row, or on a cell without a widget (decision G): single selects; multiple toggles,
    * or with Shift selects the range from the anchor (on a row), or the row (on a cell).
    */
-  private spaceSelect(row: MinnowTreegridRow, shiftKey: boolean, onCell: boolean): void {
+  private spaceSelect(row: GsTreegridRow, shiftKey: boolean, onCell: boolean): void {
     if (this.selection === 'single') this.userSelect(row, () => this.selectOnly(row));
     else if (this.selection === 'multiple' && shiftKey && onCell) {
       this.userSelect(row, () => {
@@ -446,9 +446,9 @@ export class MinnowTreegrid extends LitElement {
 
   /**
    * Enter (decision H): a parent opens or closes; a leaf is selected (single selection) and fires
-   * `minnow-activate`, with the cell when Enter was on one. Disabled rows don't activate.
+   * `gs-activate`, with the cell when Enter was on one. Disabled rows don't activate.
    */
-  private activate(row: MinnowTreegridRow, cell: MinnowTreegridCell | null): void {
+  private activate(row: GsTreegridRow, cell: GsTreegridCell | null): void {
     if (row.isParent) {
       row[treegridRowRequestOpen](!row.open);
       return;
@@ -459,7 +459,7 @@ export class MinnowTreegrid extends LitElement {
   }
 
   /** Rows that fit in the scroll container (or the viewport), less one: a page (decision I). */
-  private pageSize(row: MinnowTreegridRow): number {
+  private pageSize(row: GsTreegridRow): number {
     const base = this.shadowRoot?.querySelector<HTMLElement>('[part="base"]');
     const height =
       base && base.scrollHeight > base.clientHeight ? base.clientHeight : window.innerHeight;
@@ -489,7 +489,7 @@ export class MinnowTreegrid extends LitElement {
     const multiple = this.selection === 'multiple';
     const handled = (): void => event.preventDefault();
     /** The same column (or the row itself) in another visible row. */
-    const inRow = (target: MinnowTreegridRow | undefined): Stop | null =>
+    const inRow = (target: GsTreegridRow | undefined): Stop | null =>
       target
         ? {
             row: target,
@@ -640,7 +640,7 @@ export class MinnowTreegrid extends LitElement {
     const selectable = this.selection !== 'none';
     const visit = (parent: Element, level: number) => {
       const rows = [...parent.children].filter(
-        (c): c is MinnowTreegridRow => c instanceof MinnowTreegridRow,
+        (c): c is GsTreegridRow => c instanceof GsTreegridRow,
       );
       const header = rows.find((r) => r.isHeader);
       header?.[treegridRowState](null);
@@ -657,17 +657,17 @@ export class MinnowTreegrid extends LitElement {
   }
 
   /** Every body row (not the header row), in tree order. */
-  get rows(): MinnowTreegridRow[] {
+  get rows(): GsTreegridRow[] {
     return rowsUnder(this, false);
   }
 
   /** The body rows not inside a closed branch, in tree order. */
-  get visibleRows(): MinnowTreegridRow[] {
+  get visibleRows(): GsTreegridRow[] {
     return rowsUnder(this, true);
   }
 
   /** The selected rows, in tree order. */
-  get selectedRows(): MinnowTreegridRow[] {
+  get selectedRows(): GsTreegridRow[] {
     return this.rows.filter((row) => row.selected);
   }
 
@@ -696,8 +696,8 @@ export class MinnowTreegrid extends LitElement {
 
   /** The number of columns: the cells of the first row (decision K). */
   private get columnCount(): number {
-    const first = [...this.children].find((c) => c instanceof MinnowTreegridRow);
-    return Math.max(1, first instanceof MinnowTreegridRow ? first.cells.length : 1);
+    const first = [...this.children].find((c) => c instanceof GsTreegridRow);
+    return Math.max(1, first instanceof GsTreegridRow ? first.cells.length : 1);
   }
 
   protected override updated(): void {
@@ -715,6 +715,6 @@ export class MinnowTreegrid extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-treegrid': MinnowTreegrid;
+    'gs-treegrid': GsTreegrid;
   }
 }

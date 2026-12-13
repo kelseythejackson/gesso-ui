@@ -7,14 +7,14 @@ function setTabPanelRole(internals: ElementInternals): void {
   internals.role = 'tabpanel';
 }
 
-/** @internal Package-internal: `MinnowTabs` links a panel to its tab through this symbol. */
-export const linkTab = Symbol('minnow.tabs.linkTab');
+/** @internal Package-internal: `GsTabs` links a panel to its tab through this symbol. */
+export const linkTab = Symbol('gesso.tabs.linkTab');
 
-/** @internal Package-internal: `MinnowTabs` shows or hides a panel through this symbol. */
-export const showPanel = Symbol('minnow.tabs.showPanel');
+/** @internal Package-internal: `GsTabs` shows or hides a panel through this symbol. */
+export const showPanel = Symbol('gesso.tabs.showPanel');
 
 /**
- * One panel of a `<minnow-tabs>`, shown while the tab in the same position is selected. Its
+ * One panel of a `<gs-tabs>`, shown while the tab in the same position is selected. Its
  * role (`tabpanel`) and its name (its tab) are set through `ElementInternals`. While shown it is
  * in the Tab order (`tabindex="0"`), as the APG asks when a panel's first content may not be
  * focusable; hidden, it is not rendered.
@@ -25,10 +25,10 @@ export const showPanel = Symbol('minnow.tabs.showPanel');
  *
  * @csspart base - Wraps the panel content.
  *
- * @cssprop --minnow-tab-panel-padding - Panel padding. Falls back to `--minnow-space-4`.
+ * @cssprop --gs-tab-panel-padding - Panel padding. Falls back to `--gs-space-4`.
  */
-@customElement('minnow-tab-panel')
-export class MinnowTabPanel extends LitElement {
+@customElement('gs-tab-panel')
+export class GsTabPanel extends LitElement {
   static override styles = tabPanelStyles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -58,6 +58,6 @@ export class MinnowTabPanel extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-tab-panel': MinnowTabPanel;
+    'gs-tab-panel': GsTabPanel;
   }
 }

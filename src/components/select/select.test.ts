@@ -1,33 +1,33 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { MinnowOption, MinnowSelect } from './select.js';
+import { GsOption, GsSelect } from './select.js';
 import '../tooltip/tooltip.js';
 
 /** An element in the select's shadow root by part name. */
-function part(el: MinnowSelect, name: string): HTMLElement {
+function part(el: GsSelect, name: string): HTMLElement {
   const found = el.shadowRoot!.querySelector<HTMLElement>(`[part~="${name}"]`);
   if (!found) throw new Error(`part="${name}" not rendered`);
   return found;
 }
 
 /** The shadow options, in order. */
-const shadowOptions = (el: MinnowSelect) =>
+const shadowOptions = (el: GsSelect) =>
   Array.from(el.shadowRoot!.querySelectorAll<HTMLElement>('[role="option"]'));
 
 /** A select of fruits with a visible label. */
 async function fruits(attrs = '') {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = `
-    <minnow-select name="fruit" ${attrs}>
+    <gs-select name="fruit" ${attrs}>
       <span slot="label">Favorite fruit</span>
-      <minnow-option value="">Choose a fruit</minnow-option>
-      <minnow-option value="apple">Apple</minnow-option>
-      <minnow-option value="banana" selected>Banana</minnow-option>
-      <minnow-option value="cherry" disabled>Cherry</minnow-option>
-      <minnow-option>Blueberry</minnow-option>
-    </minnow-select>`;
-  const el = wrapper.querySelector('minnow-select')!;
+      <gs-option value="">Choose a fruit</gs-option>
+      <gs-option value="apple">Apple</gs-option>
+      <gs-option value="banana" selected>Banana</gs-option>
+      <gs-option value="cherry" disabled>Cherry</gs-option>
+      <gs-option>Blueberry</gs-option>
+    </gs-select>`;
+  const el = wrapper.querySelector('gs-select')!;
   await el.updateComplete;
   return el;
 }
@@ -35,13 +35,13 @@ async function fruits(attrs = '') {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** The text of the active option, or null when there is none. */
-function activeText(el: MinnowSelect): string | null {
+function activeText(el: GsSelect): string | null {
   const id = part(el, 'trigger').getAttribute('aria-activedescendant');
   return id ? el.shadowRoot!.getElementById(id)!.textContent.trim() : null;
 }
 
 /** What has focus, as a string: the trigger, another element's id, or the body. */
-function focusOf(el: MinnowSelect): string {
+function focusOf(el: GsSelect): string {
   if (document.activeElement === el) {
     return el.shadowRoot!.activeElement === part(el, 'trigger') ? 'trigger' : 'host';
   }
@@ -50,9 +50,9 @@ function focusOf(el: MinnowSelect): string {
 }
 
 /** Records the open-contract and value events, with before-events' cancelability. */
-function recordEvents(el: MinnowSelect) {
+function recordEvents(el: GsSelect) {
   const log: string[] = [];
-  for (const type of ['minnow-before-open', 'minnow-before-close', 'minnow-open', 'minnow-close']) {
+  for (const type of ['gs-before-open', 'gs-before-close', 'gs-open', 'gs-close']) {
     el.addEventListener(type, (e) =>
       log.push(`${type}${type.includes('before') && !e.cancelable ? '(not cancelable)' : ''}`),
     );
@@ -73,24 +73,21 @@ async function click(target: Element): Promise<void> {
 /** A focusable input before and after a select of berries (keyboard and focus tests). */
 async function berries(count = 0) {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-  const extra = Array.from(
-    { length: count },
-    (_, i) => `<minnow-option>Item ${i + 1}</minnow-option>`,
-  );
+  const extra = Array.from({ length: count }, (_, i) => `<gs-option>Item ${i + 1}</gs-option>`);
   wrapper.innerHTML = `
     <input id="before" />
-    <minnow-select name="berry">
+    <gs-select name="berry">
       <span slot="label">Berry</span>
-      <minnow-option>Apple</minnow-option>
-      <minnow-option selected>Banana</minnow-option>
-      <minnow-option>Blackberry</minnow-option>
-      <minnow-option disabled>Blood orange</minnow-option>
-      <minnow-option>Blueberry</minnow-option>
-      <minnow-option>Cherry</minnow-option>
+      <gs-option>Apple</gs-option>
+      <gs-option selected>Banana</gs-option>
+      <gs-option>Blackberry</gs-option>
+      <gs-option disabled>Blood orange</gs-option>
+      <gs-option>Blueberry</gs-option>
+      <gs-option>Cherry</gs-option>
       ${extra.join('')}
-    </minnow-select>
+    </gs-select>
     <input id="after" />`;
-  const el = wrapper.querySelector('minnow-select')!;
+  const el = wrapper.querySelector('gs-select')!;
   await el.updateComplete;
   return {
     wrapper,
@@ -101,53 +98,52 @@ async function berries(count = 0) {
 }
 
 /** The host's ElementInternals (private in the class). */
-const internalsOf = (el: MinnowSelect) =>
-  (el as unknown as { internals: ElementInternals }).internals;
+const internalsOf = (el: GsSelect) => (el as unknown as { internals: ElementInternals }).internals;
 
 /**
- * Focus parity: performs `action` on a native `<select>` and on the Minnow select in the same
+ * Focus parity: performs `action` on a native `<select>` and on the Gesso select in the same
  * engine, and returns whether each ended up focused (CLAUDE.md 5: compare with native instead
  * of asserting focus outright).
  */
 async function focusParity(
   action: (target: HTMLElement, isNative: boolean) => Promise<void>,
-): Promise<{ native: boolean; minnow: boolean; minnowOpen: boolean }> {
+): Promise<{ native: boolean; gesso: boolean; gsOpen: boolean }> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = `
     <input id="start" />
     <select id="native-select"><option>A</option></select>
-    <minnow-select id="minnow-select"><minnow-option>A</minnow-option></minnow-select>`;
+    <gs-select id="gs-select"><gs-option>A</gs-option></gs-select>`;
   const native = wrapper.querySelector<HTMLSelectElement>('#native-select')!;
-  const el = wrapper.querySelector('minnow-select')!;
+  const el = wrapper.querySelector('gs-select')!;
   await el.updateComplete;
   await action(native, true);
   const nativeFocused = document.activeElement === native;
   (document.activeElement as HTMLElement | null)?.blur();
   await action(el, false);
-  const minnowFocused = focusOf(el) === 'trigger';
-  return { native: nativeFocused, minnow: minnowFocused, minnowOpen: el.open };
+  const gsFocused = focusOf(el) === 'trigger';
+  return { native: nativeFocused, gesso: gsFocused, gsOpen: el.open };
 }
 
 /** Focuses the select and presses keys. */
-async function press(el: MinnowSelect, ...keys: string[]): Promise<void> {
+async function press(el: GsSelect, ...keys: string[]): Promise<void> {
   if (focusOf(el) !== 'trigger') el.focus();
   for (const key of keys) await sendKeys({ press: key });
   await el.updateComplete;
 }
 
-describe('minnow-select', () => {
+describe('gs-select', () => {
   afterEach(async () => {
     await resetMouse();
   });
 
   describe('registration', () => {
-    it('registers minnow-select and minnow-option and renders', async () => {
-      const el = await fixture<MinnowSelect>(html`
-        <minnow-select><minnow-option>Apple</minnow-option></minnow-select>
+    it('registers gs-select and gs-option and renders', async () => {
+      const el = await fixture<GsSelect>(html`
+        <gs-select><gs-option>Apple</gs-option></gs-select>
       `);
-      expect(el).to.be.instanceOf(MinnowSelect);
-      await expect(customElements.get('minnow-select')).to.equal(MinnowSelect);
-      await expect(customElements.get('minnow-option')).to.equal(MinnowOption);
+      expect(el).to.be.instanceOf(GsSelect);
+      await expect(customElements.get('gs-select')).to.equal(GsSelect);
+      await expect(customElements.get('gs-option')).to.equal(GsOption);
       await expect(el.shadowRoot!.querySelector('[part="base"]')).to.not.equal(null);
     });
   });
@@ -200,8 +196,8 @@ describe('minnow-select', () => {
         'Favorite fruit',
       ]);
       await expect(trigger.hasAttribute('aria-label')).to.equal(false);
-      const byAttribute = await fixture<MinnowSelect>(html`
-        <minnow-select label="Fruit"><minnow-option>Apple</minnow-option></minnow-select>
+      const byAttribute = await fixture<GsSelect>(html`
+        <gs-select label="Fruit"><gs-option>Apple</gs-option></gs-select>
       `);
       const t = part(byAttribute, 'trigger');
       await expect([
@@ -268,7 +264,7 @@ describe('minnow-select', () => {
       await expect(label === part(el, 'label')).to.equal(true);
     });
 
-    it('Option role: one shadow option per minnow-option, named by its text, with same-tree ids', async () => {
+    it('Option role: one shadow option per gs-option, named by its text, with same-tree ids', async () => {
       const el = await fruits();
       const options = shadowOptions(el);
       await expect(
@@ -350,16 +346,16 @@ describe('minnow-select', () => {
       await expect(internals.ariaInvalid).to.equal('true');
     });
 
-    it('Description: a minnow-tooltip describes the combobox (decision R)', async () => {
+    it('Description: a gs-tooltip describes the combobox (decision R)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <minnow-select id="s"><minnow-option>Apple</minnow-option></minnow-select>
-          <minnow-tooltip id="tip" for="s">Pick one</minnow-tooltip>
+          <gs-select id="s"><gs-option>Apple</gs-option></gs-select>
+          <gs-tooltip id="tip" for="s">Pick one</gs-tooltip>
         </div>
       `);
-      const el = wrapper.querySelector('minnow-select')!;
+      const el = wrapper.querySelector('gs-select')!;
       await el.updateComplete;
-      await wrapper.querySelector('minnow-tooltip')!.updateComplete;
+      await wrapper.querySelector('gs-tooltip')!.updateComplete;
       const target = part(el, 'trigger');
       await expect((target.ariaDescribedByElements ?? []).map((e) => e.id)).to.deep.equal(['tip']);
     });
@@ -375,20 +371,17 @@ describe('minnow-select', () => {
 
   describe('value and selection (decision D)', () => {
     it('defaults to the last option with the selected attribute', async () => {
-      const el = await fixture<MinnowSelect>(html`
-        <minnow-select>
-          <minnow-option selected>A</minnow-option><minnow-option selected>B</minnow-option
-          ><minnow-option>C</minnow-option>
-        </minnow-select>
+      const el = await fixture<GsSelect>(html`
+        <gs-select>
+          <gs-option selected>A</gs-option><gs-option selected>B</gs-option><gs-option>C</gs-option>
+        </gs-select>
       `);
       await expect(el.value).to.equal('B');
     });
 
     it('with no selected attribute, selects the first enabled option', async () => {
-      const el = await fixture<MinnowSelect>(html`
-        <minnow-select>
-          <minnow-option disabled>A</minnow-option><minnow-option>B</minnow-option>
-        </minnow-select>
+      const el = await fixture<GsSelect>(html`
+        <gs-select> <gs-option disabled>A</gs-option><gs-option>B</gs-option> </gs-select>
       `);
       await expect(el.value).to.equal('B');
     });
@@ -405,7 +398,7 @@ describe('minnow-select', () => {
 
     it('option.selected selects it and deselects the others; option value falls back to collapsed text', async () => {
       const el = await fruits();
-      const [, apple, banana, , blueberry] = Array.from(el.querySelectorAll('minnow-option'));
+      const [, apple, banana, , blueberry] = Array.from(el.querySelectorAll('gs-option'));
       apple.selected = true;
       await expect([el.value, banana.selected]).to.deep.equal(['apple', false]);
       await expect(blueberry.value).to.equal('Blueberry');
@@ -414,7 +407,7 @@ describe('minnow-select', () => {
 
     it('the selected attribute follows defaultSelected until the option is dirty', async () => {
       const el = await fruits();
-      const apple = el.querySelector<MinnowOption>('minnow-option[value="apple"]')!;
+      const apple = el.querySelector<GsOption>('gs-option[value="apple"]')!;
       apple.setAttribute('selected', '');
       await expect(el.value).to.equal('apple');
       apple.selected = false; // dirty now; the reset picks the first enabled option
@@ -426,7 +419,7 @@ describe('minnow-select', () => {
 
     it('re-renders when an option text, value, or disabled changes', async () => {
       const el = await fruits();
-      const banana = el.querySelector<MinnowOption>('minnow-option[value="banana"]')!;
+      const banana = el.querySelector<GsOption>('gs-option[value="banana"]')!;
       banana.textContent = 'Plantain';
       banana.disabled = true;
       await new Promise((r) => setTimeout(r));
@@ -442,18 +435,15 @@ describe('minnow-select', () => {
       const { el, before, after } = await berries();
       const native = document.createElement('select');
       native.append(new Option('A'));
-      before.after(native); // order: #before, native, minnow-select, #after
+      before.after(native); // order: #before, native, gs-select, #after
       before.focus();
       await sendKeys({ press: 'Tab' });
       const nativeStop = document.activeElement === native;
       await sendKeys({ press: 'Tab' });
-      const minnowStop = focusOf(el) === 'trigger';
+      const gsStop = focusOf(el) === 'trigger';
       await sendKeys({ press: 'Tab' });
       // One stop each: the next Tab leaves the select (no stop on the listbox or an option).
-      await expect([minnowStop, document.activeElement === after]).to.deep.equal([
-        nativeStop,
-        true,
-      ]);
+      await expect([gsStop, document.activeElement === after]).to.deep.equal([nativeStop, true]);
       await expect(el.open).to.equal(false);
     });
 
@@ -478,12 +468,10 @@ describe('minnow-select', () => {
     it('Enter: opens; value unchanged; no change event; does not submit the form', async () => {
       const wrapper = await fixture<HTMLFormElement>(html`
         <form>
-          <minnow-select name="b"
-            ><minnow-option>A</minnow-option><minnow-option>B</minnow-option></minnow-select
-          >
+          <gs-select name="b"><gs-option>A</gs-option><gs-option>B</gs-option></gs-select>
         </form>
       `);
-      const el = wrapper.querySelector('minnow-select')!;
+      const el = wrapper.querySelector('gs-select')!;
       let submitted = false;
       wrapper.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -588,15 +576,13 @@ describe('minnow-select', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <dialog>
-            <minnow-select
-              ><minnow-option>A</minnow-option><minnow-option>B</minnow-option></minnow-select
-            >
+            <gs-select><gs-option>A</gs-option><gs-option>B</gs-option></gs-select>
           </dialog>
         </div>
       `);
       const dialog = wrapper.querySelector('dialog')!;
       dialog.showModal();
-      const el = wrapper.querySelector('minnow-select')!;
+      const el = wrapper.querySelector('gs-select')!;
       await press(el, 'ArrowDown', 'Escape');
       await expect([el.open, dialog.open]).to.deep.equal([false, true]);
       await sendKeys({ press: 'Escape' });
@@ -674,7 +660,7 @@ describe('minnow-select', () => {
     it('scrolls the active option into view', async () => {
       const { el, wrapper } = await berries(19);
       const style = document.createElement('style');
-      style.textContent = 'minnow-select::part(listbox) { max-block-size: 80px; overflow: auto; }';
+      style.textContent = 'gs-select::part(listbox) { max-block-size: 80px; overflow: auto; }';
       wrapper.append(style);
       await press(el, 'ArrowDown', 'End');
       const listbox = part(el, 'listbox').getBoundingClientRect();
@@ -715,7 +701,7 @@ describe('minnow-select', () => {
         await click(label);
         label.remove();
       });
-      await expect([result.minnow, result.minnowOpen]).to.deep.equal([result.native, false]);
+      await expect([result.gesso, result.gsOpen]).to.deep.equal([result.native, false]);
     });
 
     it('the visible label: focuses like a label wrapping a native select, without opening', async () => {
@@ -735,10 +721,10 @@ describe('minnow-select', () => {
         slotted.textContent = 'Label';
         target.append(slotted);
         await new Promise((r) => setTimeout(r)); // slotchange shows the label part
-        await (target as MinnowSelect).updateComplete;
+        await (target as GsSelect).updateComplete;
         await click(slotted);
       });
-      await expect([result.minnow, result.minnowOpen]).to.deep.equal([result.native, false]);
+      await expect([result.gesso, result.gsOpen]).to.deep.equal([result.native, false]);
     });
 
     it('focus() from script: focuses like a native select, without opening', async () => {
@@ -746,7 +732,7 @@ describe('minnow-select', () => {
         target.focus();
         return Promise.resolve();
       });
-      await expect([result.minnow, result.minnowOpen]).to.deep.equal([result.native, false]);
+      await expect([result.gesso, result.gsOpen]).to.deep.equal([result.native, false]);
     });
 
     it('focus leaving while open commits the active option (decision K)', async () => {
@@ -774,19 +760,19 @@ describe('minnow-select', () => {
       const log = recordEvents(el);
       await press(el, 'ArrowDown', 'ArrowDown', 'Enter');
       await expect(log).to.deep.equal([
-        'minnow-before-open',
-        'minnow-open',
-        'minnow-before-close',
+        'gs-before-open',
+        'gs-open',
+        'gs-before-close',
         'input',
         'change',
-        'minnow-close',
+        'gs-close',
       ]);
     });
 
-    it('minnow-open fires once the list is shown, with the active option set', async () => {
+    it('gs-open fires once the list is shown, with the active option set', async () => {
       const { el } = await berries();
       const seen: unknown[] = [];
-      el.addEventListener('minnow-open', (e) =>
+      el.addEventListener('gs-open', (e) =>
         seen.push(
           (e as CustomEvent).detail,
           part(el, 'listbox').matches(':popover-open'),
@@ -801,39 +787,34 @@ describe('minnow-select', () => {
       const { el } = await berries();
       const log = recordEvents(el);
       await press(el, 'ArrowDown', 'Enter');
-      await expect(log).to.deep.equal([
-        'minnow-before-open',
-        'minnow-open',
-        'minnow-before-close',
-        'minnow-close',
-      ]);
+      await expect(log).to.deep.equal(['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close']);
     });
 
-    it('canceling minnow-before-open keeps it closed, and the key does nothing else', async () => {
+    it('canceling gs-before-open keeps it closed, and the key does nothing else', async () => {
       const { el } = await berries();
-      el.addEventListener('minnow-before-open', (e) => e.preventDefault());
+      el.addEventListener('gs-before-open', (e) => e.preventDefault());
       await press(el, 'c');
       await expect([el.open, el.value]).to.deep.equal([false, 'Banana']);
       await press(el, 'ArrowDown');
       await expect(el.open).to.equal(false);
     });
 
-    it('canceling minnow-before-close keeps it open and commits nothing (Enter, Escape)', async () => {
+    it('canceling gs-before-close keeps it open and commits nothing (Enter, Escape)', async () => {
       const { el } = await berries();
-      el.addEventListener('minnow-before-close', (e) => e.preventDefault());
+      el.addEventListener('gs-before-close', (e) => e.preventDefault());
       await press(el, 'ArrowDown', 'End', 'Enter');
       await expect([el.open, el.value]).to.deep.equal([true, 'Banana']);
       await press(el, 'Escape');
       await expect(el.open).to.equal(true);
     });
 
-    it('Tab and focus loss: minnow-before-close is not cancelable (decision O)', async () => {
+    it('Tab and focus loss: gs-before-close is not cancelable (decision O)', async () => {
       const { el, after } = await berries();
       const log = recordEvents(el);
-      el.addEventListener('minnow-before-close', (e) => e.preventDefault());
+      el.addEventListener('gs-before-close', (e) => e.preventDefault());
       await press(el, 'ArrowDown', 'End', 'Tab');
       await expect([el.open, el.value]).to.deep.equal([false, 'Cherry']);
-      expect(log).to.include('minnow-before-close(not cancelable)');
+      expect(log).to.include('gs-before-close(not cancelable)');
       log.length = 0;
       await press(el, 'ArrowDown', 'Home');
       after.focus();
@@ -841,7 +822,7 @@ describe('minnow-select', () => {
       await expect([
         el.open,
         el.value,
-        log.includes('minnow-before-close(not cancelable)'),
+        log.includes('gs-before-close(not cancelable)'),
       ]).to.deep.equal([false, 'Apple', true]);
     });
 
@@ -864,17 +845,15 @@ describe('minnow-select', () => {
       await expect([el.open, el.hasAttribute('open')]).to.deep.equal([false, false]);
     });
 
-    it('with a minnow-tooltip on the select, the first Escape closes the tooltip, the second the list (R)', async () => {
+    it('with a gs-tooltip on the select, the first Escape closes the tooltip, the second the list (R)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div style="padding: 80px">
-          <minnow-select id="tts"
-            ><minnow-option>A</minnow-option><minnow-option>B</minnow-option></minnow-select
-          >
-          <minnow-tooltip for="tts">Pick one</minnow-tooltip>
+          <gs-select id="tts"><gs-option>A</gs-option><gs-option>B</gs-option></gs-select>
+          <gs-tooltip for="tts">Pick one</gs-tooltip>
         </div>
       `);
-      const el = wrapper.querySelector('minnow-select')!;
-      const tip = wrapper.querySelector('minnow-tooltip')!;
+      const el = wrapper.querySelector('gs-select')!;
+      const tip = wrapper.querySelector('gs-tooltip')!;
       await el.updateComplete;
       await sendKeys({ press: 'Shift' });
       const sentinel = document.createElement('input');
@@ -909,7 +888,7 @@ describe('minnow-select', () => {
         })(),
       });
       await expect([el.value, el.open]).to.deep.equal(['Banana', true]);
-      await expect(log).to.deep.equal(['minnow-before-open', 'minnow-open']);
+      await expect(log).to.deep.equal(['gs-before-open', 'gs-open']);
     });
 
     it('each commit path changes the value once: Enter, Space, Alt+Up, Tab, option click, focus loss', async () => {
@@ -975,20 +954,20 @@ describe('minnow-select', () => {
       }
       await press(el, 'ArrowDown', 'ArrowDown', 'Enter');
       await expect(seen).to.deep.equal([
-        'input Event bubbles=true composed=true cancelable=false target=minnow-select',
-        'change Event bubbles=true composed=false cancelable=false target=minnow-select',
+        'input Event bubbles=true composed=true cancelable=false target=gs-select',
+        'change Event bubbles=true composed=false cancelable=false target=gs-select',
       ]);
     });
 
     it('nothing fires for programmatic changes: value, option.selected, the selected attribute, methods, reset, restore', async () => {
       const wrapper = await fixture<HTMLFormElement>(html`<form></form>`);
-      wrapper.innerHTML = `<minnow-select name="b"><minnow-option>A</minnow-option><minnow-option value="b">B</minnow-option></minnow-select>`;
-      const el = wrapper.querySelector('minnow-select')!;
+      wrapper.innerHTML = `<gs-select name="b"><gs-option>A</gs-option><gs-option value="b">B</gs-option></gs-select>`;
+      const el = wrapper.querySelector('gs-select')!;
       await el.updateComplete;
       const log = recordEvents(el);
       el.value = 'b';
-      el.querySelector('minnow-option')!.selected = true;
-      el.querySelectorAll('minnow-option')[1].setAttribute('selected', '');
+      el.querySelector('gs-option')!.selected = true;
+      el.querySelectorAll('gs-option')[1].setAttribute('selected', '');
       el.show();
       el.toggle();
       el.open = true;
@@ -1028,10 +1007,10 @@ describe('minnow-select', () => {
       await expect(el.hasAttribute('open')).to.equal(false);
     });
 
-    it('Rule 2: minnow-open / minnow-close are composed CustomEvents with detail { open }, after render', async () => {
+    it('Rule 2: gs-open / gs-close are composed CustomEvents with detail { open }, after render', async () => {
       const { el, wrapper } = await berries();
       const seen: unknown[] = [];
-      for (const type of ['minnow-open', 'minnow-close']) {
+      for (const type of ['gs-open', 'gs-close']) {
         wrapper.addEventListener(type, (e) =>
           seen.push([
             e.type,
@@ -1047,15 +1026,15 @@ describe('minnow-select', () => {
       }
       await press(el, 'ArrowDown', 'Escape');
       await expect(seen).to.deep.equal([
-        ['minnow-open', true, true, true, false, { open: true }, true, 'true'],
-        ['minnow-close', true, true, true, false, { open: false }, false, 'false'],
+        ['gs-open', true, true, true, false, { open: true }, true, 'true'],
+        ['gs-close', true, true, true, false, { open: false }, false, 'false'],
       ]);
     });
 
-    it('Rule 4: minnow-before-open / minnow-before-close are cancelable CustomEvents with detail { open }', async () => {
+    it('Rule 4: gs-before-open / gs-before-close are cancelable CustomEvents with detail { open }', async () => {
       const { el } = await berries();
       const seen: unknown[] = [];
-      for (const type of ['minnow-before-open', 'minnow-before-close']) {
+      for (const type of ['gs-before-open', 'gs-before-close']) {
         el.addEventListener(type, (e) =>
           seen.push([
             e.type,
@@ -1069,8 +1048,8 @@ describe('minnow-select', () => {
       }
       await press(el, 'ArrowDown', 'Escape');
       await expect(seen).to.deep.equal([
-        ['minnow-before-open', true, true, true, { open: true }, false],
-        ['minnow-before-close', true, true, true, { open: false }, true],
+        ['gs-before-open', true, true, true, { open: true }, false],
+        ['gs-before-close', true, true, true, { open: false }, true],
       ]);
     });
 
@@ -1112,7 +1091,7 @@ describe('minnow-select', () => {
   describe('options', () => {
     it('adding an option after first render adds it to the listbox; a selected one becomes the value', async () => {
       const { el } = await berries();
-      const kiwi = document.createElement('minnow-option');
+      const kiwi = document.createElement('gs-option');
       kiwi.textContent = 'Kiwi';
       kiwi.setAttribute('selected', '');
       el.append(kiwi);
@@ -1127,8 +1106,8 @@ describe('minnow-select', () => {
 
     it('removing options updates the listbox; removing the selected one selects the first enabled option', async () => {
       const { el } = await berries();
-      el.querySelector('minnow-option:last-of-type')!.remove(); // Cherry
-      el.querySelector('minnow-option[selected]')!.remove(); // Banana, the value
+      el.querySelector('gs-option:last-of-type')!.remove(); // Cherry
+      el.querySelector('gs-option[selected]')!.remove(); // Banana, the value
       await new Promise((r) => setTimeout(r));
       await el.updateComplete;
       await expect(shadowOptions(el).map((o) => o.textContent.trim())).to.deep.equal([
@@ -1143,7 +1122,7 @@ describe('minnow-select', () => {
     it('options changed while open update the open listbox and keep the active option in range', async () => {
       const { el } = await berries();
       await press(el, 'ArrowDown', 'End'); // Cherry
-      el.querySelector('minnow-option:first-of-type')!.textContent = 'Apricot';
+      el.querySelector('gs-option:first-of-type')!.textContent = 'Apricot';
       await new Promise((r) => setTimeout(r));
       await el.updateComplete;
       await expect([shadowOptions(el)[0].textContent.trim(), activeText(el)]).to.deep.equal([
@@ -1174,13 +1153,13 @@ describe('minnow-select', () => {
     async function form(attrs = '') {
       const wrapper = await fixture<HTMLFormElement>(html`<form></form>`);
       wrapper.innerHTML = `
-        <minnow-select name="fruit" ${attrs}>
+        <gs-select name="fruit" ${attrs}>
           <span slot="label">Fruit</span>
-          <minnow-option value="">Choose a fruit</minnow-option>
-          <minnow-option value="apple">Apple</minnow-option>
-          <minnow-option value="banana" selected>Banana</minnow-option>
-        </minnow-select>`;
-      const el = wrapper.querySelector('minnow-select')!;
+          <gs-option value="">Choose a fruit</gs-option>
+          <gs-option value="apple">Apple</gs-option>
+          <gs-option value="banana" selected>Banana</gs-option>
+        </gs-select>`;
+      const el = wrapper.querySelector('gs-select')!;
       await el.updateComplete;
       return { form: wrapper, el };
     }
@@ -1256,7 +1235,7 @@ describe('minnow-select', () => {
         false,
       ]);
       // Not dirty any more: the selected attribute applies again.
-      el.querySelector('minnow-option[value="apple"]')!.setAttribute('selected', '');
+      el.querySelector('gs-option[value="apple"]')!.setAttribute('selected', '');
       await expect(el.value).to.equal('apple');
     });
 
@@ -1290,11 +1269,11 @@ describe('minnow-select', () => {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
       wrapper.innerHTML = `
         <div style="overflow: hidden; block-size: 60px; margin: 80px">
-          <minnow-select><minnow-option>Apple</minnow-option><minnow-option>Banana</minnow-option
-          ><minnow-option>Cherry</minnow-option></minnow-select>
+          <gs-select><gs-option>Apple</gs-option><gs-option>Banana</gs-option
+          ><gs-option>Cherry</gs-option></gs-select>
         </div>
         <div style="position: fixed; inset: 0; z-index: 2147483647"></div>`;
-      const el = wrapper.querySelector('minnow-select')!;
+      const el = wrapper.querySelector('gs-select')!;
       await el.updateComplete;
       el.show();
       await el.updateComplete;
@@ -1322,7 +1301,7 @@ describe('minnow-select', () => {
       // the real token values through prefers-reduced-motion.
       const still = document.createElement('style');
       still.textContent =
-        ':root { --minnow-motion-duration-short: 0s; --minnow-motion-duration-medium: 0s; }';
+        ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
       document.head.append(still);
     });
 
@@ -1348,25 +1327,22 @@ describe('minnow-select', () => {
       return (hi + 0.05) / (lo + 0.05);
     }
 
-    const styleOf = (el: MinnowSelect, name: string) => getComputedStyle(part(el, name));
+    const styleOf = (el: GsSelect, name: string) => getComputedStyle(part(el, name));
     const rect = (e: Element) => e.getBoundingClientRect();
 
     /** A select fixed at a point of the viewport, opened in code. */
     async function placed(top: string, count = 0, dir = 'ltr') {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-      const extra = Array.from(
-        { length: count },
-        (_, i) => `<minnow-option>Item ${i + 1}</minnow-option>`,
-      );
+      const extra = Array.from({ length: count }, (_, i) => `<gs-option>Item ${i + 1}</gs-option>`);
       wrapper.innerHTML = `
         <div dir="${dir}" style="position: fixed; inset-block-start: ${top}; inset-inline-start: 200px">
-          <minnow-select style="inline-size: 180px">
+          <gs-select style="inline-size: 180px">
             <span slot="label">Size</span>
-            <minnow-option>S</minnow-option><minnow-option selected>M</minnow-option>
+            <gs-option>S</gs-option><gs-option selected>M</gs-option>
             ${extra.join('')}
-          </minnow-select>
+          </gs-select>
         </div>`;
-      const el = wrapper.querySelector('minnow-select')!;
+      const el = wrapper.querySelector('gs-select')!;
       await el.updateComplete;
       el.show();
       await el.updateComplete;
@@ -1389,21 +1365,21 @@ describe('minnow-select', () => {
         l.marginTop,
         l.maxHeight,
       ]).to.deep.equal([
-        'rgb(255, 255, 255)',
-        'rgb(24, 32, 28)',
-        'rgb(4, 120, 87)', // open: the hover / open border color
+        'rgb(255, 253, 248)',
+        'rgb(38, 35, 56)',
+        'rgb(176, 38, 111)', // open: the hover / open border color
         '1px',
         '10px',
-        '4px', // the trigger's height comes from --minnow-size-control-min
+        '4px', // the trigger's height comes from --gs-size-control-min
         '12px',
-        'rgb(255, 255, 255)',
+        'rgb(255, 253, 248)',
         '4px',
         'min(320px, 100%)',
       ]);
       await expect(l.boxShadow).to.not.equal('none');
       const active = getComputedStyle(part(el, 'option-active'));
       await expect([active.backgroundColor, active.color]).to.deep.equal([
-        'rgb(4, 120, 87)', // a solid highlight in the action color, 3:1 or more on the list
+        'rgb(176, 38, 111)', // a solid highlight in the action color, 3:1 or more on the list
         'rgb(255, 255, 255)',
       ]);
       await expect(getComputedStyle(part(el, 'option-active'), '::before').content).to.equal(
@@ -1413,8 +1389,8 @@ describe('minnow-select', () => {
 
     it('component tokens override the defaults', async () => {
       const el = await placed('100px');
-      el.style.setProperty('--minnow-select-bg', 'rgb(1, 2, 3)');
-      el.style.setProperty('--minnow-select-listbox-max-block-size', '100px');
+      el.style.setProperty('--gs-select-bg', 'rgb(1, 2, 3)');
+      el.style.setProperty('--gs-select-listbox-max-block-size', '100px');
       await expect(styleOf(el, 'trigger').backgroundColor).to.equal('rgb(1, 2, 3)');
       await expect(styleOf(el, 'listbox').maxHeight).to.equal('min(100px, 100%)');
     });
@@ -1506,7 +1482,7 @@ describe('minnow-select', () => {
       await expect([focusOf(el), t.outlineStyle, t.outlineColor, t.outlineWidth]).to.deep.equal([
         'trigger',
         'solid',
-        'rgb(4, 120, 87)',
+        'rgb(176, 38, 111)',
         '2px',
       ]);
       input.remove();
@@ -1523,10 +1499,10 @@ describe('minnow-select', () => {
         t.borderTopColor,
         styleOf(el, 'label').color,
       ]).to.deep.equal([
-        'rgb(233, 235, 235)',
-        'rgb(95, 103, 100)',
-        'rgb(95, 103, 100)',
-        'rgb(95, 103, 100)',
+        'rgb(237, 234, 232)',
+        'rgb(102, 99, 113)',
+        'rgb(102, 99, 113)',
+        'rgb(102, 99, 113)',
       ]);
     });
 
@@ -1538,8 +1514,8 @@ describe('minnow-select', () => {
     });
 
     it('with no label at all, the label takes no space', async () => {
-      const el = await fixture<MinnowSelect>(html`
-        <minnow-select aria-label="Size"><minnow-option>S</minnow-option></minnow-select>
+      const el = await fixture<GsSelect>(html`
+        <gs-select aria-label="Size"><gs-option>S</gs-option></gs-select>
       `);
       await expect(styleOf(el, 'label').display).to.equal('none');
     });
@@ -1547,7 +1523,7 @@ describe('minnow-select', () => {
     it('RTL: the icon sits at inline-end, so it mirrors to the left of the value', async () => {
       const ltr = await placed('100px');
       const rtl = await placed('200px', 0, 'rtl');
-      const side = (el: MinnowSelect) =>
+      const side = (el: GsSelect) =>
         rect(part(el, 'icon')).left > rect(part(el, 'value')).left ? 'right' : 'left';
       await expect([side(ltr), side(rtl)]).to.deep.equal(['right', 'left']);
     });
@@ -1615,12 +1591,12 @@ function beforeFirstPaint<T>(check: () => T): Promise<T> {
   return new Promise((resolve) => requestAnimationFrame(() => resolve(check())));
 }
 
-describe('minnow-select inserted and painted (slotchange audit)', () => {
+describe('gs-select inserted and painted (slotchange audit)', () => {
   it('shows its label and value in the first paint', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML =
-      '<minnow-select><span slot="label">Fruit</span><minnow-option>Apple</minnow-option><minnow-option>Pear</minnow-option></minnow-select>';
-    const el = wrapper.querySelector('minnow-select')!;
+      '<gs-select><span slot="label">Fruit</span><gs-option>Apple</gs-option><gs-option>Pear</gs-option></gs-select>';
+    const el = wrapper.querySelector('gs-select')!;
     const state = await beforeFirstPaint(() => {
       const label = el.shadowRoot!.querySelector<HTMLElement>('[part="label"]')!;
       const value = el.shadowRoot!.querySelector('[part="value"]')!.textContent.trim();
@@ -1630,12 +1606,12 @@ describe('minnow-select inserted and painted (slotchange audit)', () => {
   });
 });
 
-describe('minnow-select read right after insertion (slotchange audit)', () => {
+describe('gs-select read right after insertion (slotchange audit)', () => {
   it('has its value and selected index synchronously after the markup is inserted', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML =
-      '<minnow-select><minnow-option>Apple</minnow-option><minnow-option selected>Pear</minnow-option></minnow-select>';
-    const el = wrapper.querySelector('minnow-select')!;
+      '<gs-select><gs-option>Apple</gs-option><gs-option selected>Pear</gs-option></gs-select>';
+    const el = wrapper.querySelector('gs-select')!;
     await expect(el.value).to.equal('Pear');
   });
 });

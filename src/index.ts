@@ -1,232 +1,216 @@
 export {
-  MinnowButton,
-  type MinnowButtonType,
-  type MinnowButtonVariant,
-  type MinnowButtonSize,
-  type MinnowToggleEventDetail,
+  GsButton,
+  type GsButtonType,
+  type GsButtonVariant,
+  type GsButtonSize,
+  type GsToggleEventDetail,
 } from './components/button/button.js';
-export { MinnowCheckbox } from './components/checkbox/checkbox.js';
-export { MinnowSwitch } from './components/switch/switch.js';
+export { GsCheckbox } from './components/checkbox/checkbox.js';
+export { GsSwitch } from './components/switch/switch.js';
 export {
-  MinnowDisclosure,
-  type MinnowOpenEventDetail,
-  type MinnowHeadingLevel,
-  type MinnowIconPlacement,
+  GsDisclosure,
+  type GsOpenEventDetail,
+  type GsHeadingLevel,
+  type GsIconPlacement,
 } from './components/disclosure/disclosure.js';
-export { MinnowTooltip, type MinnowTooltipPlacement } from './components/tooltip/tooltip.js';
-export { MinnowSelect, MinnowOption } from './components/select/select.js';
-export { MinnowCard } from './components/card/card.js';
+export { GsTooltip, type GsTooltipPlacement } from './components/tooltip/tooltip.js';
+export { GsSelect, GsOption } from './components/select/select.js';
+export { GsCard } from './components/card/card.js';
 export {
-  MinnowCopyButton,
-  type MinnowCopyEventDetail,
-  type MinnowCopyErrorEventDetail,
+  GsCopyButton,
+  type GsCopyEventDetail,
+  type GsCopyErrorEventDetail,
 } from './components/copy-button/copy-button.js';
-export { MinnowAccordion } from './components/accordion/accordion.js';
-export { MinnowAccordionItem } from './components/accordion/accordion-item.js';
+export { GsAccordion } from './components/accordion/accordion.js';
+export { GsAccordionItem } from './components/accordion/accordion-item.js';
 export {
-  MinnowTabs,
+  GsTabs,
   TABS_ACTIVATIONS,
   TABS_ORIENTATIONS,
-  type MinnowTabsActivation,
-  type MinnowTabsOrientation,
-  type MinnowSelectEventDetail,
+  type GsTabsActivation,
+  type GsTabsOrientation,
+  type GsSelectEventDetail,
 } from './components/tabs/tabs.js';
-export { MinnowTab } from './components/tabs/tab.js';
-export { MinnowTabPanel } from './components/tabs/tab-panel.js';
-export { MinnowDialog, type MinnowDialogCloseEventDetail } from './components/dialog/dialog.js';
+export { GsTab } from './components/tabs/tab.js';
+export { GsTabPanel } from './components/tabs/tab-panel.js';
+export { GsDialog, type GsDialogCloseEventDetail } from './components/dialog/dialog.js';
 export {
-  MinnowMenuButton,
-  type MinnowMenuSelectEventDetail,
+  GsMenuButton,
+  type GsMenuSelectEventDetail,
 } from './components/menu-button/menu-button.js';
-export { MinnowMenuItem, type MinnowMenuItemType } from './components/menu-button/menu-item.js';
-export { MinnowMenuGroup } from './components/menu-button/menu-group.js';
-export { MinnowAlert, type MinnowAlertVariant } from './components/alert/alert.js';
-export { MinnowAlertDialog } from './components/alert-dialog/alert-dialog.js';
-export { MinnowBreadcrumb } from './components/breadcrumb/breadcrumb.js';
-export { MinnowBreadcrumbItem } from './components/breadcrumb/breadcrumb-item.js';
-export { MinnowMeter, type MinnowMeterRegion } from './components/meter/meter.js';
+export { GsMenuItem, type GsMenuItemType } from './components/menu-button/menu-item.js';
+export { GsMenuGroup } from './components/menu-button/menu-group.js';
+export { GsAlert, type GsAlertVariant } from './components/alert/alert.js';
+export { GsAlertDialog } from './components/alert-dialog/alert-dialog.js';
+export { GsBreadcrumb } from './components/breadcrumb/breadcrumb.js';
+export { GsBreadcrumbItem } from './components/breadcrumb/breadcrumb-item.js';
+export { GsMeter, type GsMeterRegion } from './components/meter/meter.js';
 export {
-  MinnowProgress,
+  GsProgress,
   PROGRESS_SHAPES,
-  type MinnowProgressShape,
+  type GsProgressShape,
 } from './components/progress/progress.js';
+export { GsInput, type GsInputType, type GsFieldVariant } from './components/input/input.js';
 export {
-  MinnowInput,
-  type MinnowInputType,
-  type MinnowFieldVariant,
-} from './components/input/input.js';
-export {
-  MinnowTextarea,
-  type MinnowTextareaResize,
-  type MinnowTextareaCountFormatter,
-  type MinnowTextareaCountText,
+  GsTextarea,
+  type GsTextareaResize,
+  type GsTextareaCountFormatter,
+  type GsTextareaCountText,
 } from './components/textarea/textarea.js';
-export { MinnowSlider, type MinnowSliderOrientation } from './components/slider/slider.js';
+export { GsSlider, type GsSliderOrientation } from './components/slider/slider.js';
 export {
-  MinnowMultiThumbSlider,
-  type MinnowMultiThumbSliderThumb,
+  GsMultiThumbSlider,
+  type GsMultiThumbSliderThumb,
 } from './components/multi-thumb-slider/multi-thumb-slider.js';
-export { MinnowSpinbutton } from './components/spinbutton/spinbutton.js';
+export { GsSpinbutton } from './components/spinbutton/spinbutton.js';
 export {
-  MinnowWindowSplitter,
-  type MinnowWindowSplitterOrientation,
-  type MinnowWindowSplitterPrimaryPosition,
-  type MinnowResizeEventDetail,
+  GsWindowSplitter,
+  type GsWindowSplitterOrientation,
+  type GsWindowSplitterPrimaryPosition,
+  type GsResizeEventDetail,
 } from './components/window-splitter/window-splitter.js';
-export { MinnowFeed, type MinnowLoadEventDetail } from './components/feed/feed.js';
+export { GsFeed, type GsLoadEventDetail } from './components/feed/feed.js';
 export {
-  MinnowComparison,
-  MINNOW_COMPARISON_ORIENTATIONS,
-  type MinnowComparisonOrientation,
-  type MinnowComparisonValueFormatter,
+  GsComparison,
+  GS_COMPARISON_ORIENTATIONS,
+  type GsComparisonOrientation,
+  type GsComparisonValueFormatter,
 } from './components/comparison/comparison.js';
 export {
-  MinnowRadioGroup,
-  MinnowRadio,
-  type MinnowRadioGroupOrientation,
+  GsRadioGroup,
+  GsRadio,
+  type GsRadioGroupOrientation,
 } from './components/radio-group/radio-group.js';
 export {
-  MinnowToolbar,
-  type MinnowToolbarOrientation,
-  type MinnowToolbarOverflow,
+  GsToolbar,
+  type GsToolbarOrientation,
+  type GsToolbarOverflow,
 } from './components/toolbar/toolbar.js';
+export { GsMenubar, GsMenu, type GsMenubarOrientation } from './components/menubar/menubar.js';
 export {
-  MinnowMenubar,
-  MinnowMenu,
-  type MinnowMenubarOrientation,
-} from './components/menubar/menubar.js';
-export {
-  MinnowCarousel,
-  MinnowCarouselSlide,
-  type MinnowCarouselPicker,
-  type MinnowCarouselSelectEventDetail,
+  GsCarousel,
+  GsCarouselSlide,
+  type GsCarouselPicker,
+  type GsCarouselSelectEventDetail,
 } from './components/carousel/carousel.js';
 export {
-  MinnowListbox,
-  MinnowOptionGroup,
-  type MinnowListboxActivation,
+  GsListbox,
+  GsOptionGroup,
+  type GsListboxActivation,
 } from './components/listbox/listbox.js';
 export {
-  MinnowCombobox,
-  type MinnowComboboxCompletion,
-  type MinnowComboboxFilter,
-  type MinnowComboboxSelectEventDetail,
+  GsCombobox,
+  type GsComboboxCompletion,
+  type GsComboboxFilter,
+  type GsComboboxSelectEventDetail,
 } from './components/combobox/combobox.js';
 export {
-  MinnowTable,
-  type MinnowTableSortDirection,
-  type MinnowTableSortEventDetail,
+  GsTable,
+  type GsTableSortDirection,
+  type GsTableSortEventDetail,
 } from './components/table/table.js';
 export {
-  MinnowTree,
-  MinnowTreeItem,
-  type MinnowTreeSelection,
-  type MinnowTreeItemEventDetail,
+  GsTree,
+  GsTreeItem,
+  type GsTreeSelection,
+  type GsTreeItemEventDetail,
 } from './components/treeview/treeview.js';
 export {
-  MinnowTreegrid,
-  MinnowTreegridRow,
-  MinnowTreegridCell,
-  type MinnowTreegridSelection,
-  type MinnowTreegridSelectEventDetail,
-  type MinnowTreegridActivateEventDetail,
+  GsTreegrid,
+  GsTreegridRow,
+  GsTreegridCell,
+  type GsTreegridSelection,
+  type GsTreegridSelectEventDetail,
+  type GsTreegridActivateEventDetail,
 } from './components/treegrid/treegrid.js';
-export { MinnowLink, type MinnowLinkCurrent } from './components/link/link.js';
+export { GsLink, type GsLinkCurrent } from './components/link/link.js';
 export {
-  MinnowFileUpload,
+  GsFileUpload,
   FILE_REJECT_REASONS,
-  type MinnowFileRejectReason,
-  type MinnowFileUploadCapture,
-  type MinnowFileUploadRejectEventDetail,
-  type MinnowFileUploadSelectionFormatter,
-  type MinnowFileUploadStatus,
-  type MinnowFileUploadStatusFormatter,
-  type MinnowFileUploadRejectionFormatter,
+  type GsFileRejectReason,
+  type GsFileUploadCapture,
+  type GsFileUploadRejectEventDetail,
+  type GsFileUploadSelectionFormatter,
+  type GsFileUploadStatus,
+  type GsFileUploadStatusFormatter,
+  type GsFileUploadRejectionFormatter,
 } from './components/file-upload/file-upload.js';
 export {
-  MinnowRandomContent,
+  GsRandomContent,
   RANDOM_CONTENT_MODES,
   RANDOM_CONTENT_ANIMATIONS,
-  type MinnowRandomContentMode,
-  type MinnowRandomContentAnimation,
-  type MinnowRandomContentSelectEventDetail,
+  type GsRandomContentMode,
+  type GsRandomContentAnimation,
+  type GsRandomContentSelectEventDetail,
 } from './components/random-content/random-content.js';
 export {
-  MinnowTag,
+  GsTag,
   TAG_VARIANTS,
-  type MinnowTagVariant,
-  type MinnowTagRemoveEventDetail,
+  type GsTagVariant,
+  type GsTagRemoveEventDetail,
 } from './components/tag/tag.js';
-export { MinnowTagGroup, type MinnowTagGroupStatusFormatter } from './components/tag/tag-group.js';
+export { GsTagGroup, type GsTagGroupStatusFormatter } from './components/tag/tag-group.js';
 export {
-  MinnowToast,
+  GsToast,
   TOAST_VARIANTS,
-  type MinnowToastVariant,
-  type MinnowToastCloseCause,
-  type MinnowToastCloseEventDetail,
-  type MinnowToastCloseFormatter,
+  type GsToastVariant,
+  type GsToastCloseCause,
+  type GsToastCloseEventDetail,
+  type GsToastCloseFormatter,
 } from './components/toast/toast.js';
 export {
-  MinnowToastRegion,
+  GsToastRegion,
   TOAST_PLACEMENTS,
-  type MinnowToastPlacement,
-  type MinnowToastOptions,
+  type GsToastPlacement,
+  type GsToastOptions,
 } from './components/toast/toast-region.js';
 export {
-  MinnowPopover,
+  GsPopover,
   POPOVER_PLACEMENTS,
   POPOVER_CLOSE_CAUSES,
-  type MinnowPopoverPlacement,
-  type MinnowPopoverCloseCause,
-  type MinnowPopoverOpenEventDetail,
+  type GsPopoverPlacement,
+  type GsPopoverCloseCause,
+  type GsPopoverOpenEventDetail,
 } from './components/popover/popover.js';
+export { GsDrawer, DRAWER_PLACEMENTS, type GsDrawerPlacement } from './components/drawer/drawer.js';
 export {
-  MinnowDrawer,
-  DRAWER_PLACEMENTS,
-  type MinnowDrawerPlacement,
-} from './components/drawer/drawer.js';
-export {
-  MinnowBadge,
+  GsBadge,
   BADGE_VARIANTS,
   BADGE_ATTENTIONS,
-  type MinnowBadgeVariant,
-  type MinnowBadgeAttention,
-  type MinnowBadgeOverflowFormatter,
+  type GsBadgeVariant,
+  type GsBadgeAttention,
+  type GsBadgeOverflowFormatter,
 } from './components/badge/badge.js';
 export {
-  MinnowAvatar,
+  GsAvatar,
   AVATAR_SHAPES,
   AVATAR_LOADINGS,
-  type MinnowAvatarShape,
-  type MinnowAvatarLoading,
-  type MinnowAvatarStatus,
+  type GsAvatarShape,
+  type GsAvatarLoading,
+  type GsAvatarStatus,
 } from './components/avatar/avatar.js';
 export {
-  MinnowIcon,
+  GsIcon,
   ICON_NAMES,
   registerIconLibrary,
   unregisterIconLibrary,
-  type MinnowIconName,
-  type MinnowIconLibrary,
+  type GsIconName,
+  type GsIconLibrary,
 } from './components/icon/icon.js';
 export {
-  MinnowPagination,
-  type MinnowPaginationSelectEventDetail,
-  type MinnowPaginationHrefFormatter,
-  type MinnowPaginationPageFormatter,
-  type MinnowPaginationSummaryFormatter,
+  GsPagination,
+  type GsPaginationSelectEventDetail,
+  type GsPaginationHrefFormatter,
+  type GsPaginationPageFormatter,
+  type GsPaginationSummaryFormatter,
 } from './components/pagination/pagination.js';
 export {
-  MinnowCommandPalette,
-  MinnowCommandPaletteItem,
-  MinnowCommandPaletteGroup,
-  type MinnowCommandPaletteFilter,
-  type MinnowCommandPaletteResultsFormatter,
-  type MinnowCommandPaletteSelectEventDetail,
-  type MinnowCommandPaletteSearchEventDetail,
+  GsCommandPalette,
+  GsCommandPaletteItem,
+  GsCommandPaletteGroup,
+  type GsCommandPaletteFilter,
+  type GsCommandPaletteResultsFormatter,
+  type GsCommandPaletteSelectEventDetail,
+  type GsCommandPaletteSearchEventDetail,
 } from './components/command-palette/command-palette.js';
-export {
-  registerTranslation,
-  type MinnowTranslation,
-  type MinnowTranslationTerms,
-} from './localize.js';
+export { registerTranslation, type GsTranslation, type GsTranslationTerms } from './localize.js';

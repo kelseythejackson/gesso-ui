@@ -1,6 +1,6 @@
 # Copy Button
 
-`<minnow-copy-button>` copies text to the clipboard, shows a check for a moment, and announces
+`<gs-copy-button>` copies text to the clipboard, shows a check for a moment, and announces
 "Copied" to screen readers. It implements the
 [WAI-ARIA APG Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/) with a native
 `<button>`, and adds a status message, so screen readers announce whether the copy worked. Copying
@@ -11,11 +11,11 @@ Specification and design decisions: [`copy-button.spec.md`](./copy-button.spec.m
 ```html
 <!-- example: hero -->
 <div
-  class="mn-split mn-nowrap mn-bg--raised mn-border mn-rounded--md mn-width--full"
+  class="gs-split gs-nowrap gs-bg--raised gs-border gs-rounded--md gs-width--full"
   style="padding: 0.375rem 0.375rem 0.375rem 1rem"
 >
-  <code>$ npm install minnow</code>
-  <minnow-copy-button value="npm install minnow" label="Copy install command"></minnow-copy-button>
+  <code>$ npm install gesso</code>
+  <gs-copy-button value="npm install gesso" label="Copy install command"></gs-copy-button>
 </div>
 ```
 
@@ -24,11 +24,11 @@ Specification and design decisions: [`copy-button.spec.md`](./copy-button.spec.m
 With a bundler:
 
 ```js
-import 'minnow/copy-button'; // registers <minnow-copy-button>
+import 'gesso/copy-button'; // registers <gs-copy-button>
 ```
 
 ```html
-<minnow-copy-button value="npm install minnow">Copy</minnow-copy-button>
+<gs-copy-button value="npm install gesso">Copy</gs-copy-button>
 ```
 
 Give it the text with `value`, or point `from` at the ID of an element to copy from. Write a
@@ -36,15 +36,15 @@ visible label that says what is copied, or a `label` when the button shows only 
 
 ### Copy button or Button?
 
-Use `<minnow-copy-button>` when the action is "put this text on the clipboard". It gives you
+Use `<gs-copy-button>` when the action is "put this text on the clipboard". It gives you
 what a plain button with a click handler usually leaves out:
 
 - a status message for screen readers ("Copied", or "Couldn't copy" when the clipboard is
   unavailable), so a silent copy isn't a mystery;
 - a name that stays the same while the icon changes, so screen readers don't lose track of it;
-- the check and alert icons, timing, and failure handling, themed with Minnow's tokens.
+- the check and alert icons, timing, and failure handling, themed with Gesso's tokens.
 
-For any other action, use [`<minnow-button>`](/components/button/).
+For any other action, use [`<gs-button>`](/components/button/).
 
 ### Plain HTML setup
 
@@ -61,11 +61,11 @@ screen readers hear "Copied".
 
 ```html
 <!-- example: default -->
-<div class="mn-stack mn-gap--2 mn-border mn-rounded--md" style="padding: 1rem 1.25rem">
+<div class="gs-stack gs-gap--2 gs-border gs-rounded--md" style="padding: 1rem 1.25rem">
   <strong>20% off your first berth</strong>
-  <div class="mn-cluster">
-    <code class="mn-text--lg">HARBOUR20</code>
-    <minnow-copy-button value="HARBOUR20">Copy code</minnow-copy-button>
+  <div class="gs-cluster">
+    <code class="gs-text--lg">HARBOUR20</code>
+    <gs-copy-button value="HARBOUR20">Copy code</gs-copy-button>
   </div>
 </div>
 ```
@@ -80,13 +80,13 @@ say, such as the text being copied: if it repeated the name, screen readers woul
 ```html
 <!-- example: icon-only -->
 <p>
-  <code>npm install minnow</code>
-  <minnow-copy-button
+  <code>npm install gesso</code>
+  <gs-copy-button
     id="cb-icon"
-    value="npm install minnow"
+    value="npm install gesso"
     label="Copy install command"
-  ></minnow-copy-button>
-  <minnow-tooltip for="cb-icon">Copies: npm install minnow</minnow-tooltip>
+  ></gs-copy-button>
+  <gs-tooltip for="cb-icon">Copies: npm install gesso</gs-tooltip>
 </p>
 ```
 
@@ -107,11 +107,11 @@ too, style the `status` part.
     font-size: 0.875em;
   }
 </style>
-<div class="mn-stack mn-gap--1">
-  <span class="mn-fg--subtle mn-text--sm">Wi-Fi password</span>
-  <div class="mn-cluster">
-    <code class="mn-text--lg">harbour-guest-24</code>
-    <minnow-copy-button class="cb-visible" value="harbour-guest-24">Copy</minnow-copy-button>
+<div class="gs-stack gs-gap--1">
+  <span class="gs-fg--subtle gs-text--sm">Wi-Fi password</span>
+  <div class="gs-cluster">
+    <code class="gs-text--lg">harbour-guest-24</code>
+    <gs-copy-button class="cb-visible" value="harbour-guest-24">Copy</gs-copy-button>
   </div>
 </div>
 ```
@@ -127,15 +127,15 @@ readers, and they are sized with the text.
   .swatch {
     inline-size: 2.5rem;
     block-size: 2.5rem;
-    border-radius: var(--minnow-radius-control);
-    border: 1px solid var(--minnow-color-border-subtle);
+    border-radius: var(--gs-radius-control);
+    border: 1px solid var(--gs-color-border-subtle);
   }
 </style>
-<ul class="mn-reset-list mn-cluster mn-gap--6">
-  <li class="mn-cluster mn-gap--2">
+<ul class="gs-reset-list gs-cluster gs-gap--6">
+  <li class="gs-cluster gs-gap--2">
     <span class="swatch" style="background: #0f766e"></span>
-    <span class="mn-stack mn-gap--0">Tide <code class="mn-text--sm">#0F766E</code></span>
-    <minnow-copy-button value="#0F766E" label="Copy Tide, #0F766E">
+    <span class="gs-stack gs-gap--0">Tide <code class="gs-text--sm">#0F766E</code></span>
+    <gs-copy-button value="#0F766E" label="Copy Tide, #0F766E">
       <svg
         slot="copy-icon"
         viewBox="0 0 16 16"
@@ -155,12 +155,12 @@ readers, and they are sized with the text.
       >
         <path d="m3 8.5 3 3L13 5" />
       </svg>
-    </minnow-copy-button>
+    </gs-copy-button>
   </li>
-  <li class="mn-cluster mn-gap--2">
+  <li class="gs-cluster gs-gap--2">
     <span class="swatch" style="background: #e7d8b1"></span>
-    <span class="mn-stack mn-gap--0">Sand <code class="mn-text--sm">#E7D8B1</code></span>
-    <minnow-copy-button value="#E7D8B1" label="Copy Sand, #E7D8B1">
+    <span class="gs-stack gs-gap--0">Sand <code class="gs-text--sm">#E7D8B1</code></span>
+    <gs-copy-button value="#E7D8B1" label="Copy Sand, #E7D8B1">
       <svg
         slot="copy-icon"
         viewBox="0 0 16 16"
@@ -180,12 +180,12 @@ readers, and they are sized with the text.
       >
         <path d="m3 8.5 3 3L13 5" />
       </svg>
-    </minnow-copy-button>
+    </gs-copy-button>
   </li>
-  <li class="mn-cluster mn-gap--2">
+  <li class="gs-cluster gs-gap--2">
     <span class="swatch" style="background: #12324a"></span>
-    <span class="mn-stack mn-gap--0">Deep water <code class="mn-text--sm">#12324A</code></span>
-    <minnow-copy-button value="#12324A" label="Copy Deep water, #12324A">
+    <span class="gs-stack gs-gap--0">Deep water <code class="gs-text--sm">#12324A</code></span>
+    <gs-copy-button value="#12324A" label="Copy Deep water, #12324A">
       <svg
         slot="copy-icon"
         viewBox="0 0 16 16"
@@ -205,7 +205,7 @@ readers, and they are sized with the text.
       >
         <path d="m3 8.5 3 3L13 5" />
       </svg>
-    </minnow-copy-button>
+    </gs-copy-button>
   </li>
 </ul>
 ```
@@ -213,35 +213,35 @@ readers, and they are sized with the text.
 ### Copy from an element
 
 `from` takes the ID of an element on the page. The button copies its text, or the value of an
-`input`, `textarea`, `select`, or [`minnow-input`](/components/input/).
+`input`, `textarea`, `select`, or [`gs-input`](/components/input/).
 
 ```html
 <!-- example: from -->
-<div class="mn-bg--raised mn-border mn-rounded--md mn-width--full" style="position: relative">
+<div class="gs-bg--raised gs-border gs-rounded--md gs-width--full" style="position: relative">
   <pre id="cb-install" style="margin: 0; padding: 1rem; overflow-x: auto"><code>&lt;script
   type="module"
-  src="https://cdn.jsdelivr.net/npm/minnow/dist/cdn/autoloader.js"
+  src="https://cdn.jsdelivr.net/npm/gesso/dist/cdn/autoloader.js"
 &gt;&lt;/script&gt;</code></pre>
-  <minnow-copy-button
+  <gs-copy-button
     from="cb-install"
     style="position: absolute; inset-block-start: 0.5rem; inset-inline-end: 0.5rem"
-    >Copy code</minnow-copy-button
+    >Copy code</gs-copy-button
   >
 </div>
 ```
 
 ```html
 <!-- example: from-input -->
-<div class="mn-cluster mn-gap--3 mn-align--end">
-  <minnow-input
+<div class="gs-cluster gs-gap--3 gs-align--end">
+  <gs-input
     id="cb-link"
     value="https://example.com/invite/4c7f"
     readonly
     style="flex: 1"
     label="Share link"
   >
-  </minnow-input>
-  <minnow-copy-button from="cb-link">Copy link</minnow-copy-button>
+  </gs-input>
+  <gs-copy-button from="cb-link">Copy link</gs-copy-button>
 </div>
 ```
 
@@ -255,7 +255,7 @@ announces the error. Press this one: its `from` points at an ID that doesn't exi
 
 ```html
 <!-- example: error -->
-<minnow-copy-button from="cb-no-such-id">Copy</minnow-copy-button>
+<gs-copy-button from="cb-no-such-id">Copy</gs-copy-button>
 ```
 
 Write an `error-label` that tells people what to do next, such as "Couldn't copy. Select the
@@ -265,7 +265,7 @@ text and copy it."
 
 ```html
 <!-- example: disabled -->
-<minnow-copy-button value="x" disabled>Copy</minnow-copy-button>
+<gs-copy-button value="x" disabled>Copy</gs-copy-button>
 ```
 
 A disabled `<fieldset>` disables it too, like a native button.
@@ -277,28 +277,28 @@ edge until you hover it, 40px tall, and its icon after the label.
 
 ```html
 <!-- example: toolbar -->
-<minnow-toolbar label="Share">
-  <minnow-button>Print</minnow-button>
-  <minnow-copy-button value="https://example.com/notes/42">Copy link</minnow-copy-button>
-</minnow-toolbar>
+<gs-toolbar label="Share">
+  <gs-button>Print</gs-button>
+  <gs-copy-button value="https://example.com/notes/42">Copy link</gs-copy-button>
+</gs-toolbar>
 ```
 
 ### Translated messages
 
 `copied-label` and `error-label` change the announced text for one button; to translate every
-component at once, see [Translating Minnow](/localization/). Set `label` in the same language
+component at once, see [Translating Gesso](/localization/). Set `label` in the same language
 when the button shows only an icon.
 
 ```html
 <!-- example: labels -->
-<minnow-copy-button
-  value="npm install minnow"
+<gs-copy-button
+  value="npm install gesso"
   copied-label="Copié"
   error-label="Échec de la copie. Sélectionnez le texte et copiez-le."
   feedback-duration="3000"
 >
   Copier
-</minnow-copy-button>
+</gs-copy-button>
 ```
 
 ### Theming with tokens
@@ -307,13 +307,13 @@ when the button shows only an icon.
 <!-- example: theming-tokens -->
 <style>
   .cb-pill {
-    --minnow-copy-button-radius: 999px;
-    --minnow-copy-button-padding-inline: 1rem;
-    --minnow-copy-button-bg: var(--minnow-color-surface-raised);
-    --minnow-copy-button-icon-size: 1.125em;
+    --gs-copy-button-radius: 999px;
+    --gs-copy-button-padding-inline: 1rem;
+    --gs-copy-button-bg: var(--gs-color-surface-raised);
+    --gs-copy-button-icon-size: 1.125em;
   }
 </style>
-<minnow-copy-button class="cb-pill" value="import 'minnow';">Copy import</minnow-copy-button>
+<gs-copy-button class="cb-pill" value="import 'gesso';">Copy import</gs-copy-button>
 ```
 
 When you change colors, check that the text and icon still have at least 4.5:1 against the
@@ -331,20 +331,20 @@ background.
     font-weight: 600;
   }
 </style>
-<minnow-copy-button class="cb-quiet" value="x">Copy</minnow-copy-button>
+<gs-copy-button class="cb-quiet" value="x">Copy</gs-copy-button>
 ```
 
 ### Listening for the result
 
-`minnow-copy` fires after the text is on the clipboard; `minnow-copy-error` fires when it
+`gs-copy` fires after the text is on the clipboard; `gs-copy-error` fires when it
 isn't. Neither fires when properties change in code.
 
 ```js
-const button = document.querySelector('minnow-copy-button');
-button.addEventListener('minnow-copy', (event) => {
+const button = document.querySelector('gs-copy-button');
+button.addEventListener('gs-copy', (event) => {
   console.log('Copied:', event.detail.value);
 });
-button.addEventListener('minnow-copy-error', (event) => {
+button.addEventListener('gs-copy-error', (event) => {
   console.warn('Copy failed:', event.detail.error);
 });
 ```
@@ -371,10 +371,10 @@ complete reference. Summary:
 
 ### Events
 
-| Event               | Detail               | Fired when                                                          |
-| ------------------- | -------------------- | ------------------------------------------------------------------- |
-| `minnow-copy`       | `{ value: string }`  | The text is on the clipboard, after a click, Enter, or Space.       |
-| `minnow-copy-error` | `{ error: unknown }` | Copying failed: nothing to copy, no clipboard, or the write failed. |
+| Event           | Detail               | Fired when                                                          |
+| --------------- | -------------------- | ------------------------------------------------------------------- |
+| `gs-copy`       | `{ value: string }`  | The text is on the clipboard, after a click, Enter, or Space.       |
+| `gs-copy-error` | `{ error: unknown }` | Copying failed: nothing to copy, no clipboard, or the write failed. |
 
 Both bubble, cross shadow roots, and can't be canceled. The native `click` passes through
 once. As on a native button, `preventDefault()` on `click` cancels the copy, and `el.click()` or
@@ -400,23 +400,23 @@ an external `<label for>` copies. Page `click` listeners run before the copy sta
 
 ### CSS custom properties
 
-| Token                                   | Falls back to                  |
-| --------------------------------------- | ------------------------------ |
-| `--minnow-copy-button-bg`               | `--minnow-color-surface-key`   |
-| `--minnow-copy-button-shadow`           | `none`                         |
-| `--minnow-copy-button-shadow-active`    | `none`                         |
-| `--minnow-copy-button-bg-hover`         | `--minnow-color-surface-hover` |
-| `--minnow-copy-button-fg`               | `--minnow-color-text`          |
-| `--minnow-copy-button-fg-disabled`      | `--minnow-color-disabled-fg`   |
-| `--minnow-copy-button-border-width`     | `--minnow-border-width`        |
-| `--minnow-copy-button-border-color`     | `--minnow-color-border-subtle` |
-| `--minnow-copy-button-radius`           | `--minnow-radius-button`       |
-| `--minnow-copy-button-padding-block`    | `--minnow-space-1`             |
-| `--minnow-copy-button-padding-inline`   | `--minnow-space-3`             |
-| `--minnow-copy-button-gap`              | `--minnow-space-2`             |
-| `--minnow-copy-button-icon-size`        | `1em`                          |
-| `--minnow-copy-button-min-size`         | `--minnow-target-size-min`     |
-| `--minnow-copy-button-focus-ring-color` | `--minnow-focus-ring-color`    |
+| Token                               | Falls back to              |
+| ----------------------------------- | -------------------------- |
+| `--gs-copy-button-bg`               | `--gs-color-surface-key`   |
+| `--gs-copy-button-shadow`           | `none`                     |
+| `--gs-copy-button-shadow-active`    | `none`                     |
+| `--gs-copy-button-bg-hover`         | `--gs-color-surface-hover` |
+| `--gs-copy-button-fg`               | `--gs-color-text`          |
+| `--gs-copy-button-fg-disabled`      | `--gs-color-disabled-fg`   |
+| `--gs-copy-button-border-width`     | `--gs-border-width`        |
+| `--gs-copy-button-border-color`     | `--gs-color-border-subtle` |
+| `--gs-copy-button-radius`           | `--gs-radius-button`       |
+| `--gs-copy-button-padding-block`    | `--gs-space-1`             |
+| `--gs-copy-button-padding-inline`   | `--gs-space-3`             |
+| `--gs-copy-button-gap`              | `--gs-space-2`             |
+| `--gs-copy-button-icon-size`        | `1em`                      |
+| `--gs-copy-button-min-size`         | `--gs-target-size-min`     |
+| `--gs-copy-button-focus-ring-color` | `--gs-focus-ring-color`    |
 
 ## Accessibility notes
 
@@ -444,10 +444,10 @@ an external `<label for>` copies. Page `click` listeners run before the copy sta
 
 - **A late `window` listener can't cancel a copy.** `preventDefault()` on `click` in a
   listener on the button or any ancestor cancels the copy. A `click` listener on `window` added
-  after Minnow loads runs after the copy has started.
+  after Gesso loads runs after the copy has started.
 - **A stopped click still copies, a moment later.** If a page calls `stopPropagation()` on the
   click, the copy runs just after the click instead of during it. Safari may refuse that late
-  write; the button then shows its error state and fires `minnow-copy-error`.
+  write; the button then shows its error state and fires `gs-copy-error`.
 - **No `copy()` method.** Browsers only allow copying during a user action, so a scripted copy
   would fail in Firefox and Safari.
 - **`from` can't reach into other shadow roots.** Use `fromElement` for those.

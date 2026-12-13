@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,96 +56,88 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <minnow-radio-group name="size" label="Size">
-          <minnow-radio value="s">Small</minnow-radio>
-          <minnow-radio value="m" checked>Medium</minnow-radio>
-          <minnow-radio value="l">Large</minnow-radio>
-        </minnow-radio-group>
+        <gs-radio-group name="size" label="Size">
+          <gs-radio value="s">Small</gs-radio>
+          <gs-radio value="m" checked>Medium</gs-radio>
+          <gs-radio value="l">Large</gs-radio>
+        </gs-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: none-checked</h2>
-        <minnow-radio-group name="contact" label="How should we contact you?" required>
-          <minnow-radio value="email">Email</minnow-radio>
-          <minnow-radio value="phone">Phone</minnow-radio>
-          <minnow-radio value="post">Post</minnow-radio>
-        </minnow-radio-group>
+        <gs-radio-group name="contact" label="How should we contact you?" required>
+          <gs-radio value="email">Email</gs-radio>
+          <gs-radio value="phone">Phone</gs-radio>
+          <gs-radio value="post">Post</gs-radio>
+        </gs-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: hints</h2>
-        <minnow-radio-group
+        <gs-radio-group
           name="delivery"
           label="Delivery"
           hint="Orders placed before 2 pm ship today."
         >
-          <minnow-radio value="standard" checked hint="3 to 5 working days. Free."
-            >Standard</minnow-radio
-          >
-          <minnow-radio value="express" hint="Next working day. £4.95.">Express</minnow-radio>
-          <minnow-radio value="collect" disabled hint="Back next week."
-            >Collect in store</minnow-radio
-          >
-        </minnow-radio-group>
+          <gs-radio value="standard" checked hint="3 to 5 working days. Free.">Standard</gs-radio>
+          <gs-radio value="express" hint="Next working day. £4.95.">Express</gs-radio>
+          <gs-radio value="collect" disabled hint="Back next week.">Collect in store</gs-radio>
+        </gs-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: markup</h2>
-        <minnow-radio-group name="plan">
+        <gs-radio-group name="plan">
           <span slot="label">Billing <strong>plan</strong></span>
-          <minnow-radio value="annual"><strong>Annual</strong>, two months free</minnow-radio>
-          <minnow-radio value="monthly" label="Monthly" checked></minnow-radio>
-        </minnow-radio-group>
+          <gs-radio value="annual"><strong>Annual</strong>, two months free</gs-radio>
+          <gs-radio value="monthly" label="Monthly" checked></gs-radio>
+        </gs-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: horizontal</h2>
-        <minnow-radio-group name="answer" label="Was this page helpful?" orientation="horizontal">
-          <minnow-radio value="yes">Yes</minnow-radio>
-          <minnow-radio value="no">No</minnow-radio>
-        </minnow-radio-group>
+        <gs-radio-group name="answer" label="Was this page helpful?" orientation="horizontal">
+          <gs-radio value="yes">Yes</gs-radio>
+          <gs-radio value="no">No</gs-radio>
+        </gs-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: hide-label</h2>
         <h3>Sort results</h3>
-        <minnow-radio-group name="sort" label="Sort results" hide-label orientation="horizontal">
-          <minnow-radio value="relevance" checked>Relevance</minnow-radio>
-          <minnow-radio value="newest">Newest</minnow-radio>
-          <minnow-radio value="price">Price</minnow-radio>
-        </minnow-radio-group>
+        <gs-radio-group name="sort" label="Sort results" hide-label orientation="horizontal">
+          <gs-radio value="relevance" checked>Relevance</gs-radio>
+          <gs-radio value="newest">Newest</gs-radio>
+          <gs-radio value="price">Price</gs-radio>
+        </gs-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: disabled</h2>
-        <div class="mn-stack">
-          <minnow-radio-group name="seat" label="Seat">
-            <minnow-radio value="aisle" checked>Aisle</minnow-radio>
-            <minnow-radio value="window" disabled>Window (sold out)</minnow-radio>
-            <minnow-radio value="middle">Middle</minnow-radio>
-          </minnow-radio-group>
-          <minnow-radio-group name="meal" label="Meal" disabled>
-            <minnow-radio value="standard" checked>Standard</minnow-radio>
-            <minnow-radio value="vegetarian">Vegetarian</minnow-radio>
-          </minnow-radio-group>
+        <div class="gs-stack">
+          <gs-radio-group name="seat" label="Seat">
+            <gs-radio value="aisle" checked>Aisle</gs-radio>
+            <gs-radio value="window" disabled>Window (sold out)</gs-radio>
+            <gs-radio value="middle">Middle</gs-radio>
+          </gs-radio-group>
+          <gs-radio-group name="meal" label="Meal" disabled>
+            <gs-radio value="standard" checked>Standard</gs-radio>
+            <gs-radio value="vegetarian">Vegetarian</gs-radio>
+          </gs-radio-group>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: error</h2>
-        <minnow-radio-group
-          name="room"
-          label="Room"
-          error="That room was just booked. Pick another."
-        >
-          <minnow-radio value="single">Single</minnow-radio>
-          <minnow-radio value="double">Double</minnow-radio>
-        </minnow-radio-group>
+        <gs-radio-group name="room" label="Room" error="That room was just booked. Pick another.">
+          <gs-radio value="single">Single</gs-radio>
+          <gs-radio value="double">Double</gs-radio>
+        </gs-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: form</h2>
-        <form id="order" class="mn-stack">
-          <minnow-radio-group name="size" label="Size" required>
-            <minnow-radio value="s">Small</minnow-radio>
-            <minnow-radio value="m">Medium</minnow-radio>
-            <minnow-radio value="l">Large</minnow-radio>
-          </minnow-radio-group>
-          <div class="mn-cluster">
-            <minnow-button type="submit">Order</minnow-button>
-            <minnow-button type="reset">Reset</minnow-button>
+        <form id="order" class="gs-stack">
+          <gs-radio-group name="size" label="Size" required>
+            <gs-radio value="s">Small</gs-radio>
+            <gs-radio value="m">Medium</gs-radio>
+            <gs-radio value="l">Large</gs-radio>
+          </gs-radio-group>
+          <div class="gs-cluster">
+            <gs-button type="submit">Order</gs-button>
+            <gs-button type="reset">Reset</gs-button>
           </div>
         </form>
         <output id="order-result"></output>
@@ -163,11 +155,11 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: change-event</h2>
-        <minnow-radio-group id="theme" name="theme" label="Theme" orientation="horizontal">
-          <minnow-radio value="light" checked>Light</minnow-radio>
-          <minnow-radio value="dark">Dark</minnow-radio>
-          <minnow-radio value="system">Match my device</minnow-radio>
-        </minnow-radio-group>
+        <gs-radio-group id="theme" name="theme" label="Theme" orientation="horizontal">
+          <gs-radio value="light" checked>Light</gs-radio>
+          <gs-radio value="dark">Dark</gs-radio>
+          <gs-radio value="system">Match my device</gs-radio>
+        </gs-radio-group>
         <p id="theme-status">Theme: light.</p>
         <script>
           {
@@ -181,44 +173,44 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <minnow-radio-group name="size-ar" label="المقاس">
-            <minnow-radio value="s">صغير</minnow-radio>
-            <minnow-radio value="m" checked>متوسط</minnow-radio>
-            <minnow-radio value="l">كبير</minnow-radio>
-          </minnow-radio-group>
+          <gs-radio-group name="size-ar" label="المقاس">
+            <gs-radio value="s">صغير</gs-radio>
+            <gs-radio value="m" checked>متوسط</gs-radio>
+            <gs-radio value="l">كبير</gs-radio>
+          </gs-radio-group>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .eco {
-            --minnow-radio-group-bg-checked: #15803d;
-            --minnow-radio-group-bg-checked-hover: #166534;
-            --minnow-radio-group-control-size: 1.25rem;
-            --minnow-radio-group-row-gap: 0.75rem;
+            --gs-radio-group-bg-checked: #15803d;
+            --gs-radio-group-bg-checked-hover: #166534;
+            --gs-radio-group-control-size: 1.25rem;
+            --gs-radio-group-row-gap: 0.75rem;
           }
         </style>
-        <minnow-radio-group class="eco" name="shipping" label="Shipping">
-          <minnow-radio value="ground" checked>Ground, lowest emissions</minnow-radio>
-          <minnow-radio value="air">Air</minnow-radio>
-        </minnow-radio-group>
+        <gs-radio-group class="eco" name="shipping" label="Shipping">
+          <gs-radio value="ground" checked>Ground, lowest emissions</gs-radio>
+          <gs-radio value="air">Air</gs-radio>
+        </gs-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-parts</h2>
         <style>
-          minnow-radio-group.cards::part(radio) {
+          gs-radio-group.cards::part(radio) {
             padding: 0.5rem 0.75rem;
-            border: 1px solid var(--minnow-color-border);
-            border-radius: var(--minnow-radius-box);
+            border: 1px solid var(--gs-color-border);
+            border-radius: var(--gs-radius-box);
           }
-          minnow-radio-group.cards::part(label) {
-            font-weight: var(--minnow-font-weight-strong);
+          gs-radio-group.cards::part(label) {
+            font-weight: var(--gs-font-weight-strong);
           }
         </style>
-        <minnow-radio-group class="cards" name="speed" label="Speed" orientation="horizontal">
-          <minnow-radio value="std" checked>Standard</minnow-radio>
-          <minnow-radio value="fast">Fast</minnow-radio>
-        </minnow-radio-group>
+        <gs-radio-group class="cards" name="speed" label="Speed" orientation="horizontal">
+          <gs-radio value="std" checked>Standard</gs-radio>
+          <gs-radio value="fast">Fast</gs-radio>
+        </gs-radio-group>
       </div>
       <p><input aria-label="End here" /></p>
     </main>

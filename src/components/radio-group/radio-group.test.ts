@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { MinnowRadioGroup, MinnowRadio } from './radio-group.js';
+import { GsRadioGroup, GsRadio } from './radio-group.js';
 
 const frames = (n = 2) =>
   new Promise<void>((resolve) => {
@@ -11,17 +11,17 @@ const frames = (n = 2) =>
   });
 
 /** Renders markup in a wrapper and returns its first radio group, rendered. */
-async function group(markup: string): Promise<MinnowRadioGroup> {
+async function group(markup: string): Promise<GsRadioGroup> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('minnow-radio-group')!;
+  const el = wrapper.querySelector('gs-radio-group')!;
   await el.updateComplete;
   return el;
 }
 
-const part = (el: MinnowRadioGroup, name: string) =>
+const part = (el: GsRadioGroup, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
-const controls = (el: MinnowRadioGroup) => [
+const controls = (el: GsRadioGroup) => [
   ...el.shadowRoot!.querySelectorAll<HTMLInputElement>('[part="control"]'),
 ];
 
@@ -49,29 +49,29 @@ function refText(element: Element, attribute: string): string {
 }
 
 /** Each radio's name, checked state, and disabled state, as "name:c" / "name:-" (+ "d"). */
-const states = (el: MinnowRadioGroup) =>
+const states = (el: GsRadioGroup) =>
   controls(el)
     .map((c) => `${refText(c, 'aria-labelledby')}:${c.checked ? 'c' : '-'}${c.disabled ? 'd' : ''}`)
     .join(' ');
 
-const SIZES = `<minnow-radio-group name="size" label="Size">
-  <minnow-radio value="s">Small</minnow-radio>
-  <minnow-radio value="m" checked>Medium</minnow-radio>
-  <minnow-radio value="l">Large</minnow-radio>
-</minnow-radio-group>`;
+const SIZES = `<gs-radio-group name="size" label="Size">
+  <gs-radio value="s">Small</gs-radio>
+  <gs-radio value="m" checked>Medium</gs-radio>
+  <gs-radio value="l">Large</gs-radio>
+</gs-radio-group>`;
 
-describe('minnow-radio-group', () => {
+describe('gs-radio-group', () => {
   it('registers both elements and renders the base fieldset', async () => {
     const el = await group(SIZES);
-    await expect(customElements.get('minnow-radio-group') === MinnowRadioGroup).to.equal(true);
-    await expect(customElements.get('minnow-radio') === MinnowRadio).to.equal(true);
+    await expect(customElements.get('gs-radio-group') === GsRadioGroup).to.equal(true);
+    await expect(customElements.get('gs-radio') === GsRadio).to.equal(true);
     await expect(part(el, 'base').localName).to.equal('fieldset');
     await expect(el.value).to.equal('m');
     await expect(el.orientation).to.equal('vertical');
   });
 });
 
-describe('minnow-radio-group semantics', () => {
+describe('gs-radio-group semantics', () => {
   it('a fieldset with the radiogroup role, its legend first, holding the label', async () => {
     const el = await group(SIZES);
     const base = part(el, 'base');
@@ -85,7 +85,7 @@ describe('minnow-radio-group semantics', () => {
     await expect(nameText(part(el, 'label')).trim()).to.equal('Size');
   });
 
-  it('one native radio per minnow-radio, in one shadow group, named by its content', async () => {
+  it('one native radio per gs-radio, in one shadow group, named by its content', async () => {
     const el = await group(SIZES);
     const inputs = controls(el);
     await expect(inputs.map((c) => `${c.type}:${c.name}`).join()).to.equal(
@@ -94,38 +94,38 @@ describe('minnow-radio-group semantics', () => {
     await expect(states(el)).to.equal('Small:- Medium:c Large:-');
   });
 
-  it('each radio sits in its own label, with its minnow-radio shown there', async () => {
+  it('each radio sits in its own label, with its gs-radio shown there', async () => {
     const el = await group(SIZES);
     const labels = [...el.shadowRoot!.querySelectorAll('[part="radio"]')];
     await expect(labels.map((l) => l.localName).join()).to.equal('label,label,label');
     const assigned = [
       ...el.shadowRoot!.querySelectorAll<HTMLSlotElement>('[part="radio-label"] slot'),
-    ].map((slot) => (slot.assignedElements()[0] as MinnowRadio | undefined)?.value ?? 'none');
+    ].map((slot) => (slot.assignedElements()[0] as GsRadio | undefined)?.value ?? 'none');
     await expect(assigned.join()).to.equal('s,m,l');
   });
 
   it('markup in a radio names it; a radio without content shows its label attribute', async () => {
-    const el = await group(`<minnow-radio-group label="Plan">
-      <minnow-radio value="a"><strong>Annual</strong> billing</minnow-radio>
-      <minnow-radio value="b" label="Monthly"></minnow-radio>
-    </minnow-radio-group>`);
+    const el = await group(`<gs-radio-group label="Plan">
+      <gs-radio value="a"><strong>Annual</strong> billing</gs-radio>
+      <gs-radio value="b" label="Monthly"></gs-radio>
+    </gs-radio-group>`);
     await expect(states(el)).to.equal('Annual billing:- Monthly:-');
   });
 
   it('the label attribute is the legend text; the label slot wins over it', async () => {
-    const el = await group(`<minnow-radio-group label="Size">
+    const el = await group(`<gs-radio-group label="Size">
       <span slot="label">Shirt <em>size</em></span>
-      <minnow-radio value="s">Small</minnow-radio>
-    </minnow-radio-group>`);
+      <gs-radio value="s">Small</gs-radio>
+    </gs-radio-group>`);
     await expect(nameText(part(el, 'label')).trim()).to.equal('Shirt size');
     // The slotted label isn't taken for a radio.
     await expect(controls(el).length).to.equal(1);
   });
 
   it('hide-label hides the label text visually; the legend stays', async () => {
-    const el = await group(`<minnow-radio-group label="Size" hide-label>
-      <minnow-radio value="s">Small</minnow-radio>
-    </minnow-radio-group>`);
+    const el = await group(`<gs-radio-group label="Size" hide-label>
+      <gs-radio value="s">Small</gs-radio>
+    </gs-radio-group>`);
     const text = part(el, 'label').firstElementChild!;
     await expect(text.classList.contains('visually-hidden')).to.equal(true);
     await expect(nameText(part(el, 'label')).trim()).to.equal('Size');
@@ -141,18 +141,18 @@ describe('minnow-radio-group semantics', () => {
     await expect(refText(part(el, 'base'), 'aria-describedby')).to.equal(
       'Fits like your usual size.',
     );
-    const slotted = await group(`<minnow-radio-group label="Size" hint="Plain">
+    const slotted = await group(`<gs-radio-group label="Size" hint="Plain">
       <span slot="hint">Rich <em>hint</em></span>
-      <minnow-radio value="s">Small</minnow-radio>
-    </minnow-radio-group>`);
+      <gs-radio value="s">Small</gs-radio>
+    </gs-radio-group>`);
     await expect(refText(part(slotted, 'base'), 'aria-describedby')).to.equal('Rich hint');
   });
 
   it('a radio’s hint describes that radio only, and is not part of its name', async () => {
-    const el = await group(`<minnow-radio-group label="Size">
-      <minnow-radio value="s">Small</minnow-radio>
-      <minnow-radio value="l" hint="Back next week.">Large</minnow-radio>
-    </minnow-radio-group>`);
+    const el = await group(`<gs-radio-group label="Size">
+      <gs-radio value="s">Small</gs-radio>
+      <gs-radio value="l" hint="Back next week.">Large</gs-radio>
+    </gs-radio-group>`);
     const [small, large] = controls(el);
     await expect(small.hasAttribute('aria-describedby')).to.equal(false);
     await expect(refText(large, 'aria-describedby')).to.equal('Back next week.');
@@ -167,19 +167,19 @@ describe('minnow-radio-group semantics', () => {
   });
 
   it('none checked: value is empty and no radio is checked', async () => {
-    const el = await group(`<minnow-radio-group label="Size">
-      <minnow-radio value="s">Small</minnow-radio>
-      <minnow-radio value="m">Medium</minnow-radio>
-    </minnow-radio-group>`);
+    const el = await group(`<gs-radio-group label="Size">
+      <gs-radio value="s">Small</gs-radio>
+      <gs-radio value="m">Medium</gs-radio>
+    </gs-radio-group>`);
     await expect(el.value).to.equal('');
     await expect(states(el)).to.equal('Small:- Medium:-');
   });
 
   it('the last radio marked checked is the default, as native parsing leaves it', async () => {
-    const el = await group(`<minnow-radio-group label="Size">
-      <minnow-radio value="s" checked>Small</minnow-radio>
-      <minnow-radio value="m" checked>Medium</minnow-radio>
-    </minnow-radio-group>`);
+    const el = await group(`<gs-radio-group label="Size">
+      <gs-radio value="s" checked>Small</gs-radio>
+      <gs-radio value="m" checked>Medium</gs-radio>
+    </gs-radio-group>`);
     await expect(el.value).to.equal('m');
     await expect(states(el)).to.equal('Small:- Medium:c');
   });
@@ -192,7 +192,7 @@ describe('minnow-radio-group semantics', () => {
     el.value = 'nope';
     await el.updateComplete;
     await expect(`[${el.value}] ${states(el)}`).to.equal('[] Small:- Medium:- Large:-');
-    await expect(el.querySelector<MinnowRadio>('[value="m"]')!.checked).to.equal(true);
+    await expect(el.querySelector<GsRadio>('[value="m"]')!.checked).to.equal(true);
   });
 
   it('a click checks the radio and makes it the value', async () => {
@@ -203,10 +203,10 @@ describe('minnow-radio-group semantics', () => {
   });
 
   it('disabled: every radio and the fieldset; a disabled radio only itself', async () => {
-    const el = await group(`<minnow-radio-group label="Size">
-      <minnow-radio value="s">Small</minnow-radio>
-      <minnow-radio value="l" disabled>Large</minnow-radio>
-    </minnow-radio-group>`);
+    const el = await group(`<gs-radio-group label="Size">
+      <gs-radio value="s">Small</gs-radio>
+      <gs-radio value="l" disabled>Large</gs-radio>
+    </gs-radio-group>`);
     await expect(states(el)).to.equal('Small:- Large:-d');
     el.disabled = true;
     await el.updateComplete;
@@ -217,19 +217,17 @@ describe('minnow-radio-group semantics', () => {
   it('a disabled fieldset around the group disables its radios', async () => {
     const wrapper = await fixture<HTMLFieldSetElement>(
       html`<fieldset disabled>
-        <minnow-radio-group label="Size"
-          ><minnow-radio value="s">Small</minnow-radio></minnow-radio-group
-        >
+        <gs-radio-group label="Size"><gs-radio value="s">Small</gs-radio></gs-radio-group>
       </fieldset>`,
     );
-    const el = wrapper.querySelector('minnow-radio-group')!;
+    const el = wrapper.querySelector('gs-radio-group')!;
     await el.updateComplete;
     await expect(states(el)).to.equal('Small:-d');
   });
 
   it('radios added, removed, relabeled, or changed later are shown', async () => {
     const el = await group(SIZES);
-    const extra = document.createElement('minnow-radio');
+    const extra = document.createElement('gs-radio');
     extra.value = 'xl';
     extra.textContent = 'Extra large';
     el.append(extra);
@@ -238,7 +236,7 @@ describe('minnow-radio-group semantics', () => {
     await el.updateComplete;
     await expect(states(el)).to.equal('Medium:c Large:- Extra large:-');
     el.querySelector('[value="l"]')!.textContent = 'Big';
-    el.querySelector<MinnowRadio>('[value="xl"]')!.disabled = true;
+    el.querySelector<GsRadio>('[value="xl"]')!.disabled = true;
     await new Promise((r) => setTimeout(r));
     await el.updateComplete;
     await expect(states(el)).to.equal('Medium:c Big:- Extra large:-d');
@@ -247,15 +245,15 @@ describe('minnow-radio-group semantics', () => {
   it('radios inserted with the group in one go are found at once (upgrade order)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = SIZES;
-    const el = wrapper.querySelector('minnow-radio-group')!;
+    const el = wrapper.querySelector('gs-radio-group')!;
     await expect(el.value).to.equal('m');
   });
 
   it('no role or aria attributes on the hosts; the host is not invalid before interaction', async () => {
-    const el = await group(`<minnow-radio-group label="Size" required>
-      <minnow-radio value="s">Small</minnow-radio>
-    </minnow-radio-group>`);
-    const hosts = [el, ...el.querySelectorAll('minnow-radio')];
+    const el = await group(`<gs-radio-group label="Size" required>
+      <gs-radio value="s">Small</gs-radio>
+    </gs-radio-group>`);
+    const hosts = [el, ...el.querySelectorAll('gs-radio')];
     const attrs = hosts.flatMap((h) =>
       [...h.attributes].map((a) => a.name).filter((n) => n === 'role' || n.startsWith('aria-')),
     );
@@ -278,12 +276,12 @@ describe('minnow-radio-group semantics', () => {
   });
 });
 
-describe('minnow-radio-group validity and errors', () => {
+describe('gs-radio-group validity and errors', () => {
   it('required with none checked: valueMissing; checking one makes it valid', async () => {
-    const el = await group(`<minnow-radio-group label="Size" required>
-      <minnow-radio value="s">Small</minnow-radio>
-      <minnow-radio value="m">Medium</minnow-radio>
-    </minnow-radio-group>`);
+    const el = await group(`<gs-radio-group label="Size" required>
+      <gs-radio value="s">Small</gs-radio>
+      <gs-radio value="m">Medium</gs-radio>
+    </gs-radio-group>`);
     await expect(el.validity.valueMissing).to.equal(true);
     await expect(el.checkValidity()).to.equal(false);
     el.value = 'm';
@@ -291,9 +289,9 @@ describe('minnow-radio-group validity and errors', () => {
   });
 
   it('the browser’s message shows only once user-invalid (a submit attempt)', async () => {
-    const el = await group(`<minnow-radio-group label="Size" required>
-      <minnow-radio value="s">Small</minnow-radio>
-    </minnow-radio-group>`);
+    const el = await group(`<gs-radio-group label="Size" required>
+      <gs-radio value="s">Small</gs-radio>
+    </gs-radio-group>`);
     await expect(part(el, 'error').hidden).to.equal(true);
     el.checkValidity();
     await el.updateComplete;
@@ -310,9 +308,9 @@ describe('minnow-radio-group validity and errors', () => {
   });
 
   it('error shows at once, describes the group after the hint, and blocks the form', async () => {
-    const el = await group(`<minnow-radio-group label="Size" hint="Pick one." error="Sold out">
-      <minnow-radio value="s" checked>Small</minnow-radio>
-    </minnow-radio-group>`);
+    const el = await group(`<gs-radio-group label="Size" hint="Pick one." error="Sold out">
+      <gs-radio value="s" checked>Small</gs-radio>
+    </gs-radio-group>`);
     await expect(refText(part(el, 'base'), 'aria-describedby')).to.equal('Pick one. Sold out');
     await expect(part(el, 'error-icon').getAttribute('aria-hidden')).to.equal('true');
     await expect(`${el.validity.customError} ${el.validationMessage}`).to.equal('true Sold out');
@@ -335,12 +333,12 @@ describe('minnow-radio-group validity and errors', () => {
   });
 });
 
-describe('minnow-radio-group forms', () => {
+describe('gs-radio-group forms', () => {
   async function inForm(markup: string) {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<form>${markup}</form>`;
     const form = wrapper.querySelector('form')!;
-    const el = form.querySelector('minnow-radio-group')!;
+    const el = form.querySelector('gs-radio-group')!;
     await el.updateComplete;
     return { form, el };
   }
@@ -358,9 +356,9 @@ describe('minnow-radio-group forms', () => {
   });
 
   it('submits nothing with none checked, without a name, or while disabled', async () => {
-    const { form, el } = await inForm(`<minnow-radio-group label="Size">
-      <minnow-radio value="s">Small</minnow-radio>
-    </minnow-radio-group>`);
+    const { form, el } = await inForm(`<gs-radio-group label="Size">
+      <gs-radio value="s">Small</gs-radio>
+    </gs-radio-group>`);
     await expect(entries(form)).to.equal('');
     el.value = 's';
     await el.updateComplete;
@@ -375,7 +373,7 @@ describe('minnow-radio-group forms', () => {
 
   it('the shadow radios are not form fields of the page', async () => {
     const { form } = await inForm(SIZES);
-    await expect([...form.elements].map((e) => e.localName).join()).to.equal('minnow-radio-group');
+    await expect([...form.elements].map((e) => e.localName).join()).to.equal('gs-radio-group');
   });
 
   it('reset restores the radio marked checked; restore takes a saved value', async () => {
@@ -391,37 +389,37 @@ describe('minnow-radio-group forms', () => {
   });
 });
 
-describe('minnow-radio-group axe', () => {
+describe('gs-radio-group axe', () => {
   const variants: Array<[string, string]> = [
     ['default checked', SIZES],
     [
       'none checked, label slot, hint',
-      `<minnow-radio-group name="p"><span slot="label">Plan</span><span slot="hint">Change it later.</span>
-        <minnow-radio value="a">Annual</minnow-radio><minnow-radio value="b">Monthly</minnow-radio>
-      </minnow-radio-group>`,
+      `<gs-radio-group name="p"><span slot="label">Plan</span><span slot="hint">Change it later.</span>
+        <gs-radio value="a">Annual</gs-radio><gs-radio value="b">Monthly</gs-radio>
+      </gs-radio-group>`,
     ],
     [
       'radio hints and a disabled radio',
-      `<minnow-radio-group label="Size"><minnow-radio value="s">Small</minnow-radio>
-        <minnow-radio value="l" disabled hint="Back next week.">Large</minnow-radio></minnow-radio-group>`,
+      `<gs-radio-group label="Size"><gs-radio value="s">Small</gs-radio>
+        <gs-radio value="l" disabled hint="Back next week.">Large</gs-radio></gs-radio-group>`,
     ],
     [
       'label attributes on radios',
-      `<minnow-radio-group label="Size"><minnow-radio value="s" label="Small"></minnow-radio>
-        <minnow-radio value="m" label="Medium"></minnow-radio></minnow-radio-group>`,
+      `<gs-radio-group label="Size"><gs-radio value="s" label="Small"></gs-radio>
+        <gs-radio value="m" label="Medium"></gs-radio></gs-radio-group>`,
     ],
     [
       'hide-label, horizontal',
-      `<minnow-radio-group label="Size" hide-label orientation="horizontal">
-        <minnow-radio value="s">Small</minnow-radio><minnow-radio value="m">Medium</minnow-radio></minnow-radio-group>`,
+      `<gs-radio-group label="Size" hide-label orientation="horizontal">
+        <gs-radio value="s">Small</gs-radio><gs-radio value="m">Medium</gs-radio></gs-radio-group>`,
     ],
     [
       'error',
-      `<minnow-radio-group label="Size" error="Sold out"><minnow-radio value="s">Small</minnow-radio></minnow-radio-group>`,
+      `<gs-radio-group label="Size" error="Sold out"><gs-radio value="s">Small</gs-radio></gs-radio-group>`,
     ],
     [
       'disabled',
-      `<minnow-radio-group label="Size" disabled><minnow-radio value="s" checked>Small</minnow-radio></minnow-radio-group>`,
+      `<gs-radio-group label="Size" disabled><gs-radio value="s" checked>Small</gs-radio></gs-radio-group>`,
     ],
   ];
   for (const [name, markup] of variants) {
@@ -433,7 +431,7 @@ describe('minnow-radio-group axe', () => {
 
   it('passes when user-invalid (required, none checked)', async () => {
     const el = await group(
-      `<minnow-radio-group label="Size" required><minnow-radio value="s">Small</minnow-radio></minnow-radio-group>`,
+      `<gs-radio-group label="Size" required><gs-radio value="s">Small</gs-radio></gs-radio-group>`,
     );
     el.checkValidity();
     await el.updateComplete;
@@ -450,7 +448,7 @@ function focused(): string {
 }
 
 /** Records the group's click, input, and change events as "k" / "i<value>" / "c<value>". */
-function record(el: MinnowRadioGroup): string[] {
+function record(el: GsRadioGroup): string[] {
   const events: string[] = [];
   el.addEventListener('click', () => events.push('k'));
   el.addEventListener('input', (e) => events.push(`i${el.value}${e.composed ? '' : '?'}`));
@@ -459,7 +457,7 @@ function record(el: MinnowRadioGroup): string[] {
 }
 
 /** Focuses the named radio and presses each key, returning the focused radio and value after each. */
-async function press(el: MinnowRadioGroup, from: string, keys: string[]): Promise<string> {
+async function press(el: GsRadioGroup, from: string, keys: string[]): Promise<string> {
   controls(el)
     .find((c) => refText(c, 'aria-labelledby') === from)!
     .focus();
@@ -484,18 +482,18 @@ async function radioTabbable(): Promise<boolean> {
   return tabbable;
 }
 
-const FOUR = `<minnow-radio-group name="c" label="Color">
-  <minnow-radio value="r">Red</minnow-radio>
-  <minnow-radio value="g" disabled>Green</minnow-radio>
-  <minnow-radio value="b">Blue</minnow-radio>
-  <minnow-radio value="y">Yellow</minnow-radio>
-</minnow-radio-group>`;
+const FOUR = `<gs-radio-group name="c" label="Color">
+  <gs-radio value="r">Red</gs-radio>
+  <gs-radio value="g" disabled>Green</gs-radio>
+  <gs-radio value="b">Blue</gs-radio>
+  <gs-radio value="y">Yellow</gs-radio>
+</gs-radio-group>`;
 
-describe('minnow-radio-group keyboard', () => {
+describe('gs-radio-group keyboard', () => {
   it('Tab: one stop, on the checked radio, from either side (where a radio is a stop)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="before" />${SIZES}<input id="after" aria-label="after" />`;
-    const el = wrapper.querySelector('minnow-radio-group')!;
+    const el = wrapper.querySelector('gs-radio-group')!;
     await el.updateComplete;
     const tabbable = await radioTabbable();
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
@@ -512,12 +510,12 @@ describe('minnow-radio-group keyboard', () => {
 
   it('Tab with none checked: the first enabled radio (where a radio is a stop)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<input id="before" aria-label="before" /><minnow-radio-group label="Size">
-      <minnow-radio value="s" disabled>Small</minnow-radio>
-      <minnow-radio value="m">Medium</minnow-radio>
-      <minnow-radio value="l">Large</minnow-radio>
-    </minnow-radio-group>`;
-    const el = wrapper.querySelector('minnow-radio-group')!;
+    wrapper.innerHTML = `<input id="before" aria-label="before" /><gs-radio-group label="Size">
+      <gs-radio value="s" disabled>Small</gs-radio>
+      <gs-radio value="m">Medium</gs-radio>
+      <gs-radio value="l">Large</gs-radio>
+    </gs-radio-group>`;
+    const el = wrapper.querySelector('gs-radio-group')!;
     await el.updateComplete;
     if (!(await radioTabbable())) return;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
@@ -563,10 +561,10 @@ describe('minnow-radio-group keyboard', () => {
   });
 
   it('with only one enabled radio, the arrows stay there and change nothing', async () => {
-    const el = await group(`<minnow-radio-group label="Size">
-      <minnow-radio value="s" disabled>Small</minnow-radio>
-      <minnow-radio value="m" checked>Medium</minnow-radio>
-    </minnow-radio-group>`);
+    const el = await group(`<gs-radio-group label="Size">
+      <gs-radio value="s" disabled>Small</gs-radio>
+      <gs-radio value="m" checked>Medium</gs-radio>
+    </gs-radio-group>`);
     const events = record(el);
     await expect(await press(el, 'Medium', ['ArrowDown', 'ArrowUp'])).to.equal('Medium=m Medium=m');
     await expect(events.join()).to.equal('');
@@ -601,7 +599,7 @@ describe('minnow-radio-group keyboard', () => {
 
   it('Control and Alt with an arrow are left to the engine, as a native radio; Shift moves', async () => {
     // Chromium and Firefox ignore them; WebKit moves a native radio with them, without wrapping
-    // (measured, Stage 5). Minnow leaves them alone, so each engine matches its native radio.
+    // (measured, Stage 5). Gesso leaves them alone, so each engine matches its native radio.
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
         <input type="radio" name="n" id="n1" /><input type="radio" name="n" id="n2" />
@@ -629,12 +627,12 @@ describe('minnow-radio-group keyboard', () => {
   });
 });
 
-describe('minnow-radio-group Enter', () => {
+describe('gs-radio-group Enter', () => {
   async function inForm(markup: string) {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<form>${markup}</form>`;
     const form = wrapper.querySelector('form')!;
-    const el = form.querySelector('minnow-radio-group')!;
+    const el = form.querySelector('gs-radio-group')!;
     await el.updateComplete;
     let submits = 0;
     form.addEventListener('submit', (e) => {
@@ -650,10 +648,10 @@ describe('minnow-radio-group Enter', () => {
     await expect(submits()).to.equal(1);
   });
 
-  it('counts a minnow-button submit button', async () => {
+  it('counts a gs-button submit button', async () => {
     await import('../button/button.js');
-    const { el, submits } = await inForm(`${SIZES}<minnow-button type="submit">Go</minnow-button>`);
-    await customElements.whenDefined('minnow-button');
+    const { el, submits } = await inForm(`${SIZES}<gs-button type="submit">Go</gs-button>`);
+    await customElements.whenDefined('gs-button');
     await press(el, 'Medium', ['Enter']);
     await expect(submits()).to.equal(1);
   });
@@ -675,13 +673,13 @@ describe('minnow-radio-group Enter', () => {
   });
 });
 
-describe('minnow-radio-group focus', () => {
+describe('gs-radio-group focus', () => {
   it('focus(): the checked radio; with none, the first enabled one', async () => {
     const el = await group(SIZES);
     el.focus();
     await expect(focused()).to.equal('Medium');
     const none = await group(FOUR);
-    const red = none.querySelector<MinnowRadio>('[value="r"]')!;
+    const red = none.querySelector<GsRadio>('[value="r"]')!;
     red.disabled = true;
     await red.updateComplete;
     await none.updateComplete;
@@ -690,10 +688,10 @@ describe('minnow-radio-group focus', () => {
   });
 
   it('focus(): a disabled checked radio isn’t a target; all disabled, nothing', async () => {
-    const el = await group(`<minnow-radio-group label="Size">
-      <minnow-radio value="s">Small</minnow-radio>
-      <minnow-radio value="m" checked disabled>Medium</minnow-radio>
-    </minnow-radio-group>`);
+    const el = await group(`<gs-radio-group label="Size">
+      <gs-radio value="s">Small</gs-radio>
+      <gs-radio value="m" checked disabled>Medium</gs-radio>
+    </gs-radio-group>`);
     el.focus();
     await expect(focused()).to.equal('Small');
     el.blur();
@@ -705,18 +703,18 @@ describe('minnow-radio-group focus', () => {
 
   it('an external label focuses the checked radio without checking another', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<label for="g">Size</label><minnow-radio-group id="g" label="Size">
-      <minnow-radio value="s">Small</minnow-radio>
-      <minnow-radio value="m" checked>Medium</minnow-radio></minnow-radio-group>`;
-    const el = wrapper.querySelector('minnow-radio-group')!;
+    wrapper.innerHTML = `<label for="g">Size</label><gs-radio-group id="g" label="Size">
+      <gs-radio value="s">Small</gs-radio>
+      <gs-radio value="m" checked>Medium</gs-radio></gs-radio-group>`;
+    const el = wrapper.querySelector('gs-radio-group')!;
     await el.updateComplete;
     wrapper.querySelector('label')!.click();
     await expect(`${focused()} ${el.value}`).to.equal('Medium m');
   });
 
   it('a click on the legend or hint moves no focus, as in a native fieldset', async () => {
-    const el = await group(`<minnow-radio-group label="Size" hint="Pick one.">
-      <minnow-radio value="s">Small</minnow-radio></minnow-radio-group>`);
+    const el = await group(`<gs-radio-group label="Size" hint="Pick one.">
+      <gs-radio value="s">Small</gs-radio></gs-radio-group>`);
     for (const name of ['label', 'hint']) {
       const box = part(el, name).getBoundingClientRect();
       await sendMouse({
@@ -743,7 +741,7 @@ describe('minnow-radio-group focus', () => {
   });
 });
 
-describe('minnow-radio-group styling', () => {
+describe('gs-radio-group styling', () => {
   let still: HTMLStyleElement;
   // Sizes and colors come from tokens (CLAUDE.md section 5, testing row).
   before(async () => {
@@ -758,7 +756,7 @@ describe('minnow-radio-group styling', () => {
     }
     // Transitions would make color reads depend on timing (CLAUDE.md 5, testing row).
     still = document.createElement('style');
-    still.textContent = ':root { --minnow-motion-duration-short: 0s; }';
+    still.textContent = ':root { --gs-motion-duration-short: 0s; }';
     document.head.append(still);
   });
 
@@ -802,9 +800,9 @@ describe('minnow-radio-group styling', () => {
     return page === 'rgba(0, 0, 0, 0)' ? 'rgb(255, 255, 255)' : page;
   };
   /** The nth radio's part (row, control, indicator, ...). */
-  const nth = (el: MinnowRadioGroup, name: string, i: number) =>
+  const nth = (el: GsRadioGroup, name: string, i: number) =>
     el.shadowRoot!.querySelectorAll<HTMLElement>(`[part="${name}"]`)[i];
-  const style = (el: MinnowRadioGroup, name: string, i = 0) => getComputedStyle(nth(el, name, i));
+  const style = (el: GsRadioGroup, name: string, i = 0) => getComputedStyle(nth(el, name, i));
 
   it('the fieldset is reset: no border, margin, or padding', async () => {
     const el = await group(SIZES);
@@ -848,15 +846,15 @@ describe('minnow-radio-group styling', () => {
 
   it('reads radio-group tokens, then Checkbox tokens, then semantic ones', async () => {
     const el = await group(SIZES);
-    el.style.setProperty('--minnow-checkbox-bg', 'rgb(1, 2, 3)');
+    el.style.setProperty('--gs-checkbox-bg', 'rgb(1, 2, 3)');
     await expect(style(el, 'control').backgroundColor).to.equal('rgb(1, 2, 3)');
-    el.style.setProperty('--minnow-radio-group-bg', 'rgb(4, 5, 6)');
+    el.style.setProperty('--gs-radio-group-bg', 'rgb(4, 5, 6)');
     await expect(style(el, 'control').backgroundColor).to.equal('rgb(4, 5, 6)');
-    el.style.setProperty('--minnow-checkbox-bg-checked', 'rgb(7, 8, 9)');
+    el.style.setProperty('--gs-checkbox-bg-checked', 'rgb(7, 8, 9)');
     await expect(style(el, 'control', 1).backgroundColor).to.equal('rgb(7, 8, 9)');
-    el.style.setProperty('--minnow-radio-group-indicator-size', '6px');
+    el.style.setProperty('--gs-radio-group-indicator-size', '6px');
     await expect(nth(el, 'indicator', 1).getBoundingClientRect().width).to.equal(6);
-    el.style.setProperty('--minnow-radio-group-row-gap', '20px');
+    el.style.setProperty('--gs-radio-group-row-gap', '20px');
     const rows = [0, 1].map((i) => nth(el, 'radio', i).getBoundingClientRect());
     await expect(Math.round(rows[1].top - rows[0].bottom)).to.equal(20);
   });
@@ -909,10 +907,10 @@ describe('minnow-radio-group styling', () => {
   });
 
   it('a disabled radio and a disabled group take the disabled colors', async () => {
-    const el = await group(`<minnow-radio-group label="Size" hint="Pick">
-      <minnow-radio value="s">Small</minnow-radio>
-      <minnow-radio value="l" disabled hint="Later">Large</minnow-radio>
-    </minnow-radio-group>`);
+    const el = await group(`<gs-radio-group label="Size" hint="Pick">
+      <gs-radio value="s">Small</gs-radio>
+      <gs-radio value="l" disabled hint="Later">Large</gs-radio>
+    </gs-radio-group>`);
     const enabled = style(el, 'radio', 0).color;
     await expect(style(el, 'radio', 1).color === enabled).to.equal(false);
     await expect(style(el, 'radio', 1).cursor).to.equal('not-allowed');
@@ -947,8 +945,8 @@ describe('minnow-radio-group styling', () => {
   });
 
   it('a radio’s hint sits under its label; the error in the error color with its icon', async () => {
-    const el = await group(`<minnow-radio-group label="Size" error="Sold out">
-      <minnow-radio value="l" hint="Back next week.">Large</minnow-radio></minnow-radio-group>`);
+    const el = await group(`<gs-radio-group label="Size" error="Sold out">
+      <gs-radio value="l" hint="Back next week.">Large</gs-radio></gs-radio-group>`);
     const label = nth(el, 'radio-label', 0).getBoundingClientRect();
     const hint = nth(el, 'radio-hint', 0).getBoundingClientRect();
     await expect(hint.top >= label.bottom - 1 && Math.abs(hint.x - label.x) < 1).to.equal(true);
@@ -959,8 +957,8 @@ describe('minnow-radio-group styling', () => {
   });
 
   it('hide-label: the legend takes no space', async () => {
-    const el = await group(`<minnow-radio-group label="Size" hide-label>
-      <minnow-radio value="s">Small</minnow-radio></minnow-radio-group>`);
+    const el = await group(`<gs-radio-group label="Size" hide-label>
+      <gs-radio value="s">Small</gs-radio></gs-radio-group>`);
     const base = part(el, 'base').getBoundingClientRect();
     const first = nth(el, 'radio', 0).getBoundingClientRect();
     await expect(Math.round(first.top - base.top)).to.equal(0);
@@ -1002,9 +1000,9 @@ describe('minnow-radio-group styling', () => {
     });
 
     it('disabled in GrayText (the Highlight focus ring is checked in screenshots)', async () => {
-      const el = await group(`<minnow-radio-group label="Size">
-        <minnow-radio value="s">Small</minnow-radio>
-        <minnow-radio value="l" disabled checked>Large</minnow-radio></minnow-radio-group>`);
+      const el = await group(`<gs-radio-group label="Size">
+        <gs-radio value="s">Small</gs-radio>
+        <gs-radio value="l" disabled checked>Large</gs-radio></gs-radio-group>`);
       await expect(style(el, 'radio', 1).color).to.equal(resolveColor('GrayText'));
       await expect(style(el, 'control', 1).borderTopColor).to.equal(resolveColor('GrayText'));
       await expect(style(el, 'indicator', 1).backgroundColor).to.equal(resolveColor('GrayText'));
@@ -1012,11 +1010,9 @@ describe('minnow-radio-group styling', () => {
   });
 });
 
-describe('minnow-radio-group properties', () => {
+describe('gs-radio-group properties', () => {
   it('defaults', async () => {
-    const el = await group(
-      `<minnow-radio-group><minnow-radio value="s">Small</minnow-radio></minnow-radio-group>`,
-    );
+    const el = await group(`<gs-radio-group><gs-radio value="s">Small</gs-radio></gs-radio-group>`);
     await expect(
       [
         el.name,
@@ -1030,7 +1026,7 @@ describe('minnow-radio-group properties', () => {
         el.value,
       ].join('|'),
     ).to.equal('|false|false|vertical|||false||');
-    const radio = el.querySelector('minnow-radio')!;
+    const radio = el.querySelector('gs-radio')!;
     await expect(
       [radio.value, radio.checked, radio.disabled, radio.label, radio.hint].join('|'),
     ).to.equal('s|false|false||');
@@ -1066,7 +1062,7 @@ describe('minnow-radio-group properties', () => {
 
   it('a radio’s value, checked, and disabled reflect; label and hint don’t', async () => {
     const el = await group(SIZES);
-    const radio = el.querySelector<MinnowRadio>('[value="s"]')!;
+    const radio = el.querySelector<GsRadio>('[value="s"]')!;
     radio.value = 'small';
     radio.checked = true;
     radio.disabled = true;
@@ -1081,7 +1077,7 @@ describe('minnow-radio-group properties', () => {
 
   it('a radio’s properties set later update the group', async () => {
     const el = await group(SIZES);
-    const radio = el.querySelector<MinnowRadio>('[value="l"]')!;
+    const radio = el.querySelector<GsRadio>('[value="l"]')!;
     radio.hint = 'Back next week.';
     radio.value = 'large';
     await radio.updateComplete;
@@ -1093,8 +1089,8 @@ describe('minnow-radio-group properties', () => {
 
   it('a radio’s checked set later changes the default only until a radio is checked', async () => {
     const el = await group(SIZES);
-    const small = el.querySelector<MinnowRadio>('[value="s"]')!;
-    el.querySelector<MinnowRadio>('[value="m"]')!.checked = false;
+    const small = el.querySelector<GsRadio>('[value="s"]')!;
+    el.querySelector<GsRadio>('[value="m"]')!.checked = false;
     small.checked = true;
     await small.updateComplete;
     await el.updateComplete;
@@ -1106,9 +1102,9 @@ describe('minnow-radio-group properties', () => {
   });
 
   it('two radios with the same value: the first is checked', async () => {
-    const el = await group(`<minnow-radio-group label="A">
-      <minnow-radio value="x">One</minnow-radio><minnow-radio value="x">Two</minnow-radio>
-    </minnow-radio-group>`);
+    const el = await group(`<gs-radio-group label="A">
+      <gs-radio value="x">One</gs-radio><gs-radio value="x">Two</gs-radio>
+    </gs-radio-group>`);
     el.value = 'x';
     await el.updateComplete;
     await expect(states(el)).to.equal('One:c Two:-');
@@ -1116,16 +1112,16 @@ describe('minnow-radio-group properties', () => {
 
   it('labels lists an external <label for>; form is the owning form', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<form id="f"><label for="g">Size</label>${SIZES.replace('<minnow-radio-group', '<minnow-radio-group id="g"')}</form>`;
-    const el = wrapper.querySelector('minnow-radio-group')!;
+    wrapper.innerHTML = `<form id="f"><label for="g">Size</label>${SIZES.replace('<gs-radio-group', '<gs-radio-group id="g"')}</form>`;
+    const el = wrapper.querySelector('gs-radio-group')!;
     await el.updateComplete;
     await expect(el.labels.length).to.equal(1);
     await expect(el.form?.id).to.equal('f');
   });
 
   it('willValidate is false while disabled; reportValidity fires invalid and shows the error', async () => {
-    const el = await group(`<minnow-radio-group label="Size" required>
-      <minnow-radio value="s">Small</minnow-radio></minnow-radio-group>`);
+    const el = await group(`<gs-radio-group label="Size" required>
+      <gs-radio value="s">Small</gs-radio></gs-radio-group>`);
     let invalid = 0;
     el.addEventListener('invalid', () => invalid++);
     await expect(el.willValidate).to.equal(true);
@@ -1140,9 +1136,9 @@ describe('minnow-radio-group properties', () => {
 
   it('a form reset clears user-invalid', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<form><minnow-radio-group label="Size" required>
-      <minnow-radio value="s">Small</minnow-radio></minnow-radio-group></form>`;
-    const el = wrapper.querySelector('minnow-radio-group')!;
+    wrapper.innerHTML = `<form><gs-radio-group label="Size" required>
+      <gs-radio value="s">Small</gs-radio></gs-radio-group></form>`;
+    const el = wrapper.querySelector('gs-radio-group')!;
     await el.updateComplete;
     el.checkValidity();
     await el.updateComplete;
@@ -1160,8 +1156,8 @@ describe('minnow-radio-group properties', () => {
   });
 
   it('a click checking a radio makes the group user-invalid-aware (message shows if invalid)', async () => {
-    const el = await group(`<minnow-radio-group label="Size" required>
-      <minnow-radio value="s">Small</minnow-radio></minnow-radio-group>`);
+    const el = await group(`<gs-radio-group label="Size" required>
+      <gs-radio value="s">Small</gs-radio></gs-radio-group>`);
     el.setCustomValidity('Not this one');
     controls(el)[0].click();
     await el.updateComplete;
@@ -1178,7 +1174,7 @@ describe('minnow-radio-group properties', () => {
   });
 });
 
-describe('minnow-radio-group events', () => {
+describe('gs-radio-group events', () => {
   it('a click: input (composed) then change (bubbles, not composed) on the group', async () => {
     const el = await group(SIZES);
     const seen: string[] = [];
@@ -1193,7 +1189,7 @@ describe('minnow-radio-group events', () => {
   it('change reaches a listener on the form (it bubbles from the host)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<form>${SIZES}</form>`;
-    const el = wrapper.querySelector('minnow-radio-group')!;
+    const el = wrapper.querySelector('gs-radio-group')!;
     await el.updateComplete;
     let changes = 0;
     wrapper.querySelector('form')!.addEventListener('change', () => changes++);
@@ -1211,11 +1207,11 @@ describe('minnow-radio-group events', () => {
   it('no events for changes in code: value, a radio’s checked, reset, restore', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<form>${SIZES}</form>`;
-    const el = wrapper.querySelector('minnow-radio-group')!;
+    const el = wrapper.querySelector('gs-radio-group')!;
     await el.updateComplete;
     const events = record(el);
     el.value = 'l';
-    el.querySelector<MinnowRadio>('[value="s"]')!.checked = true;
+    el.querySelector<GsRadio>('[value="s"]')!.checked = true;
     await el.updateComplete;
     wrapper.querySelector('form')!.reset();
     el.formStateRestoreCallback('s');
@@ -1247,18 +1243,18 @@ describe('minnow-radio-group events', () => {
   });
 });
 
-describe('minnow-radio-group axe, more variants', () => {
+describe('gs-radio-group axe, more variants', () => {
   const variants: Array<[string, string]> = [
-    ['required, valid', SIZES.replace('<minnow-radio-group', '<minnow-radio-group required')],
+    ['required, valid', SIZES.replace('<gs-radio-group', '<gs-radio-group required')],
     ['right-to-left', `<div dir="rtl">${SIZES}</div>`],
     ['inside a disabled fieldset', `<fieldset disabled><legend>Order</legend>${SIZES}</fieldset>`],
     [
       'hint and error together',
-      `<minnow-radio-group label="Size" hint="Pick one." error="Sold out"><minnow-radio value="s">Small</minnow-radio></minnow-radio-group>`,
+      `<gs-radio-group label="Size" hint="Pick one." error="Sold out"><gs-radio value="s">Small</gs-radio></gs-radio-group>`,
     ],
     [
       'markup in radios',
-      `<minnow-radio-group label="Plan"><minnow-radio value="a"><strong>Annual</strong> billing</minnow-radio><minnow-radio value="m">Monthly</minnow-radio></minnow-radio-group>`,
+      `<gs-radio-group label="Plan"><gs-radio value="a"><strong>Annual</strong> billing</gs-radio><gs-radio value="m">Monthly</gs-radio></gs-radio-group>`,
     ],
   ];
   for (const [name, markup] of variants) {

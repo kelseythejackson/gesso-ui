@@ -1,13 +1,13 @@
 import { html } from 'lit';
 import { expect, fixture, oneEvent } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse, setViewport } from '@web/test-runner-commands';
-import { MinnowToast, TOAST_VARIANTS } from './toast.js';
-import { MinnowToastRegion, TOAST_PLACEMENTS } from './toast-region.js';
+import { GsToast, TOAST_VARIANTS } from './toast.js';
+import { GsToastRegion, TOAST_PLACEMENTS } from './toast-region.js';
 import '../dialog/dialog.js';
 import { toastTimeout, toastTimer } from './toast-item.js';
-import type { MinnowToastCloseEventDetail } from './toast.js';
+import type { GsToastCloseEventDetail } from './toast.js';
 import { deepActiveElement } from '../../internal/roving-tabindex.js';
-import type { MinnowDialog } from '../dialog/dialog.js';
+import type { GsDialog } from '../dialog/dialog.js';
 import { resetVariantWarnings } from '../../internal/variant.js';
 
 // Stage 3 smoke tests: both elements register and render, and hold the approved API's defaults
@@ -33,12 +33,12 @@ const ariaAttributes = (el: Element): string =>
     .filter((n) => n === 'role' || n.startsWith('aria-'))
     .join();
 
-describe('minnow-toast (scaffold)', () => {
+describe('gs-toast (scaffold)', () => {
   it('registers, renders its parts, and starts with the approved defaults', async () => {
-    const el = await fixture<MinnowToast>(html`<minnow-toast>Message sent</minnow-toast>`);
+    const el = await fixture<GsToast>(html`<gs-toast>Message sent</gs-toast>`);
 
-    await expect(customElements.get('minnow-toast') === MinnowToast).to.equal(true);
-    await expect(el instanceof MinnowToast).to.equal(true);
+    await expect(customElements.get('gs-toast') === GsToast).to.equal(true);
+    await expect(el instanceof GsToast).to.equal(true);
     const parts = [...el.shadowRoot!.querySelectorAll('[part]')].map((p) => p.getAttribute('part'));
     await expect(parts.join()).to.equal('base,icon,message,heading,content,actions,close');
     await expect(el.shadowRoot!.delegatesFocus).to.equal(false);
@@ -59,8 +59,8 @@ describe('minnow-toast (scaffold)', () => {
   });
 
   it('reads its attributes, reflects open, variant, and assertive, and opens from code', async () => {
-    const el = await fixture<MinnowToast>(html`
-      <minnow-toast variant="danger" assertive duration="0">Upload failed</minnow-toast>
+    const el = await fixture<GsToast>(html`
+      <gs-toast variant="danger" assertive duration="0">Upload failed</gs-toast>
     `);
     await expect(el.variant).to.equal('danger');
     await expect(el.assertive).to.equal(true);
@@ -85,7 +85,7 @@ describe('minnow-toast (scaffold)', () => {
   });
 
   it('uses closeFormatter for the close button name', async () => {
-    const el = await fixture<MinnowToast>(html`<minnow-toast>Saved</minnow-toast>`);
+    const el = await fixture<GsToast>(html`<gs-toast>Saved</gs-toast>`);
     el.closeFormatter = (text) => `Dismiss ${text}`;
     await el.updateComplete;
     const close = el.shadowRoot!.querySelector('[part="close"]')!;
@@ -93,11 +93,11 @@ describe('minnow-toast (scaffold)', () => {
   });
 });
 
-describe('minnow-toast-region (scaffold)', () => {
+describe('gs-toast-region (scaffold)', () => {
   it('registers, renders its base part, and starts with the approved defaults', async () => {
-    const el = await fixture<MinnowToastRegion>(html`<minnow-toast-region></minnow-toast-region>`);
+    const el = await fixture<GsToastRegion>(html`<gs-toast-region></gs-toast-region>`);
 
-    await expect(customElements.get('minnow-toast-region') === MinnowToastRegion).to.equal(true);
+    await expect(customElements.get('gs-toast-region') === GsToastRegion).to.equal(true);
     await expect(el.shadowRoot!.querySelector('[part="base"] slot') !== null).to.equal(true);
     await expect(el.label).to.equal(undefined);
     await expect(el.placement).to.equal('bottom-end');
@@ -112,9 +112,9 @@ describe('minnow-toast-region (scaffold)', () => {
   });
 
   it('names itself from label, and reads its attributes', async () => {
-    const el = await fixture<MinnowToastRegion>(
-      html`<minnow-toast-region label="Alerts" placement="top-center" max="2" hotkey="">
-      </minnow-toast-region>`,
+    const el = await fixture<GsToastRegion>(
+      html`<gs-toast-region label="Alerts" placement="top-center" max="2" hotkey="">
+      </gs-toast-region>`,
     );
     await expect(el.placement).to.equal('top-center');
     await expect(el.max).to.equal(2);
@@ -124,7 +124,7 @@ describe('minnow-toast-region (scaffold)', () => {
   });
 
   it('toast() appends an open text toast with the given options', async () => {
-    const el = await fixture<MinnowToastRegion>(html`<minnow-toast-region></minnow-toast-region>`);
+    const el = await fixture<GsToastRegion>(html`<gs-toast-region></gs-toast-region>`);
     const toast = el.toast('Copied', { variant: 'success', heading: 'Done', duration: 8000 });
     await toast.updateComplete;
     await expect(toast.parentElement === el).to.equal(true);
@@ -152,17 +152,17 @@ const part = (el: Element, name: string): HTMLElement | null =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`);
 
 /** A region with its toasts, inserted after load as a page would. */
-async function setup(markup: string): Promise<MinnowToastRegion> {
+async function setup(markup: string): Promise<GsToastRegion> {
   const wrapper = await fixture<HTMLElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const region = wrapper.querySelector('minnow-toast-region')!;
+  const region = wrapper.querySelector('gs-toast-region')!;
   await region.updateComplete;
-  for (const t of region.querySelectorAll('minnow-toast')) await t.updateComplete;
+  for (const t of region.querySelectorAll('gs-toast')) await t.updateComplete;
   await region.updateComplete;
   return region;
 }
 
-const popoverOpen = (region: MinnowToastRegion): boolean =>
+const popoverOpen = (region: GsToastRegion): boolean =>
   part(region, 'base')!.matches(':popover-open');
 
 /** Whether focus() reached `el` (false when it is inert). */
@@ -174,11 +174,9 @@ function canFocus(el: HTMLElement): boolean {
   return reached;
 }
 
-describe('minnow-toast-region semantics', () => {
+describe('gs-toast-region semantics', () => {
   it('is a named section in a manual popover, open only while a toast is shown', async () => {
-    const region = await setup(
-      `<minnow-toast-region><minnow-toast>Saved</minnow-toast></minnow-toast-region>`,
-    );
+    const region = await setup(`<gs-toast-region><gs-toast>Saved</gs-toast></gs-toast-region>`);
     const base = part(region, 'base')!;
     await expect(base.localName).to.equal('section');
     await expect(base.getAttribute('popover')).to.equal('manual');
@@ -186,7 +184,7 @@ describe('minnow-toast-region semantics', () => {
     // Empty of shown toasts: no popover, so no landmark (decision B).
     await expect(popoverOpen(region)).to.equal(false);
 
-    const toast = region.querySelector('minnow-toast')!;
+    const toast = region.querySelector('gs-toast')!;
     toast.show();
     await toast.updateComplete;
     await region.updateComplete;
@@ -200,18 +198,18 @@ describe('minnow-toast-region semantics', () => {
   });
 
   it('drops the hotkey from its name when the hotkey is off', async () => {
-    const region = await setup(`<minnow-toast-region hotkey=""></minnow-toast-region>`);
+    const region = await setup(`<gs-toast-region hotkey=""></gs-toast-region>`);
     await expect(part(region, 'base')!.getAttribute('aria-label')).to.equal('Notifications');
   });
 
   it('shows the first max open toasts and queues the rest, in DOM order', async () => {
     const region = await setup(`
-      <minnow-toast-region max="2">
-        <minnow-toast open>One</minnow-toast>
-        <minnow-toast open>Two</minnow-toast>
-        <minnow-toast open>Three</minnow-toast>
-      </minnow-toast-region>`);
-    const [one, two, three] = [...region.querySelectorAll('minnow-toast')];
+      <gs-toast-region max="2">
+        <gs-toast open>One</gs-toast>
+        <gs-toast open>Two</gs-toast>
+        <gs-toast open>Three</gs-toast>
+      </gs-toast-region>`);
+    const [one, two, three] = [...region.querySelectorAll('gs-toast')];
     await expect(one.matches(':state(queued)')).to.equal(false);
     await expect(two.matches(':state(queued)')).to.equal(false);
     await expect(three.matches(':state(queued)')).to.equal(true);
@@ -232,23 +230,23 @@ describe('minnow-toast-region semantics', () => {
 
   it('treats a max below 1 as 1', async () => {
     const region = await setup(`
-      <minnow-toast-region max="0">
-        <minnow-toast open>One</minnow-toast>
-        <minnow-toast open>Two</minnow-toast>
-      </minnow-toast-region>`);
-    const [one, two] = [...region.querySelectorAll('minnow-toast')];
+      <gs-toast-region max="0">
+        <gs-toast open>One</gs-toast>
+        <gs-toast open>Two</gs-toast>
+      </gs-toast-region>`);
+    const [one, two] = [...region.querySelectorAll('gs-toast')];
     await expect(one.matches(':state(queued)')).to.equal(false);
     await expect(two.matches(':state(queued)')).to.equal(true);
   });
 });
 
-describe('minnow-toast semantics', () => {
+describe('gs-toast semantics', () => {
   it('puts a status live region around the heading and message only', async () => {
     const region = await setup(`
-      <minnow-toast-region>
-        <minnow-toast><span slot="heading">Archived</span>Conversation archived.<button slot="actions">Undo</button></minnow-toast>
-      </minnow-toast-region>`);
-    const toast = region.querySelector('minnow-toast')!;
+      <gs-toast-region>
+        <gs-toast><span slot="heading">Archived</span>Conversation archived.<button slot="actions">Undo</button></gs-toast>
+      </gs-toast-region>`);
+    const toast = region.querySelector('gs-toast')!;
     const message = part(toast, 'message')!;
     await expect(message.getAttribute('role')).to.equal('status');
     const slots = [...message.querySelectorAll('slot')].map((s) => s.name || '(default)');
@@ -265,7 +263,7 @@ describe('minnow-toast semantics', () => {
   });
 
   it('uses role="alert" while assertive', async () => {
-    const toast = await fixture<MinnowToast>(html`<minnow-toast assertive>Failed</minnow-toast>`);
+    const toast = await fixture<GsToast>(html`<gs-toast assertive>Failed</gs-toast>`);
     await expect(part(toast, 'message')!.getAttribute('role')).to.equal('alert');
     toast.assertive = false;
     await toast.updateComplete;
@@ -273,8 +271,8 @@ describe('minnow-toast semantics', () => {
   });
 
   it('hides its message for a frame when shown, then reveals it; show() again repeats it', async () => {
-    const toast = await fixture<MinnowToast>(
-      html`<minnow-toast><span slot="heading">H</span>Saved</minnow-toast>`,
+    const toast = await fixture<GsToast>(
+      html`<gs-toast><span slot="heading">H</span>Saved</gs-toast>`,
     );
     toast.show();
     await toast.updateComplete;
@@ -294,7 +292,7 @@ describe('minnow-toast semantics', () => {
   });
 
   it('closing during the reveal leaves nothing hidden for the next show', async () => {
-    const toast = await fixture<MinnowToast>(html`<minnow-toast>Saved</minnow-toast>`);
+    const toast = await fixture<GsToast>(html`<gs-toast>Saved</gs-toast>`);
     toast.show();
     await toast.updateComplete;
     toast.hide();
@@ -305,7 +303,7 @@ describe('minnow-toast semantics', () => {
   it('is shown at once when open in the markup while the page loads', async () => {
     Object.defineProperty(document, 'readyState', { value: 'loading', configurable: true });
     try {
-      const el = document.createElement('minnow-toast');
+      const el = document.createElement('gs-toast');
       el.textContent = 'In the page markup.';
       el.open = true;
       document.body.append(el);
@@ -319,7 +317,7 @@ describe('minnow-toast semantics', () => {
   });
 
   it('has no icon when neutral, the tone icon otherwise, and a slotted icon over either', async () => {
-    const toast = await fixture<MinnowToast>(html`<minnow-toast open>Hi</minnow-toast>`);
+    const toast = await fixture<GsToast>(html`<gs-toast open>Hi</gs-toast>`);
     const icon = part(toast, 'icon')!;
     await expect(icon.getAttribute('aria-hidden')).to.equal('true');
     await expect(icon.hidden).to.equal(true);
@@ -339,7 +337,7 @@ describe('minnow-toast semantics', () => {
   });
 
   it('keeps the close button name in step with the text', async () => {
-    const toast = await fixture<MinnowToast>(html`<minnow-toast>Saved</minnow-toast>`);
+    const toast = await fixture<GsToast>(html`<gs-toast>Saved</gs-toast>`);
     toast.textContent = 'Sent';
     await new Promise((r) => setTimeout(r));
     await toast.updateComplete;
@@ -347,19 +345,19 @@ describe('minnow-toast semantics', () => {
   });
 });
 
-describe('minnow-toast-region in a modal dialog (decision E)', () => {
-  it('joins an open Minnow dialog through its toasts slot, usable there, and goes back after', async () => {
+describe('gs-toast-region in a modal dialog (decision E)', () => {
+  it('joins an open Gesso dialog through its toasts slot, usable there, and goes back after', async () => {
     const wrapper = await fixture<HTMLElement>(
       html`<div>
         <p id="before">Before</p>
-        <minnow-toast-region><minnow-toast>Saved</minnow-toast></minnow-toast-region>
+        <gs-toast-region><gs-toast>Saved</gs-toast></gs-toast-region>
         <p id="after">After</p>
-        <minnow-dialog label="Settings"><p>Body</p></minnow-dialog>
+        <gs-dialog label="Settings"><p>Body</p></gs-dialog>
       </div>`,
     );
-    const region = wrapper.querySelector('minnow-toast-region')!;
-    const dialog = wrapper.querySelector<MinnowDialog>('minnow-dialog')!;
-    const toast = region.querySelector('minnow-toast')!;
+    const region = wrapper.querySelector('gs-toast-region')!;
+    const dialog = wrapper.querySelector<GsDialog>('gs-dialog')!;
+    const toast = region.querySelector('gs-toast')!;
     toast.show();
     await toast.updateComplete;
     await region.updateComplete;
@@ -368,7 +366,7 @@ describe('minnow-toast-region in a modal dialog (decision E)', () => {
     dialog.show();
     await dialog.updateComplete;
     await region.updateComplete;
-    await expect(region.parentElement?.localName).to.equal('minnow-dialog');
+    await expect(region.parentElement?.localName).to.equal('gs-dialog');
     await expect(region.getAttribute('slot')).to.equal('toasts');
     await expect(region.matches(':state(in-dialog)')).to.equal(true);
     await expect(popoverOpen(region)).to.equal(true);
@@ -407,13 +405,13 @@ describe('minnow-toast-region in a modal dialog (decision E)', () => {
   it('joins a native modal dialog when a toast is shown, and goes back when it closes', async () => {
     const wrapper = await fixture<HTMLElement>(
       html`<div>
-        <minnow-toast-region><minnow-toast>Saved</minnow-toast></minnow-toast-region>
+        <gs-toast-region><gs-toast>Saved</gs-toast></gs-toast-region>
         <dialog><p>Native</p></dialog>
       </div>`,
     );
-    const region = wrapper.querySelector('minnow-toast-region')!;
+    const region = wrapper.querySelector('gs-toast-region')!;
     const native = wrapper.querySelector('dialog')!;
-    const toast = region.querySelector('minnow-toast')!;
+    const toast = region.querySelector('gs-toast')!;
     native.showModal();
     toast.show();
     await toast.updateComplete;
@@ -434,13 +432,13 @@ describe('minnow-toast-region in a modal dialog (decision E)', () => {
   it('follows the topmost of two dialogs', async () => {
     const wrapper = await fixture<HTMLElement>(
       html`<div>
-        <minnow-toast-region><minnow-toast open>Saved</minnow-toast></minnow-toast-region>
-        <minnow-dialog id="a" label="A"><p>A</p></minnow-dialog>
-        <minnow-dialog id="b" label="B"><p>B</p></minnow-dialog>
+        <gs-toast-region><gs-toast open>Saved</gs-toast></gs-toast-region>
+        <gs-dialog id="a" label="A"><p>A</p></gs-dialog>
+        <gs-dialog id="b" label="B"><p>B</p></gs-dialog>
       </div>`,
     );
-    const region = wrapper.querySelector('minnow-toast-region')!;
-    const [a, b] = [...wrapper.querySelectorAll<MinnowDialog>('minnow-dialog')];
+    const region = wrapper.querySelector('gs-toast-region')!;
+    const [a, b] = [...wrapper.querySelectorAll<GsDialog>('gs-dialog')];
     a.show();
     await a.updateComplete;
     await region.updateComplete;
@@ -462,12 +460,12 @@ describe('minnow-toast-region in a modal dialog (decision E)', () => {
   it('removed by the page while in a dialog, it leaves no marker behind', async () => {
     const wrapper = await fixture<HTMLElement>(
       html`<div>
-        <minnow-toast-region><minnow-toast open>Saved</minnow-toast></minnow-toast-region>
-        <minnow-dialog label="A"><p>A</p></minnow-dialog>
+        <gs-toast-region><gs-toast open>Saved</gs-toast></gs-toast-region>
+        <gs-dialog label="A"><p>A</p></gs-dialog>
       </div>`,
     );
-    const region = wrapper.querySelector('minnow-toast-region')!;
-    const dialog = wrapper.querySelector<MinnowDialog>('minnow-dialog')!;
+    const region = wrapper.querySelector('gs-toast-region')!;
+    const dialog = wrapper.querySelector<GsDialog>('gs-dialog')!;
     dialog.show();
     await dialog.updateComplete;
     await region.updateComplete;
@@ -478,17 +476,17 @@ describe('minnow-toast-region in a modal dialog (decision E)', () => {
   });
 });
 
-describe('minnow-toast axe', () => {
+describe('gs-toast axe', () => {
   // axe measures text blended with the page during a fade-in (CLAUDE.md section 5), so no motion.
   it('passes with toasts of every tone, a heading, actions, and an assertive one', async () => {
     const region = await setup(`
-      <minnow-toast-region max="6" style="--minnow-toast-motion-duration: 0s">
-        <minnow-toast open>Neutral</minnow-toast>
-        <minnow-toast open variant="info">Info</minnow-toast>
-        <minnow-toast open variant="success"><span slot="heading">Done</span>Export ready.<button slot="actions">Download</button></minnow-toast>
-        <minnow-toast open variant="warning">Warning</minnow-toast>
-        <minnow-toast open variant="danger" assertive>Couldn't sync.<button slot="actions">Retry</button></minnow-toast>
-      </minnow-toast-region>`);
+      <gs-toast-region max="6" style="--gs-toast-motion-duration: 0s">
+        <gs-toast open>Neutral</gs-toast>
+        <gs-toast open variant="info">Info</gs-toast>
+        <gs-toast open variant="success"><span slot="heading">Done</span>Export ready.<button slot="actions">Download</button></gs-toast>
+        <gs-toast open variant="warning">Warning</gs-toast>
+        <gs-toast open variant="danger" assertive>Couldn't sync.<button slot="actions">Retry</button></gs-toast>
+      </gs-toast-region>`);
     await frames();
     await expect(region.parentElement!).to.be.accessible();
   });
@@ -496,13 +494,13 @@ describe('minnow-toast axe', () => {
   it('passes in a modal dialog', async () => {
     const wrapper = await fixture<HTMLElement>(
       html`<div>
-        <minnow-toast-region style="--minnow-toast-motion-duration: 0s"
-          ><minnow-toast open>Saved</minnow-toast></minnow-toast-region
+        <gs-toast-region style="--gs-toast-motion-duration: 0s"
+          ><gs-toast open>Saved</gs-toast></gs-toast-region
         >
-        <minnow-dialog label="Settings"><p>Body</p></minnow-dialog>
+        <gs-dialog label="Settings"><p>Body</p></gs-dialog>
       </div>`,
     );
-    const dialog = wrapper.querySelector<MinnowDialog>('minnow-dialog')!;
+    const dialog = wrapper.querySelector<GsDialog>('gs-dialog')!;
     dialog.show();
     await dialog.updateComplete;
     await frames();
@@ -529,9 +527,9 @@ function focused(): string {
 /** Records close events on `el` as `type:cause` strings. */
 function recordCloses(el: HTMLElement): string[] {
   const seen: string[] = [];
-  for (const type of ['minnow-before-close', 'minnow-close']) {
+  for (const type of ['gs-before-close', 'gs-close']) {
     el.addEventListener(type, (e) => {
-      const d = (e as unknown as CustomEvent<MinnowToastCloseEventDetail>).detail;
+      const d = (e as unknown as CustomEvent<GsToastCloseEventDetail>).detail;
       seen.push(`${type}:${d.cause}:${String(d.open)}`);
     });
   }
@@ -554,23 +552,23 @@ async function buttonsTabbable(): Promise<boolean> {
 async function page(toasts: string, regionAttrs = ''): Promise<HTMLElement> {
   const wrapper = await fixture<HTMLElement>(html`<div></div>`);
   wrapper.innerHTML = `<input id="field" aria-label="Field" />
-    <minnow-toast-region ${regionAttrs}>${toasts}</minnow-toast-region>
+    <gs-toast-region ${regionAttrs}>${toasts}</gs-toast-region>
     <input id="after" aria-label="After" />`;
-  const region = wrapper.querySelector('minnow-toast-region')!;
+  const region = wrapper.querySelector('gs-toast-region')!;
   await region.updateComplete;
-  for (const t of region.querySelectorAll('minnow-toast')) await t.updateComplete;
+  for (const t of region.querySelectorAll('gs-toast')) await t.updateComplete;
   await region.updateComplete;
   return wrapper;
 }
 
-describe('minnow-toast keyboard', () => {
+describe('gs-toast keyboard', () => {
   it('hotkey focuses newest toast, and showing a toast never moves focus', async () => {
     const wrapper = await page(
-      `<minnow-toast id="one" open>One</minnow-toast><minnow-toast id="two">Two<button slot="actions" id="undo">Undo</button></minnow-toast>`,
+      `<gs-toast id="one" open>One</gs-toast><gs-toast id="two">Two<button slot="actions" id="undo">Undo</button></gs-toast>`,
     );
     const field = wrapper.querySelector<HTMLInputElement>('#field')!;
     field.focus();
-    const two = wrapper.querySelector<MinnowToast>('#two')!;
+    const two = wrapper.querySelector<GsToast>('#two')!;
     two.show();
     await two.updateComplete;
     await expect(focused()).to.equal('field');
@@ -581,19 +579,19 @@ describe('minnow-toast keyboard', () => {
   });
 
   it('the hotkey does nothing with no toast shown, with a modifier, or when off', async () => {
-    const wrapper = await page(`<minnow-toast id="one">One</minnow-toast>`);
+    const wrapper = await page(`<gs-toast id="one">One</gs-toast>`);
     const field = wrapper.querySelector<HTMLInputElement>('#field')!;
     field.focus();
     await sendKeys({ press: 'F8' });
     await expect(focused()).to.equal('field');
 
-    const one = wrapper.querySelector<MinnowToast>('#one')!;
+    const one = wrapper.querySelector<GsToast>('#one')!;
     one.show();
     await one.updateComplete;
     await sendKeys({ press: 'Control+F8' });
     await expect(focused()).to.equal('field');
 
-    const region = wrapper.querySelector<MinnowToastRegion>('minnow-toast-region')!;
+    const region = wrapper.querySelector<GsToastRegion>('gs-toast-region')!;
     region.hotkey = '';
     await region.updateComplete;
     await sendKeys({ press: 'F8' });
@@ -610,8 +608,8 @@ describe('minnow-toast keyboard', () => {
     const seen: string[] = [];
     console.warn = (...args: unknown[]) => seen.push(args.map(String).join(' '));
     try {
-      const wrapper = await page(`<minnow-toast id="one" open>One</minnow-toast>`, 'hotkey="t"');
-      const region = wrapper.querySelector<MinnowToastRegion>('minnow-toast-region')!;
+      const wrapper = await page(`<gs-toast id="one" open>One</gs-toast>`, 'hotkey="t"');
+      const region = wrapper.querySelector<GsToastRegion>('gs-toast-region')!;
       const field = wrapper.querySelector<HTMLInputElement>('#field')!;
       field.focus();
       await sendKeys({ press: 't' });
@@ -625,30 +623,28 @@ describe('minnow-toast keyboard', () => {
   });
 
   it('escape closes toast, with cause escape, and focus goes back where the hotkey came from', async () => {
-    const wrapper = await page(`<minnow-toast id="one" open>One</minnow-toast>`);
-    const one = wrapper.querySelector<MinnowToast>('#one')!;
+    const wrapper = await page(`<gs-toast id="one" open>One</gs-toast>`);
+    const one = wrapper.querySelector<GsToast>('#one')!;
     const seen = recordCloses(one);
     wrapper.querySelector<HTMLInputElement>('#field')!.focus();
     await sendKeys({ press: 'F8' });
     await expect(focused()).to.equal('one>close');
     await sendKeys({ press: 'Escape' });
     await expect(one.open).to.equal(false);
-    await expect(seen.join()).to.equal(
-      'minnow-before-close:escape:false,minnow-close:escape:false',
-    );
+    await expect(seen.join()).to.equal('gs-before-close:escape:false,gs-close:escape:false');
     await expect(focused()).to.equal('field');
   });
 
   it('escape inside modal keeps dialog open (consumed only when the toast closes)', async () => {
     const wrapper = await fixture<HTMLElement>(
       html`<div>
-        <minnow-toast-region><minnow-toast id="t" open>Saved</minnow-toast></minnow-toast-region>
-        <minnow-dialog label="Settings"><button id="inside">Inside</button></minnow-dialog>
+        <gs-toast-region><gs-toast id="t" open>Saved</gs-toast></gs-toast-region>
+        <gs-dialog label="Settings"><button id="inside">Inside</button></gs-dialog>
       </div>`,
     );
-    const dialog = wrapper.querySelector<MinnowDialog>('minnow-dialog')!;
-    const toast = wrapper.querySelector<MinnowToast>('#t')!;
-    const region = wrapper.querySelector<MinnowToastRegion>('minnow-toast-region')!;
+    const dialog = wrapper.querySelector<GsDialog>('gs-dialog')!;
+    const toast = wrapper.querySelector<GsToast>('#t')!;
+    const region = wrapper.querySelector<GsToastRegion>('gs-toast-region')!;
     dialog.show();
     await dialog.updateComplete;
     await region.updateComplete;
@@ -666,9 +662,9 @@ describe('minnow-toast keyboard', () => {
   });
 
   it('a canceled Escape keeps the toast open and focus in place, and lets Escape through', async () => {
-    const wrapper = await page(`<minnow-toast id="one" open>One</minnow-toast>`);
-    const one = wrapper.querySelector<MinnowToast>('#one')!;
-    one.addEventListener('minnow-before-close', (e) => e.preventDefault());
+    const wrapper = await page(`<gs-toast id="one" open>One</gs-toast>`);
+    const one = wrapper.querySelector<GsToast>('#one')!;
+    one.addEventListener('gs-before-close', (e) => e.preventDefault());
     let reachedDocument = false;
     const listener = () => (reachedDocument = true);
     document.addEventListener('keydown', listener);
@@ -686,7 +682,7 @@ describe('minnow-toast keyboard', () => {
   it('tab order matches visual order and leaves the region (no trap)', async () => {
     const tabbable = await buttonsTabbable();
     const wrapper = await page(
-      `<minnow-toast id="one" open>One<button slot="actions" id="undo">Undo</button></minnow-toast><minnow-toast id="two" open>Two</minnow-toast>`,
+      `<gs-toast id="one" open>One<button slot="actions" id="undo">Undo</button></gs-toast><gs-toast id="two" open>Two</gs-toast>`,
     );
     wrapper.querySelector<HTMLInputElement>('#field')!.focus();
     const order: string[] = [];
@@ -702,24 +698,24 @@ describe('minnow-toast keyboard', () => {
   });
 });
 
-describe('minnow-toast focus', () => {
+describe('gs-toast focus', () => {
   it('focus() takes the first action, else the close button, and nothing while closed', async () => {
     const wrapper = await page(
-      `<minnow-toast id="one" open>One<span slot="actions"><button id="a1">A1</button></span></minnow-toast><minnow-toast id="two" open>Two</minnow-toast><minnow-toast id="three">Three</minnow-toast>`,
+      `<gs-toast id="one" open>One<span slot="actions"><button id="a1">A1</button></span></gs-toast><gs-toast id="two" open>Two</gs-toast><gs-toast id="three">Three</gs-toast>`,
     );
-    wrapper.querySelector<MinnowToast>('#one')!.focus();
+    wrapper.querySelector<GsToast>('#one')!.focus();
     await expect(focused()).to.equal('a1');
-    wrapper.querySelector<MinnowToast>('#two')!.focus();
+    wrapper.querySelector<GsToast>('#two')!.focus();
     await expect(focused()).to.equal('two>close');
-    wrapper.querySelector<MinnowToast>('#three')!.focus();
+    wrapper.querySelector<GsToast>('#three')!.focus();
     await expect(focused()).to.equal('two>close');
   });
 
   it('closing a focused toast moves focus to the next shown toast, else the previous one', async () => {
     const wrapper = await page(
-      `<minnow-toast id="one" open>One</minnow-toast><minnow-toast id="two" open>Two</minnow-toast><minnow-toast id="three" open>Three</minnow-toast>`,
+      `<gs-toast id="one" open>One</gs-toast><gs-toast id="two" open>Two</gs-toast><gs-toast id="three" open>Three</gs-toast>`,
     );
-    const [one, two, three] = [...wrapper.querySelectorAll<MinnowToast>('minnow-toast')];
+    const [one, two, three] = [...wrapper.querySelectorAll<GsToast>('gs-toast')];
     two.focus();
     part(two, 'close')!.click();
     await new Promise((r) => setTimeout(r));
@@ -732,8 +728,8 @@ describe('minnow-toast focus', () => {
   });
 
   it('closing the last focused toast goes back to where focus came from, else the body', async () => {
-    const wrapper = await page(`<minnow-toast id="one" open>One</minnow-toast>`);
-    const one = wrapper.querySelector<MinnowToast>('#one')!;
+    const wrapper = await page(`<gs-toast id="one" open>One</gs-toast>`);
+    const one = wrapper.querySelector<GsToast>('#one')!;
     // Keyboard focus from the field (focusin's relatedTarget), not the hotkey.
     wrapper.querySelector<HTMLInputElement>('#field')!.focus();
     one.focus();
@@ -751,26 +747,26 @@ describe('minnow-toast focus', () => {
   });
 });
 
-describe('minnow-toast close events', () => {
-  it('the close button fires minnow-before-close then minnow-close with cause close-button', async () => {
-    const wrapper = await page(`<minnow-toast id="one" open>One</minnow-toast>`);
-    const one = wrapper.querySelector<MinnowToast>('#one')!;
+describe('gs-toast close events', () => {
+  it('the close button fires gs-before-close then gs-close with cause close-button', async () => {
+    const wrapper = await page(`<gs-toast id="one" open>One</gs-toast>`);
+    const one = wrapper.querySelector<GsToast>('#one')!;
     const seen = recordCloses(one);
     let openInClose = true;
-    one.addEventListener('minnow-close', () => (openInClose = one.hasAttribute('open')));
+    one.addEventListener('gs-close', () => (openInClose = one.hasAttribute('open')));
     part(one, 'close')!.click();
     await expect(seen.join()).to.equal(
-      'minnow-before-close:close-button:false,minnow-close:close-button:false',
+      'gs-before-close:close-button:false,gs-close:close-button:false',
     );
-    // minnow-close comes after the toast has closed and rendered (the attribute reflects in the
+    // gs-close comes after the toast has closed and rendered (the attribute reflects in the
     // render; the toast may still be fading out).
     await expect(openInClose).to.equal(false);
   });
 
-  it('canceling minnow-before-close, or the click, keeps it open', async () => {
-    const wrapper = await page(`<minnow-toast id="one" open>One</minnow-toast>`);
-    const one = wrapper.querySelector<MinnowToast>('#one')!;
-    one.addEventListener('minnow-before-close', (e) => e.preventDefault(), { once: true });
+  it('canceling gs-before-close, or the click, keeps it open', async () => {
+    const wrapper = await page(`<gs-toast id="one" open>One</gs-toast>`);
+    const one = wrapper.querySelector<GsToast>('#one')!;
+    one.addEventListener('gs-before-close', (e) => e.preventDefault(), { once: true });
     part(one, 'close')!.click();
     await expect(one.open).to.equal(true);
     one.addEventListener('click', (e) => e.preventDefault(), { once: true });
@@ -779,7 +775,7 @@ describe('minnow-toast close events', () => {
   });
 
   it('show(), hide(), and toggle() fire nothing; toggle() returns the new state', async () => {
-    const toast = await fixture<MinnowToast>(html`<minnow-toast>Hi</minnow-toast>`);
+    const toast = await fixture<GsToast>(html`<gs-toast>Hi</gs-toast>`);
     const seen = recordCloses(toast);
     toast.show();
     await expect(toast.toggle()).to.equal(false);
@@ -789,12 +785,12 @@ describe('minnow-toast close events', () => {
     await expect(seen.length).to.equal(0);
   });
 
-  it('region.toast() removes its toast once it has closed, after minnow-close', async () => {
-    const region = await setup(`<minnow-toast-region></minnow-toast-region>`);
+  it('region.toast() removes its toast once it has closed, after gs-close', async () => {
+    const region = await setup(`<gs-toast-region></gs-toast-region>`);
     const toast = region.toast('Copied');
     await toast.updateComplete;
     let connectedInClose = false;
-    toast.addEventListener('minnow-close', () => (connectedInClose = toast.isConnected));
+    toast.addEventListener('gs-close', () => (connectedInClose = toast.isConnected));
     part(toast, 'close')!.click();
     await expect(connectedInClose).to.equal(true);
     await Promise.resolve();
@@ -809,10 +805,8 @@ describe('minnow-toast close events', () => {
   });
 
   it('an appended toast stays on the page when it closes', async () => {
-    const region = await setup(
-      `<minnow-toast-region><minnow-toast open>Kept</minnow-toast></minnow-toast-region>`,
-    );
-    const toast = region.querySelector('minnow-toast')!;
+    const region = await setup(`<gs-toast-region><gs-toast open>Kept</gs-toast></gs-toast-region>`);
+    const toast = region.querySelector('gs-toast')!;
     toast.hide();
     await toast.updateComplete;
     await Promise.resolve();
@@ -820,15 +814,15 @@ describe('minnow-toast close events', () => {
   });
 });
 
-describe('minnow-toast timing (decision D)', () => {
+describe('gs-toast timing (decision D)', () => {
   it('runs for duration (6000 by default, at least 5000) and closes with cause timeout', async () => {
-    const region = await setup(`<minnow-toast-region max="5">
-      <minnow-toast id="d" open>Default</minnow-toast>
-      <minnow-toast id="short" open duration="1000">Short</minnow-toast>
-      <minnow-toast id="long" open duration="9000">Long</minnow-toast>
-    </minnow-toast-region>`);
-    const [d, short, long] = [...region.querySelectorAll<MinnowToast>('minnow-toast')];
-    const near = (t: MinnowToast, ms: number) => {
+    const region = await setup(`<gs-toast-region max="5">
+      <gs-toast id="d" open>Default</gs-toast>
+      <gs-toast id="short" open duration="1000">Short</gs-toast>
+      <gs-toast id="long" open duration="9000">Long</gs-toast>
+    </gs-toast-region>`);
+    const [d, short, long] = [...region.querySelectorAll<GsToast>('gs-toast')];
+    const near = (t: GsToast, ms: number) => {
       const r = t[toastTimer]();
       return r.running && r.remaining !== undefined && r.remaining <= ms && r.remaining > ms - 500;
     };
@@ -839,34 +833,32 @@ describe('minnow-toast timing (decision D)', () => {
     const seen = recordCloses(d);
     d[toastTimeout]();
     await expect(d.open).to.equal(false);
-    await expect(seen.join()).to.equal(
-      'minnow-before-close:timeout:false,minnow-close:timeout:false',
-    );
+    await expect(seen.join()).to.equal('gs-before-close:timeout:false,gs-close:timeout:false');
   });
 
   it('never times out with duration 0, with actions, or while queued', async () => {
-    const region = await setup(`<minnow-toast-region max="2">
-      <minnow-toast id="zero" open duration="0">Zero</minnow-toast>
-      <minnow-toast id="act" open>Act<button slot="actions">Undo</button></minnow-toast>
-      <minnow-toast id="q" open>Queued</minnow-toast>
-    </minnow-toast-region>`);
-    for (const t of region.querySelectorAll<MinnowToast>('minnow-toast')) {
+    const region = await setup(`<gs-toast-region max="2">
+      <gs-toast id="zero" open duration="0">Zero</gs-toast>
+      <gs-toast id="act" open>Act<button slot="actions">Undo</button></gs-toast>
+      <gs-toast id="q" open>Queued</gs-toast>
+    </gs-toast-region>`);
+    for (const t of region.querySelectorAll<GsToast>('gs-toast')) {
       await expect(t[toastTimer]().remaining).to.equal(undefined);
     }
     // The queued one starts its whole time when it is shown.
-    region.querySelector<MinnowToast>('#zero')!.hide();
-    await region.querySelector<MinnowToast>('#zero')!.updateComplete;
+    region.querySelector<GsToast>('#zero')!.hide();
+    await region.querySelector<GsToast>('#zero')!.updateComplete;
     await region.updateComplete;
-    const q = region.querySelector<MinnowToast>('#q')!;
+    const q = region.querySelector<GsToast>('#q')!;
     await expect((q[toastTimer]().remaining ?? 0) > 5500).to.equal(true);
   });
 
   it('a canceled timeout waits a whole duration again', async () => {
     const region = await setup(
-      `<minnow-toast-region><minnow-toast open duration="7000">T</minnow-toast></minnow-toast-region>`,
+      `<gs-toast-region><gs-toast open duration="7000">T</gs-toast></gs-toast-region>`,
     );
-    const t = region.querySelector<MinnowToast>('minnow-toast')!;
-    t.addEventListener('minnow-before-close', (e) => e.preventDefault(), { once: true });
+    const t = region.querySelector<GsToast>('gs-toast')!;
+    t.addEventListener('gs-before-close', (e) => e.preventDefault(), { once: true });
     t[toastTimeout]();
     await expect(t.open).to.equal(true);
     await expect((t[toastTimer]().remaining ?? 0) > 6500).to.equal(true);
@@ -875,9 +867,9 @@ describe('minnow-toast timing (decision D)', () => {
 
   it('pauses while focus is in the region and resumes with the time left', async () => {
     const wrapper = await page(
-      `<minnow-toast id="one" open>One</minnow-toast><minnow-toast id="two" open>Two</minnow-toast>`,
+      `<gs-toast id="one" open>One</gs-toast><gs-toast id="two" open>Two</gs-toast>`,
     );
-    const [one, two] = [...wrapper.querySelectorAll<MinnowToast>('minnow-toast')];
+    const [one, two] = [...wrapper.querySelectorAll<GsToast>('gs-toast')];
     await new Promise((r) => setTimeout(r, 60));
     one.focus();
     // Focus on one toast pauses every toast in the region.
@@ -894,8 +886,8 @@ describe('minnow-toast timing (decision D)', () => {
   });
 
   it('pauses while the mouse moves over the region, until it leaves', async () => {
-    const wrapper = await page(`<minnow-toast id="one" open>One</minnow-toast>`);
-    const one = wrapper.querySelector<MinnowToast>('#one')!;
+    const wrapper = await page(`<gs-toast id="one" open>One</gs-toast>`);
+    const one = wrapper.querySelector<GsToast>('#one')!;
     await frames();
     const box = one.getBoundingClientRect();
     await sendMouse({
@@ -914,8 +906,8 @@ describe('minnow-toast timing (decision D)', () => {
   });
 
   it('pauses while the page is hidden', async () => {
-    const wrapper = await page(`<minnow-toast id="one" open>One</minnow-toast>`);
-    const one = wrapper.querySelector<MinnowToast>('#one')!;
+    const wrapper = await page(`<gs-toast id="one" open>One</gs-toast>`);
+    const one = wrapper.querySelector<GsToast>('#one')!;
     Object.defineProperty(document, 'hidden', { value: true, configurable: true });
     try {
       document.dispatchEvent(new Event('visibilitychange'));
@@ -928,8 +920,8 @@ describe('minnow-toast timing (decision D)', () => {
   });
 
   it('resumes with at least one second left', async () => {
-    const wrapper = await page(`<minnow-toast id="one" open>One</minnow-toast>`);
-    const one = wrapper.querySelector<MinnowToast>('#one')!;
+    const wrapper = await page(`<gs-toast id="one" open>One</gs-toast>`);
+    const one = wrapper.querySelector<GsToast>('#one')!;
     one.focus();
     // Almost no time left when focus leaves.
     (one as unknown as { remaining: number }).remaining = 10;
@@ -938,10 +930,8 @@ describe('minnow-toast timing (decision D)', () => {
   });
 
   it('show() on a shown toast starts its time over', async () => {
-    const region = await setup(
-      `<minnow-toast-region><minnow-toast open>T</minnow-toast></minnow-toast-region>`,
-    );
-    const t = region.querySelector<MinnowToast>('minnow-toast')!;
+    const region = await setup(`<gs-toast-region><gs-toast open>T</gs-toast></gs-toast-region>`);
+    const t = region.querySelector<GsToast>('gs-toast')!;
     (t as unknown as { remaining: number }).remaining = 2000;
     t.show();
     await t.updateComplete;
@@ -949,20 +939,20 @@ describe('minnow-toast timing (decision D)', () => {
   });
 });
 
-describe('minnow-toast-region focus while moving (decision E)', () => {
+describe('gs-toast-region focus while moving (decision E)', () => {
   it('keeps focus on a toast action when a dialog it opened closes and the region moves back', async () => {
     const wrapper = await fixture<HTMLElement>(
       html`<div>
-        <minnow-toast-region
-          ><minnow-toast id="t" open
-            >Exported<button slot="actions" id="view">View</button></minnow-toast
-          ></minnow-toast-region
+        <gs-toast-region
+          ><gs-toast id="t" open
+            >Exported<button slot="actions" id="view">View</button></gs-toast
+          ></gs-toast-region
         >
-        <minnow-dialog label="Export"><button id="inside">OK</button></minnow-dialog>
+        <gs-dialog label="Export"><button id="inside">OK</button></gs-dialog>
       </div>`,
     );
-    const dialog = wrapper.querySelector<MinnowDialog>('minnow-dialog')!;
-    const region = wrapper.querySelector<MinnowToastRegion>('minnow-toast-region')!;
+    const dialog = wrapper.querySelector<GsDialog>('gs-dialog')!;
+    const region = wrapper.querySelector<GsToastRegion>('gs-toast-region')!;
     const view = wrapper.querySelector<HTMLButtonElement>('#view')!;
     view.focus();
     dialog.show();
@@ -982,9 +972,9 @@ describe('minnow-toast-region focus while moving (decision E)', () => {
 // Stage 6: styling (toast.visual.md). Colors are read with motion set to 0s, since an eased color
 // reads as the old value right after a state change (CLAUDE.md section 5, All (testing)).
 
-describe('minnow-toast styling', () => {
+describe('gs-toast styling', () => {
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-minnow-theme');
+    document.documentElement.removeAttribute('data-gs-theme');
     document.documentElement.removeAttribute('dir');
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
       () => undefined,
@@ -1018,14 +1008,12 @@ describe('minnow-toast styling', () => {
     return computed;
   }
 
-  const still = 'style="--minnow-motion-duration-short: 0s; --minnow-toast-motion-duration: 0s"';
+  const still = 'style="--gs-motion-duration-short: 0s; --gs-toast-motion-duration: 0s"';
 
-  async function one(toast: string, regionAttrs = ''): Promise<MinnowToast> {
-    const region = await setup(
-      `<minnow-toast-region ${regionAttrs}>${toast}</minnow-toast-region>`,
-    );
+  async function one(toast: string, regionAttrs = ''): Promise<GsToast> {
+    const region = await setup(`<gs-toast-region ${regionAttrs}>${toast}</gs-toast-region>`);
     await frames();
-    const item = region.querySelector('minnow-toast')!;
+    const item = region.querySelector('gs-toast')!;
     // In a full three-engine run the region can be shown, and the live region revealed, a few
     // frames later than when the file runs alone: wait until the toast is laid out and revealed.
     for (
@@ -1042,7 +1030,7 @@ describe('minnow-toast styling', () => {
 
   it("uses each tone's tokens for background, text, border, and icon; neutral the raised surface", async () => {
     for (const v of TOAST_VARIANTS) {
-      const el = await one(`<minnow-toast open variant="${v}">Message.</minnow-toast>`);
+      const el = await one(`<gs-toast open variant="${v}">Message.</gs-toast>`);
       const base = getComputedStyle(part(el, 'base')!);
       await expect([
         base.backgroundColor,
@@ -1050,30 +1038,30 @@ describe('minnow-toast styling', () => {
         base.borderTopColor,
         getComputedStyle(part(el, 'icon')!).color,
       ]).to.deep.equal([
-        resolve(`var(--minnow-color-${v}-bg)`),
-        resolve(`var(--minnow-color-${v}-fg)`),
-        resolve(`var(--minnow-color-${v}-border)`),
-        resolve(`var(--minnow-color-${v}-icon)`),
+        resolve(`var(--gs-color-${v}-bg)`),
+        resolve(`var(--gs-color-${v}-fg)`),
+        resolve(`var(--gs-color-${v}-border)`),
+        resolve(`var(--gs-color-${v}-icon)`),
       ]);
     }
-    const neutral = await one('<minnow-toast open>Message.</minnow-toast>');
+    const neutral = await one('<gs-toast open>Message.</gs-toast>');
     const base = getComputedStyle(part(neutral, 'base')!);
     await expect([base.backgroundColor, base.color]).to.deep.equal([
-      resolve('var(--minnow-color-surface-raised)'),
-      resolve('var(--minnow-color-text)'),
+      resolve('var(--gs-color-surface-raised)'),
+      resolve('var(--gs-color-text)'),
     ]);
   });
 
   it('text and × have 4.5:1, the icon and focus ring 3:1, every tone, light and dark', async () => {
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-minnow-theme', theme);
+      document.documentElement.setAttribute('data-gs-theme', theme);
       for (const v of ['', ...TOAST_VARIANTS]) {
         const variant = v ? `variant="${v}"` : '';
-        const el = await one(`<minnow-toast open ${variant}>Message.</minnow-toast>`);
+        const el = await one(`<gs-toast open ${variant}>Message.</gs-toast>`);
         const base = getComputedStyle(part(el, 'base')!);
         const close = getComputedStyle(part(el, 'close')!).color;
         const icon = v ? getComputedStyle(part(el, 'icon')!).color : base.color;
-        const ring = resolve('var(--minnow-focus-ring-color)');
+        const ring = resolve('var(--gs-focus-ring-color)');
         const ratios = [
           contrast(base.color, base.backgroundColor) >= 4.5,
           contrast(close, base.backgroundColor) >= 4.5,
@@ -1089,7 +1077,7 @@ describe('minnow-toast styling', () => {
 
   it('component tokens win over the tone', async () => {
     const el = await one(
-      '<minnow-toast open variant="danger" style="--minnow-toast-bg: rgb(1, 2, 3); --minnow-toast-radius: 0px; --minnow-toast-icon-color: rgb(4, 5, 6)">Message.</minnow-toast>',
+      '<gs-toast open variant="danger" style="--gs-toast-bg: rgb(1, 2, 3); --gs-toast-radius: 0px; --gs-toast-icon-color: rgb(4, 5, 6)">Message.</gs-toast>',
     );
     const base = getComputedStyle(part(el, 'base')!);
     await expect([
@@ -1101,8 +1089,8 @@ describe('minnow-toast styling', () => {
 
   it('the close button is at least 24×24 and, with the icon, centered on the first line', async () => {
     for (const markup of [
-      '<minnow-toast open variant="info">One line.</minnow-toast>',
-      '<minnow-toast open variant="info"><span slot="heading">Heading</span>A message under it that runs on.</minnow-toast>',
+      '<gs-toast open variant="info">One line.</gs-toast>',
+      '<gs-toast open variant="info"><span slot="heading">Heading</span>A message under it that runs on.</gs-toast>',
     ]) {
       const el = await one(markup);
       const hasHeading = markup.includes('slot="heading"');
@@ -1121,9 +1109,7 @@ describe('minnow-toast styling', () => {
   });
 
   it('a page token below 24px does not shrink the close button', async () => {
-    const el = await one(
-      '<minnow-toast open style="--minnow-toast-close-size: 12px">Message.</minnow-toast>',
-    );
+    const el = await one('<gs-toast open style="--gs-toast-close-size: 12px">Message.</gs-toast>');
     const close = part(el, 'close')!.getBoundingClientRect();
     await expect(
       `${close.width >= 24 && close.height >= 24} ${close.width}x${close.height}`,
@@ -1131,7 +1117,7 @@ describe('minnow-toast styling', () => {
   });
 
   it('hover fills the close button with the text color and draws the × in the background', async () => {
-    const el = await one(`<minnow-toast open variant="success" ${still}>Message.</minnow-toast>`);
+    const el = await one(`<gs-toast open variant="success" ${still}>Message.</gs-toast>`);
     const close = part(el, 'close')!;
     const base = getComputedStyle(part(el, 'base')!);
     const r = close.getBoundingClientRect();
@@ -1146,19 +1132,19 @@ describe('minnow-toast styling', () => {
   });
 
   it('keyboard focus draws the focus ring on the close button', async () => {
-    const wrapper = await page(`<minnow-toast open ${still}>Message.</minnow-toast>`);
+    const wrapper = await page(`<gs-toast open ${still}>Message.</gs-toast>`);
     const field = wrapper.querySelector<HTMLInputElement>('#field')!;
     field.focus();
     await sendKeys({ press: 'F8' });
     await frames(2);
-    const el = wrapper.querySelector('minnow-toast')!;
+    const el = wrapper.querySelector('gs-toast')!;
     const close = part(el, 'close')!;
     await expect(el.shadowRoot!.activeElement === close).to.equal(true);
     const cs = getComputedStyle(close);
     if (!close.matches(':focus-visible')) return;
     await expect([cs.outlineStyle, cs.outlineColor]).to.deep.equal([
       'solid',
-      resolve('var(--minnow-focus-ring-color)'),
+      resolve('var(--gs-focus-ring-color)'),
     ]);
   });
 
@@ -1175,8 +1161,8 @@ describe('minnow-toast styling', () => {
       'bottom-end': (r) => at(innerHeight - r.bottom) && at(innerWidth - r.right),
     };
     for (const p of TOAST_PLACEMENTS) {
-      const el = await one('<minnow-toast open>Message.</minnow-toast>', `placement="${p}"`);
-      const region = el.closest('minnow-toast-region')!;
+      const el = await one('<gs-toast open>Message.</gs-toast>', `placement="${p}"`);
+      const region = el.closest('gs-toast-region')!;
       const r = part(region, 'base')!.getBoundingClientRect();
       await expect(`${p} ${expected[p](r)} ${Math.round(r.width)}`).to.equal(`${p} true 384`);
     }
@@ -1185,10 +1171,10 @@ describe('minnow-toast styling', () => {
   it('RTL: start is the right edge, and the icon sits at the inline start', async () => {
     document.documentElement.dir = 'rtl';
     const el = await one(
-      '<minnow-toast open variant="info">رسالة.</minnow-toast>',
+      '<gs-toast open variant="info">رسالة.</gs-toast>',
       'placement="bottom-start"',
     );
-    const region = part(el.closest('minnow-toast-region')!, 'base')!.getBoundingClientRect();
+    const region = part(el.closest('gs-toast-region')!, 'base')!.getBoundingClientRect();
     const [icon, message, close] = ['icon', 'message', 'close'].map((n) =>
       part(el, n)!.getBoundingClientRect(),
     );
@@ -1202,10 +1188,10 @@ describe('minnow-toast styling', () => {
   it('narrow layout: the region spans the viewport minus the insets, and nothing overflows at 320px', async () => {
     await setViewport({ width: 320, height: 640 });
     const el = await one(
-      '<minnow-toast open variant="warning"><span slot="heading">Heading</span>Averyveryverylongwordwithnobreakopportunitiesatallinit, and more text.<button slot="actions">One action</button><button slot="actions">Another action</button></minnow-toast>',
+      '<gs-toast open variant="warning"><span slot="heading">Heading</span>Averyveryverylongwordwithnobreakopportunitiesatallinit, and more text.<button slot="actions">One action</button><button slot="actions">Another action</button></gs-toast>',
       'placement="top-center"',
     );
-    const r = part(el.closest('minnow-toast-region')!, 'base')!.getBoundingClientRect();
+    const r = part(el.closest('gs-toast-region')!, 'base')!.getBoundingClientRect();
     const base = part(el, 'base')!;
     await expect([
       Math.abs(r.left - 16) < 0.5,
@@ -1216,13 +1202,11 @@ describe('minnow-toast styling', () => {
   });
 
   it('fades and slides over the motion token; reduced motion makes it 0s', async () => {
-    const el = await one('<minnow-toast open>Message.</minnow-toast>');
+    const el = await one('<gs-toast open>Message.</gs-toast>');
     const seconds = (d: string): number => parseFloat(d) / (d.trim().endsWith('ms') ? 1000 : 1);
     await expect(seconds(getComputedStyle(el).transitionDuration.split(', ')[0])).to.equal(
       seconds(
-        getComputedStyle(document.documentElement).getPropertyValue(
-          '--minnow-motion-duration-medium',
-        ),
+        getComputedStyle(document.documentElement).getPropertyValue('--gs-motion-duration-medium'),
       ),
     );
     const supported = await emulateMedia({ reducedMotion: 'reduce' }).then(
@@ -1244,7 +1228,7 @@ describe('minnow-toast styling', () => {
       () => false,
     );
     if (!supported || !matchMedia('(forced-colors: active)').matches) return;
-    const el = await one('<minnow-toast open variant="danger">Message.</minnow-toast>');
+    const el = await one('<gs-toast open variant="danger">Message.</gs-toast>');
     const base = getComputedStyle(part(el, 'base')!);
     await expect([
       base.backgroundColor,
@@ -1262,16 +1246,16 @@ describe('minnow-toast styling', () => {
   });
 
   it('axe passes in the dark theme', async () => {
-    document.documentElement.setAttribute('data-minnow-theme', 'dark');
+    document.documentElement.setAttribute('data-gs-theme', 'dark');
     // Motion off: mid-fade, axe blends the toast with the page behind it.
     const region = await setup(`
-      <minnow-toast-region max="6" ${still}>
-        <minnow-toast open>Neutral</minnow-toast>
-        <minnow-toast open variant="info"><span slot="heading">Info</span>Message.</minnow-toast>
-        <minnow-toast open variant="success">Success</minnow-toast>
-        <minnow-toast open variant="warning">Warning</minnow-toast>
-        <minnow-toast open variant="danger" assertive>Danger</minnow-toast>
-      </minnow-toast-region>`);
+      <gs-toast-region max="6" ${still}>
+        <gs-toast open>Neutral</gs-toast>
+        <gs-toast open variant="info"><span slot="heading">Info</span>Message.</gs-toast>
+        <gs-toast open variant="success">Success</gs-toast>
+        <gs-toast open variant="warning">Warning</gs-toast>
+        <gs-toast open variant="danger" assertive>Danger</gs-toast>
+      </gs-toast-region>`);
     await frames();
     await expect(region.parentElement!).to.be.accessible();
   });
@@ -1281,8 +1265,8 @@ describe('minnow-toast styling', () => {
 // changes while shown, removal, a toast outside a region, and axe in the remaining states.
 
 /** Toasts in a region, waited on until each one's live region is revealed. */
-async function shown(markup: string, regionAttrs = ''): Promise<MinnowToastRegion> {
-  const region = await setup(`<minnow-toast-region ${regionAttrs}>${markup}</minnow-toast-region>`);
+async function shown(markup: string, regionAttrs = ''): Promise<GsToastRegion> {
+  const region = await setup(`<gs-toast-region ${regionAttrs}>${markup}</gs-toast-region>`);
   await frames();
   return region;
 }
@@ -1300,30 +1284,30 @@ async function warnings(run: () => Promise<void>): Promise<string[]> {
   return seen;
 }
 
-describe('minnow-toast events and native keys', () => {
-  it('minnow-before-close and minnow-close bubble out of the shadow root; only the first is cancelable', async () => {
-    const region = await shown('<minnow-toast id="one" open>One</minnow-toast>');
-    const one = region.querySelector<MinnowToast>('#one')!;
+describe('gs-toast events and native keys', () => {
+  it('gs-before-close and gs-close bubble out of the shadow root; only the first is cancelable', async () => {
+    const region = await shown('<gs-toast id="one" open>One</gs-toast>');
+    const one = region.querySelector<GsToast>('#one')!;
     const seen: string[] = [];
     const record = (e: Event) =>
       seen.push(`${e.type}:${e.bubbles}:${e.composed}:${e.cancelable}:${(e.target as Element).id}`);
-    document.addEventListener('minnow-before-close', record);
-    document.addEventListener('minnow-close', record);
+    document.addEventListener('gs-before-close', record);
+    document.addEventListener('gs-close', record);
     try {
       part(one, 'close')!.click();
     } finally {
-      document.removeEventListener('minnow-before-close', record);
-      document.removeEventListener('minnow-close', record);
+      document.removeEventListener('gs-before-close', record);
+      document.removeEventListener('gs-close', record);
     }
     await expect(seen.join()).to.equal(
-      'minnow-before-close:true:true:true:one,minnow-close:true:true:false:one',
+      'gs-before-close:true:true:true:one,gs-close:true:true:false:one',
     );
   });
 
   for (const key of ['Enter', 'Space']) {
     it(`${key} on the close button closes the toast with cause close-button`, async () => {
-      const wrapper = await page('<minnow-toast id="one" open>One</minnow-toast>');
-      const one = wrapper.querySelector<MinnowToast>('#one')!;
+      const wrapper = await page('<gs-toast id="one" open>One</gs-toast>');
+      const one = wrapper.querySelector<GsToast>('#one')!;
       wrapper.querySelector<HTMLInputElement>('#field')!.focus();
       await sendKeys({ press: 'F8' });
       await expect(focused()).to.equal('one>close');
@@ -1331,7 +1315,7 @@ describe('minnow-toast events and native keys', () => {
       await sendKeys({ press: key });
       await one.updateComplete;
       await expect([one.open, seen.join()].join()).to.equal(
-        'false,minnow-before-close:close-button:false,minnow-close:close-button:false',
+        'false,gs-before-close:close-button:false,gs-close:close-button:false',
       );
     });
   }
@@ -1339,7 +1323,7 @@ describe('minnow-toast events and native keys', () => {
   it('Shift+Tab goes back through the buttons in reverse order, then out of the region', async () => {
     const tabbable = await buttonsTabbable();
     const wrapper = await page(
-      `<minnow-toast id="one" open>One<button slot="actions" id="undo">Undo</button></minnow-toast><minnow-toast id="two" open>Two</minnow-toast>`,
+      `<gs-toast id="one" open>One<button slot="actions" id="undo">Undo</button></gs-toast><gs-toast id="two" open>Two</gs-toast>`,
     );
     wrapper.querySelector<HTMLInputElement>('#after')!.focus();
     const order: string[] = [];
@@ -1353,18 +1337,18 @@ describe('minnow-toast events and native keys', () => {
   });
 });
 
-describe('minnow-toast attributes and changes while shown', () => {
+describe('gs-toast attributes and changes while shown', () => {
   it('an unknown placement reads as bottom-end and an unknown variant as neutral, each warning once', async () => {
     resetVariantWarnings();
-    let region!: MinnowToastRegion;
+    let region!: GsToastRegion;
     const seen = await warnings(async () => {
       region = await shown(
-        '<minnow-toast open variant="ghost">A</minnow-toast><minnow-toast open variant="ghost">B</minnow-toast>',
+        '<gs-toast open variant="ghost">A</gs-toast><gs-toast open variant="ghost">B</gs-toast>',
         'placement="middle"',
       );
     });
     const base = part(region, 'base')!;
-    const [a, b] = [...region.querySelectorAll<MinnowToast>('minnow-toast')];
+    const [a, b] = [...region.querySelectorAll<GsToast>('gs-toast')];
     await expect([
       region.placement,
       base.dataset.block,
@@ -1380,7 +1364,7 @@ describe('minnow-toast attributes and changes while shown', () => {
   });
 
   it('placement and label changes apply while a toast is shown', async () => {
-    const region = await shown('<minnow-toast open>One</minnow-toast>');
+    const region = await shown('<gs-toast open>One</gs-toast>');
     const base = part(region, 'base')!;
     region.placement = 'top-start';
     region.label = 'Alerts';
@@ -1399,10 +1383,10 @@ describe('minnow-toast attributes and changes while shown', () => {
 
   it('raising max shows queued toasts; lowering it queues the newest again', async () => {
     const region = await shown(
-      '<minnow-toast id="a" open>A</minnow-toast><minnow-toast id="b" open>B</minnow-toast>',
+      '<gs-toast id="a" open>A</gs-toast><gs-toast id="b" open>B</gs-toast>',
       'max="1"',
     );
-    const b = region.querySelector<MinnowToast>('#b')!;
+    const b = region.querySelector<GsToast>('#b')!;
     await expect(b.matches(':state(queued)')).to.equal(true);
     region.max = 2;
     await region.updateComplete;
@@ -1417,8 +1401,8 @@ describe('minnow-toast attributes and changes while shown', () => {
   });
 
   it('a heading and actions added later show; actions stop the countdown, and removing them starts it', async () => {
-    const region = await shown('<minnow-toast open>Saved</minnow-toast>');
-    const t = region.querySelector<MinnowToast>('minnow-toast')!;
+    const region = await shown('<gs-toast open>Saved</gs-toast>');
+    const t = region.querySelector<GsToast>('gs-toast')!;
     await expect(t[toastTimer]().running).to.equal(true);
     t.insertAdjacentHTML(
       'beforeend',
@@ -1439,8 +1423,8 @@ describe('minnow-toast attributes and changes while shown', () => {
   });
 
   it('duration 0 set while shown stops the countdown; a duration set again starts it', async () => {
-    const region = await shown('<minnow-toast open>Saved</minnow-toast>');
-    const t = region.querySelector<MinnowToast>('minnow-toast')!;
+    const region = await shown('<gs-toast open>Saved</gs-toast>');
+    const t = region.querySelector<GsToast>('gs-toast')!;
     t.duration = 0;
     await t.updateComplete;
     await expect(String(t[toastTimer]().remaining)).to.equal('undefined');
@@ -1450,9 +1434,7 @@ describe('minnow-toast attributes and changes while shown', () => {
   });
 
   it('region.toast() takes assertive and duration 0', async () => {
-    const region = await fixture<MinnowToastRegion>(
-      html`<minnow-toast-region></minnow-toast-region>`,
-    );
+    const region = await fixture<GsToastRegion>(html`<gs-toast-region></gs-toast-region>`);
     const t = region.toast('Couldn’t sync', { variant: 'danger', assertive: true, duration: 0 });
     await t.updateComplete;
     await frames();
@@ -1465,10 +1447,10 @@ describe('minnow-toast attributes and changes while shown', () => {
   });
 });
 
-describe('minnow-toast removal and standalone use', () => {
+describe('gs-toast removal and standalone use', () => {
   it('a toast removed from the page stops its countdown; put back, it starts a whole one', async () => {
-    const region = await shown('<minnow-toast open duration="7000">Saved</minnow-toast>');
-    const t = region.querySelector<MinnowToast>('minnow-toast')!;
+    const region = await shown('<gs-toast open duration="7000">Saved</gs-toast>');
+    const t = region.querySelector<GsToast>('gs-toast')!;
     t.remove();
     await expect(t[toastTimer]().running).to.equal(false);
     region.append(t);
@@ -1481,8 +1463,8 @@ describe('minnow-toast removal and standalone use', () => {
   });
 
   it('a removed region no longer listens for its hotkey', async () => {
-    const wrapper = await page('<minnow-toast id="one" open>One</minnow-toast>');
-    const region = wrapper.querySelector('minnow-toast-region')!;
+    const wrapper = await page('<gs-toast id="one" open>One</gs-toast>');
+    const region = wrapper.querySelector('gs-toast-region')!;
     const field = wrapper.querySelector<HTMLInputElement>('#field')!;
     region.remove();
     field.focus();
@@ -1491,7 +1473,7 @@ describe('minnow-toast removal and standalone use', () => {
   });
 
   it('a toast outside a region shows, pauses on its own focus, and closes on Escape', async () => {
-    const t = await fixture<MinnowToast>(html`<minnow-toast open>On its own</minnow-toast>`);
+    const t = await fixture<GsToast>(html`<gs-toast open>On its own</gs-toast>`);
     await frames();
     await expect([
       getComputedStyle(t).display,
@@ -1507,38 +1489,38 @@ describe('minnow-toast removal and standalone use', () => {
     await sendKeys({ press: 'Escape' });
     await t.updateComplete;
     await expect([t.open, seen.join()].join()).to.equal(
-      'false,minnow-before-close:escape:false,minnow-close:escape:false',
+      'false,gs-before-close:escape:false,gs-close:escape:false',
     );
   });
 });
 
-describe('minnow-toast axe in every state', () => {
+describe('gs-toast axe in every state', () => {
   afterEach(() => document.documentElement.removeAttribute('dir'));
 
   // Motion off: mid-fade, axe blends a toast with the page (CLAUDE.md section 5, All (testing)).
-  const still = 'style="--minnow-toast-motion-duration: 0s"';
+  const still = 'style="--gs-toast-motion-duration: 0s"';
 
   it('passes with a queued toast and a paused one', async () => {
     const region = await shown(
-      '<minnow-toast id="a" open>A</minnow-toast><minnow-toast open>Queued</minnow-toast>',
+      '<gs-toast id="a" open>A</gs-toast><gs-toast open>Queued</gs-toast>',
       `max="1" ${still}`,
     );
-    region.querySelector<MinnowToast>('#a')!.focus();
-    await expect(region.querySelector<MinnowToast>('#a')!.matches(':state(paused)')).to.equal(true);
+    region.querySelector<GsToast>('#a')!.focus();
+    await expect(region.querySelector<GsToast>('#a')!.matches(':state(paused)')).to.equal(true);
     await expect(region.parentElement!).to.be.accessible();
   });
 
   it('passes with no toast shown (no landmark)', async () => {
-    const region = await shown('<minnow-toast>Closed</minnow-toast>');
+    const region = await shown('<gs-toast>Closed</gs-toast>');
     await expect(popoverOpen(region)).to.equal(false);
     await expect(region.parentElement!).to.be.accessible();
   });
 
   it('passes for a toast outside a region, and in right-to-left', async () => {
-    const t = await fixture<MinnowToast>(
+    const t = await fixture<GsToast>(
       html`<div>
-        <minnow-toast open variant="warning" style="--minnow-toast-motion-duration: 0s"
-          >On its own</minnow-toast
+        <gs-toast open variant="warning" style="--gs-toast-motion-duration: 0s"
+          >On its own</gs-toast
         >
       </div>`,
     );
@@ -1546,7 +1528,7 @@ describe('minnow-toast axe in every state', () => {
     await expect(t).to.be.accessible();
     document.documentElement.dir = 'rtl';
     const region = await shown(
-      '<minnow-toast open variant="info"><span slot="heading">عنوان</span>رسالة.</minnow-toast>',
+      '<gs-toast open variant="info"><span slot="heading">عنوان</span>رسالة.</gs-toast>',
       `placement="top-start" ${still}`,
     );
     await expect(region.parentElement!).to.be.accessible();
@@ -1556,7 +1538,7 @@ describe('minnow-toast axe in every state', () => {
 // Stage 9 amendment S1 (WCAG 2.4.11 Focus Not Obscured): where the region would entirely cover
 // the focused element, it is drawn at the other block edge until it wouldn't.
 
-describe('minnow-toast-region keeps the focused element visible (amendment S1)', () => {
+describe('gs-toast-region keeps the focused element visible (amendment S1)', () => {
   afterEach(async () => {
     await setViewport({ width: 800, height: 600 });
   });
@@ -1566,17 +1548,17 @@ describe('minnow-toast-region keeps the focused element visible (amendment S1)',
     const wrapper = await fixture<HTMLElement>(html`<div></div>`);
     wrapper.innerHTML = `<button id="top">Top</button>
       <input id="low" aria-label="Low" style="position: fixed; box-sizing: border-box; ${fieldStyle}" />
-      <minnow-toast-region ${regionAttrs}>
-        <minnow-toast open>Message sent.<button slot="actions">Undo</button></minnow-toast>
-      </minnow-toast-region>`;
-    const region = wrapper.querySelector('minnow-toast-region')!;
+      <gs-toast-region ${regionAttrs}>
+        <gs-toast open>Message sent.<button slot="actions">Undo</button></gs-toast>
+      </gs-toast-region>`;
+    const region = wrapper.querySelector('gs-toast-region')!;
     await region.updateComplete;
     await frames();
     return wrapper;
   }
 
   const state = (wrapper: HTMLElement): string => {
-    const region = wrapper.querySelector('minnow-toast-region')!;
+    const region = wrapper.querySelector('gs-toast-region')!;
     return `${part(region, 'base')!.dataset.block}:${region.matches(':state(flipped)')}`;
   };
 
@@ -1593,7 +1575,7 @@ describe('minnow-toast-region keeps the focused element visible (amendment S1)',
       'placement="bottom-center"',
     );
     const low = wrapper.querySelector<HTMLInputElement>('#low')!;
-    await expect(atCenter(low)).to.equal('minnow-toast');
+    await expect(atCenter(low)).to.equal('gs-toast');
     low.focus();
     await frames();
     await expect([state(wrapper), atCenter(low)].join()).to.equal('top:true,input');
@@ -1635,7 +1617,7 @@ describe('minnow-toast-region keeps the focused element visible (amendment S1)',
     await sendKeys({ press: 'F8' });
     await frames();
     const inside = deepActiveElement();
-    const region = wrapper.querySelector('minnow-toast-region')!;
+    const region = wrapper.querySelector('gs-toast-region')!;
     await expect(
       inside !== null &&
         region.contains(
@@ -1668,7 +1650,7 @@ describe('minnow-toast-region keeps the focused element visible (amendment S1)',
     );
     wrapper.querySelector<HTMLInputElement>('#low')!.focus();
     await frames();
-    wrapper.querySelector<MinnowToast>('minnow-toast')!.hide();
+    wrapper.querySelector<GsToast>('gs-toast')!.hide();
     await frames();
     await expect(state(wrapper)).to.equal('bottom:false');
   });

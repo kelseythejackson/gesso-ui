@@ -1,4 +1,4 @@
-# `minnow-tooltip` specification
+# `gs-tooltip` specification
 
 **Status:** Stage 2 approved 2026-11-12. Stages 3–6 built 2026-11-12: automated tests pass in
 Chromium, Firefox, and WebKit; the Firefox and WebKit accessibility trees and all manual checks
@@ -69,16 +69,16 @@ cannot be canceled). See "Reviewer decisions".
     "show popover" steps: "Set element's implicit anchor element to source"): Chrome 137,
     Firefox 144, Safari 26. Usable with `position-anchor: auto` (Chrome 127, Firefox 147,
     Safari 26). This anchors by element reference, so it works when the trigger is in another
-    tree (a Minnow component's shadow root), where `anchor-name` matching is tree-scoped.
+    tree (a Gesso component's shadow root), where `anchor-name` matching is tree-scoped.
   - **`popover="hint"`** (a lower-priority popover meant for tooltips): Chrome 151 and Firefox
     153 (older partial implementations before that), **Safari 27.3, which is in beta**. Not in
     Safari's last two versions (27.1–27.2), so not usable everywhere yet (decision C).
 - **Interest invokers** (`interestfor`, `interest-delay`, `:interest-source`): **Chrome 142
   only**; Firefox and Safari: no. Not usable (they would provide hover and focus triggering and
   delays natively). Revisit when they ship in every target.
-- **What Minnow adds:** keyboard and pointer triggering in every engine, 1.4.13 behavior,
+- **What Gesso adds:** keyboard and pointer triggering in every engine, 1.4.13 behavior,
   the description relationship across shadow roots (the reason it exists, per CLAUDE.md
-  section 5), anchoring and flipping, one-at-a-time, and Minnow's tokens.
+  section 5), anchoring and flipping, one-at-a-time, and Gesso's tokens.
 - Where browsers diverge (all **verify**, stage named):
   - Screen reader support for a description set through `ariaDescribedByElements` pointing
     out of a shadow root: Stage 9 (CLAUDE.md 3.7 matrix).
@@ -93,9 +93,9 @@ cannot be canceled). See "Reviewer decisions".
 | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | Opens on keyboard focus only (the trigger matches `:focus-visible`), not on focus from a mouse click or a touch tap. | The pattern says the tooltip shows when the element "receives keyboard focus". A click on a button that is already hovered would otherwise reopen a tooltip the user just dismissed, and on touch there is no hover to move off it. | APG About section.                                             |
 | No visible tooltip on touch (decision E). The description is still exposed to screen readers.                        | Touch has no hover and no way to "move off"; a tap activates the trigger. The docs say tooltips must not hold information needed to use the control.                                                                                | 1.4.13 covers hover and focus; the pattern is silent on touch. |
-| Only one tooltip is visible at a time.                                                                               | Not in the pattern. Two tooltips would overlap and only one trigger has hover or focus.                                                                                                                                             | Not in the pattern; a Minnow rule.                             |
-| The trigger must be an interactive element (a native control, link, or Minnow control).                              | The pattern is silent. Descriptions on non-interactive elements are not read reliably (#128 discussion), and they cannot receive keyboard focus, which 1.4.13 and 2.1.1 need.                                                       | APG issue #128; Understanding 1.4.13.                          |
-| `minnow-before-close` cannot cancel an Escape dismissal (decision G).                                                | 1.4.13 requires a dismiss mechanism that always works. This is an exception to open contract rule 4.                                                                                                                                | WCAG 2.2 SC 1.4.13 Dismissible.                                |
+| Only one tooltip is visible at a time.                                                                               | Not in the pattern. Two tooltips would overlap and only one trigger has hover or focus.                                                                                                                                             | Not in the pattern; a Gesso rule.                              |
+| The trigger must be an interactive element (a native control, link, or Gesso control).                               | The pattern is silent. Descriptions on non-interactive elements are not read reliably (#128 discussion), and they cannot receive keyboard focus, which 1.4.13 and 2.1.1 need.                                                       | APG issue #128; Understanding 1.4.13.                          |
+| `gs-before-close` cannot cancel an Escape dismissal (decision G).                                                    | 1.4.13 requires a dismiss mechanism that always works. This is an exception to open contract rule 4.                                                                                                                                | WCAG 2.2 SC 1.4.13 Dismissible.                                |
 
 ## Roles, states, and properties
 
@@ -126,7 +126,7 @@ the trigger controls.
 
 | Key                  | Action                                                                               | Provided natively? | Test                                                                                               |
 | -------------------- | ------------------------------------------------------------------------------------ | ------------------ | -------------------------------------------------------------------------------------------------- |
-| Tab (to the trigger) | Keyboard focus on the trigger opens the tooltip (after the focus delay, decision D)  | No                 | Real Tab to a native button and to a `minnow-button`: tooltip shows; focus stays on the trigger    |
+| Tab (to the trigger) | Keyboard focus on the trigger opens the tooltip (after the focus delay, decision D)  | No                 | Real Tab to a native button and to a `gs-button`: tooltip shows; focus stays on the trigger        |
 | Tab (away)           | Blur closes a focus-opened tooltip unless the pointer is over the trigger or tooltip | No                 | Tab away: closes; with the pointer over the tooltip: stays                                         |
 | Escape               | Dismisses the open tooltip without moving focus or the pointer                       | No                 | Real Escape with focus on the trigger, and with only the pointer hovering: closes; focus unchanged |
 
@@ -157,15 +157,15 @@ says why it is outside it.
 | B6  | **Stays until dismissed**: no timeout; it does not close on its own.                                                                                                                                                          | P                                                    | 1.4.13 Persistent                               |
 | B7  | **Scroll**: does not close on scroll. While the trigger is scrolled out of view the tooltip is not shown (`position-visibility: anchors-visible`), and it reappears when the trigger does, if still hovered or focused.       | P ("no longer valid" while the trigger is invisible) | 1.4.13                                          |
 | B8  | **Touch** (decision E): `pointerType` touch never opens it; a tap's focus does not match `:focus-visible`, so focus does not open it either.                                                                                  | Outside (no hover)                                   | Deviations                                      |
-| B9  | **One at a time**: opening a tooltip closes any other open Minnow tooltip at once (no close delay).                                                                                                                           | Supports D                                           | Deviations                                      |
+| B9  | **One at a time**: opening a tooltip closes any other open Gesso tooltip at once (no close delay).                                                                                                                            | Supports D                                           | Deviations                                      |
 | B10 | **Trigger removed or disabled**: closes; the description link is removed when the tooltip or trigger disconnects.                                                                                                             | P ("trigger removed")                                | 1.4.13                                          |
-| B11 | **No interactive content**: the tooltip holds text and inline phrasing only. For links, buttons, or form controls, use a Disclosure, or a non-modal Dialog when Minnow has one.                                               | Outside                                              | APG ("can be made using a non-modal dialog")    |
+| B11 | **No interactive content**: the tooltip holds text and inline phrasing only. For links, buttons, or form controls, use a Disclosure, or a non-modal Dialog when Gesso has one.                                                | Outside                                              | APG ("can be made using a non-modal dialog")    |
 
 ## Flagged risks
 
 | Source (section 5 row or "new")                                                      | Difficulty                                                                                                                                                                                                                                                                                                                                                                                                                | Mitigation                                                                                                                                                                                                                                                                                                                  | Status                     |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| All                                                                                  | IDREFs cannot cross shadow boundaries; the trigger's focusable element is often inside a Minnow component's shadow root                                                                                                                                                                                                                                                                                                   | The description controller sets element reflection from the trigger's inner element **outward** to the light-DOM tooltip host (shadow → ancestor tree is in scope; MDN, "Reflected element reference scope", fetched 2026-11-12). The tooltip host must be in the same tree as the trigger's host, or an ancestor tree      | Designed                   |
+| All                                                                                  | IDREFs cannot cross shadow boundaries; the trigger's focusable element is often inside a Gesso component's shadow root                                                                                                                                                                                                                                                                                                    | The description controller sets element reflection from the trigger's inner element **outward** to the light-DOM tooltip host (shadow → ancestor tree is in scope; MDN, "Reflected element reference scope", fetched 2026-11-12). The tooltip host must be in the same tree as the trigger's host, or an ancestor tree      | Designed                   |
 | Tooltip                                                                              | `aria-describedby` from trigger to tooltip; top-layer positioning                                                                                                                                                                                                                                                                                                                                                         | Section 5 row as written: the tooltip owns the relationship through the shared controller; Popover API (`manual`, decision C); Escape dismiss and hoverable content (1.4.13)                                                                                                                                                | Designed                   |
 | All (testing)                                                                        | The accessibility tree cannot be checked automatically; axe and Playwright's snapshot do not see `ElementInternals` roles (the tooltip's role)                                                                                                                                                                                                                                                                            | Chromium tree via CDP (description on the trigger, role on the host); Stage 9 for Firefox and WebKit; a test asserts axe's blind spot                                                                                                                                                                                       | Known                      |
 | Open-state components                                                                | Rendering before events; focus on close                                                                                                                                                                                                                                                                                                                                                                                   | Reuse `src/internal/open-contract.ts` (`requestOpen()` renders before dispatching). Focus on close does not apply                                                                                                                                                                                                           | Shared code exists         |
@@ -175,7 +175,7 @@ says why it is outside it.
 | New                                                                                  | Firefox places an anchored popover mirrored to the far side of the viewport (often off-screen) when the popover is RTL and the document is LTR, i.e. an RTL section in an LTR page. Every placement is affected. A whole-page RTL (`<html dir="rtl">`) is correct, as are Chromium and WebKit in both cases (measured 2026-11-12, Stage 6). Explicit `justify-self` and physical `position-area` keywords do not avoid it | Known defect, decided with Kelsey Jackson 2026-11-12: no JavaScript positioning (select.spec.md decision J). A test asserts correct placement in Chromium and WebKit and the defect in Firefox, so a Firefox fix is noticed. Docs note the limit. CLAUDE.md section 5 row at Stage 10 (diff first). Firefox bug to be filed | Known defect               |
 | New                                                                                  | B7: Firefox 159 and Safari 27.2 report support for `position-visibility: anchors-visible` but keep showing a popover whose anchor is clipped by its scroll container (measured 2026-11-12, Stage 7; Chromium hides it). The tooltip floats at the container edge, pointing at nothing. It still follows the trigger on scroll and never closes on scroll                                                                  | Known defect, decided with Kelsey Jackson 2026-11-12: no JavaScript added. Tests in `tooltip.test.ts` and `anchored-popup.test.ts` assert B7 in Chromium and the defect in Firefox and WebKit, so a fix is noticed. Docs note the limit. CLAUDE.md section 5 row at Stage 10 (diff first). Browser bugs to be filed         | Known defect               |
 | New                                                                                  | Escape inside a modal `<dialog>` might close the dialog too                                                                                                                                                                                                                                                                                                                                                               | The Escape handler runs only while a tooltip is open and stops the event after dismissing it. Stage 5 test inside a `<dialog>`                                                                                                                                                                                              | Verify (Stage 5)           |
-| New                                                                                  | Open contract rule 4 (cancelable `minnow-before-close`) would let an author block the Escape dismissal 1.4.13 requires                                                                                                                                                                                                                                                                                                    | Decision G                                                                                                                                                                                                                                                                                                                  | Decided (G)                |
+| New                                                                                  | Open contract rule 4 (cancelable `gs-before-close`) would let an author block the Escape dismissal 1.4.13 requires                                                                                                                                                                                                                                                                                                        | Decision G                                                                                                                                                                                                                                                                                                                  | Decided (G)                |
 | New                                                                                  | Open contract rules 2–3: are hover and focus "user actions" (a delayed open is a timer firing after the user's hover)?                                                                                                                                                                                                                                                                                                    | Decision F                                                                                                                                                                                                                                                                                                                  | Decided (F)                |
 | Button, Checkbox                                                                     | Both specs deferred descriptions to this controller                                                                                                                                                                                                                                                                                                                                                                       | Each exposes a package-internal description hook (see "What triggers must expose"); decision I decides whether that is in this build                                                                                                                                                                                        | Decided (I): in this build |
 | Button, button-based widgets                                                         | Safari's default Tab order skips buttons, so a keyboard user may never focus a button trigger in Safari                                                                                                                                                                                                                                                                                                                   | Same as native; the tooltip opens whenever the trigger does get keyboard focus (Option+Tab, or the Safari setting)                                                                                                                                                                                                          | Known                      |
@@ -203,13 +203,13 @@ says why it is outside it.
 ## Attachment (decision B)
 
 - **Decision B (approved): a reference to a sibling.** The tooltip names its trigger:
-  `<minnow-button id="save" label="Save">…</minnow-button>`
-  `<minnow-tooltip for="save">Saves the draft without publishing</minnow-tooltip>`.
+  `<gs-button id="save" label="Save">…</gs-button>`
+  `<gs-tooltip for="save">Saves the draft without publishing</gs-tooltip>`.
   `for` is an ID in the same tree (like `<label for>`; property `htmlFor`); the `trigger`
   property sets an element directly and wins over `for`. The tooltip host sits in the same tree
   as the trigger's host, which is what the description link needs. Re-resolved when `for`
   changes and when the tooltip connects.
-- Alternative: wrapping, `<minnow-tooltip><button slot="trigger">…</button>Text</minnow-tooltip>`.
+- Alternative: wrapping, `<gs-tooltip><button slot="trigger">…</button>Text</gs-tooltip>`.
   The trigger is then a light-DOM child of the tooltip host, and the host with role `tooltip`
   would contain the trigger, so its text (the button's name) would join the description; the
   role would have to move to a separate light-DOM text element the author writes.
@@ -243,16 +243,16 @@ Combobox, form-error messages).
 The controller finds the description target through a package-internal hook, a symbol-keyed
 method so it is not public API:
 
-| Trigger                     | Description target                 | Change needed                                                                                      |
-| --------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------- |
-| A native element            | The element itself                 | None                                                                                               |
-| `minnow-button`             | The inner `<button part="base">`   | Implement the hook, returning the inner button (decision I)                                        |
-| `minnow-checkbox`           | The inner `<input part="control">` | Implement the hook, returning the inner input (decision I)                                         |
-| `minnow-disclosure`         | The inner `<button part="button">` | Implement the hook (follow-up; not asked here)                                                     |
-| `minnow-switch` (host role) | The host's `ElementInternals`      | Hook sets `internals.ariaDescribedByElements`; never the host attribute (CLAUDE.md 3.3). Follow-up |
+| Trigger                 | Description target                 | Change needed                                                                                      |
+| ----------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------- |
+| A native element        | The element itself                 | None                                                                                               |
+| `gs-button`             | The inner `<button part="base">`   | Implement the hook, returning the inner button (decision I)                                        |
+| `gs-checkbox`           | The inner `<input part="control">` | Implement the hook, returning the inner input (decision I)                                         |
+| `gs-disclosure`         | The inner `<button part="button">` | Implement the hook (follow-up; not asked here)                                                     |
+| `gs-switch` (host role) | The host's `ElementInternals`      | Hook sets `internals.ariaDescribedByElements`; never the host attribute (CLAUDE.md 3.3). Follow-up |
 
 Button's and Checkbox's Deviations ("Description has no public API in this version") are
-resolved by this: authors write a `minnow-tooltip`, or their own element plus the controller,
+resolved by this: authors write a `gs-tooltip`, or their own element plus the controller,
 rather than a property on Button or Checkbox.
 
 ## Anchored popup foundation (shared, `src/internal/anchored-popup.ts` and `tokens.css`)
@@ -261,7 +261,7 @@ Designed so **Select's listbox adopts it unchanged** (select.spec.md decision J:
 plus CSS anchor positioning, no JavaScript positioning, and the two semantic tokens), and so
 Menu Button and Combobox can too.
 
-- **Popover mode:** `popover="manual"` on a shadow element (decision C). Minnow handles
+- **Popover mode:** `popover="manual"` on a shadow element (decision C). Gesso handles
   dismissal (Escape, pointer, blur), so the browser's light dismiss is not wanted.
 - **Show / hide:** `showAnchored(popover, source)` calls `popover.showPopover({ source })`, which
   sets the implicit anchor element to `source` (the trigger element, in any tree);
@@ -288,34 +288,34 @@ Menu Button and Combobox can too.
   wrong side (found and fixed in Stage 6). Defaults: `block-start` for
   Tooltip, `block-end` for Select. **Flipping:** `position-try-fallbacks: flip-block,
 flip-inline`. **Offset:** a margin on the anchor side, set by each component from its own token
-  (Tooltip: `--minnow-tooltip-offset`, falling back to `--minnow-space-1`); flipping swaps the
+  (Tooltip: `--gs-tooltip-offset`, falling back to `--gs-space-1`); flipping swaps the
   margins with the position. **Size:** not in the foundation. Built only for what Tooltip uses
   (decided with Kelsey Jackson 2026-11-12): Select adds `max-block-size:
-var(--minnow-popup-max-block-size)` with `overflow: auto`, and `min-inline-size:
+var(--gs-popup-max-block-size)` with `overflow: auto`, and `min-inline-size:
 anchor-size(inline)`, when it adopts the foundation.
-- **Elevation:** `box-shadow: var(--minnow-shadow-raised)`; in forced colors the shadow is
+- **Elevation:** `box-shadow: var(--gs-shadow-raised)`; in forced colors the shadow is
   dropped and a `CanvasText` border carries the edge.
 - **Tokens** added to `tokens.css` by this build (approved in select.spec.md decision J):
-  `--minnow-shadow-raised` (global `--minnow-scale-shadow-8`) and
-  `--minnow-popup-max-block-size` (global `--minnow-scale-size-320`, 20rem). Plus one new semantic token for Tooltip,
-  `--minnow-popup-max-inline-size` (decision H, also `--minnow-scale-size-320`). Values are
+  `--gs-shadow-raised` (global `--gs-scale-shadow-8`) and
+  `--gs-popup-max-block-size` (global `--gs-scale-size-320`, 20rem). Plus one new semantic token for Tooltip,
+  `--gs-popup-max-inline-size` (decision H, also `--gs-scale-size-320`). Values are
   placeholders like the others.
 - **Not in the foundation:** dismissal rules, delays, and events (each component's own), and
   the description link (the description controller).
 
 ## Open contract (CLAUDE.md section 6, disclosure.spec.md)
 
-| Rule                                           | How Tooltip follows it                                                                                                                                                                                                 | Fit                                                           |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| 1. `open` property and attribute, reflects     | `open` shows or hides the popover. Setting it shows the tooltip anchored to the current trigger                                                                                                                        | Fits                                                          |
-| 2. `minnow-open` / `minnow-close` after render | Fired after the popover is shown and positioned / hidden                                                                                                                                                               | Fits                                                          |
-| 3. User actions only                           | Hover (after the delay), keyboard focus, pointer leave, blur, and Escape are user actions; `open` in code and the methods fire nothing. **Flag (decision F):** a delayed open is a timer firing after the user's hover | Fits (decision F, approved: hover and focus are user actions) |
-| 4. Cancelable before-events                    | `minnow-before-open` cancelable. `minnow-before-close` cancelable for pointer leave and blur, but **not for Escape**, which 1.4.13 requires to always work. **Flag (decision G):** an exception to rule 4              | Exception (decision G, approved): Escape is not cancelable    |
-| 5. Focus on close                              | Never applies: focus is never inside a tooltip                                                                                                                                                                         | Fits                                                          |
-| 6. `show()`, `hide()`, `toggle(force?)`        | As specified; `show()` anchors to the current trigger, and does nothing without one                                                                                                                                    | Fits                                                          |
+| Rule                                       | How Tooltip follows it                                                                                                                                                                                                 | Fit                                                           |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| 1. `open` property and attribute, reflects | `open` shows or hides the popover. Setting it shows the tooltip anchored to the current trigger                                                                                                                        | Fits                                                          |
+| 2. `gs-open` / `gs-close` after render     | Fired after the popover is shown and positioned / hidden                                                                                                                                                               | Fits                                                          |
+| 3. User actions only                       | Hover (after the delay), keyboard focus, pointer leave, blur, and Escape are user actions; `open` in code and the methods fire nothing. **Flag (decision F):** a delayed open is a timer firing after the user's hover | Fits (decision F, approved: hover and focus are user actions) |
+| 4. Cancelable before-events                | `gs-before-open` cancelable. `gs-before-close` cancelable for pointer leave and blur, but **not for Escape**, which 1.4.13 requires to always work. **Flag (decision G):** an exception to rule 4                      | Exception (decision G, approved): Escape is not cancelable    |
+| 5. Focus on close                          | Never applies: focus is never inside a tooltip                                                                                                                                                                         | Fits                                                          |
+| 6. `show()`, `hide()`, `toggle(force?)`    | As specified; `show()` anchors to the current trigger, and does nothing without one                                                                                                                                    | Fits                                                          |
 
 Events fire on hover often; the docs advise listening sparingly. One-at-a-time (B9) closes the
-previous tooltip with a `minnow-close` only when that close was itself caused by the user's
+previous tooltip with a `gs-close` only when that close was itself caused by the user's
 hover or focus moving (it was).
 
 ## API
@@ -339,11 +339,11 @@ later as a part), custom positioning callbacks.
 
 ### Events
 
-| Event                          | Detail     | Cancelable                          | Fired when                                                               |
-| ------------------------------ | ---------- | ----------------------------------- | ------------------------------------------------------------------------ |
-| `minnow-before-open`           | `{ open }` | Yes                                 | Before a hover or keyboard focus opens it (decision F)                   |
-| `minnow-before-close`          | `{ open }` | Yes, except for Escape (decision G) | Before pointer leave, blur, Escape, or another tooltip opening closes it |
-| `minnow-open` / `minnow-close` | `{ open }` | No                                  | After it is shown and positioned / hidden by a user action               |
+| Event                  | Detail     | Cancelable                          | Fired when                                                               |
+| ---------------------- | ---------- | ----------------------------------- | ------------------------------------------------------------------------ |
+| `gs-before-open`       | `{ open }` | Yes                                 | Before a hover or keyboard focus opens it (decision F)                   |
+| `gs-before-close`      | `{ open }` | Yes, except for Escape (decision G) | Before pointer leave, blur, Escape, or another tooltip opening closes it |
+| `gs-open` / `gs-close` | `{ open }` | No                                  | After it is shown and positioned / hidden by a user action               |
 
 ### Slots
 
@@ -359,18 +359,18 @@ later as a part), custom positioning callbacks.
 
 ### Tokens
 
-| Component token                    | Semantic fallback                                               | Used for                        |
-| ---------------------------------- | --------------------------------------------------------------- | ------------------------------- |
-| `--minnow-tooltip-bg`              | `--minnow-color-surface-inverse`                                | Background                      |
-| `--minnow-tooltip-fg`              | `--minnow-color-text-inverse`                                   | Text                            |
-| `--minnow-tooltip-border-width`    | `--minnow-border-width`                                         | Border                          |
-| `--minnow-tooltip-border-color`    | `--minnow-color-surface-inverse`                                | Border (3:1 against the page)   |
-| `--minnow-tooltip-radius`          | `--minnow-radius-box`                                           | Corners                         |
-| `--minnow-tooltip-padding-block`   | `--minnow-space-1`                                              | Block padding                   |
-| `--minnow-tooltip-padding-inline`  | `--minnow-space-2`                                              | Inline padding                  |
-| `--minnow-tooltip-offset`          | `--minnow-space-1`                                              | Gap between trigger and tooltip |
-| `--minnow-tooltip-max-inline-size` | `--minnow-popup-max-inline-size` (**new semantic, decision H**) | Line length before wrapping     |
-| `--minnow-tooltip-shadow`          | `--minnow-shadow-raised` (**approved in select.spec.md J**)     | Elevation                       |
+| Component token                | Semantic fallback                                           | Used for                        |
+| ------------------------------ | ----------------------------------------------------------- | ------------------------------- |
+| `--gs-tooltip-bg`              | `--gs-color-surface-inverse`                                | Background                      |
+| `--gs-tooltip-fg`              | `--gs-color-text-inverse`                                   | Text                            |
+| `--gs-tooltip-border-width`    | `--gs-border-width`                                         | Border                          |
+| `--gs-tooltip-border-color`    | `--gs-color-surface-inverse`                                | Border (3:1 against the page)   |
+| `--gs-tooltip-radius`          | `--gs-radius-box`                                           | Corners                         |
+| `--gs-tooltip-padding-block`   | `--gs-space-1`                                              | Block padding                   |
+| `--gs-tooltip-padding-inline`  | `--gs-space-2`                                              | Inline padding                  |
+| `--gs-tooltip-offset`          | `--gs-space-1`                                              | Gap between trigger and tooltip |
+| `--gs-tooltip-max-inline-size` | `--gs-popup-max-inline-size` (**new semantic, decision H**) | Line length before wrapping     |
+| `--gs-tooltip-shadow`          | `--gs-shadow-raised` (**approved in select.spec.md J**)     | Elevation                       |
 
 Contrast with the Ink tokens: text-inverse on surface-inverse 18.73:1 (light) and 17.33:1
 (dark); the border, in the inverse surface color, 18.73:1 against the light page (`tokens.css`
@@ -389,7 +389,7 @@ bold) for every decision, A–K. Follow-ups outside this spec, each shown as a d
 editing:
 
 - CLAUDE.md section 6: the open contract gains Tooltip's exception (decision G: an Escape
-  dismissal's `minnow-before-close` is not cancelable, for WCAG 1.4.13), at Stage 10.
+  dismissal's `gs-before-close` is not cancelable, for WCAG 1.4.13), at Stage 10.
 - CLAUDE.md section 5: rows for the "New" flagged risks, at Stage 10.
 - `tokens.css`: the three tokens from decision H, in Stage 6 of this build.
 - Button and Checkbox: the package-internal description hook (decision I), in this build. The
@@ -405,12 +405,12 @@ editing:
 - **A. Placement.** _Approved: default._ **Role `tooltip` on the host through `ElementInternals`; the visible box is a
   shadow `<div popover="manual">`.** The host must carry the role so the trigger's reference is
   in scope. Alternative: write the `popover` attribute on the host itself (one element, but
-  Minnow then writes a non-ARIA attribute on the host and the host's display is controlled by
+  Gesso then writes a non-ARIA attribute on the host and the host's display is controlled by
   the popover).
 - **B. Attachment.** _Approved: default._ **A reference to a sibling (`for` / `trigger`).** Alternative: wrap the
   trigger in a `trigger` slot, which needs the role on a separate author-written element so the
   trigger's text does not join the description.
-- **C. Popover mode.** _Approved: default._ **`popover="manual"`, with Minnow handling dismissal and one-at-a-time.**
+- **C. Popover mode.** _Approved: default._ **`popover="manual"`, with Gesso handling dismissal and one-at-a-time.**
   `hint` is not in Safari's last two versions (27.3 is beta). Alternative: `hint` where
   supported and `manual` in Safari, which means two code paths until Safari 27.3 ships.
 - **D. Delays.** _Approved: default._ **Hover 500 ms, keyboard focus 0 ms, close grace 150 ms, as attributes
@@ -423,16 +423,16 @@ editing:
   actions, so the events fire (after the delay for hover).** This is how the contract reads,
   but a delayed open is a timer firing after the user's action, so you should confirm it.
   Alternative: Tooltip fires no open-contract events at all (an exception to section 6).
-- **G. Contract rule 4 vs 1.4.13.** _Approved: default._ **`minnow-before-close` is not cancelable when the close is
+- **G. Contract rule 4 vs 1.4.13.** _Approved: default._ **`gs-before-close` is not cancelable when the close is
   an Escape dismissal; it stays cancelable for pointer leave and blur.** An exception to rule 4,
   recorded in CLAUDE.md section 6 at Stage 10 (diff first). Alternative: keep Escape cancelable
   and document that canceling it fails 1.4.13.
 - **H. Tokens.** _Approved: default._ **Add the two tokens approved in select.spec.md decision J
-  (`--minnow-shadow-raised`, `--minnow-popup-max-block-size`) and a new
-  `--minnow-popup-max-inline-size` to `tokens.css` in this build.** Alternative: only the two
+  (`--gs-shadow-raised`, `--gs-popup-max-block-size`) and a new
+  `--gs-popup-max-inline-size` to `tokens.css` in this build.** Alternative: only the two
   approved ones, with Tooltip's line length from an existing size token.
 - **I. Retrofit scope.** _Approved: default._ **Add the description hook to Button and Checkbox in this build**
-  (both specs deferred description to this controller, and Tooltip's tests need a Minnow
+  (both specs deferred description to this controller, and Tooltip's tests need a Gesso
   trigger). Switch and Disclosure follow up. Alternative: Tooltip ships for native triggers
   only; Button and Checkbox get the hook in a follow-up PR.
 - **J. Placement default.** _Approved: default._ **`block-start` (above the trigger), flipping below when there is
@@ -461,11 +461,11 @@ which cannot run screen readers. Every "Actual" and "Result" cell is for the hum
    <p>
      <button type="button" id="sr-del" aria-describedby="sr-del-hint">Delete draft</button>
      <span id="sr-del-hint">Cannot be undone.</span>
-     <minnow-tooltip for="sr-del">Deletes the draft from all your devices.</minnow-tooltip>
+     <gs-tooltip for="sr-del">Deletes the draft from all your devices.</gs-tooltip>
    </p>
    <p>
-     <minnow-checkbox id="sr-share">Share usage data</minnow-checkbox>
-     <minnow-tooltip for="sr-share">Anonymous. You can stop at any time.</minnow-tooltip>
+     <gs-checkbox id="sr-share">Share usage data</gs-checkbox>
+     <gs-tooltip for="sr-share">Anonymous. You can stop at any time.</gs-tooltip>
    </p>
    <p>
      <button type="button" onclick="document.querySelector('#sr-dialog').showModal()">
@@ -475,26 +475,26 @@ which cannot run screen readers. Every "Actual" and "Result" cell is for the hum
    <dialog id="sr-dialog" aria-labelledby="sr-dialog-title">
      <h2 id="sr-dialog-title">Edit post</h2>
      <button type="button" id="sr-dialog-save">Save</button>
-     <minnow-tooltip for="sr-dialog-save">Saves and keeps this dialog open.</minnow-tooltip>
+     <gs-tooltip for="sr-dialog-save">Saves and keeps this dialog open.</gs-tooltip>
      <button type="button" onclick="this.closest('dialog').close()">Close</button>
    </dialog>
    <p>
      <button type="button" id="sr-long">Export</button>
-     <minnow-tooltip for="sr-long">
+     <gs-tooltip for="sr-long">
        Exports every project in this workspace, including archived projects, as a ZIP file of CSV
        files. Large workspaces can take several minutes.
-     </minnow-tooltip>
+     </gs-tooltip>
    </p>
    <div style="block-size: 8rem; overflow: auto; border: 1px solid">
      <p style="margin-block: 3rem">
        <button type="button" id="sr-scroll">Inside a scroll box</button>
-       <minnow-tooltip for="sr-scroll" placement="end">Scroll the box.</minnow-tooltip>
+       <gs-tooltip for="sr-scroll" placement="end">Scroll the box.</gs-tooltip>
      </p>
      <div style="block-size: 20rem"></div>
    </div>
    <div dir="rtl" lang="ar">
      <button type="button" id="sr-mixed">إرسال</button>
-     <minnow-tooltip for="sr-mixed" placement="end">يرسل الرسالة الآن.</minnow-tooltip>
+     <gs-tooltip for="sr-mixed" placement="end">يرسل الرسالة الآن.</gs-tooltip>
    </div>
    ```
 
@@ -518,15 +518,15 @@ trigger.
 | #   | Element (example)                                       | Must convey                                                                                                                                                                                          |
 | --- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T1  | "Save" (native button), focused with the keyboard       | Name "Save"; role button; description "Saves a draft. Nothing is published." The tooltip appears on screen next to the button.                                                                       |
-| T2  | "Publish" (`minnow-button`), focused                    | Name "Publish"; role button; description "Makes the post visible to everyone." Exactly one button.                                                                                                   |
+| T2  | "Publish" (`gs-button`), focused                        | Name "Publish"; role button; description "Makes the post visible to everyone." Exactly one button.                                                                                                   |
 | T3  | "Delete" (icon-only native button), focused             | Name "Delete"; role button; description "Moves the file to the trash for 30 days." The name is not read as the description, and the icon is silent.                                                  |
-| T4  | "Archive" (icon-only `minnow-button`), focused          | Name "Archive"; role button; description "Hides it from the inbox. Find it under Archived."                                                                                                          |
+| T4  | "Archive" (icon-only `gs-button`), focused              | Name "Archive"; role button; description "Hides it from the inbox. Find it under Archived."                                                                                                          |
 | T5  | T1 again: **not announced twice**                       | On focus the description is read once. Nothing more is announced when the tooltip appears (it is not a live region). Moving focus away and back reads it once again, not twice.                      |
 | T6  | Reading mode past "Save" and "Publish", tooltips closed | Reading line by line (browse mode / virtual cursor) passes the buttons without reading the tooltip text as separate content. Record whether the description is read with the button in reading mode. |
 | T7  | Escape on "Save" (T1 state, tooltip open)               | The tooltip disappears. Focus stays on "Save" (ask the screen reader for the focused element). Nothing else happens on the page. Record anything spoken.                                             |
 | T8  | Escape in the dialog: "Open dialog", then "Save"        | First Escape closes only the tooltip; the dialog stays open and focus stays on "Save". A second Escape closes the dialog.                                                                            |
 | T9  | "Delete draft" (existing `aria-describedby`)            | Name "Delete draft"; role button; both descriptions, in this order: "Cannot be undone." then "Deletes the draft from all your devices."                                                              |
-| T10 | "Share usage data" (`minnow-checkbox`)                  | Name "Share usage data"; role checkbox; not checked; description "Anonymous. You can stop at any time." Toggling still announces the state change.                                                   |
+| T10 | "Share usage data" (`gs-checkbox`)                      | Name "Share usage data"; role checkbox; not checked; description "Anonymous. You can stop at any time." Toggling still announces the state change.                                                   |
 | T11 | "Bold" (delays example)                                 | Name "Bold"; role button; description "Ctrl+B".                                                                                                                                                      |
 | T12 | Arabic "حفظ" (RTL example)                              | Name "حفظ"; role button; description "يحفظ مسودة دون نشرها." (if an Arabic voice is installed).                                                                                                      |
 | T13 | Elements list / rotor                                   | Every trigger appears once, with the names above. Tooltips do not appear as buttons, form controls, or focusable items.                                                                              |

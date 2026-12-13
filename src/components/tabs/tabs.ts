@@ -1,8 +1,8 @@
 import { LitElement, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import type { PropertyValues } from 'lit';
-import { MinnowTab, applyTabState, linkPanel } from './tab.js';
-import { MinnowTabPanel, linkTab, showPanel } from './tab-panel.js';
+import { GsTab, applyTabState, linkPanel } from './tab.js';
+import { GsTabPanel, linkTab, showPanel } from './tab-panel.js';
 import { tabsStyles } from './tabs.styles.js';
 import { actAfterClick } from '../../internal/activation.js';
 import { variantConverter } from '../../internal/variant.js';
@@ -12,22 +12,22 @@ import {
   setRovingStop,
 } from '../../internal/roving-tabindex.js';
 
-/** Values accepted by `MinnowTabs.activation`; the first is the default. */
+/** Values accepted by `GsTabs.activation`; the first is the default. */
 export const TABS_ACTIVATIONS = ['automatic', 'manual'] as const;
 
 /** `automatic` (default) or `manual`. */
-export type MinnowTabsActivation = (typeof TABS_ACTIVATIONS)[number];
+export type GsTabsActivation = (typeof TABS_ACTIVATIONS)[number];
 
-/** Values accepted by `MinnowTabs.orientation`; the first is the default. */
+/** Values accepted by `GsTabs.orientation`; the first is the default. */
 export const TABS_ORIENTATIONS = ['horizontal', 'vertical'] as const;
 
 /** `horizontal` (default) or `vertical`. */
-export type MinnowTabsOrientation = (typeof TABS_ORIENTATIONS)[number];
+export type GsTabsOrientation = (typeof TABS_ORIENTATIONS)[number];
 
-/** Detail of `minnow-before-select` and `minnow-select`. */
-export interface MinnowSelectEventDetail {
+/** Detail of `gs-before-select` and `gs-select`. */
+export interface GsSelectEventDetail {
   /** The tab being (or just) selected. */
-  tab: MinnowTab;
+  tab: GsTab;
   /** Its index among the tabs. */
   index: number;
 }
@@ -41,46 +41,46 @@ const warned = { name: false, pairing: false };
  */
 function dispatchSelect(
   host: HTMLElement,
-  type: 'minnow-before-select' | 'minnow-select',
-  detail: MinnowSelectEventDetail,
+  type: 'gs-before-select' | 'gs-select',
+  detail: GsSelectEventDetail,
 ): boolean {
   return host.dispatchEvent(
-    new CustomEvent<MinnowSelectEventDetail>(type, {
+    new CustomEvent<GsSelectEventDetail>(type, {
       detail,
       bubbles: true,
       composed: true,
-      cancelable: type === 'minnow-before-select',
+      cancelable: type === 'gs-before-select',
     }),
   );
 }
 
 /**
  * A set of tabs, each showing its panel. Implements the WAI-ARIA APG Tabs pattern: a tablist of
- * `<minnow-tab>` elements (in the `tab` slot) and their `<minnow-tab-panel>` elements (in the
+ * `<gs-tab>` elements (in the `tab` slot) and their `<gs-tab-panel>` elements (in the
  * default slot), paired by order. Arrow keys move between tabs, and also select in `automatic`
  * activation; the tablist is one Tab stop.
  *
  * @summary Tabs. Spec: src/components/tabs/tabs.spec.md
  *
- * @slot tab - The tabs: `<minnow-tab>` elements, in order.
- * @slot - The panels: `<minnow-tab-panel>` elements, in the same order as their tabs.
+ * @slot tab - The tabs: `<gs-tab>` elements, in order.
+ * @slot - The panels: `<gs-tab-panel>` elements, in the same order as their tabs.
  *
- * @fires {CustomEvent<MinnowSelectEventDetail>} minnow-before-select - The user is about to select a tab. Cancelable: the current tab stays selected. `detail: { tab, index }`.
- * @fires {CustomEvent<MinnowSelectEventDetail>} minnow-select - The user selected a tab; its panel is shown. `detail: { tab, index }`.
+ * @fires {CustomEvent<GsSelectEventDetail>} gs-before-select - The user is about to select a tab. Cancelable: the current tab stays selected. `detail: { tab, index }`.
+ * @fires {CustomEvent<GsSelectEventDetail>} gs-select - The user selected a tab; its panel is shown. `detail: { tab, index }`.
  *
  * @csspart base - Wraps the tablist and the panels.
  * @csspart tablist - The tablist that holds the tabs.
  * @csspart panels - Wraps the panels.
  *
- * @cssprop --minnow-tabs-gap - Space between tabs. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-tabs-bg - The track behind the tabs. Falls back to `--minnow-color-surface-raised`.
- * @cssprop --minnow-tabs-padding - Space between the track's edge and the tabs. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-tabs-radius - The track's corner radius. Falls back to `--minnow-tab-radius` plus `--minnow-tabs-padding`, so the corners are concentric.
- * @cssprop --minnow-tabs-border-width - The track's edge. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-tabs-border-color - The track edge's color. Falls back to `--minnow-color-border-subtle`; `CanvasText` in forced colors.
+ * @cssprop --gs-tabs-gap - Space between tabs. Falls back to `--gs-space-1`.
+ * @cssprop --gs-tabs-bg - The track behind the tabs. Falls back to `--gs-color-surface-raised`.
+ * @cssprop --gs-tabs-padding - Space between the track's edge and the tabs. Falls back to `--gs-space-1`.
+ * @cssprop --gs-tabs-radius - The track's corner radius. Falls back to `--gs-tab-radius` plus `--gs-tabs-padding`, so the corners are concentric.
+ * @cssprop --gs-tabs-border-width - The track's edge. Falls back to `--gs-border-width`.
+ * @cssprop --gs-tabs-border-color - The track edge's color. Falls back to `--gs-color-border-subtle`; `CanvasText` in forced colors.
  */
-@customElement('minnow-tabs')
-export class MinnowTabs extends LitElement {
+@customElement('gs-tabs')
+export class GsTabs extends LitElement {
   static override styles = tabsStyles;
 
   /**
@@ -89,9 +89,9 @@ export class MinnowTabs extends LitElement {
    */
   @property({
     reflect: true,
-    converter: variantConverter('minnow-tabs', TABS_ACTIVATIONS, 'automatic', 'activation'),
+    converter: variantConverter('gs-tabs', TABS_ACTIVATIONS, 'automatic', 'activation'),
   })
-  activation: MinnowTabsActivation = 'automatic';
+  activation: GsTabsActivation = 'automatic';
 
   /**
    * Horizontal or vertical: sets the arrow keys, the layout, and `aria-orientation`. Reflects.
@@ -99,9 +99,9 @@ export class MinnowTabs extends LitElement {
    */
   @property({
     reflect: true,
-    converter: variantConverter('minnow-tabs', TABS_ORIENTATIONS, 'horizontal', 'orientation'),
+    converter: variantConverter('gs-tabs', TABS_ORIENTATIONS, 'horizontal', 'orientation'),
   })
-  orientation: MinnowTabsOrientation = 'horizontal';
+  orientation: GsTabsOrientation = 'horizontal';
 
   /** The tablist's accessible name, when no visible label names it. */
   @property() label?: string;
@@ -115,10 +115,10 @@ export class MinnowTabs extends LitElement {
   }
 
   /** The tabs as of the last sync, to find the neighbor of a removed selected tab. */
-  private lastTabs: MinnowTab[] = [];
+  private lastTabs: GsTab[] = [];
 
   /** The tab that last had focus, so focus can follow when it is removed. */
-  private focusedTab?: MinnowTab;
+  private focusedTab?: GsTab;
 
   /** Watches children being added or removed, and tabs' `selected` and `disabled`. */
   private readonly observer = new MutationObserver((records) => this.handleMutations(records));
@@ -181,14 +181,14 @@ export class MinnowTabs extends LitElement {
     `;
   }
 
-  /** Direct `<minnow-tab>` children, in order. */
-  private get tabs(): MinnowTab[] {
-    return [...this.children].filter((child) => child instanceof MinnowTab);
+  /** Direct `<gs-tab>` children, in order. */
+  private get tabs(): GsTab[] {
+    return [...this.children].filter((child) => child instanceof GsTab);
   }
 
-  /** Direct `<minnow-tab-panel>` children, in order. */
-  private get panels(): MinnowTabPanel[] {
-    return [...this.children].filter((child) => child instanceof MinnowTabPanel);
+  /** Direct `<gs-tab-panel>` children, in order. */
+  private get panels(): GsTabPanel[] {
+    return [...this.children].filter((child) => child instanceof GsTabPanel);
   }
 
   /**
@@ -196,7 +196,7 @@ export class MinnowTabs extends LitElement {
    * the Tab stop. `chosen` is a tab that code or markup just selected, which wins over the
    * others. Silent: code changes fire no events (CLAUDE.md section 6).
    */
-  private sync(chosen?: MinnowTab): void {
+  private sync(chosen?: GsTab): void {
     const tabs = this.tabs;
     const panels = this.panels;
 
@@ -223,7 +223,7 @@ export class MinnowTabs extends LitElement {
     for (const tab of tabs) {
       const on = tab === selected;
       if (tab.selected !== on) tab.selected = on;
-      // Apply states now, so they hold in the same turn (minnow-select listeners see them).
+      // Apply states now, so they hold in the same turn (gs-select listeners see them).
       tab[applyTabState]();
     }
     panels.forEach((panel, i) => panel[showPanel](tabs[i] === selected));
@@ -246,13 +246,13 @@ export class MinnowTabs extends LitElement {
   }
 
   private handleMutations(records: MutationRecord[]): void {
-    let chosen: MinnowTab | undefined;
+    let chosen: GsTab | undefined;
     for (const record of records) {
       const target = record.target;
       if (
         record.type === 'attributes' &&
         record.attributeName === 'selected' &&
-        target instanceof MinnowTab &&
+        target instanceof GsTab &&
         target.parentElement === this &&
         target.selected &&
         record.oldValue === null
@@ -264,22 +264,22 @@ export class MinnowTabs extends LitElement {
   }
 
   /**
-   * Selects `tab` because of a user action: cancelable `minnow-before-select`, then the change,
-   * then `minnow-select` once it has rendered (decision B).
+   * Selects `tab` because of a user action: cancelable `gs-before-select`, then the change,
+   * then `gs-select` once it has rendered (decision B).
    */
-  private userSelect(tab: MinnowTab): void {
+  private userSelect(tab: GsTab): void {
     if (tab.disabled || tab.selected) return;
     const index = this.tabs.indexOf(tab);
-    if (!dispatchSelect(this, 'minnow-before-select', { tab, index })) return;
+    if (!dispatchSelect(this, 'gs-before-select', { tab, index })) return;
     tab.selected = true;
     this.sync(tab);
-    dispatchSelect(this, 'minnow-select', { tab, index });
+    dispatchSelect(this, 'gs-select', { tab, index });
   }
 
   /** The tab an event came from, if it is one of this element's own tabs. */
-  private tabFrom(event: Event): MinnowTab | undefined {
+  private tabFrom(event: Event): GsTab | undefined {
     const tabs = this.tabs;
-    return event.composedPath().find((node): node is MinnowTab => tabs.includes(node as MinnowTab));
+    return event.composedPath().find((node): node is GsTab => tabs.includes(node as GsTab));
   }
 
   /**
@@ -330,7 +330,7 @@ export class MinnowTabs extends LitElement {
   /** Leaving the tablist returns the Tab stop to the selected tab (APG), e.g. in manual mode. */
   private readonly handleFocusOut = (event: FocusEvent): void => {
     const tabs = this.tabs;
-    if (tabs.includes(event.relatedTarget as MinnowTab)) return;
+    if (tabs.includes(event.relatedTarget as GsTab)) return;
     const selected = tabs.find((t) => t.selected);
     if (selected) setRovingStop(tabs, selected);
   };
@@ -349,7 +349,7 @@ export class MinnowTabs extends LitElement {
     if (warned.name || !this.isConnected || this.label || this.labelledby) return;
     warned.name = true;
     console.warn(
-      'minnow-tabs: this tablist has no name. Set label, or labelledby to the ID of a visible ' +
+      'gs-tabs: this tablist has no name. Set label, or labelledby to the ID of a visible ' +
         'heading, so screen readers say what the tabs are for.',
       this,
     );
@@ -359,7 +359,7 @@ export class MinnowTabs extends LitElement {
     if (warned.pairing) return;
     warned.pairing = true;
     console.warn(
-      'minnow-tabs: the number of tabs and panels differs. Tabs and panels are paired by ' +
+      'gs-tabs: the number of tabs and panels differs. Tabs and panels are paired by ' +
         'order; extra ones are left unlinked.',
       this,
     );
@@ -368,10 +368,10 @@ export class MinnowTabs extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-tabs': MinnowTabs;
+    'gs-tabs': GsTabs;
   }
   interface HTMLElementEventMap {
-    'minnow-before-select': CustomEvent<MinnowSelectEventDetail>;
-    'minnow-select': CustomEvent<MinnowSelectEventDetail>;
+    'gs-before-select': CustomEvent<GsSelectEventDetail>;
+    'gs-select': CustomEvent<GsSelectEventDetail>;
   }
 }

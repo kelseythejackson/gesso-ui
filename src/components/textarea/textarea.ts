@@ -14,24 +14,24 @@ import {
   TextFieldMixin,
 } from '../../internal/text-field.js';
 import { FIELD_VARIANTS, variantConverter } from '../../internal/variant.js';
-import type { MinnowFieldVariant } from '../../internal/variant.js';
+import type { GsFieldVariant } from '../../internal/variant.js';
 import { styles } from './textarea.styles.js';
 
-export type { MinnowFieldVariant } from '../../internal/variant.js';
+export type { GsFieldVariant } from '../../internal/variant.js';
 
 /** How the field sizes itself (decision C). */
-export type MinnowTextareaResize = 'auto' | 'vertical' | 'none';
+export type GsTextareaResize = 'auto' | 'vertical' | 'none';
 
-const RESIZES: readonly MinnowTextareaResize[] = ['auto', 'vertical', 'none'];
+const RESIZES: readonly GsTextareaResize[] = ['auto', 'vertical', 'none'];
 
 /** Unknown values read back as `auto`, the default. */
-function toResize(value: unknown): MinnowTextareaResize {
-  const resize = (typeof value === 'string' ? value.toLowerCase() : '') as MinnowTextareaResize;
+function toResize(value: unknown): GsTextareaResize {
+  const resize = (typeof value === 'string' ? value.toLowerCase() : '') as GsTextareaResize;
   return RESIZES.includes(resize) ? resize : 'auto';
 }
 
 /** The count's text in its three forms (decision B), as `countFormatter` returns it. */
-export interface MinnowTextareaCountText {
+export interface GsTextareaCountText {
   /** Shown under the field ("120 / 500"). */
   visible: string;
   /** Part of the field's description, read on focus ("120 of 500 characters"). */
@@ -41,17 +41,17 @@ export interface MinnowTextareaCountText {
 }
 
 /** Overrides the count's text for one field (decision G). `left` is `max - count`. */
-export type MinnowTextareaCountFormatter = (
+export type GsTextareaCountFormatter = (
   count: number,
   max: number,
   left: number,
-) => MinnowTextareaCountText;
+) => GsTextareaCountText;
 
 /**
  * Package-internal test hook: speaks the pending count announcement at once (as Combobox's
  * `statusTick`), so tests don't wait for the pause.
  */
-export const statusTick = Symbol('minnow.textarea.statusTick');
+export const statusTick = Symbol('gesso.textarea.statusTick');
 
 /** How long typing must pause before the count is announced (decision B; Combobox's delay). */
 export const STATUS_DELAY = 1000;
@@ -124,7 +124,7 @@ const FORWARDED = ['inputmode', 'enterkeyhint', 'spellcheck', 'autocapitalize', 
  * @attr {string} error - Error message shown under the field and read with it; the form won't submit while it is set.
  * @attr {'outlined' | 'filled' | 'underlined'} variant - The field's look: `outlined` (default, a full border), `filled` (a raised background with a bottom edge), or `underlined` (a bottom edge only). Appearance only. Other values read as `outlined`.
  * @prop {HTMLFormElement | null} form - The owning form, or `null`.
- * @prop {(count: number, max: number, left: number) => MinnowTextareaCountText} countFormatter - The count's text: `{ visible, described, announced }`. Default: "120 / 500", then the locale's `characterCount` ("120 of 500 characters" in English) and `charactersLeft` ("20 characters left") terms.
+ * @prop {(count: number, max: number, left: number) => GsTextareaCountText} countFormatter - The count's text: `{ visible, described, announced }`. Default: "120 / 500", then the locale's `characterCount` ("120 of 500 characters" in English) and `charactersLeft` ("20 characters left") terms.
  *
  * @fires {Event} change - The user committed a new value: left the field after an edit. Native-shaped `Event` (bubbles, not composed).
  * @fires {Event} input - The value changed as the user typed (passes through from the inner textarea).
@@ -141,40 +141,40 @@ const FORWARDED = ['inputmode', 'enterkeyhint', 'spellcheck', 'autocapitalize', 
  * @csspart error - The error message with its icon; shown only while there is an error.
  * @csspart error-icon - The error's icon, so the error is not shown by color alone.
  *
- * @cssprop --minnow-textarea-bg - Field background. Falls back to `--minnow-color-surface`.
- * @cssprop --minnow-textarea-fg - Typed text and label. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-textarea-placeholder-fg - Placeholder text. Falls back to `--minnow-color-text-subtle`.
- * @cssprop --minnow-textarea-border-color - Field edge (3:1 against the page). Falls back to `--minnow-color-border`.
- * @cssprop --minnow-textarea-border-color-hover - Field edge on hover. Falls back to `--minnow-color-action-bg`.
- * @cssprop --minnow-textarea-border-color-invalid - Field edge while an error is shown. Falls back to `--minnow-color-danger-border`.
- * @cssprop --minnow-textarea-border-width - Field edge width. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-textarea-radius - Field corners. Falls back to `--minnow-radius-control`.
- * @cssprop --minnow-textarea-padding-inline - Field inline padding. Falls back to `--minnow-space-3`.
- * @cssprop --minnow-textarea-padding-block - Field block padding. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-textarea-gap - Space between label, field, hint, count, and error. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-textarea-min-size - Minimum field height and button size. The field falls back to `--minnow-size-control-min` (40px), its buttons to `--minnow-target-size-min` (24 × 24).
- * @cssprop --minnow-textarea-font-size - Typed text; never below 16px. Falls back to `--minnow-font-size-md`.
- * @cssprop --minnow-textarea-icon-size - Error icon. Falls back to `--minnow-control-size`.
- * @cssprop --minnow-textarea-hint-fg - Hint text and adornments. Falls back to `--minnow-color-text-subtle`.
- * @cssprop --minnow-textarea-error-fg - Error text and icon. Falls back to `--minnow-color-danger-icon`.
- * @cssprop --minnow-textarea-bg-disabled - Disabled field background. Falls back to `--minnow-color-disabled-bg`.
- * @cssprop --minnow-textarea-fg-disabled - Disabled text and edge. Falls back to `--minnow-color-disabled-fg`.
- * @cssprop --minnow-textarea-bg-readonly - Read-only field background. Falls back to `--minnow-color-surface-raised`.
- * @cssprop --minnow-textarea-filled-bg - `variant="filled"`: field background. Falls back to `--minnow-color-surface-raised`.
- * @cssprop --minnow-textarea-underline-width - `variant="filled"` and `"underlined"`: width of the bottom edge. Falls back to `--minnow-border-width-strong`.
- * @cssprop --minnow-textarea-count-fg - The count. Falls back to `--minnow-color-text-subtle`.
- * @cssprop --minnow-textarea-count-fg-limit - The count at the limit. Falls back to `--minnow-color-danger-icon`.
- * @cssprop --minnow-textarea-max-block-size - `resize="auto"`: a height cap in length units, for when `max-rows` isn't set (`max-rows` wins). Falls back to `none`.
- * @cssprop --minnow-textarea-count-font-size - The count's text size. Falls back to `--minnow-type-body-sm-font-size`.
- * @cssprop --minnow-textarea-count-line-height - The count's line height. Falls back to `--minnow-type-body-sm-line-height`.
- * @cssprop --minnow-textarea-count-font-weight - The count's weight. Falls back to `--minnow-type-body-sm-font-weight`.
- * @cssprop --minnow-textarea-count-letter-spacing - The count's letter spacing. Falls back to `--minnow-type-body-sm-letter-spacing`.
- * @cssprop --minnow-textarea-focus-ring-color - Focus ring color. Falls back to `--minnow-focus-ring-color`.
- * @cssprop --minnow-textarea-focus-ring-width - Focus ring width. Falls back to `--minnow-focus-ring-width`.
- * @cssprop --minnow-textarea-focus-ring-offset - Focus ring offset. Falls back to `--minnow-focus-ring-offset`.
+ * @cssprop --gs-textarea-bg - Field background. Falls back to `--gs-color-surface`.
+ * @cssprop --gs-textarea-fg - Typed text and label. Falls back to `--gs-color-text`.
+ * @cssprop --gs-textarea-placeholder-fg - Placeholder text. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --gs-textarea-border-color - Field edge (3:1 against the page). Falls back to `--gs-color-border`.
+ * @cssprop --gs-textarea-border-color-hover - Field edge on hover. Falls back to `--gs-color-action-bg`.
+ * @cssprop --gs-textarea-border-color-invalid - Field edge while an error is shown. Falls back to `--gs-color-danger-border`.
+ * @cssprop --gs-textarea-border-width - Field edge width. Falls back to `--gs-border-width`.
+ * @cssprop --gs-textarea-radius - Field corners. Falls back to `--gs-radius-control`.
+ * @cssprop --gs-textarea-padding-inline - Field inline padding. Falls back to `--gs-space-3`.
+ * @cssprop --gs-textarea-padding-block - Field block padding. Falls back to `--gs-space-2`.
+ * @cssprop --gs-textarea-gap - Space between label, field, hint, count, and error. Falls back to `--gs-space-2`.
+ * @cssprop --gs-textarea-min-size - Minimum field height and button size. The field falls back to `--gs-size-control-min` (40px), its buttons to `--gs-target-size-min` (24 × 24).
+ * @cssprop --gs-textarea-font-size - Typed text; never below 16px. Falls back to `--gs-font-size-md`.
+ * @cssprop --gs-textarea-icon-size - Error icon. Falls back to `--gs-control-size`.
+ * @cssprop --gs-textarea-hint-fg - Hint text and adornments. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --gs-textarea-error-fg - Error text and icon. Falls back to `--gs-color-danger-icon`.
+ * @cssprop --gs-textarea-bg-disabled - Disabled field background. Falls back to `--gs-color-disabled-bg`.
+ * @cssprop --gs-textarea-fg-disabled - Disabled text and edge. Falls back to `--gs-color-disabled-fg`.
+ * @cssprop --gs-textarea-bg-readonly - Read-only field background. Falls back to `--gs-color-surface-raised`.
+ * @cssprop --gs-textarea-filled-bg - `variant="filled"`: field background. Falls back to `--gs-color-surface-raised`.
+ * @cssprop --gs-textarea-underline-width - `variant="filled"` and `"underlined"`: width of the bottom edge. Falls back to `--gs-border-width-strong`.
+ * @cssprop --gs-textarea-count-fg - The count. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --gs-textarea-count-fg-limit - The count at the limit. Falls back to `--gs-color-danger-icon`.
+ * @cssprop --gs-textarea-max-block-size - `resize="auto"`: a height cap in length units, for when `max-rows` isn't set (`max-rows` wins). Falls back to `none`.
+ * @cssprop --gs-textarea-count-font-size - The count's text size. Falls back to `--gs-type-body-sm-font-size`.
+ * @cssprop --gs-textarea-count-line-height - The count's line height. Falls back to `--gs-type-body-sm-line-height`.
+ * @cssprop --gs-textarea-count-font-weight - The count's weight. Falls back to `--gs-type-body-sm-font-weight`.
+ * @cssprop --gs-textarea-count-letter-spacing - The count's letter spacing. Falls back to `--gs-type-body-sm-letter-spacing`.
+ * @cssprop --gs-textarea-focus-ring-color - Focus ring color. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --gs-textarea-focus-ring-width - Focus ring width. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --gs-textarea-focus-ring-offset - Focus ring offset. Falls back to `--gs-focus-ring-offset`.
  */
-@customElement('minnow-textarea')
-export class MinnowTextarea extends TextFieldMixin(FormControlMixin(LitElement)) {
+@customElement('gs-textarea')
+export class GsTextarea extends TextFieldMixin(FormControlMixin(LitElement)) {
   static override styles = styles;
 
   /** Focus goes to the inner native textarea: one tab stop, no host `tabindex`. */
@@ -214,14 +214,14 @@ export class MinnowTextarea extends TextFieldMixin(FormControlMixin(LitElement))
   @property({ attribute: 'max-rows', converter: maxRowsConverter, reflect: true })
   maxRows?: number;
 
-  private resizeValue: MinnowTextareaResize = 'auto';
+  private resizeValue: GsTextareaResize = 'auto';
 
   /** `auto` (default) grows with the content, `vertical` adds a handle, `none` is fixed (C). */
   @property({ reflect: true })
-  get resize(): MinnowTextareaResize {
+  get resize(): GsTextareaResize {
     return this.resizeValue;
   }
-  set resize(value: MinnowTextareaResize) {
+  set resize(value: GsTextareaResize) {
     const old = this.resizeValue;
     this.resizeValue = toResize(value);
     this.requestUpdate('resize', old);
@@ -234,7 +234,7 @@ export class MinnowTextarea extends TextFieldMixin(FormControlMixin(LitElement))
    * Overrides the count's text for this field (decision G). Unset, the count uses the locale's
    * `characterCount` and `charactersLeft` terms ("120 of 500 characters", "20 characters left").
    */
-  @property({ attribute: false }) countFormatter?: MinnowTextareaCountFormatter;
+  @property({ attribute: false }) countFormatter?: GsTextareaCountFormatter;
 
   /**
    * The field's look: `outlined` (default), `filled`, or `underlined`. Appearance only. Reflects.
@@ -242,9 +242,9 @@ export class MinnowTextarea extends TextFieldMixin(FormControlMixin(LitElement))
    */
   @property({
     reflect: true,
-    converter: variantConverter('minnow-textarea', FIELD_VARIANTS, 'outlined'),
+    converter: variantConverter('gs-textarea', FIELD_VARIANTS, 'outlined'),
   })
-  variant: MinnowFieldVariant = 'outlined';
+  variant: GsFieldVariant = 'outlined';
 
   /** Built-in text in the element's language (docs/localization.spec.md). */
   private readonly localize = new LocalizeController(this);
@@ -282,7 +282,7 @@ export class MinnowTextarea extends TextFieldMixin(FormControlMixin(LitElement))
   }
 
   /** The count's three texts (decision B): `countFormatter`, else "120 / 500" and the terms. */
-  private countText(): MinnowTextareaCountText {
+  private countText(): GsTextareaCountText {
     const count = this.value.length;
     const max = this.maxLength;
     const left = Math.max(0, max - count);
@@ -294,7 +294,7 @@ export class MinnowTextarea extends TextFieldMixin(FormControlMixin(LitElement))
     };
   }
 
-  /** @internal The element a `<minnow-tooltip>` describes (description controller). */
+  /** @internal The element a `<gs-tooltip>` describes (description controller). */
   [ariaTarget](): Element | null {
     return this.textarea;
   }
@@ -519,6 +519,6 @@ export class MinnowTextarea extends TextFieldMixin(FormControlMixin(LitElement))
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-textarea': MinnowTextarea;
+    'gs-textarea': GsTextarea;
   }
 }

@@ -3,8 +3,8 @@ import { customElement, property } from 'lit/decorators.js';
 import { LocalizeController } from '../../internal/localize.js';
 import { styles } from './link.styles.js';
 
-/** Values accepted by `MinnowLink.current` (decision C): `aria-current`'s tokens, plus `auto`. */
-export type MinnowLinkCurrent = 'page' | 'step' | 'location' | 'date' | 'time' | 'true' | 'auto';
+/** Values accepted by `GsLink.current` (decision C): `aria-current`'s tokens, plus `auto`. */
+export type GsLinkCurrent = 'page' | 'step' | 'location' | 'date' | 'time' | 'true' | 'auto';
 
 /** `aria-current`'s tokens that `current` passes on as they are. */
 const CURRENT_TOKENS = new Set(['page', 'step', 'location', 'date', 'time', 'true']);
@@ -61,13 +61,13 @@ function iconPaths(icon: HintKind): SVGPathElement[] {
 /**
  * The hint span appended to the `<a>` (decision D). Styled through CSSOM properties, not a
  * stylesheet: the visually hidden text must win over any author rule (as the
- * `mn-visually-hidden` utility does with `!important`), inline styles do, and writing them
+ * `gs-visually-hidden` utility does with `!important`), inline styles do, and writing them
  * through `element.style` is allowed under a Content Security Policy that blocks `style`
- * attributes. The icon reads its size from `--minnow-link-icon-size`.
+ * attributes. The icon reads its size from `--gs-link-icon-size`.
  */
 function createHint(): HTMLElement {
   const hint = document.createElement('span');
-  hint.dataset.minnowLinkHint = '';
+  hint.dataset.gsLinkHint = '';
   hint.style.whiteSpace = 'nowrap';
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('aria-hidden', 'true');
@@ -80,13 +80,13 @@ function createHint(): HTMLElement {
   svg.setAttribute('stroke-linejoin', 'round');
   Object.assign(svg.style, {
     display: 'inline-block',
-    inlineSize: 'var(--minnow-link-icon-size, var(--minnow-size-icon-inline))',
-    blockSize: 'var(--minnow-link-icon-size, var(--minnow-size-icon-inline))',
-    marginInlineStart: 'var(--minnow-link-icon-gap, var(--minnow-space-icon-inline))',
+    inlineSize: 'var(--gs-link-icon-size, var(--gs-size-icon-inline))',
+    blockSize: 'var(--gs-link-icon-size, var(--gs-size-icon-inline))',
+    marginInlineStart: 'var(--gs-link-icon-gap, var(--gs-space-icon-inline))',
   });
   const text = document.createElement('span');
-  text.dataset.minnowLinkHintText = '';
-  // The visually hidden technique (1px box, clipped), as the mn-visually-hidden utility.
+  text.dataset.gsLinkHintText = '';
+  // The visually hidden technique (1px box, clipped), as the gs-visually-hidden utility.
   Object.assign(text.style, {
     position: 'absolute',
     inlineSize: '1px',
@@ -108,10 +108,7 @@ const warned = { noLink: false };
 function warnNoLink(el: HTMLElement): void {
   if (warned.noLink) return;
   warned.noLink = true;
-  console.warn(
-    '<minnow-link> needs exactly one <a href> child; it adds nothing to anything else.',
-    el,
-  );
+  console.warn('<gs-link> needs exactly one <a href> child; it adds nothing to anything else.', el);
 }
 
 /**
@@ -134,25 +131,25 @@ function warnNoLink(el: HTMLElement): void {
  *
  * @csspart base - The inline wrapper around the link.
  *
- * @cssprop --minnow-link-color - Link text and underline; LinkText in forced colors. Falls back to `--minnow-color-link`.
- * @cssprop --minnow-link-color-visited - Visited links (color only); VisitedText in forced colors. Falls back to `--minnow-color-link-visited`.
- * @cssprop --minnow-link-color-hover - Hovered links. Falls back to `--minnow-color-link`.
- * @cssprop --minnow-link-color-current - The current page's link; LinkText in forced colors. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-link-underline-thickness - The underline. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-link-underline-thickness-hover - The underline on hover. Falls back to `--minnow-focus-ring-width`.
- * @cssprop --minnow-link-underline-offset - The underline's distance from the text. Falls back to `--minnow-space-1`.
- * @cssprop --minnow-link-icon-size - The new-tab, external, and download icons. Falls back to `--minnow-size-icon-inline` (0.875em).
- * @cssprop --minnow-link-icon-gap - The space before the icon. Falls back to `--minnow-space-icon-inline` (0.25em).
- * @cssprop --minnow-link-focus-ring-color - Keyboard focus; CanvasText in forced colors. Falls back to `--minnow-focus-ring-color`.
- * @cssprop --minnow-link-focus-ring-width - Its width. Falls back to `--minnow-focus-ring-width`.
- * @cssprop --minnow-link-focus-ring-offset - Its offset. Falls back to `--minnow-focus-ring-offset`.
+ * @cssprop --gs-link-color - Link text and underline; LinkText in forced colors. Falls back to `--gs-color-link`.
+ * @cssprop --gs-link-color-visited - Visited links (color only); VisitedText in forced colors. Falls back to `--gs-color-link-visited`.
+ * @cssprop --gs-link-color-hover - Hovered links. Falls back to `--gs-color-link`.
+ * @cssprop --gs-link-color-current - The current page's link; LinkText in forced colors. Falls back to `--gs-color-text`.
+ * @cssprop --gs-link-underline-thickness - The underline. Falls back to `--gs-border-width`.
+ * @cssprop --gs-link-underline-thickness-hover - The underline on hover. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --gs-link-underline-offset - The underline's distance from the text. Falls back to `--gs-space-1`.
+ * @cssprop --gs-link-icon-size - The new-tab, external, and download icons. Falls back to `--gs-size-icon-inline` (0.875em).
+ * @cssprop --gs-link-icon-gap - The space before the icon. Falls back to `--gs-space-icon-inline` (0.25em).
+ * @cssprop --gs-link-focus-ring-color - Keyboard focus; CanvasText in forced colors. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --gs-link-focus-ring-width - Its width. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --gs-link-focus-ring-offset - Its offset. Falls back to `--gs-focus-ring-offset`.
  */
-@customElement('minnow-link')
-export class MinnowLink extends LitElement {
+@customElement('gs-link')
+export class GsLink extends LitElement {
   static override styles = styles;
 
   /** Sets `aria-current` on the link; `auto` sets `page` when the URL matches (decision C). */
-  @property({ reflect: true }) current?: MinnowLinkCurrent;
+  @property({ reflect: true }) current?: GsLinkCurrent;
 
   /** The link goes to another site (decision C). */
   @property({ type: Boolean, reflect: true }) external = false;
@@ -185,10 +182,10 @@ export class MinnowLink extends LitElement {
     this.sync();
   }
 
-  /** The `<a>` Minnow last wrote to, so its writes can be taken back when it changes. */
+  /** The `<a>` Gesso last wrote to, so its writes can be taken back when it changes. */
   private written: HTMLAnchorElement | null = null;
 
-  /** Whether `aria-current` on `written` is Minnow's (an author's own value is left alone). */
+  /** Whether `aria-current` on `written` is Gesso's (an author's own value is left alone). */
   private wroteCurrent = false;
 
   /** The link's children or the `<a>`'s attributes changed: sync again. */
@@ -272,7 +269,7 @@ export class MinnowLink extends LitElement {
             ? `${this.downloadLabel ?? this.localize.term('download')} (${this.fileInfo})`
             : (this.downloadLabel ?? this.localize.term('download')),
     );
-    let hint = a.querySelector<HTMLElement>(':scope > [data-minnow-link-hint]');
+    let hint = a.querySelector<HTMLElement>(':scope > [data-gs-link-hint]');
     if (texts.length === 0) {
       hint?.remove();
       return;
@@ -295,16 +292,16 @@ export class MinnowLink extends LitElement {
     const mirror = icon !== 'download' && getComputedStyle(a).direction === 'rtl';
     const transform = mirror ? 'scaleX(-1)' : '';
     if (svg.style.transform !== transform) svg.style.transform = transform;
-    const text = hint.querySelector<HTMLElement>('[data-minnow-link-hint-text]')!;
+    const text = hint.querySelector<HTMLElement>('[data-gs-link-hint-text]')!;
     const words = ` ${texts.join(' ')}`;
     if (text.textContent !== words) text.textContent = words;
   }
 
-  /** Takes back Minnow's writes from the `<a>` it last wrote to. */
+  /** Takes back Gesso's writes from the `<a>` it last wrote to. */
   private release(): void {
     const a = this.written;
     if (!a) return;
-    a.querySelector(':scope > [data-minnow-link-hint]')?.remove();
+    a.querySelector(':scope > [data-gs-link-hint]')?.remove();
     if (this.wroteCurrent) a.removeAttribute('aria-current');
     this.wroteCurrent = false;
     this.written = null;
@@ -317,6 +314,6 @@ export class MinnowLink extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-link': MinnowLink;
+    'gs-link': GsLink;
   }
 }

@@ -5,20 +5,20 @@ import { syncScrollStop } from '../../internal/scroll-region.js';
 import { cellStyles, styles } from './table.styles.js';
 
 /** A sort direction (decision E); `none` when no column is sorted. */
-export type MinnowTableSortDirection = 'ascending' | 'descending' | 'none';
+export type GsTableSortDirection = 'ascending' | 'descending' | 'none';
 
-/** Detail of `minnow-before-sort` and `minnow-sort` (decision D). */
-export interface MinnowTableSortEventDetail {
+/** Detail of `gs-before-sort` and `gs-sort` (decision D). */
+export interface GsTableSortEventDetail {
   /** The sorted column: its header cell's index in the header row. */
   column: number;
   /** The header cell of that column. */
   header: HTMLTableCellElement;
   /** The direction being applied. */
-  direction: Exclude<MinnowTableSortDirection, 'none'>;
+  direction: Exclude<GsTableSortDirection, 'none'>;
 }
 
 /** The direction icons (decision C): different shapes, in `currentColor`, never in the name. */
-const ICONS: Record<MinnowTableSortDirection, string> = {
+const ICONS: Record<GsTableSortDirection, string> = {
   ascending:
     '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3"/><path d="M4 7l4-4 4 4"/></svg>',
   descending:
@@ -81,18 +81,18 @@ function sortNumber(value: string): number | null {
   return Number.isNaN(n) ? null : n;
 }
 
-/** Dispatches `minnow-before-sort` (cancelable) or `minnow-sort`. A module function, as the others. */
+/** Dispatches `gs-before-sort` (cancelable) or `gs-sort`. A module function, as the others. */
 function dispatchSort(
   host: HTMLElement,
-  type: 'minnow-before-sort' | 'minnow-sort',
-  detail: MinnowTableSortEventDetail,
+  type: 'gs-before-sort' | 'gs-sort',
+  detail: GsTableSortEventDetail,
 ): boolean {
   return host.dispatchEvent(
-    new CustomEvent<MinnowTableSortEventDetail>(type, {
+    new CustomEvent<GsTableSortEventDetail>(type, {
       detail,
       bubbles: true,
       composed: true,
-      cancelable: type === 'minnow-before-sort',
+      cancelable: type === 'gs-before-sort',
     }),
   );
 }
@@ -123,31 +123,31 @@ function deepActiveElement(): Element | null {
  * @prop {(header: string, direction: 'ascending' | 'descending') => string} sortFormatter - The words of the status after a user sort. Default: the locale's `sortedBy` term ("Sorted by Age, ascending" in English).
  * @prop {HTMLTableElement | null} table - The slotted table. Read-only.
  *
- * @fires {CustomEvent<MinnowTableSortEventDetail>} minnow-before-sort - The user asked to sort a column, before anything changes. Cancelable: cancel it to sort the data yourself, then call `sort()`. `detail: { column, header, direction }`.
- * @fires {CustomEvent<MinnowTableSortEventDetail>} minnow-sort - The rows were sorted and `aria-sort` set, after a user sort. `detail: { column, header, direction }`.
+ * @fires {CustomEvent<GsTableSortEventDetail>} gs-before-sort - The user asked to sort a column, before anything changes. Cancelable: cancel it to sort the data yourself, then call `sort()`. `detail: { column, header, direction }`.
+ * @fires {CustomEvent<GsTableSortEventDetail>} gs-sort - The rows were sorted and `aria-sort` set, after a user sort. `detail: { column, header, direction }`.
  *
- * @cssprop --minnow-table-fg - Cell text. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-table-bg - Table background. Falls back to `--minnow-color-surface`.
- * @cssprop --minnow-table-header-fg - Header text. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-table-header-bg - Header cells; Canvas in forced colors. Falls back to `--minnow-color-surface-raised`.
- * @cssprop --minnow-table-stripe-bg - Every other body row with `striped`. Falls back to `--minnow-color-surface-raised`.
- * @cssprop --minnow-table-caption-fg - The caption. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-table-border-color - Row and header borders; CanvasText in forced colors. Falls back to `--minnow-color-border-subtle`.
- * @cssprop --minnow-table-border-width - Those borders. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-table-cell-padding-block - Cell padding. Falls back to `--minnow-space-2` (`--minnow-space-1` with `compact`).
- * @cssprop --minnow-table-cell-padding-inline - Cell padding. Falls back to `--minnow-space-3` (`--minnow-space-2` with `compact`).
- * @cssprop --minnow-table-max-block-size - The container's height with `sticky-header`. Falls back to `--minnow-size-table` (24rem).
- * @cssprop --minnow-table-radius - The container's corners. Falls back to `--minnow-radius-control`.
- * @cssprop --minnow-table-sort-icon-size - The sort direction icon. Falls back to `--minnow-control-size`.
- * @cssprop --minnow-table-focus-ring-color - The container's and the sort buttons' focus ring. Falls back to `--minnow-focus-ring-color`.
- * @cssprop --minnow-table-focus-ring-width - Its width. Falls back to `--minnow-focus-ring-width`.
- * @cssprop --minnow-table-focus-ring-offset - The container's ring offset. Falls back to `--minnow-focus-ring-offset`.
+ * @cssprop --gs-table-fg - Cell text. Falls back to `--gs-color-text`.
+ * @cssprop --gs-table-bg - Table background. Falls back to `--gs-color-surface`.
+ * @cssprop --gs-table-header-fg - Header text. Falls back to `--gs-color-text`.
+ * @cssprop --gs-table-header-bg - Header cells; Canvas in forced colors. Falls back to `--gs-color-surface-raised`.
+ * @cssprop --gs-table-stripe-bg - Every other body row with `striped`. Falls back to `--gs-color-surface-raised`.
+ * @cssprop --gs-table-caption-fg - The caption. Falls back to `--gs-color-text`.
+ * @cssprop --gs-table-border-color - Row and header borders; CanvasText in forced colors. Falls back to `--gs-color-border-subtle`.
+ * @cssprop --gs-table-border-width - Those borders. Falls back to `--gs-border-width`.
+ * @cssprop --gs-table-cell-padding-block - Cell padding. Falls back to `--gs-space-2` (`--gs-space-1` with `compact`).
+ * @cssprop --gs-table-cell-padding-inline - Cell padding. Falls back to `--gs-space-3` (`--gs-space-2` with `compact`).
+ * @cssprop --gs-table-max-block-size - The container's height with `sticky-header`. Falls back to `--gs-size-table` (24rem).
+ * @cssprop --gs-table-radius - The container's corners. Falls back to `--gs-radius-control`.
+ * @cssprop --gs-table-sort-icon-size - The sort direction icon. Falls back to `--gs-control-size`.
+ * @cssprop --gs-table-focus-ring-color - The container's and the sort buttons' focus ring. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --gs-table-focus-ring-width - Its width. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --gs-table-focus-ring-offset - The container's ring offset. Falls back to `--gs-focus-ring-offset`.
  *
  * @csspart scroller - The scroll container: draws the focus ring and is a named region while it scrolls with nothing focusable inside.
  * @csspart status - The visually hidden sort status.
  */
-@customElement('minnow-table')
-export class MinnowTable extends LitElement {
+@customElement('gs-table')
+export class GsTable extends LitElement {
   static override styles = styles;
 
   /** Zebra rows (decision J). */
@@ -162,7 +162,7 @@ export class MinnowTable extends LitElement {
   /** The status words after a user sort (decision F). */
   @property({ attribute: false }) sortFormatter?: (
     header: string,
-    direction: Exclude<MinnowTableSortDirection, 'none'>,
+    direction: Exclude<GsTableSortDirection, 'none'>,
   ) => string;
 
   /** Built-in text in the element's language (docs/localization.spec.md). */
@@ -170,7 +170,7 @@ export class MinnowTable extends LitElement {
 
   /** The sorted column's index in the header row, or -1. Set by sorting (Stage 5). */
   private sortedColumn = -1;
-  private sortedDirection: MinnowTableSortDirection = 'none';
+  private sortedDirection: GsTableSortDirection = 'none';
 
   /** Set once the sort state comes from code or a user, so markup's `aria-sort` no longer applies. */
   private sortTouched = false;
@@ -191,7 +191,7 @@ export class MinnowTable extends LitElement {
   }
 
   /** The sort direction, or `'none'`. */
-  get sortDirection(): MinnowTableSortDirection {
+  get sortDirection(): GsTableSortDirection {
     return this.sortedDirection;
   }
 
@@ -205,7 +205,7 @@ export class MinnowTable extends LitElement {
    * `aria-sort`, without events (decision K). A page that sorts its own data calls it afterwards so
    * the headers follow; the rows, already in order, stay put (the sort is stable).
    */
-  sort(column: number, direction: Exclude<MinnowTableSortDirection, 'none'> = 'ascending'): void {
+  sort(column: number, direction: Exclude<GsTableSortDirection, 'none'> = 'ascending'): void {
     this.sortTouched = true;
     this.sortedColumn = column;
     this.sortedDirection = direction;
@@ -233,7 +233,7 @@ export class MinnowTable extends LitElement {
    * both directions; the sort is stable. Rows move with `moveBefore()` where it exists, which
    * keeps focus inside them; otherwise focus lost from a moved row is put back (decision M).
    */
-  private sortRows(column: number, direction: Exclude<MinnowTableSortDirection, 'none'>): void {
+  private sortRows(column: number, direction: Exclude<GsTableSortDirection, 'none'>): void {
     const table = this.table;
     if (!table) return;
     const header = headerRow(table)?.cells[column];
@@ -246,7 +246,7 @@ export class MinnowTable extends LitElement {
       if (rows.some((row) => [...row.cells].some((cell) => cell.rowSpan > 1))) {
         warnOnce(
           'rowspan',
-          'minnow-table: a <tbody> with a cell spanning rows (rowspan) is not sorted.',
+          'gs-table: a <tbody> with a cell spanning rows (rowspan) is not sorted.',
         );
         continue;
       }
@@ -289,11 +289,11 @@ export class MinnowTable extends LitElement {
 
   /**
    * A sort button was activated (click, or Enter / Space on it): the first activation sorts
-   * ascending, the next toggles (decision E). `minnow-before-sort` may cancel; otherwise the rows
-   * are sorted, `aria-sort` set, `minnow-sort` fired, and the status spoken (decision F).
+   * ascending, the next toggles (decision E). `gs-before-sort` may cancel; otherwise the rows
+   * are sorted, `aria-sort` set, `gs-sort` fired, and the status spoken (decision F).
    */
   private readonly handleClick = (event: MouseEvent): void => {
-    const button = (event.target as Element).closest?.('button.mn-table-sort');
+    const button = (event.target as Element).closest?.('button.gs-table-sort');
     if (!button) return;
     const th = button.parentElement as HTMLTableCellElement | null;
     if (!th || !this.sortableHeaders.includes(th)) return;
@@ -302,10 +302,10 @@ export class MinnowTable extends LitElement {
       this.sortedColumn === column && this.sortedDirection === 'ascending'
         ? 'descending'
         : 'ascending';
-    const detail: MinnowTableSortEventDetail = { column, header: th, direction };
-    if (!dispatchSort(this, 'minnow-before-sort', detail)) return;
+    const detail: GsTableSortEventDetail = { column, header: th, direction };
+    if (!dispatchSort(this, 'gs-before-sort', detail)) return;
     this.sort(column, direction);
-    dispatchSort(this, 'minnow-sort', detail);
+    dispatchSort(this, 'gs-sort', detail);
     const header = th.textContent?.trim() ?? '';
     this.announce(
       this.sortFormatter
@@ -375,7 +375,7 @@ export class MinnowTable extends LitElement {
       if (scroller) this.resizeObserver?.observe(scroller);
     }
     if (!table) {
-      warnOnce('no-table', 'minnow-table: put one native <table> inside <minnow-table>.');
+      warnOnce('no-table', 'gs-table: put one native <table> inside <gs-table>.');
     } else if (
       !table.caption &&
       !table.hasAttribute('aria-label') &&
@@ -383,7 +383,7 @@ export class MinnowTable extends LitElement {
     ) {
       warnOnce(
         'no-name',
-        'minnow-table: give the table a <caption> (or aria-label / aria-labelledby) so it has a name.',
+        'gs-table: give the table a <caption> (or aria-label / aria-labelledby) so it has a name.',
       );
     }
     this.readMarkupSort();
@@ -399,7 +399,7 @@ export class MinnowTable extends LitElement {
     );
     if (!th) return;
     this.sortedColumn = th.cellIndex;
-    this.sortedDirection = th.getAttribute('aria-sort') as MinnowTableSortDirection;
+    this.sortedDirection = th.getAttribute('aria-sort') as GsTableSortDirection;
   }
 
   /**
@@ -409,21 +409,21 @@ export class MinnowTable extends LitElement {
    */
   private syncHeaders(): void {
     for (const th of this.sortableHeaders) {
-      let button = th.querySelector<HTMLButtonElement>(':scope > button.mn-table-sort');
+      let button = th.querySelector<HTMLButtonElement>(':scope > button.gs-table-sort');
       if (!button) {
         button = document.createElement('button');
         button.type = 'button';
-        button.className = 'mn-table-sort';
+        button.className = 'gs-table-sort';
         button.append(...th.childNodes);
         const icon = document.createElement('span');
-        icon.className = 'mn-table-sort-icon';
+        icon.className = 'gs-table-sort-icon';
         icon.setAttribute('aria-hidden', 'true');
         button.append(icon);
         th.append(button);
       }
       const sorted = th.cellIndex === this.sortedColumn && this.sortedDirection !== 'none';
-      const state: MinnowTableSortDirection = sorted ? this.sortedDirection : 'none';
-      const icon = button.querySelector<HTMLElement>(':scope > .mn-table-sort-icon');
+      const state: GsTableSortDirection = sorted ? this.sortedDirection : 'none';
+      const icon = button.querySelector<HTMLElement>(':scope > .gs-table-sort-icon');
       if (icon && icon.dataset.state !== state) {
         icon.dataset.state = state;
         icon.innerHTML = ICONS[state];
@@ -484,10 +484,10 @@ export class MinnowTable extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-table': MinnowTable;
+    'gs-table': GsTable;
   }
   interface HTMLElementEventMap {
-    'minnow-before-sort': CustomEvent<MinnowTableSortEventDetail>;
-    'minnow-sort': CustomEvent<MinnowTableSortEventDetail>;
+    'gs-before-sort': CustomEvent<GsTableSortEventDetail>;
+    'gs-sort': CustomEvent<GsTableSortEventDetail>;
   }
 }

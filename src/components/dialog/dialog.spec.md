@@ -1,4 +1,4 @@
-# `minnow-dialog` specification
+# `gs-dialog` specification
 
 **Status:** Stage 6 done (box, backdrop, and close button on tokens; two new semantic tokens; forced colors, RTL, reduced motion, tall content checked); Stage 7 next
 **Approval:** Kelsey Jackson, 2026-11-29, in chat ("Approve as drafted"): all ten Reviewer
@@ -59,7 +59,7 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 - **Rule 3:** code that wants "closed for any reason" must track its own calls, because
   events fire for user actions only.
 - **Rule 4:** a close request from Escape or a back gesture is a native `cancel` event, which
-  browsers may make non-cancelable without recent user activation, so `minnow-before-close`
+  browsers may make non-cancelable without recent user activation, so `gs-before-close`
   can't always be honored for Escape. **verify** per engine with a real Escape (the probe
   covered only `requestClose()` from script, which was cancelable).
 - **Rule 6:** `show()` opens modally, unlike native `dialog.show()`.
@@ -70,11 +70,11 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
 | Native `<dialog>` instead of `div role="dialog"` as in the APG example                            | CLAUDE.md 3.2 and section 5. The platform provides the top layer, inertness, Tab confinement, and Escape, which the example scripts by hand                                                              | CLAUDE.md             |
 | Modal only; no non-modal mode                                                                     | Open contract rule 6. A non-modal dialog is a different pattern (no inertness, no Escape by default). It can be added later                                                                              | `disclosure.spec.md`  |
-| Initial focus chosen by Minnow, not only the platform's "first focusable"                         | Decision F. The built-in close button sits in the shadow header, before the slotted content, so the platform would focus it first; the APG wants the content's first control (or a chosen element) first | APG note 1            |
+| Initial focus chosen by Gesso, not only the platform's "first focusable"                          | Decision F. The built-in close button sits in the shadow header, before the slotted content, so the platform would focus it first; the APG wants the content's first control (or a chosen element) first | APG note 1            |
 | Tab doesn't wrap inside the dialog; past either end focus visits the browser's UI, never the page | Native modal behavior in all three engines (Stage 5). Not a keyboard trap (WCAG 2.1.2), and a scripted wrap would stop keyboard users reaching the browser's address bar. Approved 2026-11-29            | APG keyboard; Stage 5 |
 | No `aria-describedby`                                                                             | The APG makes it optional and warns against it for structured content, which is most dialog content. Authors put any description in the body                                                             | APG                   |
 | No `alertdialog`                                                                                  | A separate APG pattern; a later component or attribute                                                                                                                                                   | APG                   |
-| No scroll lock built in                                                                           | Decision H. The page behind a modal is inert but can still scroll. The docs give a one-line CSS recipe (`:root:has(minnow-dialog[open])`)                                                                | Platform behavior     |
+| No scroll lock built in                                                                           | Decision H. The page behind a modal is inert but can still scroll. The docs give a one-line CSS recipe (`:root:has(gs-dialog[open])`)                                                                    | Platform behavior     |
 
 ## Roles, states, and properties
 
@@ -89,14 +89,14 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 
 ## Keyboard
 
-| Key             | Action                                                                                                                              | Provided by                                                               | Test                                                                                         |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Tab / Shift+Tab | Moves through the focusable elements inside the dialog (slotted content and the close button), wrapping; never leaves it            | Native modal dialog (**verify** wrapping with slotted content per engine) | Real Tab and Shift+Tab, from the last and first element                                      |
-| Escape          | Closes the dialog (a cancelable `minnow-before-close` where the platform allows). Not when `closedby="none"` is chosen (decision D) | Native `cancel`, mapped by Minnow                                         | Real Escape; canceling; a Select or Tooltip inside consumes its own Escape first (section 5) |
+| Key             | Action                                                                                                                          | Provided by                                                               | Test                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Tab / Shift+Tab | Moves through the focusable elements inside the dialog (slotted content and the close button), wrapping; never leaves it        | Native modal dialog (**verify** wrapping with slotted content per engine) | Real Tab and Shift+Tab, from the last and first element                                      |
+| Escape          | Closes the dialog (a cancelable `gs-before-close` where the platform allows). Not when `closedby="none"` is chosen (decision D) | Native `cancel`, mapped by Gesso                                          | Real Escape; canceling; a Select or Tooltip inside consumes its own Escape first (section 5) |
 
 ## Focus rules
 
-- **On open** (decision F), Minnow focuses, in order:
+- **On open** (decision F), Gesso focuses, in order:
   1. a slotted element with `autofocus`
   2. the first focusable element in the default slot, then in the `footer` slot
   3. the close button
@@ -108,7 +108,7 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 - **On close:** focus returns to the element that had focus before the dialog opened (the
   invoker), as native `<dialog>` does; **verify** when the invoker is inside a shadow root. If
   that element is gone or no longer focusable, focus goes to the body. The docs tell authors to
-  move it from `minnow-close`.
+  move it from `gs-close`.
 - **Indicator:** the close button has the standard ring; slotted controls keep their own.
 - **Overlays inside** (Select, Tooltip) keep their own Escape handling (section 5).
 
@@ -116,13 +116,13 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 
 | Source (section 5 row or "new") | Difficulty                                                                                                                                        | Mitigation                                                                                                                                                                                                       | Status     |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| Dialog                          | Initial focus with slotted content; the platform would pick the shadow close button first                                                         | Minnow chooses the target after `showModal()` (decision F); tests with slotted controls, `autofocus`, and no controls                                                                                            | Designed   |
+| Dialog                          | Initial focus with slotted content; the platform would pick the shadow close button first                                                         | Gesso chooses the target after `showModal()` (decision F); tests with slotted controls, `autofocus`, and no controls                                                                                             | Designed   |
 | Dialog                          | Naming from a slotted heading                                                                                                                     | `aria-labelledby` points at the shadow wrapper of the `heading` slot (same tree); Chromium names from slotted text through a shadow reference (measured for Select's label). Stage 4 reads the tree              | **verify** |
 | new                             | Inertness and Tab confinement for slotted (light-DOM) content inside a shadow `<dialog>`: the platform must treat flat-tree descendants as inside | Stage 4 tests that slotted controls are focusable and clickable, and that the page outside is inert, in all three engines                                                                                        | **verify** |
 | new                             | `<form method="dialog">` in slotted content doesn't close the shadow dialog: its nearest ancestor dialog in its own tree doesn't exist            | Decision E: the host handles `submit` from its forms with `method="dialog"` (or a submitter's `formmethod="dialog"`): cancels the navigation, sets `returnValue` from the submitter, and closes as a user action | Designed   |
-| Open-state components (rule 4)  | Escape's `cancel` may be non-cancelable without recent user activation                                                                            | Fire `minnow-before-close` with `cancelable` matching the native `cancel` event; document it (disclosure.spec.md misfit)                                                                                         | Designed   |
+| Open-state components (rule 4)  | Escape's `cancel` may be non-cancelable without recent user activation                                                                            | Fire `gs-before-close` with `cancelable` matching the native `cancel` event; document it (disclosure.spec.md misfit)                                                                                             | Designed   |
 | Open-state components           | Lit renders asynchronously; events after render                                                                                                   | `requestOpen()` from the open contract                                                                                                                                                                           | Inherited  |
-| new                             | Focus restoration when the invoker is in another shadow root, or gone                                                                             | Native restoration first; Stage 5 tests a Minnow button invoker (shadow inner button); the docs cover a removed invoker                                                                                          | **verify** |
+| new                             | Focus restoration when the invoker is in another shadow root, or gone                                                                             | Native restoration first; Stage 5 tests a Gesso button invoker (shadow inner button); the docs cover a removed invoker                                                                                           | **verify** |
 | Select, Tooltip                 | Escape inside a modal dialog                                                                                                                      | They consume Escape only while open (existing tests); Stage 5 adds a test with a Select inside a dialog                                                                                                          | Inherited  |
 | new                             | `open` set in markup before the element is connected, or the element is moved while open                                                          | `showModal()` on connect when `open`; `close()` on disconnect                                                                                                                                                    | Designed   |
 | new                             | Stacked dialogs                                                                                                                                   | Native: Escape closes the topmost; focus returns to the dialog below. Tested in Stage 5                                                                                                                          | Designed   |
@@ -158,8 +158,8 @@ Methods (open contract rule 6):
 - `show()` opens it modally.
 - `hide()` closes it without events.
 - `toggle(force?)`.
-- `requestClose(returnValue?)` closes it as if the user asked: `minnow-before-close`
-  (cancelable), then `minnow-close`. It mirrors native `requestClose()`, for an author's own
+- `requestClose(returnValue?)` closes it as if the user asked: `gs-before-close`
+  (cancelable), then `gs-close`. It mirrors native `requestClose()`, for an author's own
   Cancel button.
 
 Not included: non-modal mode, `alertdialog`, scroll lock, open and close animation, `closedby="none"`
@@ -167,11 +167,11 @@ Not included: non-modal mode, `alertdialog`, scroll lock, open and close animati
 
 ### Events
 
-| Event                                | Detail                                 | Cancelable                                                            | Fired when                                                                                                                                    |
-| ------------------------------------ | -------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `minnow-before-close`                | `{ open: false, returnValue: string }` | Yes, except for an Escape the platform won't let be canceled (rule 4) | The user is about to close it: Escape, the close button, a backdrop click with `light-dismiss`, a `method="dialog"` form, or `requestClose()` |
-| `minnow-close`                       | `{ open: false, returnValue: string }` | No                                                                    | After it closed and focus was restored                                                                                                        |
-| `minnow-before-open` / `minnow-open` | `{ open: true }`                       | Yes / No                                                              | Not fired in this version: nothing inside the dialog opens it. Authors open it in code from their own button (decision G)                     |
+| Event                        | Detail                                 | Cancelable                                                            | Fired when                                                                                                                                    |
+| ---------------------------- | -------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gs-before-close`            | `{ open: false, returnValue: string }` | Yes, except for an Escape the platform won't let be canceled (rule 4) | The user is about to close it: Escape, the close button, a backdrop click with `light-dismiss`, a `method="dialog"` form, or `requestClose()` |
+| `gs-close`                   | `{ open: false, returnValue: string }` | No                                                                    | After it closed and focus was restored                                                                                                        |
+| `gs-before-open` / `gs-open` | `{ open: true }`                       | Yes / No                                                              | Not fired in this version: nothing inside the dialog opens it. Authors open it in code from their own button (decision G)                     |
 
 ### Slots
 
@@ -194,19 +194,19 @@ Not included: non-modal mode, `alertdialog`, scroll lock, open and close animati
 
 ### Tokens
 
-| Component token                    | Semantic fallback                                     | Used for                                                                             |
-| ---------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `--minnow-dialog-bg`               | `--minnow-color-surface`                              | Background                                                                           |
-| `--minnow-dialog-fg`               | `--minnow-color-text`                                 | Text                                                                                 |
-| `--minnow-dialog-radius`           | `--minnow-radius-popup`                               | Corners                                                                              |
-| `--minnow-dialog-padding`          | `--minnow-space-6`                                    | Inner spacing                                                                        |
-| `--minnow-dialog-gap`              | `--minnow-space-4`                                    | Space between header, body, and footer                                               |
-| `--minnow-dialog-inline-size`      | a new semantic `--minnow-size-dialog` (decision I)    | Preferred width; never wider than the viewport minus `--minnow-space-4` on each side |
-| `--minnow-dialog-max-block-size`   | `--minnow-popup-max-block-size`                       | Tallest it gets before the body scrolls                                              |
-| `--minnow-dialog-shadow`           | `--minnow-shadow-raised`                              | Elevation; removed in forced colors                                                  |
-| `--minnow-dialog-backdrop`         | a new semantic `--minnow-color-backdrop` (decision I) | The `::backdrop` color                                                               |
-| `--minnow-dialog-border-color`     | none (transparent); `CanvasText` in forced colors     | Edge                                                                                 |
-| `--minnow-dialog-focus-ring-color` | `--minnow-focus-ring-color`                           | The close button's ring                                                              |
+| Component token                | Semantic fallback                                 | Used for                                                                         |
+| ------------------------------ | ------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `--gs-dialog-bg`               | `--gs-color-surface`                              | Background                                                                       |
+| `--gs-dialog-fg`               | `--gs-color-text`                                 | Text                                                                             |
+| `--gs-dialog-radius`           | `--gs-radius-popup`                               | Corners                                                                          |
+| `--gs-dialog-padding`          | `--gs-space-6`                                    | Inner spacing                                                                    |
+| `--gs-dialog-gap`              | `--gs-space-4`                                    | Space between header, body, and footer                                           |
+| `--gs-dialog-inline-size`      | a new semantic `--gs-size-dialog` (decision I)    | Preferred width; never wider than the viewport minus `--gs-space-4` on each side |
+| `--gs-dialog-max-block-size`   | `--gs-popup-max-block-size`                       | Tallest it gets before the body scrolls                                          |
+| `--gs-dialog-shadow`           | `--gs-shadow-raised`                              | Elevation; removed in forced colors                                              |
+| `--gs-dialog-backdrop`         | a new semantic `--gs-color-backdrop` (decision I) | The `::backdrop` color                                                           |
+| `--gs-dialog-border-color`     | none (transparent); `CanvasText` in forced colors | Edge                                                                             |
+| `--gs-dialog-focus-ring-color` | `--gs-focus-ring-color`                           | The close button's ring                                                          |
 
 - **Motion:** none in this version. Opening and closing are instant.
 - **Forced colors:** a `CanvasText` border set directly, because shadows and the backdrop color
@@ -223,14 +223,14 @@ Not included: non-modal mode, `alertdialog`, scroll lock, open and close animati
 ## Stage 3 results (2026-11-29)
 
 - **`dialog.ts`:**
-  - `MinnowDialog` extends `OpenContractMixin(LitElement)`, so `open` (reflects), `show()`,
+  - `GsDialog` extends `OpenContractMixin(LitElement)`, so `open` (reflects), `show()`,
     `hide()`, and `toggle()` come from the open contract.
   - Its own properties: `label`, `closeLabel` (`close-label`, `'Close'`), `noCloseButton`
     (`no-close-button`, reflects), `lightDismiss` (`light-dismiss`, reflects), and `returnValue`
     (property only, `''`).
   - A `requestClose(returnValue?)` stub.
-  - The `MinnowDialogCloseEventDetail` type (`open` plus `returnValue`). It isn't added to
-    `HTMLElementEventMap`, because Disclosure already declares `minnow-close` there with the base
+  - The `GsDialogCloseEventDetail` type (`open` plus `returnValue`). It isn't added to
+    `HTMLElementEventMap`, because Disclosure already declares `gs-close` there with the base
     detail, and TypeScript doesn't allow two types for one event name. Listeners read
     `returnValue` with that type.
   - JSDoc for both close events, the three slots, and the six parts. The empty render, and the
@@ -239,7 +239,7 @@ Not included: non-modal mode, `alertdialog`, scroll lock, open and close animati
   - The host is `display: contents`, because the visible box is the native `<dialog>` in the top
     layer.
   - `[hidden]` is honored.
-- **Package:** the `minnow/dialog` export; `MinnowDialog` and the detail type are exported from
+- **Package:** the `gesso/dialog` export; `GsDialog` and the detail type are exported from
   `src/index.ts`. The manifest lists exactly the approved attributes, events, slots, parts, and
   public members.
 - **Smoke tests (2):** registration, the approved defaults, the four methods, attribute parsing
@@ -264,14 +264,14 @@ Not included: non-modal mode, `alertdialog`, scroll lock, open and close animati
   `no-close-button`.
 - **`closedby`:** `closerequest`, or `any` with `light-dismiss`.
 - **One path for every user close** (`userClose()`):
-  1. A cancelable `minnow-before-close` with `{ open: false, returnValue }`.
+  1. A cancelable `gs-before-close` with `{ open: false, returnValue }`.
   2. `open = false` and an immediate render, so the native `close()` restores focus in the same
      turn.
-  3. `minnow-close`.
+  3. `gs-close`.
 
   It's used by the close button, `requestClose(value)`, a slotted `method="dialog"` form or
   `formmethod="dialog"` submitter (the submitter's value becomes `returnValue`; decision E), and
-  the native `cancel` (Escape, and backdrop clicks with `light-dismiss`), which Minnow takes over
+  the native `cancel` (Escape, and backdrop clicks with `light-dismiss`), which Gesso takes over
   with `preventDefault()` when it is cancelable.
 
 - **The native `close` event** keeps `open` in step if the browser closes the dialog by itself.
@@ -280,8 +280,8 @@ Not included: non-modal mode, `alertdialog`, scroll lock, open and close animati
 
 - **Escape's `cancel` (rule 4 misfit), in all three engines:**
   - Without a user interaction since the dialog opened (the Escape key doesn't count), `cancel`
-    isn't cancelable. Escape always closes, and `minnow-before-close` says `cancelable: false`.
-  - After a click inside the dialog, it is cancelable, and canceling `minnow-before-close`
+    isn't cancelable. Escape always closes, and `gs-before-close` says `cancelable: false`.
+  - After a click inside the dialog, it is cancelable, and canceling `gs-before-close`
     keeps the dialog open.
   - Both cases are tested.
 - **Slotted content inside a shadow `<dialog>`:** usable (a slotted button takes focus), and the
@@ -312,7 +312,7 @@ The page behind the open dialog is absent from the tree, so it is inert.
   sectioning content, so those elements act as page-level landmarks, which would clutter
   landmark lists. They are `div`s now, with the same part names; a test guards it.
 - **Removal:** a removed open dialog leaves the top layer, but the native `close` event that
-  follows was taken for a user close. It set `open` to false and fired `minnow-close`, so putting
+  follows was taken for a user close. It set `open` to false and fired `gs-close`, so putting
   the element back didn't reopen it. That close is now ignored. `open` stays true, the dialog
   reopens modally when added back, and no event fires (tested).
 
@@ -346,7 +346,7 @@ in order:
 3. the close button
 
 Tabbable means native tabbables (not disabled, not `tabindex="-1"`) plus hosts whose shadow root
-delegates focus, such as `<minnow-button>`. Each candidate is focused and the first that takes
+delegates focus, such as `<gs-button>`. Each candidate is focused and the first that takes
 focus wins, so hidden or inert elements are skipped. With none, the platform's choice stands:
 the dialog itself.
 
@@ -369,13 +369,13 @@ never reach the page behind.
 
 **Tests (14 new, 35 in the file):**
 
-| Keyboard row / focus rule  | Test                                                                                                                                                                                                                                               |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Initial focus (decision F) | Eight cases: `autofocus` wins; first tabbable content; disabled and `tabindex="-1"` skipped; a Minnow button counts; the footer; the close button; the dialog itself; the APG's long-content case (a heading with `tabindex="-1"` and `autofocus`) |
-| Tab / Shift+Tab            | Six presses each way never focus the page behind; the content's first control is in the cycle                                                                                                                                                      |
-| Escape                     | Stage 4 (with and without prior interaction); stacked dialogs close top-first; a Select inside consumes the first Escape                                                                                                                           |
-| Focus on close             | Returns to the invoker; into a Minnow button's shadow root (its inner `<button>`); to the body when the invoker is gone (documented)                                                                                                               |
-| Stacked dialogs            | Escape closes only the top one; focus returns to the button inside the dialog below that opened it                                                                                                                                                 |
+| Keyboard row / focus rule  | Test                                                                                                                                                                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Initial focus (decision F) | Eight cases: `autofocus` wins; first tabbable content; disabled and `tabindex="-1"` skipped; a Gesso button counts; the footer; the close button; the dialog itself; the APG's long-content case (a heading with `tabindex="-1"` and `autofocus`) |
+| Tab / Shift+Tab            | Six presses each way never focus the page behind; the content's first control is in the cycle                                                                                                                                                     |
+| Escape                     | Stage 4 (with and without prior interaction); stacked dialogs close top-first; a Select inside consumes the first Escape                                                                                                                          |
+| Focus on close             | Returns to the invoker; into a Gesso button's shadow root (its inner `<button>`); to the body when the invoker is gone (documented)                                                                                                               |
+| Stacked dialogs            | Escape closes only the top one; focus returns to the button inside the dialog below that opened it                                                                                                                                                |
 
 All pass in Chromium, Firefox, and WebKit, twice in a row; the full suite is 715 in each engine.
 
@@ -383,23 +383,23 @@ All pass in Chromium, Firefox, and WebKit, twice in a row; the full suite is 715
 
 **New semantic tokens (decision I)** in `src/tokens/tokens.css`:
 
-- **`--minnow-scale-size-512`** (`32rem`, global tier), and
-  **`--minnow-size-dialog: var(--minnow-scale-size-512)`** (semantic).
-- **`--minnow-color-backdrop`**, in all three theme blocks (light, dark, and system-dark), mixed
+- **`--gs-scale-size-512`** (`32rem`, global tier), and
+  **`--gs-size-dialog: var(--gs-scale-size-512)`** (semantic).
+- **`--gs-color-backdrop`**, in all three theme blocks (light, dark, and system-dark), mixed
   from Ink grays with `color-mix()`, so no raw color sits outside the global tier:
-  - `color-mix(in srgb, var(--minnow-color-gray-950) 45%, transparent)` in light
+  - `color-mix(in srgb, var(--gs-color-gray-950) 45%, transparent)` in light
   - `75%` in dark, where the page is already dark and needs more dimming to set the dialog apart
 
 **Styles** (`dialog.styles.ts`):
 
 - **The box:** while open, the native `<dialog>` is a flex column of header, body, and footer.
   The UA keeps it `display: none` while closed, so `display` is set only on `[open]`.
-- **Width:** `min(100% − 2 × --minnow-space-4, --minnow-dialog-inline-size)`, defaulting to
-  `--minnow-size-dialog`.
-- **Height:** capped at the viewport height minus `--minnow-space-6` top and bottom. The body
+- **Width:** `min(100% − 2 × --gs-space-4, --gs-dialog-inline-size)`, defaulting to
+  `--gs-size-dialog`.
+- **Height:** capped at the viewport height minus `--gs-space-6` top and bottom. The body
   scrolls while the header and footer stay (checked with 30 paragraphs in RTL: 1208px in a
   1256px viewport).
-- **Backdrop:** `::backdrop` reads `--minnow-dialog-backdrop` / `--minnow-color-backdrop`. It
+- **Backdrop:** `::backdrop` reads `--gs-dialog-backdrop` / `--gs-color-backdrop`. It
   inherits custom properties from the dialog in all three engines (tested, including a component
   token override).
 - **Close button:** at the inline end, at least 24×24, a hover color, and a `:focus-visible` ring
@@ -410,8 +410,8 @@ All pass in Chromium, Firefox, and WebKit, twice in a row; the full suite is 715
 
 **Two departures from the approved token table (for the reviewer):**
 
-- `--minnow-dialog-max-block-size` falls back to the viewport height minus the margin, not to
-  `--minnow-popup-max-block-size`. That token is 20rem (320px), which suits a listbox but would
+- `--gs-dialog-max-block-size` falls back to the viewport height minus the margin, not to
+  `--gs-popup-max-block-size`. That token is 20rem (320px), which suits a listbox but would
   make most dialogs scroll after a few lines.
 - The only values that aren't tokens are `100%` and `100dvh`, the viewport bounds (layout, not
   theme values), each reduced by a token-based margin.
@@ -448,8 +448,8 @@ All pass in Chromium, Firefox, and WebKit; the full suite is 726 in each engine.
 
 - `toggle()` / `toggle(force)` open and close silently and return the new state;
   `requestClose()` on a closed dialog does nothing.
-- No `minnow-before-open` / `minnow-open`, even when a page click opens it (decision G).
-- Close events bubble and are composed; only `minnow-before-close` is cancelable.
+- No `gs-before-open` / `gs-open`, even when a page click opens it (decision G).
+- Close events bubble and are composed; only `gs-before-close` is cancelable.
 - `light-dismiss` set while open takes effect; a click inside never closes.
 - A heading or footer added while open names the dialog and shows.
 - An `<input type="submit">` in a `method="dialog"` form closes with its value.
@@ -479,10 +479,10 @@ and going as content changes while open.
 | Tab / Shift+Tab                                    | Tab and Shift+Tab never reach the page behind (approved native deviation); scrolling body Tab order                               |
 | Escape                                             | Escape closes as a user action…; after a click inside, canceling Escape keeps it open; stacked dialogs; a Select inside consumes… |
 | Focus on open (decision F)                         | the 8 initial-focus cases; the scrolling body is not the initial focus                                                            |
-| Focus on close                                     | closing returns focus to the invoker; a Minnow button invoker; an invoker in another shadow root; the invoker removed             |
+| Focus on close                                     | closing returns focus to the invoker; a Gesso button invoker; an invoker in another shadow root; the invoker removed              |
 | Properties (`label`, `close-label`, …)             | registers … approved defaults; reads and reflects its attributes; light-dismiss set while open                                    |
 | Methods (`show`, `hide`, `toggle`, `requestClose`) | opens … from show(), closes from hide(); toggle() and toggle(force); requestClose(value); requestClose() on a closed dialog       |
-| Events                                             | the close button closes…; canceling minnow-before-close; close event flags; fires no open events                                  |
+| Events                                             | the close button closes…; canceling gs-before-close; close event flags; fires no open events                                      |
 | Forms (decision E)                                 | `<form method="dialog">`; `formmethod="dialog"`; `<input type="submit">`                                                          |
 | Dismissal (decision D)                             | a backdrop click closes only with light-dismiss; a click inside never closes                                                      |
 | Removal                                            | closes when removed, and opens modally again when added back                                                                      |
@@ -501,12 +501,12 @@ close-button step, since Safari's defaults leave buttons out of the Tab order (C
 - **`dialog.docs.md`:** usage; when to use a dialog; nine runnable examples (confirm, `autofocus`
   on the safe action, a `method="dialog"` form with footer buttons joined by `form`, long
   content, `light-dismiss`, `label` with `no-close-button`, RTL with `close-label`, tokens,
-  parts); keeping it open with `minnow-before-close`; the scroll-lock recipe (decision H); the
+  parts); keeping it open with `gs-before-close`; the scroll-lock recipe (decision H); the
   API tables; accessibility notes (including native Tab not wrapping, Escape's cancelability,
   and Safari's button Tab order); known limits; do and don't.
-- **Docs found one limit, now documented:** a `<minnow-button type="submit">` gives a
+- **Docs found one limit, now documented:** a `<gs-button type="submit">` gives a
   `method="dialog"` form no submitter (CLAUDE.md section 5, Button row), so `returnValue` is
-  empty. The docs use native buttons in forms and `requestClose(value)` for Minnow buttons.
+  empty. The docs use native buttons in forms and `requestClose(value)` for Gesso buttons.
 - **Site:** Dialog moved from the planned list to Overlays, with an illustration; the home page
   says "Eleven built, two planned". `npm run docs:build` passes.
 - **Checked in the browser pane:** each example opens modally and closes with the documented
@@ -661,23 +661,23 @@ Defects and workarounds: <list, or "none">
 
 ## Found later (2026-11-29, Alert Dialog Stage 6)
 
-Dialog's code now lives in `dialog-base.ts`, shared with `minnow-alert-dialog`
+Dialog's code now lives in `dialog-base.ts`, shared with `gs-alert-dialog`
 (alert-dialog.spec.md decision A); Dialog's API, tests, and manifest entry are unchanged. Two
 initial-focus bugs, present in Dialog since Stage 5, were found and fixed there:
 
 - A dialog inserted and opened in the same task rendered its footer `hidden` and had no name
   yet, because slot content was read from `slotchange`, which fires after the first render. Slot
   content is now read before every render.
-- A footer `minnow-button` that hadn't rendered yet couldn't take focus. Initial focus now waits
+- A footer `gs-button` that hadn't rendered yet couldn't take focus. Initial focus now waits
   for unrendered Lit candidates and tries once more.
 
-Both are tested in `alert-dialog.test.ts` for `minnow-dialog` as well.
+Both are tested in `alert-dialog.test.ts` for `gs-dialog` as well.
 
 ## Found later (2026-12-07, Toast Stage 4)
 
 `dialog-base.ts` renders a package-internal `<slot name="toasts">` after the footer, inside the
 `<dialog>`, and records itself in `src/internal/modal-layer.ts` while its `<dialog>` is open. A
-page's `<minnow-toast-region>` moves into the topmost open dialog through that slot, because a
+page's `<gs-toast-region>` moves into the topmost open dialog through that slot, because a
 popover outside an open modal dialog is inert (toast.spec.md decision E, measured). The slot is
 undocumented (private): no public API, part, or token changes, and Dialog's and Alert Dialog's
 tests pass unchanged.
@@ -719,20 +719,20 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
     confirmations).
   - Alternative: the platform's choice, which focuses the close button first.
 - **G. Opening and its events.**
-  - **Recommended:** open from code only (`show()` or `open`), so `minnow-before-open` and
-    `minnow-open` don't fire in this version. Invoker commands (`commandfor`) can come later.
-  - Alternative: fire `minnow-open` for every open, which breaks rule 3 (events for user
+  - **Recommended:** open from code only (`show()` or `open`), so `gs-before-open` and
+    `gs-open` don't fire in this version. Invoker commands (`commandfor`) can come later.
+  - Alternative: fire `gs-open` for every open, which breaks rule 3 (events for user
     actions only).
 - **H. Scroll lock.**
   - **Recommended:** not built in. The page behind is inert but can scroll; the docs give
-    `:root:has(minnow-dialog[open]) { overflow: hidden; }`, which works because `open` reflects
+    `:root:has(gs-dialog[open]) { overflow: hidden; }`, which works because `open` reflects
     on the host.
   - Alternative: lock it from the component, which would need a document-level stylesheet.
 - **I. New semantic tokens.**
   - **Recommended:** add two semantic tokens to `tokens.css`:
-    - `--minnow-color-backdrop`: a translucent Ink gray per theme, the first backdrop color.
-    - `--minnow-size-dialog`: `32rem`, the default width.
-  - The component uses `min(100% - 2 × --minnow-space-4, --minnow-dialog-inline-size)`, so it
+    - `--gs-color-backdrop`: a translucent Ink gray per theme, the first backdrop color.
+    - `--gs-size-dialog`: `32rem`, the default width.
+  - The component uses `min(100% - 2 × --gs-space-4, --gs-dialog-inline-size)`, so it
     keeps a margin on narrow screens without a raw value.
   - Alternative: no new semantic tokens; use existing surface colors with opacity.
 - **J. Order and CLAUDE.md.**

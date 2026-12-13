@@ -7,17 +7,17 @@ import {
   sendMouse,
   setViewport,
 } from '@web/test-runner-commands';
-import { MinnowPopover, type MinnowPopoverOpenEventDetail } from './popover.js';
+import { GsPopover, type GsPopoverOpenEventDetail } from './popover.js';
 import { PLACEMENT_SIDES } from '../../internal/anchored-popup.js';
 import '../button/button.js';
 import '../select/select.js';
-import type { MinnowButton } from '../button/button.js';
+import type { GsButton } from '../button/button.js';
 
 /** Plain filler buttons, styled from tokens: Playwright's Linux WebKit draws a native button in a
  * dark scheme as white on light gray, which fails axe (CLAUDE.md section 5, Linux). */
 const FILLER_BUTTONS = `button {
-  color: var(--minnow-color-text, CanvasText);
-  background: var(--minnow-color-surface, Canvas);
+  color: var(--gs-color-text, CanvasText);
+  background: var(--gs-color-surface, Canvas);
   border: 1px solid currentColor;
 }`;
 
@@ -28,10 +28,10 @@ function fillerButtonStyle(): HTMLStyleElement {
 }
 
 /** The popover's shadow `<dialog>`. */
-const baseOf = (el: MinnowPopover) => el.shadowRoot!.querySelector('[part="base"]')!;
+const baseOf = (el: GsPopover) => el.shadowRoot!.querySelector('[part="base"]')!;
 
 /** Whether the panel is showing in the top layer. */
-const isShown = (el: MinnowPopover) => baseOf(el).matches(':popover-open');
+const isShown = (el: GsPopover) => baseOf(el).matches(':popover-open');
 
 /** The elements a target controls, as ids or tag names, for readable assertions. */
 const controls = (target: Element) =>
@@ -52,17 +52,17 @@ async function captureWarnings(run: () => Promise<void>): Promise<string[]> {
 
 const nextTask = () => new Promise((r) => setTimeout(r));
 
-describe('minnow-popover', () => {
+describe('gs-popover', () => {
   describe('scaffold', () => {
     it('registers, renders its parts closed, and takes its defaults', async () => {
-      const el = await fixture<MinnowPopover>(
-        html`<minnow-popover
+      const el = await fixture<GsPopover>(
+        html`<gs-popover
           ><h2 slot="heading">Filter</h2>
-          Content</minnow-popover
+          Content</gs-popover
         >`,
       );
-      expect(el).to.be.instanceOf(MinnowPopover);
-      await expect(customElements.get('minnow-popover')).to.equal(MinnowPopover);
+      expect(el).to.be.instanceOf(GsPopover);
+      await expect(customElements.get('gs-popover')).to.equal(GsPopover);
       const parts = [...el.shadowRoot!.querySelectorAll('[part]')].map((n) =>
         n.getAttribute('part'),
       );
@@ -81,19 +81,17 @@ describe('minnow-popover', () => {
 
   describe('semantics (Stage 4)', () => {
     it('is a non-modal dialog: a <div role="dialog">, never a <dialog> (amendment C1), with no aria-modal', async () => {
-      const el = await fixture<MinnowPopover>(
-        html`<minnow-popover label="Panel">Content</minnow-popover>`,
-      );
+      const el = await fixture<GsPopover>(html`<gs-popover label="Panel">Content</gs-popover>`);
       await expect(baseOf(el).localName).to.equal('div');
       await expect(baseOf(el).getAttribute('role')).to.equal('dialog');
       await expect(baseOf(el).hasAttribute('aria-modal')).to.equal(false);
     });
 
     it('is named by its heading through the header wrapper in the same shadow root', async () => {
-      const el = await fixture<MinnowPopover>(
-        html`<minnow-popover
+      const el = await fixture<GsPopover>(
+        html`<gs-popover
           ><h2 slot="heading">Filter results</h2>
-          Content</minnow-popover
+          Content</gs-popover
         >`,
       );
       const header = el.shadowRoot!.querySelector('[part="header"]')!;
@@ -103,8 +101,8 @@ describe('minnow-popover', () => {
     });
 
     it('is named by label when it has no heading, and hides the empty header', async () => {
-      const el = await fixture<MinnowPopover>(
-        html`<minnow-popover label="Share options">Content</minnow-popover>`,
+      const el = await fixture<GsPopover>(
+        html`<gs-popover label="Share options">Content</gs-popover>`,
       );
       await expect(baseOf(el).getAttribute('aria-label')).to.equal('Share options');
       await expect(baseOf(el).hasAttribute('aria-labelledby')).to.equal(false);
@@ -114,10 +112,10 @@ describe('minnow-popover', () => {
     });
 
     it('prefers the heading when both a heading and label are given (aria-labelledby wins)', async () => {
-      const el = await fixture<MinnowPopover>(
-        html`<minnow-popover label="Fallback"
+      const el = await fixture<GsPopover>(
+        html`<gs-popover label="Fallback"
           ><h2 slot="heading">Heading</h2>
-          x</minnow-popover
+          x</gs-popover
         >`,
       );
       await expect(baseOf(el).getAttribute('aria-labelledby')).to.equal('header');
@@ -125,7 +123,7 @@ describe('minnow-popover', () => {
 
     it('has its name on the first render when inserted and opened in one task', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`<div><button id="t">Open</button></div>`);
-      const el = document.createElement('minnow-popover');
+      const el = document.createElement('gs-popover');
       el.htmlFor = 't';
       el.innerHTML = '<h2 slot="heading">Now</h2>Content';
       wrapper.append(el);
@@ -136,7 +134,7 @@ describe('minnow-popover', () => {
     });
 
     it('updates the name when a heading is added later', async () => {
-      const el = await fixture<MinnowPopover>(html`<minnow-popover label="L">x</minnow-popover>`);
+      const el = await fixture<GsPopover>(html`<gs-popover label="L">x</gs-popover>`);
       const h = document.createElement('h2');
       h.slot = 'heading';
       h.textContent = 'Added';
@@ -148,9 +146,9 @@ describe('minnow-popover', () => {
 
     it('warns once per page when it has no name', async () => {
       const warnings = await captureWarnings(async () => {
-        await fixture(html`<div><minnow-popover>A</minnow-popover></div>`);
+        await fixture(html`<div><gs-popover>A</gs-popover></div>`);
         await nextTask();
-        await fixture(html`<div><minnow-popover>B</minnow-popover></div>`);
+        await fixture(html`<div><gs-popover>B</gs-popover></div>`);
         await nextTask();
       });
       const named = warnings.filter((w) => w.includes('has no name'));
@@ -161,11 +159,11 @@ describe('minnow-popover', () => {
       const wrapper = await fixture<HTMLDivElement>(
         html`<div>
           <button id="t">Filters</button>
-          <minnow-popover for="t" id="p" label="Filters">Content</minnow-popover>
+          <gs-popover for="t" id="p" label="Filters">Content</gs-popover>
         </div>`,
       );
       const trigger = wrapper.querySelector('button')!;
-      const el = wrapper.querySelector<MinnowPopover>('minnow-popover')!;
+      const el = wrapper.querySelector<GsPopover>('gs-popover')!;
       await el.updateComplete;
       await expect(el.trigger === trigger).to.equal(true);
       await expect(trigger.getAttribute('aria-expanded')).to.equal('false');
@@ -185,11 +183,11 @@ describe('minnow-popover', () => {
         html`<div>
           <div id="other"></div>
           <button id="t">Filters</button>
-          <minnow-popover for="t" id="p" label="Filters">Content</minnow-popover>
+          <gs-popover for="t" id="p" label="Filters">Content</gs-popover>
         </div>`,
       );
       const trigger = wrapper.querySelector('button')!;
-      const el = wrapper.querySelector<MinnowPopover>('minnow-popover')!;
+      const el = wrapper.querySelector<GsPopover>('gs-popover')!;
       el.remove();
       trigger.ariaControlsElements = [wrapper.querySelector('#other')!];
       wrapper.append(el);
@@ -199,15 +197,15 @@ describe('minnow-popover', () => {
       await expect(controls(trigger)).to.deep.equal(['other']);
     });
 
-    it('writes them on a minnow-button trigger’s inner button', async () => {
+    it('writes them on a gs-button trigger’s inner button', async () => {
       const wrapper = await fixture<HTMLDivElement>(
         html`<div>
-          <minnow-button id="t">Share</minnow-button>
-          <minnow-popover for="t" id="p" label="Share">Content</minnow-popover>
+          <gs-button id="t">Share</gs-button>
+          <gs-popover for="t" id="p" label="Share">Content</gs-popover>
         </div>`,
       );
-      const button = wrapper.querySelector<MinnowButton>('minnow-button')!;
-      const el = wrapper.querySelector<MinnowPopover>('minnow-popover')!;
+      const button = wrapper.querySelector<GsButton>('gs-button')!;
+      const el = wrapper.querySelector<GsPopover>('gs-popover')!;
       await button.updateComplete;
       await el.updateComplete;
       const inner = button.shadowRoot!.querySelector('button')!;
@@ -219,32 +217,32 @@ describe('minnow-popover', () => {
       await expect(inner.getAttribute('aria-expanded')).to.equal('true');
     });
 
-    it('links a minnow-button inserted with it before the button has rendered', async () => {
+    it('links a gs-button inserted with it before the button has rendered', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
       wrapper.innerHTML =
-        '<minnow-button id="t">Share</minnow-button><minnow-popover for="t" label="Share">x</minnow-popover>';
-      const button = wrapper.querySelector<MinnowButton>('minnow-button')!;
-      const el = wrapper.querySelector<MinnowPopover>('minnow-popover')!;
+        '<gs-button id="t">Share</gs-button><gs-popover for="t" label="Share">x</gs-popover>';
+      const button = wrapper.querySelector<GsButton>('gs-button')!;
+      const el = wrapper.querySelector<GsPopover>('gs-popover')!;
       await button.updateComplete;
       await el.updateComplete;
       await nextTask();
       const inner = button.shadowRoot!.querySelector('button')!;
       await expect(inner.getAttribute('aria-expanded')).to.equal('false');
-      await expect(controls(inner)).to.deep.equal(['minnow-popover']);
+      await expect(controls(inner)).to.deep.equal(['gs-popover']);
     });
 
     it('leaves an aria-expanded the author wrote alone, and warns once', async () => {
       let trigger!: HTMLButtonElement;
-      let el!: MinnowPopover;
+      let el!: GsPopover;
       const warnings = await captureWarnings(async () => {
         const wrapper = await fixture<HTMLDivElement>(
           html`<div>
             <button id="t" aria-expanded="true">Mine</button>
-            <minnow-popover for="t" label="Mine">Content</minnow-popover>
+            <gs-popover for="t" label="Mine">Content</gs-popover>
           </div>`,
         );
         trigger = wrapper.querySelector('button')!;
-        el = wrapper.querySelector<MinnowPopover>('minnow-popover')!;
+        el = wrapper.querySelector<GsPopover>('gs-popover')!;
         await el.updateComplete;
       });
       await expect(warnings.filter((w) => w.includes('aria-expanded')).length).to.equal(1);
@@ -262,15 +260,15 @@ describe('minnow-popover', () => {
       const wrapper = await fixture<HTMLDivElement>(
         html`<div>
           <button id="t">Filters</button>
-          <minnow-popover for="t" label="Filters">Content</minnow-popover>
+          <gs-popover for="t" label="Filters">Content</gs-popover>
         </div>`,
       );
       const trigger = wrapper.querySelector('button')!;
-      const el = wrapper.querySelector<MinnowPopover>('minnow-popover')!;
+      const el = wrapper.querySelector<GsPopover>('gs-popover')!;
       el.show();
       await el.updateComplete;
       const events: string[] = [];
-      for (const type of ['minnow-before-close', 'minnow-close']) {
+      for (const type of ['gs-before-close', 'gs-close']) {
         el.addEventListener(type, () => events.push(type));
       }
       el.remove();
@@ -289,11 +287,11 @@ describe('minnow-popover', () => {
       const wrapper = await fixture<HTMLDivElement>(
         html`<div>
           <button id="a">A</button><button id="b">B</button>
-          <minnow-popover for="a" label="P">Content</minnow-popover>
+          <gs-popover for="a" label="P">Content</gs-popover>
         </div>`,
       );
       const [a, b] = [...wrapper.querySelectorAll('button')];
-      const el = wrapper.querySelector<MinnowPopover>('minnow-popover')!;
+      const el = wrapper.querySelector<GsPopover>('gs-popover')!;
       await el.updateComplete;
       el.htmlFor = 'b';
       await el.updateComplete;
@@ -307,7 +305,7 @@ describe('minnow-popover', () => {
     });
 
     it('stays closed without a trigger', async () => {
-      const el = await fixture<MinnowPopover>(html`<minnow-popover label="P">x</minnow-popover>`);
+      const el = await fixture<GsPopover>(html`<gs-popover label="P">x</gs-popover>`);
       el.show();
       await el.updateComplete;
       await expect(el.open).to.equal(false);
@@ -322,15 +320,15 @@ describe('minnow-popover', () => {
       const wrapper = await fixture<HTMLElement>(
         html`<main>
           <button id="t1">Filters</button>
-          <minnow-popover for="t1"
+          <gs-popover for="t1"
             ><h2 slot="heading">Filter results</h2>
-            <a href="#">Reset</a></minnow-popover
+            <a href="#">Reset</a></gs-popover
           >
-          <minnow-button id="t2">Share</minnow-button>
-          <minnow-popover for="t2" label="Share options"><p>Copy the link</p></minnow-popover>
+          <gs-button id="t2">Share</gs-button>
+          <gs-popover for="t2" label="Share options"><p>Copy the link</p></gs-popover>
         </main>`,
       );
-      const popovers = [...wrapper.querySelectorAll<MinnowPopover>('minnow-popover')];
+      const popovers = [...wrapper.querySelectorAll<GsPopover>('gs-popover')];
       await Promise.all(popovers.map((p) => p.updateComplete));
       await expect(wrapper).to.be.accessible();
       // One at a time (decision H): each open state in turn.
@@ -354,13 +352,13 @@ function focused(): string {
 }
 
 /** Records the popover's open-contract events as `type:cause`. */
-function recordEvents(el: MinnowPopover): string[] {
+function recordEvents(el: GsPopover): string[] {
   const log: string[] = [];
-  for (const type of ['minnow-before-open', 'minnow-open', 'minnow-before-close', 'minnow-close']) {
+  for (const type of ['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close']) {
     el.addEventListener(type, (e) => {
       if (e.target !== el) return; // a nested popover's events bubble through this one
-      const d = (e as CustomEvent<MinnowPopoverOpenEventDetail>).detail;
-      log.push(`${type.replace('minnow-', '')}:${d.cause}`);
+      const d = (e as CustomEvent<GsPopoverOpenEventDetail>).detail;
+      log.push(`${type.replace('gs-', '')}:${d.cause}`);
     });
   }
   return log;
@@ -397,7 +395,7 @@ async function setup(content = '<input id="first" /><input id="last" />') {
     html`<div>
       <input id="before" />
       <button id="t">Filters</button>
-      <minnow-popover for="t" id="p" label="Filters"></minnow-popover>
+      <gs-popover for="t" id="p" label="Filters"></gs-popover>
       <input id="after" />
       <p id="outside" style="position: fixed; inset-block-end: 0; inset-inline-end: 0; margin: 0">
         Outside text
@@ -405,14 +403,14 @@ async function setup(content = '<input id="first" /><input id="last" />') {
       <input id="far" style="position: fixed; inset-block-end: 0; inset-inline-start: 0" />
     </div>`,
   );
-  const el = wrapper.querySelector<MinnowPopover>('minnow-popover')!;
+  const el = wrapper.querySelector<GsPopover>('gs-popover')!;
   el.innerHTML = content;
   await el.updateComplete;
   const trigger = wrapper.querySelector<HTMLButtonElement>('#t')!;
   return { wrapper, el, trigger, events: recordEvents(el) };
 }
 
-describe('minnow-popover keyboard and focus (Stage 5)', () => {
+describe('gs-popover keyboard and focus (Stage 5)', () => {
   afterEach(async () => {
     await resetMouse();
   });
@@ -427,14 +425,14 @@ describe('minnow-popover keyboard and focus (Stage 5)', () => {
     await expect(events).to.deep.equal(['before-open:trigger', 'open:trigger']);
   });
 
-  it('Space on a minnow-button trigger opens it; Space again on the trigger closes it', async () => {
+  it('Space on a gs-button trigger opens it; Space again on the trigger closes it', async () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
-        <minnow-button id="mb">Share</minnow-button>
-        <minnow-popover for="mb" label="Share"><input id="field" /></minnow-popover>
+        <gs-button id="mb">Share</gs-button>
+        <gs-popover for="mb" label="Share"><input id="field" /></gs-popover>
       </div>`,
     );
-    const el = wrapper.querySelector<MinnowPopover>('minnow-popover')!;
+    const el = wrapper.querySelector<GsPopover>('gs-popover')!;
     const button = wrapper.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>(
       '#mb',
     )!;
@@ -452,10 +450,10 @@ describe('minnow-popover keyboard and focus (Stage 5)', () => {
     await expect(focused()).to.equal('mb>button');
   });
 
-  it('minnow-open fires after the panel is shown and focus has moved in', async () => {
+  it('gs-open fires after the panel is shown and focus has moved in', async () => {
     const { el, trigger } = await setup();
     let seen = '';
-    el.addEventListener('minnow-open', () => {
+    el.addEventListener('gs-open', () => {
       seen = `${String(el.shadowRoot!.querySelector('[part="base"]')!.matches(':popover-open'))} ${focused()}`;
     });
     trigger.click();
@@ -472,14 +470,14 @@ describe('minnow-popover keyboard and focus (Stage 5)', () => {
     await expect(events.slice(2)).to.deep.equal(['before-close:trigger', 'close:trigger']);
   });
 
-  it('preventDefault() on the trigger’s click, or on minnow-before-open, keeps it closed', async () => {
+  it('preventDefault() on the trigger’s click, or on gs-before-open, keeps it closed', async () => {
     const { el, trigger } = await setup();
     const cancel = (e: Event) => e.preventDefault();
     trigger.addEventListener('click', cancel);
     trigger.click();
     await expect(el.open).to.equal(false);
     trigger.removeEventListener('click', cancel);
-    el.addEventListener('minnow-before-open', cancel);
+    el.addEventListener('gs-before-open', cancel);
     trigger.click();
     await expect(el.open).to.equal(false);
   });
@@ -510,10 +508,10 @@ describe('minnow-popover keyboard and focus (Stage 5)', () => {
     await expect(prevented).to.equal(false);
   });
 
-  it('a canceled minnow-before-close keeps it open on Escape', async () => {
+  it('a canceled gs-before-close keeps it open on Escape', async () => {
     const { el, trigger } = await setup();
     trigger.click();
-    el.addEventListener('minnow-before-close', (e) => e.preventDefault());
+    el.addEventListener('gs-before-close', (e) => e.preventDefault());
     await sendKeys({ press: 'Escape' });
     await expect(el.open).to.equal(true);
     await expect(focused()).to.equal('first');
@@ -524,12 +522,12 @@ describe('minnow-popover keyboard and focus (Stage 5)', () => {
       html`<div>
         <dialog>
           <button id="dt">Filters</button>
-          <minnow-popover for="dt" label="Filters"><input id="f" /></minnow-popover>
+          <gs-popover for="dt" label="Filters"><input id="f" /></gs-popover>
         </dialog>
       </div>`,
     );
     const dialog = wrapper.querySelector('dialog')!;
-    const el = wrapper.querySelector<MinnowPopover>('minnow-popover')!;
+    const el = wrapper.querySelector<GsPopover>('gs-popover')!;
     dialog.showModal();
     await el.updateComplete;
     wrapper.querySelector<HTMLButtonElement>('#dt')!.click();
@@ -543,7 +541,7 @@ describe('minnow-popover keyboard and focus (Stage 5)', () => {
 
   it('a Select inside consumes the first Escape; the second closes the popover', async () => {
     const { el, trigger } = await setup(
-      '<minnow-select id="sel" label="Size"><minnow-option>S</minnow-option><minnow-option>M</minnow-option></minnow-select>',
+      '<gs-select id="sel" label="Size"><gs-option>S</gs-option><gs-option>M</gs-option></gs-select>',
     );
     const select = el.querySelector<HTMLElement & { open: boolean }>('#sel')!;
     await (select as unknown as { updateComplete: Promise<unknown> }).updateComplete;
@@ -605,13 +603,13 @@ describe('minnow-popover keyboard and focus (Stage 5)', () => {
 
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
-        <minnow-popover id="p2" label="P"><input id="one" /><input id="two" /></minnow-popover>
+        <gs-popover id="p2" label="P"><input id="one" /><input id="two" /></gs-popover>
         <input id="mid" />
         <button id="late">Opens it</button>
         <input id="after-late" />
       </div>`,
     );
-    const el = wrapper.querySelector<MinnowPopover>('minnow-popover')!;
+    const el = wrapper.querySelector<GsPopover>('gs-popover')!;
     el.trigger = wrapper.querySelector<HTMLElement>('#late');
     await el.updateComplete;
     wrapper.querySelector<HTMLButtonElement>('#late')!.click();
@@ -667,9 +665,9 @@ describe('minnow-popover keyboard and focus (Stage 5)', () => {
     await expect(base.hasAttribute('tabindex')).to.equal(false);
   });
 
-  it('initial focus waits for a minnow-button inserted in the same task', async () => {
+  it('initial focus waits for a gs-button inserted in the same task', async () => {
     const { el, trigger } = await setup();
-    el.innerHTML = '<minnow-button id="late-btn">Apply</minnow-button>';
+    el.innerHTML = '<gs-button id="late-btn">Apply</gs-button>';
     trigger.click();
     await (el.querySelector('#late-btn') as unknown as { updateComplete: Promise<unknown> })
       .updateComplete;
@@ -702,15 +700,15 @@ describe('minnow-popover keyboard and focus (Stage 5)', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
         <button id="ta">A</button>
-        <minnow-popover id="pa" for="ta" label="A">
+        <gs-popover id="pa" for="ta" label="A">
           <button id="tn">Nested</button>
-          <minnow-popover id="pn" for="tn" label="Nested"><input id="nf" /></minnow-popover>
-        </minnow-popover>
+          <gs-popover id="pn" for="tn" label="Nested"><input id="nf" /></gs-popover>
+        </gs-popover>
         <button id="tb">B</button>
-        <minnow-popover id="pb" for="tb" label="B"><input id="bf" /></minnow-popover>
+        <gs-popover id="pb" for="tb" label="B"><input id="bf" /></gs-popover>
       </div>`,
     );
-    const [a, n, b] = ['#pa', '#pn', '#pb'].map((s) => wrapper.querySelector<MinnowPopover>(s)!);
+    const [a, n, b] = ['#pa', '#pn', '#pb'].map((s) => wrapper.querySelector<GsPopover>(s)!);
     await Promise.all([a, n, b].map((p) => p.updateComplete));
     const aEvents = recordEvents(a);
     wrapper.querySelector<HTMLButtonElement>('#ta')!.click();
@@ -725,11 +723,11 @@ describe('minnow-popover keyboard and focus (Stage 5)', () => {
   it('one at a time: show() closes another silently', async () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
-        <button id="ta">A</button><minnow-popover id="pa" for="ta" label="A">a</minnow-popover>
-        <button id="tb">B</button><minnow-popover id="pb" for="tb" label="B">b</minnow-popover>
+        <button id="ta">A</button><gs-popover id="pa" for="ta" label="A">a</gs-popover>
+        <button id="tb">B</button><gs-popover id="pb" for="tb" label="B">b</gs-popover>
       </div>`,
     );
-    const [a, b] = ['#pa', '#pb'].map((s) => wrapper.querySelector<MinnowPopover>(s)!);
+    const [a, b] = ['#pa', '#pb'].map((s) => wrapper.querySelector<GsPopover>(s)!);
     await Promise.all([a, b].map((p) => p.updateComplete));
     const aEvents = recordEvents(a);
     a.show();
@@ -757,11 +755,11 @@ describe('minnow-popover keyboard and focus (Stage 5)', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
         <dialog><button id="mt">Open</button></dialog>
-        <minnow-popover for="mt" label="Outside">x</minnow-popover>
+        <gs-popover for="mt" label="Outside">x</gs-popover>
       </div>`,
     );
     const dialog = wrapper.querySelector('dialog')!;
-    const el = wrapper.querySelector<MinnowPopover>('minnow-popover')!;
+    const el = wrapper.querySelector<GsPopover>('gs-popover')!;
     dialog.showModal();
     const warnings = await captureWarnings(async () => {
       el.show();
@@ -774,7 +772,7 @@ describe('minnow-popover keyboard and focus (Stage 5)', () => {
   });
 });
 
-describe('minnow-popover API (Stage 7)', () => {
+describe('gs-popover API (Stage 7)', () => {
   it('open: the attribute opens it (with a trigger), reflects, and fires no events', async () => {
     const { el, trigger, events } = await setup();
     el.setAttribute('open', '');
@@ -799,10 +797,10 @@ describe('minnow-popover API (Stage 7)', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
         <button id="ot">T</button>
-        <minnow-popover for="ot" open label="Open">x</minnow-popover>
+        <gs-popover for="ot" open label="Open">x</gs-popover>
       </div>`,
     );
-    const el = wrapper.querySelector<MinnowPopover>('minnow-popover')!;
+    const el = wrapper.querySelector<GsPopover>('gs-popover')!;
     await el.updateComplete;
     await expect(isShown(el)).to.equal(true);
     el.hide();
@@ -835,10 +833,10 @@ describe('minnow-popover API (Stage 7)', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
         <button id="fa">A</button><button id="fb">B</button>
-        <minnow-popover for="fa" label="P">x</minnow-popover>
+        <gs-popover for="fa" label="P">x</gs-popover>
       </div>`,
     );
-    const el = wrapper.querySelector<MinnowPopover>('minnow-popover')!;
+    const el = wrapper.querySelector<GsPopover>('gs-popover')!;
     const [a, b] = [...wrapper.querySelectorAll('button')];
     await expect(el.trigger === a).to.equal(true);
     await expect(el.htmlFor).to.equal('fa');
@@ -860,8 +858,8 @@ describe('minnow-popover API (Stage 7)', () => {
     const host = await fixture<HTMLDivElement>(html`<div></div>`);
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML =
-      '<button id="sb">Shadow trigger</button><minnow-popover for="sb" label="P">x</minnow-popover>';
-    const el = root.querySelector<MinnowPopover>('minnow-popover')!;
+      '<button id="sb">Shadow trigger</button><gs-popover for="sb" label="P">x</gs-popover>';
+    const el = root.querySelector<GsPopover>('gs-popover')!;
     await el.updateComplete;
     await expect(el.trigger === root.querySelector('#sb')).to.equal(true);
     await expect(root.querySelector('#sb')!.getAttribute('aria-expanded')).to.equal('false');
@@ -871,15 +869,15 @@ describe('minnow-popover API (Stage 7)', () => {
     // Inserted in one go: the popover connects before the button exists.
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML =
-      '<minnow-popover for="later" label="P">x</minnow-popover><button id="later">Later</button>';
-    const el = wrapper.querySelector<MinnowPopover>('minnow-popover')!;
+      '<gs-popover for="later" label="P">x</gs-popover><button id="later">Later</button>';
+    const el = wrapper.querySelector<GsPopover>('gs-popover')!;
     await el.updateComplete;
     await expect(el.trigger === wrapper.querySelector('#later')).to.equal(true);
     await expect(wrapper.querySelector('#later')!.getAttribute('aria-expanded')).to.equal('false');
   });
 
   it('label: changing it renames the panel', async () => {
-    const el = await fixture<MinnowPopover>(html`<minnow-popover label="One">x</minnow-popover>`);
+    const el = await fixture<GsPopover>(html`<gs-popover label="One">x</gs-popover>`);
     el.label = 'Two';
     await el.updateComplete;
     await expect(baseOf(el).getAttribute('aria-label')).to.equal('Two');
@@ -890,8 +888,8 @@ describe('minnow-popover API (Stage 7)', () => {
 
   for (const placement of ['bottom', 'top', 'start', 'end'] as const) {
     it(`placement="${placement}": reflects and reaches the panel`, async () => {
-      const el = await fixture<MinnowPopover>(
-        html`<minnow-popover label="P" placement=${placement}>x</minnow-popover>`,
+      const el = await fixture<GsPopover>(
+        html`<gs-popover label="P" placement=${placement}>x</gs-popover>`,
       );
       await expect(el.placement).to.equal(placement);
       await expect(baseOf(el).getAttribute('data-placement')).to.equal(PLACEMENT_SIDES[placement]);
@@ -902,12 +900,10 @@ describe('minnow-popover API (Stage 7)', () => {
   }
 
   it('placement: an unknown value reads as bottom and warns once; removing the attribute restores the default', async () => {
-    let el!: MinnowPopover;
+    let el!: GsPopover;
     const warnings = await captureWarnings(async () => {
-      el = await fixture<MinnowPopover>(
-        html`<minnow-popover label="P" placement="above">x</minnow-popover>`,
-      );
-      await fixture(html`<minnow-popover label="Q" placement="left">x</minnow-popover>`);
+      el = await fixture<GsPopover>(html`<gs-popover label="P" placement="above">x</gs-popover>`);
+      await fixture(html`<gs-popover label="Q" placement="left">x</gs-popover>`);
     });
     await expect(el.placement).to.equal('bottom');
     await expect(el.getAttribute('placement')).to.equal('above'); // the author's attribute is kept
@@ -923,14 +919,9 @@ describe('minnow-popover API (Stage 7)', () => {
   it('events: CustomEvents that bubble and are composed; before-events cancelable, after-events not; detail { open, cause }', async () => {
     const { wrapper, trigger } = await setup();
     const seen: string[] = [];
-    for (const type of [
-      'minnow-before-open',
-      'minnow-open',
-      'minnow-before-close',
-      'minnow-close',
-    ]) {
+    for (const type of ['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close']) {
       wrapper.addEventListener(type, (e) => {
-        const ev = e as CustomEvent<MinnowPopoverOpenEventDetail>;
+        const ev = e as CustomEvent<GsPopoverOpenEventDetail>;
         seen.push(
           [
             type,
@@ -946,18 +937,18 @@ describe('minnow-popover API (Stage 7)', () => {
     trigger.click();
     await sendKeys({ press: 'Escape' });
     await expect(seen).to.deep.equal([
-      'minnow-before-open true true true true {"cause":"trigger","open":true}',
-      'minnow-open true true true false {"cause":"trigger","open":true}',
-      'minnow-before-close true true true true {"cause":"escape","open":false}',
-      'minnow-close true true true false {"cause":"escape","open":false}',
+      'gs-before-open true true true true {"cause":"trigger","open":true}',
+      'gs-open true true true false {"cause":"trigger","open":true}',
+      'gs-before-close true true true true {"cause":"escape","open":false}',
+      'gs-close true true true false {"cause":"escape","open":false}',
     ]);
   });
 
   it('every close cause can be canceled: trigger, outside, focus (decision F)', async () => {
     const { wrapper, el, trigger } = await setup();
     let causes: string[] = [];
-    el.addEventListener('minnow-before-close', (e) => {
-      causes.push((e as CustomEvent<MinnowPopoverOpenEventDetail>).detail.cause);
+    el.addEventListener('gs-before-close', (e) => {
+      causes.push((e as CustomEvent<GsPopoverOpenEventDetail>).detail.cause);
       e.preventDefault();
     });
     trigger.click();
@@ -982,15 +973,15 @@ describe('minnow-popover API (Stage 7)', () => {
     await expect(el.open).to.equal(false);
   });
 
-  it('a disabled minnow-button trigger doesn’t open it', async () => {
+  it('a disabled gs-button trigger doesn’t open it', async () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
-        <minnow-button id="db" disabled>Share</minnow-button>
-        <minnow-popover for="db" label="Share">x</minnow-popover>
+        <gs-button id="db" disabled>Share</gs-button>
+        <gs-popover for="db" label="Share">x</gs-popover>
       </div>`,
     );
-    const el = wrapper.querySelector<MinnowPopover>('minnow-popover')!;
-    const button = wrapper.querySelector<MinnowButton>('minnow-button')!;
+    const el = wrapper.querySelector<GsPopover>('gs-popover')!;
+    const button = wrapper.querySelector<GsButton>('gs-button')!;
     await button.updateComplete;
     await el.updateComplete;
     button.click();
@@ -1001,14 +992,14 @@ describe('minnow-popover API (Stage 7)', () => {
   it('a canceled open leaves other popovers open (decision H runs only once it opens)', async () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
-        <button id="ca">A</button><minnow-popover id="cpa" for="ca" label="A">a</minnow-popover>
-        <button id="cb">B</button><minnow-popover id="cpb" for="cb" label="B">b</minnow-popover>
+        <button id="ca">A</button><gs-popover id="cpa" for="ca" label="A">a</gs-popover>
+        <button id="cb">B</button><gs-popover id="cpb" for="cb" label="B">b</gs-popover>
       </div>`,
     );
-    const [a, b] = ['#cpa', '#cpb'].map((sel) => wrapper.querySelector<MinnowPopover>(sel)!);
+    const [a, b] = ['#cpa', '#cpb'].map((sel) => wrapper.querySelector<GsPopover>(sel)!);
     await Promise.all([a.updateComplete, b.updateComplete]);
     wrapper.querySelector<HTMLButtonElement>('#ca')!.click();
-    b.addEventListener('minnow-before-open', (e) => e.preventDefault());
+    b.addEventListener('gs-before-open', (e) => e.preventDefault());
     wrapper.querySelector<HTMLButtonElement>('#cb')!.click();
     await expect([a.open, b.open]).to.deep.equal([true, false]);
     a.hide();
@@ -1019,20 +1010,20 @@ describe('minnow-popover API (Stage 7)', () => {
     const wrapper = await fixture<HTMLElement>(
       html`<main>
         <button id="x1">One</button>
-        <minnow-popover for="x1" label="One" placement="top"><p>Text</p></minnow-popover>
+        <gs-popover for="x1" label="One" placement="top"><p>Text</p></gs-popover>
         <button id="x2">Two</button>
-        <minnow-popover for="x2" label="Two" placement="start"><p>Text</p></minnow-popover>
+        <gs-popover for="x2" label="Two" placement="start"><p>Text</p></gs-popover>
         <button id="x3">Three</button>
-        <minnow-popover for="x3" label="Three" placement="end"
+        <gs-popover for="x3" label="Three" placement="end"
           ><a href="#">Link</a>
           <button id="x4">Nested</button>
-          <minnow-popover for="x4" label="Nested"><p>Inner</p></minnow-popover>
-        </minnow-popover>
+          <gs-popover for="x4" label="Nested"><p>Inner</p></gs-popover>
+        </gs-popover>
         <button id="x5">Five</button>
-        <minnow-popover for="x5" label="Five"><p>Just text</p></minnow-popover>
+        <gs-popover for="x5" label="Five"><p>Just text</p></gs-popover>
       </main>`,
     );
-    const pops = [...wrapper.querySelectorAll<MinnowPopover>('minnow-popover')];
+    const pops = [...wrapper.querySelectorAll<GsPopover>('gs-popover')];
     await Promise.all(pops.map((p) => p.updateComplete));
     for (const id of ['#x1', '#x2', '#x3']) {
       wrapper.querySelector<HTMLButtonElement>(id)!.click();
@@ -1042,14 +1033,14 @@ describe('minnow-popover API (Stage 7)', () => {
     await expect([pops[2].open, pops[3].open]).to.deep.equal([true, true]);
     await expect(wrapper).to.be.accessible();
     wrapper.querySelector<HTMLButtonElement>('#x5')!.click(); // panel focused: nothing inside
-    await expect(focused()).to.equal('minnow-popover>div');
+    await expect(focused()).to.equal('gs-popover>div');
     await expect(wrapper).to.be.accessible();
     pops[4].hide();
     await pops[4].updateComplete;
   });
 });
 
-describe('minnow-popover styling (Stage 6)', () => {
+describe('gs-popover styling (Stage 6)', () => {
   /** One instance stays connected so WebKit re-evaluates the component's media rules (CLAUDE.md section 5). */
   let keeper: HTMLElement;
 
@@ -1064,9 +1055,9 @@ describe('minnow-popover styling (Stage 6)', () => {
     // Transitions would make color reads depend on timing (CLAUDE.md section 5, testing).
     const still = document.createElement('style');
     still.id = 'still';
-    still.textContent = ':root { --minnow-motion-duration-short: 0s; }';
+    still.textContent = ':root { --gs-motion-duration-short: 0s; }';
     document.head.append(still);
-    keeper = document.createElement('minnow-popover');
+    keeper = document.createElement('gs-popover');
     document.body.append(keeper);
   });
 
@@ -1099,7 +1090,7 @@ describe('minnow-popover styling (Stage 6)', () => {
     return (hi + 0.05) / (lo + 0.05);
   }
 
-  const part = (el: MinnowPopover, name: string) =>
+  const part = (el: GsPopover, name: string) =>
     el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
   const rect = (el: Element) => el.getBoundingClientRect();
 
@@ -1129,8 +1120,8 @@ describe('minnow-popover styling (Stage 6)', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div
         dir=${dir ?? nothing}
-        data-minnow-theme=${theme}
-        style="background: var(--minnow-color-surface); color: var(--minnow-color-text)"
+        data-gs-theme=${theme}
+        style="background: var(--gs-color-surface); color: var(--gs-color-text)"
       >
         <button
           id="st"
@@ -1138,10 +1129,10 @@ describe('minnow-popover styling (Stage 6)', () => {
         >
           Trigger
         </button>
-        <minnow-popover for="st" label="Panel" placement=${placement}></minnow-popover>
+        <gs-popover for="st" label="Panel" placement=${placement}></gs-popover>
       </div>`,
     );
-    const el = wrapper.querySelector<MinnowPopover>('minnow-popover')!;
+    const el = wrapper.querySelector<GsPopover>('gs-popover')!;
     el.innerHTML = content;
     await el.updateComplete;
     el.show();
@@ -1153,10 +1144,10 @@ describe('minnow-popover styling (Stage 6)', () => {
   it('light theme: token colors, border, radius, and shadow; text and border contrast', async () => {
     const { el, wrapper } = await openAt();
     const cs = getComputedStyle(part(el, 'base'));
-    await expect(cs.backgroundColor).to.equal('rgb(243, 244, 244)');
-    await expect(cs.color).to.equal('rgb(24, 32, 28)');
+    await expect(cs.backgroundColor).to.equal('rgb(246, 243, 240)');
+    await expect(cs.color).to.equal('rgb(38, 35, 56)');
     await expect(cs.borderTopWidth).to.equal('1px');
-    await expect(cs.borderTopColor).to.equal('rgb(132, 139, 142)');
+    await expect(cs.borderTopColor).to.equal('rgb(139, 136, 145)');
     await expect(cs.borderTopLeftRadius).to.equal('12px');
     await expect(cs.boxShadow).to.not.equal('none');
     const page = getComputedStyle(wrapper).backgroundColor;
@@ -1167,8 +1158,8 @@ describe('minnow-popover styling (Stage 6)', () => {
   it('dark theme: token colors; text and border contrast; axe passes', async () => {
     const { el, wrapper } = await openAt({ theme: 'dark' });
     const cs = getComputedStyle(part(el, 'base'));
-    await expect(cs.backgroundColor).to.equal('rgb(29, 33, 32)');
-    await expect(cs.color).to.equal('rgb(233, 235, 235)');
+    await expect(cs.backgroundColor).to.equal('rgb(32, 29, 49)');
+    await expect(cs.color).to.equal('rgb(237, 234, 232)');
     const page = getComputedStyle(wrapper).backgroundColor;
     await expect(contrast(cs.color, cs.backgroundColor) >= 4.5).to.equal(true);
     await expect(contrast(cs.borderTopColor, page) >= 3).to.equal(true);
@@ -1307,7 +1298,7 @@ describe('minnow-popover styling (Stage 6)', () => {
       '2px',
       '2px',
     ]);
-    await expect(cs.outlineColor).to.equal('rgb(4, 120, 87)');
+    await expect(cs.outlineColor).to.equal('rgb(176, 38, 111)');
   });
 
   it('fades: opacity is transitioned over the motion token', async () => {
@@ -1326,8 +1317,7 @@ describe('minnow-popover styling (Stage 6)', () => {
         '0s',
       );
     } finally {
-      document.getElementById('still')!.textContent =
-        ':root { --minnow-motion-duration-short: 0s; }';
+      document.getElementById('still')!.textContent = ':root { --gs-motion-duration-short: 0s; }';
     }
   });
 

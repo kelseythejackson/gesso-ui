@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1rem;
@@ -55,59 +55,59 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: stack</h2>
-        <div class="mn-stack mn-gap--3 mn-max-width--sm">
-          <h3 class="mn-text--lg">Plan</h3>
+        <div class="gs-stack gs-gap--3 gs-max-width--sm">
+          <h3 class="gs-text--lg">Plan</h3>
           <p>Unlimited projects, five members.</p>
-          <minnow-button>Choose plan</minnow-button>
+          <gs-button>Choose plan</gs-button>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: stack-split</h2>
         <div
-          class="mn-stack mn-stack--split-after-2 mn-border mn-rounded--box mn-max-width--xs"
-          style="block-size: 14rem; padding: var(--minnow-space-4)"
+          class="gs-stack gs-stack--split-after-2 gs-border gs-rounded--box gs-max-width--xs"
+          style="block-size: 14rem; padding: var(--gs-space-4)"
         >
-          <h3 class="mn-text--lg">Team</h3>
+          <h3 class="gs-text--lg">Team</h3>
           <p>Shared billing and roles.</p>
-          <minnow-button>Upgrade</minnow-button>
+          <gs-button>Upgrade</gs-button>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: cluster</h2>
-        <div class="mn-cluster">
-          <minnow-button>Save</minnow-button>
-          <minnow-button>Save as draft</minnow-button>
-          <minnow-button>Cancel</minnow-button>
+        <div class="gs-cluster">
+          <gs-button>Save</gs-button>
+          <gs-button>Save as draft</gs-button>
+          <gs-button>Cancel</gs-button>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: split</h2>
-        <div class="mn-split mn-width--full">
+        <div class="gs-split gs-width--full">
           <strong>3 items selected</strong>
-          <div class="mn-cluster">
-            <minnow-button>Move</minnow-button>
-            <minnow-button>Delete</minnow-button>
+          <div class="gs-cluster">
+            <gs-button>Move</gs-button>
+            <gs-button>Delete</gs-button>
           </div>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: flank</h2>
-        <div class="mn-flank mn-width--full" style="--mn-flank-size: 12rem">
+        <div class="gs-flank gs-width--full" style="--mn-flank-size: 12rem">
           <nav
             aria-label="Sections"
-            class="mn-bg--raised mn-rounded--box"
-            style="padding: var(--minnow-space-3)"
+            class="gs-bg--raised gs-rounded--box"
+            style="padding: var(--gs-space-3)"
           >
             Sections
           </nav>
-          <div class="mn-border mn-rounded--box" style="padding: var(--minnow-space-3)">
+          <div class="gs-border gs-rounded--box" style="padding: var(--gs-space-3)">
             Main content. Narrow the window and the sections move above it.
           </div>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: frame</h2>
-        <div class="mn-frame mn-frame--4x3 mn-rounded--box" style="inline-size: 16rem">
+        <div class="gs-frame gs-frame--4x3 gs-rounded--box" style="inline-size: 16rem">
           <img
             alt="A gradient from blue to green"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3ClinearGradient id='g'%3E%3Cstop stop-color='%231c43b3'/%3E%3Cstop offset='1' stop-color='%23186433'/%3E%3C/linearGradient%3E%3Crect width='4' height='3' fill='url(%23g)'/%3E%3C/svg%3E"
@@ -117,28 +117,22 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: grid-responsive</h2>
         <ul
-          class="mn-reset-list mn-grid mn-grid--cols-1 mn-grid--cols-2@sm mn-grid--cols-4@lg mn-width--full"
+          class="gs-reset-list gs-grid gs-grid--cols-1 gs-grid--cols-2@sm gs-grid--cols-4@lg gs-width--full"
           role="list"
         >
-          <li class="mn-bg--raised mn-rounded--box" style="padding: var(--minnow-space-3)">One</li>
-          <li class="mn-bg--raised mn-rounded--box" style="padding: var(--minnow-space-3)">Two</li>
-          <li class="mn-bg--raised mn-rounded--box" style="padding: var(--minnow-space-3)">
-            Three
-          </li>
-          <li class="mn-bg--raised mn-rounded--box" style="padding: var(--minnow-space-3)">Four</li>
+          <li class="gs-bg--raised gs-rounded--box" style="padding: var(--gs-space-3)">One</li>
+          <li class="gs-bg--raised gs-rounded--box" style="padding: var(--gs-space-3)">Two</li>
+          <li class="gs-bg--raised gs-rounded--box" style="padding: var(--gs-space-3)">Three</li>
+          <li class="gs-bg--raised gs-rounded--box" style="padding: var(--gs-space-3)">Four</li>
         </ul>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: grid-fit</h2>
-        <div class="mn-grid mn-grid--fit mn-gap--3 mn-width--full" style="--mn-grid-min: 10rem">
-          <div class="mn-border mn-rounded--box" style="padding: var(--minnow-space-3)">Fits</div>
-          <div class="mn-border mn-rounded--box" style="padding: var(--minnow-space-3)">
-            as many
-          </div>
-          <div class="mn-border mn-rounded--box" style="padding: var(--minnow-space-3)">
-            columns
-          </div>
-          <div class="mn-border mn-rounded--box" style="padding: var(--minnow-space-3)">
+        <div class="gs-grid gs-grid--fit gs-gap--3 gs-width--full" style="--mn-grid-min: 10rem">
+          <div class="gs-border gs-rounded--box" style="padding: var(--gs-space-3)">Fits</div>
+          <div class="gs-border gs-rounded--box" style="padding: var(--gs-space-3)">as many</div>
+          <div class="gs-border gs-rounded--box" style="padding: var(--gs-space-3)">columns</div>
+          <div class="gs-border gs-rounded--box" style="padding: var(--gs-space-3)">
             as there's room for
           </div>
         </div>
@@ -146,56 +140,56 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: flex</h2>
         <div
-          class="mn-flex mn-flex--column mn-flex--row@md mn-align--center mn-justify--between mn-gap--4 mn-width--full"
+          class="gs-flex gs-flex--column gs-flex--row@md gs-align--center gs-justify--between gs-gap--4 gs-width--full"
         >
-          <span class="mn-text--xl mn-weight--strong">Minnow</span>
-          <span class="mn-fg--subtle">A column on narrow screens, a row from md up.</span>
+          <span class="gs-text--xl gs-weight--strong">Gesso</span>
+          <span class="gs-fg--subtle">A column on narrow screens, a row from md up.</span>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: gaps</h2>
-        <div class="mn-cluster mn-gap--8"><span>Wide</span><span>gaps</span><span>here</span></div>
+        <div class="gs-cluster gs-gap--8"><span>Wide</span><span>gaps</span><span>here</span></div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: color</h2>
-        <div class="mn-stack mn-gap--2 mn-width--full">
+        <div class="gs-stack gs-gap--2 gs-width--full">
           <p
-            class="mn-bg--info mn-border mn-border--info mn-rounded--box"
-            style="padding: var(--minnow-space-3)"
+            class="gs-bg--info gs-border gs-border--info gs-rounded--box"
+            style="padding: var(--gs-space-3)"
           >
             Your trial ends in 3 days.
           </p>
           <p
-            class="mn-bg--danger mn-border mn-border--danger mn-rounded--box"
-            style="padding: var(--minnow-space-3)"
+            class="gs-bg--danger gs-border gs-border--danger gs-rounded--box"
+            style="padding: var(--gs-space-3)"
           >
             Payment failed.
           </p>
           <p>
-            <span class="mn-fg--subtle">Last saved</span>
-            <span class="mn-fg--success">2 minutes ago</span>
+            <span class="gs-fg--subtle">Last saved</span>
+            <span class="gs-fg--success">2 minutes ago</span>
           </p>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: resets</h2>
         <nav aria-label="Footer">
-          <ul class="mn-reset-list mn-cluster mn-gap--4" role="list">
+          <ul class="gs-reset-list gs-cluster gs-gap--4" role="list">
             <li><a href="#about">About</a></li>
             <li><a href="#help">Help</a></li>
             <li>
-              <button class="mn-reset-button mn-fg--link" type="button">Cookie settings</button>
+              <button class="gs-reset-button gs-fg--link" type="button">Cookie settings</button>
             </li>
           </ul>
         </nav>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: prose</h2>
-        <article class="mn-prose">
+        <article class="gs-prose">
           <h2>Release notes</h2>
           <p>
             This release adds <a href="#utilities">utility classes</a> for layout and style, and a
-            <code>--minnow-measure</code> token.
+            <code>--gs-measure</code> token.
           </p>
           <ul>
             <li>Stacks, clusters, and grids</li>
@@ -206,46 +200,42 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: defined</h2>
-        <div class="mn-defined mn-cluster">
-          <minnow-button>Defined: shown</minnow-button>
-          <minnow-not-yet-defined>Never defined: hidden</minnow-not-yet-defined>
+        <div class="gs-defined gs-cluster">
+          <gs-button>Defined: shown</gs-button>
+          <gs-not-yet-defined>Never defined: hidden</gs-not-yet-defined>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rounding</h2>
-        <div class="mn-cluster mn-gap--4">
+        <div class="gs-cluster gs-gap--4">
           <span
-            class="mn-bg--raised mn-border mn-rounded--control"
-            style="padding: var(--minnow-space-2)"
+            class="gs-bg--raised gs-border gs-rounded--control"
+            style="padding: var(--gs-space-2)"
             >control</span
           >
-          <span
-            class="mn-bg--raised mn-border mn-rounded--box"
-            style="padding: var(--minnow-space-2)"
+          <span class="gs-bg--raised gs-border gs-rounded--box" style="padding: var(--gs-space-2)"
             >box</span
           >
-          <span
-            class="mn-bg--raised mn-border mn-rounded--full"
-            style="padding: var(--minnow-space-2)"
+          <span class="gs-bg--raised gs-border gs-rounded--full" style="padding: var(--gs-space-2)"
             >full</span
           >
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: text</h2>
-        <div class="mn-stack mn-gap--1">
-          <p class="mn-text--sm mn-tracking--wide mn-fg--subtle">CHANGELOG</p>
-          <p class="mn-text--2xl mn-text--3xl@md mn-weight--strong mn-leading--tight">
+        <div class="gs-stack gs-gap--1">
+          <p class="gs-text--sm gs-tracking--wide gs-fg--subtle">CHANGELOG</p>
+          <p class="gs-text--2xl gs-text--3xl@md gs-weight--strong gs-leading--tight">
             Version 1.0
           </p>
-          <p class="mn-leading--loose">Bigger headings from md up.</p>
+          <p class="gs-leading--loose">Bigger headings from md up.</p>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: truncate</h2>
-        <div class="mn-stack mn-gap--2 mn-max-width--xs">
-          <p class="mn-truncate">A long file name that doesn't fit on one line.pdf</p>
-          <p class="mn-clamp--2">
+        <div class="gs-stack gs-gap--2 gs-max-width--xs">
+          <p class="gs-truncate">A long file name that doesn't fit on one line.pdf</p>
+          <p class="gs-clamp--2">
             A summary that runs to several lines is cut after the second one, with an ellipsis at
             the end of what's shown.
           </p>
@@ -253,8 +243,8 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: visually-hidden</h2>
-        <a class="mn-visually-hidden--focusable" href="#main">Skip to content</a>
-        <a href="#report">Download<span class="mn-visually-hidden"> the 2026 report (PDF)</span></a>
+        <a class="gs-visually-hidden--focusable" href="#main">Skip to content</a>
+        <a href="#report">Download<span class="gs-visually-hidden"> the 2026 report (PDF)</span></a>
       </div>
     </main>
   </body>

@@ -33,7 +33,7 @@ around shadow roots (script: the session scratchpad, `landmark-probe.mjs`).
     navigation").
   - A modal dialog needs no landmark around it.
 
-## What exists (measured, and in Minnow)
+## What exists (measured, and in Gesso)
 
 - **Every landmark role has a native element:**
 
@@ -59,13 +59,13 @@ around shadow roots (script: the session scratchpad, `landmark-probe.mjs`).
   - A `<section aria-label>` is a `region`; an unnamed `<section>` is no landmark.
 - **`<search>`** is a known element in Chromium, Firefox, and WebKit (measured), so the search
   landmark needs no ARIA.
-- **axe-core 4.14 (Minnow's test dependency) already checks the authoring rules:**
+- **axe-core 4.14 (Gesso's test dependency) already checks the authoring rules:**
   `landmark-one-main`, `landmark-no-duplicate-main`, `-banner`, and `-contentinfo`,
   `landmark-unique` (same role and name), `landmark-*-is-top-level` for the four top-level roles,
   `region` (content outside landmarks), and `bypass` / `skip-link` (a way past repeated content).
-- **In Minnow already:**
+- **In Gesso already:**
   - Breadcrumb renders its own `<nav>` landmark, named "Breadcrumb" by its `label`.
-  - The `mn-visually-hidden--focusable` utility makes a skip link that shows on focus.
+  - The `gs-visually-hidden--focusable` utility makes a skip link that shows on focus.
   - Dialog and Alert Dialog are modal, so they need no landmark (APG).
 
 ## The gap over the native elements
@@ -75,17 +75,17 @@ around shadow roots (script: the session scratchpad, `landmark-probe.mjs`).
 | The landmark roles                                      | Yes: every role has an element, including `<search>`, in all three engines                                                                                             |
 | Landmarks inside components (Breadcrumb)                | Yes: native landmarks in shadow roots map and scope correctly (measured)                                                                                               |
 | Naming a landmark from its visible heading              | Partly: `aria-labelledby` needs an `id` on the heading. A wrapper could add the `id` and the reference, but that writes into the author's markup to save one attribute |
-| Warnings for duplicate, unnamed, or misplaced landmarks | Yes: axe's landmark rules, which Minnow's tests already run                                                                                                            |
-| A skip link                                             | Yes: `mn-visually-hidden--focusable` and an `<a href="#main">`; a documented recipe is missing                                                                         |
+| Warnings for duplicate, unnamed, or misplaced landmarks | Yes: axe's landmark rules, which Gesso's tests already run                                                                                                             |
+| A skip link                                             | Yes: `gs-visually-hidden--focusable` and an `<a href="#main">`; a documented recipe is missing                                                                         |
 | Teaching the rules                                      | No: the docs have no landmarks guide. This is documentation, not a component                                                                                           |
 
 **Recommendation for Stage 2: drop the component** and close the backlog row with:
 
 - a **Landmarks guide** in the docs site's Accessibility section: the table above, the naming
-  rules, page and app layouts as plain HTML, how Minnow's own components fit (Breadcrumb's `nav`,
+  rules, page and app layouts as plain HTML, how Gesso's own components fit (Breadcrumb's `nav`,
   modal dialogs), and running axe's landmark rules;
-- a **skip-link recipe** built on `mn-visually-hidden--focusable`, in the utilities docs (a
-  `mn-skip-link` class, if the recipe needs more than the existing utility).
+- a **skip-link recipe** built on `gs-visually-hidden--focusable`, in the utilities docs (a
+  `gs-skip-link` class, if the recipe needs more than the existing utility).
 
 ## Roles, states, and properties
 
@@ -129,12 +129,12 @@ own elements are the landmarks. Nothing for a component to place.
 
 Approved as drafted on 2026-12-01: each decision below is the recommended option (bold).
 
-- **A. Drop the component.** **No `<minnow-landmark>` or similar element.** Every landmark role
+- **A. Drop the component.** **No `<gs-landmark>` or similar element.** Every landmark role
   has a native element (including `<search>`), they map and scope correctly through shadow DOM
   (measured), and axe's landmark rules already catch the authoring mistakes. The one partial gap,
   naming a landmark from its heading, would mean writing an `id` into the author's markup to save
   one attribute.
-  - Alternative: a thin wrapper that names a landmark from its first heading (`<minnow-region>`
+  - Alternative: a thin wrapper that names a landmark from its first heading (`<gs-region>`
     adding `aria-labelledby`), with the approval Table's and Link's writes needed.
 - **B. What replaces it.**
   - **A Landmarks guide, `site/src/content/docs/accessibility/landmarks.mdx`, in the
@@ -144,13 +144,13 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
     - a page layout and an app layout as plain HTML (banner with the site nav and search, main,
       complementary, contentinfo; two navigations with distinct names);
     - skip links (below);
-    - how Minnow's components fit: Breadcrumb's own `nav` (named "Breadcrumb", or `label`),
+    - how Gesso's components fit: Breadcrumb's own `nav` (named "Breadcrumb", or `label`),
       modal dialogs needing no landmark, Card and Feed's `article`s inside `main`;
     - checking: the axe rules by name, and the screen reader landmark commands (NVDA `D`, JAWS `R`,
       the VoiceOver rotor).
     - The layouts are code blocks, not live examples: a live `<header>` or `<main>` inside the docs
       page would add landmarks to the page itself, which axe would rightly flag.
-  - **Skip links: no new class.** The guide shows `mn-visually-hidden--focusable` (already in the
+  - **Skip links: no new class.** The guide shows `gs-visually-hidden--focusable` (already in the
     utilities docs) with a target of `<main id="main" tabindex="-1">`, so focus moves to the main
     content in every browser. The utilities docs gain the same `tabindex="-1"` note.
 - **C. Recording the decision.**
@@ -183,8 +183,8 @@ None: no element, attributes, events, slots, parts, or tokens.
   - a page layout (skip link, banner with the site nav and `<search>`, main with a Breadcrumb,
     complementary, contentinfo with its own nav) and an app layout (Tree view in a named nav,
     Treegrid in main), as code blocks;
-  - skip links with `mn-visually-hidden--focusable` and `<main id="main" tabindex="-1">`;
-  - how Minnow's components fit (Breadcrumb's `nav`, modal dialogs, Card and Feed, shadow
+  - skip links with `gs-visually-hidden--focusable` and `<main id="main" tabindex="-1">`;
+  - how Gesso's components fit (Breadcrumb's `nav`, modal dialogs, Card and Feed, shadow
     landmarks and `ariaLabelledByElements` for component authors);
   - checking with axe's rules by name and the screen reader landmark commands.
 - **Utilities docs:** the skip-link example now notes the target's `tabindex="-1"` and links to the

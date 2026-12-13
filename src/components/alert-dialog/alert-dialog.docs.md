@@ -1,6 +1,6 @@
 # Alert Dialog
 
-`<minnow-alert-dialog>` interrupts to ask for a response: "Discard your notes?", "Couldn't
+`<gs-alert-dialog>` interrupts to ask for a response: "Discard your notes?", "Couldn't
 upload. Try again?". It implements the
 [WAI-ARIA APG Alert Dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/) on
 the native `<dialog>` element. It behaves like [Dialog](/components/dialog/), modal, with the
@@ -12,38 +12,38 @@ Specification and design decisions: [`alert-dialog.spec.md`](./alert-dialog.spec
 ```html
 <!-- example: hero -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-split mn-align--center">
-    <div class="mn-stack mn-gap--1">
+  <div class="gs-split gs-align--center">
+    <div class="gs-stack gs-gap--1">
       <strong>Website redesign</strong>
-      <span class="mn-fg--subtle mn-text--sm">12 files · 3 members</span>
+      <span class="gs-fg--subtle gs-text--sm">12 files · 3 members</span>
     </div>
-    <minnow-button id="hero-open" variant="danger">Delete project</minnow-button>
+    <gs-button id="hero-open" variant="danger">Delete project</gs-button>
   </div>
-  <ul class="mn-reset-list mn-stack mn-gap--3">
-    <li class="mn-split mn-align--center mn-nowrap">
-      <div class="mn-stack mn-gap--1">
+  <ul class="gs-reset-list gs-stack gs-gap--3">
+    <li class="gs-split gs-align--center gs-nowrap">
+      <div class="gs-stack gs-gap--1">
         <span>Home page.fig</span>
-        <span class="mn-fg--subtle mn-text--sm">Edited yesterday</span>
+        <span class="gs-fg--subtle gs-text--sm">Edited yesterday</span>
       </div>
     </li>
-    <li class="mn-split mn-align--center mn-nowrap">
-      <div class="mn-stack mn-gap--1">
+    <li class="gs-split gs-align--center gs-nowrap">
+      <div class="gs-stack gs-gap--1">
         <span>Style guide.pdf</span>
-        <span class="mn-fg--subtle mn-text--sm">Edited 3 days ago</span>
+        <span class="gs-fg--subtle gs-text--sm">Edited 3 days ago</span>
       </div>
     </li>
   </ul>
 </section>
 
-<minnow-alert-dialog id="hero-dialog" no-close-button>
+<gs-alert-dialog id="hero-dialog" no-close-button>
   <h2 slot="heading">Delete “Website redesign”?</h2>
   <p>The project and its 12 files will be deleted. You can’t undo this.</p>
-  <minnow-button slot="footer" data-value="cancel">Cancel</minnow-button>
-  <minnow-button slot="footer" data-value="delete" variant="danger">Delete project</minnow-button>
-</minnow-alert-dialog>
+  <gs-button slot="footer" data-value="cancel">Cancel</gs-button>
+  <gs-button slot="footer" data-value="delete" variant="danger">Delete project</gs-button>
+</gs-alert-dialog>
 
 <script>
   const heroDialog = document.querySelector('#hero-dialog');
@@ -59,16 +59,16 @@ Specification and design decisions: [`alert-dialog.spec.md`](./alert-dialog.spec
 With a bundler:
 
 ```js
-import 'minnow/alert-dialog'; // registers <minnow-alert-dialog>
+import 'gesso/alert-dialog'; // registers <gs-alert-dialog>
 ```
 
 ```html
-<minnow-alert-dialog no-close-button>
+<gs-alert-dialog no-close-button>
   <h2 slot="heading">Discard notes?</h2>
   <p>Your notes will be deleted. You can't undo this.</p>
-  <minnow-button slot="footer" data-value="cancel">Cancel</minnow-button>
-  <minnow-button slot="footer" data-value="discard">Discard</minnow-button>
-</minnow-alert-dialog>
+  <gs-button slot="footer" data-value="cancel">Cancel</gs-button>
+  <gs-button slot="footer" data-value="discard">Discard</gs-button>
+</gs-alert-dialog>
 ```
 
 Put the title in the `heading` slot, the message in the default slot (screen readers read it as
@@ -99,15 +99,15 @@ deletes.
 
 ```html
 <!-- example: confirm -->
-<minnow-button id="discard-open">Discard notes</minnow-button>
+<gs-button id="discard-open">Discard notes</gs-button>
 <p id="discard-result" role="status"></p>
 
-<minnow-alert-dialog id="discard-dialog" no-close-button>
+<gs-alert-dialog id="discard-dialog" no-close-button>
   <h2 slot="heading">Discard notes?</h2>
   <p>Your notes will be deleted. You can't undo this.</p>
-  <minnow-button slot="footer" data-value="cancel">Cancel</minnow-button>
-  <minnow-button slot="footer" data-value="discard">Discard</minnow-button>
-</minnow-alert-dialog>
+  <gs-button slot="footer" data-value="cancel">Cancel</gs-button>
+  <gs-button slot="footer" data-value="discard">Discard</gs-button>
+</gs-alert-dialog>
 
 <script>
   const discardDialog = document.querySelector('#discard-dialog');
@@ -115,7 +115,7 @@ deletes.
   for (const button of discardDialog.querySelectorAll('[data-value]')) {
     button.addEventListener('click', () => discardDialog.requestClose(button.dataset.value));
   }
-  discardDialog.addEventListener('minnow-close', (event) => {
+  discardDialog.addEventListener('gs-close', (event) => {
     const value = event.detail.returnValue || 'cancel';
     document.querySelector('#discard-result').textContent = `You chose: ${value}`;
   });
@@ -129,20 +129,20 @@ Escape closes it too, with an empty `returnValue`; treat that as Cancel.
 ```html
 <!-- example: error -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Monthly reports</strong>
   <div
-    class="mn-cluster mn-justify--center mn-align--center mn-rounded--md"
-    style="padding: 1.5rem; border: 1px dashed var(--minnow-color-border)"
+    class="gs-cluster gs-justify--center gs-align--center gs-rounded--md"
+    style="padding: 1.5rem; border: 1px dashed var(--gs-color-border)"
   >
-    <span class="mn-fg--subtle">Drop a report here, or</span>
-    <minnow-button id="upload-open">Upload report</minnow-button>
+    <span class="gs-fg--subtle">Drop a report here, or</span>
+    <gs-button id="upload-open">Upload report</gs-button>
   </div>
 </section>
 
-<minnow-alert-dialog id="upload-dialog" no-close-button>
+<gs-alert-dialog id="upload-dialog" no-close-button>
   <h2 slot="heading">
     <svg
       aria-hidden="true"
@@ -150,7 +150,7 @@ Escape closes it too, with an empty `returnValue`; treat that as Cancel.
       height="18"
       viewBox="0 0 16 16"
       fill="none"
-      stroke="var(--minnow-color-danger-icon)"
+      stroke="var(--gs-color-danger-icon)"
       stroke-width="1.5"
       stroke-linecap="round"
       style="vertical-align: -0.15em"
@@ -161,8 +161,8 @@ Escape closes it too, with an empty `returnValue`; treat that as Cancel.
     Couldn’t upload
   </h2>
   <p>“Report.pdf” is larger than 20 MB. Choose a smaller file and try again.</p>
-  <minnow-button slot="footer" id="upload-ok">OK</minnow-button>
-</minnow-alert-dialog>
+  <gs-button slot="footer" id="upload-ok">OK</gs-button>
+</gs-alert-dialog>
 
 <script>
   const uploadDialog = document.querySelector('#upload-dialog');
@@ -174,54 +174,54 @@ Escape closes it too, with an empty `returnValue`; treat that as Cancel.
 ### Confirm by typing
 
 A `<form method="dialog">` closes it with the submit button's `value` as `returnValue`, and the
-browser checks the field first. Use native buttons to submit it (a Minnow submit button sends no
+browser checks the field first. Use native buttons to submit it (a Gesso submit button sends no
 value; see Dialog's known limits).
 
 ```html
 <!-- example: form -->
 <section
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Atlas · Settings</strong>
-  <dl class="mn-stack mn-gap--2" style="margin: 0">
-    <div class="mn-split">
-      <dt class="mn-fg--subtle">Name</dt>
+  <dl class="gs-stack gs-gap--2" style="margin: 0">
+    <div class="gs-split">
+      <dt class="gs-fg--subtle">Name</dt>
       <dd style="margin: 0">Atlas</dd>
     </div>
-    <div class="mn-split">
-      <dt class="mn-fg--subtle">Visibility</dt>
+    <div class="gs-split">
+      <dt class="gs-fg--subtle">Visibility</dt>
       <dd style="margin: 0">Team</dd>
     </div>
   </dl>
   <div
-    class="mn-split mn-align--center mn-border mn-border--danger mn-rounded--md"
+    class="gs-split gs-align--center gs-border gs-border--danger gs-rounded--md"
     style="padding: 0.75rem 1rem"
   >
-    <div class="mn-stack mn-gap--1">
+    <div class="gs-stack gs-gap--1">
       <strong>Delete project</strong>
-      <span class="mn-fg--subtle mn-text--sm">Deletes the project and its 128 files.</span>
+      <span class="gs-fg--subtle gs-text--sm">Deletes the project and its 128 files.</span>
     </div>
-    <minnow-button id="project-open" variant="danger">Delete project</minnow-button>
+    <gs-button id="project-open" variant="danger">Delete project</gs-button>
   </div>
-  <p id="project-result" role="status" class="mn-fg--subtle mn-text--sm"></p>
+  <p id="project-result" role="status" class="gs-fg--subtle gs-text--sm"></p>
 </section>
 
-<minnow-alert-dialog id="project-dialog" no-close-button>
+<gs-alert-dialog id="project-dialog" no-close-button>
   <h2 slot="heading">Delete “Atlas”?</h2>
   <form method="dialog" id="project-form">
     <p>This deletes the project and its 128 files. Type <strong>Atlas</strong> to confirm.</p>
-    <minnow-input
+    <gs-input
       name="name"
       required
       pattern="Atlas"
       autocomplete="off"
       label="Project name"
-    ></minnow-input>
+    ></gs-input>
   </form>
   <button slot="footer" form="project-form" value="cancel" formnovalidate>Cancel</button>
   <button slot="footer" form="project-form" value="delete">Delete project</button>
-</minnow-alert-dialog>
+</gs-alert-dialog>
 
 <script>
   const projectDialog = document.querySelector('#project-dialog');
@@ -229,7 +229,7 @@ value; see Dialog's known limits).
     document.querySelector('#project-form').reset();
     projectDialog.show();
   });
-  projectDialog.addEventListener('minnow-close', (event) => {
+  projectDialog.addEventListener('gs-close', (event) => {
     document.querySelector('#project-result').textContent =
       event.detail.returnValue === 'delete' ? 'Project deleted.' : 'Kept the project.';
   });
@@ -246,18 +246,18 @@ before the item's code runs, so when the alert dialog closes, focus returns to t
 
 ```html
 <!-- example: menu -->
-<minnow-menu-button>
+<gs-menu-button>
   <span slot="button">File</span>
-  <minnow-menu-item>Rename…</minnow-menu-item>
-  <minnow-menu-item id="menu-delete">Delete…</minnow-menu-item>
-</minnow-menu-button>
+  <gs-menu-item>Rename…</gs-menu-item>
+  <gs-menu-item id="menu-delete">Delete…</gs-menu-item>
+</gs-menu-button>
 
-<minnow-alert-dialog id="menu-dialog" no-close-button>
+<gs-alert-dialog id="menu-dialog" no-close-button>
   <h2 slot="heading">Delete “Report.pdf”?</h2>
   <p>It will be moved to the trash.</p>
-  <minnow-button slot="footer" id="menu-cancel">Cancel</minnow-button>
-  <minnow-button slot="footer" id="menu-confirm">Delete</minnow-button>
-</minnow-alert-dialog>
+  <gs-button slot="footer" id="menu-cancel">Cancel</gs-button>
+  <gs-button slot="footer" id="menu-confirm">Delete</gs-button>
+</gs-alert-dialog>
 
 <script>
   const menuDialog = document.querySelector('#menu-dialog');
@@ -277,13 +277,13 @@ Give it a `label` instead. The message still describes it.
 
 ```html
 <!-- example: label -->
-<minnow-button id="leave-open">Leave page</minnow-button>
+<gs-button id="leave-open">Leave page</gs-button>
 
-<minnow-alert-dialog id="leave-dialog" label="Leave page?" no-close-button>
+<gs-alert-dialog id="leave-dialog" label="Leave page?" no-close-button>
   <p>You have unsaved changes. Leave anyway?</p>
-  <minnow-button slot="footer" id="leave-stay">Stay</minnow-button>
-  <minnow-button slot="footer" id="leave-go">Leave</minnow-button>
-</minnow-alert-dialog>
+  <gs-button slot="footer" id="leave-stay">Stay</gs-button>
+  <gs-button slot="footer" id="leave-go">Leave</gs-button>
+</gs-alert-dialog>
 
 <script>
   const leaveDialog = document.querySelector('#leave-dialog');
@@ -299,24 +299,24 @@ Give it a `label` instead. The message still describes it.
 
 ### Theming
 
-An alert dialog uses Dialog's tokens (`--minnow-dialog-*`), so a theme for dialogs applies to
+An alert dialog uses Dialog's tokens (`--gs-dialog-*`), so a theme for dialogs applies to
 both. Set them on one alert dialog to style only that one.
 
 ```html
 <!-- example: theming -->
 <style>
   .narrow-alert {
-    --minnow-dialog-inline-size: 22rem;
-    --minnow-dialog-radius: 4px;
+    --gs-dialog-inline-size: 22rem;
+    --gs-dialog-radius: 4px;
   }
 </style>
-<minnow-button id="narrow-open">Sign out</minnow-button>
-<minnow-alert-dialog id="narrow-dialog" class="narrow-alert" no-close-button>
+<gs-button id="narrow-open">Sign out</gs-button>
+<gs-alert-dialog id="narrow-dialog" class="narrow-alert" no-close-button>
   <h2 slot="heading">Sign out?</h2>
   <p>You'll need your password to sign in again.</p>
-  <minnow-button slot="footer" id="narrow-cancel">Cancel</minnow-button>
-  <minnow-button slot="footer" id="narrow-ok">Sign out</minnow-button>
-</minnow-alert-dialog>
+  <gs-button slot="footer" id="narrow-cancel">Cancel</gs-button>
+  <gs-button slot="footer" id="narrow-ok">Sign out</gs-button>
+</gs-alert-dialog>
 <script>
   const narrowDialog = document.querySelector('#narrow-dialog');
   document.querySelector('#narrow-open').addEventListener('click', () => narrowDialog.show());
@@ -345,8 +345,8 @@ complete reference. It has Dialog's API without `light-dismiss`:
 Methods: `show()`, `hide()`, and `toggle(force?)` open and close it without events;
 `requestClose(returnValue?)` closes it as the user would.
 
-Events: `minnow-before-close` (cancelable, except for an Escape the browser won't let be
-canceled) and `minnow-close`, with `detail: { open: false, returnValue }`. Opening fires none.
+Events: `gs-before-close` (cancelable, except for an Escape the browser won't let be
+canceled) and `gs-close`, with `detail: { open: false, returnValue }`. Opening fires none.
 
 | Slot      | Description                                         |
 | --------- | --------------------------------------------------- |
@@ -375,7 +375,7 @@ canceled) and `minnow-close`, with `detail: { open: false, returnValue }`. Openi
 - **No light dismiss**, by design.
 - **No variants or icons**: the words on the buttons say what's destructive.
 - Everything in Dialog's known limits applies: modal only, no built-in scroll lock, no invoker
-  attributes, and a Minnow submit button sends no value to a `method="dialog"` form.
+  attributes, and a Gesso submit button sends no value to a `method="dialog"` form.
 
 ## Do and don't
 

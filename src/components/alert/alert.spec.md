@@ -1,4 +1,4 @@
-# `minnow-alert` specification
+# `gs-alert` specification
 
 **Status:** Stage 8 done (docs page with eight runnable examples; on the docs site); Stage 9 next
 **Approval:** Kelsey Jackson, 2026-11-29, in chat ("Approve as drafted"): all ten Reviewer
@@ -49,12 +49,12 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 
 ## Deviations
 
-| Decision                                                                            | Reason                                                                                                                                                    | Source             |
-| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| An inserted alert is announced: its content is revealed one frame after it connects | Decision D. Authors usually add a whole alert element with its message; MDN says that isn't announced. Revealing the content inside an existing alert is  | MDN                |
-| A `polite` option that uses `role="status"`                                         | Decision B. Most messages ("Saved") aren't urgent; MDN recommends status for them. One component for both keeps the look consistent                       | MDN                |
-| A visible box with a variant, icon, and optional heading                            | Decisions F–H. The APG defines only the role; Minnow adds a consistent, themed message box                                                                | Product            |
-| No dismiss button and no timeout in this version                                    | Decision I. The APG warns against automatic dismissal; a close button needs a focus target after the alert is gone, which authors know better than Minnow | APG; CLAUDE.md 3.5 |
+| Decision                                                                            | Reason                                                                                                                                                   | Source             |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| An inserted alert is announced: its content is revealed one frame after it connects | Decision D. Authors usually add a whole alert element with its message; MDN says that isn't announced. Revealing the content inside an existing alert is | MDN                |
+| A `polite` option that uses `role="status"`                                         | Decision B. Most messages ("Saved") aren't urgent; MDN recommends status for them. One component for both keeps the look consistent                      | MDN                |
+| A visible box with a variant, icon, and optional heading                            | Decisions F–H. The APG defines only the role; Gesso adds a consistent, themed message box                                                                | Product            |
+| No dismiss button and no timeout in this version                                    | Decision I. The APG warns against automatic dismissal; a close button needs a focus target after the alert is gone, which authors know better than Gesso | APG; CLAUDE.md 3.5 |
 
 ## Roles, states, and properties
 
@@ -139,15 +139,15 @@ None. An alert has no user actions.
 
 Component tokens, each with a semantic fallback per variant:
 
-| Component token               | Semantic fallback                       | Used for      |
-| ----------------------------- | --------------------------------------- | ------------- |
-| `--minnow-alert-bg`           | `--minnow-color-<tone>-bg` (decision J) | Background    |
-| `--minnow-alert-fg`           | `--minnow-color-<tone>-fg`              | Text          |
-| `--minnow-alert-border-color` | `--minnow-color-<tone>-border`          | Edge          |
-| `--minnow-alert-icon-color`   | `--minnow-color-<tone>-icon`            | Icon          |
-| `--minnow-alert-radius`       | `--minnow-radius-box`                   | Corners       |
-| `--minnow-alert-padding`      | `--minnow-space-4`                      | Inner spacing |
-| `--minnow-alert-gap`          | `--minnow-space-3`                      | Icon to text  |
+| Component token           | Semantic fallback                   | Used for      |
+| ------------------------- | ----------------------------------- | ------------- |
+| `--gs-alert-bg`           | `--gs-color-<tone>-bg` (decision J) | Background    |
+| `--gs-alert-fg`           | `--gs-color-<tone>-fg`              | Text          |
+| `--gs-alert-border-color` | `--gs-color-<tone>-border`          | Edge          |
+| `--gs-alert-icon-color`   | `--gs-color-<tone>-icon`            | Icon          |
+| `--gs-alert-radius`       | `--gs-radius-box`                   | Corners       |
+| `--gs-alert-padding`      | `--gs-space-4`                      | Inner spacing |
+| `--gs-alert-gap`          | `--gs-space-3`                      | Icon to text  |
 
 - **Motion:** none; the one-frame reveal isn't animated.
 - **Forced colors:** a `CanvasText` border; the icon in `CanvasText`.
@@ -160,7 +160,7 @@ Component tokens, each with a semantic fallback per variant:
 ## Stage 3 results (2026-11-29)
 
 - **Files:** `alert.ts`, `alert.styles.ts` (host display and `[hidden]`), and `alert.test.ts`.
-- **Exports:** `src/index.ts` exports `MinnowAlert` and the `MinnowAlertVariant` type;
+- **Exports:** `src/index.ts` exports `GsAlert` and the `GsAlertVariant` type;
   `package.json` has an `./alert` export.
 - **Class:** `variant` (`'info'`, reflects) and `polite` (`false`, reflects); an `announce()`
   stub for Stage 5; an empty render. JSDoc stubs list the three slots and five parts, and the
@@ -190,10 +190,10 @@ Component tokens, each with a semantic fallback per variant:
 `<div role="alert">` for reference:
 
 ```text
-alert live="assertive" atomic=true relevant="additions text"      (minnow-alert, danger)
+alert live="assertive" atomic=true relevant="additions text"      (gs-alert, danger)
   StaticText "Couldn’t save"
   StaticText "Check your connection and try again."
-status live="polite" atomic=true relevant="additions text"        (minnow-alert polite)
+status live="polite" atomic=true relevant="additions text"        (gs-alert polite)
   StaticText "Saved."
 alert live="assertive" atomic=true relevant="additions text"      (native reference)
   StaticText "Native reference alert."
@@ -230,7 +230,7 @@ tests the focus rules.
 - **Global:** red, amber, and green scales (50, 100, 300, 400, 600, 700, 900, 950). The blue
   scale's comment now says Ink uses it for the info tone.
 - **Semantic, in the light, dark, and system-dark blocks:**
-  `--minnow-color-{info,success,warning,danger}-{bg,fg,border,icon}`. Light: the 50 step behind
+  `--gs-color-{info,success,warning,danger}-{bg,fg,border,icon}`. Light: the 50 step behind
   the neutral text color, a 600 border, a 700 icon. Dark: the 950 step behind the light text
   color, a 300 border and icon. Info uses blue.
 - **Contrast** (computed before writing, then asserted in tests): text 15:1 or more on every
@@ -239,9 +239,9 @@ tests the focus rules.
 
 **Styles** (`alert.styles.ts`):
 
-- Each variant maps private `--_minnow-alert-tone-*` properties to its tone tokens; the
+- Each variant maps private `--_gs-alert-tone-*` properties to its tone tokens; the
   component tokens win; an unknown variant uses info.
-- The box: tone background and text, a one-line border, `--minnow-radius-box`, padding and gap.
+- The box: tone background and text, a one-line border, `--gs-radius-box`, padding and gap.
   The icon (16px) sits in a one-line-tall box, so it lines up with the first line of text. The
   heading is in the strong weight.
 - **Forced colors:** the border and icon in `CanvasText`. **RTL:** the icon at the inline start.
@@ -324,7 +324,7 @@ section 7). It runs the section 8 checklist early, to find gaps before the revie
 | Focus is visible, never lost, and restored where required                           | Met         | Nothing in it can take focus; appearing, changing, `announce()`, and moving never move focus (Stages 5, 7). The dismiss recipe moves focus before removing                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met         | 2 axe tests: every variant, polite, heading; dark, RTL, custom icon, and while hidden for the reveal                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Screen reader results recorded for the full matrix                                  | **Open**    | Stage 9: the plan and test page are ready; every result cell is empty                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met (fixed) | Styles use tokens, except the icon box's `block-size: 1lh` (one line of text; a layout value, for the reviewer). Parts are on the generated page. After the dry run: the `tokens.css` header lists the 24 tone pairs (computed from the token values; lowest 3:1 pair 5.37:1), and `docs/guides/theming.md` has rows for the status tones and for Dialog's `--minnow-color-backdrop` and `--minnow-size-dialog`                                                                                                                                                                  |
+| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met (fixed) | Styles use tokens, except the icon box's `block-size: 1lh` (one line of text; a layout value, for the reviewer). Parts are on the generated page. After the dry run: the `tokens.css` header lists the 24 tone pairs (computed from the token values; lowest 3:1 pair 5.37:1), and `docs/guides/theming.md` has rows for the status tones and for Dialog's `--gs-color-backdrop` and `--gs-size-dialog`                                                                                                                                                                          |
 | Works in plain HTML with no framework; form behavior tested                         | Partly      | Not a form control. The plain-HTML test page is run in Stage 9                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | JSDoc complete; manifest regenerated; docs page has examples for all states         | Met (fixed) | Every public item is described; eight examples cover every variant, polite, a heading, insertion, `announce()`, removal, a custom icon, RTL, and tokens. **Found:** `custom-elements.json` was stale (missing the styles module after the Stage 6 edits); regenerated during the dry run (Correction, 2026-11-29, Breadcrumb Stage 8: this was judged by comparing the file's bytes, and the analyzer's module order turned out to vary between runs, so the file may only have been reordered, not stale. The config now sorts modules by path, so the comparison is reliable.) |
 | No breaking change without a changelog entry                                        | Met         | `.changeset/alert.md` (minor), including the new tokens; nothing existing changed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -336,7 +336,7 @@ announced again (Stage 7, documented).
 ## Found later (2026-12-07, Toast Stage 4)
 
 The reveal (decision D) now lives in `src/internal/live-reveal.ts` (`LiveRevealController`) and
-the four icons in `src/internal/tone-icons.ts`, both shared with `minnow-toast`. No behavior or
+the four icons in `src/internal/tone-icons.ts`, both shared with `gs-toast`. No behavior or
 API change; Alert's tests pass unchanged.
 
 ## Screen reader results
@@ -475,7 +475,7 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
 - **B. Urgency.**
   - **Recommended:** `role="alert"` by default; a `polite` attribute switches to
     `role="status"` for messages that can wait ("Saved").
-  - Alternative: `alert` only, with authors using `<minnow-copy-button>`-style status regions
+  - Alternative: `alert` only, with authors using `<gs-copy-button>`-style status regions
     themselves for polite messages.
   - Alternative: a `live="assertive | polite"` attribute.
 - **C. Where the role goes.**
@@ -485,7 +485,7 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
     the host's live role (the Stage 4 fallback).
 - **D. Announcing an inserted alert.**
   - **Recommended:** when an alert connects after the page has loaded, its content wrapper is
-    hidden and shown one frame later, so inserting a whole `<minnow-alert>` with its message is
+    hidden and shown one frame later, so inserting a whole `<gs-alert>` with its message is
     announced. Alerts in the initial page markup are shown at once and not announced (MDN).
   - Alternative: no reveal; authors must put an empty alert on the page first and add the
     message later (the APG example's way).
@@ -509,11 +509,11 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
 - **I. Dismissal.**
   - **Recommended:** none built in. The docs show removing an alert from the page, with focus
     moved first when it held a focused control.
-  - Alternative: a `dismissible` close button that hides the alert and fires `minnow-dismiss`,
+  - Alternative: a `dismissible` close button that hides the alert and fires `gs-dismiss`,
     moving focus to `document.body` or an author-given target.
 - **J. Tone tokens.**
   - **Recommended:** add global red, amber, and green scales to `tokens.css`, and semantic
-    `--minnow-color-{info,success,warning,danger}-{bg,fg,border,icon}` tokens in the light,
+    `--gs-color-{info,success,warning,danger}-{bg,fg,border,icon}` tokens in the light,
     dark, and system-dark blocks, each text pair at 4.5:1 and each border and icon at 3:1
     (measured in Stage 6). Info uses the existing blue.
   - Alternative: monochrome variants on the gray scale, distinguished only by icon and border

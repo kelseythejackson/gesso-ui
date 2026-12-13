@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1rem;
@@ -55,36 +55,36 @@
       </p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <minnow-copy-button value="npm install minnow">Copy</minnow-copy-button>
+        <gs-copy-button value="npm install gesso">Copy</gs-copy-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: from</h2>
-        <pre id="cb-install"><code>npm install minnow</code></pre>
-        <minnow-copy-button from="cb-install">Copy code</minnow-copy-button>
+        <pre id="cb-install"><code>npm install gesso</code></pre>
+        <gs-copy-button from="cb-install">Copy code</gs-copy-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: from-input</h2>
-        <div class="mn-cluster mn-gap--3 mn-align--end mn-width--lg">
-          <minnow-input
+        <div class="gs-cluster gs-gap--3 gs-align--end gs-width--lg">
+          <gs-input
             id="cb-link"
             value="https://example.com/invite/4c7f"
             readonly
             style="flex: 1"
             label="Share link"
-          ></minnow-input
-          ><minnow-copy-button from="cb-link">Copy link</minnow-copy-button>
+          ></gs-input
+          ><gs-copy-button from="cb-link">Copy link</gs-copy-button>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: icon-only</h2>
         <p>
-          <code>npm install minnow</code>
-          <minnow-copy-button
+          <code>npm install gesso</code>
+          <gs-copy-button
             id="cb-icon"
-            value="npm install minnow"
+            value="npm install gesso"
             label="Copy install command"
-          ></minnow-copy-button>
-          <minnow-tooltip for="cb-icon">Copies: npm install minnow</minnow-tooltip>
+          ></gs-copy-button>
+          <gs-tooltip for="cb-icon">Copies: npm install gesso</gs-tooltip>
         </p>
       </div>
       <div class="stage9-example">
@@ -99,30 +99,30 @@
             font-size: 0.875em;
           }
         </style>
-        <minnow-copy-button class="cb-visible" value="MINNOW-2026">Copy code</minnow-copy-button>
+        <gs-copy-button class="cb-visible" value="GESSO-2026">Copy code</gs-copy-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: error</h2>
-        <minnow-copy-button from="cb-no-such-id">Copy</minnow-copy-button>
+        <gs-copy-button from="cb-no-such-id">Copy</gs-copy-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: disabled</h2>
-        <minnow-copy-button value="x" disabled>Copy</minnow-copy-button>
+        <gs-copy-button value="x" disabled>Copy</gs-copy-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: labels</h2>
-        <minnow-copy-button
-          value="npm install minnow"
+        <gs-copy-button
+          value="npm install gesso"
           copied-label="Copié"
           error-label="Échec de la copie. Sélectionnez le texte et copiez-le."
           feedback-duration="3000"
         >
           Copier
-        </minnow-copy-button>
+        </gs-copy-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: icons</h2>
-        <minnow-copy-button value="#121212">
+        <gs-copy-button value="#121212">
           <svg slot="copy-icon" viewBox="0 0 16 16" fill="currentColor">
             <circle cx="8" cy="8" r="6" />
           </svg>
@@ -136,27 +136,25 @@
             <path d="m3 8.5 3 3L13 5" />
           </svg>
           Copy color
-        </minnow-copy-button>
+        </gs-copy-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <minnow-copy-button value="npm install minnow">انسخ الأمر</minnow-copy-button>
+          <gs-copy-button value="npm install gesso">انسخ الأمر</gs-copy-button>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .cb-pill {
-            --minnow-copy-button-radius: 999px;
-            --minnow-copy-button-padding-inline: 1rem;
-            --minnow-copy-button-bg: var(--minnow-color-surface-raised);
-            --minnow-copy-button-icon-size: 1.125em;
+            --gs-copy-button-radius: 999px;
+            --gs-copy-button-padding-inline: 1rem;
+            --gs-copy-button-bg: var(--gs-color-surface-raised);
+            --gs-copy-button-icon-size: 1.125em;
           }
         </style>
-        <minnow-copy-button class="cb-pill" value="import 'minnow';"
-          >Copy import</minnow-copy-button
-        >
+        <gs-copy-button class="cb-pill" value="import 'gesso';">Copy import</gs-copy-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-parts</h2>
@@ -168,7 +166,7 @@
             font-weight: 600;
           }
         </style>
-        <minnow-copy-button class="cb-quiet" value="x">Copy</minnow-copy-button>
+        <gs-copy-button class="cb-quiet" value="x">Copy</gs-copy-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Check what was copied</h2>

@@ -2,52 +2,46 @@ import { html } from 'lit';
 import { lookup } from '../../internal/localize.js';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
-import {
-  MinnowCombobox,
-  MinnowOption,
-  MinnowOptionGroup,
-  startsWithMatch,
-  statusTick,
-} from './combobox.js';
+import { GsCombobox, GsOption, GsOptionGroup, startsWithMatch, statusTick } from './combobox.js';
 import '../toolbar/toolbar.js';
 import '../button/button.js';
 import '../tooltip/tooltip.js';
 
 /** Renders markup in a wrapper and returns its first combobox, rendered. */
-async function combobox(markup: string): Promise<MinnowCombobox> {
+async function combobox(markup: string): Promise<GsCombobox> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('minnow-combobox')!;
+  const el = wrapper.querySelector('gs-combobox')!;
   await el.updateComplete;
   return el;
 }
 
-const STATES = `<minnow-combobox label="State" name="state">
-  <minnow-option value="AL">Alabama</minnow-option>
-  <minnow-option value="AK">Alaska</minnow-option>
-  <minnow-option-group label="West">
-    <minnow-option value="AZ">Arizona</minnow-option>
-    <minnow-option value="CA">California</minnow-option>
-  </minnow-option-group>
-</minnow-combobox>`;
+const STATES = `<gs-combobox label="State" name="state">
+  <gs-option value="AL">Alabama</gs-option>
+  <gs-option value="AK">Alaska</gs-option>
+  <gs-option-group label="West">
+    <gs-option value="AZ">Arizona</gs-option>
+    <gs-option value="CA">California</gs-option>
+  </gs-option-group>
+</gs-combobox>`;
 
-const part = (el: MinnowCombobox, name: string) =>
+const part = (el: GsCombobox, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part~="${name}"]`)!;
-const parts = (el: MinnowCombobox, name: string) => [
+const parts = (el: GsCombobox, name: string) => [
   ...el.shadowRoot!.querySelectorAll<HTMLElement>(`[part~="${name}"]`),
 ];
 const texts = (els: readonly Element[]) => els.map((e) => e.textContent.trim()).join();
 const internalsOf = (el: Element) => (el as unknown as { internals: ElementInternals }).internals;
 /** The text of the elements an IDREF list names, in the same shadow root. */
-const idrefText = (el: MinnowCombobox, ids: string | null) =>
+const idrefText = (el: GsCombobox, ids: string | null) =>
   (ids ?? '')
     .split(' ')
     .filter(Boolean)
     .map((id) => el.shadowRoot!.getElementById(id)?.textContent?.trim() ?? '')
     .join(' ');
 /** Makes option `index` (in `options`) the active one, as Stage 5's keys will. */
-async function activate(el: MinnowCombobox, index: number) {
-  (el as unknown as { activeOption: MinnowOption | null }).activeOption = el.options[index];
+async function activate(el: GsCombobox, index: number) {
+  (el as unknown as { activeOption: GsOption | null }).activeOption = el.options[index];
   el.requestUpdate();
   await el.updateComplete;
 }
@@ -62,12 +56,12 @@ before(async () => {
   await loaded;
 });
 
-describe('minnow-combobox', () => {
+describe('gs-combobox', () => {
   it('registers, renders a combobox input, finds options in groups, and has the approved defaults', async () => {
     const el = await combobox(STATES);
-    await expect(customElements.get('minnow-combobox') === MinnowCombobox).to.equal(true);
-    await expect(customElements.get('minnow-option') === MinnowOption).to.equal(true);
-    await expect(customElements.get('minnow-option-group') === MinnowOptionGroup).to.equal(true);
+    await expect(customElements.get('gs-combobox') === GsCombobox).to.equal(true);
+    await expect(customElements.get('gs-option') === GsOption).to.equal(true);
+    await expect(customElements.get('gs-option-group') === GsOptionGroup).to.equal(true);
     const input = el.shadowRoot!.querySelector('[part="input"]')!;
     await expect(input.getAttribute('role')).to.equal('combobox');
     await expect(el.shadowRoot!.querySelector('[part="listbox"]')!.getAttribute('role')).to.equal(
@@ -96,63 +90,62 @@ describe('minnow-combobox', () => {
   });
 });
 
-const FRUIT = (attrs = '') => `<minnow-combobox name="fruit" ${attrs}>
+const FRUIT = (attrs = '') => `<gs-combobox name="fruit" ${attrs}>
   <span slot="label">Fruit</span>
-  <minnow-option>Apple</minnow-option>
-  <minnow-option>Apricot</minnow-option>
-  <minnow-option disabled>Banana</minnow-option>
-  <minnow-option>Blood orange</minnow-option>
-  <minnow-option>Crème brûlée</minnow-option>
-</minnow-combobox>`;
+  <gs-option>Apple</gs-option>
+  <gs-option>Apricot</gs-option>
+  <gs-option disabled>Banana</gs-option>
+  <gs-option>Blood orange</gs-option>
+  <gs-option>Crème brûlée</gs-option>
+</gs-combobox>`;
 
-describe('minnow-combobox axe', () => {
+describe('gs-combobox axe', () => {
   it('passes axe: closed, open with an active option, groups, both, disabled, required and user-invalid, restrict-invalid, hide-label, label attribute', async function () {
     // About 3s in WebKit on Linux (CI), over mocha's 2s default.
     this.timeout(10000);
-    const cases: [string, () => Promise<MinnowCombobox>, (el: MinnowCombobox) => Promise<void>][] =
+    const cases: [string, () => Promise<GsCombobox>, (el: GsCombobox) => Promise<void>][] = [
+      ['closed', () => combobox(FRUIT()), async () => {}],
       [
-        ['closed', () => combobox(FRUIT()), async () => {}],
-        [
-          'open, active',
-          () => combobox(FRUIT()),
-          async (el) => {
-            el.show();
-            await activate(el, 1);
-          },
-        ],
-        [
-          'groups, open',
-          () => combobox(STATES),
-          async (el) => {
-            el.show();
-            await el.updateComplete;
-          },
-        ],
-        ['both', () => combobox(FRUIT('completion="both"')), async () => {}],
-        ['disabled', () => combobox(FRUIT('disabled')), async () => {}],
-        [
-          'required, user-invalid',
-          () => combobox(FRUIT('required')),
-          async (el) => {
-            el.reportValidity();
-            await el.updateComplete;
-          },
-        ],
-        [
-          'restrict, user-invalid',
-          () => combobox(FRUIT('restrict value="Kiwi"')),
-          async (el) => {
-            el.reportValidity();
-            await el.updateComplete;
-          },
-        ],
-        ['hide-label', () => combobox(FRUIT('hide-label')), async () => {}],
-        [
-          'label attribute, hint',
-          () => combobox(STATES.replace('name="state"', 'name="state" hint="Type to search."')),
-          async () => {},
-        ],
-      ];
+        'open, active',
+        () => combobox(FRUIT()),
+        async (el) => {
+          el.show();
+          await activate(el, 1);
+        },
+      ],
+      [
+        'groups, open',
+        () => combobox(STATES),
+        async (el) => {
+          el.show();
+          await el.updateComplete;
+        },
+      ],
+      ['both', () => combobox(FRUIT('completion="both"')), async () => {}],
+      ['disabled', () => combobox(FRUIT('disabled')), async () => {}],
+      [
+        'required, user-invalid',
+        () => combobox(FRUIT('required')),
+        async (el) => {
+          el.reportValidity();
+          await el.updateComplete;
+        },
+      ],
+      [
+        'restrict, user-invalid',
+        () => combobox(FRUIT('restrict value="Kiwi"')),
+        async (el) => {
+          el.reportValidity();
+          await el.updateComplete;
+        },
+      ],
+      ['hide-label', () => combobox(FRUIT('hide-label')), async () => {}],
+      [
+        'label attribute, hint',
+        () => combobox(STATES.replace('name="state"', 'name="state" hint="Type to search."')),
+        async () => {},
+      ],
+    ];
     for (const [name, make, act] of cases) {
       const el = await make();
       await act(el);
@@ -164,7 +157,7 @@ describe('minnow-combobox axe', () => {
 });
 
 // One test per row of the spec's "Roles, states, and properties" table.
-describe('minnow-combobox roles, states, and properties table', () => {
+describe('gs-combobox roles, states, and properties table', () => {
   it('Combobox: role combobox on the native text input, the first focusable shadow element', async () => {
     const el = await combobox(FRUIT());
     const input = part(el, 'input') as HTMLInputElement;
@@ -247,7 +240,7 @@ describe('minnow-combobox roles, states, and properties table', () => {
     );
   });
 
-  it('Option: one shadow option per matching minnow-option, named by its text, with same-tree ids', async () => {
+  it('Option: one shadow option per matching gs-option, named by its text, with same-tree ids', async () => {
     const el = await combobox(FRUIT());
     const options = parts(el, 'option');
     await expect(texts(options)).to.equal('Apple,Apricot,Banana,Blood orange,Crème brûlée');
@@ -302,12 +295,12 @@ describe('minnow-combobox roles, states, and properties table', () => {
     );
   });
 
-  it('Description: the hint, then the error, then a minnow-tooltip', async () => {
+  it('Description: the hint, then the error, then a gs-tooltip', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `${FRUIT('id="c" hint="Type to search." error="Pick a fruit we stock."')}<minnow-tooltip id="tip" for="c">More</minnow-tooltip>`;
-    const el = wrapper.querySelector('minnow-combobox')!;
+    wrapper.innerHTML = `${FRUIT('id="c" hint="Type to search." error="Pick a fruit we stock."')}<gs-tooltip id="tip" for="c">More</gs-tooltip>`;
+    const el = wrapper.querySelector('gs-combobox')!;
     await el.updateComplete;
-    await wrapper.querySelector('minnow-tooltip')!.updateComplete;
+    await wrapper.querySelector('gs-tooltip')!.updateComplete;
     await el.updateComplete;
     const described = (part(el, 'input') as HTMLInputElement).ariaDescribedByElements ?? [];
     await expect(described.map((e) => e.getAttribute('part') ?? e.id).join()).to.equal(
@@ -354,7 +347,7 @@ describe('minnow-combobox roles, states, and properties table', () => {
   });
 });
 
-describe('minnow-combobox filtering (decision C)', () => {
+describe('gs-combobox filtering (decision C)', () => {
   it('built-in: the text or any word starts with the typed text, ignoring case and accents', async () => {
     const cases: [string, string, boolean][] = [
       ['California', 'cal', true],
@@ -409,8 +402,8 @@ describe('minnow-combobox filtering (decision C)', () => {
 
   it('re-renders when options or groups change', async () => {
     const el = await combobox(STATES);
-    const group = el.querySelector('minnow-option-group')!;
-    const added = document.createElement('minnow-option');
+    const group = el.querySelector('gs-option-group')!;
+    const added = document.createElement('gs-option');
     added.textContent = 'Colorado';
     group.append(added);
     await new Promise((r) => setTimeout(r));
@@ -423,11 +416,11 @@ describe('minnow-combobox filtering (decision C)', () => {
   });
 });
 
-describe('minnow-combobox form (decision D)', () => {
+describe('gs-combobox form (decision D)', () => {
   async function inForm(markup: string) {
     const form = await fixture<HTMLFormElement>(html`<form></form>`);
     form.innerHTML = markup;
-    const el = form.querySelector('minnow-combobox')!;
+    const el = form.querySelector('gs-combobox')!;
     await el.updateComplete;
     return { form, el };
   }
@@ -504,32 +497,32 @@ describe('minnow-combobox form (decision D)', () => {
 });
 
 /** The field's text, the list's state, and the active option: "text|open|active". */
-const state = (el: MinnowCombobox) => {
+const state = (el: GsCombobox) => {
   const input = part(el, 'input') as HTMLInputElement;
   const id = input.getAttribute('aria-activedescendant');
   const active = id ? el.shadowRoot!.getElementById(id)!.textContent.trim() : '∅';
   return `${input.value}|${el.open ? 'open' : 'closed'}|${active}`;
 };
 /** Records the events the page sees, in order. */
-function log(el: MinnowCombobox): string[] {
+function log(el: GsCombobox): string[] {
   const out: string[] = [];
-  for (const type of ['input', 'change', 'minnow-select', 'minnow-open', 'minnow-close']) {
+  for (const type of ['input', 'change', 'gs-select', 'gs-open', 'gs-close']) {
     el.addEventListener(type, (e) =>
       out.push(
-        type === 'minnow-select'
-          ? `select:${(e as CustomEvent<{ option: MinnowOption }>).detail.option.textContent.trim()}`
-          : type.replace('minnow-', ''),
+        type === 'gs-select'
+          ? `select:${(e as CustomEvent<{ option: GsOption }>).detail.option.textContent.trim()}`
+          : type.replace('gs-', ''),
       ),
     );
   }
   return out;
 }
-async function focusField(el: MinnowCombobox) {
+async function focusField(el: GsCombobox) {
   (part(el, 'input') as HTMLInputElement).focus();
   await el.updateComplete;
 }
 /** Presses each key (or types text with "type:") and returns the state after each. */
-async function keys(el: MinnowCombobox, steps: string[]): Promise<string> {
+async function keys(el: GsCombobox, steps: string[]): Promise<string> {
   const out: string[] = [];
   for (const step of steps) {
     if (step.startsWith('type:')) await sendKeys({ type: step.slice(5) });
@@ -540,15 +533,15 @@ async function keys(el: MinnowCombobox, steps: string[]): Promise<string> {
   return out.join(' ');
 }
 
-const LIST = (attrs = '') => `<minnow-combobox label="Fruit" name="fruit" ${attrs}>
-  <minnow-option>Apple</minnow-option>
-  <minnow-option>Apricot</minnow-option>
-  <minnow-option disabled>Avocado</minnow-option>
-  <minnow-option>Banana</minnow-option>
-  <minnow-option>Cherry</minnow-option>
-</minnow-combobox>`;
+const LIST = (attrs = '') => `<gs-combobox label="Fruit" name="fruit" ${attrs}>
+  <gs-option>Apple</gs-option>
+  <gs-option>Apricot</gs-option>
+  <gs-option disabled>Avocado</gs-option>
+  <gs-option>Banana</gs-option>
+  <gs-option>Cherry</gs-option>
+</gs-combobox>`;
 
-describe('minnow-combobox keyboard', () => {
+describe('gs-combobox keyboard', () => {
   afterEach(async () => {
     await resetMouse();
   });
@@ -556,7 +549,7 @@ describe('minnow-combobox keyboard', () => {
   it('Tab: one stop on the input; the Open button and the list are not stops; focus never opens the list', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="before" />${LIST()}<input id="after" aria-label="after" />`;
-    const el = wrapper.querySelector('minnow-combobox')!;
+    const el = wrapper.querySelector('gs-combobox')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -614,7 +607,7 @@ describe('minnow-combobox keyboard', () => {
       e.preventDefault();
       submits++;
     });
-    const el = form.querySelector('minnow-combobox')!;
+    const el = form.querySelector('gs-combobox')!;
     await el.updateComplete;
     await focusField(el);
     await keys(el, ['type:ap', 'ArrowDown', 'ArrowDown']);
@@ -634,7 +627,7 @@ describe('minnow-combobox keyboard', () => {
       e.preventDefault();
       order.push('submit');
     });
-    const el = form.querySelector('minnow-combobox')!;
+    const el = form.querySelector('gs-combobox')!;
     el.addEventListener('change', () => order.push('change'));
     await el.updateComplete;
     await focusField(el);
@@ -733,8 +726,8 @@ describe('minnow-combobox keyboard', () => {
 
   it('the active option is scrolled into view in a long list', async () => {
     const el =
-      await combobox(`<style>minnow-combobox::part(listbox) { max-block-size: 100px; overflow: auto; }</style>
-      <minnow-combobox label="N">${Array.from({ length: 30 }, (_, i) => `<minnow-option>Item ${i + 1}</minnow-option>`).join('')}</minnow-combobox>`);
+      await combobox(`<style>gs-combobox::part(listbox) { max-block-size: 100px; overflow: auto; }</style>
+      <gs-combobox label="N">${Array.from({ length: 30 }, (_, i) => `<gs-option>Item ${i + 1}</gs-option>`).join('')}</gs-combobox>`);
     await focusField(el);
     await keys(el, ['ArrowUp']);
     const lb = part(el, 'listbox');
@@ -745,7 +738,7 @@ describe('minnow-combobox keyboard', () => {
   });
 });
 
-describe('minnow-combobox focus, pointer, and events', () => {
+describe('gs-combobox focus, pointer, and events', () => {
   afterEach(async () => {
     await resetMouse();
   });
@@ -762,7 +755,7 @@ describe('minnow-combobox focus, pointer, and events', () => {
   it('leaving the field (list): closes, the text stays, change once', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `${LIST()}<input id="after" aria-label="after" />`;
-    const el = wrapper.querySelector('minnow-combobox')!;
+    const el = wrapper.querySelector('gs-combobox')!;
     await el.updateComplete;
     await focusField(el);
     await keys(el, ['type:ap', 'ArrowDown']);
@@ -775,7 +768,7 @@ describe('minnow-combobox focus, pointer, and events', () => {
   it('leaving the field (auto-select): the highlighted option is accepted', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `${LIST('auto-select')}<input id="after" aria-label="after" />`;
-    const el = wrapper.querySelector('minnow-combobox')!;
+    const el = wrapper.querySelector('gs-combobox')!;
     await el.updateComplete;
     await focusField(el);
     await keys(el, ['type:ch']);
@@ -791,7 +784,7 @@ describe('minnow-combobox focus, pointer, and events', () => {
   it('leaving the field (restrict): text matching an option in another case becomes the option', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `${LIST('restrict')}<input id="after" aria-label="after" />`;
-    const el = wrapper.querySelector('minnow-combobox')!;
+    const el = wrapper.querySelector('gs-combobox')!;
     await el.updateComplete;
     await focusField(el);
     await keys(el, ['type:BANANA']);
@@ -836,14 +829,14 @@ describe('minnow-combobox focus, pointer, and events', () => {
     const el = await combobox(LIST());
     await focusField(el);
     let cancelOpen = true;
-    el.addEventListener('minnow-before-open', (e) => {
+    el.addEventListener('gs-before-open', (e) => {
       if (cancelOpen) e.preventDefault();
     });
     await expect(await keys(el, ['type:a'])).to.equal('a|closed|∅');
     cancelOpen = false;
     await keys(el, ['type:p']);
     await expect(el.open).to.equal(true);
-    el.addEventListener('minnow-before-close', (e) => e.preventDefault(), { once: true });
+    el.addEventListener('gs-before-close', (e) => e.preventDefault(), { once: true });
     await expect(await keys(el, ['Escape'])).to.equal('ap|open|∅');
   });
 
@@ -892,10 +885,10 @@ describe('minnow-combobox focus, pointer, and events', () => {
 
   it('in a horizontal toolbar: Down stays in the combobox; Right at the end of the text moves on', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-toolbar label="Tools">${LIST('value="Apple"')}<minnow-button id="b2">Two</minnow-button></minnow-toolbar>`;
-    const el = wrapper.querySelector('minnow-combobox')!;
+    wrapper.innerHTML = `<gs-toolbar label="Tools">${LIST('value="Apple"')}<gs-button id="b2">Two</gs-button></gs-toolbar>`;
+    const el = wrapper.querySelector('gs-combobox')!;
     await el.updateComplete;
-    await wrapper.querySelector('minnow-toolbar')!.updateComplete;
+    await wrapper.querySelector('gs-toolbar')!.updateComplete;
     await focusField(el);
     (part(el, 'input') as HTMLInputElement).setSelectionRange(5, 5);
     await keys(el, ['ArrowDown']);
@@ -906,7 +899,7 @@ describe('minnow-combobox focus, pointer, and events', () => {
   });
 });
 
-describe('minnow-combobox styling', () => {
+describe('gs-combobox styling', () => {
   afterEach(async () => {
     await emulateMedia({
       forcedColors: 'none',
@@ -944,9 +937,9 @@ describe('minnow-combobox styling', () => {
     // The edge color eases; without motion it reads the new value at once (CLAUDE.md 5, testing).
     await emulateMedia({ reducedMotion: 'reduce' });
     const el = await combobox(LIST());
-    el.style.setProperty('--minnow-input-border-color', 'rgb(1, 2, 3)');
+    el.style.setProperty('--gs-input-border-color', 'rgb(1, 2, 3)');
     await expect(getComputedStyle(part(el, 'field')).borderTopColor).to.equal('rgb(1, 2, 3)');
-    el.style.setProperty('--minnow-combobox-border-color', 'rgb(4, 5, 6)');
+    el.style.setProperty('--gs-combobox-border-color', 'rgb(4, 5, 6)');
     await expect(getComputedStyle(part(el, 'field')).borderTopColor).to.equal('rgb(4, 5, 6)');
   });
 
@@ -958,19 +951,19 @@ describe('minnow-combobox styling', () => {
       'true true',
     );
     await expect(getComputedStyle(part(el, 'button')).color).to.equal(
-      resolveColor('var(--minnow-color-text)'),
+      resolveColor('var(--gs-color-text)'),
     );
   });
 
   it('open: the field edge in the hover color; the list raised, as wide as the field, capped at the popup height', async () => {
     const el = await combobox(
-      `<minnow-combobox label="N">${Array.from({ length: 40 }, (_, i) => `<minnow-option>Item ${i + 1}</minnow-option>`).join('')}</minnow-combobox>`,
+      `<gs-combobox label="N">${Array.from({ length: 40 }, (_, i) => `<gs-option>Item ${i + 1}</gs-option>`).join('')}</gs-combobox>`,
     );
     el.show();
     await el.updateComplete;
     const lb = part(el, 'listbox');
     await expect(getComputedStyle(part(el, 'field')).borderTopColor).to.equal(
-      resolveColor('var(--minnow-color-action-bg)'),
+      resolveColor('var(--gs-color-action-bg)'),
     );
     await expect(getComputedStyle(lb).boxShadow !== 'none').to.equal(true);
     const field = part(el, 'field').getBoundingClientRect();
@@ -991,9 +984,7 @@ describe('minnow-combobox styling', () => {
       }
       const active = parts(el, 'option-active')[0];
       const cs = getComputedStyle(active);
-      await expect(cs.backgroundColor, scheme).to.equal(
-        resolveColor('var(--minnow-color-action-bg)'),
-      );
+      await expect(cs.backgroundColor, scheme).to.equal(resolveColor('var(--gs-color-action-bg)'));
       await expect(contrast(cs.color, cs.backgroundColor) >= 4.5, scheme).to.equal(true);
       const listBg = getComputedStyle(part(el, 'listbox')).backgroundColor;
       await expect(contrast(cs.backgroundColor, listBg) >= 3, scheme).to.equal(true);
@@ -1005,15 +996,15 @@ describe('minnow-combobox styling', () => {
 
   it('disabled options use the disabled color; group headings are small and subtle', async () => {
     const el = await combobox(
-      STATES.replace('<minnow-option value="AK">', '<minnow-option value="AK" disabled>'),
+      STATES.replace('<gs-option value="AK">', '<gs-option value="AK" disabled>'),
     );
     el.show();
     await el.updateComplete;
     await expect(getComputedStyle(parts(el, 'option-disabled')[0]).color).to.equal(
-      resolveColor('var(--minnow-color-disabled-fg)'),
+      resolveColor('var(--gs-color-disabled-fg)'),
     );
     const heading = getComputedStyle(part(el, 'group-label'));
-    await expect(heading.color).to.equal(resolveColor('var(--minnow-color-text-subtle)'));
+    await expect(heading.color).to.equal(resolveColor('var(--gs-color-text-subtle)'));
   });
 
   it('the results status is visually hidden but present', async () => {
@@ -1070,7 +1061,7 @@ describe('minnow-combobox styling', () => {
   });
 });
 
-describe('minnow-combobox properties, variants, and edges (Stage 7)', () => {
+describe('gs-combobox properties, variants, and edges (Stage 7)', () => {
   it('defaults, and which properties reflect', async () => {
     const el = await combobox(LIST());
     el.completion = 'both';
@@ -1127,7 +1118,7 @@ describe('minnow-combobox properties, variants, and edges (Stage 7)', () => {
   it('form-associated API: form, labels, willValidate, checkValidity firing invalid, setCustomValidity, error', async () => {
     const form = await fixture<HTMLFormElement>(html`<form></form>`);
     form.innerHTML = `<label for="c">Outside</label>${LIST('id="c" required')}`;
-    const el = form.querySelector('minnow-combobox')!;
+    const el = form.querySelector('gs-combobox')!;
     await el.updateComplete;
     await expect(
       `${el.form === form} ${Array.from(el.labels)
@@ -1155,7 +1146,7 @@ describe('minnow-combobox properties, variants, and edges (Stage 7)', () => {
   it('a <label for> focuses the input; select() selects the text', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<label for="c">Outside</label>${LIST('id="c" value="Cherry"')}`;
-    const el = wrapper.querySelector('minnow-combobox')!;
+    const el = wrapper.querySelector('gs-combobox')!;
     await el.updateComplete;
     wrapper.querySelector('label')!.click();
     const input = part(el, 'input') as HTMLInputElement;
@@ -1164,10 +1155,10 @@ describe('minnow-combobox properties, variants, and edges (Stage 7)', () => {
     await expect(`${input.selectionStart} ${input.selectionEnd}`).to.equal('0 6');
   });
 
-  it('events: input and change are plain Events (input composed, change not); minnow-select a composed CustomEvent', async () => {
+  it('events: input and change are plain Events (input composed, change not); gs-select a composed CustomEvent', async () => {
     const el = await combobox(LIST());
     const seen: string[] = [];
-    for (const type of ['input', 'change', 'minnow-select']) {
+    for (const type of ['input', 'change', 'gs-select']) {
       el.addEventListener(type, (e) => {
         if (e.target === el)
           seen.push(
@@ -1178,11 +1169,11 @@ describe('minnow-combobox properties, variants, and edges (Stage 7)', () => {
     await focusField(el);
     await keys(el, ['ArrowDown', 'Enter']);
     await expect(seen.join(' ')).to.equal(
-      'input:false:true:true:false change:false:true:false:false minnow-select:true:true:true:false',
+      'input:false:true:true:false change:false:true:false:false gs-select:true:true:true:false',
     );
   });
 
-  it('accepting the option already in the field fires only minnow-select', async () => {
+  it('accepting the option already in the field fires only gs-select', async () => {
     const el = await combobox(LIST('value="Apple"'));
     await focusField(el);
     const events = log(el);
@@ -1221,14 +1212,14 @@ describe('minnow-combobox properties, variants, and edges (Stage 7)', () => {
   });
 
   it('filter = null: the page supplies the options as the user types (server results)', async () => {
-    const el = await combobox('<minnow-combobox label="City"></minnow-combobox>');
+    const el = await combobox('<gs-combobox label="City"></gs-combobox>');
     el.filter = null;
     const all = ['Paris', 'Parma', 'Perth'];
     el.addEventListener('input', () => {
       el.replaceChildren(
         ...all
           .filter((c) => c.toLowerCase().startsWith(el.value.toLowerCase()))
-          .map((c) => Object.assign(document.createElement('minnow-option'), { textContent: c })),
+          .map((c) => Object.assign(document.createElement('gs-option'), { textContent: c })),
       );
     });
     await focusField(el);
@@ -1239,14 +1230,14 @@ describe('minnow-combobox properties, variants, and edges (Stage 7)', () => {
   });
 
   it('options that arrive after typing (an async reply) open the list; an empty reply closes it', async () => {
-    const el = await combobox('<minnow-combobox label="City"></minnow-combobox>');
+    const el = await combobox('<gs-combobox label="City"></gs-combobox>');
     el.filter = null;
     await focusField(el);
     await keys(el, ['type:pa']);
     await expect(el.open).to.equal(false);
     el.replaceChildren(
       ...['Paris', 'Parma'].map((c) =>
-        Object.assign(document.createElement('minnow-option'), { textContent: c }),
+        Object.assign(document.createElement('gs-option'), { textContent: c }),
       ),
     );
     await new Promise((r) => setTimeout(r));
@@ -1261,7 +1252,7 @@ describe('minnow-combobox properties, variants, and edges (Stage 7)', () => {
   it('restrict: leaving with text that matches no option keeps it, invalid, with the message shown', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `${LIST('restrict')}<input id="after" aria-label="after" />`;
-    const el = wrapper.querySelector('minnow-combobox')!;
+    const el = wrapper.querySelector('gs-combobox')!;
     await el.updateComplete;
     await focusField(el);
     await keys(el, ['type:kiwi']);
@@ -1275,7 +1266,7 @@ describe('minnow-combobox properties, variants, and edges (Stage 7)', () => {
   it('the status isn’t spoken after focus has left', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `${LIST()}<input id="after" aria-label="after" />`;
-    const el = wrapper.querySelector('minnow-combobox')!;
+    const el = wrapper.querySelector('gs-combobox')!;
     await el.updateComplete;
     await focusField(el);
     await keys(el, ['type:b']);
@@ -1289,7 +1280,7 @@ describe('minnow-combobox properties, variants, and edges (Stage 7)', () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<dialog>${LIST()}</dialog>`;
     const dialog = wrapper.querySelector('dialog')!;
-    const el = wrapper.querySelector('minnow-combobox')!;
+    const el = wrapper.querySelector('gs-combobox')!;
     await el.updateComplete;
     dialog.showModal();
     await focusField(el);
@@ -1305,8 +1296,8 @@ describe('minnow-combobox properties, variants, and edges (Stage 7)', () => {
   it('start slot and placeholder render; a disabled combobox ignores keys and the Open button', async () => {
     const el = await combobox(
       LIST('placeholder="Search fruit"').replace(
-        '<minnow-option>Apple',
-        '<span slot="start">🔍</span><minnow-option>Apple',
+        '<gs-option>Apple',
+        '<span slot="start">🔍</span><gs-option>Apple',
       ),
     );
     await expect(

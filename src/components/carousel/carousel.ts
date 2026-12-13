@@ -4,17 +4,17 @@ import { customElement, property } from 'lit/decorators.js';
 import { LocalizeController } from '../../internal/localize.js';
 import { RotationController, rotationTick } from '../../internal/rotation.js';
 import { deepActiveElement } from '../../internal/roving-tabindex.js';
-import { MinnowCarouselSlide, SLIDE_CHANGE_EVENT, slideState } from './carousel-slide.js';
+import { GsCarouselSlide, SLIDE_CHANGE_EVENT, slideState } from './carousel-slide.js';
 import { styles } from './carousel.styles.js';
 
-export { MinnowCarouselSlide };
+export { GsCarouselSlide };
 
 /** The slide picker: none (previous and next only) or tabs. */
-export type MinnowCarouselPicker = 'none' | 'tabs';
+export type GsCarouselPicker = 'none' | 'tabs';
 
-/** Detail of the carousel's `minnow-select`: the slide shown, its index, and what showed it. */
-export interface MinnowCarouselSelectEventDetail {
-  slide: MinnowCarouselSlide;
+/** Detail of the carousel's `gs-select`: the slide shown, its index, and what showed it. */
+export interface GsCarouselSelectEventDetail {
+  slide: GsCarouselSlide;
   index: number;
   cause: 'user' | 'rotation';
 }
@@ -41,12 +41,12 @@ const icon = (path: unknown) =>
   </svg>`;
 
 /**
- * Dispatches `minnow-select`. A module function, so the manifest analyzer records no unnamed event
+ * Dispatches `gs-select`. A module function, so the manifest analyzer records no unnamed event
  * (CLAUDE.md section 5); the event is documented with `@fires`.
  */
-function dispatchSelect(host: HTMLElement, detail: MinnowCarouselSelectEventDetail): void {
+function dispatchSelect(host: HTMLElement, detail: GsCarouselSelectEventDetail): void {
   host.dispatchEvent(
-    new CustomEvent<MinnowCarouselSelectEventDetail>('minnow-select', {
+    new CustomEvent<GsCarouselSelectEventDetail>('gs-select', {
       detail,
       bubbles: true,
       composed: true,
@@ -60,10 +60,10 @@ function dispatchSelect(host: HTMLElement, detail: MinnowCarouselSelectEventDeta
  */
 export { rotationTick };
 
-/** Dispatches `minnow-toggle` (the user started or stopped rotation). A module function, as above. */
+/** Dispatches `gs-toggle` (the user started or stopped rotation). A module function, as above. */
 function dispatchToggle(host: HTMLElement, pressed: boolean): void {
   host.dispatchEvent(
-    new CustomEvent<{ pressed: boolean }>('minnow-toggle', {
+    new CustomEvent<{ pressed: boolean }>('gs-toggle', {
       detail: { pressed },
       bubbles: true,
       composed: true,
@@ -96,7 +96,7 @@ function setCarouselRole(internals: ElementInternals, group: boolean): void {
  *
  * @summary Carousel. Spec: src/components/carousel/carousel.spec.md
  *
- * @slot - The `minnow-carousel-slide` elements.
+ * @slot - The `gs-carousel-slide` elements.
  *
  * @attr {string} label - The carousel's name, without the word "carousel".
  * @attr {string} labelledby - ID of a visible label in the carousel's tree; wins over `label`.
@@ -113,8 +113,8 @@ function setCarouselRole(internals: ElementInternals, group: boolean): void {
  * @attr {string} stop-label - The rotation button's name while rotating. Default: the locale's `stopSlideShow` term ("Stop automatic slide show" in English).
  * @attr {string} picker-label - The tab picker's name. Default: the locale's `chooseSlide` term ("Choose slide to display" in English).
  *
- * @fires {CustomEvent<MinnowCarouselSelectEventDetail>} minnow-select - A different slide is shown by the user or by automatic rotation. `detail: { slide, index, cause }`.
- * @fires {CustomEvent<MinnowToggleEventDetail>} minnow-toggle - The user started or stopped rotation with the rotation button. `detail: { pressed }`.
+ * @fires {CustomEvent<GsCarouselSelectEventDetail>} gs-select - A different slide is shown by the user or by automatic rotation. `detail: { slide, index, cause }`.
+ * @fires {CustomEvent<GsToggleEventDetail>} gs-toggle - The user started or stopped rotation with the rotation button. `detail: { pressed }`.
  *
  * @csspart base - The carousel.
  * @csspart controls - The row of buttons (and the picker).
@@ -125,16 +125,16 @@ function setCarouselRole(internals: ElementInternals, group: boolean): void {
  * @csspart tab - Each tab in the picker.
  * @csspart slides - The slides' container (a live region while not rotating).
  *
- * The buttons read Button's `--minnow-button-*` tokens (background, text, border, radius, hover, active, focus ring, minimum size).
+ * The buttons read Button's `--gs-button-*` tokens (background, text, border, radius, hover, active, focus ring, minimum size).
  *
- * @cssprop --minnow-carousel-gap - Space between the controls, and between the controls and the slide. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-carousel-tab-size - A picker dot's size (its target stays at least 24px; the selected dot is half again as large). Falls back to `--minnow-space-3`.
- * @cssprop --minnow-carousel-tab-color - A picker dot's edge. Falls back to `--minnow-color-border`.
- * @cssprop --minnow-carousel-tab-color-selected - The selected picker dot. Falls back to `--minnow-color-action-bg`.
- * @cssprop --minnow-carousel-transition - How long a newly shown slide takes to fade in. Falls back to `--minnow-motion-duration-medium` (0s under reduced motion).
+ * @cssprop --gs-carousel-gap - Space between the controls, and between the controls and the slide. Falls back to `--gs-space-2`.
+ * @cssprop --gs-carousel-tab-size - A picker dot's size (its target stays at least 24px; the selected dot is half again as large). Falls back to `--gs-space-3`.
+ * @cssprop --gs-carousel-tab-color - A picker dot's edge. Falls back to `--gs-color-border`.
+ * @cssprop --gs-carousel-tab-color-selected - The selected picker dot. Falls back to `--gs-color-action-bg`.
+ * @cssprop --gs-carousel-transition - How long a newly shown slide takes to fade in. Falls back to `--gs-motion-duration-medium` (0s under reduced motion).
  */
-@customElement('minnow-carousel')
-export class MinnowCarousel extends LitElement {
+@customElement('gs-carousel')
+export class GsCarousel extends LitElement {
   static override styles = styles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -155,7 +155,7 @@ export class MinnowCarousel extends LitElement {
   @property({ type: Number }) interval = 6000;
 
   /** A tab picker for choosing a slide (decision C). */
-  @property({ reflect: true }) picker: MinnowCarouselPicker = 'none';
+  @property({ reflect: true }) picker: GsCarouselPicker = 'none';
 
   /** Uses the `group` role instead of a `region` landmark (decision K). */
   @property({ type: Boolean, reflect: true }) group = false;
@@ -196,7 +196,7 @@ export class MinnowCarousel extends LitElement {
   private readonly observer = new MutationObserver(() => this.requestUpdate());
 
   /** Slides that took the carousel's state, so ones that leave get their own back. */
-  private managed = new Set<MinnowCarouselSlide>();
+  private managed = new Set<GsCarouselSlide>();
 
   /**
    * Rotation (decision D), shared with Random Content in `src/internal/rotation.ts`: focus entering
@@ -210,7 +210,7 @@ export class MinnowCarousel extends LitElement {
   });
 
   /** The slide that last had focus, to move focus on if it's hidden or removed (decision M). */
-  private focusedSlide: MinnowCarouselSlide | null = null;
+  private focusedSlide: GsCarouselSlide | null = null;
 
   override connectedCallback(): void {
     // Slides inserted with the carousel upgrade after it connects (CLAUDE.md 5).
@@ -241,7 +241,7 @@ export class MinnowCarousel extends LitElement {
     this.rotation.tick();
   }
 
-  /** One rotation step: the next slide, `minnow-select` with `cause: 'rotation'`. */
+  /** One rotation step: the next slide, `gs-select` with `cause: 'rotation'`. */
   private advanceRotation(): void {
     this.goTo(this.index + 1);
     const index = this.index;
@@ -251,7 +251,7 @@ export class MinnowCarousel extends LitElement {
     });
   }
 
-  /** The rotation button: stop, or start (overriding focus and hover); `minnow-toggle`. */
+  /** The rotation button: stop, or start (overriding focus and hover); `gs-toggle`. */
   private readonly handleRotationClick = (): void => {
     if (this.rotationOn) this.pause();
     else this.play();
@@ -269,7 +269,7 @@ export class MinnowCarousel extends LitElement {
   };
 
   /** A slide's name: its `label`, else "3 of 5" (decision J). */
-  private slideName(slide: MinnowCarouselSlide, i: number, total: number): string {
+  private slideName(slide: GsCarouselSlide, i: number, total: number): string {
     return (
       slide.label ||
       (this.slideLabelFormatter
@@ -346,7 +346,7 @@ export class MinnowCarousel extends LitElement {
     });
   }
 
-  /** The user showed another slide: show it and fire `minnow-select` (decision G). */
+  /** The user showed another slide: show it and fire `gs-select` (decision G). */
   private userShow(target: number): void {
     const before = this.index;
     this.goTo(target);
@@ -360,10 +360,8 @@ export class MinnowCarousel extends LitElement {
   }
 
   /** The slides, in order. */
-  get slides(): MinnowCarouselSlide[] {
-    return [...this.children].filter(
-      (c): c is MinnowCarouselSlide => c instanceof MinnowCarouselSlide,
-    );
+  get slides(): GsCarouselSlide[] {
+    return [...this.children].filter((c): c is GsCarouselSlide => c instanceof GsCarouselSlide);
   }
 
   /** Shows the next slide (wrapping), without events. */
@@ -485,6 +483,6 @@ export class MinnowCarousel extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-carousel': MinnowCarousel;
+    'gs-carousel': GsCarousel;
   }
 }

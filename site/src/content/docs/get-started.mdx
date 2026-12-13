@@ -1,24 +1,24 @@
 ---
 title: Get started
-description: Install Minnow, load the tokens, and use the components in plain HTML or with a bundler.
+description: Install Gesso, load the tokens, and use the components in plain HTML or with a bundler.
 ---
 
-Minnow is a library of web components built with [Lit](https://lit.dev). They are standard
+Gesso is a library of web components built with [Lit](https://lit.dev). They are standard
 custom elements, so they work in plain HTML and in any framework, with no wrapper.
 
 ## Install
 
-Minnow is not published to npm yet. Until it is, build it from the repository:
+Gesso is not published to npm yet. Until it is, build it from the repository:
 
 ```sh
-git clone <repository-url> minnow
-cd minnow
+git clone <repository-url> gesso
+cd gesso
 npm install
 npm run build:cdn
 ```
 
 `npm run build:cdn` writes the components to `dist/`, and the no-build files to `dist/cdn/`.
-Once Minnow is published, `npm install minnow` will replace these steps.
+Once Gesso is published, `npm install gesso` will replace these steps.
 
 ## Load the tokens
 
@@ -26,7 +26,7 @@ Every component reads its colors, spacing, corners, focus ring, and motion from 
 properties defined in `src/tokens/tokens.css`. Load that file on every page, or define the same
 tokens yourself. Without it the components still work, but have no colors, borders, or spacing.
 
-Minnow is light by default. For the dark theme, set `data-minnow-theme="dark"` on `<html>` or on
+Gesso is light by default. For the dark theme, set `data-gs-theme="dark"` on `<html>` or on
 any element, or `"system"` to follow the visitor's setting. See the
 [theming guide](/theming/guide/#dark-theme).
 
@@ -43,7 +43,7 @@ pasted where the comment says.
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Minnow in plain HTML</title>
+    <title>Gesso in plain HTML</title>
     <link rel="stylesheet" href="/dist/cdn/tokens.css" />
     <link rel="stylesheet" href="/dist/cdn/layout.css" />
     <link rel="stylesheet" href="/dist/cdn/style.css" />
@@ -52,9 +52,9 @@ pasted where the comment says.
   </head>
   <body>
     <main>
-      <h1>Minnow in plain HTML</h1>
+      <h1>Gesso in plain HTML</h1>
       <!-- Paste an example here. -->
-      <minnow-button>Save</minnow-button>
+      <gs-button>Save</gs-button>
     </main>
   </body>
 </html>
@@ -70,36 +70,36 @@ python3 -m http.server 8000
 - **`autoloader.js`** loads only the elements the page uses, including ones added later. It
   exports `ready`, a promise for the elements on the page when it loaded, and `discover(root)`,
   for elements in a shadow root you create.
-- **`minnow.js`** registers every element in one file (about 83 KB gzipped), when you'd rather
+- **`gesso.js`** registers every element in one file (about 83 KB gzipped), when you'd rather
   load everything at once.
 - `layout.css` and `style.css` are the [utility classes](/utilities/); the examples use them.
 
 ## Use from a CDN
 
-Once Minnow is published to npm, the same files come from any npm CDN, with no download or
+Once Gesso is published to npm, the same files come from any npm CDN, with no download or
 server. Pin the version:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/minnow@0.1.0/dist/cdn/tokens.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gesso@0.1.0/dist/cdn/tokens.css" />
 <script
   type="module"
-  src="https://cdn.jsdelivr.net/npm/minnow@0.1.0/dist/cdn/autoloader.js"
+  src="https://cdn.jsdelivr.net/npm/gesso@0.1.0/dist/cdn/autoloader.js"
 ></script>
 ```
 
 ## Use with a bundler
 
-With Vite, Rollup, webpack, esbuild, or any bundler that resolves npm packages, import Minnow once. The
+With Vite, Rollup, webpack, esbuild, or any bundler that resolves npm packages, import Gesso once. The
 bundler resolves Lit, so no import map is needed:
 
 ```js
-import 'minnow'; // registers every element
+import 'gesso'; // registers every element
 ```
 
 Or import only what you use; each component has its own entry point:
 
 ```js
-import 'minnow/select'; // registers <minnow-select> and <minnow-option>
+import 'gesso/select'; // registers <gs-select> and <gs-option>
 ```
 
 Include `src/tokens/tokens.css` (or your own values for the same tokens) in your stylesheet.
@@ -107,7 +107,7 @@ Include `src/tokens/tokens.css` (or your own values for the same tokens) in your
 ## Use with a framework
 
 React, Preact, Solid, Vue, Svelte, and Angular each have their own syntax for properties and events, and
-Minnow has optional TypeScript types that check them in templates. See
+Gesso has optional TypeScript types that check them in templates. See
 [Use with a framework](/frameworks/).
 
 ## Component status
@@ -131,5 +131,5 @@ See [Screen reader support](/accessibility/screen-readers/) for where each one s
 - [Theming guide](/theming/guide/): change colors, corners, and spacing with tokens and
   `::part`.
 - [Our accessibility standard](/accessibility/): what every component promises.
-- [Build a design system on Minnow](/design-system/guide/): use Minnow as the foundation of
+- [Build a design system on Gesso](/design-system/guide/): use Gesso as the foundation of
   your own design system, with brand tokens, patterns, docs, and governance.

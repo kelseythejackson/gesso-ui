@@ -44,29 +44,29 @@ function setSwitchRole(internals: ElementInternals): void {
  * @csspart thumb - The knob: at inline-start when off, inline-end when on.
  * @csspart label - Container for the default slot.
  *
- * @cssprop --minnow-switch-track-inline-size - Track width. Falls back to `--minnow-size-switch-inline` (40px).
- * @cssprop --minnow-switch-track-block-size - Track height. Falls back to `--minnow-size-switch-block` (22px).
- * @cssprop --minnow-switch-thumb-size - Thumb inline and block size. Falls back to `--minnow-size-switch-thumb` (18px).
- * @cssprop --minnow-switch-radius - Track and thumb corners. Falls back to `--minnow-radius-full`.
- * @cssprop --minnow-switch-border-width - Track border, and the gap between thumb and border. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-switch-border-color - Track border when off. Falls back to `--minnow-color-border`.
- * @cssprop --minnow-switch-border-color-hover - Track border on hover when off. Falls back to `--minnow-color-action-bg`.
- * @cssprop --minnow-switch-track-bg - Track fill when off. Falls back to `--minnow-color-surface`.
- * @cssprop --minnow-switch-track-bg-checked - Track fill and border when on. Falls back to `--minnow-color-action-bg`.
- * @cssprop --minnow-switch-track-bg-checked-hover - Track fill and border when on, on hover. Falls back to `--minnow-color-action-bg-hover`.
- * @cssprop --minnow-switch-thumb-bg - Thumb fill when off. Falls back to `--minnow-color-border`.
- * @cssprop --minnow-switch-thumb-bg-checked - Thumb fill when on. Falls back to `--minnow-color-action-fg`.
- * @cssprop --minnow-switch-fg - Label text. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-switch-bg-disabled - Track fill when disabled. Falls back to `--minnow-color-disabled-bg`.
- * @cssprop --minnow-switch-fg-disabled - Label text, track border, and thumb when disabled. Falls back to `--minnow-color-disabled-fg`.
- * @cssprop --minnow-switch-gap - Space between track and label. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-switch-min-size - Minimum block and inline size of `base` (24×24 CSS px target). Falls back to `--minnow-target-size-min`.
- * @cssprop --minnow-switch-focus-ring-color - Focus outline color. Falls back to `--minnow-focus-ring-color`.
- * @cssprop --minnow-switch-focus-ring-width - Focus outline width. Falls back to `--minnow-focus-ring-width`.
- * @cssprop --minnow-switch-focus-ring-offset - Focus outline offset. Falls back to `--minnow-focus-ring-offset`.
+ * @cssprop --gs-switch-track-inline-size - Track width. Falls back to `--gs-size-switch-inline` (40px).
+ * @cssprop --gs-switch-track-block-size - Track height. Falls back to `--gs-size-switch-block` (22px).
+ * @cssprop --gs-switch-thumb-size - Thumb inline and block size. Falls back to `--gs-size-switch-thumb` (18px).
+ * @cssprop --gs-switch-radius - Track and thumb corners. Falls back to `--gs-radius-full`.
+ * @cssprop --gs-switch-border-width - Track border, and the gap between thumb and border. Falls back to `--gs-border-width`.
+ * @cssprop --gs-switch-border-color - Track border when off. Falls back to `--gs-color-border`.
+ * @cssprop --gs-switch-border-color-hover - Track border on hover when off. Falls back to `--gs-color-action-bg`.
+ * @cssprop --gs-switch-track-bg - Track fill when off. Falls back to `--gs-color-surface`.
+ * @cssprop --gs-switch-track-bg-checked - Track fill and border when on. Falls back to `--gs-color-action-bg`.
+ * @cssprop --gs-switch-track-bg-checked-hover - Track fill and border when on, on hover. Falls back to `--gs-color-action-bg-hover`.
+ * @cssprop --gs-switch-thumb-bg - Thumb fill when off. Falls back to `--gs-color-border`.
+ * @cssprop --gs-switch-thumb-bg-checked - Thumb fill when on. Falls back to `--gs-color-action-fg`.
+ * @cssprop --gs-switch-fg - Label text. Falls back to `--gs-color-text`.
+ * @cssprop --gs-switch-bg-disabled - Track fill when disabled. Falls back to `--gs-color-disabled-bg`.
+ * @cssprop --gs-switch-fg-disabled - Label text, track border, and thumb when disabled. Falls back to `--gs-color-disabled-fg`.
+ * @cssprop --gs-switch-gap - Space between track and label. Falls back to `--gs-space-2`.
+ * @cssprop --gs-switch-min-size - Minimum block and inline size of `base` (24×24 CSS px target). Falls back to `--gs-target-size-min`.
+ * @cssprop --gs-switch-focus-ring-color - Focus outline color. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --gs-switch-focus-ring-width - Focus outline width. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --gs-switch-focus-ring-offset - Focus outline offset. Falls back to `--gs-focus-ring-offset`.
  */
-@customElement('minnow-switch')
-export class MinnowSwitch extends CheckedStateMixin(LitElement) {
+@customElement('gs-switch')
+export class GsSwitch extends CheckedStateMixin(LitElement) {
   static override styles = styles;
 
   /**
@@ -114,7 +114,7 @@ export class MinnowSwitch extends CheckedStateMixin(LitElement) {
     // invalid from the start, which HTML-AAM forbids for native controls (measured in Stage 4).
     internals.ariaInvalid = String(this.userValidity && !internals.validity.valid);
     // Focusable while enabled, removed from focus and the tab order while disabled. tabindex
-    // is not a role or aria-* attribute (CLAUDE.md 3.3); it is the one attribute Minnow sets.
+    // is not a role or aria-* attribute (CLAUDE.md 3.3); it is the one attribute Gesso sets.
     if (this.isDisabled) {
       this.removeAttribute('tabindex');
       // Decision G (match native): a native checkbox loses focus when disabled. Chromium and
@@ -125,7 +125,7 @@ export class MinnowSwitch extends CheckedStateMixin(LitElement) {
     }
   }
 
-  /** Set while a `<minnow-toolbar>` manages this switch's `tabindex` (toolbar.spec.md, decision I). */
+  /** Set while a `<gs-toolbar>` manages this switch's `tabindex` (toolbar.spec.md, decision I). */
   private inToolbar = false;
 
   /**
@@ -238,6 +238,6 @@ export class MinnowSwitch extends CheckedStateMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-switch': MinnowSwitch;
+    'gs-switch': GsSwitch;
   }
 }

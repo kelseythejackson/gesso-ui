@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-meter. Every value is a component token with a semantic fallback from
+ * Styles for gs-meter. Every value is a component token with a semantic fallback from
  * src/tokens/tokens.css (CLAUDE.md section 4); system colors appear only as token values inside
  * the forced-colors block. Logical properties only, so the fill grows from the inline start.
  *
@@ -35,13 +35,13 @@ export const styles = css`
        the bar (found in Stage 8); a layout proportion, not a theme value. */
     grid-template-columns: 1fr fit-content(40%);
     align-items: center;
-    column-gap: var(--minnow-meter-gap, var(--minnow-space-2));
-    row-gap: var(--minnow-meter-gap, var(--minnow-space-1));
+    column-gap: var(--gs-meter-gap, var(--gs-space-2));
+    row-gap: var(--gs-meter-gap, var(--gs-space-1));
   }
 
   [part='label'] {
     grid-column: 1 / -1;
-    font-weight: var(--minnow-font-weight-medium);
+    font-weight: var(--gs-font-weight-medium);
   }
 
   [part='label'][hidden] {
@@ -52,33 +52,32 @@ export const styles = css`
     box-sizing: border-box;
     /* A drawn bar has no width of its own; without this, a meter in a shrink-to-fit container
        (a flex row, a centered canvas) collapsed to its label's width (found in Stage 8). */
-    min-inline-size: var(--minnow-meter-min-inline-size, var(--minnow-size-meter));
-    block-size: var(--minnow-meter-block-size, var(--minnow-space-2));
+    min-inline-size: var(--gs-meter-min-inline-size, var(--gs-size-meter));
+    block-size: var(--gs-meter-block-size, var(--gs-space-2));
     overflow: hidden;
-    border: var(--minnow-border-width) solid
-      var(--minnow-meter-track-border, var(--minnow-color-border));
-    border-radius: var(--minnow-meter-radius, var(--minnow-radius-full));
-    background-color: var(--minnow-meter-track-bg, var(--minnow-color-surface-hover));
+    border: var(--gs-border-width) solid var(--gs-meter-track-border, var(--gs-color-border));
+    border-radius: var(--gs-meter-radius, var(--gs-radius-full));
+    background-color: var(--gs-meter-track-bg, var(--gs-color-surface-hover));
   }
 
   [part~='fill'] {
     block-size: 100%;
-    background-color: var(--minnow-meter-fill, var(--minnow-color-text));
+    background-color: var(--gs-meter-fill, var(--gs-color-text));
     transition-property: inline-size, background-color;
-    transition-duration: var(--minnow-motion-duration-short);
-    transition-timing-function: var(--minnow-motion-easing);
+    transition-duration: var(--gs-motion-duration-short);
+    transition-timing-function: var(--gs-motion-easing);
   }
 
   [part~='fill-good'] {
-    background-color: var(--minnow-meter-fill-good, var(--minnow-color-success-border));
+    background-color: var(--gs-meter-fill-good, var(--gs-color-success-border));
   }
 
   [part~='fill-fair'] {
-    background-color: var(--minnow-meter-fill-fair, var(--minnow-color-warning-border));
+    background-color: var(--gs-meter-fill-fair, var(--gs-color-warning-border));
   }
 
   [part~='fill-poor'] {
-    background-color: var(--minnow-meter-fill-poor, var(--minnow-color-danger-border));
+    background-color: var(--gs-meter-fill-poor, var(--gs-color-danger-border));
   }
 
   [part='value'] {
@@ -92,8 +91,8 @@ export const styles = css`
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
-    margin: var(--minnow-space-0);
-    padding: var(--minnow-space-0);
+    margin: var(--gs-space-0);
+    padding: var(--gs-space-0);
     border: none;
     overflow: hidden;
     clip-path: inset(50%);
@@ -113,11 +112,11 @@ export const styles = css`
 
   @media (forced-colors: active) {
     :host {
-      --minnow-meter-track-border: CanvasText;
-      --minnow-meter-fill: CanvasText;
-      --minnow-meter-fill-good: CanvasText;
-      --minnow-meter-fill-fair: CanvasText;
-      --minnow-meter-fill-poor: CanvasText;
+      --gs-meter-track-border: CanvasText;
+      --gs-meter-fill: CanvasText;
+      --gs-meter-fill-good: CanvasText;
+      --gs-meter-fill-fair: CanvasText;
+      --gs-meter-fill-poor: CanvasText;
     }
 
     [part~='fill'] {

@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-multi-thumb-slider. Every value is a component token falling back to the
+ * Styles for gs-multi-thumb-slider. Every value is a component token falling back to the
  * matching Slider token, then Slider's semantic fallback (spec, decision L; CLAUDE.md section 4).
  *
  * Geometry (spec, Stage 1, measured): the two native ranges are stacked on the rail, each sized
@@ -35,41 +35,41 @@ export const styles = css`
   :host {
     display: block;
     --_thumb: var(
-      --minnow-multi-thumb-slider-thumb-size,
-      var(--minnow-slider-thumb-size, var(--minnow-control-size))
+      --gs-multi-thumb-slider-thumb-size,
+      var(--gs-slider-thumb-size, var(--gs-control-size))
     );
     --_track: var(
-      --minnow-multi-thumb-slider-track-size,
-      var(--minnow-slider-track-size, var(--minnow-space-1))
+      --gs-multi-thumb-slider-track-size,
+      var(--gs-slider-track-size, var(--gs-space-1))
     );
     --_size: var(
-      --minnow-multi-thumb-slider-min-size,
-      var(--minnow-slider-min-size, var(--minnow-target-size-min))
+      --gs-multi-thumb-slider-min-size,
+      var(--gs-slider-min-size, var(--gs-target-size-min))
     );
-    --_gap: var(--minnow-multi-thumb-slider-gap, var(--minnow-slider-gap, var(--minnow-space-2)));
+    --_gap: var(--gs-multi-thumb-slider-gap, var(--gs-slider-gap, var(--gs-space-2)));
     --_fill-color: var(
-      --minnow-multi-thumb-slider-fill,
-      var(--minnow-slider-fill, var(--minnow-color-action-bg))
+      --gs-multi-thumb-slider-fill,
+      var(--gs-slider-fill, var(--gs-color-action-bg))
     );
     --_track-color: var(
-      --minnow-multi-thumb-slider-track-bg,
-      var(--minnow-slider-track-bg, var(--minnow-color-surface-hover))
+      --gs-multi-thumb-slider-track-bg,
+      var(--gs-slider-track-bg, var(--gs-color-surface-hover))
     );
     --_edge: var(
-      --minnow-multi-thumb-slider-track-border-color,
-      var(--minnow-slider-track-border-color, var(--minnow-color-border))
+      --gs-multi-thumb-slider-track-border-color,
+      var(--gs-slider-track-border-color, var(--gs-color-border))
     );
     --_thumb-bg: var(
-      --minnow-multi-thumb-slider-thumb-bg,
-      var(--minnow-slider-thumb-bg, var(--minnow-color-surface))
+      --gs-multi-thumb-slider-thumb-bg,
+      var(--gs-slider-thumb-bg, var(--gs-color-surface))
     );
     --_thumb-edge: var(
-      --minnow-multi-thumb-slider-thumb-border-color,
-      var(--minnow-slider-thumb-border-color, var(--minnow-color-action-bg))
+      --gs-multi-thumb-slider-thumb-border-color,
+      var(--gs-slider-thumb-border-color, var(--gs-color-action-bg))
     );
     --_thumb-edge-width: var(
-      --minnow-multi-thumb-slider-thumb-border-width,
-      var(--minnow-slider-thumb-border-width, var(--minnow-scale-border-width-2))
+      --gs-multi-thumb-slider-thumb-border-width,
+      var(--gs-slider-thumb-border-width, var(--gs-scale-border-width-2))
     );
     --_fill-direction: to right;
   }
@@ -93,8 +93,8 @@ export const styles = css`
     flex-direction: column;
     gap: var(--_gap);
     min-inline-size: 0;
-    margin: var(--minnow-space-0);
-    padding: var(--minnow-space-0);
+    margin: var(--gs-space-0);
+    padding: var(--gs-space-0);
     border: 0;
   }
 
@@ -102,20 +102,17 @@ export const styles = css`
   [part='label'] {
     display: flex;
     align-items: baseline;
-    font-weight: var(--minnow-font-weight-medium);
+    font-weight: var(--gs-font-weight-medium);
     justify-content: space-between;
     gap: var(--_gap);
     box-sizing: border-box;
     inline-size: 100%;
-    padding: var(--minnow-space-0);
+    padding: var(--gs-space-0);
   }
 
   [part='value'] {
     margin-inline-start: auto;
-    color: var(
-      --minnow-multi-thumb-slider-value-fg,
-      var(--minnow-slider-value-fg, var(--minnow-color-text))
-    );
+    color: var(--gs-multi-thumb-slider-value-fg, var(--gs-slider-value-fg, var(--gs-color-text)));
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -124,8 +121,8 @@ export const styles = css`
   [part='start'],
   [part='end'] {
     color: var(
-      --minnow-multi-thumb-slider-hint-fg,
-      var(--minnow-slider-hint-fg, var(--minnow-color-text-subtle))
+      --gs-multi-thumb-slider-hint-fg,
+      var(--gs-slider-hint-fg, var(--gs-color-text-subtle))
     );
   }
 
@@ -161,8 +158,8 @@ export const styles = css`
     position: relative;
     flex: 1;
     min-inline-size: var(
-      --minnow-multi-thumb-slider-min-inline-size,
-      var(--minnow-slider-min-inline-size, var(--minnow-size-meter))
+      --gs-multi-thumb-slider-min-inline-size,
+      var(--gs-slider-min-inline-size, var(--gs-size-meter))
     );
     block-size: var(--_size);
     touch-action: pan-y;
@@ -177,8 +174,8 @@ export const styles = css`
     inset-block-start: calc((var(--_size) - var(--_track)) / 2);
     box-sizing: border-box;
     block-size: var(--_track);
-    border: var(--minnow-border-width) solid var(--_edge);
-    border-radius: var(--minnow-radius-full);
+    border: var(--gs-border-width) solid var(--_edge);
+    border-radius: var(--gs-radius-full);
     background: linear-gradient(
       var(--_fill-direction),
       var(--_track-color) calc(var(--_thumb) / 2 + (100% - var(--_thumb)) * var(--_lo)),
@@ -203,8 +200,8 @@ export const styles = css`
     inset-block-start: 0;
     box-sizing: border-box;
     block-size: var(--_size);
-    margin: var(--minnow-space-0);
-    padding: var(--minnow-space-0);
+    margin: var(--gs-space-0);
+    padding: var(--gs-space-0);
     background: none;
     pointer-events: none;
     appearance: none;
@@ -243,7 +240,7 @@ export const styles = css`
     block-size: var(--_thumb);
     margin-block-start: calc((var(--_track) - var(--_thumb)) / 2);
     border: var(--_thumb-edge-width) solid var(--_thumb-edge);
-    border-radius: var(--minnow-radius-full);
+    border-radius: var(--gs-radius-full);
     background: var(--_thumb-bg);
     pointer-events: auto;
     cursor: pointer;
@@ -257,7 +254,7 @@ export const styles = css`
     inline-size: var(--_thumb);
     block-size: var(--_thumb);
     border: var(--_thumb-edge-width) solid var(--_thumb-edge);
-    border-radius: var(--minnow-radius-full);
+    border-radius: var(--gs-radius-full);
     background: var(--_thumb-bg);
     pointer-events: auto;
     cursor: pointer;
@@ -269,16 +266,16 @@ export const styles = css`
   [part='upper'] {
     outline: none;
     --_ring-width: var(
-      --minnow-multi-thumb-slider-focus-ring-width,
-      var(--minnow-slider-focus-ring-width, var(--minnow-focus-ring-width))
+      --gs-multi-thumb-slider-focus-ring-width,
+      var(--gs-slider-focus-ring-width, var(--gs-focus-ring-width))
     );
     --_ring-color: var(
-      --minnow-multi-thumb-slider-focus-ring-color,
-      var(--minnow-slider-focus-ring-color, var(--minnow-focus-ring-color))
+      --gs-multi-thumb-slider-focus-ring-color,
+      var(--gs-slider-focus-ring-color, var(--gs-focus-ring-color))
     );
     --_ring-offset: var(
-      --minnow-multi-thumb-slider-focus-ring-offset,
-      var(--minnow-slider-focus-ring-offset, var(--minnow-focus-ring-offset))
+      --gs-multi-thumb-slider-focus-ring-offset,
+      var(--gs-slider-focus-ring-offset, var(--gs-focus-ring-offset))
     );
   }
 
@@ -303,8 +300,8 @@ export const styles = css`
   /* Disabled (the shared mixin's state). */
   :host(:state(disabled)) {
     --_disabled: var(
-      --minnow-multi-thumb-slider-fg-disabled,
-      var(--minnow-slider-fg-disabled, var(--minnow-color-disabled-fg))
+      --gs-multi-thumb-slider-fg-disabled,
+      var(--gs-slider-fg-disabled, var(--gs-color-disabled-fg))
     );
     --_fill-color: var(--_disabled);
     --_edge: var(--_disabled);
@@ -337,7 +334,7 @@ export const styles = css`
       --_fill-color: Highlight;
       --_thumb-bg: Highlight;
       --_thumb-edge: CanvasText;
-      --minnow-multi-thumb-slider-focus-ring-color: Highlight;
+      --gs-multi-thumb-slider-focus-ring-color: Highlight;
     }
 
     :host(:state(disabled)) {

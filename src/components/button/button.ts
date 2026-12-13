@@ -8,8 +8,8 @@ import { actAfterClick, forwardHostClick } from '../../internal/activation.js';
 import { toolbarItem, type ToolbarItemHandle } from '../../internal/toolbar-item.js';
 import { styles } from './button.styles.js';
 
-/** Values accepted by `MinnowButton.type`. */
-export type MinnowButtonType = 'submit' | 'reset' | 'button';
+/** Values accepted by `GsButton.type`. */
+export type GsButtonType = 'submit' | 'reset' | 'button';
 
 const BUTTON_TYPES: readonly string[] = ['submit', 'reset', 'button'];
 
@@ -17,29 +17,27 @@ const BUTTON_TYPES: readonly string[] = ['submit', 'reset', 'button'];
  * `type` as native HTML reads its enumerated attribute: case-insensitive, and an unknown or
  * missing value reads as the default (`'button'` here, decision 1).
  */
-function normalizeType(value: string | null | undefined): MinnowButtonType {
+function normalizeType(value: string | null | undefined): GsButtonType {
   const lower = value?.toLowerCase();
-  return lower !== undefined && BUTTON_TYPES.includes(lower)
-    ? (lower as MinnowButtonType)
-    : 'button';
+  return lower !== undefined && BUTTON_TYPES.includes(lower) ? (lower as GsButtonType) : 'button';
 }
 
-const typeConverter: ComplexAttributeConverter<MinnowButtonType> = {
-  fromAttribute: (value: string | null): MinnowButtonType => normalizeType(value),
-  toAttribute: (value: MinnowButtonType): string => value,
+const typeConverter: ComplexAttributeConverter<GsButtonType> = {
+  fromAttribute: (value: string | null): GsButtonType => normalizeType(value),
+  toAttribute: (value: GsButtonType): string => value,
 };
 
 import {
   BUTTON_SIZES,
   BUTTON_VARIANTS,
-  type MinnowButtonSize,
-  type MinnowButtonVariant,
+  type GsButtonSize,
+  type GsButtonVariant,
 } from './button-appearance.js';
 
-export { BUTTON_SIZES, BUTTON_VARIANTS, type MinnowButtonSize, type MinnowButtonVariant };
+export { BUTTON_SIZES, BUTTON_VARIANTS, type GsButtonSize, type GsButtonVariant };
 
-/** Detail of the `minnow-toggle` event. */
-export interface MinnowToggleEventDetail {
+/** Detail of the `gs-toggle` event. */
+export interface GsToggleEventDetail {
   pressed: boolean;
 }
 
@@ -62,40 +60,40 @@ export interface MinnowToggleEventDetail {
  * @attr {'default' | 'primary' | 'success' | 'warning' | 'danger'} variant - Appearance. Default `default` (dark).
  * @attr {'xs' | 's' | 'm' | 'l' | 'xl' | 'small' | 'medium' | 'large'} size - Size. Default `m` (40px).
  *
- * @fires {CustomEvent<MinnowToggleEventDetail>} minnow-toggle - The user toggled a `toggle` button. `detail: { pressed: boolean }`.
+ * @fires {CustomEvent<GsToggleEventDetail>} gs-toggle - The user toggled a `toggle` button. `detail: { pressed: boolean }`.
  *
  * @csspart base - The native `<button>`.
  * @csspart start - Container for the `start` slot.
  * @csspart label - Container for the default slot.
  * @csspart end - Container for the `end` slot.
  *
- * @cssprop --minnow-button-bg - Background. Falls back to the variant's `-solid-bg` (`--minnow-color-action-bg` for primary).
- * @cssprop --minnow-button-bg-hover - Background on hover. Falls back to the variant's `-solid-bg-hover`.
- * @cssprop --minnow-button-bg-active - Background while being pressed (`:active`). Falls back to the variant's `-solid-bg-pressed`.
- * @cssprop --minnow-button-bg-pressed - Background of a pressed toggle. Falls back to the variant's `-solid-bg-pressed`.
- * @cssprop --minnow-button-fg - Text and `currentColor` icon color. Falls back to the variant's `-solid-fg`.
- * @cssprop --minnow-button-fg-pressed - Text of a pressed toggle. Falls back to `--minnow-button-fg`, then the variant's text color (`--minnow-color-action-fg` in a toolbar's quiet look).
- * @cssprop --minnow-button-bg-disabled - Background when disabled. Falls back to `--minnow-color-disabled-bg`.
- * @cssprop --minnow-button-fg-disabled - Text color when disabled. Falls back to `--minnow-color-disabled-fg`.
- * @cssprop --minnow-button-padding-block - Block padding. Falls back to `--minnow-space-1` (none at `xs`); the size sets the height.
- * @cssprop --minnow-button-padding-inline - Inline padding. Falls back to the size's (`--minnow-space-4` at `m`).
- * @cssprop --minnow-button-gap - Space between `start`, label, and `end`. Falls back to the size's (`--minnow-space-2` at `m`).
- * @cssprop --minnow-button-font-size - Label size. Falls back to the size's (`--minnow-font-size-xs` to `-xl`); inherits the page's at `m`.
- * @cssprop --minnow-button-line-height - Label line height. Falls back to `--minnow-type-label-md-line-height` (1.25), not the page's, so each size keeps its height.
- * @cssprop --minnow-button-radius - Corner radius. Falls back to `--minnow-radius-button`.
- * @cssprop --minnow-button-font-weight - Label weight. Falls back to `--minnow-font-weight-medium`.
- * @cssprop --minnow-button-border-width - Border width; also the pressed ring width. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-button-border-color - Border color. Transparent by default; `ButtonBorder` in forced colors.
- * @cssprop --minnow-button-border-color-pressed - Inner ring color of a pressed toggle, drawn by the border. Falls back to the variant's text color.
- * @cssprop --minnow-button-focus-ring-color - Focus outline color. Falls back to `--minnow-focus-ring-color`.
- * @cssprop --minnow-button-focus-ring-width - Focus outline width. Falls back to `--minnow-focus-ring-width`.
- * @cssprop --minnow-button-focus-ring-offset - Focus outline offset. Falls back to `--minnow-focus-ring-offset`.
- * @cssprop --minnow-button-min-size - Minimum block and inline size. Falls back to the size's (`--minnow-size-control-xs` to `-xl`; 40px at `m`). Never set it below the 24px target, `--minnow-target-size-min`.
- * @cssprop --minnow-button-shadow - An optional shadow. None by default, and always none in forced colors.
- * @cssprop --minnow-button-shadow-active - An optional shadow while pressed, and on a pressed toggle. None by default.
+ * @cssprop --gs-button-bg - Background. Falls back to the variant's `-solid-bg` (`--gs-color-action-bg` for primary).
+ * @cssprop --gs-button-bg-hover - Background on hover. Falls back to the variant's `-solid-bg-hover`.
+ * @cssprop --gs-button-bg-active - Background while being pressed (`:active`). Falls back to the variant's `-solid-bg-pressed`.
+ * @cssprop --gs-button-bg-pressed - Background of a pressed toggle. Falls back to the variant's `-solid-bg-pressed`.
+ * @cssprop --gs-button-fg - Text and `currentColor` icon color. Falls back to the variant's `-solid-fg`.
+ * @cssprop --gs-button-fg-pressed - Text of a pressed toggle. Falls back to `--gs-button-fg`, then the variant's text color (`--gs-color-action-fg` in a toolbar's quiet look).
+ * @cssprop --gs-button-bg-disabled - Background when disabled. Falls back to `--gs-color-disabled-bg`.
+ * @cssprop --gs-button-fg-disabled - Text color when disabled. Falls back to `--gs-color-disabled-fg`.
+ * @cssprop --gs-button-padding-block - Block padding. Falls back to `--gs-space-1` (none at `xs`); the size sets the height.
+ * @cssprop --gs-button-padding-inline - Inline padding. Falls back to the size's (`--gs-space-4` at `m`).
+ * @cssprop --gs-button-gap - Space between `start`, label, and `end`. Falls back to the size's (`--gs-space-2` at `m`).
+ * @cssprop --gs-button-font-size - Label size. Falls back to the size's (`--gs-font-size-xs` to `-xl`); inherits the page's at `m`.
+ * @cssprop --gs-button-line-height - Label line height. Falls back to `--gs-type-label-md-line-height` (1.25), not the page's, so each size keeps its height.
+ * @cssprop --gs-button-radius - Corner radius. Falls back to `--gs-radius-button`.
+ * @cssprop --gs-button-font-weight - Label weight. Falls back to `--gs-font-weight-medium`.
+ * @cssprop --gs-button-border-width - Border width; also the pressed ring width. Falls back to `--gs-border-width`.
+ * @cssprop --gs-button-border-color - Border color. Transparent by default; `ButtonBorder` in forced colors.
+ * @cssprop --gs-button-border-color-pressed - Inner ring color of a pressed toggle, drawn by the border. Falls back to the variant's text color.
+ * @cssprop --gs-button-focus-ring-color - Focus outline color. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --gs-button-focus-ring-width - Focus outline width. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --gs-button-focus-ring-offset - Focus outline offset. Falls back to `--gs-focus-ring-offset`.
+ * @cssprop --gs-button-min-size - Minimum block and inline size. Falls back to the size's (`--gs-size-control-xs` to `-xl`; 40px at `m`). Never set it below the 24px target, `--gs-target-size-min`.
+ * @cssprop --gs-button-shadow - An optional shadow. None by default, and always none in forced colors.
+ * @cssprop --gs-button-shadow-active - An optional shadow while pressed, and on a pressed toggle. None by default.
  */
-@customElement('minnow-button')
-export class MinnowButton extends FormAssociatedMixin(LitElement) {
+@customElement('gs-button')
+export class GsButton extends FormAssociatedMixin(LitElement) {
   static override styles = styles;
 
   /** Focus goes to the inner native `<button>`: one tab stop, no host `tabindex`. */
@@ -117,17 +115,17 @@ export class MinnowButton extends FormAssociatedMixin(LitElement) {
   // the host gets no attributes nobody wrote and an author's value is never rewritten (CLAUDE.md
   // section 5, reflected properties; section 6, variants: the default is unattributed). Removing
   // the attribute restores the default.
-  private typeValue: MinnowButtonType = 'button';
+  private typeValue: GsButtonType = 'button';
 
   /**
    * What a click does in a form. Defaults to `'button'`, unlike native `<button>`. As natively, the
    * value ignores case (`SUBMIT` is `submit`) and an unknown value reads as the default.
    */
   @property({ reflect: true, useDefault: true, converter: typeConverter })
-  get type(): MinnowButtonType {
+  get type(): GsButtonType {
     return this.typeValue;
   }
-  set type(value: MinnowButtonType) {
+  set type(value: GsButtonType) {
     this.typeValue = normalizeType(value);
   }
 
@@ -151,9 +149,9 @@ export class MinnowButton extends FormAssociatedMixin(LitElement) {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('minnow-button', BUTTON_VARIANTS, 'default'),
+    converter: variantConverter('gs-button', BUTTON_VARIANTS, 'default'),
   })
-  variant: MinnowButtonVariant = 'default';
+  variant: GsButtonVariant = 'default';
 
   /**
    * Size: `xs` (24px), `s` / `small` (32px), `m` / `medium` (40px, the default), `l` / `large`
@@ -163,9 +161,9 @@ export class MinnowButton extends FormAssociatedMixin(LitElement) {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('minnow-button', BUTTON_SIZES, 'm', 'size'),
+    converter: variantConverter('gs-button', BUTTON_SIZES, 'm', 'size'),
   })
-  size: MinnowButtonSize = 'm';
+  size: GsButtonSize = 'm';
 
   /** Fully rounds the ends (a pill). Appearance only. */
   @property({ type: Boolean, reflect: true }) pill = false;
@@ -198,7 +196,7 @@ export class MinnowButton extends FormAssociatedMixin(LitElement) {
     if (this.toggle) {
       this.pressed = !this.pressed;
       this.dispatchEvent(
-        new CustomEvent<MinnowToggleEventDetail>('minnow-toggle', {
+        new CustomEvent<GsToggleEventDetail>('gs-toggle', {
           detail: { pressed: this.pressed },
           bubbles: true,
           composed: true,
@@ -212,7 +210,7 @@ export class MinnowButton extends FormAssociatedMixin(LitElement) {
 
   /**
    * @internal Package-internal hook for the description controller
-   * (src/internal/describedby-controller.ts): descriptions such as a `minnow-tooltip` attach to
+   * (src/internal/describedby-controller.ts): descriptions such as a `gs-tooltip` attach to
    * the inner native button, which is the element with the button role.
    */
   [ariaTarget](): Element | null {
@@ -262,9 +260,9 @@ export class MinnowButton extends FormAssociatedMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-button': MinnowButton;
+    'gs-button': GsButton;
   }
   interface HTMLElementEventMap {
-    'minnow-toggle': CustomEvent<MinnowToggleEventDetail>;
+    'gs-toggle': CustomEvent<GsToggleEventDetail>;
   }
 }

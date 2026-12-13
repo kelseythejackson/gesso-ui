@@ -1,6 +1,6 @@
 # Checkbox
 
-`<minnow-checkbox>` lets people turn an option on or off, and can show a mixed state for a
+`<gs-checkbox>` lets people turn an option on or off, and can show a mixed state for a
 group that is partly selected. It implements the
 [WAI-ARIA APG Checkbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/) with a
 native `<input type="checkbox">` inside its shadow root, so the browser provides the checkbox
@@ -13,11 +13,11 @@ Specification and design decisions: [`checkbox.spec.md`](./checkbox.spec.md).
 <!-- example: hero -->
 <fieldset>
   <legend>Email me about</legend>
-  <div class="mn-stack mn-gap--2">
-    <minnow-checkbox name="email" value="orders" checked label="Order updates"></minnow-checkbox>
-    <minnow-checkbox name="email" value="features" label="New features"></minnow-checkbox>
-    <minnow-checkbox name="email" value="tips" label="Tips and tutorials"></minnow-checkbox>
-    <minnow-checkbox disabled checked label="Security alerts (always on)"></minnow-checkbox>
+  <div class="gs-stack gs-gap--2">
+    <gs-checkbox name="email" value="orders" checked label="Order updates"></gs-checkbox>
+    <gs-checkbox name="email" value="features" label="New features"></gs-checkbox>
+    <gs-checkbox name="email" value="tips" label="Tips and tutorials"></gs-checkbox>
+    <gs-checkbox disabled checked label="Security alerts (always on)"></gs-checkbox>
   </div>
 </fieldset>
 ```
@@ -27,11 +27,11 @@ Specification and design decisions: [`checkbox.spec.md`](./checkbox.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/checkbox'; // registers <minnow-checkbox>
+import 'gesso/checkbox'; // registers <gs-checkbox>
 ```
 
 ```html
-<minnow-checkbox name="terms" label="I accept the terms"></minnow-checkbox>
+<gs-checkbox name="terms" label="I accept the terms"></gs-checkbox>
 ```
 
 Give the checkbox its label with `label`, or as text inside the element when it needs markup
@@ -49,17 +49,17 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: default -->
 <form
-  class="mn-stack mn-gap--3 mn-align--stretch mn-nowrap mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-align--stretch gs-nowrap gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
   onsubmit="event.preventDefault()"
 >
-  <div class="mn-stack mn-gap--1">
+  <div class="gs-stack gs-gap--1">
     <strong>Get harbour news</strong>
-    <span class="mn-fg--subtle mn-text--sm">Tide tables and event dates, once a month.</span>
+    <span class="gs-fg--subtle gs-text--sm">Tide tables and event dates, once a month.</span>
   </div>
-  <minnow-input type="email" name="email" label="Email" value="ada@example.com"></minnow-input>
-  <minnow-checkbox name="features" label="Email me about new features"></minnow-checkbox>
-  <div><minnow-button variant="primary" type="submit">Subscribe</minnow-button></div>
+  <gs-input type="email" name="email" label="Email" value="ada@example.com"></gs-input>
+  <gs-checkbox name="features" label="Email me about new features"></gs-checkbox>
+  <div><gs-button variant="primary" type="submit">Subscribe</gs-button></div>
 </form>
 ```
 
@@ -72,18 +72,18 @@ goes back to it.
 ```html
 <!-- example: checked -->
 <form
-  class="mn-stack mn-gap--3 mn-align--stretch mn-nowrap mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-align--stretch gs-nowrap gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
   onsubmit="event.preventDefault()"
 >
   <strong>Sign in</strong>
-  <minnow-input type="email" name="email" label="Email" value="ada@example.com"></minnow-input>
-  <minnow-input type="password" name="password" label="Password"></minnow-input>
-  <div class="mn-split mn-align--center">
-    <minnow-checkbox name="remember" checked label="Remember me"></minnow-checkbox>
+  <gs-input type="email" name="email" label="Email" value="ada@example.com"></gs-input>
+  <gs-input type="password" name="password" label="Password"></gs-input>
+  <div class="gs-split gs-align--center">
+    <gs-checkbox name="remember" checked label="Remember me"></gs-checkbox>
     <a href="#">Forgot password?</a>
   </div>
-  <minnow-button variant="primary" type="submit">Sign in</minnow-button>
+  <gs-button variant="primary" type="submit">Sign in</gs-button>
 </form>
 ```
 
@@ -98,17 +98,17 @@ updates the options when the user toggles it. Toggling an indeterminate checkbox
 <!-- example: indeterminate -->
 <fieldset id="condiments">
   <legend>Sandwich condiments</legend>
-  <minnow-checkbox id="all-condiments" indeterminate label="All condiments"></minnow-checkbox>
+  <gs-checkbox id="all-condiments" indeterminate label="All condiments"></gs-checkbox>
   <ul>
-    <li><minnow-checkbox class="condiment" checked label="Lettuce"></minnow-checkbox></li>
-    <li><minnow-checkbox class="condiment" label="Tomato"></minnow-checkbox></li>
-    <li><minnow-checkbox class="condiment" label="Mustard"></minnow-checkbox></li>
-    <li><minnow-checkbox class="condiment" label="Sprouts"></minnow-checkbox></li>
+    <li><gs-checkbox class="condiment" checked label="Lettuce"></gs-checkbox></li>
+    <li><gs-checkbox class="condiment" label="Tomato"></gs-checkbox></li>
+    <li><gs-checkbox class="condiment" label="Mustard"></gs-checkbox></li>
+    <li><gs-checkbox class="condiment" label="Sprouts"></gs-checkbox></li>
   </ul>
 </fieldset>
 <script>
   // Inline scripts run before the module that defines the element; wait for it.
-  customElements.whenDefined('minnow-checkbox').then(() => {
+  customElements.whenDefined('gs-checkbox').then(() => {
     const all = document.querySelector('#all-condiments');
     const options = [...document.querySelectorAll('#condiments .condiment')];
     const sync = () => {
@@ -132,17 +132,13 @@ form data.
 
 ```html
 <!-- example: disabled -->
-<div class="mn-border mn-rounded--md mn-width--full" style="padding: 1rem 1.25rem">
-  <fieldset class="mn-reset-fieldset mn-stack mn-gap--3 mn-align--stretch mn-nowrap">
-    <legend class="mn-weight--strong">Plan extras</legend>
-    <minnow-checkbox checked label="Harbour office account"></minnow-checkbox>
-    <minnow-checkbox label="Extra storage, 100 GB"></minnow-checkbox>
-    <minnow-checkbox disabled label="Priority support (Team plan only)"></minnow-checkbox>
-    <minnow-checkbox
-      disabled
-      checked
-      label="Daily backups (included in every plan)"
-    ></minnow-checkbox>
+<div class="gs-border gs-rounded--md gs-width--full" style="padding: 1rem 1.25rem">
+  <fieldset class="gs-reset-fieldset gs-stack gs-gap--3 gs-align--stretch gs-nowrap">
+    <legend class="gs-weight--strong">Plan extras</legend>
+    <gs-checkbox checked label="Harbour office account"></gs-checkbox>
+    <gs-checkbox label="Extra storage, 100 GB"></gs-checkbox>
+    <gs-checkbox disabled label="Priority support (Team plan only)"></gs-checkbox>
+    <gs-checkbox disabled checked label="Daily backups (included in every plan)"></gs-checkbox>
   </fieldset>
 </div>
 ```
@@ -158,10 +154,8 @@ changing their `disabled` property, as with native checkboxes.
 <form>
   <fieldset disabled>
     <legend>Delivery options</legend>
-    <minnow-checkbox name="delivery" value="gift" label="Gift wrap"></minnow-checkbox>
-    <minnow-checkbox name="delivery" value="signature" checked
-      >Signature on delivery</minnow-checkbox
-    >
+    <gs-checkbox name="delivery" value="gift" label="Gift wrap"></gs-checkbox>
+    <gs-checkbox name="delivery" value="signature" checked>Signature on delivery</gs-checkbox>
   </fieldset>
 </form>
 ```
@@ -175,14 +169,10 @@ its usual message.
 ```html
 <!-- example: form -->
 <form id="signup">
-  <minnow-checkbox name="terms" required label="I accept the terms"></minnow-checkbox>
-  <minnow-checkbox
-    name="news"
-    value="weekly"
-    label="Send me the weekly newsletter"
-  ></minnow-checkbox>
-  <minnow-button type="submit">Sign up</minnow-button>
-  <minnow-button type="reset">Reset</minnow-button>
+  <gs-checkbox name="terms" required label="I accept the terms"></gs-checkbox>
+  <gs-checkbox name="news" value="weekly" label="Send me the weekly newsletter"></gs-checkbox>
+  <gs-button type="submit">Sign up</gs-button>
+  <gs-button type="reset">Reset</gs-button>
 </form>
 <output id="signup-result"></output>
 <script>
@@ -206,14 +196,14 @@ your code sets `checked` or `indeterminate`.
 ```html
 <!-- example: change-event -->
 <div
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-split mn-align--baseline">
+  <div class="gs-split gs-align--baseline">
     <strong>Mooring line, 12 m</strong>
-    <span id="line-price" class="mn-text--lg">€48.00 incl. VAT</span>
+    <span id="line-price" class="gs-text--lg">€48.00 incl. VAT</span>
   </div>
-  <minnow-checkbox id="vat" checked label="Show prices with VAT"></minnow-checkbox>
+  <gs-checkbox id="vat" checked label="Show prices with VAT"></gs-checkbox>
 </div>
 <script>
   {
@@ -243,11 +233,11 @@ When the meaning is clear from the layout, for example a row in a table, give th
   </thead>
   <tbody>
     <tr>
-      <td><minnow-checkbox label="Select report.pdf" hide-label></minnow-checkbox></td>
+      <td><gs-checkbox label="Select report.pdf" hide-label></gs-checkbox></td>
       <td>report.pdf</td>
     </tr>
     <tr>
-      <td><minnow-checkbox label="Select photo.jpg" hide-label checked></minnow-checkbox></td>
+      <td><gs-checkbox label="Select photo.jpg" hide-label checked></gs-checkbox></td>
       <td>photo.jpg</td>
     </tr>
   </tbody>
@@ -261,7 +251,7 @@ The `form` attribute links the checkbox to a form by ID, as with native controls
 ```html
 <!-- example: form-attribute -->
 <form id="preferences"></form>
-<minnow-checkbox form="preferences" name="sounds" checked label="Play sounds"></minnow-checkbox>
+<gs-checkbox form="preferences" name="sounds" checked label="Play sounds"></gs-checkbox>
 ```
 
 ### Theming with tokens
@@ -272,13 +262,13 @@ Set component tokens on the element or any ancestor. See `docs/guides/theming.md
 <!-- example: theming-tokens -->
 <style>
   .success {
-    --minnow-checkbox-bg-checked: #15803d;
-    --minnow-checkbox-bg-checked-hover: #166534;
-    --minnow-checkbox-size: 1.25rem;
-    --minnow-checkbox-radius: 50%;
+    --gs-checkbox-bg-checked: #15803d;
+    --gs-checkbox-bg-checked-hover: #166534;
+    --gs-checkbox-size: 1.25rem;
+    --gs-checkbox-radius: 50%;
   }
 </style>
-<minnow-checkbox class="success" checked label="Task complete"></minnow-checkbox>
+<gs-checkbox class="success" checked label="Task complete"></gs-checkbox>
 ```
 
 When you change colors, check that the checkmark has at least 3:1 against the checked
@@ -291,11 +281,11 @@ Use `::part` for properties no token covers.
 ```html
 <!-- example: theming-parts -->
 <style>
-  minnow-checkbox.fine-print::part(label) {
+  gs-checkbox.fine-print::part(label) {
     font-size: 0.875rem;
   }
 </style>
-<minnow-checkbox class="fine-print" label="Share anonymous usage data"></minnow-checkbox>
+<gs-checkbox class="fine-print" label="Share anonymous usage data"></gs-checkbox>
 ```
 
 ## API
@@ -350,26 +340,26 @@ None of them reach listeners while the checkbox is disabled.
 
 ### CSS custom properties
 
-| Token                                     | Falls back to                    |
-| ----------------------------------------- | -------------------------------- |
-| `--minnow-checkbox-size`                  | `--minnow-control-size`          |
-| `--minnow-checkbox-radius`                | `--minnow-radius-box`            |
-| `--minnow-checkbox-border-width`          | `--minnow-border-width`          |
-| `--minnow-checkbox-border-color`          | `--minnow-color-border`          |
-| `--minnow-checkbox-border-color-hover`    | `--minnow-color-action-bg`       |
-| `--minnow-checkbox-bg`                    | `--minnow-color-surface`         |
-| `--minnow-checkbox-bg-checked`            | `--minnow-color-action-bg`       |
-| `--minnow-checkbox-bg-checked-hover`      | `--minnow-color-action-bg-hover` |
-| `--minnow-checkbox-indicator-color`       | `--minnow-color-action-fg`       |
-| `--minnow-checkbox-fg`                    | `--minnow-color-text`            |
-| `--minnow-checkbox-border-color-disabled` | `--minnow-color-disabled-fg`     |
-| `--minnow-checkbox-bg-disabled`           | `--minnow-color-disabled-bg`     |
-| `--minnow-checkbox-fg-disabled`           | `--minnow-color-disabled-fg`     |
-| `--minnow-checkbox-gap`                   | `--minnow-space-2`               |
-| `--minnow-checkbox-min-size`              | `--minnow-target-size-min`       |
-| `--minnow-checkbox-focus-ring-color`      | `--minnow-focus-ring-color`      |
-| `--minnow-checkbox-focus-ring-width`      | `--minnow-focus-ring-width`      |
-| `--minnow-checkbox-focus-ring-offset`     | `--minnow-focus-ring-offset`     |
+| Token                                 | Falls back to                |
+| ------------------------------------- | ---------------------------- |
+| `--gs-checkbox-size`                  | `--gs-control-size`          |
+| `--gs-checkbox-radius`                | `--gs-radius-box`            |
+| `--gs-checkbox-border-width`          | `--gs-border-width`          |
+| `--gs-checkbox-border-color`          | `--gs-color-border`          |
+| `--gs-checkbox-border-color-hover`    | `--gs-color-action-bg`       |
+| `--gs-checkbox-bg`                    | `--gs-color-surface`         |
+| `--gs-checkbox-bg-checked`            | `--gs-color-action-bg`       |
+| `--gs-checkbox-bg-checked-hover`      | `--gs-color-action-bg-hover` |
+| `--gs-checkbox-indicator-color`       | `--gs-color-action-fg`       |
+| `--gs-checkbox-fg`                    | `--gs-color-text`            |
+| `--gs-checkbox-border-color-disabled` | `--gs-color-disabled-fg`     |
+| `--gs-checkbox-bg-disabled`           | `--gs-color-disabled-bg`     |
+| `--gs-checkbox-fg-disabled`           | `--gs-color-disabled-fg`     |
+| `--gs-checkbox-gap`                   | `--gs-space-2`               |
+| `--gs-checkbox-min-size`              | `--gs-target-size-min`       |
+| `--gs-checkbox-focus-ring-color`      | `--gs-focus-ring-color`      |
+| `--gs-checkbox-focus-ring-width`      | `--gs-focus-ring-width`      |
+| `--gs-checkbox-focus-ring-offset`     | `--gs-focus-ring-offset`     |
 
 ## Accessibility notes
 
@@ -377,7 +367,7 @@ None of them reach listeners while the checkbox is disabled.
   are added (Enter does nothing, as in the APG pattern).
 - **Accessible name:** the visible label: the text in the element, or `label` when there is no
   text (the text wins). `hide-label` hides it and keeps it as the name. An
-  `aria-label` or `aria-labelledby` attribute on `<minnow-checkbox>` itself is not used.
+  `aria-label` or `aria-labelledby` attribute on `<gs-checkbox>` itself is not used.
 - **External `<label for>`:** a `<label for="id">` that points at the checkbox focuses and
   toggles it, but browsers do not use the label's text as the checkbox's name yet (a platform
   limit of shadow DOM). Use `label` (or text inside the element) instead.
@@ -390,7 +380,7 @@ None of them reach listeners while the checkbox is disabled.
 - **Disabled checkboxes leave the tab order.** If a focused checkbox becomes disabled, browsers
   may move focus to the page body. Move focus to a sensible place before disabling it.
 - **Safari:** with default settings, Safari may leave checkboxes out of the Tab order and not
-  focus them on click. `<minnow-checkbox>` behaves exactly like a native checkbox here.
+  focus them on click. `<gs-checkbox>` behaves exactly like a native checkbox here.
 - **Forced colors** (e.g. Windows Contrast themes): the box keeps a visible border, the
   checkmark uses the text color, and disabled checkboxes use `GrayText`.
 - **Reduced motion:** the box fills and the checkmark appears instantly instead of drawing in.
@@ -407,14 +397,14 @@ None of them reach listeners while the checkbox is disabled.
   checkbox is inside another component's shadow root, listen inside that root, or listen for
   `input`, which does cross.
 - **Enter does not submit the form.** In Firefox, Enter on a focused native checkbox submits
-  its form; Chrome and Safari do nothing. `<minnow-checkbox>` does nothing in every browser,
+  its form; Chrome and Safari do nothing. `<gs-checkbox>` does nothing in every browser,
   as the APG pattern specifies.
 - **`click.preventDefault()`** cancels the toggle, as natively: `checked` returns to its
   previous value and no `input` or `change` fires.
 - **Capture listeners above the checkbox** (for example `document.addEventListener('click',
 fn, true)`) see two `click` events when the checkbox is toggled by an external
   `<label for>` or by `checkbox.click()` in code: the first is aimed at the element, before
-  Minnow forwards it to the inner checkbox. Listeners on the checkbox itself, and bubbling
+  Gesso forwards it to the inner checkbox. Listeners on the checkbox itself, and bubbling
   listeners, see one.
 
 ## Do and don't
@@ -422,7 +412,7 @@ fn, true)`) see two `click` events when the checkbox is toggled by an external
 | Do                                                             | Don't                                                           |
 | -------------------------------------------------------------- | --------------------------------------------------------------- |
 | Give every checkbox a `label` (or text inside it).             | Rely on `<label for>` alone to name it.                         |
-| Use `label` when there is no visible text.                     | Put `aria-label` on `<minnow-checkbox>`; it is not forwarded.   |
+| Use `label` when there is no visible text.                     | Put `aria-label` on `<gs-checkbox>`; it is not forwarded.       |
 | Group related checkboxes in `<fieldset>` with a `<legend>`.    | Use a heading alone as the group's name.                        |
 | Use `checked` (attribute) for the starting state.              | Expect the `checked` attribute to change when the user toggles. |
 | Listen for `change` to react to the user.                      | Expect `change` when your code sets `checked`.                  |

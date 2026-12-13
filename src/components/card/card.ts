@@ -14,7 +14,7 @@ function setCardRole(internals: ElementInternals, role: 'article' | null): void 
   internals.role = role;
 }
 
-/** A card's place in a `<minnow-feed>` (feed.spec.md, decision H). */
+/** A card's place in a `<gs-feed>` (feed.spec.md, decision H). */
 export interface FeedArticleState {
   /** Position in the feed, from 1. */
   posinset: number;
@@ -23,12 +23,12 @@ export interface FeedArticleState {
 }
 
 /**
- * Package-internal hook (not public API): `<minnow-feed>` calls `card[feedArticle](state)` to
+ * Package-internal hook (not public API): `<gs-feed>` calls `card[feedArticle](state)` to
  * make the card an article in the feed, with its position, the set size, its body as the
  * description, and `tabindex="0"`; `card[feedArticle](null)` gives the card back its own state
  * when it leaves the feed. Breadcrumb's `setImpliedCurrent` is the model.
  */
-export const feedArticle = Symbol('minnow.feedArticle');
+export const feedArticle = Symbol('gesso.feedArticle');
 
 /** The missing-heading warning is logged once per page, not once per card. */
 const warned = { heading: false };
@@ -54,21 +54,21 @@ const warned = { heading: false };
  * @csspart body - Wrapper of the default slot.
  * @csspart actions - Wrapper of the `actions` slot.
  *
- * @cssprop --minnow-card-bg - Background. Falls back to `--minnow-color-surface`.
- * @cssprop --minnow-card-fg - Text. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-card-border-width - Edge width. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-card-border-color - Edge. Falls back to `--minnow-color-border-subtle`; `CanvasText` in forced colors.
- * @cssprop --minnow-card-border-color-hover - Edge on hover, used by the stretched-link recipe. Falls back to `--minnow-color-border`.
- * @cssprop --minnow-card-radius - Corners. Falls back to `--minnow-radius-panel`.
- * @cssprop --minnow-card-padding - Inner spacing. Falls back to `--minnow-space-6`.
- * @cssprop --minnow-card-gap - Space between sections. Falls back to `--minnow-space-3`.
- * @cssprop --minnow-card-shadow - Optional elevation. None by default.
- * @cssprop --minnow-card-focus-ring-color - Focus ring, when the card is focusable (in a `<minnow-feed>`). Falls back to `--minnow-focus-ring-color`.
- * @cssprop --minnow-card-focus-ring-width - Focus ring width. Falls back to `--minnow-focus-ring-width`.
- * @cssprop --minnow-card-focus-ring-offset - Focus ring offset. Falls back to `--minnow-focus-ring-offset`.
+ * @cssprop --gs-card-bg - Background. Falls back to `--gs-color-surface`.
+ * @cssprop --gs-card-fg - Text. Falls back to `--gs-color-text`.
+ * @cssprop --gs-card-border-width - Edge width. Falls back to `--gs-border-width`.
+ * @cssprop --gs-card-border-color - Edge. Falls back to `--gs-color-border-subtle`; `CanvasText` in forced colors.
+ * @cssprop --gs-card-border-color-hover - Edge on hover, used by the stretched-link recipe. Falls back to `--gs-color-border`.
+ * @cssprop --gs-card-radius - Corners. Falls back to `--gs-radius-panel`.
+ * @cssprop --gs-card-padding - Inner spacing. Falls back to `--gs-space-6`.
+ * @cssprop --gs-card-gap - Space between sections. Falls back to `--gs-space-3`.
+ * @cssprop --gs-card-shadow - Optional elevation. None by default.
+ * @cssprop --gs-card-focus-ring-color - Focus ring, when the card is focusable (in a `<gs-feed>`). Falls back to `--gs-focus-ring-color`.
+ * @cssprop --gs-card-focus-ring-width - Focus ring width. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --gs-card-focus-ring-offset - Focus ring offset. Falls back to `--gs-focus-ring-offset`.
  */
-@customElement('minnow-card')
-export class MinnowCard extends LitElement {
+@customElement('gs-card')
+export class GsCard extends LitElement {
   static override styles = styles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -79,7 +79,7 @@ export class MinnowCard extends LitElement {
   /** Gives the card the `article` role, named by its first heading. */
   @property({ type: Boolean, reflect: true }) article = false;
 
-  /** Set while the card is an article in a `<minnow-feed>`. */
+  /** Set while the card is an article in a `<gs-feed>`. */
   private feedState: FeedArticleState | null = null;
 
   /** Whether the feed added `tabindex` (so it removes only its own). */
@@ -141,7 +141,7 @@ export class MinnowCard extends LitElement {
     const has = slot
       .assignedNodes({ flatten: true })
       .some((n) => n.nodeType === Node.ELEMENT_NODE || n.textContent?.trim());
-    const key = (slot.name || 'body') as keyof MinnowCard['filled'];
+    const key = (slot.name || 'body') as keyof GsCard['filled'];
     if (this.filled[key] !== has) this.filled = { ...this.filled, [key]: has };
   };
 
@@ -195,7 +195,7 @@ export class MinnowCard extends LitElement {
     if (!this.textContent?.trim() && !this.children.length) return; // empty: nothing to report yet
     warned.heading = true;
     console.warn(
-      'minnow-card: this card has no heading. Put an h1–h6 in the "heading" slot, at the level ' +
+      'gs-card: this card has no heading. Put an h1–h6 in the "heading" slot, at the level ' +
         "that fits where the cards sit on the page, so each card is in the page's heading outline.",
       this,
     );
@@ -204,6 +204,6 @@ export class MinnowCard extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-card': MinnowCard;
+    'gs-card': GsCard;
   }
 }

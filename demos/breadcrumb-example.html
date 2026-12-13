@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1rem;
@@ -56,74 +56,72 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <minnow-breadcrumb>
-          <minnow-breadcrumb-item href="/">Home</minnow-breadcrumb-item>
-          <minnow-breadcrumb-item href="/components/">Components</minnow-breadcrumb-item>
-          <minnow-breadcrumb-item href="/components/breadcrumb/">Breadcrumb</minnow-breadcrumb-item>
-        </minnow-breadcrumb>
+        <gs-breadcrumb>
+          <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
+          <gs-breadcrumb-item href="/components/">Components</gs-breadcrumb-item>
+          <gs-breadcrumb-item href="/components/breadcrumb/">Breadcrumb</gs-breadcrumb-item>
+        </gs-breadcrumb>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: text</h2>
-        <minnow-breadcrumb>
-          <minnow-breadcrumb-item href="/">Home</minnow-breadcrumb-item>
-          <minnow-breadcrumb-item href="/shop/">Shop</minnow-breadcrumb-item>
-          <minnow-breadcrumb-item>Rain jackets</minnow-breadcrumb-item>
-        </minnow-breadcrumb>
+        <gs-breadcrumb>
+          <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
+          <gs-breadcrumb-item href="/shop/">Shop</gs-breadcrumb-item>
+          <gs-breadcrumb-item>Rain jackets</gs-breadcrumb-item>
+        </gs-breadcrumb>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: authored-current</h2>
-        <minnow-breadcrumb>
-          <minnow-breadcrumb-item href="/">Home</minnow-breadcrumb-item>
-          <minnow-breadcrumb-item href="/guides/" current>Guides</minnow-breadcrumb-item>
-          <minnow-breadcrumb-item href="/guides/theming/">Theming</minnow-breadcrumb-item>
-        </minnow-breadcrumb>
+        <gs-breadcrumb>
+          <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
+          <gs-breadcrumb-item href="/guides/" current>Guides</gs-breadcrumb-item>
+          <gs-breadcrumb-item href="/guides/theming/">Theming</gs-breadcrumb-item>
+        </gs-breadcrumb>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: label</h2>
-        <minnow-breadcrumb label="Fil d’Ariane">
-          <minnow-breadcrumb-item href="/fr/">Accueil</minnow-breadcrumb-item>
-          <minnow-breadcrumb-item href="/fr/docs/">Documentation</minnow-breadcrumb-item>
-          <minnow-breadcrumb-item href="/fr/docs/breadcrumb/">Fil d’Ariane</minnow-breadcrumb-item>
-        </minnow-breadcrumb>
+        <gs-breadcrumb label="Fil d’Ariane">
+          <gs-breadcrumb-item href="/fr/">Accueil</gs-breadcrumb-item>
+          <gs-breadcrumb-item href="/fr/docs/">Documentation</gs-breadcrumb-item>
+          <gs-breadcrumb-item href="/fr/docs/breadcrumb/">Fil d’Ariane</gs-breadcrumb-item>
+        </gs-breadcrumb>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: wrap</h2>
-        <div class="mn-max-width--xs">
-          <minnow-breadcrumb>
-            <minnow-breadcrumb-item href="/">Home</minnow-breadcrumb-item>
-            <minnow-breadcrumb-item href="/accessibility/">Accessibility</minnow-breadcrumb-item>
-            <minnow-breadcrumb-item href="/accessibility/keyboard/"
-              >Keyboard map</minnow-breadcrumb-item
+        <div class="gs-max-width--xs">
+          <gs-breadcrumb>
+            <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
+            <gs-breadcrumb-item href="/accessibility/">Accessibility</gs-breadcrumb-item>
+            <gs-breadcrumb-item href="/accessibility/keyboard/">Keyboard map</gs-breadcrumb-item>
+            <gs-breadcrumb-item href="/accessibility/keyboard/exceptions/"
+              >Exceptions</gs-breadcrumb-item
             >
-            <minnow-breadcrumb-item href="/accessibility/keyboard/exceptions/"
-              >Exceptions</minnow-breadcrumb-item
-            >
-          </minnow-breadcrumb>
+          </gs-breadcrumb>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <minnow-breadcrumb label="مسار التنقل">
-            <minnow-breadcrumb-item href="/ar/">الرئيسية</minnow-breadcrumb-item>
-            <minnow-breadcrumb-item href="/ar/docs/">المستندات</minnow-breadcrumb-item>
-            <minnow-breadcrumb-item href="/ar/docs/breadcrumb/">مسار التنقل</minnow-breadcrumb-item>
-          </minnow-breadcrumb>
+          <gs-breadcrumb label="مسار التنقل">
+            <gs-breadcrumb-item href="/ar/">الرئيسية</gs-breadcrumb-item>
+            <gs-breadcrumb-item href="/ar/docs/">المستندات</gs-breadcrumb-item>
+            <gs-breadcrumb-item href="/ar/docs/breadcrumb/">مسار التنقل</gs-breadcrumb-item>
+          </gs-breadcrumb>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming</h2>
         <style>
           .roomy-breadcrumb {
-            --minnow-breadcrumb-gap: 0.75rem;
-            --minnow-breadcrumb-separator-color: var(--minnow-color-border);
+            --gs-breadcrumb-gap: 0.75rem;
+            --gs-breadcrumb-separator-color: var(--gs-color-border);
           }
         </style>
-        <minnow-breadcrumb class="roomy-breadcrumb">
-          <minnow-breadcrumb-item href="/">Home</minnow-breadcrumb-item>
-          <minnow-breadcrumb-item href="/blog/">Blog</minnow-breadcrumb-item>
-          <minnow-breadcrumb-item>Release notes</minnow-breadcrumb-item>
-        </minnow-breadcrumb>
+        <gs-breadcrumb class="roomy-breadcrumb">
+          <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
+          <gs-breadcrumb-item href="/blog/">Blog</gs-breadcrumb-item>
+          <gs-breadcrumb-item>Release notes</gs-breadcrumb-item>
+        </gs-breadcrumb>
       </div>
     </main>
   </body>

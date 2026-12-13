@@ -1,18 +1,18 @@
 # Slider
 
-`<minnow-slider>` picks a number from a range by dragging the thumb or with the arrow keys:
+`<gs-slider>` picks a number from a range by dragging the thumb or with the arrow keys:
 volume, brightness, a price limit. It implements the
 [WAI-ARIA APG Slider pattern](https://www.w3.org/WAI/ARIA/apg/patterns/slider/) with a native
 `<input type="range">` underneath, so screen readers and touch screen readers can adjust it as
-they do any range. Minnow adds Page Up and Page Down, the same arrow directions in every browser,
+they do any range. Gesso adds Page Up and Page Down, the same arrow directions in every browser,
 words for the value, a visible value, and a look that follows your tokens.
 
 Specification and design decisions: [`slider.spec.md`](./slider.spec.md).
 
 ```html
 <!-- example: hero -->
-<div class="mn-stack mn-gap--3 mn-width--full">
-  <div class="mn-border mn-rounded--md" style="overflow: hidden">
+<div class="gs-stack gs-gap--3 gs-width--full">
+  <div class="gs-border gs-rounded--md" style="overflow: hidden">
     <svg
       id="zoom-picture"
       viewBox="0 0 320 140"
@@ -20,13 +20,13 @@ Specification and design decisions: [`slider.spec.md`](./slider.spec.md).
       aria-label="Chart of Westhaven harbour: two breakwaters around the moorings"
       style="display: block; inline-size: 100%; block-size: auto; transform-origin: center"
     >
-      <rect width="320" height="140" fill="var(--minnow-color-info-bg)" />
-      <path d="M0 140V95q60-10 90 0L90 140z" fill="var(--minnow-color-success-border)" />
-      <path d="M320 140V80q-70 0-110 25l0 35z" fill="var(--minnow-color-success-border)" />
-      <path d="M90 100h50M210 105h-40" stroke="var(--minnow-color-text)" stroke-width="3" />
+      <rect width="320" height="140" fill="var(--gs-color-info-bg)" />
+      <path d="M0 140V95q60-10 90 0L90 140z" fill="var(--gs-color-success-border)" />
+      <path d="M320 140V80q-70 0-110 25l0 35z" fill="var(--gs-color-success-border)" />
+      <path d="M90 100h50M210 105h-40" stroke="var(--gs-color-text)" stroke-width="3" />
     </svg>
   </div>
-  <minnow-slider
+  <gs-slider
     id="zoom"
     name="zoom"
     min="50"
@@ -34,7 +34,7 @@ Specification and design decisions: [`slider.spec.md`](./slider.spec.md).
     step="10"
     value="100"
     label="Zoom (%)"
-  ></minnow-slider>
+  ></gs-slider>
 </div>
 <script>
   {
@@ -51,11 +51,11 @@ Specification and design decisions: [`slider.spec.md`](./slider.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/slider'; // registers <minnow-slider>
+import 'gesso/slider'; // registers <gs-slider>
 ```
 
 ```html
-<minnow-slider name="volume" value="40" label="Volume"> </minnow-slider>
+<gs-slider name="volume" value="40" label="Volume"> </gs-slider>
 ```
 
 The range is 0 to 100 in steps of 1 unless you set `min`, `max`, and `step`. Without `value`, the
@@ -80,14 +80,14 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: default -->
 <div
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-stack mn-gap--1">
+  <div class="gs-stack gs-gap--1">
     <strong>Morning tide</strong>
-    <span class="mn-fg--subtle mn-text--sm">Harbour sounds · 1:24 / 3:42</span>
+    <span class="gs-fg--subtle gs-text--sm">Harbour sounds · 1:24 / 3:42</span>
   </div>
-  <minnow-slider name="volume" value="40" label="Volume">
+  <gs-slider name="volume" value="40" label="Volume">
     <svg
       slot="start"
       aria-hidden="true"
@@ -115,7 +115,7 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
       <path d="M2 6h2.5L8 3v10L4.5 10H2z" />
       <path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.5 6.5 0 0 1 0 9" />
     </svg>
-  </minnow-slider>
+  </gs-slider>
 </div>
 ```
 
@@ -130,7 +130,7 @@ readers; what the ends mean belongs in the label or the hint.
 ```html
 <!-- example: adornments -->
 <div>
-  <minnow-slider name="brightness" value="70" hide-value label="Brightness">
+  <gs-slider name="brightness" value="70" hide-value label="Brightness">
     <svg
       slot="start"
       aria-hidden="true"
@@ -159,7 +159,7 @@ readers; what the ends mean belongs in the label or the hint.
         d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"
       />
     </svg>
-  </minnow-slider>
+  </gs-slider>
 </div>
 ```
 
@@ -170,16 +170,10 @@ increase the value, Down and Left decrease it.
 
 ```html
 <!-- example: vertical -->
-<div class="mn-cluster mn-gap--8" role="group" aria-label="Equalizer">
-  <minnow-slider orientation="vertical" min="-12" max="12" value="3" label="Bass"></minnow-slider>
-  <minnow-slider orientation="vertical" min="-12" max="12" value="0" label="Mid"></minnow-slider>
-  <minnow-slider
-    orientation="vertical"
-    min="-12"
-    max="12"
-    value="-2"
-    label="Treble"
-  ></minnow-slider>
+<div class="gs-cluster gs-gap--8" role="group" aria-label="Equalizer">
+  <gs-slider orientation="vertical" min="-12" max="12" value="3" label="Bass"></gs-slider>
+  <gs-slider orientation="vertical" min="-12" max="12" value="0" label="Mid"></gs-slider>
+  <gs-slider orientation="vertical" min="-12" max="12" value="-2" label="Treble"></gs-slider>
 </div>
 ```
 
@@ -188,8 +182,7 @@ increase the value, Down and Left decrease it.
 ```html
 <!-- example: range -->
 <div>
-  <minnow-slider name="zoom" min="50" max="200" step="10" value="100" label="Zoom (%)">
-  </minnow-slider>
+  <gs-slider name="zoom" min="50" max="200" step="10" value="100" label="Zoom (%)"> </gs-slider>
 </div>
 ```
 
@@ -205,14 +198,14 @@ instead of the number and shown as the value.
 ```html
 <!-- example: value-text -->
 <div
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-stack mn-gap--1">
+  <div class="gs-stack gs-gap--1">
     <strong>Rate your stay</strong>
-    <span class="mn-fg--subtle mn-text--sm">Westhaven Marina, 4–7 December</span>
+    <span class="gs-fg--subtle gs-text--sm">Westhaven Marina, 4–7 December</span>
   </div>
-  <minnow-slider
+  <gs-slider
     id="rating-slider"
     name="rating"
     min="1"
@@ -220,7 +213,7 @@ instead of the number and shown as the value.
     value="4"
     hint="Your rating is shown with your review."
     label="Rating"
-  ></minnow-slider>
+  ></gs-slider>
 </div>
 <script>
   {
@@ -238,9 +231,9 @@ lets go or after a key.
 
 ```html
 <!-- example: events -->
-<div class="mn-stack">
-  <minnow-slider id="font-slider" min="12" max="32" value="16" hide-value label="Text size">
-  </minnow-slider>
+<div class="gs-stack">
+  <gs-slider id="font-slider" min="12" max="32" value="16" hide-value label="Text size">
+  </gs-slider>
   <p id="font-preview" style="margin: 0; font-size: 16px">The quick brown fox.</p>
 </div>
 
@@ -258,8 +251,8 @@ lets go or after a key.
 ```html
 <!-- example: disabled -->
 <div>
-  <minnow-slider value="30" disabled hint="Turn on alarms to change this." label="Alarm volume">
-  </minnow-slider>
+  <gs-slider value="30" disabled hint="Turn on alarms to change this." label="Alarm volume">
+  </gs-slider>
 </div>
 ```
 
@@ -269,14 +262,14 @@ lets go or after a key.
 <!-- example: theming -->
 <style>
   .chunky-slider {
-    --minnow-slider-track-size: var(--minnow-space-2);
-    --minnow-slider-thumb-size: var(--minnow-target-size-min);
-    --minnow-slider-fill: var(--minnow-color-blue-600);
-    --minnow-slider-thumb-border-color: var(--minnow-color-blue-600);
+    --gs-slider-track-size: var(--gs-space-2);
+    --gs-slider-thumb-size: var(--gs-target-size-min);
+    --gs-slider-fill: var(--gs-color-blue-600);
+    --gs-slider-thumb-border-color: var(--gs-color-blue-600);
   }
 </style>
 <div>
-  <minnow-slider class="chunky-slider" value="65" label="Progress goal"> </minnow-slider>
+  <gs-slider class="chunky-slider" value="65" label="Progress goal"> </gs-slider>
 </div>
 ```
 

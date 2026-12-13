@@ -3,21 +3,21 @@ import { customElement, property } from 'lit/decorators.js';
 import { setRovingStop } from '../../internal/roving-tabindex.js';
 import { TypeAhead } from '../../internal/type-ahead.js';
 import {
-  MinnowTreeItem,
+  GsTreeItem,
   TREE_ITEM_SELECT_EVENT,
   treeItemRequestOpen,
   treeItemState,
 } from './tree-item.js';
 import { treeStyles } from './treeview.styles.js';
 
-export { MinnowTreeItem };
+export { GsTreeItem };
 
-/** Values accepted by `MinnowTree.selection` (decision F). */
-export type MinnowTreeSelection = 'none' | 'single' | 'multiple';
+/** Values accepted by `GsTree.selection` (decision F). */
+export type GsTreeSelection = 'none' | 'single' | 'multiple';
 
-/** Detail of the tree's `minnow-select` and `minnow-activate` (decision G): the item acted on. */
-export interface MinnowTreeItemEventDetail {
-  item: MinnowTreeItem;
+/** Detail of the tree's `gs-select` and `gs-activate` (decision G): the item acted on. */
+export interface GsTreeItemEventDetail {
+  item: GsTreeItem;
 }
 
 /**
@@ -28,14 +28,14 @@ function setTreeRole(internals: ElementInternals): void {
   internals.role = 'tree';
 }
 
-/** Dispatches `minnow-select` or `minnow-activate` (decision G). A module function, as the others. */
+/** Dispatches `gs-select` or `gs-activate` (decision G). A module function, as the others. */
 function dispatchItemEvent(
   host: HTMLElement,
-  type: 'minnow-select' | 'minnow-activate',
-  item: MinnowTreeItem,
+  type: 'gs-select' | 'gs-activate',
+  item: GsTreeItem,
 ): void {
   host.dispatchEvent(
-    new CustomEvent<MinnowTreeItemEventDetail>(type, {
+    new CustomEvent<GsTreeItemEventDetail>(type, {
       detail: { item },
       bubbles: true,
       composed: true,
@@ -44,16 +44,16 @@ function dispatchItemEvent(
 }
 
 /** Accepted values for `selection`; anything else reads as `none`. */
-function toSelection(value: unknown): MinnowTreeSelection {
+function toSelection(value: unknown): GsTreeSelection {
   return value === 'single' || value === 'multiple' ? value : 'none';
 }
 
 /** Every item under `root`, in tree order (depth first). */
-function itemsUnder(root: Element): MinnowTreeItem[] {
-  const out: MinnowTreeItem[] = [];
+function itemsUnder(root: Element): GsTreeItem[] {
+  const out: GsTreeItem[] = [];
   const walk = (parent: Element) => {
     for (const child of parent.children) {
-      if (child instanceof MinnowTreeItem) {
+      if (child instanceof GsTreeItem) {
         out.push(child);
         walk(child);
       }
@@ -71,23 +71,23 @@ function itemsUnder(root: Element): MinnowTreeItem[] {
  *
  * @summary Tree view. Spec: src/components/treeview/treeview.spec.md
  *
- * @slot - The root `minnow-tree-item`s.
+ * @slot - The root `gs-tree-item`s.
  *
  * @attr {string} label - The tree's name, when there is no visible heading to point at (an invisible name).
  * @attr {string} labelledby - The ID of a visible heading in the same tree; names the tree and wins over `label`.
  * @attr {'none' | 'single' | 'multiple'} selection - Whether items can be selected: none (default), one, or several.
- * @prop {MinnowTreeItem[]} items - Every item, in tree order. Read-only.
- * @prop {MinnowTreeItem[]} selectedItems - The selected items, in tree order. Read-only.
+ * @prop {GsTreeItem[]} items - Every item, in tree order. Read-only.
+ * @prop {GsTreeItem[]} selectedItems - The selected items, in tree order. Read-only.
  *
- * @fires {CustomEvent<MinnowTreeItemEventDetail>} minnow-select - The user changed the selection. `detail: { item }`, the item acted on.
- * @fires {CustomEvent<MinnowTreeItemEventDetail>} minnow-activate - The user pressed Enter on, or clicked, an end node. `detail: { item }`.
+ * @fires {CustomEvent<GsTreeItemEventDetail>} gs-select - The user changed the selection. `detail: { item }`, the item acted on.
+ * @fires {CustomEvent<GsTreeItemEventDetail>} gs-activate - The user pressed Enter on, or clicked, an end node. `detail: { item }`.
  *
  * @csspart base - The tree's container.
  *
- * @cssprop --minnow-tree-fg - Text. Falls back to `--minnow-color-text`. The other `--minnow-tree-*` tokens style the items (see `minnow-tree-item`).
+ * @cssprop --gs-tree-fg - Text. Falls back to `--gs-color-text`. The other `--gs-tree-*` tokens style the items (see `gs-tree-item`).
  */
-@customElement('minnow-tree')
-export class MinnowTree extends LitElement {
+@customElement('gs-tree')
+export class GsTree extends LitElement {
   static override styles = treeStyles;
 
   /** The tree's name, when there is no visible heading (decision J). */
@@ -96,14 +96,14 @@ export class MinnowTree extends LitElement {
   /** The ID of a visible heading in the same tree; wins over `label` (decision J). */
   @property() labelledby?: string;
 
-  private selectionValue: MinnowTreeSelection = 'none';
+  private selectionValue: GsTreeSelection = 'none';
 
   /** `none` (default), `single`, or `multiple` (decision F); other values read as `none`. */
   @property({ reflect: true })
-  get selection(): MinnowTreeSelection {
+  get selection(): GsTreeSelection {
     return this.selectionValue;
   }
-  set selection(value: MinnowTreeSelection) {
+  set selection(value: GsTreeSelection) {
     const old = this.selectionValue;
     this.selectionValue = toSelection(value);
     this.requestUpdate('selection', old);
@@ -119,13 +119,13 @@ export class MinnowTree extends LitElement {
   });
 
   /** The item that is the tree's Tab stop (roving tabindex). */
-  private stopItem: MinnowTreeItem | null = null;
+  private stopItem: GsTreeItem | null = null;
 
   /** The stop's place among the visible items, so a removed stop is replaced by the next. */
   private stopIndex = 0;
 
   /** The most recently selected item, where Shift ranges start (multiple selection). */
-  private anchorItem: MinnowTreeItem | null = null;
+  private anchorItem: GsTreeItem | null = null;
 
   private readonly typeAhead = new TypeAhead();
 
@@ -137,16 +137,16 @@ export class MinnowTree extends LitElement {
     this.addEventListener('click', this.handleClick);
     this.addEventListener('focusin', this.handleFocusIn);
     // Opening or closing a branch changes which items are visible.
-    this.addEventListener('minnow-open', this.handleBranchChange);
-    this.addEventListener('minnow-close', this.handleBranchChange);
+    this.addEventListener('gs-open', this.handleBranchChange);
+    this.addEventListener('gs-close', this.handleBranchChange);
   }
 
   /** The items a user can reach: roots, and the children of open parents, in order. */
-  get visibleItems(): MinnowTreeItem[] {
-    const out: MinnowTreeItem[] = [];
+  get visibleItems(): GsTreeItem[] {
+    const out: GsTreeItem[] = [];
     const walk = (parent: Element) => {
       for (const child of parent.children) {
-        if (!(child instanceof MinnowTreeItem) || child.hidden) continue;
+        if (!(child instanceof GsTreeItem) || child.hidden) continue;
         out.push(child);
         if (child.open) walk(child);
       }
@@ -184,7 +184,7 @@ export class MinnowTree extends LitElement {
   }
 
   /** Moves focus to `item` and makes it the Tab stop. */
-  private focusItem(item: MinnowTreeItem | undefined): void {
+  private focusItem(item: GsTreeItem | undefined): void {
     if (!item) return;
     this.stopItem = item;
     this.stopIndex = this.visibleItems.indexOf(item);
@@ -195,38 +195,36 @@ export class MinnowTree extends LitElement {
   /** Focus landing on an item (a click, `focus()`) makes it the Tab stop. */
   private readonly handleFocusIn = (event: FocusEvent): void => {
     const item = event.target;
-    if (!(item instanceof MinnowTreeItem) || item === this.stopItem) return;
+    if (!(item instanceof GsTreeItem) || item === this.stopItem) return;
     this.stopItem = item;
     this.stopIndex = this.visibleItems.indexOf(item);
     setRovingStop(this.items, item);
   };
 
   /** The item an event belongs to: the innermost item in its path. */
-  private itemOf(event: Event): MinnowTreeItem | null {
-    return (
-      event.composedPath().find((n): n is MinnowTreeItem => n instanceof MinnowTreeItem) ?? null
-    );
+  private itemOf(event: Event): GsTreeItem | null {
+    return event.composedPath().find((n): n is GsTreeItem => n instanceof GsTreeItem) ?? null;
   }
 
   /** The item's parent item, or null for a root item. */
-  private parentOf(item: MinnowTreeItem): MinnowTreeItem | null {
+  private parentOf(item: GsTreeItem): GsTreeItem | null {
     const parent = item.parentElement;
-    return parent instanceof MinnowTreeItem ? parent : null;
+    return parent instanceof GsTreeItem ? parent : null;
   }
 
   /**
-   * Runs a user selection change and fires `minnow-select` when the selection changed (decision G).
+   * Runs a user selection change and fires `gs-select` when the selection changed (decision G).
    * `item` is the item acted on.
    */
-  private userSelect(item: MinnowTreeItem, change: () => void): void {
+  private userSelect(item: GsTreeItem, change: () => void): void {
     const before = this.items.map((i) => i.selected).join();
     change();
     if (this.items.map((i) => i.selected).join() === before) return;
-    dispatchItemEvent(this, 'minnow-select', item);
+    dispatchItemEvent(this, 'gs-select', item);
   }
 
   /** Single selection: select `item` only. */
-  private selectOnly(item: MinnowTreeItem): void {
+  private selectOnly(item: GsTreeItem): void {
     if (item.disabled) return;
     for (const other of this.items) if (other !== item && other.selected) other.selected = false;
     item.selected = true;
@@ -234,14 +232,14 @@ export class MinnowTree extends LitElement {
   }
 
   /** Multiple selection: toggle `item`; a newly selected item becomes the anchor. */
-  private toggleSelected(item: MinnowTreeItem): void {
+  private toggleSelected(item: GsTreeItem): void {
     if (item.disabled) return;
     item.selected = !item.selected;
     if (item.selected) this.anchorItem = item;
   }
 
   /** Multiple selection: add the enabled visible items from `a` to `b` (either order). */
-  private selectRange(a: MinnowTreeItem, b: MinnowTreeItem): void {
+  private selectRange(a: GsTreeItem, b: GsTreeItem): void {
     const visible = this.visibleItems;
     const i = visible.indexOf(a);
     const j = visible.indexOf(b);
@@ -253,14 +251,14 @@ export class MinnowTree extends LitElement {
 
   /**
    * The default action (decision G): a parent opens or closes; an end node fires
-   * `minnow-activate`. In single selection, the item is selected first.
+   * `gs-activate`. In single selection, the item is selected first.
    */
-  private activate(item: MinnowTreeItem, select: () => void): void {
+  private activate(item: GsTreeItem, select: () => void): void {
     if (this.selection !== 'none') this.userSelect(item, select);
     if (item.isParent) {
       item[treeItemRequestOpen](!item.open);
     } else if (!item.disabled) {
-      dispatchItemEvent(this, 'minnow-activate', item);
+      dispatchItemEvent(this, 'gs-activate', item);
     }
   }
 
@@ -345,7 +343,7 @@ export class MinnowTree extends LitElement {
       const parent = item.parentElement;
       const siblings = parent ? [...parent.children] : [];
       for (const sibling of siblings) {
-        if (sibling instanceof MinnowTreeItem && sibling.isParent && !sibling.open) {
+        if (sibling instanceof GsTreeItem && sibling.isParent && !sibling.open) {
           sibling[treeItemRequestOpen](true);
         }
       }
@@ -411,9 +409,7 @@ export class MinnowTree extends LitElement {
   private syncItems(): void {
     const selectable = this.selection !== 'none';
     const visit = (parent: Element, level: number) => {
-      const siblings = [...parent.children].filter(
-        (c): c is MinnowTreeItem => c instanceof MinnowTreeItem,
-      );
+      const siblings = [...parent.children].filter((c): c is GsTreeItem => c instanceof GsTreeItem);
       siblings.forEach((item, i) => {
         item[treeItemState]({ level, posInSet: i + 1, setSize: siblings.length, selectable });
         visit(item, level + 1);
@@ -445,12 +441,12 @@ export class MinnowTree extends LitElement {
   }
 
   /** Every item, in tree order. */
-  get items(): MinnowTreeItem[] {
+  get items(): GsTreeItem[] {
     return itemsUnder(this);
   }
 
   /** The selected items, in tree order. */
-  get selectedItems(): MinnowTreeItem[] {
+  get selectedItems(): GsTreeItem[] {
     return this.items.filter((i) => i.selected);
   }
 
@@ -490,9 +486,9 @@ export class MinnowTree extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-tree': MinnowTree;
+    'gs-tree': GsTree;
   }
   interface HTMLElementEventMap {
-    'minnow-activate': CustomEvent<MinnowTreeItemEventDetail>;
+    'gs-activate': CustomEvent<GsTreeItemEventDetail>;
   }
 }

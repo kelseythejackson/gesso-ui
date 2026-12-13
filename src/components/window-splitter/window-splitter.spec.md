@@ -1,4 +1,4 @@
-# `minnow-window-splitter` specification
+# `gs-window-splitter` specification
 
 **Status:** Stage 8 done 2026-11-30 (docs page, site entry, changeset; examples checked in the docs site); Stage 9 plan and test page (`demos/window-splitter-example.html`) written 2026-11-30, manual results pending; Stage 10 dry run 2026-11-30 (one item open: Stage 9); section 5 updated 2026-11-30
 **Approval:** Kelsey Jackson, 2026-11-30, in chat: "Approve as drafted" (decisions A–L, each the
@@ -17,7 +17,7 @@ Script: the session scratchpad (`sep-probe.mjs`).
 - Pattern: [Window Splitter](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/) (read
   2026-11-30 in the browser; the fetch proxy blocks w3.org). The pattern says the task force "will
   not complete its review until a functional example ... is complete" (APG issue 129), and there
-  is **no APG example** (issue 130): Minnow follows the pattern text alone.
+  is **no APG example** (issue 130): Gesso follows the pattern text alone.
 - What it is: "a moveable separator between two sections, or panes, of a window that enables users
   to change the relative size of the panes". **Variable** (any position in a range) or **fixed**
   (toggles between two positions; no arrow keys).
@@ -44,7 +44,7 @@ Script: the session scratchpad (`sep-probe.mjs`).
 
 | Deviation                                                     | Reason                                                                                                                                               | Source / evidence           |
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| No APG example to follow                                      | None exists; Minnow's behavior comes from the pattern text, with each choice recorded here                                                           | APG issues 129, 130         |
+| No APG example to follow                                      | None exists; Gesso's behavior comes from the pattern text, with each choice recorded here                                                            | APG issues 129, 130         |
 | A pointer alternative to dragging                             | WCAG 2.2 SC 2.5.7 (Dragging Movements, AA) needs a single-pointer way to do what dragging does; the pattern only lists keys                          | WCAG 2.5.7; Stage 2 decides |
 | No Page Up / Page Down                                        | Not in the pattern; Home and End cover the ends, and `step` sets the arrow amount                                                                    | Decision F                  |
 | The reported minimum is always 0                              | Enter can always collapse the primary pane, and APG's minimum is "where the primary pane has its minimum size"; `min` still bounds dragging and keys | Decision E; Stage 4         |
@@ -98,22 +98,22 @@ A fixed splitter has no arrow keys.
 
 ## Flagged risks
 
-| Source (section 5 row or "new")       | Difficulty                                                                                                                                                                       | Mitigation                                                                                                                                                                                                               | Status                    |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- |
-| new: the component's shape            | A splitter sizes panes, so it either contains them (a split view, which edges toward a layout primitive, a CLAUDE.md non-goal) or sits between an author's panes and resizes one | Stage 2: (A) `<minnow-window-splitter>` holding two pane slots with its own separator; (B) a standalone separator element between the author's panes, controlling one by ID. Each changes placement, layout, and the API | Decided (B)               |
-| new: no APG example                   | Untested ground; screen reader support for a focusable separator varies (**verify**)                                                                                             | Follow the pattern text; record each choice; Stage 9 records what each screen reader says (role, name, value)                                                                                                            | Verify                    |
-| new: dragging (WCAG 2.5.7)            | Dragging is the main pointer interaction; a single-pointer alternative is required                                                                                               | Stage 2: e.g. clicking (not dragging) the splitter toggles collapse, or collapse buttons; keys are not enough for 2.5.7                                                                                                  | Done (J)                  |
-| new: target size (WCAG 2.5.8)         | A splitter is drawn thin (1–4px)                                                                                                                                                 | A hit area of at least 24px across, with the thin line drawn inside it                                                                                                                                                   | Done                      |
-| new: value units                      | Percent (APG's typical 0–100) is resolution-independent; pixels are what people set                                                                                              | Stage 2: percent of the container, with pane minimums in CSS units (`min-size`) converted at layout time                                                                                                                 | Decided (D)               |
-| new: arrow direction vs value         | Arrows move the splitter on screen; the value is the primary pane's size; RTL flips the sides                                                                                    | Compute the direction from the primary pane's side and the writing direction; test all four combinations                                                                                                                 | Done                      |
-| new: collapse and restore             | Enter needs the previous position; collapsing hides content that may hold focus                                                                                                  | Remember the last non-collapsed value; move focus to the splitter when it was inside the collapsed pane                                                                                                                  | Done                      |
-| new: pointer dragging                 | Capturing the pointer, text selection during a drag, touch scrolling, iframes in a pane swallowing the pointer                                                                   | Pointer capture on the splitter; `touch-action: none` on it; `user-select: none` only while dragging; **verify** iframes                                                                                                 | Done (iframes: Stage 9)   |
-| new: resizing feedback                | People need to know the new size while dragging; screen readers get `aria-valuenow`                                                                                              | Value text (formatter); events fire as it moves (Stage 2: `input` / `change`, or `minnow-resize`)                                                                                                                        | Done (G, I)               |
-| Switch, host-role controls (WebKit)   | Safari's defaults and a host `tabindex`: WebKit focuses a `tabindex` host on click and keeps it in the Tab order, unlike native controls                                         | If the splitter is a host role (option B), same treatment as Switch: keep it focusable everywhere (WCAG 2.1.1) and document                                                                                              | n/a (shadow separator, B) |
-| All (IDREFs) / description controller | `aria-controls` and `aria-labelledby` reach the panes                                                                                                                            | Element reflection (`ariaControlsElements`, `ariaLabelledByElements`), **measured** to name the separator in Chromium; the panes are in the splitter's tree or an ancestor tree                                          | Done                      |
-| All (testing)                         | CDP shows neither `aria-valuetext` nor a reflected `aria-controls` target                                                                                                        | Assert the internals in tests; Stage 9 confirms                                                                                                                                                                          | Done (Stage 9 confirms)   |
-| Forced colors (Card row)              | A drawn line must stay visible                                                                                                                                                   | System colors (`CanvasText` line, `Highlight` focus); `box-shadow: none` directly                                                                                                                                        | Done                      |
-| Slider (range model)                  | Value, bounds, step, page step                                                                                                                                                   | `src/internal/range.ts` (`sanitize`, `rangeKeyDelta`, `defaultPageStep`)                                                                                                                                                 | Done                      |
+| Source (section 5 row or "new")       | Difficulty                                                                                                                                                                       | Mitigation                                                                                                                                                                                                           | Status                    |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| new: the component's shape            | A splitter sizes panes, so it either contains them (a split view, which edges toward a layout primitive, a CLAUDE.md non-goal) or sits between an author's panes and resizes one | Stage 2: (A) `<gs-window-splitter>` holding two pane slots with its own separator; (B) a standalone separator element between the author's panes, controlling one by ID. Each changes placement, layout, and the API | Decided (B)               |
+| new: no APG example                   | Untested ground; screen reader support for a focusable separator varies (**verify**)                                                                                             | Follow the pattern text; record each choice; Stage 9 records what each screen reader says (role, name, value)                                                                                                        | Verify                    |
+| new: dragging (WCAG 2.5.7)            | Dragging is the main pointer interaction; a single-pointer alternative is required                                                                                               | Stage 2: e.g. clicking (not dragging) the splitter toggles collapse, or collapse buttons; keys are not enough for 2.5.7                                                                                              | Done (J)                  |
+| new: target size (WCAG 2.5.8)         | A splitter is drawn thin (1–4px)                                                                                                                                                 | A hit area of at least 24px across, with the thin line drawn inside it                                                                                                                                               | Done                      |
+| new: value units                      | Percent (APG's typical 0–100) is resolution-independent; pixels are what people set                                                                                              | Stage 2: percent of the container, with pane minimums in CSS units (`min-size`) converted at layout time                                                                                                             | Decided (D)               |
+| new: arrow direction vs value         | Arrows move the splitter on screen; the value is the primary pane's size; RTL flips the sides                                                                                    | Compute the direction from the primary pane's side and the writing direction; test all four combinations                                                                                                             | Done                      |
+| new: collapse and restore             | Enter needs the previous position; collapsing hides content that may hold focus                                                                                                  | Remember the last non-collapsed value; move focus to the splitter when it was inside the collapsed pane                                                                                                              | Done                      |
+| new: pointer dragging                 | Capturing the pointer, text selection during a drag, touch scrolling, iframes in a pane swallowing the pointer                                                                   | Pointer capture on the splitter; `touch-action: none` on it; `user-select: none` only while dragging; **verify** iframes                                                                                             | Done (iframes: Stage 9)   |
+| new: resizing feedback                | People need to know the new size while dragging; screen readers get `aria-valuenow`                                                                                              | Value text (formatter); events fire as it moves (Stage 2: `input` / `change`, or `gs-resize`)                                                                                                                        | Done (G, I)               |
+| Switch, host-role controls (WebKit)   | Safari's defaults and a host `tabindex`: WebKit focuses a `tabindex` host on click and keeps it in the Tab order, unlike native controls                                         | If the splitter is a host role (option B), same treatment as Switch: keep it focusable everywhere (WCAG 2.1.1) and document                                                                                          | n/a (shadow separator, B) |
+| All (IDREFs) / description controller | `aria-controls` and `aria-labelledby` reach the panes                                                                                                                            | Element reflection (`ariaControlsElements`, `ariaLabelledByElements`), **measured** to name the separator in Chromium; the panes are in the splitter's tree or an ancestor tree                                      | Done                      |
+| All (testing)                         | CDP shows neither `aria-valuetext` nor a reflected `aria-controls` target                                                                                                        | Assert the internals in tests; Stage 9 confirms                                                                                                                                                                      | Done (Stage 9 confirms)   |
+| Forced colors (Card row)              | A drawn line must stay visible                                                                                                                                                   | System colors (`CanvasText` line, `Highlight` focus); `box-shadow: none` directly                                                                                                                                    | Done                      |
+| Slider (range model)                  | Value, bounds, step, page step                                                                                                                                                   | `src/internal/range.ts` (`sanitize`, `rangeKeyDelta`, `defaultPageStep`)                                                                                                                                             | Done                      |
 
 ## Semantics placement decision (option A chosen, decision B)
 
@@ -131,14 +131,14 @@ A fixed splitter has no arrow keys.
 
 ## API (approved 2026-11-30)
 
-Element `<minnow-window-splitter>`, class `MinnowWindowSplitter` (decision A): a container with
+Element `<gs-window-splitter>`, class `GsWindowSplitter` (decision A): a container with
 two panes and the splitter between them (decision B). Not form-associated (it has no form value).
 
 ```html
-<minnow-window-splitter label="Table of contents" value="30">
+<gs-window-splitter label="Table of contents" value="30">
   <nav slot="primary">…</nav>
   <article slot="secondary">…</article>
-</minnow-window-splitter>
+</gs-window-splitter>
 ```
 
 ### Properties and attributes
@@ -166,9 +166,9 @@ stores `value` from the event).
 
 ### Events
 
-| Event           | Detail                                  | Cancelable | Fired when                                                                                                         |
-| --------------- | --------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------ |
-| `minnow-resize` | `{ value: number, collapsed: boolean }` | No         | The user moved the splitter (each key, each step of a drag, collapse, restore); `bubbles`, `composed` (decision I) |
+| Event       | Detail                                  | Cancelable | Fired when                                                                                                         |
+| ----------- | --------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| `gs-resize` | `{ value: number, collapsed: boolean }` | No         | The user moved the splitter (each key, each step of a drag, collapse, restore); `bubbles`, `composed` (decision I) |
 
 None for changes in code.
 
@@ -191,13 +191,13 @@ None for changes in code.
 
 ### Tokens
 
-| Component token                                                    | Semantic fallback          | Used for                                |
-| ------------------------------------------------------------------ | -------------------------- | --------------------------------------- |
-| `--minnow-window-splitter-size`                                    | `--minnow-target-size-min` | The hit area across the splitter (24px) |
-| `--minnow-window-splitter-line-width`                              | `--minnow-border-width`    | The visible line                        |
-| `--minnow-window-splitter-line-color`                              | `--minnow-color-border`    | The line (3:1 against the panes)        |
-| `--minnow-window-splitter-line-color-hover`                        | `--minnow-color-action-bg` | The line while hovered or dragged       |
-| `--minnow-window-splitter-focus-ring-color` / `-width` / `-offset` | `--minnow-focus-ring-*`    | The focus ring around the hit area      |
+| Component token                                                | Semantic fallback      | Used for                                |
+| -------------------------------------------------------------- | ---------------------- | --------------------------------------- |
+| `--gs-window-splitter-size`                                    | `--gs-target-size-min` | The hit area across the splitter (24px) |
+| `--gs-window-splitter-line-width`                              | `--gs-border-width`    | The visible line                        |
+| `--gs-window-splitter-line-color`                              | `--gs-color-border`    | The line (3:1 against the panes)        |
+| `--gs-window-splitter-line-color-hover`                        | `--gs-color-action-bg` | The line while hovered or dragged       |
+| `--gs-window-splitter-focus-ring-color` / `-width` / `-offset` | `--gs-focus-ring-*`    | The focus ring around the hit area      |
 
 Forced colors: the line in `CanvasText`, `Highlight` on hover, focus, and drag. Motion: none (the
 splitter follows keys and the pointer at once). RTL: logical sides throughout.
@@ -214,13 +214,13 @@ splitter follows keys and the pointer at once). RTL: logical sides throughout.
 
 ## Stage 3 results (2026-11-30)
 
-- **Files:** `window-splitter.ts` (`MinnowWindowSplitter`, registered as
-  `minnow-window-splitter`), `window-splitter.styles.ts` (host display and `[hidden]` only),
+- **Files:** `window-splitter.ts` (`GsWindowSplitter`, registered as
+  `gs-window-splitter`), `window-splitter.styles.ts` (host display and `[hidden]` only),
   `window-splitter.test.ts` (one smoke test). Exported from `src/index.ts` (with the orientation,
-  primary position, and `MinnowResizeEventDetail` types) and as `minnow/window-splitter` in
+  primary position, and `GsResizeEventDetail` types) and as `gesso/window-splitter` in
   `package.json`.
 - **Class:** every property in the API table, typed, with JSDoc for the manifest (`@attr`,
-  `@slot`, `@fires`, `@csspart`; `@cssprop` comes with the tokens in Stage 6). `minnow-resize` is
+  `@slot`, `@fires`, `@csspart`; `@cssprop` comes with the tokens in Stage 6). `gs-resize` is
   declared in `HTMLElementEventMap`. Not form-associated (a plain `LitElement`). The value model:
   `value` is the size set by the user or code, else the default, kept within `min`–`max` by the
   shared `sanitize()` (any step, so dragging lands anywhere), and 0 while collapsed;
@@ -274,12 +274,12 @@ One test per keyboard row, with real key events in Chromium, Firefox, and WebKit
 | Fixed splitter          | Only Enter                                                                                                                                                                                                                                   |
 | Tab                     | The splitter is one stop between the panes' contents; disabled, it isn't a stop and keys do nothing                                                                                                                                          |
 
-Every change from a key fires `minnow-resize` with `{ value, collapsed }` (decision I); a key that
+Every change from a key fires `gs-resize` with `{ value, collapsed }` (decision I); a key that
 changes nothing fires nothing.
 
 **Pointer (decision J), with the mouse in all three engines:** dragging moves the splitter with
 the pointer (the primary pane is the value's share of the length left by the splitter, so a 100px
-drag over 400px of travel is 25%), fires `minnow-resize` as it moves, and focuses the splitter;
+drag over 400px of travel is 25%), fires `gs-resize` as it moves, and focuses the splitter;
 a horizontal splitter with the primary pane at the bottom; dragging stops at `min` and `max`; a
 click without a drag (3px or less) collapses, and another restores, the single-pointer alternative
 WCAG 2.5.7 asks for; a fixed splitter doesn't drag and a press toggles; a disabled one ignores the
@@ -300,13 +300,13 @@ around the splitter (CLAUDE.md section 5, Button row).
 
 ## Stage 6 results (2026-11-30)
 
-- **Look:** the splitter is a 24px hit area (`--minnow-window-splitter-size`, WCAG 2.5.8) with a
+- **Look:** the splitter is a 24px hit area (`--gs-window-splitter-size`, WCAG 2.5.8) with a
   1px line drawn across its middle (`[part='handle']`, a border so forced colors keep it). The line
   takes the action color on hover (on devices that hover), while dragged, and while focused; the
   focus ring outlines the hit area from the inside, so a pane's edge doesn't clip it. Cursors:
   `col-resize`, `row-resize`, a pointer for a fixed splitter, the default while disabled, where the
   line takes the disabled color. No grip: the line, the cursor, and the focus ring show it.
-- **Tokens:** `--minnow-window-splitter-{size,line-width,line-color,line-color-hover,fg-disabled,
+- **Tokens:** `--gs-window-splitter-{size,line-width,line-color,line-color-hover,fg-disabled,
 focus-ring-color,focus-ring-width}`, each with a semantic fallback, documented with `@cssprop`.
   Departures from the drafted table: `fg-disabled` added (the disabled line), and no
   `focus-ring-offset`, since the ring sits inside the hit area by its own width.
@@ -341,7 +341,7 @@ background tab).
 | Keyboard (each row)     | Stage 5 table, plus `step`                                                                                                                                                        |
 | Pointer                 | Stage 5 list, plus a canceled press doing nothing                                                                                                                                 |
 | Collapse and focus      | Enter, a click, and code; the pane hidden and inert; focus moved to the splitter only when it was in the pane; `collapsed` reflects                                               |
-| Events                  | `minnow-resize` from the host, bubbling and composed, not cancelable, with `{ value, collapsed }`; none for changes in code                                                       |
+| Events                  | `gs-resize` from the host, bubbling and composed, not cancelable, with `{ value, collapsed }`; none for changes in code                                                           |
 | Nesting                 | keys on an inner splitter don't move the outer one                                                                                                                                |
 | Styling                 | Stage 6                                                                                                                                                                           |
 | axe                     | 6 variants: labelledby, label with horizontal and primary at the end, collapsed, disabled, dark, and a nested pair with a fixed splitter and a value formatter                    |
@@ -357,7 +357,7 @@ splitter.
   table, and in the docs' API section: `valueText` (the formatter's words).
 - **Docs:** `window-splitter.docs.md` covers usage, "Window splitter or something else?", nine
   examples (contents beside a chapter with `min` / `max`, stacked panes, the primary pane at the
-  end, a fixed splitter starting collapsed, value words and `minnow-resize`, nested splitters,
+  end, a fixed splitter starting collapsed, value words and `gs-resize`, nested splitters,
   disabled, right-to-left, theming), the keyboard table, the API, accessibility notes, known
   limits, and do/don't. The examples use the utility classes for borders, widths, and stacks.
 - **Site:** listed under Content after Feed, with an illustration; removed from Planned; the home
@@ -374,7 +374,7 @@ splitter.
     64 in the file, passing in three engines. Not in the approved API: a behavior, recorded here
     for the reviewer.
   - **Docs:** the example frames shrink their content to fit, so each example's box takes
-    `mn-width--full`; the example `nav`s are named, so landmarks are unique.
+    `gs-width--full`; the example `nav`s are named, so landmarks are unique.
 - **Changeset:** `.changeset/window-splitter.md` (minor).
 
 ## Stage 10 checklist, dry run (2026-11-30)
@@ -383,8 +383,7 @@ This is not the Stage 10 review: Stage 9 is not done, so Stage 10 cannot start (
 section 7). It runs the section 8 checklist early, to find gaps before the review.
 
 Checks run: `npm test` 1413 in Chromium and WebKit, Firefox 1411 and the two native drag tests
-skipped (background tab); `npm run typecheck` clean; `npm run lint` clean for Minnow's files
-(Prettier warns only about the two `.impeccable/` design-tool files); `npm run build` succeeds;
+skipped (background tab); `npm run typecheck` clean; `npm run lint` clean; `npm run build` succeeds;
 `npm run docs:manifest` gives the same file twice.
 
 | Checklist item (CLAUDE.md section 8)                                                | Status      | Evidence or gap                                                                                                                                                                                                                                                                                                    |
@@ -554,12 +553,12 @@ Defects and workarounds: <list, or "none">
 
 Approved as drafted on 2026-11-30: each decision below is the recommended option (bold).
 
-- **A. Element name.** **`<minnow-window-splitter>`**, the APG and backlog name. Alternative:
-  `<minnow-split-view>`.
+- **A. Element name.** **`<gs-window-splitter>`**, the APG and backlog name. Alternative:
+  `<gs-split-view>`.
 - **B. Shape.** **A container with `primary` and `secondary` slots and its own splitter**: it owns
   the sizes, the collapse, the direction rules, and RTL, the same way Tabs owns its panels. It is an
   interactive widget, not a layout primitive in CLAUDE.md's sense (no stack or grid of arbitrary
-  children). Alternative: a standalone `<minnow-window-splitter for="pane-id">` placed between the
+  children). Alternative: a standalone `<gs-window-splitter for="pane-id">` placed between the
   author's panes, with the separator role on its host (as Switch); the author's layout then decides
   whether resizing works, and RTL and collapse need the author's CSS.
 - **C. Orientation and sides.** **`orientation` uses ARIA's meaning (the line's direction;
@@ -580,9 +579,9 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
 - **H. F6.** **Not in this version**: browsers use F6 to move to the address bar, and a page
   taking it over surprises people. Alternative: F6 cycles the panes while focus is in the
   splitter or a pane.
-- **I. Events.** **`minnow-resize` with `{ value, collapsed }` on every user change.** No native-
+- **I. Events.** **`gs-resize` with `{ value, collapsed }` on every user change.** No native-
   shaped `input` / `change` (it isn't a form control; CLAUDE.md section 6). Alternative: separate
-  `minnow-collapse` / `minnow-expand` events too.
+  `gs-collapse` / `gs-expand` events too.
 - **J. Pointer (WCAG 2.5.7).** **Dragging moves it; a click without dragging collapses or
   restores**, the single-pointer alternative; the keys give every position. Alternative: small −/+
   buttons on the splitter for steps (precise without dragging, but adds controls to a thin line).

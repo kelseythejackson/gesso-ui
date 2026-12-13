@@ -1,6 +1,6 @@
 # Breadcrumb
 
-`<minnow-breadcrumb>` shows the trail of pages above the current one: Home › Docs › Breadcrumb.
+`<gs-breadcrumb>` shows the trail of pages above the current one: Home › Docs › Breadcrumb.
 It implements the
 [WAI-ARIA APG Breadcrumb pattern](https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/) with
 native elements: a `<nav>` landmark named "Breadcrumb" around an ordered list, one item per
@@ -12,32 +12,32 @@ Specification and design decisions: [`breadcrumb.spec.md`](./breadcrumb.spec.md)
 ```html
 <!-- example: hero -->
 <div
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <div
-    class="mn-split mn-align--center"
-    style="padding-block-end: 0.75rem; border-block-end: 1px solid var(--minnow-color-border-subtle)"
+    class="gs-split gs-align--center"
+    style="padding-block-end: 0.75rem; border-block-end: 1px solid var(--gs-color-border-subtle)"
   >
     <strong>Harbourline</strong>
-    <ul class="mn-cluster mn-gap--4 mn-reset-list mn-text--sm" role="list">
+    <ul class="gs-cluster gs-gap--4 gs-reset-list gs-text--sm" role="list">
       <li><a href="#">Berths</a></li>
       <li><a href="#">Services</a></li>
       <li><a href="#">Account</a></li>
     </ul>
   </div>
-  <minnow-breadcrumb>
-    <minnow-breadcrumb-item href="/">Home</minnow-breadcrumb-item>
-    <minnow-breadcrumb-item href="#">Pontoon C</minnow-breadcrumb-item>
-    <minnow-breadcrumb-item>Berth C12</minnow-breadcrumb-item>
-  </minnow-breadcrumb>
-  <div class="mn-stack mn-gap--1">
+  <gs-breadcrumb>
+    <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
+    <gs-breadcrumb-item href="#">Pontoon C</gs-breadcrumb-item>
+    <gs-breadcrumb-item>Berth C12</gs-breadcrumb-item>
+  </gs-breadcrumb>
+  <div class="gs-stack gs-gap--1">
     <strong>Berth C12</strong>
-    <span class="mn-fg--subtle mn-text--sm">12 m · shore power · near the showers</span>
+    <span class="gs-fg--subtle gs-text--sm">12 m · shore power · near the showers</span>
   </div>
-  <div class="mn-split mn-align--center">
+  <div class="gs-split gs-align--center">
     <strong>$120 a night</strong>
-    <minnow-button variant="primary">Book this berth</minnow-button>
+    <gs-button variant="primary">Book this berth</gs-button>
   </div>
 </div>
 ```
@@ -47,18 +47,18 @@ Specification and design decisions: [`breadcrumb.spec.md`](./breadcrumb.spec.md)
 With a bundler:
 
 ```js
-import 'minnow/breadcrumb'; // registers <minnow-breadcrumb> and <minnow-breadcrumb-item>
+import 'gesso/breadcrumb'; // registers <gs-breadcrumb> and <gs-breadcrumb-item>
 ```
 
 ```html
-<minnow-breadcrumb>
-  <minnow-breadcrumb-item href="/">Home</minnow-breadcrumb-item>
-  <minnow-breadcrumb-item href="/docs/">Docs</minnow-breadcrumb-item>
-  <minnow-breadcrumb-item href="/docs/breadcrumb/">Breadcrumb</minnow-breadcrumb-item>
-</minnow-breadcrumb>
+<gs-breadcrumb>
+  <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
+  <gs-breadcrumb-item href="/docs/">Docs</gs-breadcrumb-item>
+  <gs-breadcrumb-item href="/docs/breadcrumb/">Breadcrumb</gs-breadcrumb-item>
+</gs-breadcrumb>
 ```
 
-Put one `<minnow-breadcrumb-item>` per page in the trail, in order, ending with the current
+Put one `<gs-breadcrumb-item>` per page in the trail, in order, ending with the current
 page. An item with `href` renders a link; one without is plain text. The component puts each item
 in its own list item. The current page is the item marked `current`, or else the last one: it
 gets `aria-current="page"`.
@@ -77,27 +77,27 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: default -->
 <div
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <div
-    class="mn-split mn-align--center"
-    style="padding-block-end: 0.75rem; border-block-end: 1px solid var(--minnow-color-border-subtle)"
+    class="gs-split gs-align--center"
+    style="padding-block-end: 0.75rem; border-block-end: 1px solid var(--gs-color-border-subtle)"
   >
     <strong>Harbourline</strong>
-    <ul class="mn-cluster mn-gap--4 mn-reset-list mn-text--sm" role="list">
+    <ul class="gs-cluster gs-gap--4 gs-reset-list gs-text--sm" role="list">
       <li><a href="#">Berths</a></li>
       <li><a href="#">Services</a></li>
       <li><a href="#">Account</a></li>
     </ul>
   </div>
-  <minnow-breadcrumb>
-    <minnow-breadcrumb-item href="/">Home</minnow-breadcrumb-item>
-    <minnow-breadcrumb-item href="/components/breadcrumb/">Fuel dock</minnow-breadcrumb-item>
-  </minnow-breadcrumb>
-  <div class="mn-stack mn-gap--1">
+  <gs-breadcrumb>
+    <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
+    <gs-breadcrumb-item href="/components/breadcrumb/">Fuel dock</gs-breadcrumb-item>
+  </gs-breadcrumb>
+  <div class="gs-stack gs-gap--1">
     <strong>Fuel dock</strong>
-    <span class="mn-fg--subtle mn-text--sm">Open 07:00–19:00 · diesel and petrol</span>
+    <span class="gs-fg--subtle gs-text--sm">Open 07:00–19:00 · diesel and petrol</span>
   </div>
 </div>
 ```
@@ -113,29 +113,29 @@ page.
 ```html
 <!-- example: text -->
 <div
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <div
-    class="mn-split mn-align--center"
-    style="padding-block-end: 0.75rem; border-block-end: 1px solid var(--minnow-color-border-subtle)"
+    class="gs-split gs-align--center"
+    style="padding-block-end: 0.75rem; border-block-end: 1px solid var(--gs-color-border-subtle)"
   >
     <strong>Harbourline</strong>
-    <ul class="mn-cluster mn-gap--4 mn-reset-list mn-text--sm" role="list">
+    <ul class="gs-cluster gs-gap--4 gs-reset-list gs-text--sm" role="list">
       <li><a href="#">Shop</a></li>
       <li><a href="#">Account</a></li>
     </ul>
   </div>
-  <minnow-breadcrumb>
-    <minnow-breadcrumb-item href="/">Home</minnow-breadcrumb-item>
-    <minnow-breadcrumb-item>Rain jackets</minnow-breadcrumb-item>
-  </minnow-breadcrumb>
+  <gs-breadcrumb>
+    <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
+    <gs-breadcrumb-item>Rain jackets</gs-breadcrumb-item>
+  </gs-breadcrumb>
   <strong>Rain jackets</strong>
-  <ul class="mn-grid mn-grid--cols-2 mn-gap--2 mn-reset-list" role="list">
-    <li class="mn-border mn-rounded--md" style="padding: 0.5rem 0.75rem">Coastal shell</li>
-    <li class="mn-border mn-rounded--md" style="padding: 0.5rem 0.75rem">Harbour parka</li>
-    <li class="mn-border mn-rounded--md" style="padding: 0.5rem 0.75rem">Deck smock</li>
-    <li class="mn-border mn-rounded--md" style="padding: 0.5rem 0.75rem">Light shell</li>
+  <ul class="gs-grid gs-grid--cols-2 gs-gap--2 gs-reset-list" role="list">
+    <li class="gs-border gs-rounded--md" style="padding: 0.5rem 0.75rem">Coastal shell</li>
+    <li class="gs-border gs-rounded--md" style="padding: 0.5rem 0.75rem">Harbour parka</li>
+    <li class="gs-border gs-rounded--md" style="padding: 0.5rem 0.75rem">Deck smock</li>
+    <li class="gs-border gs-rounded--md" style="padding: 0.5rem 0.75rem">Light shell</li>
   </ul>
 </div>
 ```
@@ -148,25 +148,25 @@ search result is in, add `current` to it. Then the last item isn't marked.
 ```html
 <!-- example: authored-current -->
 <div
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
   <div
-    class="mn-split mn-align--center"
-    style="padding-block-end: 0.75rem; border-block-end: 1px solid var(--minnow-color-border-subtle)"
+    class="gs-split gs-align--center"
+    style="padding-block-end: 0.75rem; border-block-end: 1px solid var(--gs-color-border-subtle)"
   >
     <strong>Harbourline</strong>
-    <ul class="mn-cluster mn-gap--4 mn-reset-list mn-text--sm" role="list">
+    <ul class="gs-cluster gs-gap--4 gs-reset-list gs-text--sm" role="list">
       <li><a href="#">Guides</a></li>
       <li><a href="#">Support</a></li>
     </ul>
   </div>
-  <minnow-breadcrumb>
-    <minnow-breadcrumb-item href="/">Home</minnow-breadcrumb-item>
-    <minnow-breadcrumb-item href="/guides/" current>Guides</minnow-breadcrumb-item>
-    <minnow-breadcrumb-item href="/guides/#theming">Theming</minnow-breadcrumb-item>
-  </minnow-breadcrumb>
-  <p class="mn-fg--subtle mn-text--sm">
+  <gs-breadcrumb>
+    <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
+    <gs-breadcrumb-item href="/guides/" current>Guides</gs-breadcrumb-item>
+    <gs-breadcrumb-item href="/guides/#theming">Theming</gs-breadcrumb-item>
+  </gs-breadcrumb>
+  <p class="gs-fg--subtle gs-text--sm">
     Theming is a section of this page; Guides is the page you are on.
   </p>
 </div>
@@ -175,15 +175,15 @@ search result is in, add `current` to it. Then the last item isn't marked.
 ### Translating the name
 
 The landmark is named "Breadcrumb" in English. Set `label` to tell two breadcrumbs apart on one
-page, or to translate one. To translate every Minnow component at once, register a translation (see [Translating Minnow](/localization/)); `label` changes one element.
+page, or to translate one. To translate every Gesso component at once, register a translation (see [Translating Gesso](/localization/)); `label` changes one element.
 
 ```html
 <!-- example: label -->
-<minnow-breadcrumb label="Fil d’Ariane">
-  <minnow-breadcrumb-item href="/fr/">Accueil</minnow-breadcrumb-item>
-  <minnow-breadcrumb-item href="/fr/docs/">Documentation</minnow-breadcrumb-item>
-  <minnow-breadcrumb-item href="/fr/docs/breadcrumb/">Fil d’Ariane</minnow-breadcrumb-item>
-</minnow-breadcrumb>
+<gs-breadcrumb label="Fil d’Ariane">
+  <gs-breadcrumb-item href="/fr/">Accueil</gs-breadcrumb-item>
+  <gs-breadcrumb-item href="/fr/docs/">Documentation</gs-breadcrumb-item>
+  <gs-breadcrumb-item href="/fr/docs/breadcrumb/">Fil d’Ariane</gs-breadcrumb-item>
+</gs-breadcrumb>
 ```
 
 ### Long trails
@@ -194,19 +194,17 @@ it.
 ```html
 <!-- example: wrap -->
 <div
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md"
   style="inline-size: 20rem; max-inline-size: 100%; padding: 1rem"
 >
   <strong>Harbourline</strong>
-  <minnow-breadcrumb>
-    <minnow-breadcrumb-item href="/">Home</minnow-breadcrumb-item>
-    <minnow-breadcrumb-item href="/accessibility/">Accessibility</minnow-breadcrumb-item>
-    <minnow-breadcrumb-item href="/accessibility/keyboard/">Keyboard map</minnow-breadcrumb-item>
-    <minnow-breadcrumb-item href="/accessibility/keyboard/exceptions/"
-      >Exceptions</minnow-breadcrumb-item
-    >
-  </minnow-breadcrumb>
-  <p class="mn-fg--subtle mn-text--sm">Keys that work differently on this site.</p>
+  <gs-breadcrumb>
+    <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
+    <gs-breadcrumb-item href="/accessibility/">Accessibility</gs-breadcrumb-item>
+    <gs-breadcrumb-item href="/accessibility/keyboard/">Keyboard map</gs-breadcrumb-item>
+    <gs-breadcrumb-item href="/accessibility/keyboard/exceptions/">Exceptions</gs-breadcrumb-item>
+  </gs-breadcrumb>
+  <p class="gs-fg--subtle gs-text--sm">Keys that work differently on this site.</p>
 </div>
 ```
 
@@ -216,19 +214,19 @@ it.
 <!-- example: theming -->
 <style>
   .roomy-breadcrumb {
-    --minnow-breadcrumb-gap: 0.75rem;
-    --minnow-breadcrumb-separator-color: var(--minnow-color-border);
+    --gs-breadcrumb-gap: 0.75rem;
+    --gs-breadcrumb-separator-color: var(--gs-color-border);
   }
 </style>
-<minnow-breadcrumb class="roomy-breadcrumb">
-  <minnow-breadcrumb-item href="/">Home</minnow-breadcrumb-item>
-  <minnow-breadcrumb-item href="/blog/">Blog</minnow-breadcrumb-item>
-  <minnow-breadcrumb-item>Release notes</minnow-breadcrumb-item>
-</minnow-breadcrumb>
+<gs-breadcrumb class="roomy-breadcrumb">
+  <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
+  <gs-breadcrumb-item href="/blog/">Blog</gs-breadcrumb-item>
+  <gs-breadcrumb-item>Release notes</gs-breadcrumb-item>
+</gs-breadcrumb>
 ```
 
 Links use the text color, an underline on hover, and a focus ring. Restyle them with the tokens
-above, set on `minnow-breadcrumb`, or with `::part(link)` and `::part(text)` on the items. Keep
+above, set on `gs-breadcrumb`, or with `::part(link)` and `::part(text)` on the items. Keep
 links and the current page at 4.5:1 against the background.
 
 ## API
@@ -240,11 +238,11 @@ complete reference. Summary:
 | -------- | --------- | -------- | -------------------- | ------------------------------------------------------------------- |
 | `label`  | `label`   | `string` | locale: `breadcrumb` | The landmark's name, to translate it or tell two breadcrumbs apart. |
 
-No methods and no events. Children: `<minnow-breadcrumb-item>` elements, in order; other
+No methods and no events. Children: `<gs-breadcrumb-item>` elements, in order; other
 children aren't shown. The component sets `slot="crumb-<n>"` on each item to place it in its list
 item.
 
-## API: minnow-breadcrumb-item
+## API: gs-breadcrumb-item
 
 | Property  | Attribute | Type      | Default | Description                                                                   |
 | --------- | --------- | --------- | ------- | ----------------------------------------------------------------------------- |
@@ -270,7 +268,7 @@ The item's text is its default slot, and names the link.
 - **The link is rendered by the item**, inside its shadow root, so link features an `<a>` of your
   own would have aren't available: `target`, `download`, `rel`, and framework router links (a
   router's own link element). Navigation is an ordinary page load.
-- **Only `<minnow-breadcrumb-item>` children are crumbs**; anything else inside isn't shown.
+- **Only `<gs-breadcrumb-item>` children are crumbs**; anything else inside isn't shown.
 - **No collapsing** of long trails into a "…" menu; they wrap instead.
 
 ## Do and don't

@@ -25,15 +25,15 @@ export interface SlideState {
 
 /**
  * @internal
- * Package-internal hook (not public API) for `<minnow-carousel>`: sets the slide's role, role
+ * Package-internal hook (not public API) for `<gs-carousel>`: sets the slide's role, role
  * description, name, and whether it shows (`:state(shown)`; the others are `display: none`, out of
  * the accessibility tree and the Tab order, decision E), or gives it back its own state (`null`)
  * when it leaves the carousel. As Card's `feedArticle`.
  */
-export const slideState = Symbol('minnow.slideState');
+export const slideState = Symbol('gesso.slideState');
 
 /** @internal The event a slide dispatches on its parent when its `label` or `labelledby` changes. */
-export const SLIDE_CHANGE_EVENT = 'minnow-internal-slide-change';
+export const SLIDE_CHANGE_EVENT = 'gs-internal-slide-change';
 
 /** Tells the carousel a slide changed. A module function, so the manifest records no event. */
 function notifyParent(slide: HTMLElement): void {
@@ -41,7 +41,7 @@ function notifyParent(slide: HTMLElement): void {
 }
 
 /**
- * One slide of a `<minnow-carousel>`. Its role (`group` with the role description "slide", or
+ * One slide of a `<gs-carousel>`. Its role (`group` with the role description "slide", or
  * `tabpanel` with the tab picker), its name, and whether it shows are set by the carousel through
  * its own `ElementInternals` (carousel.spec.md, decisions A and E).
  *
@@ -54,8 +54,8 @@ function notifyParent(slide: HTMLElement): void {
  *
  * @csspart base - The slide's content.
  */
-@customElement('minnow-carousel-slide')
-export class MinnowCarouselSlide extends LitElement {
+@customElement('gs-carousel-slide')
+export class GsCarouselSlide extends LitElement {
   static override styles = slideStyles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -107,6 +107,6 @@ export class MinnowCarouselSlide extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-carousel-slide': MinnowCarouselSlide;
+    'gs-carousel-slide': GsCarouselSlide;
   }
 }

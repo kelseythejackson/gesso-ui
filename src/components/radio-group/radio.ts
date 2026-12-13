@@ -7,15 +7,15 @@ import { customElement, property } from 'lit/decorators.js';
  * group renders again. Not public API: dispatched on the parent only, without bubbling (as
  * Select's option, select.spec.md).
  */
-export const RADIO_CHANGE_EVENT = 'minnow-internal-radio-change';
+export const RADIO_CHANGE_EVENT = 'gs-internal-radio-change';
 
 /** Tells the parent element that a radio changed. A module function, so the manifest analyzer records no event. */
-function notifyParent(radio: MinnowRadio): void {
+function notifyParent(radio: GsRadio): void {
   radio.parentElement?.dispatchEvent(new Event(RADIO_CHANGE_EVENT));
 }
 
 /**
- * One radio of a `<minnow-radio-group>`. A data element: the group renders the native radio in its
+ * One radio of a `<gs-radio-group>`. A data element: the group renders the native radio in its
  * own shadow root and shows this element (with its content) in that radio's label
  * (radio-group.spec.md decision B). It has no shadow root, styles, or behavior of its own. As
  * `defaultChecked` on a native radio, the `checked` attribute marks the default; the live state is
@@ -31,8 +31,8 @@ function notifyParent(radio: MinnowRadio): void {
  * @attr {string} label - The radio's label as plain text, when it has no content.
  * @attr {string} hint - A line under this radio's label that describes it.
  */
-@customElement('minnow-radio')
-export class MinnowRadio extends ReactiveElement {
+@customElement('gs-radio')
+export class GsRadio extends ReactiveElement {
   /** What the form submits when this radio is checked. */
   @property({ reflect: true }) value = '';
 
@@ -60,6 +60,6 @@ export class MinnowRadio extends ReactiveElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-radio': MinnowRadio;
+    'gs-radio': GsRadio;
   }
 }

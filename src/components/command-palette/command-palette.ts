@@ -6,40 +6,40 @@ import { actAfterClick } from '../../internal/activation.js';
 import { scrollOptionIntoView } from '../../internal/listbox-model.js';
 import { LocalizeController } from '../../internal/localize.js';
 import { startsWithMatch } from '../../internal/word-match.js';
-import { MinnowDialogBase } from '../dialog/dialog-base.js';
+import { GsDialogBase } from '../dialog/dialog-base.js';
 import { styles as dialogStyles } from '../dialog/dialog.styles.js';
 import { commandPaletteStyles } from './command-palette.styles.js';
-import { MinnowCommandPaletteItem, itemText, paletteItemState } from './command-palette-item.js';
-import { MinnowCommandPaletteGroup, paletteGroupState } from './command-palette-group.js';
+import { GsCommandPaletteItem, itemText, paletteItemState } from './command-palette-item.js';
+import { GsCommandPaletteGroup, paletteGroupState } from './command-palette-group.js';
 
-export { MinnowCommandPaletteItem, MinnowCommandPaletteGroup };
-export type { MinnowDialogCloseEventDetail } from '../dialog/dialog-base.js';
+export { GsCommandPaletteItem, GsCommandPaletteGroup };
+export type { GsDialogCloseEventDetail } from '../dialog/dialog-base.js';
 
 /** Whether an item matches the text in the field (decision G). */
-export type MinnowCommandPaletteFilter = (item: MinnowCommandPaletteItem, query: string) => boolean;
+export type GsCommandPaletteFilter = (item: GsCommandPaletteItem, query: string) => boolean;
 
 /** The results status's words for a number of matching items (decision H). */
-export type MinnowCommandPaletteResultsFormatter = (count: number) => string;
+export type GsCommandPaletteResultsFormatter = (count: number) => string;
 
-/** Detail of `minnow-select`: the item the person chose (decision F). */
-export interface MinnowCommandPaletteSelectEventDetail {
-  item: MinnowCommandPaletteItem;
+/** Detail of `gs-select`: the item the person chose (decision F). */
+export interface GsCommandPaletteSelectEventDetail {
+  item: GsCommandPaletteItem;
   value: string;
 }
 
-/** Detail of `minnow-search`: the settled text in the field (decision G). */
-export interface MinnowCommandPaletteSearchEventDetail {
+/** Detail of `gs-search`: the settled text in the field (decision G). */
+export interface GsCommandPaletteSearchEventDetail {
   query: string;
 }
 
 /** The items of a palette: its item children and those of its group children, in tree order. */
-function itemsOf(host: Element): MinnowCommandPaletteItem[] {
-  const items: MinnowCommandPaletteItem[] = [];
+function itemsOf(host: Element): GsCommandPaletteItem[] {
+  const items: GsCommandPaletteItem[] = [];
   for (const child of host.children) {
-    if (child instanceof MinnowCommandPaletteItem) items.push(child);
-    else if (child instanceof MinnowCommandPaletteGroup) {
+    if (child instanceof GsCommandPaletteItem) items.push(child);
+    else if (child instanceof GsCommandPaletteGroup) {
       for (const inner of child.children) {
-        if (inner instanceof MinnowCommandPaletteItem) items.push(inner);
+        if (inner instanceof GsCommandPaletteItem) items.push(inner);
       }
     }
   }
@@ -47,7 +47,7 @@ function itemsOf(host: Element): MinnowCommandPaletteItem[] {
 }
 
 /** @internal Test hook: speaks the pending results status now instead of after the delay. */
-export const statusTick = Symbol('minnow.commandPalette.statusTick');
+export const statusTick = Symbol('gesso.commandPalette.statusTick');
 
 /**
  * A string attribute that reads `undefined` once removed (Lit's default gives `null`), so a removed
@@ -64,17 +64,17 @@ export const STATUS_DELAY = 1000;
  * The built-in filter (decision G): the item's name, or a word in it or in its `keywords`, starts
  * with the text, ignoring case and accents (Combobox's rule).
  */
-function builtInFilter(item: MinnowCommandPaletteItem, query: string): boolean {
+function builtInFilter(item: GsCommandPaletteItem, query: string): boolean {
   return startsWithMatch(itemText(item), query) || startsWithMatch(item.keywords, query);
 }
 
 /**
- * Dispatches `minnow-select` on the chosen item. A module function, so the manifest analyzer
+ * Dispatches `gs-select` on the chosen item. A module function, so the manifest analyzer
  * doesn't record an unnamed event (CLAUDE.md section 5, docs tooling); documented with `@fires`.
  */
-function dispatchSelect(item: MinnowCommandPaletteItem, value: string): void {
+function dispatchSelect(item: GsCommandPaletteItem, value: string): void {
   item.dispatchEvent(
-    new CustomEvent<MinnowCommandPaletteSelectEventDetail>('minnow-select', {
+    new CustomEvent<GsCommandPaletteSelectEventDetail>('gs-select', {
       detail: { item, value },
       bubbles: true,
       composed: true,
@@ -82,10 +82,10 @@ function dispatchSelect(item: MinnowCommandPaletteItem, value: string): void {
   );
 }
 
-/** Dispatches `minnow-search` on the palette (decision G). */
+/** Dispatches `gs-search` on the palette (decision G). */
 function dispatchSearch(host: HTMLElement, query: string): void {
   host.dispatchEvent(
-    new CustomEvent<MinnowCommandPaletteSearchEventDetail>('minnow-search', {
+    new CustomEvent<GsCommandPaletteSearchEventDetail>('gs-search', {
       detail: { query },
       bubbles: true,
       composed: true,
@@ -94,20 +94,20 @@ function dispatchSearch(host: HTMLElement, query: string): void {
 }
 
 /** The group around an item, if any. */
-function groupOf(item: MinnowCommandPaletteItem): MinnowCommandPaletteGroup | null {
+function groupOf(item: GsCommandPaletteItem): GsCommandPaletteGroup | null {
   const parent = item.parentElement;
-  return parent instanceof MinnowCommandPaletteGroup ? parent : null;
+  return parent instanceof GsCommandPaletteGroup ? parent : null;
 }
 
 /** Disabled by its own `disabled` or by its group's. */
-function isDisabled(item: MinnowCommandPaletteItem): boolean {
+function isDisabled(item: GsCommandPaletteItem): boolean {
   return item.disabled || (groupOf(item)?.disabled ?? false);
 }
 
 /**
  * A searchable list of commands in a modal dialog (command-palette.spec.md decision A). Implements
  * the WAI-ARIA APG Combobox pattern (a field with an always-shown listbox) inside the Dialog
- * (Modal) pattern, on `<minnow-dialog>`'s base (decision B): the page behind is inert, Escape
+ * (Modal) pattern, on `<gs-dialog>`'s base (decision B): the page behind is inert, Escape
  * closes it, and focus returns to the invoker. Opened from code (`show()`), never by a built-in
  * hotkey (decision L).
  *
@@ -128,23 +128,23 @@ function isDisabled(item: MinnowCommandPaletteItem): boolean {
  * @attr {boolean} keep-query - Keeps the text and the active item between openings. Reflects.
  * @attr {boolean} loading - Results are on their way: the list is busy and the status says so. Reflects.
  *
- * @prop {MinnowCommandPaletteFilter | null | undefined} filter - Replaces the built-in filter (the name, or a word in it or in `keywords`, starts with the text); `null` shows the items as given, for results from a server.
- * @prop {MinnowCommandPaletteResultsFormatter | undefined} resultsFormatter - The results status's words. Default: the locale's `results` term ("1 result", "5 results", "No results").
- * @prop {MinnowCommandPaletteItem[]} items - Every item, in order, groups included. Read-only.
- * @prop {MinnowCommandPaletteItem[]} matchingItems - The items shown for the current text. Read-only.
- * @prop {MinnowCommandPaletteItem | null} activeItem - The highlighted item. Read-only.
+ * @prop {GsCommandPaletteFilter | null | undefined} filter - Replaces the built-in filter (the name, or a word in it or in `keywords`, starts with the text); `null` shows the items as given, for results from a server.
+ * @prop {GsCommandPaletteResultsFormatter | undefined} resultsFormatter - The results status's words. Default: the locale's `results` term ("1 result", "5 results", "No results").
+ * @prop {GsCommandPaletteItem[]} items - Every item, in order, groups included. Read-only.
+ * @prop {GsCommandPaletteItem[]} matchingItems - The items shown for the current text. Read-only.
+ * @prop {GsCommandPaletteItem | null} activeItem - The highlighted item. Read-only.
  * @prop {string} returnValue - The `value` of the item last chosen, or the value `requestClose()` was given, or `''`.
  *
- * @slot - `minnow-command-palette-item` and `minnow-command-palette-group` elements only.
+ * @slot - `gs-command-palette-item` and `gs-command-palette-group` elements only.
  * @slot label - Markup for the label; wins over the `label` attribute.
  * @slot start - A leading adornment in the field, such as a search icon.
  * @slot empty - Shown when nothing matches and it isn't loading. Default: the locale's `noResults` term ("No results").
  * @slot footer - Hints or links under the list.
  *
- * @fires {CustomEvent<MinnowCommandPaletteSelectEventDetail>} minnow-select - The person chose an item (Enter or a click), after the palette closed and focus returned. Dispatched on the item; bubbles through the palette. `detail: { item, value }`.
- * @fires {CustomEvent<MinnowCommandPaletteSearchEventDetail>} minnow-search - The person changed the text, after the list was filtered; not during IME composition. `detail: { query }`.
- * @fires {CustomEvent<MinnowDialogCloseEventDetail>} minnow-before-close - The person is about to close it (Escape, a backdrop click, choosing an item, or `requestClose()`). Cancelable, except for an Escape the browser won't let be canceled; canceling keeps it open. `detail: { open: false, returnValue }`, the chosen item's `value` when an item was chosen.
- * @fires {CustomEvent<MinnowDialogCloseEventDetail>} minnow-close - It closed and focus was restored. `detail: { open: false, returnValue }`.
+ * @fires {CustomEvent<GsCommandPaletteSelectEventDetail>} gs-select - The person chose an item (Enter or a click), after the palette closed and focus returned. Dispatched on the item; bubbles through the palette. `detail: { item, value }`.
+ * @fires {CustomEvent<GsCommandPaletteSearchEventDetail>} gs-search - The person changed the text, after the list was filtered; not during IME composition. `detail: { query }`.
+ * @fires {CustomEvent<GsDialogCloseEventDetail>} gs-before-close - The person is about to close it (Escape, a backdrop click, choosing an item, or `requestClose()`). Cancelable, except for an Escape the browser won't let be canceled; canceling keeps it open. `detail: { open: false, returnValue }`, the chosen item's `value` when an item was chosen.
+ * @fires {CustomEvent<GsDialogCloseEventDetail>} gs-close - It closed and focus was restored. `detail: { open: false, returnValue }`.
  *
  * @csspart dialog - The native `<dialog>`: the modal box.
  * @csspart base - Lays out the field, the list, and the footer.
@@ -158,36 +158,36 @@ function isDisabled(item: MinnowCommandPaletteItem): boolean {
  * @csspart footer - Wraps the `footer` slot.
  * @csspart status - The visually hidden results status.
  *
- * @cssprop --minnow-command-palette-bg - Background. Falls back to `--minnow-dialog-bg`, then `--minnow-color-surface`.
- * @cssprop --minnow-command-palette-fg - Text. Falls back to `--minnow-dialog-fg`, then `--minnow-color-text`.
- * @cssprop --minnow-command-palette-radius - Corners. Falls back to `--minnow-dialog-radius`, then `--minnow-radius-popup`.
- * @cssprop --minnow-command-palette-shadow - Elevation. Falls back to `--minnow-dialog-shadow`, then `--minnow-shadow-raised`; removed in forced colors.
- * @cssprop --minnow-command-palette-border-color - Border. Falls back to `--minnow-dialog-border-color`, then `--minnow-color-border`; `CanvasText` in forced colors.
- * @cssprop --minnow-command-palette-backdrop - The backdrop color. Falls back to `--minnow-dialog-backdrop`, then `--minnow-color-backdrop`.
- * @cssprop --minnow-command-palette-padding - Space around the field, the list, and the footer. Falls back to `--minnow-space-3`.
- * @cssprop --minnow-command-palette-inline-size - Width. Falls back to `--minnow-size-dialog`.
- * @cssprop --minnow-command-palette-offset-block-start - Distance from the top of the viewport. Falls back to `--minnow-space-8`.
- * @cssprop --minnow-command-palette-listbox-max-block-size - The tallest the list grows before it scrolls. Falls back to `--minnow-popup-max-block-size`.
- * @cssprop --minnow-command-palette-field-bg - The field's background. Falls back to `--minnow-input-bg`, then `--minnow-color-surface`. Other field values (padding, height, font size) come from Input's tokens.
- * @cssprop --minnow-command-palette-field-fg - The typed text. Falls back to `--minnow-input-fg`, then `--minnow-color-text`.
- * @cssprop --minnow-command-palette-field-placeholder-fg - The placeholder. Falls back to `--minnow-input-placeholder-fg`, then `--minnow-color-text-subtle`.
- * @cssprop --minnow-command-palette-field-border-color - The field's edge, and the outline on a hovered item. Falls back to `--minnow-input-border-color`, then `--minnow-color-border`.
- * @cssprop --minnow-command-palette-field-border-color-hover - The field's edge on hover. Falls back to `--minnow-input-border-color-hover`, then `--minnow-color-action-bg`.
- * @cssprop --minnow-command-palette-field-radius - The field's corners, and the items'. Falls back to `--minnow-input-radius`, then `--minnow-radius-control`.
- * @cssprop --minnow-command-palette-field-focus-ring-color - The field's focus ring. Falls back to `--minnow-input-focus-ring-color`, then `--minnow-focus-ring-color`.
- * @cssprop --minnow-command-palette-item-padding-block - Space above and below an item's content. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-command-palette-item-padding-inline - Space at an item's and a group heading's inline edges. Falls back to `--minnow-space-3`.
- * @cssprop --minnow-command-palette-item-description-font-size - Descriptions and shortcut hints. Falls back to `--minnow-type-body-sm-font-size`.
- * @cssprop --minnow-command-palette-item-description-line-height - Descriptions and shortcut hints. Falls back to `--minnow-type-body-sm-line-height`.
- * @cssprop --minnow-command-palette-item-bg-active - The active item's background. Falls back to `--minnow-color-action-bg`.
- * @cssprop --minnow-command-palette-item-fg-active - The active item's text. Falls back to `--minnow-color-action-fg`.
- * @cssprop --minnow-command-palette-item-description-fg - Description and shortcut hint text. Falls back to `--minnow-color-text-subtle`.
- * @cssprop --minnow-command-palette-group-label-fg - Group headings. Falls back to `--minnow-color-text-subtle`.
- * @cssprop --minnow-command-palette-empty-fg - The empty state. Falls back to `--minnow-color-text-subtle`.
- * @cssprop --minnow-command-palette-motion-duration - The loading line. Falls back to `--minnow-motion-duration-loop`; fades instead of moving under reduced motion.
+ * @cssprop --gs-command-palette-bg - Background. Falls back to `--gs-dialog-bg`, then `--gs-color-surface`.
+ * @cssprop --gs-command-palette-fg - Text. Falls back to `--gs-dialog-fg`, then `--gs-color-text`.
+ * @cssprop --gs-command-palette-radius - Corners. Falls back to `--gs-dialog-radius`, then `--gs-radius-popup`.
+ * @cssprop --gs-command-palette-shadow - Elevation. Falls back to `--gs-dialog-shadow`, then `--gs-shadow-raised`; removed in forced colors.
+ * @cssprop --gs-command-palette-border-color - Border. Falls back to `--gs-dialog-border-color`, then `--gs-color-border`; `CanvasText` in forced colors.
+ * @cssprop --gs-command-palette-backdrop - The backdrop color. Falls back to `--gs-dialog-backdrop`, then `--gs-color-backdrop`.
+ * @cssprop --gs-command-palette-padding - Space around the field, the list, and the footer. Falls back to `--gs-space-3`.
+ * @cssprop --gs-command-palette-inline-size - Width. Falls back to `--gs-size-dialog`.
+ * @cssprop --gs-command-palette-offset-block-start - Distance from the top of the viewport. Falls back to `--gs-space-8`.
+ * @cssprop --gs-command-palette-listbox-max-block-size - The tallest the list grows before it scrolls. Falls back to `--gs-popup-max-block-size`.
+ * @cssprop --gs-command-palette-field-bg - The field's background. Falls back to `--gs-input-bg`, then `--gs-color-surface`. Other field values (padding, height, font size) come from Input's tokens.
+ * @cssprop --gs-command-palette-field-fg - The typed text. Falls back to `--gs-input-fg`, then `--gs-color-text`.
+ * @cssprop --gs-command-palette-field-placeholder-fg - The placeholder. Falls back to `--gs-input-placeholder-fg`, then `--gs-color-text-subtle`.
+ * @cssprop --gs-command-palette-field-border-color - The field's edge, and the outline on a hovered item. Falls back to `--gs-input-border-color`, then `--gs-color-border`.
+ * @cssprop --gs-command-palette-field-border-color-hover - The field's edge on hover. Falls back to `--gs-input-border-color-hover`, then `--gs-color-action-bg`.
+ * @cssprop --gs-command-palette-field-radius - The field's corners, and the items'. Falls back to `--gs-input-radius`, then `--gs-radius-control`.
+ * @cssprop --gs-command-palette-field-focus-ring-color - The field's focus ring. Falls back to `--gs-input-focus-ring-color`, then `--gs-focus-ring-color`.
+ * @cssprop --gs-command-palette-item-padding-block - Space above and below an item's content. Falls back to `--gs-space-2`.
+ * @cssprop --gs-command-palette-item-padding-inline - Space at an item's and a group heading's inline edges. Falls back to `--gs-space-3`.
+ * @cssprop --gs-command-palette-item-description-font-size - Descriptions and shortcut hints. Falls back to `--gs-type-body-sm-font-size`.
+ * @cssprop --gs-command-palette-item-description-line-height - Descriptions and shortcut hints. Falls back to `--gs-type-body-sm-line-height`.
+ * @cssprop --gs-command-palette-item-bg-active - The active item's background. Falls back to `--gs-color-action-bg`.
+ * @cssprop --gs-command-palette-item-fg-active - The active item's text. Falls back to `--gs-color-action-fg`.
+ * @cssprop --gs-command-palette-item-description-fg - Description and shortcut hint text. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --gs-command-palette-group-label-fg - Group headings. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --gs-command-palette-empty-fg - The empty state. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --gs-command-palette-motion-duration - The loading line. Falls back to `--gs-motion-duration-loop`; fades instead of moving under reduced motion.
  */
-@customElement('minnow-command-palette')
-export class MinnowCommandPalette extends MinnowDialogBase {
+@customElement('gs-command-palette')
+export class GsCommandPalette extends GsDialogBase {
   static override styles: CSSResultGroup = [dialogStyles, ...commandPaletteStyles];
 
   /**
@@ -212,16 +212,16 @@ export class MinnowCommandPalette extends MinnowDialogBase {
   @property({ type: Boolean, reflect: true }) loading = false;
 
   /** Replaces the built-in filter; `null` shows the items as given (decision G). */
-  @property({ attribute: false }) filter: MinnowCommandPaletteFilter | null | undefined = undefined;
+  @property({ attribute: false }) filter: GsCommandPaletteFilter | null | undefined = undefined;
 
   /** The results status's words. Default: the `results` term (decision H). */
-  @property({ attribute: false }) resultsFormatter?: MinnowCommandPaletteResultsFormatter;
+  @property({ attribute: false }) resultsFormatter?: GsCommandPaletteResultsFormatter;
 
   /** Built-in text in the element's language (docs/localization.spec.md). */
   private readonly terms = new LocalizeController(this);
 
   /** The highlighted item, kept while it is still an enabled match. */
-  @state() private active: MinnowCommandPaletteItem | null = null;
+  @state() private active: GsCommandPaletteItem | null = null;
 
   /** Whether the `footer` slot has content, read before each render (CLAUDE.md 5, slotted content). */
   @state() private footerFilled = false;
@@ -245,7 +245,7 @@ export class MinnowCommandPalette extends MinnowDialogBase {
   private readonly observer = new MutationObserver(() => this.requestUpdate());
 
   /** Every item, in order, groups included. */
-  get items(): MinnowCommandPaletteItem[] {
+  get items(): GsCommandPaletteItem[] {
     return itemsOf(this);
   }
 
@@ -253,7 +253,7 @@ export class MinnowCommandPalette extends MinnowDialogBase {
    * The items shown for the current text: every item with `filter = null` or no text, else those
    * the filter (`filter`, or the built-in word-start rule) keeps, in the author's order.
    */
-  get matchingItems(): MinnowCommandPaletteItem[] {
+  get matchingItems(): GsCommandPaletteItem[] {
     const items = this.items;
     const query = this.query ?? '';
     if (this.filter === null || query.trim() === '') return items;
@@ -262,7 +262,7 @@ export class MinnowCommandPalette extends MinnowDialogBase {
   }
 
   /** The highlighted item. */
-  get activeItem(): MinnowCommandPaletteItem | null {
+  get activeItem(): GsCommandPaletteItem | null {
     return this.active;
   }
 
@@ -348,9 +348,9 @@ export class MinnowCommandPalette extends MinnowDialogBase {
       });
     }
     for (const child of this.children) {
-      if (!(child instanceof MinnowCommandPaletteGroup)) continue;
+      if (!(child instanceof GsCommandPaletteGroup)) continue;
       const shown = [...child.children].some(
-        (c) => c instanceof MinnowCommandPaletteItem && matching.has(c),
+        (c) => c instanceof GsCommandPaletteItem && matching.has(c),
       );
       child[paletteGroupState](!shown);
     }
@@ -360,7 +360,7 @@ export class MinnowCommandPalette extends MinnowDialogBase {
     if (input && input.ariaActiveDescendantElement !== this.active) {
       input.ariaActiveDescendantElement = this.active;
     }
-    if (changed.has('active' as keyof MinnowCommandPalette)) scrollOptionIntoView(this.active);
+    if (changed.has('active' as keyof GsCommandPalette)) scrollOptionIntoView(this.active);
     // Results that arrive after typing (a server's) are announced once they are in (decision H).
     if (changed.has('loading') && changed.get('loading') === true && !this.loading && this.open) {
       this.scheduleStatus();
@@ -368,11 +368,11 @@ export class MinnowCommandPalette extends MinnowDialogBase {
   }
 
   /** The enabled items shown now, in order: what the arrows move through. */
-  private get navigable(): MinnowCommandPaletteItem[] {
+  private get navigable(): GsCommandPaletteItem[] {
     return this.matchingItems.filter((i) => !isDisabled(i));
   }
 
-  /** Typing filters; the first enabled match becomes active; then `minnow-search` (decision G). */
+  /** Typing filters; the first enabled match becomes active; then `gs-search` (decision G). */
   private readonly handleInput = (event: Event): void => {
     if (this.composing) return;
     this.applyQuery((event.target as HTMLInputElement).value);
@@ -392,7 +392,7 @@ export class MinnowCommandPalette extends MinnowDialogBase {
     this.query = query;
     this.active = null;
     this.setStatus('');
-    // Render now, so minnow-search listeners see the filtered list (decision G: "after filtering").
+    // Render now, so gs-search listeners see the filtered list (decision G: "after filtering").
     this.performUpdate();
     dispatchSearch(this, query);
     this.scheduleStatus();
@@ -426,11 +426,11 @@ export class MinnowCommandPalette extends MinnowDialogBase {
   }
 
   /**
-   * Chooses an item (decision F): a cancelable `minnow-before-close` with the item's value, the
-   * close and focus's return, then `minnow-select` on the item. Canceling the close keeps the
+   * Chooses an item (decision F): a cancelable `gs-before-close` with the item's value, the
+   * close and focus's return, then `gs-select` on the item. Canceling the close keeps the
    * palette open, and the item is still chosen.
    */
-  private choose(item: MinnowCommandPaletteItem): void {
+  private choose(item: GsCommandPaletteItem): void {
     if (isDisabled(item)) return;
     const value = item.value;
     this.requestClose(value);
@@ -446,7 +446,7 @@ export class MinnowCommandPalette extends MinnowDialogBase {
   private readonly handleClick = (event: MouseEvent): void => {
     const item = event
       .composedPath()
-      .find((n): n is MinnowCommandPaletteItem => n instanceof MinnowCommandPaletteItem);
+      .find((n): n is GsCommandPaletteItem => n instanceof GsCommandPaletteItem);
     if (!item || isDisabled(item) || !this.items.includes(item)) return;
     actAfterClick(event, () => this.choose(item));
   };
@@ -535,9 +535,9 @@ export class MinnowCommandPalette extends MinnowDialogBase {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-command-palette': MinnowCommandPalette;
+    'gs-command-palette': GsCommandPalette;
   }
   interface HTMLElementEventMap {
-    'minnow-search': CustomEvent<MinnowCommandPaletteSearchEventDetail>;
+    'gs-search': CustomEvent<GsCommandPaletteSearchEventDetail>;
   }
 }

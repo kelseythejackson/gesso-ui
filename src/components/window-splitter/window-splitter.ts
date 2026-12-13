@@ -6,13 +6,13 @@ import { styles } from './window-splitter.styles.js';
 import { syncScrollStop } from '../../internal/scroll-region.js';
 
 /** The splitter's line: between side-by-side panes (`vertical`) or stacked panes (`horizontal`). */
-export type MinnowWindowSplitterOrientation = 'vertical' | 'horizontal';
+export type GsWindowSplitterOrientation = 'vertical' | 'horizontal';
 
 /** Which side the primary pane is on: the inline start (or top), or the end (or bottom). */
-export type MinnowWindowSplitterPrimaryPosition = 'start' | 'end';
+export type GsWindowSplitterPrimaryPosition = 'start' | 'end';
 
-/** Detail of `minnow-resize`. */
-export interface MinnowResizeEventDetail {
+/** Detail of `gs-resize`. */
+export interface GsResizeEventDetail {
   /** The primary pane's size, in percent; 0 while collapsed. */
   value: number;
   /** Whether the primary pane is collapsed. */
@@ -21,7 +21,7 @@ export interface MinnowResizeEventDetail {
 
 declare global {
   interface HTMLElementEventMap {
-    'minnow-resize': CustomEvent<MinnowResizeEventDetail>;
+    'gs-resize': CustomEvent<GsResizeEventDetail>;
   }
 }
 
@@ -47,7 +47,7 @@ declare global {
  * @attr {string} labelledby - The ID of the primary pane's visible heading, in the same tree; names the splitter and wins over `label`.
  * @attr {boolean} disabled - The splitter can't be focused or moved; the panes keep their sizes.
  *
- * @fires {CustomEvent<MinnowResizeEventDetail>} minnow-resize - The user moved the splitter, collapsed, or restored the pane. Bubbles and is composed. Not fired for changes in code.
+ * @fires {CustomEvent<GsResizeEventDetail>} gs-resize - The user moved the splitter, collapsed, or restored the pane. Bubbles and is composed. Not fired for changes in code.
  *
  * @csspart base - The grid: primary pane, splitter, secondary pane.
  * @csspart primary - Around the `primary` slot; scrolls its overflow.
@@ -55,16 +55,16 @@ declare global {
  * @csspart splitter - The focusable separator: a hit area at least 24px across.
  * @csspart handle - The visible line inside the hit area.
  *
- * @cssprop --minnow-window-splitter-size - The hit area across the splitter (24px, WCAG 2.5.8). Falls back to `--minnow-target-size-min`.
- * @cssprop --minnow-window-splitter-line-width - The visible line. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-window-splitter-line-color - The line (3:1 against the panes). Falls back to `--minnow-color-border`.
- * @cssprop --minnow-window-splitter-line-color-hover - The line while hovered, dragged, or focused. Falls back to `--minnow-color-action-bg`.
- * @cssprop --minnow-window-splitter-fg-disabled - The line while disabled. Falls back to `--minnow-color-disabled-fg`.
- * @cssprop --minnow-window-splitter-focus-ring-color - Focus ring color. Falls back to `--minnow-focus-ring-color`.
- * @cssprop --minnow-window-splitter-focus-ring-width - Focus ring width. Falls back to `--minnow-focus-ring-width`.
+ * @cssprop --gs-window-splitter-size - The hit area across the splitter (24px, WCAG 2.5.8). Falls back to `--gs-target-size-min`.
+ * @cssprop --gs-window-splitter-line-width - The visible line. Falls back to `--gs-border-width`.
+ * @cssprop --gs-window-splitter-line-color - The line (3:1 against the panes). Falls back to `--gs-color-border`.
+ * @cssprop --gs-window-splitter-line-color-hover - The line while hovered, dragged, or focused. Falls back to `--gs-color-action-bg`.
+ * @cssprop --gs-window-splitter-fg-disabled - The line while disabled. Falls back to `--gs-color-disabled-fg`.
+ * @cssprop --gs-window-splitter-focus-ring-color - Focus ring color. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --gs-window-splitter-focus-ring-width - Focus ring width. Falls back to `--gs-focus-ring-width`.
  */
-@customElement('minnow-window-splitter')
-export class MinnowWindowSplitter extends LitElement {
+@customElement('gs-window-splitter')
+export class GsWindowSplitter extends LitElement {
   static override styles = styles;
 
   /** The starting size of the primary pane, in percent (the `value` attribute) (decision D). */
@@ -80,11 +80,11 @@ export class MinnowWindowSplitter extends LitElement {
   @property({ converter: numberOr(5), reflect: true }) step = 5;
 
   /** The splitter's line: `vertical` between side-by-side panes, `horizontal` between stacked ones (C). */
-  @property({ reflect: true }) orientation: MinnowWindowSplitterOrientation = 'vertical';
+  @property({ reflect: true }) orientation: GsWindowSplitterOrientation = 'vertical';
 
   /** Which side the primary pane is on (decision C). */
   @property({ attribute: 'primary-position', reflect: true })
-  primaryPosition: MinnowWindowSplitterPrimaryPosition = 'start';
+  primaryPosition: GsWindowSplitterPrimaryPosition = 'start';
 
   /** The primary pane is collapsed: hidden and inert; the value is 0 (decision E). */
   @property({ type: Boolean, reflect: true }) collapsed = false;
@@ -257,7 +257,7 @@ export class MinnowWindowSplitter extends LitElement {
   /** Tells the page the user moved the splitter, collapsed, or restored the pane (decision I). */
   private emitResize(): void {
     this.dispatchEvent(
-      new CustomEvent<MinnowResizeEventDetail>('minnow-resize', {
+      new CustomEvent<GsResizeEventDetail>('gs-resize', {
         detail: { value: this.value, collapsed: this.collapsed },
         bubbles: true,
         composed: true,
@@ -267,7 +267,7 @@ export class MinnowWindowSplitter extends LitElement {
 
   /**
    * A user change: sets the size (expanding a collapsed pane) or the collapse, renders, and fires
-   * `minnow-resize` when something changed.
+   * `gs-resize` when something changed.
    */
   private userSet(next: { value?: number; collapsed?: boolean }): void {
     const before = `${this.value}|${this.collapsed}`;
@@ -376,7 +376,7 @@ export class MinnowWindowSplitter extends LitElement {
     if (!drag || event.pointerId !== drag.pointerId) return;
     if (!drag.moved) {
       const distance = Math.hypot(event.clientX - drag.x, event.clientY - drag.y);
-      if (distance < MinnowWindowSplitter.dragThreshold || this.fixed) return;
+      if (distance < GsWindowSplitter.dragThreshold || this.fixed) return;
       drag.moved = true;
       this.renderRoot.querySelector('[part="base"]')?.setAttribute('data-dragging', '');
     }
@@ -437,6 +437,6 @@ export class MinnowWindowSplitter extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-window-splitter': MinnowWindowSplitter;
+    'gs-window-splitter': GsWindowSplitter;
   }
 }

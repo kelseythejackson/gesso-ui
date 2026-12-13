@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse, resetMouse } from '@web/test-runner-commands';
-import { MinnowSlider } from './slider.js';
+import { GsSlider } from './slider.js';
 import { defaultPageStep, normalizeBounds, sanitize } from '../../internal/range.js';
 
 // The slider's sizes come from tokens (as on a real page): without them the thumb and the input
@@ -76,10 +76,10 @@ describe('range value model (src/internal/range.ts)', () => {
   });
 });
 
-describe('minnow-slider (scaffold)', () => {
+describe('gs-slider (scaffold)', () => {
   it('registers, renders, and has the native defaults', async () => {
-    const el = await fixture<MinnowSlider>(html`<minnow-slider></minnow-slider>`);
-    await expect(customElements.get('minnow-slider') === MinnowSlider).to.equal(true);
+    const el = await fixture<GsSlider>(html`<gs-slider></gs-slider>`);
+    await expect(customElements.get('gs-slider') === GsSlider).to.equal(true);
     await expect(el.shadowRoot?.querySelector('[part="base"]') !== null).to.equal(true);
     await expect([el.min, el.max, el.step, el.value, el.effectivePageStep].join()).to.equal(
       '0,100,1,50,10',
@@ -97,8 +97,8 @@ describe('minnow-slider (scaffold)', () => {
   });
 
   it('reads its attributes as numbers; bad numbers fall back', async () => {
-    const el = await fixture<MinnowSlider>(html`
-      <minnow-slider
+    const el = await fixture<GsSlider>(html`
+      <gs-slider
         min="10"
         max="20"
         step="2"
@@ -107,7 +107,7 @@ describe('minnow-slider (scaffold)', () => {
         orientation="vertical"
         value-text="Fifteen"
         hide-value
-      ></minnow-slider>
+      ></gs-slider>
     `);
     await expect([el.min, el.max, el.step, el.defaultValue, el.value, el.pageStep].join()).to.equal(
       '10,20,2,15,16,4',
@@ -122,7 +122,7 @@ describe('minnow-slider (scaffold)', () => {
   });
 
   it('value follows the default until set; setting it clamps and snaps', async () => {
-    const el = await fixture<MinnowSlider>(html`<minnow-slider step="10"></minnow-slider>`);
+    const el = await fixture<GsSlider>(html`<gs-slider step="10"></gs-slider>`);
     el.defaultValue = 30;
     await expect(el.value).to.equal(30);
     el.value = 47;
@@ -134,27 +134,26 @@ describe('minnow-slider (scaffold)', () => {
   });
 });
 
-const inner = (el: MinnowSlider) =>
-  el.shadowRoot!.querySelector<HTMLInputElement>('[part="input"]')!;
-const part = (el: MinnowSlider, name: string) =>
+const inner = (el: GsSlider) => el.shadowRoot!.querySelector<HTMLInputElement>('[part="input"]')!;
+const part = (el: GsSlider, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`);
-const describedBy = (el: MinnowSlider) =>
+const describedBy = (el: GsSlider) =>
   (inner(el).ariaDescribedByElements ?? [])
     .map((e) => e.getAttribute('part') ?? e.localName)
     .join();
 
-async function slider(markup: string): Promise<MinnowSlider> {
+async function slider(markup: string): Promise<GsSlider> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('minnow-slider')!;
+  const el = wrapper.querySelector('gs-slider')!;
   await el.updateComplete;
   return el;
 }
 
-describe('minnow-slider semantics', () => {
+describe('gs-slider semantics', () => {
   it('renders a native range with min, max, step, and value', async () => {
     const el = await slider(
-      `<minnow-slider min="10" max="50" step="5" value="25"><span slot="label">Volume</span></minnow-slider>`,
+      `<gs-slider min="10" max="50" step="5" value="25"><span slot="label">Volume</span></gs-slider>`,
     );
     const i = inner(el);
     await expect([i.type, i.min, i.max, i.step, i.value].join()).to.equal('range,10,50,5,25');
@@ -164,10 +163,10 @@ describe('minnow-slider semantics', () => {
   });
 
   it('is named through a shadow <label for>: the label slot, or the label attribute as its fallback', async () => {
-    const el = await slider(`<minnow-slider><span slot="label">Volume</span></minnow-slider>`);
+    const el = await slider(`<gs-slider><span slot="label">Volume</span></gs-slider>`);
     const label = part(el, 'label') as HTMLLabelElement;
     await expect([label.hidden, label.control === inner(el)].join()).to.equal('false,true');
-    const named = await slider(`<minnow-slider label="Zoom"></minnow-slider>`);
+    const named = await slider(`<gs-slider label="Zoom"></gs-slider>`);
     const l = part(named, 'label') as HTMLLabelElement;
     await expect(
       [l.hidden, l.textContent?.trim(), inner(named).hasAttribute('aria-label')].join(),
@@ -175,7 +174,7 @@ describe('minnow-slider semantics', () => {
   });
 
   it('hide-label hides the label, not the value; it still names the slider', async () => {
-    const el = await slider(`<minnow-slider label="Zoom" hide-label value="40"></minnow-slider>`);
+    const el = await slider(`<gs-slider label="Zoom" hide-label value="40"></gs-slider>`);
     const r = part(el, 'label')!.getBoundingClientRect();
     await expect(
       [
@@ -188,7 +187,7 @@ describe('minnow-slider semantics', () => {
 
   it('value-text sets aria-valuetext and the visible value', async () => {
     const el = await slider(
-      `<minnow-slider value="72" value-text="72 degrees"><span slot="label">Temperature</span></minnow-slider>`,
+      `<gs-slider value="72" value-text="72 degrees"><span slot="label">Temperature</span></gs-slider>`,
     );
     await expect(
       [inner(el).getAttribute('aria-valuetext'), part(el, 'value')!.textContent].join('|'),
@@ -197,7 +196,7 @@ describe('minnow-slider semantics', () => {
 
   it('valueFormatter builds the text from the value, and follows it', async () => {
     const el = await slider(
-      `<minnow-slider min="1" max="5" value="3"><span slot="label">Rating</span></minnow-slider>`,
+      `<gs-slider min="1" max="5" value="3"><span slot="label">Rating</span></gs-slider>`,
     );
     el.valueFormatter = (v) => `${v} of 5 stars`;
     await el.updateComplete;
@@ -213,16 +212,14 @@ describe('minnow-slider semantics', () => {
   });
 
   it('without value text there is no aria-valuetext; the visible value is the number', async () => {
-    const el = await slider(
-      `<minnow-slider value="40"><span slot="label">Volume</span></minnow-slider>`,
-    );
+    const el = await slider(`<gs-slider value="40"><span slot="label">Volume</span></gs-slider>`);
     await expect(
       [inner(el).hasAttribute('aria-valuetext'), part(el, 'value')!.textContent].join(),
     ).to.equal('false,40');
   });
 
   it('the visible value is hidden from screen readers, and by hide-value', async () => {
-    const el = await slider(`<minnow-slider><span slot="label">Volume</span></minnow-slider>`);
+    const el = await slider(`<gs-slider><span slot="label">Volume</span></gs-slider>`);
     await expect(
       [part(el, 'value')!.getAttribute('aria-hidden'), part(el, 'value')!.hidden].join(),
     ).to.equal('true,false');
@@ -232,7 +229,7 @@ describe('minnow-slider semantics', () => {
   });
 
   it('vertical: aria-orientation and a bottom-to-top writing mode', async () => {
-    const el = await slider(`<minnow-slider orientation="vertical" label="Level"></minnow-slider>`);
+    const el = await slider(`<gs-slider orientation="vertical" label="Level"></gs-slider>`);
     await expect(
       [inner(el).getAttribute('aria-orientation'), getComputedStyle(inner(el)).writingMode].join(),
     ).to.equal('vertical,vertical-lr');
@@ -243,37 +240,37 @@ describe('minnow-slider semantics', () => {
 
   it('is described by the hint; a tooltip description stays after it', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-slider id="t-sl"><span slot="label">Speed</span><span slot="hint">Words per minute</span></minnow-slider>
-      <minnow-tooltip for="t-sl">Drag or use the arrow keys</minnow-tooltip>`;
+    wrapper.innerHTML = `<gs-slider id="t-sl"><span slot="label">Speed</span><span slot="hint">Words per minute</span></gs-slider>
+      <gs-tooltip for="t-sl">Drag or use the arrow keys</gs-tooltip>`;
     await import('../tooltip/tooltip.js');
-    const el = wrapper.querySelector('minnow-slider')!;
+    const el = wrapper.querySelector('gs-slider')!;
     await el.updateComplete;
     await new Promise((r) => requestAnimationFrame(r));
     el.requestUpdate();
     await el.updateComplete;
-    await expect(describedBy(el)).to.equal('hint,minnow-tooltip');
+    await expect(describedBy(el)).to.equal('hint,gs-tooltip');
   });
 
   it('disabled, and disabled by a fieldset', async () => {
-    const el = await slider(`<minnow-slider disabled label="A"></minnow-slider>`);
+    const el = await slider(`<gs-slider disabled label="A"></gs-slider>`);
     await expect(inner(el).disabled).to.equal(true);
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<fieldset disabled><minnow-slider label="B"></minnow-slider></fieldset>`;
-    const f = wrapper.querySelector('minnow-slider')!;
+    wrapper.innerHTML = `<fieldset disabled><gs-slider label="B"></gs-slider></fieldset>`;
+    const f = wrapper.querySelector('gs-slider')!;
     await f.updateComplete;
     await expect(inner(f).disabled).to.equal(true);
   });
 
   it('no role or aria on the host', async () => {
     const el = await slider(
-      `<minnow-slider label="A" value-text="x" orientation="vertical"></minnow-slider>`,
+      `<gs-slider label="A" value-text="x" orientation="vertical"></gs-slider>`,
     );
     const attrs = el.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-'));
     await expect(attrs.join()).to.equal('');
   });
 
   it('stepUp and stepDown move by steps, clamped, without events', async () => {
-    const el = await slider(`<minnow-slider step="5" value="90" label="A"></minnow-slider>`);
+    const el = await slider(`<gs-slider step="5" value="90" label="A"></gs-slider>`);
     let events = 0;
     el.addEventListener('input', () => events++);
     el.addEventListener('change', () => events++);
@@ -285,22 +282,19 @@ describe('minnow-slider semantics', () => {
   });
 });
 
-describe('minnow-slider axe', () => {
+describe('gs-slider axe', () => {
   const variants: Array<[string, string]> = [
-    ['label slot', `<minnow-slider><span slot="label">Volume</span></minnow-slider>`],
-    ['label attribute', `<minnow-slider label="Zoom"></minnow-slider>`],
+    ['label slot', `<gs-slider><span slot="label">Volume</span></gs-slider>`],
+    ['label attribute', `<gs-slider label="Zoom"></gs-slider>`],
     [
       'value text and hint',
-      `<minnow-slider value-text="Loud"><span slot="label">Volume</span><span slot="hint">Affects alerts too</span></minnow-slider>`,
+      `<gs-slider value-text="Loud"><span slot="label">Volume</span><span slot="hint">Affects alerts too</span></gs-slider>`,
     ],
-    [
-      'vertical',
-      `<minnow-slider orientation="vertical"><span slot="label">Level</span></minnow-slider>`,
-    ],
-    ['disabled', `<minnow-slider disabled><span slot="label">Volume</span></minnow-slider>`],
+    ['vertical', `<gs-slider orientation="vertical"><span slot="label">Level</span></gs-slider>`],
+    ['disabled', `<gs-slider disabled><span slot="label">Volume</span></gs-slider>`],
     [
       'adornments',
-      `<minnow-slider><span slot="label">Volume</span><span slot="start" aria-hidden="true">−</span><span slot="end" aria-hidden="true">+</span></minnow-slider>`,
+      `<gs-slider><span slot="label">Volume</span><span slot="start" aria-hidden="true">−</span><span slot="end" aria-hidden="true">+</span></gs-slider>`,
     ],
   ];
   for (const [name, markup] of variants) {
@@ -318,7 +312,7 @@ function focusedPart(): string {
 }
 
 /** Presses each key and records the value after it, plus the events on the host. */
-async function press(el: MinnowSlider, keys: string[]) {
+async function press(el: GsSlider, keys: string[]) {
   const events: string[] = [];
   const onInput = () => events.push(`i${el.value}`);
   const onChange = (e: Event) => events.push(`c${el.value}${e.composed ? '!' : ''}`);
@@ -360,50 +354,48 @@ async function nativeRange(): Promise<{ tabbable: boolean; clickFocuses: boolean
   return { tabbable, clickFocuses };
 }
 
-describe('minnow-slider keyboard', () => {
+describe('gs-slider keyboard', () => {
   afterEach(async () => {
     await resetMouse();
   });
 
   it('Right and Up increase, Left and Down decrease, by one step; each fires input then change', async () => {
-    const el = await slider(`<minnow-slider step="5" value="50" label="Volume"></minnow-slider>`);
+    const el = await slider(`<gs-slider step="5" value="50" label="Volume"></gs-slider>`);
     const r = await press(el, ['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown']);
     await expect(r.values).to.equal('55,60,55,50');
     await expect(r.events).to.equal('i55 c55 i60 c60 i55 c55 i50 c50');
   });
 
   it('Home and End go to the ends', async () => {
-    const el = await slider(
-      `<minnow-slider min="10" max="90" value="50" label="Volume"></minnow-slider>`,
-    );
+    const el = await slider(`<gs-slider min="10" max="90" value="50" label="Volume"></gs-slider>`);
     const r = await press(el, ['End', 'Home']);
     await expect(r.values).to.equal('90,10');
   });
 
   it('Page Up and Page Down move a tenth of the range by default', async () => {
-    const el = await slider(`<minnow-slider value="50" label="Volume"></minnow-slider>`);
+    const el = await slider(`<gs-slider value="50" label="Volume"></gs-slider>`);
     const r = await press(el, ['PageUp', 'PageUp', 'PageDown']);
     await expect([r.values, r.events].join(' | ')).to.equal('60,70,60 | i60 c60 i70 c70 i60 c60');
   });
 
   it('page-step sets the Page Up / Page Down amount, snapped to the step', async () => {
     const el = await slider(
-      `<minnow-slider step="5" value="50" page-step="25" label="Volume"></minnow-slider>`,
+      `<gs-slider step="5" value="50" page-step="25" label="Volume"></gs-slider>`,
     );
     const r = await press(el, ['PageUp', 'PageDown', 'PageDown']);
     await expect(r.values).to.equal('75,50,25');
   });
 
   it('at the end of the range keys change nothing and fire nothing', async () => {
-    const el = await slider(`<minnow-slider value="100" label="Volume"></minnow-slider>`);
+    const el = await slider(`<gs-slider value="100" label="Volume"></gs-slider>`);
     const r = await press(el, ['ArrowRight', 'PageUp', 'End']);
     await expect([r.values, r.events].join(' | ')).to.equal('100,100,100 | ');
   });
 
   it('right-to-left: Right decreases and Left increases, in every engine', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div dir="rtl"></div>`);
-    wrapper.innerHTML = `<minnow-slider value="50" step="5" label="Volume"></minnow-slider>`;
-    const el = wrapper.querySelector('minnow-slider')!;
+    wrapper.innerHTML = `<gs-slider value="50" step="5" label="Volume"></gs-slider>`;
+    const el = wrapper.querySelector('gs-slider')!;
     await el.updateComplete;
     const r = await press(el, ['ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowUp']);
     await expect(r.values).to.equal('45,50,55,60');
@@ -411,29 +403,29 @@ describe('minnow-slider keyboard', () => {
 
   it('vertical: Up and Right increase, Down and Left decrease, in every engine', async () => {
     const el = await slider(
-      `<minnow-slider orientation="vertical" value="50" step="5" label="Level"></minnow-slider>`,
+      `<gs-slider orientation="vertical" value="50" step="5" label="Level"></gs-slider>`,
     );
     const r = await press(el, ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowLeft']);
     await expect(r.values).to.equal('55,60,55,50,45');
   });
 
   it('a page listener that cancels a key keeps the value (native keys) ', async () => {
-    const el = await slider(`<minnow-slider value="50" label="Volume"></minnow-slider>`);
+    const el = await slider(`<gs-slider value="50" label="Volume"></gs-slider>`);
     el.addEventListener('keydown', (e) => e.preventDefault());
     const r = await press(el, ['ArrowUp']);
     await expect(r.values).to.equal('50');
   });
 
   it('disabled: no keys', async () => {
-    const el = await slider(`<minnow-slider disabled value="50" label="Volume"></minnow-slider>`);
+    const el = await slider(`<gs-slider disabled value="50" label="Volume"></gs-slider>`);
     inner(el).dispatchEvent(
       new KeyboardEvent('keydown', { key: 'PageUp', bubbles: true, composed: true }),
     );
     await expect(el.value).to.equal(50);
   });
 
-  it('a key that changes nothing after Minnow set the value fires nothing (Firefox fired change)', async () => {
-    const el = await slider(`<minnow-slider value="95" label="Volume"></minnow-slider>`);
+  it('a key that changes nothing after Gesso set the value fires nothing (Firefox fired change)', async () => {
+    const el = await slider(`<gs-slider value="95" label="Volume"></gs-slider>`);
     const r = await press(el, ['PageUp', 'ArrowUp', 'ArrowRight', 'End']);
     await expect([r.values, r.events].join(' | ')).to.equal('100,100,100,100 | i100 c100');
   });
@@ -441,8 +433,8 @@ describe('minnow-slider keyboard', () => {
   it('Tab: one stop, on the thumb (the native input), where a native range is a stop', async () => {
     const { tabbable } = await nativeRange();
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<input id="before" /><minnow-slider label="Volume"></minnow-slider><input id="after" />`;
-    const el = wrapper.querySelector('minnow-slider')!;
+    wrapper.innerHTML = `<input id="before" /><gs-slider label="Volume"></gs-slider><input id="after" />`;
+    const el = wrapper.querySelector('gs-slider')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -453,9 +445,7 @@ describe('minnow-slider keyboard', () => {
 
   it('pointer: pressing near the end of the track moves there, focuses it as native does, and fires change', async () => {
     const { clickFocuses } = await nativeRange();
-    const el = await slider(
-      `<minnow-slider label="Volume" style="inline-size: 300px"></minnow-slider>`,
-    );
+    const el = await slider(`<gs-slider label="Volume" style="inline-size: 300px"></gs-slider>`);
     const events: string[] = [];
     el.addEventListener('change', () => events.push(`c${el.value}`));
     // In the viewport, or the pointer misses it (fixtures pile up in a full run).
@@ -475,7 +465,7 @@ describe('minnow-slider keyboard', () => {
 
   it('pointer: dragging fires input as it moves and change once at the end', async function () {
     const el = await slider(
-      `<minnow-slider label="Volume" value="50" style="inline-size: 300px"></minnow-slider>`,
+      `<gs-slider label="Volume" value="50" style="inline-size: 300px"></gs-slider>`,
     );
     const events: string[] = [];
     el.addEventListener('input', () => events.push('i'));
@@ -505,7 +495,7 @@ describe('minnow-slider keyboard', () => {
     // (no change at all), and say so; a user's tab is always in front.
     const firefox = navigator.userAgent.includes('Firefox');
     if (firefox && pointerDown && !events.includes('c')) {
-      console.warn('minnow-slider drag test skipped: background tab (runner concurrency)');
+      console.warn('gs-slider drag test skipped: background tab (runner concurrency)');
       this.skip();
     }
     const inputs = events.filter((e) => e === 'i').length;
@@ -515,9 +505,9 @@ describe('minnow-slider keyboard', () => {
   });
 });
 
-describe('minnow-slider styling', () => {
+describe('gs-slider styling', () => {
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-minnow-theme');
+    document.documentElement.removeAttribute('data-gs-theme');
     await emulateMedia({ forcedColors: 'none' }).catch(() => undefined);
   });
 
@@ -548,17 +538,17 @@ describe('minnow-slider styling', () => {
   }
 
   /** A private custom property on the host, resolved to rgb(). */
-  const hostColor = (el: MinnowSlider, name: string) =>
+  const hostColor = (el: GsSlider, name: string) =>
     resolve(getComputedStyle(el).getPropertyValue(name).trim());
 
   it('meets contrast in light and dark: fill on track, edges and thumb on the page, text', async () => {
     const results: string[] = [];
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-minnow-theme', theme);
+      document.documentElement.setAttribute('data-gs-theme', theme);
       const el = await slider(
-        `<minnow-slider value="40"><span slot="label">Volume</span><span slot="hint">Affects alerts</span></minnow-slider>`,
+        `<gs-slider value="40"><span slot="label">Volume</span><span slot="hint">Affects alerts</span></gs-slider>`,
       );
-      const page = resolve('var(--minnow-color-surface)');
+      const page = resolve('var(--gs-color-surface)');
       const track = hostColor(el, '--_track-color');
       const check = (name: string, fg: string, bg: string, min: number) =>
         results.push(`${theme} ${name} ${contrast(fg, bg).toFixed(2)}/${min}`);
@@ -575,7 +565,7 @@ describe('minnow-slider styling', () => {
       check('label', getComputedStyle(part(el, 'label')!).color, page, 4.5);
       check('value', getComputedStyle(part(el, 'value')!).color, page, 4.5);
       check('hint', getComputedStyle(part(el, 'hint')!).color, page, 4.5);
-      check('focus ring', resolve('var(--minnow-focus-ring-color)'), page, 3);
+      check('focus ring', resolve('var(--gs-focus-ring-color)'), page, 3);
     }
     const failing = results.filter((r) => {
       const [value, min] = r.split(' ').pop()!.split('/').map(Number);
@@ -586,17 +576,15 @@ describe('minnow-slider styling', () => {
 
   it('is a 24px target, and keeps a minimum width in a shrink-to-fit row', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div style="display: inline-flex"></div>`);
-    wrapper.innerHTML = `<minnow-slider label="Volume" hide-value></minnow-slider>`;
-    const el = wrapper.querySelector('minnow-slider')!;
+    wrapper.innerHTML = `<gs-slider label="Volume" hide-value></gs-slider>`;
+    const el = wrapper.querySelector('gs-slider')!;
     await el.updateComplete;
     const r = inner(el).getBoundingClientRect();
     await expect([r.height >= 24, r.width >= 160].join()).to.equal('true,true');
   });
 
   it('the fill follows the value (the input carries its place in the range)', async () => {
-    const el = await slider(
-      `<minnow-slider min="0" max="200" value="50" label="A"></minnow-slider>`,
-    );
+    const el = await slider(`<gs-slider min="0" max="200" value="50" label="A"></gs-slider>`);
     await expect(inner(el).style.getPropertyValue('--_fill')).to.equal('0.25');
     el.value = 200;
     await el.updateComplete;
@@ -605,8 +593,8 @@ describe('minnow-slider styling', () => {
 
   it('draws a focus ring on keyboard focus', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<input id="before" /><minnow-slider label="Volume"></minnow-slider>`;
-    const el = wrapper.querySelector('minnow-slider')!;
+    wrapper.innerHTML = `<input id="before" /><gs-slider label="Volume"></gs-slider>`;
+    const el = wrapper.querySelector('gs-slider')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -624,9 +612,9 @@ describe('minnow-slider styling', () => {
 
   it('disabled: the fill, edges, and text take the disabled color', async () => {
     const el = await slider(
-      `<minnow-slider disabled value="60"><span slot="label">A</span></minnow-slider>`,
+      `<gs-slider disabled value="60"><span slot="label">A</span></gs-slider>`,
     );
-    const disabled = resolve('var(--minnow-color-disabled-fg)');
+    const disabled = resolve('var(--gs-color-disabled-fg)');
     await expect(
       [
         hostColor(el, '--_fill-color'),
@@ -637,7 +625,7 @@ describe('minnow-slider styling', () => {
   });
 
   it('vertical: a tall, narrow input with the fill drawn upward', async () => {
-    const el = await slider(`<minnow-slider orientation="vertical" label="Level"></minnow-slider>`);
+    const el = await slider(`<gs-slider orientation="vertical" label="Level"></gs-slider>`);
     const r = inner(el).getBoundingClientRect();
     await expect([Math.round(r.width), Math.round(r.height)].join('x')).to.equal('24x160');
     await expect(getComputedStyle(el).getPropertyValue('--_fill-direction').trim()).to.equal(
@@ -647,8 +635,8 @@ describe('minnow-slider styling', () => {
 
   it('right-to-left: the fill grows from the right', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div dir="rtl"></div>`);
-    wrapper.innerHTML = `<minnow-slider label="A"></minnow-slider>`;
-    const el = wrapper.querySelector('minnow-slider')!;
+    wrapper.innerHTML = `<gs-slider label="A"></gs-slider>`;
+    const el = wrapper.querySelector('gs-slider')!;
     await el.updateComplete;
     await expect(getComputedStyle(el).getPropertyValue('--_fill-direction').trim()).to.equal(
       'to left',
@@ -657,7 +645,7 @@ describe('minnow-slider styling', () => {
 
   it('takes its colors from tokens', async () => {
     const el = await slider(
-      `<minnow-slider label="A" style="--minnow-slider-fill: rgb(1, 2, 3); --minnow-slider-thumb-border-color: rgb(4, 5, 6)"></minnow-slider>`,
+      `<gs-slider label="A" style="--gs-slider-fill: rgb(1, 2, 3); --gs-slider-thumb-border-color: rgb(4, 5, 6)"></gs-slider>`,
     );
     await expect([hostColor(el, '--_fill-color'), hostColor(el, '--_thumb-edge')].join()).to.equal(
       'rgb(1, 2, 3),rgb(4, 5, 6)',
@@ -670,7 +658,7 @@ describe('minnow-slider styling', () => {
       () => false,
     );
     if (!supported || !matchMedia('(forced-colors: active)').matches) return;
-    const el = await slider(`<minnow-slider label="A"></minnow-slider>`);
+    const el = await slider(`<gs-slider label="A"></gs-slider>`);
     await expect(
       [
         hostColor(el, '--_fill-color'),
@@ -688,12 +676,12 @@ describe('minnow-slider styling', () => {
   });
 });
 
-describe('minnow-slider forms and API', () => {
+describe('gs-slider forms and API', () => {
   async function inForm(markup: string) {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<form>${markup}</form>`;
     const form = wrapper.querySelector('form')!;
-    const els = [...form.querySelectorAll('minnow-slider')];
+    const els = [...form.querySelectorAll('gs-slider')];
     await Promise.all(els.map((e) => e.updateComplete));
     return { form, el: els[0] };
   }
@@ -703,9 +691,7 @@ describe('minnow-slider forms and API', () => {
       .join('&');
 
   it('submits name=value as the native range does (the midpoint by default)', async () => {
-    const { form, el } = await inForm(
-      `<minnow-slider name="volume" label="Volume"></minnow-slider>`,
-    );
+    const { form, el } = await inForm(`<gs-slider name="volume" label="Volume"></gs-slider>`);
     await expect(entries(form)).to.equal('volume=50');
     el.value = 72;
     await el.updateComplete;
@@ -714,7 +700,7 @@ describe('minnow-slider forms and API', () => {
 
   it('submits decimal values without floating-point noise', async () => {
     const { form, el } = await inForm(
-      `<minnow-slider name="g" min="0" max="1" step="0.1" value="0.3" label="Gain"></minnow-slider>`,
+      `<gs-slider name="g" min="0" max="1" step="0.1" value="0.3" label="Gain"></gs-slider>`,
     );
     el.stepUp();
     await el.updateComplete;
@@ -723,16 +709,16 @@ describe('minnow-slider forms and API', () => {
 
   it('submits nothing without a name or while disabled', async () => {
     const { form } = await inForm(
-      `<minnow-slider label="A"></minnow-slider><minnow-slider name="b" disabled label="B"></minnow-slider>`,
+      `<gs-slider label="A"></gs-slider><gs-slider name="b" disabled label="B"></gs-slider>`,
     );
     await expect(entries(form)).to.equal('');
   });
 
   it('form reset restores the value attribute, or the midpoint', async () => {
     const { form } = await inForm(
-      `<minnow-slider name="a" value="20" label="A"></minnow-slider><minnow-slider name="b" min="0" max="10" label="B"></minnow-slider>`,
+      `<gs-slider name="a" value="20" label="A"></gs-slider><gs-slider name="b" min="0" max="10" label="B"></gs-slider>`,
     );
-    const [a, b] = form.querySelectorAll('minnow-slider');
+    const [a, b] = form.querySelectorAll('gs-slider');
     a.value = 90;
     b.value = 1;
     form.reset();
@@ -741,7 +727,7 @@ describe('minnow-slider forms and API', () => {
   });
 
   it('restores a saved value, clamped and stepped', async () => {
-    const { el } = await inForm(`<minnow-slider name="a" step="10" label="A"></minnow-slider>`);
+    const { el } = await inForm(`<gs-slider name="a" step="10" label="A"></gs-slider>`);
     el.formStateRestoreCallback('47');
     await expect(el.value).to.equal(50);
     el.formStateRestoreCallback('not a number');
@@ -749,7 +735,7 @@ describe('minnow-slider forms and API', () => {
   });
 
   it('is always valid; setCustomValidity still blocks submission', async () => {
-    const { el } = await inForm(`<minnow-slider name="a" label="A"></minnow-slider>`);
+    const { el } = await inForm(`<gs-slider name="a" label="A"></gs-slider>`);
     await expect([el.checkValidity(), el.validity.valid].join()).to.equal('true,true');
     el.setCustomValidity('Pick a quieter level');
     await expect([el.checkValidity(), el.validationMessage].join()).to.equal(
@@ -760,7 +746,7 @@ describe('minnow-slider forms and API', () => {
   });
 
   it('a value that changes min or max keeps the value in range (native)', async () => {
-    const el = await slider(`<minnow-slider value="80" label="A"></minnow-slider>`);
+    const el = await slider(`<gs-slider value="80" label="A"></gs-slider>`);
     el.max = 50;
     await el.updateComplete;
     await expect([el.value, inner(el).value].join()).to.equal('50,50');
@@ -770,7 +756,7 @@ describe('minnow-slider forms and API', () => {
   });
 
   it('fires no events when value, min, max, or step change in code', async () => {
-    const el = await slider(`<minnow-slider label="A"></minnow-slider>`);
+    const el = await slider(`<gs-slider label="A"></gs-slider>`);
     let events = 0;
     el.addEventListener('input', () => events++);
     el.addEventListener('change', () => events++);
@@ -784,8 +770,8 @@ describe('minnow-slider forms and API', () => {
 
   it('labels and form are the platform ones; an external <label for> focuses the slider where native does', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<form><label for="ext">Outside</label><minnow-slider id="ext"></minnow-slider></form>`;
-    const el = wrapper.querySelector('minnow-slider')!;
+    wrapper.innerHTML = `<form><label for="ext">Outside</label><gs-slider id="ext"></gs-slider></form>`;
+    const el = wrapper.querySelector('gs-slider')!;
     await el.updateComplete;
     await expect([el.labels.length, el.form === wrapper.querySelector('form')].join()).to.equal(
       '1,true',
@@ -802,17 +788,15 @@ describe('minnow-slider forms and API', () => {
     await expect(focused).to.equal(nativeFocused);
   });
 
-  it('the description target is the native input (for minnow-tooltip)', async () => {
+  it('the description target is the native input (for gs-tooltip)', async () => {
     const { ariaTarget } = await import('../../internal/describedby-controller.js');
-    const el = await slider(`<minnow-slider label="A"></minnow-slider>`);
+    const el = await slider(`<gs-slider label="A"></gs-slider>`);
     const target = (el as unknown as Record<symbol, () => Element | null>)[ariaTarget]();
     await expect(target === inner(el)).to.equal(true);
   });
 
   it('works after being moved in the document', async () => {
-    const el = await slider(
-      `<minnow-slider value="30" value-text="Thirty" label="A"></minnow-slider>`,
-    );
+    const el = await slider(`<gs-slider value="30" value-text="Thirty" label="A"></gs-slider>`);
     const other = document.createElement('div');
     document.body.append(other);
     other.append(el);
@@ -824,26 +808,26 @@ describe('minnow-slider forms and API', () => {
   });
 });
 
-describe('minnow-slider axe, more variants', () => {
+describe('gs-slider axe, more variants', () => {
   afterEach(() => {
-    document.documentElement.removeAttribute('data-minnow-theme');
+    document.documentElement.removeAttribute('data-gs-theme');
   });
 
   it('passes in the dark theme', async () => {
-    document.documentElement.setAttribute('data-minnow-theme', 'dark');
+    document.documentElement.setAttribute('data-gs-theme', 'dark');
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div style="background: var(--minnow-color-surface); padding: 1rem"></div>`,
+      html`<div style="background: var(--gs-color-surface); padding: 1rem"></div>`,
     );
-    wrapper.innerHTML = `<minnow-slider value-text="Loud"><span slot="label">Volume</span><span slot="hint">Affects alerts</span></minnow-slider>
-      <minnow-slider disabled><span slot="label">Disabled</span></minnow-slider>`;
-    await wrapper.querySelector('minnow-slider')!.updateComplete;
+    wrapper.innerHTML = `<gs-slider value-text="Loud"><span slot="label">Volume</span><span slot="hint">Affects alerts</span></gs-slider>
+      <gs-slider disabled><span slot="label">Disabled</span></gs-slider>`;
+    await wrapper.querySelector('gs-slider')!.updateComplete;
     await expect(wrapper).to.be.accessible();
   });
 
   it('passes right-to-left', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div dir="rtl" lang="ar"></div>`);
-    wrapper.innerHTML = `<minnow-slider value="30" value-text="٣٠٪"><span slot="label">مستوى الصوت</span></minnow-slider>`;
-    await wrapper.querySelector('minnow-slider')!.updateComplete;
+    wrapper.innerHTML = `<gs-slider value="30" value-text="٣٠٪"><span slot="label">مستوى الصوت</span></gs-slider>`;
+    await wrapper.querySelector('gs-slider')!.updateComplete;
     await expect(wrapper).to.be.accessible();
   });
 
@@ -852,20 +836,18 @@ describe('minnow-slider axe, more variants', () => {
       html`<div role="group" aria-label="Color"></div>`,
     );
     wrapper.innerHTML = ['Red', 'Green', 'Blue']
-      .map(
-        (c) => `<minnow-slider max="255" hide-value><span slot="label">${c}</span></minnow-slider>`,
-      )
+      .map((c) => `<gs-slider max="255" hide-value><span slot="label">${c}</span></gs-slider>`)
       .join('');
-    const els = [...wrapper.querySelectorAll('minnow-slider')];
+    const els = [...wrapper.querySelectorAll('gs-slider')];
     for (const e of els) e.valueFormatter = (v) => `${v} of 255`;
     await Promise.all(els.map((e) => e.updateComplete));
     await expect(wrapper).to.be.accessible();
   });
 });
 
-describe('minnow-slider hint attribute', () => {
+describe('gs-slider hint attribute', () => {
   it('the hint attribute is the visible hint (the slot’s fallback) and describes the control', async () => {
-    const el = await slider(`<minnow-slider label="A" hint="Use whole numbers"></minnow-slider>`);
+    const el = await slider(`<gs-slider label="A" hint="Use whole numbers"></gs-slider>`);
     await expect(
       [part(el, 'hint')!.hidden, part(el, 'hint')!.textContent?.trim(), describedBy(el)].join('|'),
     ).to.equal('false|Use whole numbers|hint');
@@ -873,7 +855,7 @@ describe('minnow-slider hint attribute', () => {
 
   it('the hint slot wins over the attribute; with neither, there is no hint', async () => {
     const el = await slider(
-      `<minnow-slider label="A" hint="Ignored"><span slot="hint">From the slot</span></minnow-slider>`,
+      `<gs-slider label="A" hint="Ignored"><span slot="hint">From the slot</span></gs-slider>`,
     );
     const slot = part(el, 'hint')!.querySelector('slot')!;
     await expect(
@@ -882,12 +864,12 @@ describe('minnow-slider hint attribute', () => {
         .map((n) => n.textContent)
         .join(),
     ).to.equal('From the slot');
-    const bare = await slider(`<minnow-slider label="B"></minnow-slider>`);
+    const bare = await slider(`<gs-slider label="B"></gs-slider>`);
     await expect([part(bare, 'hint')!.hidden, describedBy(bare)].join('|')).to.equal('true|');
   });
 
   it('setting hint later adds the hint and its description; clearing it removes both', async () => {
-    const el = await slider(`<minnow-slider label="A"></minnow-slider>`);
+    const el = await slider(`<gs-slider label="A"></gs-slider>`);
     el.hint = 'Later';
     await el.updateComplete;
     const added = [part(el, 'hint')!.hidden, describedBy(el)].join('|');

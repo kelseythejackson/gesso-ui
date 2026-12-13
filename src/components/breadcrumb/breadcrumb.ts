@@ -2,7 +2,7 @@ import { LitElement, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { LocalizeController } from '../../internal/localize.js';
 import { breadcrumbStyles } from './breadcrumb.styles.js';
-import { MinnowBreadcrumbItem, setImpliedCurrent } from './breadcrumb-item.js';
+import { GsBreadcrumbItem, setImpliedCurrent } from './breadcrumb-item.js';
 
 /** The named slot each item is assigned to; its list item renders that slot (decision B). */
 const crumbSlot = (index: number) => `crumb-${index}`;
@@ -10,27 +10,27 @@ const crumbSlot = (index: number) => `crumb-${index}`;
 /**
  * A trail of links to the current page's parent pages. Implements the WAI-ARIA APG Breadcrumb
  * pattern with native elements: a `<nav>` landmark labeled "Breadcrumb" around an ordered list,
- * one item per `<minnow-breadcrumb-item>`. The item marked `current`, or else the last one, is
+ * one item per `<gs-breadcrumb-item>`. The item marked `current`, or else the last one, is
  * the current page. Separators are drawn, never read.
  *
  * @summary Breadcrumb. Spec: src/components/breadcrumb/breadcrumb.spec.md
  *
- * @slot - The `<minnow-breadcrumb-item>` elements, in order. Each is moved into its own list item.
+ * @slot - The `<gs-breadcrumb-item>` elements, in order. Each is moved into its own list item.
  *
  * @csspart base - The `<nav>` landmark.
  * @csspart list - The `<ol>`.
  * @csspart item - Each crumb's `<li>`.
  * @csspart separator - The drawn separator before each crumb after the first; hidden from screen readers.
  *
- * @cssprop --minnow-breadcrumb-gap - Space on each side of a separator. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-breadcrumb-separator-size - The chevron's box. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-breadcrumb-separator-color - The chevron. Falls back to `--minnow-color-text-subtle`; `CanvasText` in forced colors.
- * @cssprop --minnow-breadcrumb-link-color - Links to parent pages. Falls back to `--minnow-color-text`; `LinkText` in forced colors.
- * @cssprop --minnow-breadcrumb-current-color - The current page. Falls back to `--minnow-color-text-subtle`; `CanvasText` in forced colors.
- * @cssprop --minnow-breadcrumb-focus-ring-color - Link focus outline. Falls back to `--minnow-focus-ring-color`.
+ * @cssprop --gs-breadcrumb-gap - Space on each side of a separator. Falls back to `--gs-space-2`.
+ * @cssprop --gs-breadcrumb-separator-size - The chevron's box. Falls back to `--gs-space-2`.
+ * @cssprop --gs-breadcrumb-separator-color - The chevron. Falls back to `--gs-color-text-subtle`; `CanvasText` in forced colors.
+ * @cssprop --gs-breadcrumb-link-color - Links to parent pages. Falls back to `--gs-color-text`; `LinkText` in forced colors.
+ * @cssprop --gs-breadcrumb-current-color - The current page. Falls back to `--gs-color-text-subtle`; `CanvasText` in forced colors.
+ * @cssprop --gs-breadcrumb-focus-ring-color - Link focus outline. Falls back to `--gs-focus-ring-color`.
  */
-@customElement('minnow-breadcrumb')
-export class MinnowBreadcrumb extends LitElement {
+@customElement('gs-breadcrumb')
+export class GsBreadcrumb extends LitElement {
   static override styles = breadcrumbStyles;
 
   /**
@@ -68,10 +68,10 @@ export class MinnowBreadcrumb extends LitElement {
     this.observer.disconnect();
   }
 
-  /** The items: `minnow-breadcrumb-item` children, in order. */
-  private get items(): MinnowBreadcrumbItem[] {
+  /** The items: `gs-breadcrumb-item` children, in order. */
+  private get items(): GsBreadcrumbItem[] {
     return [...this.children].filter(
-      (child): child is MinnowBreadcrumbItem => child instanceof MinnowBreadcrumbItem,
+      (child): child is GsBreadcrumbItem => child instanceof GsBreadcrumbItem,
     );
   }
 
@@ -114,6 +114,6 @@ export class MinnowBreadcrumb extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-breadcrumb': MinnowBreadcrumb;
+    'gs-breadcrumb': GsBreadcrumb;
   }
 }

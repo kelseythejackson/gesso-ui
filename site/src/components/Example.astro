@@ -1,12 +1,12 @@
 ---
 /**
- * A live example: renders the example's HTML (including its inline scripts) on a Minnow
+ * A live example: renders the example's HTML (including its inline scripts) on a Gesso
  * surface, then a bar with the example's "Code" disclosure (the slot: a closed
- * <minnow-disclosure> around the highlighted source, written by sync-content.mjs), a
+ * <gs-disclosure> around the highlighted source, written by sync-content.mjs), a
  * right-to-left switch for the canvas, and a button that copies the source.
  *
- * The canvas uses Minnow's surface tokens, which follow the site theme through
- * `data-minnow-theme` (set in Head.astro), so component contrast is the verified light or dark
+ * The canvas uses Gesso's surface tokens, which follow the site theme through
+ * `data-gs-theme` (set in Head.astro), so component contrast is the verified light or dark
  * contrast from tokens.css.
  */
 interface Props {
@@ -21,28 +21,28 @@ interface Props {
 const { name, code, layout } = Astro.props;
 ---
 
-<div class="minnow-example" data-example={name}>
+<div class="gs-example" data-example={name}>
   <div
-    class:list={['minnow-example__canvas', 'not-content', layout && `minnow-example__canvas--${layout}`]}
+    class:list={['gs-example__canvas', 'not-content', layout && `gs-example__canvas--${layout}`]}
     role="group"
     aria-label="Live example"
     set:html={code}
   />
-  <div class="minnow-example__bar">
+  <div class="gs-example__bar">
     <slot />
-    <div class="minnow-example__tools not-content">
-      <minnow-button
-        class="minnow-example__tool"
+    <div class="gs-example__tools not-content">
+      <gs-button
+        class="gs-example__tool"
         toggle
         size="s"
         label="Right to left"
         data-example-dir
       >
-        <minnow-icon name="arrow-start"></minnow-icon>
-      </minnow-button>
-      <minnow-copy-button class="minnow-example__tool" value={code}>
-        Copy<span class="mn-visually-hidden"> code</span>
-      </minnow-copy-button>
+        <gs-icon name="arrow-start"></gs-icon>
+      </gs-button>
+      <gs-copy-button class="gs-example__tool" value={code}>
+        Copy<span class="gs-visually-hidden"> code</span>
+      </gs-copy-button>
     </div>
   </div>
 </div>
@@ -50,10 +50,10 @@ const { name, code, layout } = Astro.props;
 <script>
   // The right-to-left switch sets `dir` on its example's canvas, so every component in it
   // follows (start and end swap, arrows mirror), and takes it off again.
-  document.addEventListener('minnow-toggle', (event) => {
+  document.addEventListener('gs-toggle', (event) => {
     const button = event.target as HTMLElement & { pressed: boolean };
     if (!button.matches?.('[data-example-dir]')) return;
-    const canvas = button.closest('.minnow-example')?.querySelector('.minnow-example__canvas');
+    const canvas = button.closest('.gs-example')?.querySelector('.gs-example__canvas');
     if (!canvas) return;
     if (button.pressed) canvas.setAttribute('dir', 'rtl');
     else canvas.removeAttribute('dir');

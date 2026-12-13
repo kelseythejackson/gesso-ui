@@ -8,19 +8,19 @@ import { numberOr, rangeKeyDelta } from '../../internal/range.js';
 import { styles } from './comparison.styles.js';
 
 /** The comparison's orientations (spec, decision C). */
-export const MINNOW_COMPARISON_ORIENTATIONS = ['horizontal', 'vertical'] as const;
+export const GS_COMPARISON_ORIENTATIONS = ['horizontal', 'vertical'] as const;
 
 /** `horizontal`: the versions side by side. `vertical`: stacked, before on top (decision C). */
-export type MinnowComparisonOrientation = (typeof MINNOW_COMPARISON_ORIENTATIONS)[number];
+export type GsComparisonOrientation = (typeof GS_COMPARISON_ORIENTATIONS)[number];
 
 /** Builds the value text from the position (spec, API). */
-export type MinnowComparisonValueFormatter = (position: number) => string;
+export type GsComparisonValueFormatter = (position: number) => string;
 
 /** An unknown orientation reads as `horizontal` (spec, API). */
 const orientationConverter = {
-  fromAttribute: (value: string | null): MinnowComparisonOrientation =>
+  fromAttribute: (value: string | null): GsComparisonOrientation =>
     value === 'vertical' ? 'vertical' : 'horizontal',
-  toAttribute: (value: MinnowComparisonOrientation): string => value,
+  toAttribute: (value: GsComparisonOrientation): string => value,
 };
 
 /** The divider's position: a whole number from 0 to 100; not a number reads as 50 (decision B). */
@@ -65,30 +65,30 @@ const grip = svg`<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" s
  * @csspart handle - The grip on the divider, around the `handle` slot; carries the focus ring.
  * @csspart input - The native `<input type="range">` over the whole frame, transparent.
  *
- * @cssprop --minnow-comparison-radius - The frame's corners. Falls back to `--minnow-radius-none`.
- * @cssprop --minnow-comparison-divider-width - The line. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-comparison-divider-color - The line. Falls back to `--minnow-color-surface`.
- * @cssprop --minnow-comparison-divider-edge-color - The edge each side of the line, so it shows on light and dark pictures. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-comparison-handle-size - The grip, and the thumb's width along the track (at least 24px). Falls back to `--minnow-target-size-min`.
- * @cssprop --minnow-comparison-handle-bg - The grip's fill. Falls back to `--minnow-color-surface`.
- * @cssprop --minnow-comparison-handle-fg - The grip's icon and edge. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-comparison-label-bg - Caption background. Falls back to `--minnow-color-surface-inverse`.
- * @cssprop --minnow-comparison-label-fg - Caption text. Falls back to `--minnow-color-text-inverse`.
- * @cssprop --minnow-comparison-label-font-size - Caption text size. Falls back to `--minnow-type-label-sm-font-size`.
- * @cssprop --minnow-comparison-label-line-height - Caption line height. Falls back to `--minnow-type-label-sm-line-height`.
- * @cssprop --minnow-comparison-label-font-weight - Caption weight. Falls back to `--minnow-type-label-sm-font-weight`.
- * @cssprop --minnow-comparison-label-letter-spacing - Caption letter spacing. Falls back to `--minnow-type-label-sm-letter-spacing`.
- * @cssprop --minnow-comparison-label-padding - Inside a caption. Falls back to `--minnow-space-1` (block) and `--minnow-space-2` (inline).
- * @cssprop --minnow-comparison-label-inset - A caption's distance from the frame's corner. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-comparison-label-radius - Caption corners. Falls back to `--minnow-radius-sm`.
- * @cssprop --minnow-comparison-focus-ring-color - Focus ring color. Falls back to `--minnow-focus-ring-color`.
- * @cssprop --minnow-comparison-focus-ring-width - Focus ring width. Falls back to `--minnow-focus-ring-width`.
- * @cssprop --minnow-comparison-focus-ring-offset - Focus ring offset. Falls back to `--minnow-focus-ring-offset`.
- * @cssprop --minnow-comparison-focus-ring-inner-color - A second ring inside the focus ring, so one keeps 3:1 against any picture. Falls back to `--minnow-color-surface`.
- * @cssprop --minnow-comparison-motion-duration - The captions' fade. Falls back to `--minnow-motion-duration-short`.
+ * @cssprop --gs-comparison-radius - The frame's corners. Falls back to `--gs-radius-none`.
+ * @cssprop --gs-comparison-divider-width - The line. Falls back to `--gs-border-width`.
+ * @cssprop --gs-comparison-divider-color - The line. Falls back to `--gs-color-surface`.
+ * @cssprop --gs-comparison-divider-edge-color - The edge each side of the line, so it shows on light and dark pictures. Falls back to `--gs-color-text`.
+ * @cssprop --gs-comparison-handle-size - The grip, and the thumb's width along the track (at least 24px). Falls back to `--gs-target-size-min`.
+ * @cssprop --gs-comparison-handle-bg - The grip's fill. Falls back to `--gs-color-surface`.
+ * @cssprop --gs-comparison-handle-fg - The grip's icon and edge. Falls back to `--gs-color-text`.
+ * @cssprop --gs-comparison-label-bg - Caption background. Falls back to `--gs-color-surface-inverse`.
+ * @cssprop --gs-comparison-label-fg - Caption text. Falls back to `--gs-color-text-inverse`.
+ * @cssprop --gs-comparison-label-font-size - Caption text size. Falls back to `--gs-type-label-sm-font-size`.
+ * @cssprop --gs-comparison-label-line-height - Caption line height. Falls back to `--gs-type-label-sm-line-height`.
+ * @cssprop --gs-comparison-label-font-weight - Caption weight. Falls back to `--gs-type-label-sm-font-weight`.
+ * @cssprop --gs-comparison-label-letter-spacing - Caption letter spacing. Falls back to `--gs-type-label-sm-letter-spacing`.
+ * @cssprop --gs-comparison-label-padding - Inside a caption. Falls back to `--gs-space-1` (block) and `--gs-space-2` (inline).
+ * @cssprop --gs-comparison-label-inset - A caption's distance from the frame's corner. Falls back to `--gs-space-2`.
+ * @cssprop --gs-comparison-label-radius - Caption corners. Falls back to `--gs-radius-sm`.
+ * @cssprop --gs-comparison-focus-ring-color - Focus ring color. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --gs-comparison-focus-ring-width - Focus ring width. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --gs-comparison-focus-ring-offset - Focus ring offset. Falls back to `--gs-focus-ring-offset`.
+ * @cssprop --gs-comparison-focus-ring-inner-color - A second ring inside the focus ring, so one keeps 3:1 against any picture. Falls back to `--gs-color-surface`.
+ * @cssprop --gs-comparison-motion-duration - The captions' fade. Falls back to `--gs-motion-duration-short`.
  */
-@customElement('minnow-comparison')
-export class MinnowComparison extends LitElement {
+@customElement('gs-comparison')
+export class GsComparison extends LitElement {
   static override styles = styles;
 
   /** Focus goes to the inner native range: one tab stop, no host `tabindex`. */
@@ -106,7 +106,7 @@ export class MinnowComparison extends LitElement {
 
   /** `horizontal` (default) or `vertical`, before on top (decision C). */
   @property({ converter: orientationConverter, reflect: true })
-  orientation: MinnowComparisonOrientation = 'horizontal';
+  orientation: GsComparisonOrientation = 'horizontal';
 
   /** The before caption as plain text; the `before-label` slot wins (decision H). */
   @property({ attribute: 'before-label' }) beforeLabel?: string;
@@ -124,7 +124,7 @@ export class MinnowComparison extends LitElement {
    * Words for the position, read instead of the built-in value text. Reads `undefined` until
    * set; the built-in term is `comparisonValue`, "Before 60%, After 40%".
    */
-  @property({ attribute: false }) valueFormatter?: MinnowComparisonValueFormatter;
+  @property({ attribute: false }) valueFormatter?: GsComparisonValueFormatter;
 
   private readonly localize = new LocalizeController(this);
 
@@ -137,7 +137,7 @@ export class MinnowComparison extends LitElement {
     return this.renderRoot?.querySelector<HTMLInputElement>('[part="input"]') ?? null;
   }
 
-  /** @internal The element a `<minnow-tooltip>` describes (description controller). */
+  /** @internal The element a `<gs-tooltip>` describes (description controller). */
   [ariaTarget](): Element | null {
     return this.input;
   }
@@ -285,6 +285,6 @@ export class MinnowComparison extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-comparison': MinnowComparison;
+    'gs-comparison': GsComparison;
   }
 }

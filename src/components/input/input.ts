@@ -10,18 +10,18 @@ import { optionalString, TextFieldMixin } from '../../internal/text-field.js';
 import { caretAtEdge, toolbarItem, type ToolbarItemHandle } from '../../internal/toolbar-item.js';
 import { styles } from './input.styles.js';
 import { FIELD_VARIANTS, variantConverter } from '../../internal/variant.js';
-import type { MinnowFieldVariant } from '../../internal/variant.js';
+import type { GsFieldVariant } from '../../internal/variant.js';
 
-export type { MinnowFieldVariant } from '../../internal/variant.js';
+export type { GsFieldVariant } from '../../internal/variant.js';
 
-/** The text types `minnow-input` supports (spec, Scope). */
-export type MinnowInputType = 'text' | 'email' | 'url' | 'tel' | 'password' | 'search';
+/** The text types `gs-input` supports (spec, Scope). */
+export type GsInputType = 'text' | 'email' | 'url' | 'tel' | 'password' | 'search';
 
-const TYPES: readonly MinnowInputType[] = ['text', 'email', 'url', 'tel', 'password', 'search'];
+const TYPES: readonly GsInputType[] = ['text', 'email', 'url', 'tel', 'password', 'search'];
 
 /** Unknown types read back as `text`, as on a native input. */
-function toType(value: unknown): MinnowInputType {
-  const type = (typeof value === 'string' ? value.toLowerCase() : '') as MinnowInputType;
+function toType(value: unknown): GsInputType {
+  const type = (typeof value === 'string' ? value.toLowerCase() : '') as GsInputType;
   return TYPES.includes(type) ? type : 'text';
 }
 
@@ -92,34 +92,34 @@ const eyeIcon = svg`<svg viewBox="0 0 16 16" width="16" height="16" fill="none" 
  * @csspart error - The error message with its icon; shown only while there is an error.
  * @csspart error-icon - The error's icon, so the error is not shown by color alone.
  *
- * @cssprop --minnow-input-bg - Field background. Falls back to `--minnow-color-surface`.
- * @cssprop --minnow-input-fg - Typed text and label. Falls back to `--minnow-color-text`.
- * @cssprop --minnow-input-placeholder-fg - Placeholder text. Falls back to `--minnow-color-text-subtle`.
- * @cssprop --minnow-input-border-color - Field edge (3:1 against the page). Falls back to `--minnow-color-border`.
- * @cssprop --minnow-input-border-color-hover - Field edge on hover. Falls back to `--minnow-color-action-bg`.
- * @cssprop --minnow-input-border-color-invalid - Field edge while an error is shown. Falls back to `--minnow-color-danger-border`.
- * @cssprop --minnow-input-border-width - Field edge width. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-input-radius - Field and button corners. Without it, the field falls back to `--minnow-radius-control` and its buttons to `--minnow-radius-button`.
- * @cssprop --minnow-input-padding-inline - Field inline padding. Falls back to `--minnow-space-3`.
- * @cssprop --minnow-input-padding-block - Field block padding. Falls back to `--minnow-space-1` (`--minnow-size-control-min` sets the height).
- * @cssprop --minnow-input-gap - Space between label, field, hint, and error, and between the field's contents. Falls back to `--minnow-space-2`.
- * @cssprop --minnow-input-min-size - Minimum field height and button size. The field falls back to `--minnow-size-control-min` (40px), its buttons to `--minnow-target-size-min` (24 × 24).
- * @cssprop --minnow-input-font-size - Typed text; never below 16px. Falls back to `--minnow-font-size-md`.
- * @cssprop --minnow-input-icon-size - Clear, show-password, and error icons. Falls back to `--minnow-control-size`.
- * @cssprop --minnow-input-hint-fg - Hint text and adornments. Falls back to `--minnow-color-text-subtle`.
- * @cssprop --minnow-input-error-fg - Error text and icon. Falls back to `--minnow-color-danger-icon`.
- * @cssprop --minnow-input-bg-disabled - Disabled field background. Falls back to `--minnow-color-disabled-bg`.
- * @cssprop --minnow-input-fg-disabled - Disabled text and edge. Falls back to `--minnow-color-disabled-fg`.
- * @cssprop --minnow-input-bg-readonly - Read-only field background. Falls back to `--minnow-color-surface-raised`.
- * @cssprop --minnow-input-button-bg-hover - Clear and show-password buttons on hover. Falls back to `--minnow-color-surface-hover`.
- * @cssprop --minnow-input-filled-bg - `variant="filled"`: field background. Falls back to `--minnow-color-surface-raised`.
- * @cssprop --minnow-input-underline-width - `variant="filled"` and `"underlined"`: width of the bottom edge, which carries the 3:1 boundary. Falls back to `--minnow-border-width-strong`.
- * @cssprop --minnow-input-focus-ring-color - Focus ring color. Falls back to `--minnow-focus-ring-color`.
- * @cssprop --minnow-input-focus-ring-width - Focus ring width. Falls back to `--minnow-focus-ring-width`.
- * @cssprop --minnow-input-focus-ring-offset - Focus ring offset. Falls back to `--minnow-focus-ring-offset`.
+ * @cssprop --gs-input-bg - Field background. Falls back to `--gs-color-surface`.
+ * @cssprop --gs-input-fg - Typed text and label. Falls back to `--gs-color-text`.
+ * @cssprop --gs-input-placeholder-fg - Placeholder text. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --gs-input-border-color - Field edge (3:1 against the page). Falls back to `--gs-color-border`.
+ * @cssprop --gs-input-border-color-hover - Field edge on hover. Falls back to `--gs-color-action-bg`.
+ * @cssprop --gs-input-border-color-invalid - Field edge while an error is shown. Falls back to `--gs-color-danger-border`.
+ * @cssprop --gs-input-border-width - Field edge width. Falls back to `--gs-border-width`.
+ * @cssprop --gs-input-radius - Field and button corners. Without it, the field falls back to `--gs-radius-control` and its buttons to `--gs-radius-button`.
+ * @cssprop --gs-input-padding-inline - Field inline padding. Falls back to `--gs-space-3`.
+ * @cssprop --gs-input-padding-block - Field block padding. Falls back to `--gs-space-1` (`--gs-size-control-min` sets the height).
+ * @cssprop --gs-input-gap - Space between label, field, hint, and error, and between the field's contents. Falls back to `--gs-space-2`.
+ * @cssprop --gs-input-min-size - Minimum field height and button size. The field falls back to `--gs-size-control-min` (40px), its buttons to `--gs-target-size-min` (24 × 24).
+ * @cssprop --gs-input-font-size - Typed text; never below 16px. Falls back to `--gs-font-size-md`.
+ * @cssprop --gs-input-icon-size - Clear, show-password, and error icons. Falls back to `--gs-control-size`.
+ * @cssprop --gs-input-hint-fg - Hint text and adornments. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --gs-input-error-fg - Error text and icon. Falls back to `--gs-color-danger-icon`.
+ * @cssprop --gs-input-bg-disabled - Disabled field background. Falls back to `--gs-color-disabled-bg`.
+ * @cssprop --gs-input-fg-disabled - Disabled text and edge. Falls back to `--gs-color-disabled-fg`.
+ * @cssprop --gs-input-bg-readonly - Read-only field background. Falls back to `--gs-color-surface-raised`.
+ * @cssprop --gs-input-button-bg-hover - Clear and show-password buttons on hover. Falls back to `--gs-color-surface-hover`.
+ * @cssprop --gs-input-filled-bg - `variant="filled"`: field background. Falls back to `--gs-color-surface-raised`.
+ * @cssprop --gs-input-underline-width - `variant="filled"` and `"underlined"`: width of the bottom edge, which carries the 3:1 boundary. Falls back to `--gs-border-width-strong`.
+ * @cssprop --gs-input-focus-ring-color - Focus ring color. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --gs-input-focus-ring-width - Focus ring width. Falls back to `--gs-focus-ring-width`.
+ * @cssprop --gs-input-focus-ring-offset - Focus ring offset. Falls back to `--gs-focus-ring-offset`.
  */
-@customElement('minnow-input')
-export class MinnowInput extends TextFieldMixin(FormControlMixin(LitElement)) {
+@customElement('gs-input')
+export class GsInput extends TextFieldMixin(FormControlMixin(LitElement)) {
   static override styles = styles;
 
   /** Focus goes to the inner native input: one tab stop, no host `tabindex`. */
@@ -128,14 +128,14 @@ export class MinnowInput extends TextFieldMixin(FormControlMixin(LitElement)) {
     delegatesFocus: true,
   };
 
-  private typeValue: MinnowInputType = 'text';
+  private typeValue: GsInputType = 'text';
 
   /** `text` (default), `email`, `url`, `tel`, `password`, or `search`; other values read as `text`. */
   @property({ reflect: true })
-  get type(): MinnowInputType {
+  get type(): GsInputType {
     return this.typeValue;
   }
-  set type(value: MinnowInputType) {
+  set type(value: GsInputType) {
     const old = this.typeValue;
     this.typeValue = toType(value);
     this.requestUpdate('type', old);
@@ -175,9 +175,9 @@ export class MinnowInput extends TextFieldMixin(FormControlMixin(LitElement)) {
    */
   @property({
     reflect: true,
-    converter: variantConverter('minnow-input', FIELD_VARIANTS, 'outlined'),
+    converter: variantConverter('gs-input', FIELD_VARIANTS, 'outlined'),
   })
-  variant: MinnowFieldVariant = 'outlined';
+  variant: GsFieldVariant = 'outlined';
 
   /** `type="password"` only: hides the show-password button (decision E). */
   @property({ type: Boolean, reflect: true, attribute: 'no-reveal' }) noReveal = false;
@@ -208,7 +208,7 @@ export class MinnowInput extends TextFieldMixin(FormControlMixin(LitElement)) {
     return this.fieldInput;
   }
 
-  /** @internal The element a `<minnow-tooltip>` describes (description controller). */
+  /** @internal The element a `<gs-tooltip>` describes (description controller). */
   [ariaTarget](): Element | null {
     return this.input;
   }
@@ -462,6 +462,6 @@ export class MinnowInput extends TextFieldMixin(FormControlMixin(LitElement)) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-input': MinnowInput;
+    'gs-input': GsInput;
   }
 }

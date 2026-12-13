@@ -1,37 +1,37 @@
 import { LitElement, html } from 'lit';
 import type { PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import type { MinnowHeadingLevel } from '../disclosure/disclosure.js';
+import type { GsHeadingLevel } from '../disclosure/disclosure.js';
 import {
   ICON_PLACEMENTS,
   resolveVariant,
   variantConverter,
   warnUnknownVariant,
 } from '../../internal/variant.js';
-import type { MinnowIconPlacement } from '../../internal/variant.js';
-import { MinnowAccordionItem, siblingOpened } from './accordion-item.js';
+import type { GsIconPlacement } from '../../internal/variant.js';
+import { GsAccordionItem, siblingOpened } from './accordion-item.js';
 import { styles } from './accordion.styles.js';
 
 const HEADING_LEVELS: readonly number[] = [1, 2, 3, 4, 5, 6];
 
 /**
  * A set of sections, each with a header button that shows and hides its panel. Implements the
- * WAI-ARIA APG Accordion pattern by coordinating `<minnow-accordion-item>` children, which are
+ * WAI-ARIA APG Accordion pattern by coordinating `<gs-accordion-item>` children, which are
  * disclosures whose buttons sit inside headings.
  *
  * @summary Accordion. Spec: src/components/accordion/accordion.spec.md
  *
- * @slot - The items: `<minnow-accordion-item>` elements.
+ * @slot - The items: `<gs-accordion-item>` elements.
  *
  * @csspart base - Wraps the items; draws the edge and the dividers.
  *
- * @cssprop --minnow-accordion-border-width - Edge and divider width. Falls back to `--minnow-border-width`.
- * @cssprop --minnow-accordion-border-color - Edge and divider color. Falls back to `--minnow-color-border-subtle`; `CanvasText` in forced colors.
- * @cssprop --minnow-accordion-radius - Outer corners. Falls back to `--minnow-radius-box`.
- * @cssprop --minnow-accordion-bg - Background. Falls back to `--minnow-color-surface`.
+ * @cssprop --gs-accordion-border-width - Edge and divider width. Falls back to `--gs-border-width`.
+ * @cssprop --gs-accordion-border-color - Edge and divider color. Falls back to `--gs-color-border-subtle`; `CanvasText` in forced colors.
+ * @cssprop --gs-accordion-radius - Outer corners. Falls back to `--gs-radius-box`.
+ * @cssprop --gs-accordion-bg - Background. Falls back to `--gs-color-surface`.
  */
-@customElement('minnow-accordion')
-export class MinnowAccordion extends LitElement {
+@customElement('gs-accordion')
+export class GsAccordion extends LitElement {
   static override styles = styles;
 
   /**
@@ -39,7 +39,7 @@ export class MinnowAccordion extends LitElement {
    * accordion sits in the page outline. An item's own `heading-level` wins. Any other value
    * falls back to 3, so the headers never lose their headings.
    */
-  @property({ type: Number, attribute: 'heading-level' }) headingLevel: MinnowHeadingLevel = 3;
+  @property({ type: Number, attribute: 'heading-level' }) headingLevel: GsHeadingLevel = 3;
 
   /** Only one panel open at a time: opening one closes the other. */
   @property({ type: Boolean, reflect: true }) exclusive = false;
@@ -54,15 +54,15 @@ export class MinnowAccordion extends LitElement {
    */
   @property({
     attribute: 'icon-placement',
-    converter: variantConverter('minnow-accordion', ICON_PLACEMENTS, 'end', 'icon-placement'),
+    converter: variantConverter('gs-accordion', ICON_PLACEMENTS, 'end', 'icon-placement'),
   })
-  iconPlacement: MinnowIconPlacement = 'end';
+  iconPlacement: GsIconPlacement = 'end';
 
   /** Items whose `region` the accordion turned on, so it only turns off its own. */
-  private readonly regionsApplied = new WeakSet<MinnowAccordionItem>();
+  private readonly regionsApplied = new WeakSet<GsAccordionItem>();
 
   /** The icon placement the accordion last wrote on each item, to tell it from an author's. */
-  private readonly placementApplied = new WeakMap<MinnowAccordionItem, MinnowIconPlacement>();
+  private readonly placementApplied = new WeakMap<GsAccordionItem, GsIconPlacement>();
 
   /** Watches items being added and their `open`, `heading-level`, `region`, and `icon-placement` attributes. */
   private readonly observer = new MutationObserver((records) => this.handleMutations(records));
@@ -96,10 +96,10 @@ export class MinnowAccordion extends LitElement {
     return html`<div part="base"><slot></slot></div>`;
   }
 
-  /** Direct `<minnow-accordion-item>` children only; nested accordions coordinate their own. */
-  private get items(): MinnowAccordionItem[] {
+  /** Direct `<gs-accordion-item>` children only; nested accordions coordinate their own. */
+  private get items(): GsAccordionItem[] {
     return [...this.children].filter(
-      (child): child is MinnowAccordionItem => child instanceof MinnowAccordionItem,
+      (child): child is GsAccordionItem => child instanceof GsAccordionItem,
     );
   }
 
@@ -109,11 +109,11 @@ export class MinnowAccordion extends LitElement {
    * document order stays open, as with native `<details name>`. Silent: code changes fire no
    * events (CLAUDE.md section 6).
    */
-  private syncItems(opened?: MinnowAccordionItem): void {
+  private syncItems(opened?: GsAccordionItem): void {
     const items = this.items;
     // An invalid level would give the items no heading at all, which the APG requires; fall
     // back to the default instead.
-    const level: MinnowHeadingLevel = HEADING_LEVELS.includes(this.headingLevel)
+    const level: GsHeadingLevel = HEADING_LEVELS.includes(this.headingLevel)
       ? this.headingLevel
       : 3;
     const placement = resolveVariant(ICON_PLACEMENTS, this.iconPlacement, 'end');
@@ -124,9 +124,9 @@ export class MinnowAccordion extends LitElement {
       const own = item.getAttribute('icon-placement');
       const placementAuthored =
         own !== null &&
-        ICON_PLACEMENTS.includes(own as MinnowIconPlacement) &&
+        ICON_PLACEMENTS.includes(own as GsIconPlacement) &&
         own !== this.placementApplied.get(item);
-      if (own !== null && !ICON_PLACEMENTS.includes(own as MinnowIconPlacement)) {
+      if (own !== null && !ICON_PLACEMENTS.includes(own as GsIconPlacement)) {
         // Replaced below before the item renders, so the item itself never sees it: warn here.
         warnUnknownVariant(item.localName, own, ICON_PLACEMENTS, placement, 'icon-placement');
       }
@@ -159,13 +159,13 @@ export class MinnowAccordion extends LitElement {
   }
 
   private handleMutations(records: MutationRecord[]): void {
-    let opened: MinnowAccordionItem | undefined;
+    let opened: GsAccordionItem | undefined;
     for (const record of records) {
       const target = record.target;
       if (
         record.type === 'attributes' &&
         record.attributeName === 'open' &&
-        target instanceof MinnowAccordionItem &&
+        target instanceof GsAccordionItem &&
         target.parentElement === this &&
         target.open &&
         record.oldValue === null
@@ -177,10 +177,10 @@ export class MinnowAccordion extends LitElement {
   }
 
   /**
-   * @internal Called by an item after the user opened it and its `minnow-open` fired. In an
-   * exclusive accordion, the other open item closes and fires `minnow-close` (decision C).
+   * @internal Called by an item after the user opened it and its `gs-open` fired. In an
+   * exclusive accordion, the other open item closes and fires `gs-close` (decision C).
    */
-  [siblingOpened](opened: MinnowAccordionItem): void {
+  [siblingOpened](opened: GsAccordionItem): void {
     if (!this.exclusive || opened.parentElement !== this) return;
     for (const item of this.items) if (item !== opened) item.closeForSibling();
   }
@@ -188,6 +188,6 @@ export class MinnowAccordion extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'minnow-accordion': MinnowAccordion;
+    'gs-accordion': GsAccordion;
   }
 }

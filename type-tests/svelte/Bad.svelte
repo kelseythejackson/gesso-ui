@@ -2,7 +2,7 @@
   let count: number = $state(0);
 </script>
 
-<minnow-tree selection="several"></minnow-tree>
-<minnow-slider value="5"></minnow-slider>
-<minnow-select onminnow-open={(e) => e.detail.nope}></minnow-select>
-<minnow-select onminnow-open={(e) => (count = e.detail.open)}></minnow-select>
+<gs-tree selection="several"></gs-tree>
+<gs-slider value="5"></gs-slider>
+<gs-select ongs-open={(e) => e.detail.nope}></gs-select>
+<gs-select ongs-open={(e) => (count = e.detail.open)}></gs-select>

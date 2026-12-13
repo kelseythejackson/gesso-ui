@@ -1,6 +1,6 @@
 # Comparison
 
-`<minnow-comparison>` shows two versions of the same picture in one frame, with a divider people
+`<gs-comparison>` shows two versions of the same picture in one frame, with a divider people
 move to see more of one and less of the other: a photo before and after editing, a room before
 and after renovation, a map from two years, a design before and after a change. There is no
 WAI-ARIA APG pattern for this widget; the divider follows the
@@ -12,14 +12,14 @@ Specification and design decisions: [`comparison.spec.md`](./comparison.spec.md)
 
 ```html
 <!-- example: hero -->
-<section class="mn-stack mn-gap--3 mn-width--full">
-  <div class="mn-stack mn-gap--1">
+<section class="gs-stack gs-gap--3 gs-width--full">
+  <div class="gs-stack gs-gap--1">
     <h3>Pontoon C, rebuilt</h3>
-    <p class="mn-fg--subtle mn-text--sm">
+    <p class="gs-fg--subtle gs-text--sm">
       Drag the line, or use the arrow keys, to compare the pontoon before and after the 2026 works.
     </p>
   </div>
-  <minnow-comparison before-label="2024" after-label="2026" position="40">
+  <gs-comparison before-label="2024" after-label="2026" position="40">
     <svg
       slot="before"
       role="img"
@@ -51,7 +51,7 @@ Specification and design decisions: [`comparison.spec.md`](./comparison.spec.md)
       <rect x="220" y="72" width="3" height="28" fill="#333" />
       <circle cx="221" cy="70" r="5" fill="#f4c542" />
     </svg>
-  </minnow-comparison>
+  </gs-comparison>
 </section>
 ```
 
@@ -60,14 +60,14 @@ Specification and design decisions: [`comparison.spec.md`](./comparison.spec.md)
 With a bundler:
 
 ```js
-import 'minnow/comparison'; // registers <minnow-comparison>
+import 'gesso/comparison'; // registers <gs-comparison>
 ```
 
 ```html
-<minnow-comparison before-label="2019" after-label="2024">
+<gs-comparison before-label="2019" after-label="2024">
   <img slot="before" src="garden-2019.jpg" alt="Before: the garden as bare soil, 2019" />
   <img slot="after" src="garden-2024.jpg" alt="After: the garden planted and in flower, 2024" />
-</minnow-comparison>
+</gs-comparison>
 ```
 
 The `before` version sets the frame's size and sits on the start side (the left in left-to-right
@@ -104,7 +104,7 @@ Usage.
 
 ```html
 <!-- example: default -->
-<minnow-comparison before-label="Sketch" after-label="Painted">
+<gs-comparison before-label="Sketch" after-label="Painted">
   <svg
     slot="before"
     role="img"
@@ -138,7 +138,7 @@ Usage.
     <circle cx="90" cy="96" r="14" fill="#2f6b2a" />
     <path d="M90 110 V124" stroke="#6b4a2b" stroke-width="4" />
   </svg>
-</minnow-comparison>
+</gs-comparison>
 ```
 
 Drag the divider, press anywhere in the picture, or tab to it and use the arrow keys. A caption
@@ -151,7 +151,7 @@ also what screen readers hear for the value.
 
 ```html
 <!-- example: caption-slots -->
-<minnow-comparison position="35">
+<gs-comparison position="35">
   <span slot="before-label">Original <small>(2019)</small></span>
   <span slot="after-label">Restored <small>(2024)</small></span>
   <svg
@@ -178,7 +178,7 @@ also what screen readers hear for the value.
     <path d="M0 130 Q80 90 160 120 T320 110 V180 H0Z" fill="#5a9e4b" />
     <circle cx="250" cy="45" r="18" fill="#f4c542" />
   </svg>
-</minnow-comparison>
+</gs-comparison>
 ```
 
 ### Stacked (vertical)
@@ -188,9 +188,9 @@ it up and down.
 
 ```html
 <!-- example: vertical -->
-<section class="mn-stack mn-gap--3 mn-width--full">
+<section class="gs-stack gs-gap--3 gs-width--full">
   <h3>The harbour by night and day</h3>
-  <minnow-comparison orientation="vertical" position="40" before-label="Night" after-label="Day">
+  <gs-comparison orientation="vertical" position="40" before-label="Night" after-label="Day">
     <svg
       slot="before"
       role="img"
@@ -222,8 +222,8 @@ it up and down.
       <path d="M150 110h60l-10 12h-40z" fill="#ffffff" />
       <path d="M178 110v-40l22 36z" fill="#ffffff" />
     </svg>
-  </minnow-comparison>
-  <p class="mn-fg--subtle mn-text--sm">The new lights cover the whole channel.</p>
+  </gs-comparison>
+  <p class="gs-fg--subtle gs-text--sm">The new lights cover the whole channel.</p>
 </section>
 ```
 
@@ -236,10 +236,10 @@ captions.
 <!-- example: handle -->
 <style>
   .round-handle {
-    --minnow-comparison-handle-size: var(--minnow-space-8);
+    --gs-comparison-handle-size: var(--gs-space-8);
   }
 </style>
-<minnow-comparison class="round-handle" before-label="A" after-label="B">
+<gs-comparison class="round-handle" before-label="A" after-label="B">
   <span slot="handle" aria-hidden="true">↔</span>
   <svg
     slot="before"
@@ -267,7 +267,7 @@ captions.
     <circle cx="160" cy="104" r="12" fill="#2f6b2a" />
     <circle cx="230" cy="96" r="14" fill="#2f6b2a" />
   </svg>
-</minnow-comparison>
+</gs-comparison>
 ```
 
 ### A name, words for the value, and listening for changes
@@ -279,8 +279,8 @@ either.
 
 ```html
 <!-- example: events -->
-<div class="mn-stack mn-gap--2 mn-width--full">
-  <minnow-comparison
+<div class="gs-stack gs-gap--2 gs-width--full">
+  <gs-comparison
     id="tuned-comparison"
     label="Color correction"
     position="50"
@@ -317,10 +317,10 @@ either.
       <path d="M150 110h60l-10 12h-40z" fill="#ffffff" />
       <path d="M178 110v-40l22 36z" fill="#ffffff" />
     </svg>
-  </minnow-comparison>
-  <div class="mn-split mn-align--center">
+  </gs-comparison>
+  <div class="gs-split gs-align--center">
     <p id="tuned-position">Color correction: 50% shown</p>
-    <minnow-button>Save this view</minnow-button>
+    <gs-button>Save this view</gs-button>
   </div>
 </div>
 
@@ -340,13 +340,13 @@ either.
 <!-- example: theming -->
 <style>
   .framed-comparison {
-    --minnow-comparison-radius: var(--minnow-radius-lg);
-    --minnow-comparison-divider-width: var(--minnow-scale-border-width-2);
-    --minnow-comparison-handle-bg: var(--minnow-color-surface-inverse);
-    --minnow-comparison-handle-fg: var(--minnow-color-text-inverse);
+    --gs-comparison-radius: var(--gs-radius-lg);
+    --gs-comparison-divider-width: var(--gs-scale-border-width-2);
+    --gs-comparison-handle-bg: var(--gs-color-surface-inverse);
+    --gs-comparison-handle-fg: var(--gs-color-text-inverse);
   }
 </style>
-<minnow-comparison class="framed-comparison" position="60">
+<gs-comparison class="framed-comparison" position="60">
   <svg
     slot="before"
     role="img"
@@ -374,7 +374,7 @@ either.
     <rect width="320" height="180" fill="#bfe3f5" />
     <path d="M0 130 Q80 90 160 120 T320 110 V180 H0Z" fill="#5a9e4b" />
   </svg>
-</minnow-comparison>
+</gs-comparison>
 ```
 
 Keep the line in contrast with its edge color (3:1), so one of the two shows on any picture, and

@@ -1,5 +1,5 @@
-import type { MinnowMenuItem } from '../components/menu-button/menu-item.js';
-import type { MinnowMenuSelectEventDetail } from '../components/menu-button/menu-button.js';
+import type { GsMenuItem } from '../components/menu-button/menu-item.js';
+import type { GsMenuSelectEventDetail } from '../components/menu-button/menu-button.js';
 import { actAfterClick } from './activation.js';
 
 /**
@@ -21,31 +21,27 @@ export function itemLabel(item: Element): string {
  * Toggles a checkbox item, or checks a radio item and unchecks the other radio items in its group
  * (or, outside a group, in `scope`). `items` are the items that share `scope`.
  */
-export function toggleItem(
-  item: MinnowMenuItem,
-  items: readonly MinnowMenuItem[],
-  scope: Element,
-): void {
+export function toggleItem(item: GsMenuItem, items: readonly GsMenuItem[], scope: Element): void {
   if (item.type === 'checkbox') {
     item.checked = !item.checked;
     return;
   }
   if (item.type !== 'radio') return;
-  const group = item.closest('minnow-menu-group') ?? scope;
+  const group = item.closest('gs-menu-group') ?? scope;
   for (const other of items) {
     if (other.type !== 'radio') continue;
-    if ((other.closest('minnow-menu-group') ?? scope) !== group) continue;
+    if ((other.closest('gs-menu-group') ?? scope) !== group) continue;
     other.checked = other === item;
   }
 }
 
 /**
- * Dispatches `minnow-select` on `host`. A module function, so the manifest analyzer doesn't record
+ * Dispatches `gs-select` on `host`. A module function, so the manifest analyzer doesn't record
  * an unnamed event (CLAUDE.md section 5, docs tooling); each component documents it with `@fires`.
  */
-export function dispatchSelect(host: HTMLElement, item: MinnowMenuItem): void {
+export function dispatchSelect(host: HTMLElement, item: GsMenuItem): void {
   host.dispatchEvent(
-    new CustomEvent<MinnowMenuSelectEventDetail>('minnow-select', {
+    new CustomEvent<GsMenuSelectEventDetail>('gs-select', {
       detail: { item, value: item.value, checked: item.checked },
       bubbles: true,
       composed: true,
@@ -56,15 +52,15 @@ export function dispatchSelect(host: HTMLElement, item: MinnowMenuItem): void {
 /**
  * Chooses `item` once `click` has reached the page's listeners (`actAfterClick()`, CLAUDE.md
  * section 5, Button click row): toggles it if it is a checkbox or radio item (`toggleItem()`
- * with `items` and `scope`), then fires `minnow-select` on `host`. A click a page canceled with
+ * with `items` and `scope`), then fires `gs-select` on `host`. A click a page canceled with
  * `preventDefault()` chooses nothing, as a canceled click leaves a native checkbox as it was. A
- * click whose propagation was stopped is chosen just after it, so `checked` and `minnow-select`
+ * click whose propagation was stopped is chosen just after it, so `checked` and `gs-select`
  * always agree. Page `click` listeners on the item read `checked` before it changes.
  */
 export function chooseAfterClick(
   host: HTMLElement,
-  item: MinnowMenuItem,
-  items: readonly MinnowMenuItem[],
+  item: GsMenuItem,
+  items: readonly GsMenuItem[],
   scope: Element,
   click: MouseEvent,
 ): void {

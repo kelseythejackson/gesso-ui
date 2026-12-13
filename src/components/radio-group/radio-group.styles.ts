@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-radio-group. Every value is a component token falling back to the matching
+ * Styles for gs-radio-group. Every value is a component token falling back to the matching
  * Checkbox token, then Checkbox's semantic fallback (decision J), so a Checkbox theme covers
  * radios too; the hint and error colors fall back as Input's do. Each is read once into a private
  * `--_*` property on `:host`. Logical properties only.
@@ -12,7 +12,7 @@ import { css } from 'lit';
  * `<label>`) is a grid: the control in the first column, the label beside it, and the radio's hint
  * under the label. The row is at least 24px tall (WCAG 2.5.8) and is the pointer target.
  *
- * Look: the native input is the circle (`appearance: none`, `--minnow-radius-full`); the dot
+ * Look: the native input is the circle (`appearance: none`, `--gs-radius-full`); the dot
  * (`part="indicator"`) sits over it and shows when the input is `:checked`. Checked: the circle
  * fills with `--_bg-checked` and the dot takes `--_indicator` (as Checkbox's box and mark).
  *
@@ -26,74 +26,71 @@ import { css } from 'lit';
  * the dot, not the fill), disabled GrayText, the focus ring Highlight. The dot opts out of the
  * adjustment, which would otherwise paint its background Canvas.
  *
- * Motion: the circle's fill and edge ease over `--minnow-motion-duration-short` (0s under
+ * Motion: the circle's fill and edge ease over `--gs-motion-duration-short` (0s under
  * prefers-reduced-motion, src/tokens/tokens.css).
  */
 export const styles = css`
   :host {
     display: block;
-    --_size: var(
-      --minnow-radio-group-control-size,
-      var(--minnow-checkbox-size, var(--minnow-size-check))
-    );
-    --_dot: var(--minnow-radio-group-indicator-size, calc(var(--_size) / 2));
+    --_size: var(--gs-radio-group-control-size, var(--gs-checkbox-size, var(--gs-size-check)));
+    --_dot: var(--gs-radio-group-indicator-size, calc(var(--_size) / 2));
     --_border-width: var(
-      --minnow-radio-group-border-width,
-      var(--minnow-checkbox-border-width, var(--minnow-border-width))
+      --gs-radio-group-border-width,
+      var(--gs-checkbox-border-width, var(--gs-border-width))
     );
     --_border: var(
-      --minnow-radio-group-border-color,
-      var(--minnow-checkbox-border-color, var(--minnow-color-border))
+      --gs-radio-group-border-color,
+      var(--gs-checkbox-border-color, var(--gs-color-border))
     );
     --_border-hover: var(
-      --minnow-radio-group-border-color-hover,
-      var(--minnow-checkbox-border-color-hover, var(--minnow-color-action-bg))
+      --gs-radio-group-border-color-hover,
+      var(--gs-checkbox-border-color-hover, var(--gs-color-action-bg))
     );
-    --_bg: var(--minnow-radio-group-bg, var(--minnow-checkbox-bg, var(--minnow-color-surface)));
+    --_bg: var(--gs-radio-group-bg, var(--gs-checkbox-bg, var(--gs-color-surface)));
     --_bg-checked: var(
-      --minnow-radio-group-bg-checked,
-      var(--minnow-checkbox-bg-checked, var(--minnow-color-action-bg))
+      --gs-radio-group-bg-checked,
+      var(--gs-checkbox-bg-checked, var(--gs-color-action-bg))
     );
     --_bg-checked-hover: var(
-      --minnow-radio-group-bg-checked-hover,
-      var(--minnow-checkbox-bg-checked-hover, var(--minnow-color-action-bg-hover))
+      --gs-radio-group-bg-checked-hover,
+      var(--gs-checkbox-bg-checked-hover, var(--gs-color-action-bg-hover))
     );
     --_indicator: var(
-      --minnow-radio-group-indicator-color,
-      var(--minnow-checkbox-indicator-color, var(--minnow-color-action-fg))
+      --gs-radio-group-indicator-color,
+      var(--gs-checkbox-indicator-color, var(--gs-color-action-fg))
     );
-    --_fg: var(--minnow-radio-group-fg, var(--minnow-checkbox-fg, var(--minnow-color-text)));
+    --_fg: var(--gs-radio-group-fg, var(--gs-checkbox-fg, var(--gs-color-text)));
     --_border-disabled: var(
-      --minnow-radio-group-border-color-disabled,
-      var(--minnow-checkbox-border-color-disabled, var(--minnow-color-disabled-fg))
+      --gs-radio-group-border-color-disabled,
+      var(--gs-checkbox-border-color-disabled, var(--gs-color-disabled-fg))
     );
     --_bg-disabled: var(
-      --minnow-radio-group-bg-disabled,
-      var(--minnow-checkbox-bg-disabled, var(--minnow-color-disabled-bg))
+      --gs-radio-group-bg-disabled,
+      var(--gs-checkbox-bg-disabled, var(--gs-color-disabled-bg))
     );
     --_fg-disabled: var(
-      --minnow-radio-group-fg-disabled,
-      var(--minnow-checkbox-fg-disabled, var(--minnow-color-disabled-fg))
+      --gs-radio-group-fg-disabled,
+      var(--gs-checkbox-fg-disabled, var(--gs-color-disabled-fg))
     );
-    --_gap: var(--minnow-radio-group-gap, var(--minnow-checkbox-gap, var(--minnow-space-2)));
-    --_row-gap: var(--minnow-radio-group-row-gap, var(--minnow-space-2));
+    --_gap: var(--gs-radio-group-gap, var(--gs-checkbox-gap, var(--gs-space-2)));
+    --_row-gap: var(--gs-radio-group-row-gap, var(--gs-space-2));
     --_min-size: var(
-      --minnow-radio-group-min-size,
-      var(--minnow-checkbox-min-size, var(--minnow-target-size-min))
+      --gs-radio-group-min-size,
+      var(--gs-checkbox-min-size, var(--gs-target-size-min))
     );
-    --_hint-fg: var(--minnow-radio-group-hint-fg, var(--minnow-color-text-subtle));
-    --_error-fg: var(--minnow-radio-group-error-fg, var(--minnow-color-danger-icon));
+    --_hint-fg: var(--gs-radio-group-hint-fg, var(--gs-color-text-subtle));
+    --_error-fg: var(--gs-radio-group-error-fg, var(--gs-color-danger-icon));
     --_ring-color: var(
-      --minnow-radio-group-focus-ring-color,
-      var(--minnow-checkbox-focus-ring-color, var(--minnow-focus-ring-color))
+      --gs-radio-group-focus-ring-color,
+      var(--gs-checkbox-focus-ring-color, var(--gs-focus-ring-color))
     );
     --_ring-width: var(
-      --minnow-radio-group-focus-ring-width,
-      var(--minnow-checkbox-focus-ring-width, var(--minnow-focus-ring-width))
+      --gs-radio-group-focus-ring-width,
+      var(--gs-checkbox-focus-ring-width, var(--gs-focus-ring-width))
     );
     --_ring-offset: var(
-      --minnow-radio-group-focus-ring-offset,
-      var(--minnow-checkbox-focus-ring-offset, var(--minnow-focus-ring-offset))
+      --gs-radio-group-focus-ring-offset,
+      var(--gs-checkbox-focus-ring-offset, var(--gs-focus-ring-offset))
     );
   }
 
@@ -111,14 +108,14 @@ export const styles = css`
     flex-direction: column;
     gap: var(--_gap);
     min-inline-size: 0;
-    margin: var(--minnow-space-0);
-    padding: var(--minnow-space-0);
+    margin: var(--gs-space-0);
+    padding: var(--gs-space-0);
     border: 0;
     color: var(--_fg);
   }
 
   [part='label'] {
-    padding: var(--minnow-space-0);
+    padding: var(--gs-space-0);
   }
 
   /*
@@ -167,7 +164,7 @@ export const styles = css`
     box-sizing: border-box;
     min-block-size: var(--_min-size);
     padding-inline-end: var(--_gap);
-    border-radius: var(--minnow-radius-box);
+    border-radius: var(--gs-radius-box);
     cursor: pointer;
   }
 
@@ -182,16 +179,16 @@ export const styles = css`
     box-sizing: border-box;
     inline-size: var(--_size);
     block-size: var(--_size);
-    margin: var(--minnow-space-0);
+    margin: var(--gs-space-0);
     border-width: var(--_border-width);
     border-style: solid;
     border-color: var(--_border);
-    border-radius: var(--minnow-radius-full);
+    border-radius: var(--gs-radius-full);
     background-color: var(--_bg);
     cursor: inherit;
     transition-property: background-color, border-color;
-    transition-duration: var(--minnow-motion-duration-short);
-    transition-timing-function: var(--minnow-motion-easing);
+    transition-duration: var(--gs-motion-duration-short);
+    transition-timing-function: var(--gs-motion-easing);
   }
 
   /* The dot, over the circle; clicks pass through it to the input. */
@@ -199,7 +196,7 @@ export const styles = css`
     display: none;
     inline-size: var(--_dot);
     block-size: var(--_dot);
-    border-radius: var(--minnow-radius-full);
+    border-radius: var(--gs-radius-full);
     background-color: var(--_indicator);
     pointer-events: none;
   }
@@ -269,7 +266,7 @@ export const styles = css`
   [part='error'] {
     display: flex;
     align-items: start;
-    gap: var(--minnow-space-1);
+    gap: var(--gs-space-1);
     color: var(--_error-fg);
   }
 

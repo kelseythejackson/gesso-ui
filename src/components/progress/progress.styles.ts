@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-progress. Every value is a component token with a semantic fallback from
+ * Styles for gs-progress. Every value is a component token with a semantic fallback from
  * src/tokens/tokens.css (CLAUDE.md section 4); system colors appear only as token values inside
  * the forced-colors block. Logical properties only.
  *
@@ -11,7 +11,7 @@ import { css } from 'lit';
  *
  * Motion (decision H): a determinate fill eases over the short duration (0s under reduced
  * motion, from the tokens). Indeterminate, the bar sweeps a segment from the inline start to the
- * end and the ring turns an arc, one loop per `--minnow-progress-duration`; under reduced motion
+ * end and the ring turns an arc, one loop per `--gs-progress-duration`; under reduced motion
  * nothing moves, and the same segment or arc fades in and out instead. These are the one
  * animation that runs without a user action (docs/guides/theming.md, section 5).
  *
@@ -20,13 +20,13 @@ import { css } from 'lit';
  */
 export const styles = css`
   :host {
-    --_fill: var(--minnow-progress-fill, var(--minnow-color-action-bg));
-    --_track-bg: var(--minnow-progress-track-bg, var(--minnow-color-surface-hover));
-    --_track-border: var(--minnow-progress-track-border, var(--minnow-color-border));
+    --_fill: var(--gs-progress-fill, var(--gs-color-action-bg));
+    --_track-bg: var(--gs-progress-track-bg, var(--gs-color-surface-hover));
+    --_track-border: var(--gs-progress-track-border, var(--gs-color-border));
     --_ring-track: var(--_track-bg);
-    --_ring-size: var(--minnow-progress-ring-size, var(--minnow-control-size));
-    --_ring-width: var(--minnow-progress-ring-width, var(--minnow-border-width-strong));
-    --_duration: var(--minnow-progress-duration, var(--minnow-motion-duration-loop));
+    --_ring-size: var(--gs-progress-ring-size, var(--gs-control-size));
+    --_ring-width: var(--gs-progress-ring-width, var(--gs-border-width-strong));
+    --_duration: var(--gs-progress-duration, var(--gs-motion-duration-loop));
     /* +1 sweeps toward the right; -1 in right-to-left, so the segment leaves the inline start. */
     --_dir: 1;
     display: block;
@@ -51,19 +51,19 @@ export const styles = css`
     /* As Meter: the value text takes at most 40% of the width and wraps; a layout proportion. */
     grid-template-columns: 1fr fit-content(40%);
     align-items: center;
-    column-gap: var(--minnow-progress-gap, var(--minnow-space-2));
-    row-gap: var(--minnow-progress-gap, var(--minnow-space-1));
+    column-gap: var(--gs-progress-gap, var(--gs-space-2));
+    row-gap: var(--gs-progress-gap, var(--gs-space-1));
   }
 
   [part='label'] {
     grid-column: 1 / -1;
-    font-weight: var(--minnow-font-weight-medium);
+    font-weight: var(--gs-font-weight-medium);
   }
 
   :host([shape='ring']) [part='base'] {
     display: flex;
     align-items: center;
-    gap: var(--minnow-progress-gap, var(--minnow-space-2));
+    gap: var(--gs-progress-gap, var(--gs-space-2));
   }
 
   /* Ring: the indicator first, then the label and the value text beside it. */
@@ -81,11 +81,11 @@ export const styles = css`
     box-sizing: border-box;
     position: relative;
     /* As Meter: a drawn bar has no width of its own, so it would collapse in a shrink-to-fit box. */
-    min-inline-size: var(--minnow-progress-min-inline-size, var(--minnow-size-meter));
-    block-size: var(--minnow-progress-block-size, var(--minnow-space-2));
+    min-inline-size: var(--gs-progress-min-inline-size, var(--gs-size-meter));
+    block-size: var(--gs-progress-block-size, var(--gs-space-2));
     overflow: hidden;
-    border: var(--minnow-border-width) solid var(--_track-border);
-    border-radius: var(--minnow-progress-radius, var(--minnow-radius-full));
+    border: var(--gs-border-width) solid var(--_track-border);
+    border-radius: var(--gs-progress-radius, var(--gs-radius-full));
     background-color: var(--_track-bg);
   }
 
@@ -94,8 +94,8 @@ export const styles = css`
     inline-size: calc(var(--_value, 0) * 1%);
     background-color: var(--_fill);
     transition-property: inline-size;
-    transition-duration: var(--minnow-motion-duration-short);
-    transition-timing-function: var(--minnow-motion-easing);
+    transition-duration: var(--gs-motion-duration-short);
+    transition-timing-function: var(--gs-motion-easing);
   }
 
   /* Indeterminate: a segment, 40% of the track, sweeps from just before the inline start to
@@ -104,10 +104,10 @@ export const styles = css`
     inline-size: 40%;
     border-radius: inherit;
     transition: none;
-    animation: minnow-progress-sweep var(--_duration) linear infinite;
+    animation: gs-progress-sweep var(--_duration) linear infinite;
   }
 
-  @keyframes minnow-progress-sweep {
+  @keyframes gs-progress-sweep {
     from {
       translate: calc(var(--_dir) * -100%) 0;
     }
@@ -152,8 +152,8 @@ export const styles = css`
     stroke-linecap: round;
     stroke-dasharray: calc(var(--_value, 0) * 1px) 100px;
     transition-property: stroke-dasharray;
-    transition-duration: var(--minnow-motion-duration-short);
-    transition-timing-function: var(--minnow-motion-easing);
+    transition-duration: var(--gs-motion-duration-short);
+    transition-timing-function: var(--gs-motion-easing);
   }
 
   /* At 0 the round cap would still draw a dot, so the fill shows only above 0 (any value above 0
@@ -169,14 +169,14 @@ export const styles = css`
   }
 
   :host(:state(indeterminate)) .ring {
-    animation: minnow-progress-turn var(--_duration) linear infinite;
+    animation: gs-progress-turn var(--_duration) linear infinite;
   }
 
   :host(:state(indeterminate):dir(rtl)) .ring {
     animation-direction: reverse;
   }
 
-  @keyframes minnow-progress-turn {
+  @keyframes gs-progress-turn {
     from {
       rotate: -90deg;
     }
@@ -198,8 +198,8 @@ export const styles = css`
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
-    margin: var(--minnow-space-0);
-    padding: var(--minnow-space-0);
+    margin: var(--gs-space-0);
+    padding: var(--gs-space-0);
     border: none;
     overflow: hidden;
     clip-path: inset(50%);
@@ -222,7 +222,7 @@ export const styles = css`
     :host(:state(indeterminate)) div[part='fill'],
     :host(:state(indeterminate)) .ring {
       translate: none;
-      animation: minnow-progress-fade var(--_duration) ease-in-out infinite alternate;
+      animation: gs-progress-fade var(--_duration) ease-in-out infinite alternate;
     }
 
     :host(:state(indeterminate):dir(rtl)) .ring {
@@ -230,7 +230,7 @@ export const styles = css`
     }
   }
 
-  @keyframes minnow-progress-fade {
+  @keyframes gs-progress-fade {
     from {
       opacity: 1;
     }

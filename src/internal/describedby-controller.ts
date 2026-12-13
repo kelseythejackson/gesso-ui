@@ -18,7 +18,7 @@
  * a Tooltip's description, and a Popover's `aria-expanded` and `aria-controls` (renamed from
  * `descriptionTarget` for the second use, popover.spec.md decision G). Not public API.
  */
-export const ariaTarget = Symbol('minnow.ariaTarget');
+export const ariaTarget = Symbol('gesso.ariaTarget');
 
 interface DescriptionTargetProvider {
   [ariaTarget](): Element | readonly Element[] | null;

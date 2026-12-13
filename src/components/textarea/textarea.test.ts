@@ -1,15 +1,15 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { MinnowTextarea, STATUS_DELAY, statusTick } from './textarea.js';
+import { GsTextarea, STATUS_DELAY, statusTick } from './textarea.js';
 import { blocksImplicitSubmission } from '../../internal/text-field.js';
 import { resetVariantWarnings } from '../../internal/variant.js';
 
-describe('minnow-textarea (scaffold)', () => {
+describe('gs-textarea (scaffold)', () => {
   it('registers, renders a native textarea, and has the approved defaults', async () => {
-    const el = await fixture<MinnowTextarea>(html`<minnow-textarea></minnow-textarea>`);
-    await expect(customElements.get('minnow-textarea') === MinnowTextarea).to.equal(true);
-    expect(el).to.be.instanceOf(MinnowTextarea);
+    const el = await fixture<GsTextarea>(html`<gs-textarea></gs-textarea>`);
+    await expect(customElements.get('gs-textarea') === GsTextarea).to.equal(true);
+    expect(el).to.be.instanceOf(GsTextarea);
     const field = el.shadowRoot?.querySelector('[part="input"]');
     await expect(field?.localName ?? '').to.equal('textarea');
     await expect(
@@ -25,34 +25,34 @@ describe('minnow-textarea (scaffold)', () => {
   });
 });
 
-const inner = (el: MinnowTextarea) =>
+const inner = (el: GsTextarea) =>
   el.shadowRoot!.querySelector<HTMLTextAreaElement>('[part="input"]')!;
-const part = (el: MinnowTextarea, name: string) =>
+const part = (el: GsTextarea, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`);
 /** The textarea's description elements, by part name (or `count` for the count's text). */
-const describedBy = (el: MinnowTextarea) =>
+const describedBy = (el: GsTextarea) =>
   (inner(el).ariaDescribedByElements ?? [])
     .map((e) =>
       e.hasAttribute('data-described') ? 'count' : (e.getAttribute('part') ?? e.localName),
     )
     .join();
 /** The text a description element gives. */
-const describedText = (el: MinnowTextarea) =>
+const describedText = (el: GsTextarea) =>
   (inner(el).ariaDescribedByElements ?? []).map((e) => e.textContent?.trim()).join('|');
-const tick = (el: MinnowTextarea) => (el as unknown as Record<symbol, () => void>)[statusTick]();
+const tick = (el: GsTextarea) => (el as unknown as Record<symbol, () => void>)[statusTick]();
 const frame = () => new Promise((r) => requestAnimationFrame(r));
 
-async function field(markup: string): Promise<MinnowTextarea> {
+async function field(markup: string): Promise<GsTextarea> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('minnow-textarea')!;
+  const el = wrapper.querySelector('gs-textarea')!;
   await el.updateComplete;
   return el;
 }
 
-describe('minnow-textarea semantics', () => {
+describe('gs-textarea semantics', () => {
   it('renders a native textarea (textbox, multi-line) with rows; no role or aria-* on the host', async () => {
-    const el = await field(`<minnow-textarea label="Message" rows="5"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="Message" rows="5"></gs-textarea>`);
     await expect([inner(el).localName, inner(el).rows].join()).to.equal('textarea,5');
     const attrs = el.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-'));
     await expect(attrs.join()).to.equal('');
@@ -60,13 +60,13 @@ describe('minnow-textarea semantics', () => {
 
   it('is named by the label slot or attribute through a shadow <label for>', async () => {
     const el = await field(
-      `<minnow-textarea label="Ignored"><span slot="label">Message</span></minnow-textarea>`,
+      `<gs-textarea label="Ignored"><span slot="label">Message</span></gs-textarea>`,
     );
     const label = part(el, 'label') as HTMLLabelElement;
     await expect([label.htmlFor, label.hidden, label.control === inner(el)].join()).to.equal(
       'input,false,true',
     );
-    const byAttr = await field(`<minnow-textarea label="Notes"></minnow-textarea>`);
+    const byAttr = await field(`<gs-textarea label="Notes"></gs-textarea>`);
     const l2 = part(byAttr, 'label') as HTMLLabelElement;
     await expect([l2.textContent?.trim(), l2.control === inner(byAttr)].join()).to.equal(
       'Notes,true',
@@ -75,7 +75,7 @@ describe('minnow-textarea semantics', () => {
   });
 
   it('hide-label keeps the label as the name, visually hidden', async () => {
-    const el = await field(`<minnow-textarea label="Notes" hide-label></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="Notes" hide-label></gs-textarea>`);
     const r = part(el, 'label')!.getBoundingClientRect();
     await expect([part(el, 'label')!.hidden, r.width <= 1 && r.height <= 1].join()).to.equal(
       'false,true',
@@ -84,7 +84,7 @@ describe('minnow-textarea semantics', () => {
 
   it('passes required, readonly, disabled, minlength, maxlength, and placeholder to the textarea', async () => {
     const el = await field(
-      `<minnow-textarea label="A" required readonly disabled minlength="2" maxlength="9" placeholder="Say hi" autocomplete="off"></minnow-textarea>`,
+      `<gs-textarea label="A" required readonly disabled minlength="2" maxlength="9" placeholder="Say hi" autocomplete="off"></gs-textarea>`,
     );
     const t = inner(el);
     await expect(
@@ -102,7 +102,7 @@ describe('minnow-textarea semantics', () => {
 
   it('forwards inputmode, enterkeyhint, spellcheck, autocapitalize, autocorrect', async () => {
     const el = await field(
-      `<minnow-textarea inputmode="text" enterkeyhint="send" spellcheck="false" autocapitalize="sentences" autocorrect="off"></minnow-textarea>`,
+      `<gs-textarea inputmode="text" enterkeyhint="send" spellcheck="false" autocapitalize="sentences" autocorrect="off"></gs-textarea>`,
     );
     const names = ['inputmode', 'enterkeyhint', 'spellcheck', 'autocapitalize', 'autocorrect'];
     await expect(names.map((n) => inner(el).getAttribute(n)).join()).to.equal(
@@ -112,8 +112,8 @@ describe('minnow-textarea semantics', () => {
 
   it('a disabled fieldset disables the textarea', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<form><fieldset disabled><minnow-textarea label="A"></minnow-textarea></fieldset></form>`;
-    const el = wrapper.querySelector('minnow-textarea')!;
+    wrapper.innerHTML = `<form><fieldset disabled><gs-textarea label="A"></gs-textarea></fieldset></form>`;
+    const el = wrapper.querySelector('gs-textarea')!;
     await el.updateComplete;
     await expect(inner(el).disabled).to.equal(true);
     wrapper.querySelector('fieldset')!.disabled = false;
@@ -124,7 +124,7 @@ describe('minnow-textarea semantics', () => {
 
   it('is described by the hint, the count, then the error', async () => {
     const el = await field(
-      `<minnow-textarea label="Bio" hint="A few lines" maxlength="10" value="abc"></minnow-textarea>`,
+      `<gs-textarea label="Bio" hint="A few lines" maxlength="10" value="abc"></gs-textarea>`,
     );
     await expect(describedBy(el)).to.equal('hint,count');
     await expect(describedText(el)).to.equal('A few lines|3 of 10 characters');
@@ -134,7 +134,7 @@ describe('minnow-textarea semantics', () => {
   });
 
   it('shows the count only with maxlength and without hide-count', async () => {
-    const el = await field(`<minnow-textarea label="Bio" value="abc"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="Bio" value="abc"></gs-textarea>`);
     await expect([part(el, 'count')!.hidden, describedBy(el)].join('|')).to.equal('true|');
     el.maxLength = 10;
     await el.updateComplete;
@@ -145,9 +145,7 @@ describe('minnow-textarea semantics', () => {
   });
 
   it('the visible count ("3 / 10") is hidden from screen readers; the described form is read', async () => {
-    const el = await field(
-      `<minnow-textarea label="Bio" maxlength="10" value="abc"></minnow-textarea>`,
-    );
+    const el = await field(`<gs-textarea label="Bio" maxlength="10" value="abc"></gs-textarea>`);
     const visible = part(el, 'count')!.querySelector('[aria-hidden="true"]')!;
     const described = part(el, 'count')!.querySelector('[data-described]')!;
     await expect([visible.textContent, described.textContent].join('|')).to.equal(
@@ -159,7 +157,7 @@ describe('minnow-textarea semantics', () => {
   });
 
   it('counts UTF-16 code units, as maxlength does (an emoji counts two)', async () => {
-    const el = await field(`<minnow-textarea label="Bio" maxlength="10"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="Bio" maxlength="10"></gs-textarea>`);
     el.value = 'hi 👋';
     await el.updateComplete;
     await expect(part(el, 'count')!.textContent.trim().startsWith('5 / 10')).to.equal(true);
@@ -167,7 +165,7 @@ describe('minnow-textarea semantics', () => {
 
   it('countFormatter overrides all three texts', async () => {
     const el = await field(
-      `<minnow-textarea label="Bio" maxlength="10" value="abcdefghi"></minnow-textarea>`,
+      `<gs-textarea label="Bio" maxlength="10" value="abcdefghi"></gs-textarea>`,
     );
     el.countFormatter = (count, max, left) => ({
       visible: `${left} left`,
@@ -192,7 +190,7 @@ describe('minnow-textarea semantics', () => {
       charactersLeft: (n) => `reste ${n}`,
     });
     const el = await field(
-      `<minnow-textarea lang="xx-test" label="Bio" maxlength="10" value="abcdefghi"></minnow-textarea>`,
+      `<gs-textarea lang="xx-test" label="Bio" maxlength="10" value="abcdefghi"></gs-textarea>`,
     );
     tick(el);
     await el.updateComplete;
@@ -202,9 +200,7 @@ describe('minnow-textarea semantics', () => {
   });
 
   it('has an empty polite status region until the count is near the limit', async () => {
-    const el = await field(
-      `<minnow-textarea label="Bio" maxlength="20" value="abc"></minnow-textarea>`,
-    );
+    const el = await field(`<gs-textarea label="Bio" maxlength="20" value="abc"></gs-textarea>`);
     const status = part(el, 'status')!;
     await expect([status.getAttribute('role'), status.textContent].join('|')).to.equal('status|');
     tick(el); // 17 left of 20: more than 10%
@@ -226,7 +222,7 @@ describe('minnow-textarea semantics', () => {
 
   it('announces a second after typing pauses, only while focused; leaving empties it', async () => {
     const el = await field(
-      `<minnow-textarea label="Bio" maxlength="10" value="abcdefgh"></minnow-textarea>`,
+      `<gs-textarea label="Bio" maxlength="10" value="abcdefgh"></gs-textarea>`,
     );
     inner(el).focus();
     await sendKeys({ type: 'x' });
@@ -242,7 +238,7 @@ describe('minnow-textarea semantics', () => {
   });
 
   it('aria-invalid follows the shown error; the host says false until then', async () => {
-    const el = await field(`<minnow-textarea label="Bio" required></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="Bio" required></gs-textarea>`);
     await expect(
       [inner(el).getAttribute('aria-invalid'), el.matches(':state(user-invalid)')].join(),
     ).to.equal('false,false');
@@ -259,7 +255,7 @@ describe('minnow-textarea semantics', () => {
   });
 
   it('validity comes from the textarea: required and maxlength', async () => {
-    const el = await field(`<minnow-textarea label="Bio" required></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="Bio" required></gs-textarea>`);
     await expect([el.checkValidity(), el.validity.valueMissing].join()).to.equal('false,true');
     el.value = 'hello';
     await el.updateComplete;
@@ -267,7 +263,7 @@ describe('minnow-textarea semantics', () => {
   });
 
   it('does not block implicit submission, as a native textarea', async () => {
-    const el = await field(`<minnow-textarea label="Bio"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="Bio"></gs-textarea>`);
     await expect((el as unknown as Record<symbol, boolean>)[blocksImplicitSubmission]).to.equal(
       false,
     );
@@ -275,19 +271,19 @@ describe('minnow-textarea semantics', () => {
 
   it('keeps a tooltip description after its own', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-textarea id="t-ta" label="Bio" hint="Short" maxlength="50"></minnow-textarea>
-      <minnow-tooltip for="t-ta">Shown on your profile</minnow-tooltip>`;
+    wrapper.innerHTML = `<gs-textarea id="t-ta" label="Bio" hint="Short" maxlength="50"></gs-textarea>
+      <gs-tooltip for="t-ta">Shown on your profile</gs-tooltip>`;
     await import('../tooltip/tooltip.js');
-    const el = wrapper.querySelector('minnow-textarea')!;
+    const el = wrapper.querySelector('gs-textarea')!;
     await el.updateComplete;
     await frame();
     el.error = 'Required';
     await el.updateComplete;
-    await expect(describedBy(el)).to.equal('hint,count,error,minnow-tooltip');
+    await expect(describedBy(el)).to.equal('hint,count,error,gs-tooltip');
   });
 
   it('selection API mirrors the textarea', async () => {
-    const el = await field(`<minnow-textarea label="Bio" value="hello world"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="Bio" value="hello world"></gs-textarea>`);
     el.setSelectionRange(0, 5);
     await expect([el.selectionStart, el.selectionEnd].join()).to.equal('0,5');
     el.setRangeText('HELLO');
@@ -295,21 +291,21 @@ describe('minnow-textarea semantics', () => {
   });
 });
 
-describe('minnow-textarea axe', () => {
+describe('gs-textarea axe', () => {
   const variants: Array<[string, string]> = [
-    ['label attribute', `<minnow-textarea label="Message"></minnow-textarea>`],
-    ['label slot', `<minnow-textarea><span slot="label">Message</span></minnow-textarea>`],
-    ['hidden label', `<minnow-textarea label="Message" hide-label></minnow-textarea>`],
+    ['label attribute', `<gs-textarea label="Message"></gs-textarea>`],
+    ['label slot', `<gs-textarea><span slot="label">Message</span></gs-textarea>`],
+    ['hidden label', `<gs-textarea label="Message" hide-label></gs-textarea>`],
     [
       'hint, count, and error',
-      `<minnow-textarea label="Bio" hint="A few lines" maxlength="100" value="hi" error="Too short"></minnow-textarea>`,
+      `<gs-textarea label="Bio" hint="A few lines" maxlength="100" value="hi" error="Too short"></gs-textarea>`,
     ],
-    ['disabled', `<minnow-textarea label="Bio" disabled value="x"></minnow-textarea>`],
-    ['readonly', `<minnow-textarea label="Bio" readonly value="x"></minnow-textarea>`],
-    ['required', `<minnow-textarea label="Bio" required></minnow-textarea>`],
+    ['disabled', `<gs-textarea label="Bio" disabled value="x"></gs-textarea>`],
+    ['readonly', `<gs-textarea label="Bio" readonly value="x"></gs-textarea>`],
+    ['required', `<gs-textarea label="Bio" required></gs-textarea>`],
     [
       'adornments',
-      `<minnow-textarea label="Note"><span slot="start" aria-hidden="true">✎</span></minnow-textarea>`,
+      `<gs-textarea label="Note"><span slot="start" aria-hidden="true">✎</span></gs-textarea>`,
     ],
   ];
   for (const [name, markup] of variants) {
@@ -321,7 +317,7 @@ describe('minnow-textarea axe', () => {
 
   it('passes with the status announcing', async () => {
     const el = await field(
-      `<minnow-textarea label="Bio" maxlength="10" value="abcdefghi"></minnow-textarea>`,
+      `<gs-textarea label="Bio" maxlength="10" value="abcdefghi"></gs-textarea>`,
     );
     tick(el);
     await el.updateComplete;
@@ -346,7 +342,7 @@ async function inForm(markup: string) {
     e.preventDefault();
     submits.push(e.submitter ? e.submitter.id || e.submitter.localName : 'none');
   });
-  const el = wrapper.querySelector('minnow-textarea')!;
+  const el = wrapper.querySelector('gs-textarea')!;
   await el.updateComplete;
   return { el, submits, formEl, wrapper };
 }
@@ -361,10 +357,10 @@ function canceled(el: Element): string[] {
   return log;
 }
 
-describe('minnow-textarea keyboard', () => {
+describe('gs-textarea keyboard', () => {
   it('Enter inserts a line break and never submits, even with a default button', async () => {
     const { el, submits } = await inForm(
-      `<minnow-textarea name="m" label="Message" value="ab"></minnow-textarea><button id="go">Go</button>`,
+      `<gs-textarea name="m" label="Message" value="ab"></gs-textarea><button id="go">Go</button>`,
     );
     el.focus();
     el.setSelectionRange(1, 1);
@@ -379,9 +375,9 @@ describe('minnow-textarea keyboard', () => {
   it('Enter in an Input still submits a form whose other field is a Textarea (native rule)', async () => {
     await import('../input/input.js');
     const { formEl, submits } = await inForm(
-      `<minnow-input name="q" label="Subject"></minnow-input><minnow-textarea name="m" label="Message"></minnow-textarea>`,
+      `<gs-input name="q" label="Subject"></gs-input><gs-textarea name="m" label="Message"></gs-textarea>`,
     );
-    const input = formEl.querySelector('minnow-input')!;
+    const input = formEl.querySelector('gs-input')!;
     await input.updateComplete;
     input.focus();
     await sendKeys({ press: 'Enter' });
@@ -390,7 +386,7 @@ describe('minnow-textarea keyboard', () => {
 
   it('Control / Meta + Enter is not built in: no submit', async () => {
     const { el, submits } = await inForm(
-      `<minnow-textarea name="m" label="Message"></minnow-textarea><button id="go">Go</button>`,
+      `<gs-textarea name="m" label="Message"></gs-textarea><button id="go">Go</button>`,
     );
     el.focus();
     await sendKeys({ press: 'Control+Enter' });
@@ -400,8 +396,8 @@ describe('minnow-textarea keyboard', () => {
 
   it('Tab and Shift + Tab move focus; no tab character is typed', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<button id="before">Before</button><minnow-textarea label="Message"></minnow-textarea><button id="after">After</button>`;
-    const el = wrapper.querySelector('minnow-textarea')!;
+    wrapper.innerHTML = `<button id="before">Before</button><gs-textarea label="Message"></gs-textarea><button id="after">After</button>`;
+    const el = wrapper.querySelector('gs-textarea')!;
     await el.updateComplete;
     const steps: string[] = [];
     wrapper.querySelector<HTMLButtonElement>('#before')!.focus();
@@ -420,7 +416,7 @@ describe('minnow-textarea keyboard', () => {
   });
 
   it('the arrow keys move the caret between characters and lines (native; not canceled)', async () => {
-    const el = await field(`<minnow-textarea label="Message"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="Message"></gs-textarea>`);
     el.value = 'abc\ndef';
     await el.updateComplete;
     el.focus();
@@ -441,7 +437,7 @@ describe('minnow-textarea keyboard', () => {
   });
 
   it('Home, End, Page Up, Page Down, and Escape are left to the engine (not canceled)', async () => {
-    const el = await field(`<minnow-textarea label="Message" value="abc"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="Message" value="abc"></gs-textarea>`);
     el.focus();
     const log = canceled(el);
     for (const key of ['Home', 'End', 'PageUp', 'PageDown', 'Escape'])
@@ -453,7 +449,7 @@ describe('minnow-textarea keyboard', () => {
   });
 
   it('typing fires input on the host (composed), and change once focus leaves after an edit', async () => {
-    const el = await field(`<minnow-textarea label="Message"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="Message"></gs-textarea>`);
     const events: string[] = [];
     el.addEventListener('input', () => events.push('input'));
     el.addEventListener('change', (e) => events.push(`change:${e.composed}`));
@@ -467,12 +463,11 @@ describe('minnow-textarea keyboard', () => {
     await import('../toolbar/toolbar.js');
     await import('../button/button.js');
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-toolbar label="Compose"><minnow-button>Bold</minnow-button><minnow-textarea label="Note" hide-label value="ab"></minnow-textarea><minnow-button>Send</minnow-button></minnow-toolbar>`;
-    const el = wrapper.querySelector('minnow-textarea')!;
+    wrapper.innerHTML = `<gs-toolbar label="Compose"><gs-button>Bold</gs-button><gs-textarea label="Note" hide-label value="ab"></gs-textarea><gs-button>Send</gs-button></gs-toolbar>`;
+    const el = wrapper.querySelector('gs-textarea')!;
     await el.updateComplete;
-    await (
-      wrapper.querySelector('minnow-toolbar') as unknown as { updateComplete: Promise<unknown> }
-    ).updateComplete;
+    await (wrapper.querySelector('gs-toolbar') as unknown as { updateComplete: Promise<unknown> })
+      .updateComplete;
     el.focus();
     el.setSelectionRange(2, 2); // at the end: a single-line Input would let Right leave
     for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'Home', 'End']) {
@@ -482,11 +477,11 @@ describe('minnow-textarea keyboard', () => {
   });
 });
 
-describe('minnow-textarea focus', () => {
+describe('gs-textarea focus', () => {
   it('one Tab stop: focus() and a <label for> reach the textarea, the first focusable element', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<label for="ta">Outside</label><minnow-textarea id="ta" label="Message" maxlength="10"><button slot="end">Tool</button></minnow-textarea>`;
-    const el = wrapper.querySelector('minnow-textarea')!;
+    wrapper.innerHTML = `<label for="ta">Outside</label><gs-textarea id="ta" label="Message" maxlength="10"><button slot="end">Tool</button></gs-textarea>`;
+    const el = wrapper.querySelector('gs-textarea')!;
     await el.updateComplete;
     const first = el.shadowRoot!.querySelector(
       'textarea, input, button, [tabindex]:not([tabindex="-1"])',
@@ -501,7 +496,7 @@ describe('minnow-textarea focus', () => {
   });
 
   it('a click on the field’s padding or on the count focuses the textarea', async () => {
-    const el = await field(`<minnow-textarea label="Message" maxlength="10"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="Message" maxlength="10"></gs-textarea>`);
     for (const name of ['field', 'count']) {
       el.blur();
       const r = part(el, name)!.getBoundingClientRect();
@@ -514,13 +509,13 @@ describe('minnow-textarea focus', () => {
   });
 
   it('a disabled field is not focusable', async () => {
-    const el = await field(`<minnow-textarea label="Message" disabled></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="Message" disabled></gs-textarea>`);
     el.focus();
     await expect(focused() === 'input').to.equal(false);
   });
 
   it('the caret and selection survive a re-render (count update)', async () => {
-    const el = await field(`<minnow-textarea label="Message" maxlength="20"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="Message" maxlength="20"></gs-textarea>`);
     el.focus();
     await sendKeys({ type: 'hello' });
     el.setSelectionRange(1, 3);
@@ -530,7 +525,7 @@ describe('minnow-textarea focus', () => {
   });
 });
 
-describe('minnow-textarea styling', () => {
+describe('gs-textarea styling', () => {
   before(async () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -547,7 +542,7 @@ describe('minnow-textarea styling', () => {
   });
 
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-minnow-theme');
+    document.documentElement.removeAttribute('data-gs-theme');
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
       () => undefined,
     );
@@ -555,13 +550,13 @@ describe('minnow-textarea styling', () => {
 
   const cs = (el: Element) => getComputedStyle(el);
   /** The textarea's height in lines. */
-  const lines = (el: MinnowTextarea) => {
+  const lines = (el: GsTextarea) => {
     const t = inner(el);
     return (
       Math.round((t.getBoundingClientRect().height / parseFloat(cs(t).lineHeight)) * 100) / 100
     );
   };
-  const settle = async (el: MinnowTextarea) => {
+  const settle = async (el: GsTextarea) => {
     await el.updateComplete;
     await frame();
   };
@@ -594,7 +589,7 @@ describe('minnow-textarea styling', () => {
   }
 
   it('is rows lines tall (default 3), in the page’s line height', async () => {
-    const el = await field(`<minnow-textarea label="M"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="M"></gs-textarea>`);
     await expect(lines(el)).to.equal(3);
     el.rows = 5;
     await settle(el);
@@ -602,7 +597,7 @@ describe('minnow-textarea styling', () => {
   });
 
   it('resize="auto" grows with its content from rows to max-rows, then scrolls', async () => {
-    const el = await field(`<minnow-textarea label="M" rows="2" max-rows="4"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="M" rows="2" max-rows="4"></gs-textarea>`);
     const steps = [lines(el)];
     el.value = '1\n2\n3';
     await settle(el);
@@ -617,12 +612,12 @@ describe('minnow-textarea styling', () => {
   });
 
   it('resize="auto" without max-rows grows without limit; the token caps it', async () => {
-    const el = await field(`<minnow-textarea label="M" rows="1"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="M" rows="1"></gs-textarea>`);
     el.value = '1\n2\n3\n4\n5\n6\n7';
     await settle(el);
     const grown = lines(el);
     el.style.setProperty(
-      '--minnow-textarea-max-block-size',
+      '--gs-textarea-max-block-size',
       `${parseFloat(cs(inner(el)).lineHeight) * 2}px`,
     );
     await settle(el);
@@ -630,11 +625,9 @@ describe('minnow-textarea styling', () => {
   });
 
   it('resize="vertical" is rows lines with a vertical handle; "none" is fixed; both scroll', async () => {
-    const v = await field(
-      `<minnow-textarea label="M" resize="vertical" rows="2"></minnow-textarea>`,
-    );
+    const v = await field(`<gs-textarea label="M" resize="vertical" rows="2"></gs-textarea>`);
     const n = await field(
-      `<minnow-textarea label="M" resize="none" rows="2" value="1\n2\n3\n4"></minnow-textarea>`,
+      `<gs-textarea label="M" resize="none" rows="2" value="1\n2\n3\n4"></gs-textarea>`,
     );
     await expect(
       [
@@ -648,18 +641,14 @@ describe('minnow-textarea styling', () => {
   });
 
   it('read-only and disabled fields have no resize handle', async () => {
-    const ro = await field(
-      `<minnow-textarea label="M" resize="vertical" readonly></minnow-textarea>`,
-    );
-    const dis = await field(
-      `<minnow-textarea label="M" resize="vertical" disabled></minnow-textarea>`,
-    );
+    const ro = await field(`<gs-textarea label="M" resize="vertical" readonly></gs-textarea>`);
+    const dis = await field(`<gs-textarea label="M" resize="vertical" disabled></gs-textarea>`);
     await expect([cs(inner(ro)).resize, cs(inner(dis)).resize].join()).to.equal('none,none');
   });
 
   it('typed text is never below 16px; adornments sit beside the first line', async () => {
     const el = await field(
-      `<minnow-textarea label="M" style="--minnow-textarea-font-size: 12px"><span slot="start">✎</span></minnow-textarea>`,
+      `<gs-textarea label="M" style="--gs-textarea-font-size: 12px"><span slot="start">✎</span></gs-textarea>`,
     );
     const start = part(el, 'start')!.getBoundingClientRect();
     const t = inner(el).getBoundingClientRect();
@@ -668,14 +657,14 @@ describe('minnow-textarea styling', () => {
 
   it('the count: body-sm text at the inline end, left to right in every direction', async () => {
     const el = await field(
-      `<minnow-textarea label="M" maxlength="40" value="0123456789"></minnow-textarea>`,
+      `<gs-textarea label="M" maxlength="40" value="0123456789"></gs-textarea>`,
     );
     const count = part(el, 'count')!;
     const visible = count.querySelector<HTMLElement>('[aria-hidden="true"]')!;
     const fieldBox = part(el, 'field')!.getBoundingClientRect();
     await expect(
       [
-        cs(count).fontSize === resolveLength('var(--minnow-type-body-sm-font-size)'),
+        cs(count).fontSize === resolveLength('var(--gs-type-body-sm-font-size)'),
         Math.round(fieldBox.right - count.getBoundingClientRect().right),
         visible.dir,
       ].join(),
@@ -690,9 +679,7 @@ describe('minnow-textarea styling', () => {
   });
 
   it('the hint and the count share a row; with neither, nothing is added below the field', async () => {
-    const both = await field(
-      `<minnow-textarea label="M" hint="Short" maxlength="40"></minnow-textarea>`,
-    );
+    const both = await field(`<gs-textarea label="M" hint="Short" maxlength="40"></gs-textarea>`);
     const hint = part(both, 'hint')!.getBoundingClientRect();
     const count = part(both, 'count')!.getBoundingClientRect();
     const box = part(both, 'field')!.getBoundingClientRect();
@@ -703,7 +690,7 @@ describe('minnow-textarea styling', () => {
         Math.round(box.right - count.right),
       ].join(),
     ).to.equal('true,0,0');
-    const plain = await field(`<minnow-textarea label="M"></minnow-textarea>`);
+    const plain = await field(`<gs-textarea label="M"></gs-textarea>`);
     const below =
       part(plain, 'base')!.getBoundingClientRect().bottom -
       part(plain, 'field')!.getBoundingClientRect().bottom;
@@ -713,11 +700,9 @@ describe('minnow-textarea styling', () => {
 
   it('the count turns the limit color at maxlength, with 4.5:1 contrast in light and dark', async () => {
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-minnow-theme', theme);
-      const el = await field(
-        `<minnow-textarea label="M" maxlength="5" value="abcd"></minnow-textarea>`,
-      );
-      const bg = resolve('var(--minnow-color-surface)');
+      document.documentElement.setAttribute('data-gs-theme', theme);
+      const el = await field(`<gs-textarea label="M" maxlength="5" value="abcd"></gs-textarea>`);
+      const bg = resolve('var(--gs-color-surface)');
       const before = cs(part(el, 'count')!).color;
       el.value = 'abcde';
       await settle(el);
@@ -726,8 +711,8 @@ describe('minnow-textarea styling', () => {
         [
           theme,
           el.matches(':state(at-limit)'),
-          before === resolve('var(--minnow-color-text-subtle)'),
-          after === resolve('var(--minnow-color-danger-icon)'),
+          before === resolve('var(--gs-color-text-subtle)'),
+          after === resolve('var(--gs-color-danger-icon)'),
           contrast(before, bg) >= 4.5,
           contrast(after, bg) >= 4.5,
         ].join(),
@@ -736,7 +721,7 @@ describe('minnow-textarea styling', () => {
   });
 
   it('the field is at least 24px tall (target size) and the ring is drawn while focused', async () => {
-    const el = await field(`<minnow-textarea label="M" rows="1"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="M" rows="1"></gs-textarea>`);
     el.focus();
     const f = cs(part(el, 'field')!);
     await expect(
@@ -746,8 +731,8 @@ describe('minnow-textarea styling', () => {
 
   it('reflows at 320px: no sideways scroll', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div style="inline-size: 320px"></div>`);
-    wrapper.innerHTML = `<minnow-textarea label="A long label that has to wrap onto a second line" hint="A hint that is long enough to wrap as well, twice over" maxlength="500" value="averyveryveryveryveryverylongwordwithnobreaksatallthatkeepsgoing"></minnow-textarea>`;
-    const el = wrapper.querySelector('minnow-textarea')!;
+    wrapper.innerHTML = `<gs-textarea label="A long label that has to wrap onto a second line" hint="A hint that is long enough to wrap as well, twice over" maxlength="500" value="averyveryveryveryveryverylongwordwithnobreaksatallthatkeepsgoing"></gs-textarea>`;
+    const el = wrapper.querySelector('gs-textarea')!;
     await settle(el);
     await expect(
       [el.scrollWidth <= 320, inner(el).scrollWidth <= inner(el).clientWidth].join(),
@@ -760,7 +745,7 @@ describe('minnow-textarea styling', () => {
       () => false,
     );
     if (!supported) return;
-    const el = await field(`<minnow-textarea label="M"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="M"></gs-textarea>`);
     await expect(cs(part(el, 'field')!).transitionDuration).to.equal('0s');
   });
 
@@ -770,9 +755,7 @@ describe('minnow-textarea styling', () => {
       () => false,
     );
     if (!supported || !matchMedia('(forced-colors: active)').matches) return;
-    const el = await field(
-      `<minnow-textarea label="M" maxlength="3" value="abc"></minnow-textarea>`,
-    );
+    const el = await field(`<gs-textarea label="M" maxlength="3" value="abc"></gs-textarea>`);
     await expect(
       [cs(part(el, 'count')!).color, cs(part(el, 'field')!).borderTopStyle].join(),
     ).to.equal([resolve('CanvasText'), 'solid'].join());
@@ -781,22 +764,22 @@ describe('minnow-textarea styling', () => {
   it('passes axe in every variant and state: light, dark, and right to left', async () => {
     for (const theme of ['light', 'dark']) {
       for (const dir of ['ltr', 'rtl']) {
-        document.documentElement.setAttribute('data-minnow-theme', theme);
+        document.documentElement.setAttribute('data-gs-theme', theme);
         const wrapper = await fixture<HTMLDivElement>(
-          html`<div style="background: var(--minnow-color-surface); padding: 1rem"></div>`,
+          html`<div style="background: var(--gs-color-surface); padding: 1rem"></div>`,
         );
         wrapper.dir = dir;
         wrapper.innerHTML = ['outlined', 'filled', 'underlined']
           .map(
             (
               v,
-            ) => `<minnow-textarea variant="${v}" label="${v}" hint="Hint" maxlength="5" value="abcde"></minnow-textarea>
-              <minnow-textarea variant="${v}" label="${v} error" error="Wrong"></minnow-textarea>
-              <minnow-textarea variant="${v}" label="${v} read-only" readonly value="x"></minnow-textarea>
-              <minnow-textarea variant="${v}" label="${v} disabled" disabled value="x"></minnow-textarea>`,
+            ) => `<gs-textarea variant="${v}" label="${v}" hint="Hint" maxlength="5" value="abcde"></gs-textarea>
+              <gs-textarea variant="${v}" label="${v} error" error="Wrong"></gs-textarea>
+              <gs-textarea variant="${v}" label="${v} read-only" readonly value="x"></gs-textarea>
+              <gs-textarea variant="${v}" label="${v} disabled" disabled value="x"></gs-textarea>`,
           )
           .join('');
-        for (const el of wrapper.querySelectorAll('minnow-textarea')) await el.updateComplete;
+        for (const el of wrapper.querySelectorAll('gs-textarea')) await el.updateComplete;
         await expect(wrapper).to.be.accessible();
       }
     }
@@ -813,12 +796,12 @@ function resolveLength(value: string): string {
   return computed;
 }
 
-describe('minnow-textarea properties and attributes', () => {
+describe('gs-textarea properties and attributes', () => {
   afterEach(() => resetVariantWarnings());
 
   it('reads its attributes; bad numbers and unknown values fall back', async () => {
     const el = await field(
-      `<minnow-textarea value="hi" rows="0" max-rows="x" resize="SIDEWAYS" minlength="-2" maxlength="nope" variant="glass"></minnow-textarea>`,
+      `<gs-textarea value="hi" rows="0" max-rows="x" resize="SIDEWAYS" minlength="-2" maxlength="nope" variant="glass"></gs-textarea>`,
     );
     const warn = console.warn;
     await expect(
@@ -837,10 +820,10 @@ describe('minnow-textarea properties and attributes', () => {
   });
 
   it('reflects rows, max-rows, resize, maxlength, hide-count, and variant', async () => {
-    const el = await field(`<minnow-textarea label="M"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="M"></gs-textarea>`);
     el.rows = 6;
     el.maxRows = 9;
-    el.resize = 'Vertical' as MinnowTextarea['resize'];
+    el.resize = 'Vertical' as GsTextarea['resize'];
     el.maxLength = 140;
     el.hideCount = true;
     el.variant = 'filled';
@@ -857,7 +840,7 @@ describe('minnow-textarea properties and attributes', () => {
   });
 
   it('writes no empty attributes for empty string properties', async () => {
-    const el = await field(`<minnow-textarea></minnow-textarea>`);
+    const el = await field(`<gs-textarea></gs-textarea>`);
     const written = [
       'value',
       'placeholder',
@@ -871,7 +854,7 @@ describe('minnow-textarea properties and attributes', () => {
   });
 
   it('value follows defaultValue until it is set, then stays (native); text content is ignored', async () => {
-    const el = await field(`<minnow-textarea value="a">ignored text</minnow-textarea>`);
+    const el = await field(`<gs-textarea value="a">ignored text</gs-textarea>`);
     await expect([el.value, inner(el).value].join()).to.equal('a,a');
     el.defaultValue = 'b';
     await el.updateComplete;
@@ -885,7 +868,7 @@ describe('minnow-textarea properties and attributes', () => {
   });
 
   it('keeps line breaks in the value', async () => {
-    const el = await field(`<minnow-textarea label="M"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="M"></gs-textarea>`);
     el.value = 'one\ntwo\n\nthree';
     await el.updateComplete;
     await expect(JSON.stringify(inner(el).value)).to.equal(JSON.stringify('one\ntwo\n\nthree'));
@@ -896,8 +879,8 @@ describe('minnow-textarea properties and attributes', () => {
     const warn = console.warn;
     console.warn = (message: string) => warnings.push(message);
     try {
-      await field(`<minnow-textarea variant="glass"></minnow-textarea>`);
-      await field(`<minnow-textarea variant="glass"></minnow-textarea>`);
+      await field(`<gs-textarea variant="glass"></gs-textarea>`);
+      await field(`<gs-textarea variant="glass"></gs-textarea>`);
     } finally {
       console.warn = warn;
     }
@@ -905,7 +888,7 @@ describe('minnow-textarea properties and attributes', () => {
   });
 
   it('fires no events when value, maxlength, or error change in code', async () => {
-    const el = await field(`<minnow-textarea label="M" maxlength="3"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="M" maxlength="3"></gs-textarea>`);
     const events: string[] = [];
     for (const name of ['input', 'change', 'invalid'])
       el.addEventListener(name, () => events.push(name));
@@ -918,7 +901,7 @@ describe('minnow-textarea properties and attributes', () => {
   });
 
   it('maxlength stops typing at the limit (native), and the count reaches it exactly', async () => {
-    const el = await field(`<minnow-textarea label="M" maxlength="5"></minnow-textarea>`);
+    const el = await field(`<gs-textarea label="M" maxlength="5"></gs-textarea>`);
     el.focus();
     await sendKeys({ type: 'ab👋cdef' });
     await el.updateComplete;
@@ -933,7 +916,7 @@ describe('minnow-textarea properties and attributes', () => {
 
   it('setRangeText replaces text and updates value and the count without events', async () => {
     const el = await field(
-      `<minnow-textarea label="M" maxlength="40" value="hello world"></minnow-textarea>`,
+      `<gs-textarea label="M" maxlength="40" value="hello world"></gs-textarea>`,
     );
     let events = 0;
     el.addEventListener('input', () => events++);
@@ -947,9 +930,7 @@ describe('minnow-textarea properties and attributes', () => {
   });
 
   it('a pending announcement is dropped when the element is removed', async () => {
-    const el = await field(
-      `<minnow-textarea label="M" maxlength="5" value="abc"></minnow-textarea>`,
-    );
+    const el = await field(`<gs-textarea label="M" maxlength="5" value="abc"></gs-textarea>`);
     el.focus();
     await sendKeys({ type: 'd' });
     el.remove();
@@ -959,7 +940,7 @@ describe('minnow-textarea properties and attributes', () => {
 
   it('a repeated announcement is cleared first, so it is spoken again', async () => {
     const el = await field(
-      `<minnow-textarea label="M" maxlength="10" value="abcdefghi"></minnow-textarea>`,
+      `<gs-textarea label="M" maxlength="10" value="abcdefghi"></gs-textarea>`,
     );
     tick(el); // the first announcement: "1 character left"
     await el.updateComplete;
@@ -981,19 +962,18 @@ describe('minnow-textarea properties and attributes', () => {
   });
 });
 
-describe('minnow-textarea forms and validity', () => {
+describe('gs-textarea forms and validity', () => {
   const entries = (form: HTMLFormElement) =>
     [...new FormData(form).entries()]
       .map(([k, v]) => `${k}=${typeof v === 'string' ? JSON.stringify(v) : v.name}`)
       .join('&');
 
   it('is form-associated: submits name=value, line breaks and empty values included', async () => {
-    const { formEl, el } = await inForm(`<minnow-textarea name="msg" label="M"></minnow-textarea>`);
+    const { formEl, el } = await inForm(`<gs-textarea name="msg" label="M"></gs-textarea>`);
     await expect(
-      [
-        (MinnowTextarea as unknown as { formAssociated: boolean }).formAssociated,
-        entries(formEl),
-      ].join('|'),
+      [(GsTextarea as unknown as { formAssociated: boolean }).formAssociated, entries(formEl)].join(
+        '|',
+      ),
     ).to.equal('true|msg=""');
     el.value = 'a\nb';
     await el.updateComplete;
@@ -1002,17 +982,17 @@ describe('minnow-textarea forms and validity', () => {
 
   it('submits nothing without a name or while disabled; read-only is submitted', async () => {
     const { formEl } = await inForm(
-      `<minnow-textarea label="A" value="a"></minnow-textarea>
-       <minnow-textarea name="b" label="B" value="b" disabled></minnow-textarea>
-       <minnow-textarea name="c" label="C" value="c" readonly></minnow-textarea>`,
+      `<gs-textarea label="A" value="a"></gs-textarea>
+       <gs-textarea name="b" label="B" value="b" disabled></gs-textarea>
+       <gs-textarea name="c" label="C" value="c" readonly></gs-textarea>`,
     );
-    for (const t of formEl.querySelectorAll('minnow-textarea')) await t.updateComplete;
+    for (const t of formEl.querySelectorAll('gs-textarea')) await t.updateComplete;
     await expect(entries(formEl)).to.equal('c="c"');
   });
 
   it('form reset restores the default value and clears the error state', async () => {
     const { formEl, el } = await inForm(
-      `<minnow-textarea name="m" value="start" required label="M"></minnow-textarea>`,
+      `<gs-textarea name="m" value="start" required label="M"></gs-textarea>`,
     );
     el.value = '';
     el.checkValidity();
@@ -1026,7 +1006,7 @@ describe('minnow-textarea forms and validity', () => {
   });
 
   it('restores a saved value (formStateRestoreCallback)', async () => {
-    const { el } = await inForm(`<minnow-textarea name="m" label="M"></minnow-textarea>`);
+    const { el } = await inForm(`<gs-textarea name="m" label="M"></gs-textarea>`);
     el.formStateRestoreCallback('restored\ntext');
     await el.updateComplete;
     await expect(JSON.stringify([el.value, inner(el).value])).to.equal(
@@ -1035,9 +1015,7 @@ describe('minnow-textarea forms and validity', () => {
   });
 
   it('length errors come from the native textarea, for values the user typed', async () => {
-    const { el } = await inForm(
-      `<minnow-textarea name="m" minlength="5" label="M"></minnow-textarea>`,
-    );
+    const { el } = await inForm(`<gs-textarea name="m" minlength="5" label="M"></gs-textarea>`);
     el.value = 'ab';
     await el.updateComplete;
     await expect(el.validity.tooShort).to.equal(false);
@@ -1050,9 +1028,7 @@ describe('minnow-textarea forms and validity', () => {
   });
 
   it('the error shows after the user leaves a changed field, not while typing', async () => {
-    const { el } = await inForm(
-      `<minnow-textarea name="m" minlength="5" label="M"></minnow-textarea>`,
-    );
+    const { el } = await inForm(`<gs-textarea name="m" minlength="5" label="M"></gs-textarea>`);
     el.focus();
     await sendKeys({ type: 'ab' });
     await el.updateComplete;
@@ -1066,7 +1042,7 @@ describe('minnow-textarea forms and validity', () => {
 
   it('a submission with an invalid field fires invalid on the host and shows the message', async () => {
     const { formEl, el } = await inForm(
-      `<minnow-textarea name="m" required label="M"></minnow-textarea><button>Go</button>`,
+      `<gs-textarea name="m" required label="M"></gs-textarea><button>Go</button>`,
     );
     let invalid = 0;
     el.addEventListener('invalid', () => invalid++);
@@ -1078,7 +1054,7 @@ describe('minnow-textarea forms and validity', () => {
   });
 
   it('setCustomValidity works, and an error attribute wins over it', async () => {
-    const { el } = await inForm(`<minnow-textarea name="m" label="M"></minnow-textarea>`);
+    const { el } = await inForm(`<gs-textarea name="m" label="M"></gs-textarea>`);
     el.setCustomValidity('From script');
     await expect([el.validity.customError, el.validationMessage].join()).to.equal(
       'true,From script',
@@ -1094,7 +1070,7 @@ describe('minnow-textarea forms and validity', () => {
   });
 
   it('disabled and read-only fields are not validated', async () => {
-    const { el } = await inForm(`<minnow-textarea required disabled label="M"></minnow-textarea>`);
+    const { el } = await inForm(`<gs-textarea required disabled label="M"></gs-textarea>`);
     await expect([el.willValidate, el.checkValidity()].join()).to.equal('false,true');
     el.disabled = false;
     el.readOnly = true;
@@ -1104,15 +1080,15 @@ describe('minnow-textarea forms and validity', () => {
 
   it('labels and form are the platform ones', async () => {
     const { formEl, wrapper } = await inForm(
-      `<label for="ext-ta">Outside</label><minnow-textarea id="ext-ta"></minnow-textarea>`,
+      `<label for="ext-ta">Outside</label><gs-textarea id="ext-ta"></gs-textarea>`,
     );
-    const el = wrapper.querySelector('minnow-textarea')!;
+    const el = wrapper.querySelector('gs-textarea')!;
     await expect([el.labels.length, el.form === formEl].join()).to.equal('1,true');
   });
 
   it('works after being moved in the document', async () => {
     const el = await field(
-      `<minnow-textarea label="M" value="kept" required maxlength="9"></minnow-textarea>`,
+      `<gs-textarea label="M" value="kept" required maxlength="9"></gs-textarea>`,
     );
     const other = document.createElement('div');
     document.body.append(other);

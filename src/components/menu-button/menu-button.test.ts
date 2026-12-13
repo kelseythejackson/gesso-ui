@@ -1,9 +1,9 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { MinnowMenuButton, type MinnowMenuSelectEventDetail } from './menu-button.js';
-import { MinnowMenuItem } from './menu-item.js';
-import { MinnowMenuGroup } from './menu-group.js';
+import { GsMenuButton, type GsMenuSelectEventDetail } from './menu-button.js';
+import { GsMenuItem } from './menu-item.js';
+import { GsMenuGroup } from './menu-group.js';
 // Registered for the decision F test (an item that opens a dialog) and the Button comparison.
 import '../dialog/dialog.js';
 import '../button/button.js';
@@ -15,28 +15,28 @@ const part = (el: Element, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part~="${name}"]`);
 
 /** Lit renders, then the popover's top-layer change: a frame later. */
-async function settle(el: MinnowMenuButton): Promise<void> {
+async function settle(el: GsMenuButton): Promise<void> {
   await el.updateComplete;
   await new Promise((r) => requestAnimationFrame(r));
 }
 
 const MENU = `
   <span slot="button">Actions</span>
-  <minnow-menu-item value="rename">Rename</minnow-menu-item>
-  <minnow-menu-item value="share" disabled>Share</minnow-menu-item>
+  <gs-menu-item value="rename">Rename</gs-menu-item>
+  <gs-menu-item value="share" disabled>Share</gs-menu-item>
   <hr />
-  <minnow-menu-item type="checkbox" checked value="wrap">Word wrap</minnow-menu-item>
-  <minnow-menu-group label="Sort by">
-    <minnow-menu-item type="radio" checked value="name">Name</minnow-menu-item>
-    <minnow-menu-item type="radio" value="date">Date</minnow-menu-item>
-  </minnow-menu-group>`;
+  <gs-menu-item type="checkbox" checked value="wrap">Word wrap</gs-menu-item>
+  <gs-menu-group label="Sort by">
+    <gs-menu-item type="radio" checked value="name">Name</gs-menu-item>
+    <gs-menu-item type="radio" value="date">Date</gs-menu-item>
+  </gs-menu-group>`;
 
 async function menuFixture(attrs = '', items = MENU) {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-  wrapper.innerHTML = `<minnow-menu-button ${attrs}>${items}</minnow-menu-button>`;
-  const el = wrapper.querySelector('minnow-menu-button')!;
+  wrapper.innerHTML = `<gs-menu-button ${attrs}>${items}</gs-menu-button>`;
+  const el = wrapper.querySelector('gs-menu-button')!;
   await settle(el);
-  const items_ = [...el.querySelectorAll('minnow-menu-item')];
+  const items_ = [...el.querySelectorAll('gs-menu-item')];
   await Promise.all(items_.map((i) => i.updateComplete));
   return { wrapper, el, items: items_ };
 }
@@ -49,24 +49,24 @@ function hostAria(el: Element): string {
     .join();
 }
 
-describe('minnow-menu-button (scaffold)', () => {
+describe('gs-menu-button (scaffold)', () => {
   it('registers all three elements, renders, and has the approved defaults', async () => {
-    const el = await fixture<MinnowMenuButton>(html`
-      <minnow-menu-button>
+    const el = await fixture<GsMenuButton>(html`
+      <gs-menu-button>
         <span slot="button">Actions</span>
-        <minnow-menu-item>Rename</minnow-menu-item>
+        <gs-menu-item>Rename</gs-menu-item>
         <hr />
-        <minnow-menu-group label="Sort by">
-          <minnow-menu-item type="radio">Name</minnow-menu-item>
-        </minnow-menu-group>
-      </minnow-menu-button>
+        <gs-menu-group label="Sort by">
+          <gs-menu-item type="radio">Name</gs-menu-item>
+        </gs-menu-group>
+      </gs-menu-button>
     `);
-    const item = el.querySelector('minnow-menu-item')!;
-    const group = el.querySelector('minnow-menu-group')!;
+    const item = el.querySelector('gs-menu-item')!;
+    const group = el.querySelector('gs-menu-group')!;
 
-    await expect(customElements.get('minnow-menu-button') === MinnowMenuButton).to.equal(true);
-    await expect(customElements.get('minnow-menu-item') === MinnowMenuItem).to.equal(true);
-    await expect(customElements.get('minnow-menu-group') === MinnowMenuGroup).to.equal(true);
+    await expect(customElements.get('gs-menu-button') === GsMenuButton).to.equal(true);
+    await expect(customElements.get('gs-menu-item') === GsMenuItem).to.equal(true);
+    await expect(customElements.get('gs-menu-group') === GsMenuGroup).to.equal(true);
     for (const host of [el, item, group]) await expect(host.shadowRoot !== null).to.equal(true);
 
     await expect(el.open).to.equal(false);
@@ -87,12 +87,12 @@ describe('minnow-menu-button (scaffold)', () => {
   });
 
   it('reads and reflects attributes', async () => {
-    const el = await fixture<MinnowMenuButton>(html`
-      <minnow-menu-button disabled label="More actions">
-        <minnow-menu-item type="checkbox" checked disabled value="wrap">Wrap</minnow-menu-item>
-      </minnow-menu-button>
+    const el = await fixture<GsMenuButton>(html`
+      <gs-menu-button disabled label="More actions">
+        <gs-menu-item type="checkbox" checked disabled value="wrap">Wrap</gs-menu-item>
+      </gs-menu-button>
     `);
-    const item = el.querySelector('minnow-menu-item')!;
+    const item = el.querySelector('gs-menu-item')!;
     await expect(el.disabled).to.equal(true);
     await expect(el.label).to.equal('More actions');
     await expect([item.type, item.checked, item.disabled, item.value].join()).to.equal(
@@ -110,7 +110,7 @@ describe('minnow-menu-button (scaffold)', () => {
   });
 });
 
-describe('minnow-menu-button semantics', () => {
+describe('gs-menu-button semantics', () => {
   it('renders a native button that has a menu popup, named by its slotted text', async () => {
     const { el } = await menuFixture();
     const button = part(el, 'base')!;
@@ -147,7 +147,7 @@ describe('minnow-menu-button semantics', () => {
   it('shows the menu while open, with aria-expanded; code changes fire no events', async () => {
     const { el } = await menuFixture();
     const events: string[] = [];
-    for (const t of ['minnow-before-open', 'minnow-open', 'minnow-before-close', 'minnow-close']) {
+    for (const t of ['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close']) {
       el.addEventListener(t, () => events.push(t));
     }
     const menu = part(el, 'menu')!;
@@ -232,8 +232,8 @@ describe('minnow-menu-button semantics', () => {
     const { items } = await menuFixture(
       '',
       `<span slot="button">Edit</span>
-       <minnow-menu-item>Rename<span slot="end">Ctrl+R</span></minnow-menu-item>
-       <minnow-menu-item keyshortcuts="Control+S">Save<span slot="end">Ctrl+S</span></minnow-menu-item>`,
+       <gs-menu-item>Rename<span slot="end">Ctrl+R</span></gs-menu-item>
+       <gs-menu-item keyshortcuts="Control+S">Save<span slot="end">Ctrl+S</span></gs-menu-item>`,
     );
     const end = items[0].shadowRoot!.querySelector('[part="end"]')!;
     await expect(end.getAttribute('aria-hidden')).to.equal('true');
@@ -247,7 +247,7 @@ describe('minnow-menu-button semantics', () => {
 
   it('gives groups the group role, named by label, with a hidden visible heading', async () => {
     const { el } = await menuFixture();
-    const group = el.querySelector('minnow-menu-group')!;
+    const group = el.querySelector('gs-menu-group')!;
     await expect(internalsOf(group).role).to.equal('group');
     await expect(internalsOf(group).ariaLabel).to.equal('Sort by');
     const label = group.shadowRoot!.querySelector('[part="label"]')!;
@@ -261,13 +261,13 @@ describe('minnow-menu-button semantics', () => {
 
   it('puts nothing on any host (CLAUDE.md 3.3)', async () => {
     const { el, items } = await menuFixture('open');
-    for (const host of [el, ...items, el.querySelector('minnow-menu-group')!]) {
+    for (const host of [el, ...items, el.querySelector('gs-menu-group')!]) {
       await expect(hostAria(host)).to.equal('');
     }
   });
 });
 
-describe('minnow-menu-button axe', () => {
+describe('gs-menu-button axe', () => {
   it('passes closed, open, with an icon-only label, and disabled', async () => {
     for (const attrs of ['', 'open', 'open label="More actions"', 'disabled']) {
       const { wrapper, el } = await menuFixture(attrs);
@@ -287,19 +287,17 @@ function focused(): string {
 }
 
 /** Records open, close, click, and select events on a menu button, in order. */
-function record(el: MinnowMenuButton): string[] {
+function record(el: GsMenuButton): string[] {
   const log: string[] = [];
-  for (const t of ['minnow-before-open', 'minnow-open', 'minnow-before-close', 'minnow-close']) {
-    el.addEventListener(t, (e) =>
-      log.push(`${t.replace('minnow-', '')}${e.cancelable ? '?' : ''}`),
-    );
+  for (const t of ['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close']) {
+    el.addEventListener(t, (e) => log.push(`${t.replace('gs-', '')}${e.cancelable ? '?' : ''}`));
   }
   el.addEventListener('click', (e) => {
-    const item = (e.target as Element).closest('minnow-menu-item');
+    const item = (e.target as Element).closest('gs-menu-item');
     if (item) log.push(`click:${item.id}`);
   });
-  el.addEventListener('minnow-select', (e) => {
-    const d = (e as unknown as CustomEvent<MinnowMenuSelectEventDetail>).detail;
+  el.addEventListener('gs-select', (e) => {
+    const d = (e as unknown as CustomEvent<GsMenuSelectEventDetail>).detail;
     log.push(`select:${d.value}:${String(d.checked)}`);
   });
   return log;
@@ -307,33 +305,33 @@ function record(el: MinnowMenuButton): string[] {
 
 const KEY_MENU = `
   <span slot="button">Actions</span>
-  <minnow-menu-item id="rename" value="rename">Rename<span slot="end">R</span></minnow-menu-item>
-  <minnow-menu-item id="share" value="share" disabled>Share</minnow-menu-item>
+  <gs-menu-item id="rename" value="rename">Rename<span slot="end">R</span></gs-menu-item>
+  <gs-menu-item id="share" value="share" disabled>Share</gs-menu-item>
   <hr />
-  <minnow-menu-item id="wrap" type="checkbox" value="wrap">Word wrap</minnow-menu-item>
-  <minnow-menu-group label="Sort by">
-    <minnow-menu-item id="name" type="radio" checked value="name">Name</minnow-menu-item>
-    <minnow-menu-item id="date" type="radio" value="date">Date</minnow-menu-item>
-  </minnow-menu-group>
-  <minnow-menu-item id="delete" value="delete">Delete</minnow-menu-item>`;
+  <gs-menu-item id="wrap" type="checkbox" value="wrap">Word wrap</gs-menu-item>
+  <gs-menu-group label="Sort by">
+    <gs-menu-item id="name" type="radio" checked value="name">Name</gs-menu-item>
+    <gs-menu-item id="date" type="radio" value="date">Date</gs-menu-item>
+  </gs-menu-group>
+  <gs-menu-item id="delete" value="delete">Delete</gs-menu-item>`;
 
 async function keyFixture(attrs = '', items = KEY_MENU) {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = `<input id="before" aria-label="Before" />
-    <minnow-menu-button id="mb" ${attrs}>${items}</minnow-menu-button>
+    <gs-menu-button id="mb" ${attrs}>${items}</gs-menu-button>
     <input id="after" aria-label="After" />`;
-  const el = wrapper.querySelector('minnow-menu-button')!;
+  const el = wrapper.querySelector('gs-menu-button')!;
   await settle(el);
   return { wrapper, el, log: record(el) };
 }
 
 /** Focuses the menu button's inner button (WebKit leaves buttons out of the Tab order). */
-async function focusButton(el: MinnowMenuButton): Promise<void> {
+async function focusButton(el: GsMenuButton): Promise<void> {
   el.focus();
   await el.updateComplete;
 }
 
-describe('minnow-menu-button keyboard: the button', () => {
+describe('gs-menu-button keyboard: the button', () => {
   for (const key of ['Enter', ' ']) {
     it(`${key === ' ' ? 'Space' : key} opens the menu and focuses the first item`, async () => {
       const { el, log } = await keyFixture();
@@ -361,9 +359,9 @@ describe('minnow-menu-button keyboard: the button', () => {
     await expect(focused()).to.equal('delete');
   });
 
-  it('a canceled minnow-before-open keeps it closed, with focus on the button', async () => {
+  it('a canceled gs-before-open keeps it closed, with focus on the button', async () => {
     const { el } = await keyFixture();
-    el.addEventListener('minnow-before-open', (e) => e.preventDefault());
+    el.addEventListener('gs-before-open', (e) => e.preventDefault());
     await focusButton(el);
     await sendKeys({ press: 'Enter' });
     await settle(el);
@@ -394,7 +392,7 @@ describe('minnow-menu-button keyboard: the button', () => {
   });
 });
 
-describe('minnow-menu-button keyboard: the menu', () => {
+describe('gs-menu-button keyboard: the menu', () => {
   async function openOn(attrs = '', items = KEY_MENU) {
     const f = await keyFixture(attrs, items);
     await focusButton(f.el);
@@ -436,7 +434,7 @@ describe('minnow-menu-button keyboard: the menu', () => {
     await expect(focused()).to.equal('wrap');
   });
 
-  it('Enter activates an item: closes, focuses the button, then click and minnow-select', async () => {
+  it('Enter activates an item: closes, focuses the button, then click and gs-select', async () => {
     const { el, log } = await openOn();
     await sendKeys({ press: 'Enter' });
     await settle(el);
@@ -451,14 +449,14 @@ describe('minnow-menu-button keyboard: the menu', () => {
     await sendKeys({ press: 'ArrowDown' });
     await sendKeys({ press: 'Enter' });
     await settle(el);
-    await expect(el.querySelector<MinnowMenuItem>('#wrap')!.checked).to.equal(true);
+    await expect(el.querySelector<GsMenuItem>('#wrap')!.checked).to.equal(true);
     await expect(el.open).to.equal(false);
     await expect(log.join()).to.equal('before-close,close,click:wrap,select:wrap:true');
   });
 
   it('Space toggles a checkbox item and checks a radio item without closing', async () => {
     const { el, log } = await openOn();
-    const item = (id: string) => el.querySelector<MinnowMenuItem>(`#${id}`)!;
+    const item = (id: string) => el.querySelector<GsMenuItem>(`#${id}`)!;
     await sendKeys({ press: 'ArrowDown' });
     await sendKeys({ press: 'ArrowDown' });
     await sendKeys({ press: 'Space' });
@@ -512,9 +510,9 @@ describe('minnow-menu-button keyboard: the menu', () => {
     await expect(log.join()).to.equal('before-close?,close');
   });
 
-  it('a canceled minnow-before-close keeps it open on Escape', async () => {
+  it('a canceled gs-before-close keeps it open on Escape', async () => {
     const { el } = await openOn();
-    el.addEventListener('minnow-before-close', (e) => e.preventDefault());
+    el.addEventListener('gs-before-close', (e) => e.preventDefault());
     await sendKeys({ press: 'Escape' });
     await settle(el);
     await expect(el.open).to.equal(true);
@@ -523,7 +521,7 @@ describe('minnow-menu-button keyboard: the menu', () => {
 
   it('Tab closes (not cancelably) and moves on from the button; Shift+Tab moves back', async () => {
     const { el, log } = await openOn();
-    el.addEventListener('minnow-before-close', (e) => e.preventDefault());
+    el.addEventListener('gs-before-close', (e) => e.preventDefault());
     await sendKeys({ press: 'Tab' });
     await settle(el);
     await expect(el.open).to.equal(false);
@@ -549,7 +547,7 @@ describe('minnow-menu-button keyboard: the menu', () => {
   });
 });
 
-describe('minnow-menu-button pointer and focus rules', () => {
+describe('gs-menu-button pointer and focus rules', () => {
   async function clickOn(target: Element): Promise<void> {
     const r = target.getBoundingClientRect();
     await sendMouse({
@@ -566,7 +564,7 @@ describe('minnow-menu-button pointer and focus rules', () => {
     await clickOn(el.querySelector('#wrap')!);
     await settle(el);
     await expect(el.open).to.equal(false);
-    await expect(el.querySelector<MinnowMenuItem>('#wrap')!.checked).to.equal(true);
+    await expect(el.querySelector<GsMenuItem>('#wrap')!.checked).to.equal(true);
     await expect(log.join()).to.equal('before-close,close,click:wrap,select:wrap:true');
   });
 
@@ -574,12 +572,12 @@ describe('minnow-menu-button pointer and focus rules', () => {
     const { el } = await keyFixture(
       'open',
       `<span slot="button">View</span>
-       <minnow-menu-item id="a" type="radio" checked>List</minnow-menu-item>
-       <minnow-menu-item id="b" type="radio">Grid</minnow-menu-item>`,
+       <gs-menu-item id="a" type="radio" checked>List</gs-menu-item>
+       <gs-menu-item id="b" type="radio">Grid</gs-menu-item>`,
     );
-    el.querySelector<MinnowMenuItem>('#b')!.click();
+    el.querySelector<GsMenuItem>('#b')!.click();
     await settle(el);
-    const checked = [...el.querySelectorAll('minnow-menu-item')].map((i) => String(i.checked));
+    const checked = [...el.querySelectorAll('gs-menu-item')].map((i) => String(i.checked));
     await expect(checked.join()).to.equal('false,true');
   });
 
@@ -589,7 +587,7 @@ describe('minnow-menu-button pointer and focus rules', () => {
     await sendKeys({ press: 'ArrowDown' });
     await settle(el);
     log.length = 0;
-    el.addEventListener('minnow-before-close', (e) => e.preventDefault());
+    el.addEventListener('gs-before-close', (e) => e.preventDefault());
     await clickOn(wrapper.querySelector('#after')!);
     await settle(el);
     await expect(el.open).to.equal(false);
@@ -602,9 +600,7 @@ describe('minnow-menu-button pointer and focus rules', () => {
     await focusButton(el);
     await sendKeys({ press: 'ArrowDown' });
     await settle(el);
-    await clickOn(
-      el.querySelector('minnow-menu-group')!.shadowRoot!.querySelector('[part="label"]')!,
-    );
+    await clickOn(el.querySelector('gs-menu-group')!.shadowRoot!.querySelector('[part="label"]')!);
     await settle(el);
     await expect(el.open).to.equal(true);
     await expect(focused()).to.equal('rename');
@@ -626,9 +622,9 @@ describe('minnow-menu-button pointer and focus rules', () => {
     const { wrapper, el } = await keyFixture();
     wrapper.insertAdjacentHTML(
       'beforeend',
-      '<minnow-dialog label="Confirm"><button id="ok">OK</button></minnow-dialog>',
+      '<gs-dialog label="Confirm"><button id="ok">OK</button></gs-dialog>',
     );
-    const dialog = wrapper.querySelector('minnow-dialog')!;
+    const dialog = wrapper.querySelector('gs-dialog')!;
     await dialog.updateComplete;
     el.querySelector('#delete')!.addEventListener('click', () => dialog.show());
     await focusButton(el);
@@ -647,11 +643,11 @@ describe('minnow-menu-button pointer and focus rules', () => {
 
   it('Escape inside a modal dialog closes only the menu', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-dialog label="Edit"><minnow-menu-button>
-        <span slot="button">More</span><minnow-menu-item id="x">Copy</minnow-menu-item>
-      </minnow-menu-button></minnow-dialog>`;
-    const dialog = wrapper.querySelector('minnow-dialog')!;
-    const el = wrapper.querySelector('minnow-menu-button')!;
+    wrapper.innerHTML = `<gs-dialog label="Edit"><gs-menu-button>
+        <span slot="button">More</span><gs-menu-item id="x">Copy</gs-menu-item>
+      </gs-menu-button></gs-dialog>`;
+    const dialog = wrapper.querySelector('gs-dialog')!;
+    const el = wrapper.querySelector('gs-menu-button')!;
     dialog.show();
     await dialog.updateComplete;
     await settle(el);
@@ -668,7 +664,7 @@ describe('minnow-menu-button pointer and focus rules', () => {
   });
 });
 
-describe('minnow-menu-button styling', () => {
+describe('gs-menu-button styling', () => {
   before(async () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -679,14 +675,14 @@ describe('minnow-menu-button styling', () => {
     const still = document.createElement('style');
     still.id = 'menu-still';
     still.textContent =
-      ':root { --minnow-motion-duration-short: 0s; --minnow-motion-duration-medium: 0s; }';
+      ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
     document.head.append(still);
   });
 
   after(() => document.getElementById('menu-still')?.remove());
 
   afterEach(async () => {
-    for (const m of document.querySelectorAll('minnow-menu-button')) m.hide();
+    for (const m of document.querySelectorAll('gs-menu-button')) m.hide();
     document.documentElement.removeAttribute('dir');
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
       () => undefined,
@@ -728,17 +724,16 @@ describe('minnow-menu-button styling', () => {
     return f;
   }
 
-  const itemById = (el: MinnowMenuButton, id: string) =>
-    el.querySelector<MinnowMenuItem>(`#${id}`)!;
+  const itemById = (el: GsMenuButton, id: string) => el.querySelector<GsMenuItem>(`#${id}`)!;
 
-  it('styles the button with Button styles and tokens, like minnow-button', async () => {
+  it('styles the button with Button styles and tokens, like gs-button', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-button>Plain</minnow-button>
-      <minnow-menu-button><span slot="button">Menu</span><minnow-menu-item>A</minnow-menu-item></minnow-menu-button>
-      <minnow-menu-button style="--minnow-button-bg: rgb(0, 128, 0)"><span slot="button">Green</span></minnow-menu-button>`;
+    wrapper.innerHTML = `<gs-button>Plain</gs-button>
+      <gs-menu-button><span slot="button">Menu</span><gs-menu-item>A</gs-menu-item></gs-menu-button>
+      <gs-menu-button style="--gs-button-bg: rgb(0, 128, 0)"><span slot="button">Green</span></gs-menu-button>`;
     const [plain, menu, green] = [...wrapper.children] as HTMLElement[];
-    await (menu as MinnowMenuButton).updateComplete;
-    await (green as MinnowMenuButton).updateComplete;
+    await (menu as GsMenuButton).updateComplete;
+    await (green as GsMenuButton).updateComplete;
     const cs = (el: HTMLElement) => getComputedStyle(part(el, 'base')!);
     await expect(
       ['backgroundColor', 'color', 'borderRadius', 'paddingInlineStart', 'minBlockSize'].map(
@@ -749,10 +744,10 @@ describe('minnow-menu-button styling', () => {
     await expect(cs(green).backgroundColor).to.equal('rgb(0, 128, 0)');
   });
 
-  it('the menu has no shadow by default; --minnow-menu-shadow adds one', async () => {
+  it('the menu has no shadow by default; --gs-menu-shadow adds one', async () => {
     const { el } = await openStyled();
     await expect(getComputedStyle(part(el, 'menu')!).boxShadow).to.equal('none');
-    el.style.setProperty('--minnow-menu-shadow', '0 1px 0 rgb(1, 2, 3)');
+    el.style.setProperty('--gs-menu-shadow', '0 1px 0 rgb(1, 2, 3)');
     await expect(getComputedStyle(part(el, 'menu')!).boxShadow).to.equal(
       'rgb(1, 2, 3) 0px 1px 0px 0px',
     );
@@ -767,7 +762,7 @@ describe('minnow-menu-button styling', () => {
   });
 
   it('draws the menu on the surface below the button, at least as wide; tokens win', async () => {
-    const { el } = await openStyled('style="--minnow-menu-bg: rgb(250, 240, 230)"');
+    const { el } = await openStyled('style="--gs-menu-bg: rgb(250, 240, 230)"');
     const menu = part(el, 'menu')!;
     const [b, m] = [part(el, 'base')!.getBoundingClientRect(), menu.getBoundingClientRect()];
     await expect(getComputedStyle(menu).backgroundColor).to.equal('rgb(250, 240, 230)');
@@ -780,7 +775,7 @@ describe('minnow-menu-button styling', () => {
 
   it('item text has 4.5:1 or more, normal and focused, in light and dark', async () => {
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-minnow-theme', theme);
+      document.documentElement.setAttribute('data-gs-theme', theme);
       try {
         const { el } = await openStyled();
         const bg = getComputedStyle(part(el, 'menu')!).backgroundColor;
@@ -793,7 +788,7 @@ describe('minnow-menu-button styling', () => {
         el.hide();
         await settle(el);
       } finally {
-        document.documentElement.removeAttribute('data-minnow-theme');
+        document.documentElement.removeAttribute('data-gs-theme');
       }
     }
   });
@@ -802,8 +797,8 @@ describe('minnow-menu-button styling', () => {
     const { el } = await openStyled();
     const item = itemById(el, 'rename');
     const cs = getComputedStyle(item);
-    await expect(cs.backgroundColor).to.equal(resolve('var(--minnow-color-action-bg)'));
-    await expect(cs.color).to.equal(resolve('var(--minnow-color-action-fg)'));
+    await expect(cs.backgroundColor).to.equal(resolve('var(--gs-color-action-bg)'));
+    await expect(cs.color).to.equal(resolve('var(--gs-color-action-fg)'));
     const menuBg = getComputedStyle(part(el, 'menu')!).backgroundColor;
     await expect(contrast(cs.backgroundColor, menuBg) >= 3).to.equal(true);
     await expect(contrast(cs.color, cs.backgroundColor) >= 4.5).to.equal(true);
@@ -816,29 +811,25 @@ describe('minnow-menu-button styling', () => {
   it('dims a disabled item, also when focused', async () => {
     const { el } = await openStyled();
     await sendKeys({ press: 'ArrowDown' });
-    const disabled = resolve('var(--minnow-color-disabled-fg)');
+    const disabled = resolve('var(--gs-color-disabled-fg)');
     const share = getComputedStyle(itemById(el, 'share'));
     await expect(share.color).to.equal(disabled);
     // Focused, it shows a ring in the focus color instead of the highlight.
     await expect(share.outlineStyle).to.equal('solid');
-    await expect(share.outlineColor).to.equal(resolve('var(--minnow-focus-ring-color)'));
-    await expect(share.backgroundColor).to.not.equal(resolve('var(--minnow-color-action-bg)'));
+    await expect(share.outlineColor).to.equal(resolve('var(--gs-focus-ring-color)'));
+    await expect(share.backgroundColor).to.not.equal(resolve('var(--gs-color-action-bg)'));
   });
 
   it('gives items a 24px target, a separator line, and a subtle group heading', async () => {
     const { el } = await openStyled();
-    for (const item of el.querySelectorAll('minnow-menu-item')) {
+    for (const item of el.querySelectorAll('gs-menu-item')) {
       await expect(item.getBoundingClientRect().height >= 24).to.equal(true);
     }
     const hr = getComputedStyle(el.querySelector('hr')!);
     await expect(hr.borderTopStyle).to.equal('solid');
-    await expect(hr.borderTopColor).to.equal(resolve('var(--minnow-color-border-subtle)'));
-    const label = el
-      .querySelector('minnow-menu-group')!
-      .shadowRoot!.querySelector('[part="label"]')!;
-    await expect(getComputedStyle(label).color).to.equal(
-      resolve('var(--minnow-color-text-subtle)'),
-    );
+    await expect(hr.borderTopColor).to.equal(resolve('var(--gs-color-border-subtle)'));
+    const label = el.querySelector('gs-menu-group')!.shadowRoot!.querySelector('[part="label"]')!;
+    await expect(getComputedStyle(label).color).to.equal(resolve('var(--gs-color-text-subtle)'));
   });
 
   it('aligns checkbox and radio labels and puts the end hint at the inline end', async () => {
@@ -858,7 +849,7 @@ describe('minnow-menu-button styling', () => {
   it('defaults to the space available, not the 20rem popup token; the token caps it', async () => {
     const many = Array.from(
       { length: 16 },
-      (_, i) => `<minnow-menu-item>Item ${i}</minnow-menu-item>`,
+      (_, i) => `<gs-menu-item>Item ${i}</gs-menu-item>`,
     ).join('');
     const { el } = await openStyled('', `<span slot="button">Many</span>${many}`);
     const menu = part(el, 'menu')!;
@@ -866,7 +857,7 @@ describe('minnow-menu-button styling', () => {
     const borders = menu.offsetHeight - menu.clientHeight;
     const fits = menu.scrollHeight + borders <= innerHeight - menu.getBoundingClientRect().top;
     if (fits) await expect(menu.scrollHeight - menu.clientHeight <= 1).to.equal(true);
-    el.style.setProperty('--minnow-menu-max-block-size', '6rem');
+    el.style.setProperty('--gs-menu-max-block-size', '6rem');
     await new Promise((r) => requestAnimationFrame(r));
     await expect(menu.clientHeight < menu.scrollHeight).to.equal(true);
   });
@@ -895,7 +886,7 @@ describe('minnow-menu-button styling', () => {
       const still = document.createElement('style');
       still.id = 'menu-still';
       still.textContent =
-        ':root { --minnow-motion-duration-short: 0s; --minnow-motion-duration-medium: 0s; }';
+        ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
       document.head.append(still);
     }
   });
@@ -923,9 +914,9 @@ describe('minnow-menu-button styling', () => {
   });
 
   // Decision O: Button's appearance attributes, as real properties.
-  const baseStyle = (el: MinnowMenuButton) => getComputedStyle(part(el, 'base')!);
+  const baseStyle = (el: GsMenuButton) => getComputedStyle(part(el, 'base')!);
 
-  it('variant: the same tones as <minnow-button>, 4.5:1 text; the menu looks the same in each', async () => {
+  it('variant: the same tones as <gs-button>, 4.5:1 text; the menu looks the same in each', async () => {
     const { el } = await menuFixture();
     await expect([el.variant, el.getAttribute('variant')].join()).to.equal('default,');
     const menuBg = getComputedStyle(part(el, 'menu')!).backgroundColor;
@@ -937,12 +928,12 @@ describe('minnow-menu-button styling', () => {
       ['warning', 'warning-solid'],
       ['danger', 'danger-solid'],
     ]) {
-      el.variant = variant as MinnowMenuButton['variant'];
+      el.variant = variant as GsMenuButton['variant'];
       await el.updateComplete;
       const s = baseStyle(el);
       seen.push(
-        `${variant} ${s.backgroundColor === resolve(`var(--minnow-color-${token}-bg)`)} ${
-          s.color === resolve(`var(--minnow-color-${token}-fg)`)
+        `${variant} ${s.backgroundColor === resolve(`var(--gs-color-${token}-bg)`)} ${
+          s.color === resolve(`var(--gs-color-${token}-fg)`)
         } ${contrast(s.color, s.backgroundColor) >= 4.5} ${
           getComputedStyle(part(el, 'menu')!).backgroundColor === menuBg
         }`,
@@ -958,23 +949,23 @@ describe('minnow-menu-button styling', () => {
   });
 
   it('variant: component tokens still win; an unknown value shows default and warns', async () => {
-    const { el } = await menuFixture('variant="danger" style="--minnow-button-bg: rgb(1, 2, 3)"');
+    const { el } = await menuFixture('variant="danger" style="--gs-button-bg: rgb(1, 2, 3)"');
     await expect(baseStyle(el).backgroundColor).to.equal('rgb(1, 2, 3)');
     const warn = console.warn;
     const warnings: string[] = [];
     console.warn = (m: string) => warnings.push(String(m));
     try {
       el.setAttribute('variant', 'loud-menu');
-      el.style.removeProperty('--minnow-button-bg');
+      el.style.removeProperty('--gs-button-bg');
       await el.updateComplete;
     } finally {
       console.warn = warn;
     }
     await expect(el.variant).to.equal('default');
     await expect(baseStyle(el).backgroundColor).to.equal(
-      resolve('var(--minnow-color-neutral-solid-bg)'),
+      resolve('var(--gs-color-neutral-solid-bg)'),
     );
-    await expect(warnings.every((w) => w.includes('minnow-menu-button'))).to.equal(true);
+    await expect(warnings.every((w) => w.includes('gs-menu-button'))).to.equal(true);
   });
 
   it("writes no default variant, size, or item type onto the hosts; keeps an author's value", async () => {
@@ -999,7 +990,7 @@ describe('minnow-menu-button styling', () => {
 
   it('size: block size, padding, text, and chevron per step; aliases match; items keep their size', async () => {
     const { el } = await menuFixture('open');
-    const item = el.querySelector('minnow-menu-item')!;
+    const item = el.querySelector('gs-menu-item')!;
     const itemHeight = item.getBoundingClientRect().height;
     const measure = async (size: string) => {
       el.setAttribute('size', size);
@@ -1035,11 +1026,10 @@ describe('minnow-menu-button styling', () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div style="line-height: 2"></div>`);
     wrapper.innerHTML = ['xs', 's', 'm', 'l', 'xl']
       .map(
-        (size) =>
-          `<minnow-menu-button size="${size}"><span slot="button">Sort</span></minnow-menu-button>`,
+        (size) => `<gs-menu-button size="${size}"><span slot="button">Sort</span></gs-menu-button>`,
       )
       .join('');
-    const buttons = [...wrapper.querySelectorAll('minnow-menu-button')];
+    const buttons = [...wrapper.querySelectorAll('gs-menu-button')];
     await Promise.all(buttons.map((b) => b.updateComplete));
     await expect(buttons.map((b) => part(b, 'base')!.getBoundingClientRect().height)).to.deep.equal(
       [24, 32, 40, 48, 56],
@@ -1049,7 +1039,7 @@ describe('minnow-menu-button styling', () => {
   it('size: xs keeps the 24px target, icon-only too; an unknown value shows m', async () => {
     const { el } = await menuFixture(
       'size="xs" label="More"',
-      '<svg slot="button" aria-hidden="true" width="12" height="12"></svg><minnow-menu-item>Copy</minnow-menu-item>',
+      '<svg slot="button" aria-hidden="true" width="12" height="12"></svg><gs-menu-item>Copy</gs-menu-item>',
     );
     const rect = part(el, 'base')!.getBoundingClientRect();
     await expect(rect.width >= 24 && rect.height >= 24).to.equal(true);
@@ -1065,7 +1055,7 @@ describe('minnow-menu-button styling', () => {
   });
 
   it('pill: fully rounded ends, over the radius token; reflects; the menu keeps its corners', async () => {
-    const { el } = await menuFixture('style="--minnow-button-radius: 2px"');
+    const { el } = await menuFixture('style="--gs-button-radius: 2px"');
     await expect(baseStyle(el).borderTopLeftRadius).to.equal('2px');
     const menuRadius = getComputedStyle(part(el, 'menu')!).borderTopLeftRadius;
     el.pill = true;
@@ -1076,7 +1066,7 @@ describe('minnow-menu-button styling', () => {
   });
 });
 
-describe('minnow-menu-button properties, events, and edge cases', () => {
+describe('gs-menu-button properties, events, and edge cases', () => {
   it('toggle() and toggle(force) open and close silently, without moving focus', async () => {
     const { el, log } = await keyFixture();
     await focusButton(el);
@@ -1103,16 +1093,10 @@ describe('minnow-menu-button properties, events, and edge cases', () => {
     await expect(log.join()).to.equal('before-close?,close');
   });
 
-  it('open and close events bubble and are composed; minnow-select is not cancelable', async () => {
+  it('open and close events bubble and are composed; gs-select is not cancelable', async () => {
     const { wrapper, el } = await keyFixture();
     const seen: string[] = [];
-    for (const t of [
-      'minnow-before-open',
-      'minnow-open',
-      'minnow-before-close',
-      'minnow-close',
-      'minnow-select',
-    ]) {
+    for (const t of ['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close', 'gs-select']) {
       wrapper.addEventListener(t, (e) =>
         seen.push(`${t}:${String(e.bubbles && e.composed)}:${String(e.cancelable)}`),
       );
@@ -1128,27 +1112,27 @@ describe('minnow-menu-button properties, events, and edge cases', () => {
     await settle(el);
     await expect(seen.join(' ')).to.equal(
       [
-        'minnow-before-open:true:true',
-        'minnow-open:true:false',
-        'minnow-before-close:true:true',
-        'minnow-close:true:false',
-        'minnow-before-open:true:true',
-        'minnow-open:true:false',
-        'minnow-before-close:true:false',
-        'minnow-close:true:false',
-        'minnow-select:true:false',
+        'gs-before-open:true:true',
+        'gs-open:true:false',
+        'gs-before-close:true:true',
+        'gs-close:true:false',
+        'gs-before-open:true:true',
+        'gs-open:true:false',
+        'gs-before-close:true:false',
+        'gs-close:true:false',
+        'gs-select:true:false',
       ].join(' '),
     );
   });
 
-  it('minnow-select names the item; a plain item reports checked false and an empty value by default', async () => {
+  it('gs-select names the item; a plain item reports checked false and an empty value by default', async () => {
     const { el } = await keyFixture(
       '',
-      `<span slot="button">Go</span><minnow-menu-item id="plain">Plain</minnow-menu-item>`,
+      `<span slot="button">Go</span><gs-menu-item id="plain">Plain</gs-menu-item>`,
     );
     const details: string[] = [];
-    el.addEventListener('minnow-select', (e) => {
-      const d = (e as unknown as CustomEvent<MinnowMenuSelectEventDetail>).detail;
+    el.addEventListener('gs-select', (e) => {
+      const d = (e as unknown as CustomEvent<GsMenuSelectEventDetail>).detail;
       details.push(`${d.item.id}:${JSON.stringify(d.value)}:${String(d.checked)}`);
     });
     await focusButton(el);
@@ -1159,9 +1143,9 @@ describe('minnow-menu-button properties, events, and edge cases', () => {
     await expect(details.join()).to.equal('plain:"":false');
   });
 
-  it('a stopped item click still chooses, just after it, so checked and minnow-select agree (decision N)', async () => {
+  it('a stopped item click still chooses, just after it, so checked and gs-select agree (decision N)', async () => {
     const { el, log } = await keyFixture('open');
-    const wrap = el.querySelector<MinnowMenuItem>('#wrap')!;
+    const wrap = el.querySelector<GsMenuItem>('#wrap')!;
     wrap.addEventListener('click', (e) => e.stopPropagation());
     wrap.click();
     await expect(
@@ -1178,8 +1162,8 @@ describe('minnow-menu-button properties, events, and edge cases', () => {
   for (const where of ['item', 'ancestor'] as const) {
     it(`preventDefault() on an item's click (${where}) chooses nothing; the menu still closes (decision N)`, async () => {
       const { wrapper, el, log } = await keyFixture('open');
-      const wrap = el.querySelector<MinnowMenuItem>('#wrap')!;
-      const date = el.querySelector<MinnowMenuItem>('#date')!;
+      const wrap = el.querySelector<GsMenuItem>('#wrap')!;
+      const date = el.querySelector<GsMenuItem>('#date')!;
       (where === 'item' ? el : wrapper).addEventListener('click', (e) => e.preventDefault());
       wrap.click();
       await settle(el);
@@ -1189,19 +1173,19 @@ describe('minnow-menu-button properties, events, and edge cases', () => {
       date.click();
       await settle(el);
       await new Promise((r) => setTimeout(r));
-      const names = el.querySelector<MinnowMenuItem>('#name')!;
+      const names = el.querySelector<GsMenuItem>('#name')!;
       await expect(
         `${String(wrap.checked)} ${String(date.checked)} ${String(names.checked)} ${String(log.some((l) => l.startsWith('select')))}`,
       ).to.equal('false false true false');
     });
   }
 
-  it('page click listeners on an item read checked before it changes; minnow-select after', async () => {
+  it('page click listeners on an item read checked before it changes; gs-select after', async () => {
     const { el } = await keyFixture('open');
-    const wrap = el.querySelector<MinnowMenuItem>('#wrap')!;
+    const wrap = el.querySelector<GsMenuItem>('#wrap')!;
     const seen: string[] = [];
     wrap.addEventListener('click', () => seen.push(`click:${String(wrap.checked)}`));
-    el.addEventListener('minnow-select', () => seen.push(`select:${String(wrap.checked)}`));
+    el.addEventListener('gs-select', () => seen.push(`select:${String(wrap.checked)}`));
     wrap.click();
     await expect(seen.join()).to.equal('click:false,select:true');
   });
@@ -1245,8 +1229,8 @@ describe('minnow-menu-button properties, events, and edge cases', () => {
     const wrapper = await fixture<HTMLFieldSetElement>(
       html`<fieldset disabled><button id="native">N</button></fieldset>`,
     );
-    wrapper.insertAdjacentHTML('beforeend', `<minnow-menu-button>${KEY_MENU}</minnow-menu-button>`);
-    const el = wrapper.querySelector('minnow-menu-button')!;
+    wrapper.insertAdjacentHTML('beforeend', `<gs-menu-button>${KEY_MENU}</gs-menu-button>`);
+    const el = wrapper.querySelector('gs-menu-button')!;
     await settle(el);
     const base = part(el, 'base') as HTMLButtonElement;
     const native = wrapper.querySelector<HTMLButtonElement>('#native')!;
@@ -1268,8 +1252,8 @@ describe('minnow-menu-button properties, events, and edge cases', () => {
 
   it('in a form it submits nothing and appears in form.elements, as a native button', async () => {
     const form = await fixture<HTMLFormElement>(html`<form><input name="q" value="x" /></form>`);
-    form.insertAdjacentHTML('beforeend', `<minnow-menu-button>${KEY_MENU}</minnow-menu-button>`);
-    const el = form.querySelector('minnow-menu-button')!;
+    form.insertAdjacentHTML('beforeend', `<gs-menu-button>${KEY_MENU}</gs-menu-button>`);
+    const el = form.querySelector('gs-menu-button')!;
     await settle(el);
     await expect(el.form === form).to.equal(true);
     await expect([...new FormData(form).keys()].join()).to.equal('q');
@@ -1281,7 +1265,7 @@ describe('minnow-menu-button properties, events, and edge cases', () => {
     await sendKeys({ press: 'ArrowDown' });
     await settle(el);
     log.length = 0;
-    el.addEventListener('minnow-before-close', (e) => e.preventDefault());
+    el.addEventListener('gs-before-close', (e) => e.preventDefault());
     wrapper.querySelector<HTMLInputElement>('#after')!.focus();
     await settle(el);
     await expect(el.open).to.equal(false);
@@ -1294,8 +1278,8 @@ describe('minnow-menu-button properties, events, and edge cases', () => {
     await focusButton(el);
     await sendKeys({ press: 'ArrowDown' });
     await settle(el);
-    el.querySelector<MinnowMenuItem>('#delete')!.hidden = true;
-    el.insertAdjacentHTML('beforeend', '<minnow-menu-item id="archive">Archive</minnow-menu-item>');
+    el.querySelector<GsMenuItem>('#delete')!.hidden = true;
+    el.insertAdjacentHTML('beforeend', '<gs-menu-item id="archive">Archive</gs-menu-item>');
     await settle(el);
     await sendKeys({ press: 'End' });
     await expect(focused()).to.equal('archive');
@@ -1315,10 +1299,10 @@ describe('minnow-menu-button properties, events, and edge cases', () => {
 
   it('checking a radio item in code changes only that item and fires nothing', async () => {
     const { el, log } = await keyFixture();
-    el.querySelector<MinnowMenuItem>('#date')!.checked = true;
+    el.querySelector<GsMenuItem>('#date')!.checked = true;
     await settle(el);
     const checked = ['name', 'date'].map((id) =>
-      String(el.querySelector<MinnowMenuItem>(`#${id}`)!.checked),
+      String(el.querySelector<GsMenuItem>(`#${id}`)!.checked),
     );
     await expect(checked.join()).to.equal('true,true');
     await expect(log.join()).to.equal('');
@@ -1339,10 +1323,10 @@ describe('minnow-menu-button properties, events, and edge cases', () => {
   it("works inside another component's shadow root", async () => {
     const host = await fixture<HTMLDivElement>(html`<div></div>`);
     const root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = `<minnow-menu-button><span slot="button">Nested</span>
-      <minnow-menu-item id="n1">One</minnow-menu-item><minnow-menu-item id="n2">Two</minnow-menu-item>
-    </minnow-menu-button><input id="next" aria-label="Next" />`;
-    const el = root.querySelector('minnow-menu-button')!;
+    root.innerHTML = `<gs-menu-button><span slot="button">Nested</span>
+      <gs-menu-item id="n1">One</gs-menu-item><gs-menu-item id="n2">Two</gs-menu-item>
+    </gs-menu-button><input id="next" aria-label="Next" />`;
+    const el = root.querySelector('gs-menu-button')!;
     await settle(el);
     await focusButton(el);
     await sendKeys({ press: 'ArrowDown' });
@@ -1355,31 +1339,31 @@ describe('minnow-menu-button properties, events, and edge cases', () => {
     await expect([el.open, focused()].join()).to.equal('false,button');
   });
 
-  it('a minnow-tooltip on the menu button describes its button', async () => {
+  it('a gs-tooltip on the menu button describes its button', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`
       <div>
-        <minnow-menu-button id="tm" label="More actions">
-          <minnow-menu-item>Copy</minnow-menu-item>
-        </minnow-menu-button>
-        <minnow-tooltip id="tip" for="tm">More actions</minnow-tooltip>
+        <gs-menu-button id="tm" label="More actions">
+          <gs-menu-item>Copy</gs-menu-item>
+        </gs-menu-button>
+        <gs-tooltip id="tip" for="tm">More actions</gs-tooltip>
       </div>
     `);
-    const el = wrapper.querySelector('minnow-menu-button')!;
+    const el = wrapper.querySelector('gs-menu-button')!;
     await el.updateComplete;
-    await wrapper.querySelector('minnow-tooltip')!.updateComplete;
+    await wrapper.querySelector('gs-tooltip')!.updateComplete;
     const ids = (part(el, 'base')!.ariaDescribedByElements ?? []).map((e) => e.id);
     await expect(ids.join()).to.equal('tip');
   });
 });
 
-describe('minnow-menu-button axe, more variants', () => {
+describe('gs-menu-button axe, more variants', () => {
   it('passes in the dark theme, right to left, with hints and shortcuts, and inside a dialog', async () => {
     for (const attrs of [
-      'open data-minnow-theme="dark"',
+      'open data-gs-theme="dark"',
       'open dir="rtl" lang="ar"',
       'variant="primary" size="xs" pill',
       'variant="success" size="xl"',
-      'variant="warning" data-minnow-theme="dark"',
+      'variant="warning" data-gs-theme="dark"',
       'variant="danger" size="small"',
     ]) {
       const { wrapper, el } = await keyFixture(attrs);
@@ -1390,29 +1374,29 @@ describe('minnow-menu-button axe, more variants', () => {
     const hints = await keyFixture(
       'open',
       `<span slot="button">Edit</span>
-       <minnow-menu-item keyshortcuts="Control+Z">Undo<span slot="end">Ctrl+Z</span></minnow-menu-item>
-       <minnow-menu-group><minnow-menu-item type="radio" checked>Unnamed group</minnow-menu-item></minnow-menu-group>`,
+       <gs-menu-item keyshortcuts="Control+Z">Undo<span slot="end">Ctrl+Z</span></gs-menu-item>
+       <gs-menu-group><gs-menu-item type="radio" checked>Unnamed group</gs-menu-item></gs-menu-group>`,
     );
     await expect(hints.wrapper).to.be.accessible();
     hints.el.hide();
     await settle(hints.el);
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<minnow-dialog label="Edit"><minnow-menu-button open>
-        <span slot="button">More</span><minnow-menu-item>Copy</minnow-menu-item>
-      </minnow-menu-button></minnow-dialog>`;
-    const dialog = wrapper.querySelector('minnow-dialog')!;
+    wrapper.innerHTML = `<gs-dialog label="Edit"><gs-menu-button open>
+        <span slot="button">More</span><gs-menu-item>Copy</gs-menu-item>
+      </gs-menu-button></gs-dialog>`;
+    const dialog = wrapper.querySelector('gs-dialog')!;
     dialog.show();
     await dialog.updateComplete;
-    await settle(wrapper.querySelector('minnow-menu-button')!);
+    await settle(wrapper.querySelector('gs-menu-button')!);
     await expect(wrapper).to.be.accessible();
     dialog.hide();
     await dialog.updateComplete;
   });
 });
 
-describe('minnow-menu-button dry-run gaps', () => {
+describe('gs-menu-button dry-run gaps', () => {
   it('the button shows a focus ring after the menu closes from the keyboard', async () => {
-    document.documentElement.removeAttribute('data-minnow-theme');
+    document.documentElement.removeAttribute('data-gs-theme');
     const { el } = await keyFixture();
     await focusButton(el);
     await sendKeys({ press: 'ArrowDown' });
@@ -1445,14 +1429,14 @@ describe('minnow-menu-button dry-run gaps', () => {
   it('never submits an enclosing form, by click or Enter', async () => {
     const wrapper = await fixture<HTMLFormElement>(html`<form></form>`);
     wrapper.innerHTML = `<input name="q" aria-label="Query" />
-      <minnow-menu-button><span slot="button">Options</span>
-        <minnow-menu-item id="opt">Option</minnow-menu-item></minnow-menu-button>`;
+      <gs-menu-button><span slot="button">Options</span>
+        <gs-menu-item id="opt">Option</gs-menu-item></gs-menu-button>`;
     let submits = 0;
     wrapper.addEventListener('submit', (e) => {
       e.preventDefault();
       submits++;
     });
-    const el = wrapper.querySelector('minnow-menu-button')!;
+    const el = wrapper.querySelector('gs-menu-button')!;
     await settle(el);
     part(el, 'base')!.click();
     await settle(el);

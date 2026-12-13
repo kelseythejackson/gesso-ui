@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--minnow-color-text);
-        background: var(--minnow-color-surface);
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--minnow-color-border-subtle);
+        border-block-start: 1px solid var(--gs-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -67,127 +67,121 @@
         document
           .querySelector('#stage9-theme')
           .addEventListener('change', (e) =>
-            document.documentElement.setAttribute('data-minnow-theme', e.target.value),
+            document.documentElement.setAttribute('data-gs-theme', e.target.value),
           );
       </script>
       <p><input aria-label="Start here" /></p>
       <section class="stage9-example" aria-labelledby="ex-initials">
         <h2 class="stage9-label" id="ex-initials">Example: initials</h2>
-        <p class="mn-cluster">
-          <minnow-avatar label="Ana Silva"></minnow-avatar>
-          <minnow-avatar label="Bo Li"></minnow-avatar>
-          <minnow-avatar label="Kim"></minnow-avatar>
-          <minnow-avatar label="María José García" initials="MJ"></minnow-avatar>
+        <p class="gs-cluster">
+          <gs-avatar label="Ana Silva"></gs-avatar>
+          <gs-avatar label="Bo Li"></gs-avatar>
+          <gs-avatar label="Kim"></gs-avatar>
+          <gs-avatar label="María José García" initials="MJ"></gs-avatar>
         </p>
       </section>
       <section class="stage9-example" aria-labelledby="ex-photos">
         <h2 class="stage9-label" id="ex-photos">Example: photos</h2>
-        <p class="mn-cluster">
-          <minnow-avatar
+        <p class="gs-cluster">
+          <gs-avatar
             label="Ana Silva"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23cfe5da'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%231f6f52'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23c68863'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%233b2a20'/%3E%3C/svg%3E"
-          ></minnow-avatar>
-          <minnow-avatar
+          ></gs-avatar>
+          <gs-avatar
             label="Bo Li"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23dbe3f4'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%233451a1'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23f1c9a5'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%231d1d1f'/%3E%3C/svg%3E"
-          ></minnow-avatar>
+          ></gs-avatar>
         </p>
       </section>
       <section class="stage9-example" aria-labelledby="ex-when-the-photo-fails">
         <h2 class="stage9-label" id="ex-when-the-photo-fails">Example: when the photo fails</h2>
-        <p class="mn-cluster">
-          <minnow-avatar label="Ana Silva" src="https://example.invalid/ana.jpg"></minnow-avatar>
-          <minnow-avatar src="https://example.invalid/unknown.jpg"></minnow-avatar>
+        <p class="gs-cluster">
+          <gs-avatar label="Ana Silva" src="https://example.invalid/ana.jpg"></gs-avatar>
+          <gs-avatar src="https://example.invalid/unknown.jpg"></gs-avatar>
         </p>
       </section>
       <section class="stage9-example" aria-labelledby="ex-decorative-next-to-a-name">
         <h2 class="stage9-label" id="ex-decorative-next-to-a-name">
           Example: decorative next to a name
         </h2>
-        <p class="mn-cluster">
-          <minnow-avatar
+        <p class="gs-cluster">
+          <gs-avatar
             initials="AS"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23cfe5da'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%231f6f52'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23c68863'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%233b2a20'/%3E%3C/svg%3E"
-          ></minnow-avatar>
+          ></gs-avatar>
           <span>Ana Silva</span>
         </p>
       </section>
       <section class="stage9-example" aria-labelledby="ex-shapes">
         <h2 class="stage9-label" id="ex-shapes">Example: shapes</h2>
-        <p class="mn-cluster">
-          <minnow-avatar label="Design team" shape="square"></minnow-avatar>
-          <minnow-avatar
+        <p class="gs-cluster">
+          <gs-avatar label="Design team" shape="square"></gs-avatar>
+          <gs-avatar
             label="Acme Corporation"
             shape="square"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%231c43b3'/%3E%3Cpath d='M22 56l18-32 18 32z' fill='%23ffffff'/%3E%3C/svg%3E"
-          ></minnow-avatar>
+          ></gs-avatar>
         </p>
       </section>
       <section class="stage9-example" aria-labelledby="ex-sizes">
         <h2 class="stage9-label" id="ex-sizes">Example: sizes</h2>
-        <p class="mn-cluster">
-          <minnow-avatar label="Ana Silva" style="--minnow-avatar-size: 24px"></minnow-avatar>
-          <minnow-avatar label="Ana Silva" style="--minnow-avatar-size: 32px"></minnow-avatar>
-          <minnow-avatar label="Ana Silva"></minnow-avatar>
-          <minnow-avatar label="Ana Silva" style="--minnow-avatar-size: 56px"></minnow-avatar>
-          <minnow-avatar
+        <p class="gs-cluster">
+          <gs-avatar label="Ana Silva" style="--gs-avatar-size: 24px"></gs-avatar>
+          <gs-avatar label="Ana Silva" style="--gs-avatar-size: 32px"></gs-avatar>
+          <gs-avatar label="Ana Silva"></gs-avatar>
+          <gs-avatar label="Ana Silva" style="--gs-avatar-size: 56px"></gs-avatar>
+          <gs-avatar
             label="Ana Silva"
-            style="--minnow-avatar-size: 80px"
+            style="--gs-avatar-size: 80px"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23cfe5da'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%231f6f52'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23c68863'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%233b2a20'/%3E%3C/svg%3E"
-          ></minnow-avatar>
+          ></gs-avatar>
         </p>
       </section>
       <section class="stage9-example" aria-labelledby="ex-presence-and-counts">
         <h2 class="stage9-label" id="ex-presence-and-counts">Example: presence and counts</h2>
-        <p class="mn-cluster">
-          <minnow-avatar
+        <p class="gs-cluster">
+          <gs-avatar
             label="Ana Silva"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23cfe5da'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%231f6f52'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23c68863'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%233b2a20'/%3E%3C/svg%3E"
           >
-            <minnow-badge slot="badge" dot variant="success" label="Online"></minnow-badge>
-          </minnow-avatar>
-          <minnow-avatar label="Design team" shape="square">
-            <minnow-badge slot="badge" dot variant="warning" label="Away"></minnow-badge>
-          </minnow-avatar>
-          <minnow-avatar label="Bo Li" style="--minnow-avatar-size: 56px">
-            <minnow-badge
-              slot="badge"
-              variant="danger"
-              solid
-              count="125"
-              label="125 unread"
-            ></minnow-badge>
-          </minnow-avatar>
+            <gs-badge slot="badge" dot variant="success" label="Online"></gs-badge>
+          </gs-avatar>
+          <gs-avatar label="Design team" shape="square">
+            <gs-badge slot="badge" dot variant="warning" label="Away"></gs-badge>
+          </gs-avatar>
+          <gs-avatar label="Bo Li" style="--gs-avatar-size: 56px">
+            <gs-badge slot="badge" variant="danger" solid count="125" label="125 unread"></gs-badge>
+          </gs-avatar>
         </p>
       </section>
       <section class="stage9-example" aria-labelledby="ex-in-a-link-or-a-button">
         <h2 class="stage9-label" id="ex-in-a-link-or-a-button">Example: in a link or a button</h2>
-        <p class="mn-cluster">
-          <a href="#profile" class="mn-rounded--full">
-            <minnow-avatar
+        <p class="gs-cluster">
+          <a href="#profile" class="gs-rounded--full">
+            <gs-avatar
               label="Profile: Ana Silva"
               src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23cfe5da'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%231f6f52'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23c68863'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%233b2a20'/%3E%3C/svg%3E"
-            ></minnow-avatar>
+            ></gs-avatar>
           </a>
-          <minnow-button size="s">
-            <minnow-avatar
-              style="--minnow-avatar-size: 1.5em"
+          <gs-button size="s">
+            <gs-avatar
+              style="--gs-avatar-size: 1.5em"
               src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23dbe3f4'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%233451a1'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23f1c9a5'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%231d1d1f'/%3E%3C/svg%3E"
-            ></minnow-avatar>
+            ></gs-avatar>
             Bo Li
-          </minnow-button>
-          <minnow-button>
-            <minnow-avatar
+          </gs-button>
+          <gs-button>
+            <gs-avatar
               slot="start"
               label="Account: Ana Silva"
-              style="--minnow-avatar-size: 1.5em"
-            ></minnow-avatar>
-          </minnow-button>
+              style="--gs-avatar-size: 1.5em"
+            ></gs-avatar>
+          </gs-button>
         </p>
       </section>
       <section class="stage9-example" aria-labelledby="ex-your-own-icon">
         <h2 class="stage9-label" id="ex-your-own-icon">Example: your own icon</h2>
-        <minnow-avatar label="Build bot">
+        <gs-avatar label="Build bot">
           <svg
             slot="icon"
             aria-hidden="true"
@@ -200,13 +194,13 @@
             <rect x="3" y="5" width="10" height="8" rx="2" />
             <path d="M8 2.5V5M6 9h.01M10 9h.01" />
           </svg>
-        </minnow-avatar>
+        </gs-avatar>
       </section>
       <section class="stage9-example" aria-labelledby="ex-following-the-load">
         <h2 class="stage9-label" id="ex-following-the-load">Example: following the load</h2>
-        <minnow-avatar id="watched" label="Bo Li"></minnow-avatar>
-        <minnow-button id="load-photo">Load the photo</minnow-button>
-        <minnow-button id="break-photo">Load a broken photo</minnow-button>
+        <gs-avatar id="watched" label="Bo Li"></gs-avatar>
+        <gs-button id="load-photo">Load the photo</gs-button>
+        <gs-button id="break-photo">Load a broken photo</gs-button>
         <p id="load-status" role="status">Status: empty</p>
         <script>
           const avatar = document.querySelector('#watched');
@@ -237,41 +231,41 @@
             padding: 0;
           }
           .people li + li {
-            margin-inline-start: calc(-1 * var(--minnow-space-2));
+            margin-inline-start: calc(-1 * var(--gs-space-2));
           }
-          .people minnow-avatar {
-            --minnow-avatar-border-color: var(--minnow-color-surface);
-            --minnow-avatar-border-width: 2px;
+          .people gs-avatar {
+            --gs-avatar-border-color: var(--gs-color-surface);
+            --gs-avatar-border-width: 2px;
           }
         </style>
         <ul class="people" role="list" aria-label="Editors">
           <li>
-            <minnow-avatar
+            <gs-avatar
               label="Ana Silva"
               src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23cfe5da'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%231f6f52'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23c68863'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%233b2a20'/%3E%3C/svg%3E"
-            ></minnow-avatar>
+            ></gs-avatar>
           </li>
           <li>
-            <minnow-avatar
+            <gs-avatar
               label="Bo Li"
               src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23dbe3f4'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%233451a1'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23f1c9a5'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%231d1d1f'/%3E%3C/svg%3E"
-            ></minnow-avatar>
+            ></gs-avatar>
           </li>
-          <li><minnow-avatar label="Kim Park"></minnow-avatar></li>
-          <li><minnow-avatar label="3 more people" initials="+3"></minnow-avatar></li>
+          <li><gs-avatar label="Kim Park"></gs-avatar></li>
+          <li><gs-avatar label="3 more people" initials="+3"></gs-avatar></li>
         </ul>
       </section>
       <section class="stage9-example" aria-labelledby="ex-languages-and-right-to-left">
         <h2 class="stage9-label" id="ex-languages-and-right-to-left">
           Example: languages and right to left
         </h2>
-        <p class="mn-cluster">
-          <minnow-avatar lang="tr" label="ilkay ışık"></minnow-avatar>
-          <minnow-avatar lang="zh" label="李小龙"></minnow-avatar>
+        <p class="gs-cluster">
+          <gs-avatar lang="tr" label="ilkay ışık"></gs-avatar>
+          <gs-avatar lang="zh" label="李小龙"></gs-avatar>
           <span dir="rtl" lang="ar">
-            <minnow-avatar label="ليلى حسن">
-              <minnow-badge slot="badge" dot variant="success" label="متصلة"></minnow-badge>
-            </minnow-avatar>
+            <gs-avatar label="ليلى حسن">
+              <gs-badge slot="badge" dot variant="success" label="متصلة"></gs-badge>
+            </gs-avatar>
           </span>
         </p>
       </section>
@@ -279,17 +273,17 @@
         <h2 class="stage9-label" id="ex-theming-with-tokens">Example: theming with tokens</h2>
         <style>
           .avatar-green {
-            --minnow-avatar-bg: var(--minnow-color-success-bg);
-            --minnow-avatar-fg: var(--minnow-color-success-fg);
+            --gs-avatar-bg: var(--gs-color-success-bg);
+            --gs-avatar-fg: var(--gs-color-success-fg);
           }
           .avatar-blue {
-            --minnow-avatar-bg: var(--minnow-color-info-bg);
-            --minnow-avatar-fg: var(--minnow-color-info-fg);
+            --gs-avatar-bg: var(--gs-color-info-bg);
+            --gs-avatar-fg: var(--gs-color-info-fg);
           }
         </style>
-        <p class="mn-cluster">
-          <minnow-avatar class="avatar-green" label="Ana Silva"></minnow-avatar>
-          <minnow-avatar class="avatar-blue" label="Bo Li"></minnow-avatar>
+        <p class="gs-cluster">
+          <gs-avatar class="avatar-green" label="Ana Silva"></gs-avatar>
+          <gs-avatar class="avatar-blue" label="Bo Li"></gs-avatar>
         </p>
       </section>
       <p><input aria-label="End here" /></p>

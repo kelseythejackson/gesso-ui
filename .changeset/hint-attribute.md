@@ -1,5 +1,5 @@
 ---
-'minnow': minor
+'gesso': minor
 ---
 
 Input, Spinbutton, Slider, and Multi-Thumb Slider take a `hint` attribute: the hint as plain text,

@@ -1,6 +1,6 @@
 # Combobox
 
-`<minnow-combobox>` is a text field with a list of suggestions that narrows as people type. It
+`<gs-combobox>` is a text field with a list of suggestions that narrows as people type. It
 implements the [WAI-ARIA APG Combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)
 (editable, with a listbox), following its three examples:
 [list autocomplete](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/),
@@ -9,44 +9,39 @@ and [no autocomplete](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples
 Focus stays in the field while people move through the list, and screen readers follow the
 highlighted option. It takes part in forms like a native `<input>`.
 
-Options are `<minnow-option>` elements (the same as Select's and Listbox's), optionally in
-`<minnow-option-group>`s. They hold data only: the combobox draws the list itself.
+Options are `<gs-option>` elements (the same as Select's and Listbox's), optionally in
+`<gs-option-group>`s. They hold data only: the combobox draws the list itself.
 
 Specification and design decisions: [`combobox.spec.md`](./combobox.spec.md).
 
 ```html
 <!-- example: hero -->
 <form
-  class="mn-stack mn-gap--3 mn-align--stretch mn-nowrap mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-align--stretch gs-nowrap gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
   onsubmit="event.preventDefault()"
 >
   <strong>Shipping address</strong>
-  <minnow-input
+  <gs-input
     name="street"
     label="Street"
     value="14 Quay Street"
     autocomplete="address-line1"
-  ></minnow-input>
-  <minnow-input
-    name="town"
-    label="Town"
-    value="Penzance"
-    autocomplete="address-level2"
-  ></minnow-input>
-  <minnow-combobox name="country" label="Country" hint="Type to narrow the list.">
-    <minnow-option>Argentina</minnow-option>
-    <minnow-option>Australia</minnow-option>
-    <minnow-option>Brazil</minnow-option>
-    <minnow-option>Canada</minnow-option>
-    <minnow-option>Cape Verde</minnow-option>
-    <minnow-option>Cayman Islands</minnow-option>
-    <minnow-option>Côte d’Ivoire</minnow-option>
-    <minnow-option>Japan</minnow-option>
-    <minnow-option>New Zealand</minnow-option>
-    <minnow-option>United Kingdom</minnow-option>
-    <minnow-option>United States</minnow-option>
-  </minnow-combobox>
+  ></gs-input>
+  <gs-input name="town" label="Town" value="Penzance" autocomplete="address-level2"></gs-input>
+  <gs-combobox name="country" label="Country" hint="Type to narrow the list.">
+    <gs-option>Argentina</gs-option>
+    <gs-option>Australia</gs-option>
+    <gs-option>Brazil</gs-option>
+    <gs-option>Canada</gs-option>
+    <gs-option>Cape Verde</gs-option>
+    <gs-option>Cayman Islands</gs-option>
+    <gs-option>Côte d’Ivoire</gs-option>
+    <gs-option>Japan</gs-option>
+    <gs-option>New Zealand</gs-option>
+    <gs-option>United Kingdom</gs-option>
+    <gs-option>United States</gs-option>
+  </gs-combobox>
 </form>
 ```
 
@@ -55,15 +50,15 @@ Specification and design decisions: [`combobox.spec.md`](./combobox.spec.md).
 With a bundler:
 
 ```js
-import 'minnow/combobox'; // registers <minnow-combobox>, <minnow-option-group>, and <minnow-option>
+import 'gesso/combobox'; // registers <gs-combobox>, <gs-option-group>, and <gs-option>
 ```
 
 ```html
-<minnow-combobox name="state" label="State">
-  <minnow-option value="AL">Alabama</minnow-option>
-  <minnow-option value="AK">Alaska</minnow-option>
-  <minnow-option value="AZ">Arizona</minnow-option>
-</minnow-combobox>
+<gs-combobox name="state" label="State">
+  <gs-option value="AL">Alabama</gs-option>
+  <gs-option value="AK">Alaska</gs-option>
+  <gs-option value="AZ">Arizona</gs-option>
+</gs-combobox>
 ```
 
 People can type anything; the options are suggestions. Typing narrows the list to options whose
@@ -95,18 +90,18 @@ people use the arrow keys, so the typed text stays as typed unless they choose a
 
 ```html
 <!-- example: default -->
-<minnow-combobox name="country" label="Country">
-  <minnow-option>Argentina</minnow-option>
-  <minnow-option>Australia</minnow-option>
-  <minnow-option>Austria</minnow-option>
-  <minnow-option>Belgium</minnow-option>
-  <minnow-option>Brazil</minnow-option>
-  <minnow-option>Canada</minnow-option>
-  <minnow-option>Côte d’Ivoire</minnow-option>
-  <minnow-option>New Zealand</minnow-option>
-  <minnow-option>United Kingdom</minnow-option>
-  <minnow-option>United States</minnow-option>
-</minnow-combobox>
+<gs-combobox name="country" label="Country">
+  <gs-option>Argentina</gs-option>
+  <gs-option>Australia</gs-option>
+  <gs-option>Austria</gs-option>
+  <gs-option>Belgium</gs-option>
+  <gs-option>Brazil</gs-option>
+  <gs-option>Canada</gs-option>
+  <gs-option>Côte d’Ivoire</gs-option>
+  <gs-option>New Zealand</gs-option>
+  <gs-option>United Kingdom</gs-option>
+  <gs-option>United States</gs-option>
+</gs-combobox>
 ```
 
 Try "zea" (a word start), "cote" (accents ignored), or "united".
@@ -118,13 +113,13 @@ leaving the field.
 
 ```html
 <!-- example: auto-select -->
-<minnow-combobox name="language" label="Language" auto-select>
-  <minnow-option>English</minnow-option>
-  <minnow-option>Español</minnow-option>
-  <minnow-option>Français</minnow-option>
-  <minnow-option>Italiano</minnow-option>
-  <minnow-option>Português</minnow-option>
-</minnow-combobox>
+<gs-combobox name="language" label="Language" auto-select>
+  <gs-option>English</gs-option>
+  <gs-option>Español</gs-option>
+  <gs-option>Français</gs-option>
+  <gs-option>Italiano</gs-option>
+  <gs-option>Português</gs-option>
+</gs-combobox>
 ```
 
 ### Complete inline (`completion="both"`)
@@ -134,13 +129,13 @@ typing on replaces it and Enter or leaving the field accepts it. Deleting never 
 
 ```html
 <!-- example: both -->
-<minnow-combobox name="color" label="Color" completion="both">
-  <minnow-option>Amber</minnow-option>
-  <minnow-option>Aqua</minnow-option>
-  <minnow-option>Black</minnow-option>
-  <minnow-option>Blue</minnow-option>
-  <minnow-option>Brown</minnow-option>
-</minnow-combobox>
+<gs-combobox name="color" label="Color" completion="both">
+  <gs-option>Amber</gs-option>
+  <gs-option>Aqua</gs-option>
+  <gs-option>Black</gs-option>
+  <gs-option>Blue</gs-option>
+  <gs-option>Brown</gs-option>
+</gs-combobox>
 ```
 
 ### Suggestions that don't filter (`completion="none"`)
@@ -150,9 +145,9 @@ suggestions. Down Arrow or the button opens it.
 
 ```html
 <!-- example: none -->
-<div class="mn-stack mn-gap--3 mn-width--full">
+<div class="gs-stack gs-gap--3 gs-width--full">
   <h3 style="margin: 0">How can we help?</h3>
-  <minnow-combobox
+  <gs-combobox
     name="q"
     label="Search"
     hide-label
@@ -173,40 +168,40 @@ suggestions. Down Arrow or the button opens it.
       <circle cx="7" cy="7" r="4.5" />
       <path d="m10.5 10.5 3 3" />
     </svg>
-    <minnow-option-group label="Recent searches">
-      <minnow-option>reset password</minnow-option>
-      <minnow-option>change email</minnow-option>
-      <minnow-option>delete account</minnow-option>
-    </minnow-option-group>
-  </minnow-combobox>
+    <gs-option-group label="Recent searches">
+      <gs-option>reset password</gs-option>
+      <gs-option>change email</gs-option>
+      <gs-option>delete account</gs-option>
+    </gs-option-group>
+  </gs-combobox>
 </div>
 ```
 
 ### Groups and disabled options
 
-Group options under a visible heading with `<minnow-option-group label>`. A group with no match
+Group options under a visible heading with `<gs-option-group label>`. A group with no match
 is hidden. Disabled options are shown but skipped, and never completed inline.
 
 ```html
 <!-- example: groups -->
 <form
-  class="mn-stack mn-gap--3 mn-align--stretch mn-nowrap mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-align--stretch gs-nowrap gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
   onsubmit="event.preventDefault()"
 >
   <strong>Find a flight</strong>
-  <div class="mn-cluster mn-align--start">
-    <minnow-input name="from" label="From" value="Vancouver (YVR)"></minnow-input>
-    <minnow-combobox name="to" label="To" hint="Type a city or a code.">
-      <minnow-option-group label="Australia">
-        <minnow-option value="SYD">Sydney (SYD)</minnow-option>
-        <minnow-option value="MEL" disabled>Melbourne (MEL), closed</minnow-option>
-      </minnow-option-group>
-      <minnow-option-group label="Canada">
-        <minnow-option value="YQY">Sydney, Nova Scotia (YQY)</minnow-option>
-        <minnow-option value="YYZ">Toronto (YYZ)</minnow-option>
-      </minnow-option-group>
-    </minnow-combobox>
+  <div class="gs-cluster gs-align--start">
+    <gs-input name="from" label="From" value="Vancouver (YVR)"></gs-input>
+    <gs-combobox name="to" label="To" hint="Type a city or a code.">
+      <gs-option-group label="Australia">
+        <gs-option value="SYD">Sydney (SYD)</gs-option>
+        <gs-option value="MEL" disabled>Melbourne (MEL), closed</gs-option>
+      </gs-option-group>
+      <gs-option-group label="Canada">
+        <gs-option value="YQY">Sydney, Nova Scotia (YQY)</gs-option>
+        <gs-option value="YYZ">Toronto (YYZ)</gs-option>
+      </gs-option-group>
+    </gs-combobox>
   </div>
 </form>
 ```
@@ -219,16 +214,16 @@ field turns "alaska" into "Alaska". The form gets each option's `value`. Set the
 
 ```html
 <!-- example: restrict -->
-<form id="cb-form" class="mn-stack mn-stack--gap-4">
-  <minnow-combobox name="state" label="State" restrict required auto-select>
-    <minnow-option value="AL">Alabama</minnow-option>
-    <minnow-option value="AK">Alaska</minnow-option>
-    <minnow-option value="AZ">Arizona</minnow-option>
-    <minnow-option value="AR">Arkansas</minnow-option>
-    <minnow-option value="CA">California</minnow-option>
-  </minnow-combobox>
+<form id="cb-form" class="gs-stack gs-stack--gap-4">
+  <gs-combobox name="state" label="State" restrict required auto-select>
+    <gs-option value="AL">Alabama</gs-option>
+    <gs-option value="AK">Alaska</gs-option>
+    <gs-option value="AZ">Arizona</gs-option>
+    <gs-option value="AR">Arkansas</gs-option>
+    <gs-option value="CA">California</gs-option>
+  </gs-combobox>
   <div>
-    <minnow-button type="submit">Save</minnow-button>
+    <gs-button type="submit">Save</gs-button>
   </div>
   <output id="cb-form-out"></output>
 </form>
@@ -251,7 +246,7 @@ Here a short delay stands in for a request.
 
 ```html
 <!-- example: server -->
-<minnow-combobox id="cb-city" name="city" label="City"></minnow-combobox>
+<gs-combobox id="cb-city" name="city" label="City"></gs-combobox>
 <script>
   {
     const combobox = document.querySelector('#cb-city');
@@ -266,7 +261,7 @@ Here a short delay stands in for a request.
         const matches = text ? cities.filter((c) => c.toLowerCase().startsWith(text)) : [];
         combobox.replaceChildren(
           ...matches.map((c) =>
-            Object.assign(document.createElement('minnow-option'), { textContent: c }),
+            Object.assign(document.createElement('gs-option'), { textContent: c }),
           ),
         );
       }, 200);
@@ -282,13 +277,13 @@ text.
 
 ```html
 <!-- example: custom-filter -->
-<minnow-combobox id="cb-contains" name="ingredient" label="Ingredient">
-  <minnow-option>Brown sugar</minnow-option>
-  <minnow-option>Caster sugar</minnow-option>
-  <minnow-option>Icing sugar</minnow-option>
-  <minnow-option>Plain flour</minnow-option>
-  <minnow-option>Self-raising flour</minnow-option>
-</minnow-combobox>
+<gs-combobox id="cb-contains" name="ingredient" label="Ingredient">
+  <gs-option>Brown sugar</gs-option>
+  <gs-option>Caster sugar</gs-option>
+  <gs-option>Icing sugar</gs-option>
+  <gs-option>Plain flour</gs-option>
+  <gs-option>Self-raising flour</gs-option>
+</gs-combobox>
 <script>
   document.querySelector('#cb-contains').filter = (text, typed) =>
     text.toLowerCase().includes(typed.trim().toLowerCase());
@@ -297,35 +292,35 @@ text.
 
 ### Events
 
-`minnow-select` tells you which option was chosen (`detail.option`), after `input` and `change`.
+`gs-select` tells you which option was chosen (`detail.option`), after `input` and `change`.
 `change` also fires when people leave the field after typing. Setting `value` in code fires
 nothing.
 
 ```html
 <!-- example: events -->
 <div
-  class="mn-stack mn-gap--3 mn-border mn-rounded--md mn-width--full"
+  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="mn-stack mn-gap--1">
+  <div class="gs-stack gs-gap--1">
     <strong>Fix the lights on pontoon C</strong>
-    <span class="mn-fg--subtle mn-text--sm">Maintenance · due Friday</span>
+    <span class="gs-fg--subtle gs-text--sm">Maintenance · due Friday</span>
   </div>
   <p style="margin: 0">Reported by the night watch. Two lamp posts at the far end are out.</p>
-  <minnow-combobox id="cb-events" name="assignee" label="Assign to">
-    <minnow-option value="u1">Ada Lovelace</minnow-option>
-    <minnow-option value="u2">Grace Hopper</minnow-option>
-    <minnow-option value="u3">Katherine Johnson</minnow-option>
-  </minnow-combobox>
-  <div class="mn-cluster mn-gap--2 mn-align--center">
-    <minnow-avatar id="cb-events-avatar" hidden></minnow-avatar>
-    <span id="cb-events-out" class="mn-fg--subtle">Nobody assigned yet.</span>
+  <gs-combobox id="cb-events" name="assignee" label="Assign to">
+    <gs-option value="u1">Ada Lovelace</gs-option>
+    <gs-option value="u2">Grace Hopper</gs-option>
+    <gs-option value="u3">Katherine Johnson</gs-option>
+  </gs-combobox>
+  <div class="gs-cluster gs-gap--2 gs-align--center">
+    <gs-avatar id="cb-events-avatar" hidden></gs-avatar>
+    <span id="cb-events-out" class="gs-fg--subtle">Nobody assigned yet.</span>
   </div>
 </div>
 <script>
   {
     const combobox = document.querySelector('#cb-events');
-    combobox.addEventListener('minnow-select', (event) => {
+    combobox.addEventListener('gs-select', (event) => {
       const name = event.detail.option.textContent.trim();
       const avatar = document.querySelector('#cb-events-avatar');
       avatar.initials = name
@@ -343,18 +338,18 @@ nothing.
 
 ```html
 <!-- example: states -->
-<div class="mn-stack mn-stack--gap-4">
-  <minnow-combobox label="Plan" value="Team" readonly>
-    <minnow-option>Free</minnow-option>
-    <minnow-option>Team</minnow-option>
-  </minnow-combobox>
-  <minnow-combobox label="Region" value="Europe" disabled>
-    <minnow-option>Europe</minnow-option>
-  </minnow-combobox>
-  <minnow-combobox label="Fruit" value="Kiwi" error="We don’t stock kiwi this week.">
-    <minnow-option>Apple</minnow-option>
-    <minnow-option>Banana</minnow-option>
-  </minnow-combobox>
+<div class="gs-stack gs-stack--gap-4">
+  <gs-combobox label="Plan" value="Team" readonly>
+    <gs-option>Free</gs-option>
+    <gs-option>Team</gs-option>
+  </gs-combobox>
+  <gs-combobox label="Region" value="Europe" disabled>
+    <gs-option>Europe</gs-option>
+  </gs-combobox>
+  <gs-combobox label="Fruit" value="Kiwi" error="We don’t stock kiwi this week.">
+    <gs-option>Apple</gs-option>
+    <gs-option>Banana</gs-option>
+  </gs-combobox>
 </div>
 ```
 
@@ -366,18 +361,18 @@ default), the `restrict-message`, and the results status (`resultsFormatter`).
 ```html
 <!-- example: localized -->
 <div dir="rtl" lang="ar">
-  <minnow-combobox
+  <gs-combobox
     id="cb-ar"
     name="city"
     label="المدينة"
     restrict
     restrict-message="اختر مدينة من القائمة."
   >
-    <minnow-option>القاهرة</minnow-option>
-    <minnow-option>الإسكندرية</minnow-option>
-    <minnow-option>عمّان</minnow-option>
-    <minnow-option>بيروت</minnow-option>
-  </minnow-combobox>
+    <gs-option>القاهرة</gs-option>
+    <gs-option>الإسكندرية</gs-option>
+    <gs-option>عمّان</gs-option>
+    <gs-option>بيروت</gs-option>
+  </gs-combobox>
 </div>
 <script>
   document.querySelector('#cb-ar').resultsFormatter = (count) =>
@@ -394,20 +389,20 @@ a theme for Input covers the combobox too.
 <!-- example: themed -->
 <style>
   .cb-themed {
-    --minnow-input-radius: 1rem;
-    --minnow-input-border-color: #1c43b3;
-    --minnow-combobox-listbox-radius: 1rem;
-    --minnow-combobox-option-bg-active: #1c43b3;
-    --minnow-combobox-option-fg-active: #ffffff;
+    --gs-input-radius: 1rem;
+    --gs-input-border-color: #1c43b3;
+    --gs-combobox-listbox-radius: 1rem;
+    --gs-combobox-option-bg-active: #1c43b3;
+    --gs-combobox-option-fg-active: #ffffff;
   }
 </style>
 <div class="cb-themed">
-  <minnow-combobox name="flavour" label="Flavour">
-    <minnow-option>Vanilla</minnow-option>
-    <minnow-option>Chocolate</minnow-option>
-    <minnow-option>Strawberry</minnow-option>
-    <minnow-option>Pistachio</minnow-option>
-  </minnow-combobox>
+  <gs-combobox name="flavour" label="Flavour">
+    <gs-option>Vanilla</gs-option>
+    <gs-option>Chocolate</gs-option>
+    <gs-option>Strawberry</gs-option>
+    <gs-option>Pistachio</gs-option>
+  </gs-combobox>
 </div>
 ```
 
@@ -448,8 +443,8 @@ complete reference. Summary:
 | `filter`                                                                               | none               | `(text, typed) => boolean \| null` | starts with, by word     | Replaces the filter; `null` shows the options as given.                                                    |
 | `resultsFormatter`                                                                     | none               | `(count) => string`                | locale: `suggestions`    | The results status, spoken a second after typing stops.                                                    |
 | `open`                                                                                 | `open`             | `boolean`                          | `false`                  | Whether the list is shown. Reflects. Stays `false` while disabled or read-only.                            |
-| `options`, `matchingOptions`                                                           | none               | `MinnowOption[]`                   | n/a                      | Read-only: every option, and those matching the text now.                                                  |
-| `selectedOption`                                                                       | none               | `MinnowOption \| null`             | `null`                   | Read-only: the option whose text is exactly the field's (the one chosen first). The form gets its `value`. |
+| `options`, `matchingOptions`                                                           | none               | `GsOption[]`                       | n/a                      | Read-only: every option, and those matching the text now.                                                  |
+| `selectedOption`                                                                       | none               | `GsOption \| null`                 | `null`                   | Read-only: the option whose text is exactly the field's (the one chosen first). The form gets its `value`. |
 | `name`, `disabled`, `readOnly` (`readonly`), `required`, `placeholder`, `autocomplete` | as native          | as native                          | as native                | As on Input. `autocomplete` is `off` unless you set it, so the browser's suggestions don't cover the list. |
 | `label`, `hideLabel` (`hide-label`), `hint`, `error`                                   | as named           | as Input                           | none                     | Visible label (the `label` slot wins), hint (the `hint` slot wins), and an error message, as on Input.     |
 | `form`, `labels`, `validity`, `validationMessage`, `willValidate`                      | none               | as native                          | n/a                      | Read-only, as on a native `<input>`.                                                                       |
@@ -466,18 +461,18 @@ complete reference. Summary:
 
 ### Events
 
-| Event                                                                         | Detail         | Fired when                                                                          |
-| ----------------------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------- |
-| `input`                                                                       | none (`Event`) | People type, or choose an option that changes the text                              |
-| `change`                                                                      | none (`Event`) | An option is chosen, or people leave (or press Enter) after changing the text       |
-| `minnow-select`                                                               | `{ option }`   | People choose an option (Enter, click, or leaving with a highlight), after `change` |
-| `minnow-before-open` / `minnow-open` / `minnow-before-close` / `minnow-close` | `{ open }`     | People open or close the list; the before-events are cancelable                     |
+| Event                                                         | Detail         | Fired when                                                                          |
+| ------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------- |
+| `input`                                                       | none (`Event`) | People type, or choose an option that changes the text                              |
+| `change`                                                      | none (`Event`) | An option is chosen, or people leave (or press Enter) after changing the text       |
+| `gs-select`                                                   | `{ option }`   | People choose an option (Enter, click, or leaving with a highlight), after `change` |
+| `gs-before-open` / `gs-open` / `gs-before-close` / `gs-close` | `{ open }`     | People open or close the list; the before-events are cancelable                     |
 
 ### Slots
 
 | Slot      | Purpose                                                     |
 | --------- | ----------------------------------------------------------- |
-| (default) | `minnow-option` and `minnow-option-group` elements.         |
+| (default) | `gs-option` and `gs-option-group` elements.                 |
 | `label`   | Visible label, for markup; wins over the `label` attribute. |
 | `hint`    | Hint, for markup; wins over the `hint` attribute.           |
 | `start`   | A leading adornment inside the field (a search icon).       |
@@ -490,14 +485,14 @@ Open button), `icon` (its chevron), `listbox`, `group`, `group-label`, `option` 
 
 ### CSS custom properties
 
-The field: `--minnow-combobox-bg`, `-fg`, `-placeholder-fg`, `-border-color`,
+The field: `--gs-combobox-bg`, `-fg`, `-placeholder-fg`, `-border-color`,
 `-border-color-hover`, `-border-color-invalid`, `-border-width`, `-radius`, `-padding-inline`,
 `-padding-block`, `-min-size`, `-font-size`, `-icon-size`, `-gap`, `-hint-fg`, `-error-fg`,
 `-bg-disabled`, `-fg-disabled`, `-bg-readonly`, `-button-fg`, `-button-bg-hover`,
 `-focus-ring-color`, `-focus-ring-width`, `-focus-ring-offset`. Each falls back to Input's
-`--minnow-input-*` token, then the semantic token.
+`--gs-input-*` token, then the semantic token.
 
-The list: `--minnow-combobox-listbox-bg`, `-listbox-border-color`, `-listbox-radius`,
+The list: `--gs-combobox-listbox-bg`, `-listbox-border-color`, `-listbox-radius`,
 `-listbox-padding`, `-listbox-shadow`, `-listbox-max-block-size` (20rem),
 `-listbox-offset`, `-option-bg-active`, `-option-fg-active`, `-group-label-fg`.
 
@@ -515,7 +510,7 @@ The list: `--minnow-combobox-listbox-bg`, `-listbox-border-color`, `-listbox-rad
 - **Choosing never surprises:** moving through the list doesn't change the text; only choosing
   does (Enter, a click, or leaving the field with `auto-select` or `both`).
 - **Name:** the visible label, from `label` or the `label` slot; `hide-label` hides it and keeps
-  it as the name. An `aria-label` on `<minnow-combobox>` itself is not used.
+  it as the name. An `aria-label` on `<gs-combobox>` itself is not used.
 - **Invalid:** the field is announced as invalid only after people change it or try to submit,
   as for native controls.
 - **Touch:** the Open button (at least 24 × 24) opens the list for people who can't use the arrow
@@ -547,5 +542,5 @@ The list: `--minnow-combobox-listbox-bg`, `-listbox-border-color`, `-listbox-rad
 | Use Select for short lists where typing adds nothing.                                     | Use a combobox for three choices.                           |
 | Keep option text short and distinct at the start of words, so typing finds it.            | Put codes or long descriptions first ("12345 – …").         |
 | Use `filter = null` and update options on `input` for server results; drop stale replies. | Block typing while waiting for results.                     |
-| Listen for `minnow-select` to act on a chosen option, and `change` for typed text.        | Expect events when your code sets `value`.                  |
+| Listen for `gs-select` to act on a chosen option, and `change` for typed text.            | Expect events when your code sets `value`.                  |
 | Theme with tokens (or Input's), and check contrast afterwards.                            | Style internals with selectors that pierce the shadow root. |

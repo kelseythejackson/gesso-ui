@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for minnow-window-splitter. Every value is a component token with a semantic fallback
+ * Styles for gs-window-splitter. Every value is a component token with a semantic fallback
  * (CLAUDE.md section 4).
  *
  * Layout: a grid of the primary pane, the splitter, and the secondary pane, along the inline axis
@@ -24,10 +24,10 @@ export const styles = css`
   :host {
     display: block;
     block-size: 100%;
-    --_size: var(--minnow-window-splitter-size, var(--minnow-target-size-min));
-    --_line-width: var(--minnow-window-splitter-line-width, var(--minnow-border-width));
-    --_line: var(--minnow-window-splitter-line-color, var(--minnow-color-border));
-    --_line-active: var(--minnow-window-splitter-line-color-hover, var(--minnow-color-action-bg));
+    --_size: var(--gs-window-splitter-size, var(--gs-target-size-min));
+    --_line-width: var(--gs-window-splitter-line-width, var(--gs-border-width));
+    --_line: var(--gs-window-splitter-line-color, var(--gs-color-border));
+    --_line-active: var(--gs-window-splitter-line-color-hover, var(--gs-color-action-bg));
   }
 
   :host([hidden]) {
@@ -141,10 +141,10 @@ export const styles = css`
   /* Focus: a ring around the hit area, inside it so a pane's edge doesn't clip it (CLAUDE.md 3.5). */
   [part='splitter']:focus-visible {
     outline-style: solid;
-    outline-width: var(--minnow-window-splitter-focus-ring-width, var(--minnow-focus-ring-width));
-    outline-color: var(--minnow-window-splitter-focus-ring-color, var(--minnow-focus-ring-color));
+    outline-width: var(--gs-window-splitter-focus-ring-width, var(--gs-focus-ring-width));
+    outline-color: var(--gs-window-splitter-focus-ring-color, var(--gs-focus-ring-color));
     outline-offset: calc(
-      -1 * var(--minnow-window-splitter-focus-ring-width, var(--minnow-focus-ring-width))
+      -1 * var(--gs-window-splitter-focus-ring-width, var(--gs-focus-ring-width))
     );
   }
 
@@ -152,10 +152,10 @@ export const styles = css`
   [part='primary']:focus-visible,
   [part='secondary']:focus-visible {
     outline-style: solid;
-    outline-width: var(--minnow-window-splitter-focus-ring-width, var(--minnow-focus-ring-width));
-    outline-color: var(--minnow-window-splitter-focus-ring-color, var(--minnow-focus-ring-color));
+    outline-width: var(--gs-window-splitter-focus-ring-width, var(--gs-focus-ring-width));
+    outline-color: var(--gs-window-splitter-focus-ring-color, var(--gs-focus-ring-color));
     outline-offset: calc(
-      -1 * var(--minnow-window-splitter-focus-ring-width, var(--minnow-focus-ring-width))
+      -1 * var(--gs-window-splitter-focus-ring-width, var(--gs-focus-ring-width))
     );
   }
 
@@ -164,15 +164,15 @@ export const styles = css`
   }
 
   :host([disabled]) [part='handle'] {
-    border-color: var(--minnow-window-splitter-fg-disabled, var(--minnow-color-disabled-fg));
+    border-color: var(--gs-window-splitter-fg-disabled, var(--gs-color-disabled-fg));
   }
 
   @media (forced-colors: active) {
     :host {
       --_line: CanvasText;
       --_line-active: Highlight;
-      --minnow-window-splitter-focus-ring-color: Highlight;
-      --minnow-window-splitter-fg-disabled: GrayText;
+      --gs-window-splitter-focus-ring-color: Highlight;
+      --gs-window-splitter-fg-disabled: GrayText;
     }
 
     [part='handle'] {

@@ -12,6 +12,12 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["astro", "preview", "--root", "site", "--port", "4330"],
       "port": 4330
+    },
+    {
+      "name": "repo-static",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8000"],
+      "port": 8000
     }
   ]
 }
