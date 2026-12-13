@@ -296,14 +296,14 @@ and before the palette has filtered; `gs-search` carries the settled query.
 
 `gs-command-palette`:
 
-| Slot      | Expected content                                           | Fallback                            | Empty behavior                                    |
-| --------- | ---------------------------------------------------------- | ----------------------------------- | ------------------------------------------------- |
-| (default) | `gs-command-palette-item` and `-group` elements only       | none                                | The empty state shows                             |
-| `label`   | Markup for the label                                       | `label` attribute text, else term   | —                                                 |
-| `start`   | A leading adornment in the field (a search icon)           | none                                | Hidden                                            |
-| `empty`   | What to show when nothing matches                          | the `noResults` term ("No results") | Shown only when nothing matches and not `loading` |
-| `footer`  | Hints or links under the list ("↑↓ to move, Enter to run") | none                                | Hidden                                            |
-| `toasts`  | (package-internal, from Dialog's base)                     | —                                   | —                                                 |
+| Slot      | Expected content                                                  | Fallback                            | Empty behavior                                    |
+| --------- | ----------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------- |
+| (default) | `gs-command-palette-item` and `-group` elements only              | none                                | The empty state shows                             |
+| `label`   | Markup for the label                                              | `label` attribute text, else term   | —                                                 |
+| `start`   | A leading adornment in the field (a search icon)                  | none                                | Hidden                                            |
+| `empty`   | What to show when nothing matches                                 | the `noResults` term ("No results") | Shown only when nothing matches and not `loading` |
+| `footer`  | Hints or links under the list ("↑↓ to move, Enter to run")        | none                                | Hidden                                            |
+| `layer`   | (package-internal, from Dialog's base; `toasts` until 2026-12-13) | —                                   | —                                                 |
 
 `gs-command-palette-item`: default (the name), `start` (an icon), `description` (secondary
 text), `end` (a visible shortcut, usually `<kbd>`). `gs-command-palette-group`: `label` slot

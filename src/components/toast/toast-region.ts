@@ -49,7 +49,7 @@ export interface GsToastOptions {
 /**
  * The page's one place for toasts: a named region in the top layer that stacks them, shows at most
  * `max` at a time, and pauses every timer while the pointer or focus is inside it. Its hotkey (F8)
- * focuses the newest toast. Inside a modal dialog's `toasts` slot it keeps toasts usable
+ * focuses the newest toast. Inside a modal dialog's `layer` slot it keeps toasts usable
  * (toast.spec.md, decision E). There is no WAI-ARIA APG pattern for toasts (toast.spec.md,
  * Deviations).
  *

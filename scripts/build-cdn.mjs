@@ -5,6 +5,8 @@
 //   dist/cdn/components/**.js       one module per element file, sharing dist/cdn/chunks/
 //   dist/cdn/autoloader.js          loads each element's module the first time its tag appears
 //   dist/cdn/localize.js            registerTranslation(), sharing the elements' registry
+//   dist/cdn/format.js              formatNumber() and the other formatters
+//   dist/cdn/announce.js            announce() and clearAnnouncements()
 //   dist/cdn/tokens.css, layout.css, style.css
 //
 // The autoloader's tag map comes from custom-elements.json (`npm run docs:manifest`).
@@ -65,10 +67,13 @@ await build({ ...shared, entryPoints: [join(dist, 'index.js')], outfile: join(ou
 // 2. One module per element file; Lit and the shared internals go into chunks.
 await build({
   ...shared,
-  // The element modules, and localize.js (registerTranslation) for pages using the autoloader.
+  // The element modules, plus localize.js (registerTranslation), format.js, and announce.js for
+  // pages using the autoloader.
   entryPoints: {
     ...Object.fromEntries(entryFiles.map((file) => [file.replace(/\.js$/, ''), join(dist, file)])),
     localize: join(dist, 'localize.js'),
+    format: join(dist, 'format.js'),
+    announce: join(dist, 'announce.js'),
   },
   outdir: out,
   splitting: true,

@@ -1,6 +1,6 @@
 # Format module and announcer specification
 
-**Status:** Stage 2 approved 2026-12-13; Stage 2b not needed (nothing is drawn); Stage 3 (scaffold) next
+**Status:** Stage 3 (scaffold) done 2026-12-13; Stage 4 next. Stage 2 approved 2026-12-13; Stage 2b not needed (nothing is drawn)
 **Approval:** Kelsey Jackson, 2026-12-13, in chat: "Approve as drafted" (decisions A–N; reviewer questions 1–4 each the recommended option).
 **Backlog:** CLAUDE.md section 9, row 50; `docs/robustness-backlog.plan.md` F1 and F2.
 
@@ -461,6 +461,24 @@ speaks only what it's given), and fire no events.
 Every API row is decided with a reason and the Stage 1 risks each have an owner; what remains
 open (`ariaNotify()` in Safari and in screen readers) can only be settled in Stage 9 and changes no
 API.
+
+## Build results
+
+**Stage 3 (scaffold), 2026-12-13.**
+
+- Files: `src/internal/format.ts` and `src/internal/announce.ts` hold the code; `src/format.ts` and
+  `src/announce.ts` are the public entries, also re-exported from `src/index.ts`. Package exports
+  `./format` and `./announce`; CDN files `dist/cdn/format.js` and `dist/cdn/announce.js`.
+- `gesso-ui/format`: every function formats through `Intl` in the resolved language (decision B).
+  The fallback for a rejected language (C) and the cache (E) are Stage 4.
+- `gesso-ui/announce`: the API and types only; `announce()` resolves at once and
+  `clearAnnouncements()` does nothing until Stage 4 adds the regions.
+- Decision L applied: the dialog base's slot is `layer` (`dialog-base.ts`, `modal-layer.ts`, the
+  toast region, Toast's test, CLAUDE.md section 5's Toast and Command Palette rows; the Dialog,
+  Drawer, and Command Palette specs note the rename).
+- Checks: smoke tests in `src/internal/format.test.ts` and `src/internal/announce.test.ts`;
+  `typecheck`, `lint`, `check:cdn`, `check:types`, and `check:package` pass (the package check
+  imports and type-checks both entries); the full suite passed in Chromium, Firefox, and WebKit.
 
 ## Screen reader results
 

@@ -4,6 +4,37 @@
   "modules": [
     {
       "kind": "javascript-module",
+      "path": "src/announce.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "announce",
+          "declaration": {
+            "name": "announce",
+            "module": "./internal/announce.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "clearAnnouncements",
+          "declaration": {
+            "name": "clearAnnouncements",
+            "module": "./internal/announce.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsAnnounceOptions",
+          "declaration": {
+            "name": "GsAnnounceOptions",
+            "module": "./internal/announce.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/accordion/accordion-item.ts",
       "declarations": [
         {
@@ -1078,7 +1109,7 @@
                   "text": "unknown"
                 }
               },
-              "description": "What goes inside the native dialog, before the `toasts` slot. Default: the header (heading and\nclose button), the body, and the footer. A subclass that draws its own content (Command\nPalette) keeps the base's `<dialog>`, its close handling, and the toasts slot.",
+              "description": "What goes inside the native dialog, before the `layer` slot. Default: the header (heading and\nclose button), the body, and the footer. A subclass that draws its own content (Command\nPalette) keeps the base's `<dialog>`, its close handling, and the layer slot.",
               "inheritedFrom": {
                 "name": "GsDialogBase",
                 "module": "src/components/dialog/dialog-base.ts"
@@ -10165,7 +10196,7 @@
                   "text": "unknown"
                 }
               },
-              "description": "What goes inside the native dialog, before the `toasts` slot. Default: the header (heading and\nclose button), the body, and the footer. A subclass that draws its own content (Command\nPalette) keeps the base's `<dialog>`, its close handling, and the toasts slot.",
+              "description": "What goes inside the native dialog, before the `layer` slot. Default: the header (heading and\nclose button), the body, and the footer. A subclass that draws its own content (Command\nPalette) keeps the base's `<dialog>`, its close handling, and the layer slot.",
               "inheritedFrom": {
                 "name": "GsDialogBase",
                 "module": "src/components/dialog/dialog-base.ts"
@@ -11420,7 +11451,7 @@
                   "text": "unknown"
                 }
               },
-              "description": "What goes inside the native dialog, before the `toasts` slot. Default: the header (heading and\nclose button), the body, and the footer. A subclass that draws its own content (Command\nPalette) keeps the base's `<dialog>`, its close handling, and the toasts slot.",
+              "description": "What goes inside the native dialog, before the `layer` slot. Default: the header (heading and\nclose button), the body, and the footer. A subclass that draws its own content (Command\nPalette) keeps the base's `<dialog>`, its close handling, and the layer slot.",
               "inheritedFrom": {
                 "name": "GsDialogBase",
                 "module": "src/components/dialog/dialog-base.ts"
@@ -31355,7 +31386,7 @@
         },
         {
           "kind": "class",
-          "description": "The page's one place for toasts: a named region in the top layer that stacks them, shows at most\n`max` at a time, and pauses every timer while the pointer or focus is inside it. Its hotkey (F8)\nfocuses the newest toast. Inside a modal dialog's `toasts` slot it keeps toasts usable. There is no WAI-ARIA APG pattern for toasts.",
+          "description": "The page's one place for toasts: a named region in the top layer that stacks them, shows at most\n`max` at a time, and pauses every timer while the pointer or focus is inside it. Its hotkey (F8)\nfocuses the newest toast. Inside a modal dialog's `layer` slot it keeps toasts usable. There is no WAI-ARIA APG pattern for toasts.",
           "name": "GsToastRegion",
           "cssProperties": [
             {
@@ -36726,6 +36757,93 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/format.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "formatNumber",
+          "declaration": {
+            "name": "formatNumber",
+            "module": "./internal/format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatBytes",
+          "declaration": {
+            "name": "formatBytes",
+            "module": "./internal/format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatDate",
+          "declaration": {
+            "name": "formatDate",
+            "module": "./internal/format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatRelativeTime",
+          "declaration": {
+            "name": "formatRelativeTime",
+            "module": "./internal/format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatDuration",
+          "declaration": {
+            "name": "formatDuration",
+            "module": "./internal/format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatList",
+          "declaration": {
+            "name": "formatList",
+            "module": "./internal/format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsLanguage",
+          "declaration": {
+            "name": "GsLanguage",
+            "module": "./internal/format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsBytesFormatOptions",
+          "declaration": {
+            "name": "GsBytesFormatOptions",
+            "module": "./internal/format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsDuration",
+          "declaration": {
+            "name": "GsDuration",
+            "module": "./internal/format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsDurationFormatOptions",
+          "declaration": {
+            "name": "GsDurationFormatOptions",
+            "module": "./internal/format.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/index.ts",
       "declarations": [],
       "exports": [
@@ -38135,6 +38253,110 @@
           "declaration": {
             "name": "GsTranslationTerms",
             "module": "./localize.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatNumber",
+          "declaration": {
+            "name": "formatNumber",
+            "module": "./format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatBytes",
+          "declaration": {
+            "name": "formatBytes",
+            "module": "./format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatDate",
+          "declaration": {
+            "name": "formatDate",
+            "module": "./format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatRelativeTime",
+          "declaration": {
+            "name": "formatRelativeTime",
+            "module": "./format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatDuration",
+          "declaration": {
+            "name": "formatDuration",
+            "module": "./format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatList",
+          "declaration": {
+            "name": "formatList",
+            "module": "./format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsLanguage",
+          "declaration": {
+            "name": "GsLanguage",
+            "module": "./format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsBytesFormatOptions",
+          "declaration": {
+            "name": "GsBytesFormatOptions",
+            "module": "./format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsDuration",
+          "declaration": {
+            "name": "GsDuration",
+            "module": "./format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsDurationFormatOptions",
+          "declaration": {
+            "name": "GsDurationFormatOptions",
+            "module": "./format.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "announce",
+          "declaration": {
+            "name": "announce",
+            "module": "./announce.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "clearAnnouncements",
+          "declaration": {
+            "name": "clearAnnouncements",
+            "module": "./announce.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsAnnounceOptions",
+          "declaration": {
+            "name": "GsAnnounceOptions",
+            "module": "./announce.js"
           }
         }
       ]

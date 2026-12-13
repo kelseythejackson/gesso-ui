@@ -3,8 +3,8 @@
  * element outside an open modal dialog is inert (no focus, no clicks, and in Chromium, not in the
  * accessibility tree), even in the top layer (toast.spec.md decision E, measured).
  *
- * Gesso dialogs register themselves while modal (`dialog-base.ts`), and their region joins them
- * through their hidden `toasts` slot. A native `<dialog>` in the light DOM can't register, so it is
+ * Gesso dialogs register themselves while modal (`dialog-base.ts`), and a region joins them
+ * through their hidden `layer` slot (Toast's region, the announcer's). A native `<dialog>` in the light DOM can't register, so it is
  * found with `:modal` when asked, and joined as a plain child.
  */
 
@@ -71,5 +71,5 @@ export function topModalLayer(): ModalLayer | null {
     }
   }
   if (!top) return null;
-  return { container: top, slot: gsLayers.has(top) ? 'toasts' : null };
+  return { container: top, slot: gsLayers.has(top) ? 'layer' : null };
 }

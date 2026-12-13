@@ -25,6 +25,14 @@
       "types": "./dist/localize.d.ts",
       "default": "./dist/localize.js"
     },
+    "./format": {
+      "types": "./dist/format.d.ts",
+      "default": "./dist/format.js"
+    },
+    "./announce": {
+      "types": "./dist/announce.d.ts",
+      "default": "./dist/announce.js"
+    },
     "./react": {
       "types": "./dist/types/react.d.ts"
     },

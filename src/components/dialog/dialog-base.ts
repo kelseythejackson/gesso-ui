@@ -92,9 +92,9 @@ export class GsDialogBase extends OpenContractMixin(LitElement) {
   }
 
   /**
-   * What goes inside the native dialog, before the `toasts` slot. Default: the header (heading and
+   * What goes inside the native dialog, before the `layer` slot. Default: the header (heading and
    * close button), the body, and the footer. A subclass that draws its own content (Command
-   * Palette) keeps the base's `<dialog>`, its close handling, and the toasts slot.
+   * Palette) keeps the base's `<dialog>`, its close handling, and the layer slot.
    */
   protected renderContent(): unknown {
     return this.renderSections();
@@ -169,8 +169,8 @@ export class GsDialogBase extends OpenContractMixin(LitElement) {
       this.observeBody();
       this.focusInitial();
     } else if (!this.open && dialog.open) dialog.close();
-    // A page's toast region joins the topmost modal dialog through the `toasts` slot, or its
-    // toasts would be inert (toast.spec.md decision E).
+    // The page's toast and announcement regions join the topmost modal dialog through the `layer`
+    // slot, or they would be inert (toast.spec.md decision E; format-and-announce.spec.md decision L).
     if (dialog.open) enterModalLayer(this);
     else leaveModalLayer(this);
   }
@@ -381,7 +381,7 @@ export class GsDialogBase extends OpenContractMixin(LitElement) {
         @close=${this.handleClose}
       >
         ${this.renderContent()}
-        <slot name="toasts"></slot>
+        <slot name="layer"></slot>
       </dialog>
     `;
   }
