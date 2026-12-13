@@ -47,7 +47,7 @@ Specification and design decisions: [`breadcrumb.spec.md`](./breadcrumb.spec.md)
 With a bundler:
 
 ```js
-import 'gesso/breadcrumb'; // registers <gs-breadcrumb> and <gs-breadcrumb-item>
+import 'gesso-ui/breadcrumb'; // registers <gs-breadcrumb> and <gs-breadcrumb-item>
 ```
 
 ```html

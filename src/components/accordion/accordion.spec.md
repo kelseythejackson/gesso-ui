@@ -263,7 +263,7 @@ so an author's value on an item or the page still wins.
 - **Disclosure** gains `headingLevel` (`heading-level`, 1–6, unset by default) and `region`
   (reflects), plus the exported `GsHeadingLevel` type. They are typed but not rendered yet;
   the heading and region arrive in Stage 4. Its existing tests still pass.
-- **Package:** the `gesso/accordion` export, and `GsAccordion`, `GsAccordionItem`, and
+- **Package:** the `gesso-ui/accordion` export, and `GsAccordion`, `GsAccordionItem`, and
   `GsHeadingLevel` exported from `src/index.ts`. The manifest shows `gs-accordion-item`
   inheriting `open`, `label`, `heading-level`, and `region` from `GsDisclosure`.
 - **Smoke tests (3):** both registrations and the item being a `GsDisclosure`, the approved
@@ -852,7 +852,7 @@ Built as approved, P1–P7, with these details:
   because the item never renders it.
 - **Warnings:** `warnUnknownVariant()` and `variantConverter()` in `src/internal/variant.ts` take
   the attribute's name (default `variant`), counted per element and attribute. `ICON_PLACEMENTS`
-  and `GsIconPlacement` live there; the type is exported from `gesso`.
+  and `GsIconPlacement` live there; the type is exported from `gesso-ui`.
 - **Tests** (`accordion.test.ts`, `variant.test.ts`): the default end, start, and RTL positions
   measured against the button's padding edges; a standalone disclosure at start and at end; item
   attributes from markup, set later, and removed; items added later; the accordion changing;

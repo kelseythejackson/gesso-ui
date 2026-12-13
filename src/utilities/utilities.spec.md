@@ -325,7 +325,7 @@ Defects and workarounds: <list, or "none">
 
 - `src/utilities/layout.css`, `src/utilities/style.css`, `src/utilities/utilities.docs.md`,
   `src/utilities/utilities.test.ts`.
-- `package.json` exports `gesso/utilities/layout.css` and `gesso/utilities/style.css` (served from `src/utilities/`, like `tokens.css`; listed in `files`).
+- `package.json` exports `gesso-ui/utilities/layout.css` and `gesso-ui/utilities/style.css` (served from `src/utilities/`, like `tokens.css`; listed in `files`).
 - A docs site guide, "Utilities", generated from `utilities.docs.md`, with live examples (decision
   K), and a changeset.
 
@@ -377,7 +377,7 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
 - **G. Native resets.**
   - **Recommended:** opt-in classes per element; no global reset, so pages and frameworks keep
     their own base styles.
-  - Alternative: a `gesso/utilities/reset.css` that resets elements globally.
+  - Alternative: a `gesso-ui/utilities/reset.css` that resets elements globally.
 - **H. Prose.**
   - **Recommended:** one `gs-prose` wrapper styling its descendants through `:where()` (zero
     specificity, so any class wins), with a `--gs-measure` line length.

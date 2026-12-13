@@ -40,7 +40,7 @@ Specification and design decisions: [`link.spec.md`](./link.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/link'; // registers <gs-link>
+import 'gesso-ui/link'; // registers <gs-link>
 ```
 
 ```html

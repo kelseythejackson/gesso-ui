@@ -1,4 +1,4 @@
-import type {} from 'gesso/react';
+import type {} from 'gesso-ui/react';
 
 export const good = (
   <div>

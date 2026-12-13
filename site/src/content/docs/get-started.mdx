@@ -11,14 +11,14 @@ custom elements, so they work in plain HTML and in any framework, with no wrappe
 Gesso is not published to npm yet. Until it is, build it from the repository:
 
 ```sh
-git clone <repository-url> gesso
-cd gesso
+git clone <repository-url> gesso-ui
+cd gesso-ui
 npm install
 npm run build:cdn
 ```
 
 `npm run build:cdn` writes the components to `dist/`, and the no-build files to `dist/cdn/`.
-Once Gesso is published, `npm install gesso` will replace these steps.
+Once Gesso is published, `npm install gesso-ui` will replace these steps.
 
 ## Load the tokens
 
@@ -80,10 +80,10 @@ Once Gesso is published to npm, the same files come from any npm CDN, with no do
 server. Pin the version:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gesso@0.1.0/dist/cdn/tokens.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gesso-ui@0.1.0/dist/cdn/tokens.css" />
 <script
   type="module"
-  src="https://cdn.jsdelivr.net/npm/gesso@0.1.0/dist/cdn/autoloader.js"
+  src="https://cdn.jsdelivr.net/npm/gesso-ui@0.1.0/dist/cdn/autoloader.js"
 ></script>
 ```
 
@@ -93,13 +93,13 @@ With Vite, Rollup, webpack, esbuild, or any bundler that resolves npm packages, 
 bundler resolves Lit, so no import map is needed:
 
 ```js
-import 'gesso'; // registers every element
+import 'gesso-ui'; // registers every element
 ```
 
 Or import only what you use; each component has its own entry point:
 
 ```js
-import 'gesso/select'; // registers <gs-select> and <gs-option>
+import 'gesso-ui/select'; // registers <gs-select> and <gs-option>
 ```
 
 Include `src/tokens/tokens.css` (or your own values for the same tokens) in your stylesheet.

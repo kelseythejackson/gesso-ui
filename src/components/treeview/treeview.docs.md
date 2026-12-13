@@ -177,7 +177,7 @@ Specification and design decisions: [`treeview.spec.md`](./treeview.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/treeview'; // registers <gs-tree> and <gs-tree-item>
+import 'gesso-ui/treeview'; // registers <gs-tree> and <gs-tree-item>
 ```
 
 ```html

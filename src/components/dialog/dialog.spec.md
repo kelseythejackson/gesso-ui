@@ -239,7 +239,7 @@ Not included: non-modal mode, `alertdialog`, scroll lock, open and close animati
   - The host is `display: contents`, because the visible box is the native `<dialog>` in the top
     layer.
   - `[hidden]` is honored.
-- **Package:** the `gesso/dialog` export; `GsDialog` and the detail type are exported from
+- **Package:** the `gesso-ui/dialog` export; `GsDialog` and the detail type are exported from
   `src/index.ts`. The manifest lists exactly the approved attributes, events, slots, parts, and
   public members.
 - **Smoke tests (2):** registration, the approved defaults, the four methods, attribute parsing

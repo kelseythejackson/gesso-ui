@@ -59,7 +59,7 @@ Specification and design decisions: [`random-content.spec.md`](./random-content.
 With a bundler:
 
 ```js
-import 'gesso/random-content'; // registers <gs-random-content>
+import 'gesso-ui/random-content'; // registers <gs-random-content>
 ```
 
 ```html

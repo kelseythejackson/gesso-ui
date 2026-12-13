@@ -27,7 +27,7 @@ Specification and design decisions: [`checkbox.spec.md`](./checkbox.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/checkbox'; // registers <gs-checkbox>
+import 'gesso-ui/checkbox'; // registers <gs-checkbox>
 ```
 
 ```html

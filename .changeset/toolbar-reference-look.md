@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 `<gs-toolbar>` has a new default look and an optional one-row layout.

@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-treegrid>`, `<gs-treegrid-row>`, and `<gs-treegrid-cell>`, following the
@@ -15,5 +15,5 @@ author's value back). Rows use the open contract (`open`, cancelable `gs-before-
 `gs-before-close`, `gs-open` / `gs-close` bubbling from the row); focus inside a closing
 row moves to it. `selection="single"` or `"multiple"` (Treeview's keys and clicks);
 `gs-select` (`{ row }`) and `gs-activate` (`{ row, cell }`). `branch` and `busy` for child
-rows that load on open. Themed with `--gs-treegrid-*` tokens. Adds the `gesso/treegrid`
+rows that load on open. Themed with `--gs-treegrid-*` tokens. Adds the `gesso-ui/treegrid`
 export.

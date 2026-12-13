@@ -1,1 +1,1 @@
-import type {} from 'gesso/vue';
+import type {} from 'gesso-ui/vue';

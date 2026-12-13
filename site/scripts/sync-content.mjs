@@ -243,16 +243,16 @@ function apiSection(tagName, heading = 'API', importFor = null) {
 }
 
 /**
- * How to load one component: its npm entry point (`gesso/<name>`, from package.json's exports),
+ * How to load one component: its npm entry point (`gesso-ui/<name>`, from package.json's exports),
  * its no-build module (`dist/cdn/components/<name>/<name>.js`), or the autoloader. Tabs, so the
  * three don't stack.
  */
 function importSnippet(meta) {
   if (!exportsMap[`./${meta.name}`]) throw new Error(`package.json exports no ./${meta.name}`);
-  const cdn = `https://cdn.jsdelivr.net/npm/gesso@${nextRelease}/dist/cdn`;
+  const cdn = `https://cdn.jsdelivr.net/npm/gesso-ui@${nextRelease}/dist/cdn`;
   const tab = (label, lang, body) => [label, `\`\`\`${lang}\n${body}\n\`\`\``];
   const tabs = [
-    tab('npm', 'js', `import 'gesso/${meta.name}';`),
+    tab('npm', 'js', `import 'gesso-ui/${meta.name}';`),
     tab(
       'CDN',
       'html',
@@ -265,7 +265,7 @@ function importSnippet(meta) {
     ),
   ];
   return [
-    "Load every component with `import 'gesso'`, or only this one:",
+    "Load every component with `import 'gesso-ui'`, or only this one:",
     '',
     '<gs-tabs class="docs-import" label="How to load it">',
     ...tabs.map(([label]) => `<gs-tab slot="tab">${label}</gs-tab>`),

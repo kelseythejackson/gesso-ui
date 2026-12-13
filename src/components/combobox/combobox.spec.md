@@ -360,7 +360,7 @@ aria-activedescendant aria-describedby="hint error" aria-required aria-invalid>`
   - `combobox.styles.ts`: host display and `[hidden]`.
   - `combobox.test.ts`: one smoke test.
   - Exports: from `src/index.ts` (the class, `GsComboboxCompletion`,
-    `GsComboboxFilter`, and `GsComboboxSelectEventDetail`), and as `gesso/combobox` in
+    `GsComboboxFilter`, and `GsComboboxSelectEventDetail`), and as `gesso-ui/combobox` in
     `package.json`.
 - **Class:**
   - Every property in the API is typed, with JSDoc for the manifest.
@@ -698,8 +698,8 @@ Checks run:
 
 - the four refinements above;
 - the package-internal `statusTick` test hook (as Carousel's `rotationTick`);
-- the `startsWithMatch()` helper: it is exported from `gesso/combobox` (the tests use it), but not
-  from `gesso`, and it isn't documented, so it counts as private (CLAUDE.md section 6). The
+- the `startsWithMatch()` helper: it is exported from `gesso-ui/combobox` (the tests use it), but not
+  from `gesso-ui`, and it isn't documented, so it counts as private (CLAUDE.md section 6). The
   reviewer decides whether to document it for pages that reuse the rule in their own `filter`;
 - the results status being on by default.
 

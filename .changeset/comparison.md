@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-comparison>`: two versions of a picture in one frame (`before` and `after` slots),
@@ -12,4 +12,4 @@ text and when stacked), Home and End go to the edges, and Page Up / Page Down mo
 `valueFormatter` for the words screen readers hear, and a `handle` slot for the grip. `input` and
 `change` fire as on a native range. Adds the `comparisonDivider`, `comparisonBefore`,
 `comparisonAfter`, and `comparisonValue` terms to the locale registry. Themed with
-`--gs-comparison-*` tokens. Adds the `gesso/comparison` export.
+`--gs-comparison-*` tokens. Adds the `gesso-ui/comparison` export.

@@ -40,7 +40,7 @@ Specification and design decisions: [`meter.spec.md`](./meter.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/meter'; // registers <gs-meter>
+import 'gesso-ui/meter'; // registers <gs-meter>
 ```
 
 ```html

@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add no-build files in `dist/cdn/`, for plain HTML and npm CDNs such as jsDelivr and unpkg: every

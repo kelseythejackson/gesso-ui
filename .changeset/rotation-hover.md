@@ -1,5 +1,5 @@
 ---
-'gesso': patch
+'gesso-ui': patch
 ---
 
 Carousel: automatic rotation pauses for the mouse only once the pointer moves over the carousel.

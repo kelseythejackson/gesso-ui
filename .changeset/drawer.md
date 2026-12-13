@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-drawer>`: a modal panel that slides in from an edge of the screen, for navigation,
@@ -8,4 +8,4 @@ filters, or details, following the WAI-ARIA APG Dialog (Modal) pattern. It wraps
 the `heading`, default, and `footer` slots, `gs-before-close` and `gs-close`), and differs
 only in position, size, and motion. `placement` is `end` (default), `start`, `top`, or `bottom`;
 `start` and `end` follow the writing direction. The panel respects the screen's safe areas.
-Adds the `gesso/drawer` export.
+Adds the `gesso-ui/drawer` export.

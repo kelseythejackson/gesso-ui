@@ -674,7 +674,7 @@ from the first shown item, so it skipped items (shown `A`, `count` 3: showed `D,
 - The autoplay example's button is the recipe the Stage 5 test runs, waiting for the element to be
   defined before reading `playing`.
 - Site: `components.mjs` entry (group Content), an illustration, the home page count (36), the
-  `gesso/random-content` package export, a changeset, and the backlog row. JSDoc was already
+  `gesso-ui/random-content` package export, a changeset, and the backlog row. JSDoc was already
   complete; the manifest is regenerated and the site's API section comes from it.
 - `npm run docs:build`: 52 pages, no errors. On the built page (Chromium), every example renders
   one choice with only the chosen items laid out; the buttons, the animation picker, and the pause

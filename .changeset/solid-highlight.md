@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 **Breaking:** highlighted and selected list items are now a solid fill in the action color with

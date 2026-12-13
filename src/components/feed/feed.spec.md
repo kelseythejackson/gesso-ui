@@ -208,7 +208,7 @@ None.
 - `feed.ts`: every approved property, typed (`label`, `labelledby`, `total` as a number or
   undefined, `complete`, `busy`, `load-threshold`), the read-only `articles` (the card children,
   in order), the busy method, and the `feed` role set through internals in a module function
-  (manifest rule, CLAUDE.md section 5). Exported from `gesso` and `gesso/feed`, with the
+  (manifest rule, CLAUDE.md section 5). Exported from `gesso-ui` and `gesso-ui/feed`, with the
   `GsLoadEventDetail` type.
 - **Departure for reviewer sign-off:** the approved `update(change)` method is named
   `updateArticles(change)`. `update()` is Lit's own render-lifecycle method on every Lit element,

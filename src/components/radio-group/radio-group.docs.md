@@ -51,7 +51,7 @@ Specification and design decisions: [`radio-group.spec.md`](./radio-group.spec.m
 With a bundler:
 
 ```js
-import 'gesso/radio-group'; // registers <gs-radio-group> and <gs-radio>
+import 'gesso-ui/radio-group'; // registers <gs-radio-group> and <gs-radio>
 ```
 
 ```html

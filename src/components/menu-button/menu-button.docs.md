@@ -94,7 +94,7 @@ Specification and design decisions: [`menu-button.spec.md`](./menu-button.spec.m
 With a bundler:
 
 ```js
-import 'gesso/menu-button'; // registers <gs-menu-button>, <gs-menu-item>, and <gs-menu-group>
+import 'gesso-ui/menu-button'; // registers <gs-menu-button>, <gs-menu-item>, and <gs-menu-group>
 ```
 
 ```html

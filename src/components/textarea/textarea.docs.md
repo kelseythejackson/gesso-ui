@@ -36,7 +36,7 @@ Specification and design decisions: [`textarea.spec.md`](./textarea.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/textarea'; // registers <gs-textarea>
+import 'gesso-ui/textarea'; // registers <gs-textarea>
 ```
 
 ```html

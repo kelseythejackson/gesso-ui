@@ -363,7 +363,7 @@ size interaction remain to verify.
 ## Build results (Stages 3–8, 2026-12-07)
 
 - **Files:** `badge.ts`, `badge.styles.ts`, `badge.test.ts` (31 tests, passing in Chromium,
-  Firefox, and WebKit), `badge.docs.md`; `gesso/badge` export; `badgeOverflow` locale term; docs
+  Firefox, and WebKit), `badge.docs.md`; `gesso-ui/badge` export; `badgeOverflow` locale term; docs
   site entry (Content group).
 - **Names (Chromium, CDP, measured):** "Inbox 3", "Inbox 125 unread" (`count` 125 with `label`),
   "Inbox 125" (capped, no `label`), "Messages new" (dot with content), "Chat 2 unread" (`label`

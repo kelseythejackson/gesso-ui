@@ -51,7 +51,7 @@ Specification and design decisions: [`command-palette.spec.md`](./command-palett
 With a bundler:
 
 ```js
-import 'gesso/command-palette'; // registers the palette, its items, and its groups
+import 'gesso-ui/command-palette'; // registers the palette, its items, and its groups
 ```
 
 ```html

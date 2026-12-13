@@ -1,4 +1,4 @@
-import type {} from 'gesso/solid';
+import type {} from 'gesso-ui/solid';
 
 export const good = (
   <div>

@@ -217,7 +217,7 @@ splitter follows keys and the pointer at once). RTL: logical sides throughout.
 - **Files:** `window-splitter.ts` (`GsWindowSplitter`, registered as
   `gs-window-splitter`), `window-splitter.styles.ts` (host display and `[hidden]` only),
   `window-splitter.test.ts` (one smoke test). Exported from `src/index.ts` (with the orientation,
-  primary position, and `GsResizeEventDetail` types) and as `gesso/window-splitter` in
+  primary position, and `GsResizeEventDetail` types) and as `gesso-ui/window-splitter` in
   `package.json`.
 - **Class:** every property in the API table, typed, with JSDoc for the manifest (`@attr`,
   `@slot`, `@fires`, `@csspart`; `@cssprop` comes with the tokens in Stage 6). `gs-resize` is

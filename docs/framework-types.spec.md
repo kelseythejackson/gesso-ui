@@ -65,9 +65,9 @@ boolean }>} gs-open - …`), and the shared detail types that are missing get ex
   component with events (77 events), with no runtime change, and makes the manifest's events typed
   for every tool, not only ours. Native-shaped `input` and `change` are typed `Event`.
 - **D. Opting in.** **Type-only entries, so a project opts into the framework it uses and other
-  frameworks' types never load: `import type {} from 'gesso/react'` once (or `"types":
-["gesso/react"]` in `tsconfig.json`), and the same for `gesso/vue`, `gesso/svelte`,
-  `gesso/solid`, and `gesso/preact`.** Each is a `.d.ts` in `dist/types/` with a `package.json`
+  frameworks' types never load: `import type {} from 'gesso-ui/react'` once (or `"types":
+["gesso-ui/react"]` in `tsconfig.json`), and the same for `gesso-ui/vue`, `gesso-ui/svelte`,
+  `gesso-ui/solid`, and `gesso-ui/preact`.** Each is a `.d.ts` in `dist/types/` with a `package.json`
   export holding only `types`.
   - What each element accepts: its attributes (with their types: `selection?: 'none' | 'single' |
 'multiple'`), its public writable properties where the framework sets properties, the standard
@@ -94,7 +94,7 @@ boolean }>} gs-open - …`), and the shared detail types that are missing get ex
   section 6's Docs rule says `@fires` includes the event's type, and section 2's commands list
   `npm run build:types`.**
 
-### Example (React, after `import type {} from 'gesso/react'`)
+### Example (React, after `import type {} from 'gesso-ui/react'`)
 
 ```tsx
 <gs-select
@@ -119,8 +119,8 @@ boolean }>} gs-open - …`), and the shared detail types that are missing get ex
 - **The generator (A, D, E):** `scripts/build-types.mjs` (`npm run build:types`) writes
   `dist/types/elements.d.ts` (each element's class, writable properties, attributes that differ
   from their property, and events, imported from the package's own declarations), one file per
-  framework, and the three editor data files. Package exports `gesso/react`, `gesso/preact`,
-  `gesso/vue`, and `gesso/svelte` hold only `types`; `package.json` gains `web-types`, and
+  framework, and the three editor data files. Package exports `gesso-ui/react`, `gesso-ui/preact`,
+  `gesso-ui/vue`, and `gesso-ui/svelte` hold only `types`; `package.json` gains `web-types`, and
   `prepack` runs the generator.
 - **How each framework was confirmed (the **verify** items):**
   - **React 19:** React DOM's source (`setValueForPropertyOnCustomComponent`, read from the main

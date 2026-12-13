@@ -39,7 +39,7 @@ What you inherit by building on Gesso:
 ### Step 1: Install
 
 ```sh
-npm install gesso
+npm install gesso-ui
 ```
 
 Gesso's only runtime dependency is Lit. If Gesso is not on npm yet when you read this, build
@@ -52,7 +52,7 @@ so products depend on _your_ system and you control upgrades in one place.
 
 ```
 acme-design-system/
-  package.json          # depends on gesso
+  package.json          # depends on gesso-ui
   src/
     index.ts            # registers the Gesso components you support, plus your own
     tokens/
@@ -68,22 +68,22 @@ acme-design-system/
 // acme-design-system/src/index.ts
 // Register only what your system supports. Each Gesso component has its own entry point,
 // so products do not ship components you have not approved.
-import 'gesso/button';
-import 'gesso/checkbox';
-import 'gesso/switch';
-import 'gesso/select'; // also registers <gs-option>
-import 'gesso/disclosure';
-import 'gesso/tooltip';
-import 'gesso/card';
-import 'gesso/copy-button';
+import 'gesso-ui/button';
+import 'gesso-ui/checkbox';
+import 'gesso-ui/switch';
+import 'gesso-ui/select'; // also registers <gs-option>
+import 'gesso-ui/disclosure';
+import 'gesso-ui/tooltip';
+import 'gesso-ui/card';
+import 'gesso-ui/copy-button';
 
-// Re-export types only. A value import from 'gesso' itself registers every component.
-export type { GsToggleEventDetail, GsOpenEventDetail } from 'gesso';
+// Re-export types only. A value import from 'gesso-ui' itself registers every component.
+export type { GsToggleEventDetail, GsOpenEventDetail } from 'gesso-ui';
 ```
 
 ```css
 /* acme-design-system/src/tokens/index.css: products load this one file */
-@import 'gesso/tokens.css'; /* Gesso's defaults first */
+@import 'gesso-ui/tokens.css'; /* Gesso's defaults first */
 @import './global.css';
 @import './brand.css'; /* your overrides second: same specificity, so order wins */
 @import './type.css';
@@ -750,7 +750,7 @@ changelog. It works just as well for a design system package.
 
 **Upgrading Gesso** is a deliberate act, not a side effect:
 
-- Depend on a caret range in your package (`"gesso": "^1.2.0"`), and products depend on
+- Depend on a caret range in your package (`"gesso-ui": "^1.2.0"`), and products depend on
   _your_ package, never on Gesso directly. Before Gesso's 1.0, pin a tilde range
   (`~0.4.0`): in 0.x, a minor version may break.
 - Read Gesso's changelog for each upgrade. Look for new tokens your theme should set and new
@@ -814,8 +814,8 @@ _Avoid it:_ upgrade Gesso in your package, on purpose, with tests (section 5.3).
 
 **Foundation**
 
-- [ ] Products depend on your design system package, not on `gesso` directly
-- [ ] `gesso/tokens.css` loads before your token files
+- [ ] Products depend on your design system package, not on `gesso-ui` directly
+- [ ] `gesso-ui/tokens.css` loads before your token files
 - [ ] Your raw palette lives in your own global tokens (`--acme-*`); Gesso's semantic tokens
       point at them
 - [ ] Color roles are set for light, dark, and `system`, under Gesso's selectors

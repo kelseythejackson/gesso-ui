@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-table>`, following the WAI-ARIA APG Table pattern and its Sortable Table example. It
@@ -13,5 +13,5 @@ container scrolls inside it, and the container is a named Tab stop only while it
 nothing focusable inside (Safari doesn't make scrollers focusable). `striped`, `compact`, and
 `sticky-header`; themed with `--gs-table-*` tokens and the new `--gs-size-table`, through a
 zero-specificity stylesheet adopted once into the table's root. Window Splitter's scroll-region
-rule moves to a shared internal module, with no change in behavior. Adds the `gesso/table`
+rule moves to a shared internal module, with no change in behavior. Adds the `gesso-ui/table`
 export.

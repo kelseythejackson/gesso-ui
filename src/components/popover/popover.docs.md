@@ -54,7 +54,7 @@ specification: [`popover.visual.md`](./popover.visual.md).
 With a bundler:
 
 ```js
-import 'gesso/popover'; // registers <gs-popover>
+import 'gesso-ui/popover'; // registers <gs-popover>
 ```
 
 ```html

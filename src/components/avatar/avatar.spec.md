@@ -364,7 +364,7 @@ to verify, none of which changes the API.
 ## Build results (Stages 3–5, 2026-12-07 to 2026-12-08)
 
 - **Files:** `avatar.ts`, `avatar.styles.ts`, `avatar.test.ts` (51 tests after Stage 6, passing in
-  Chromium, Firefox, and WebKit); `gesso/avatar` export;
+  Chromium, Firefox, and WebKit); `gesso-ui/avatar` export;
   `--gs-size-avatar` token.
 - **Names (Chromium, CDP, measured** against the built element; script: the session scratchpad,
   `avatar-cdp.mjs`**):** alone, image "Kelsey Jackson"; in a link, link "Account: Kelsey Jackson";

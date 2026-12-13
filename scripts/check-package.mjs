@@ -68,7 +68,7 @@ try {
   }
 
   console.log('== contents');
-  const pkgDir = join(work, 'project', 'node_modules', 'gesso');
+  const pkgDir = join(work, 'project', 'node_modules', 'gesso-ui');
   mkdirSync(pkgDir, { recursive: true });
   run('tar', ['-xzf', tarball, '-C', pkgDir, '--strip-components=1']);
   {
@@ -107,11 +107,11 @@ try {
   writeFileSync(join(project, 'package.json'), '{ "type": "module", "private": true }\n');
   const componentExports = Object.entries(pkg.exports)
     .filter(([key, v]) => typeof v === 'object' && v.default && key !== '.' && key !== './localize')
-    .map(([key]) => `gesso/${key.slice(2)}`);
+    .map(([key]) => `gesso-ui/${key.slice(2)}`);
 
   console.log('== use');
   {
-    const imports = ['gesso', 'gesso/localize', ...componentExports]
+    const imports = ['gesso-ui', 'gesso-ui/localize', ...componentExports]
       .map((s) => `await import(${JSON.stringify(s)});`)
       .join(' ');
     const { ok, out } = run(process.execPath, ['--input-type=module', '-e', imports], project);
@@ -123,9 +123,9 @@ try {
   }
   writeFileSync(
     join(project, 'app.ts'),
-    `import 'gesso/button';
-import type { GsButton } from 'gesso';
-import { registerTranslation } from 'gesso/localize';
+    `import 'gesso-ui/button';
+import type { GsButton } from 'gesso-ui';
+import { registerTranslation } from 'gesso-ui/localize';
 
 const button: GsButton = document.createElement('gs-button');
 button.variant = 'primary';
@@ -168,12 +168,12 @@ void registerTranslation;
       });
       return result.outputFiles[0].text;
     };
-    const one = await bundle(`import 'gesso/button';`);
-    const all = await bundle(`import 'gesso';`);
+    const one = await bundle(`import 'gesso-ui/button';`);
+    const all = await bundle(`import 'gesso-ui';`);
     const unrelated = ['gs-combobox', 'gs-table', 'gs-carousel', 'gs-treegrid'];
     const found = unrelated.filter((tag) => one.includes(tag));
     report(
-      `gesso/button bundles alone (${Math.round(one.length / 1024)} KB of ${Math.round(all.length / 1024)} KB, minified)`,
+      `gesso-ui/button bundles alone (${Math.round(one.length / 1024)} KB of ${Math.round(all.length / 1024)} KB, minified)`,
       one.includes('gs-button') && found.length === 0,
       found.length ? `    also bundled: ${found.join(', ')}` : '',
     );

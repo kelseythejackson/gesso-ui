@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 **Breaking:** in Input, Spinbutton, Select, Slider, Multi-Thumb Slider, Meter, Checkbox, and

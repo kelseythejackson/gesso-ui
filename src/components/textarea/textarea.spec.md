@@ -254,7 +254,7 @@ the limit. Nothing as `role` / `aria-*` attributes on the host.
   `FormControlMixin` with `delegatesFocus`), `textarea.styles.ts` (the `--gs-textarea-*` tokens
   mapped onto the shared text field's private properties), and `textarea.test.ts` (one smoke
   test). Exported from `src/index.ts` (with the types `GsTextareaResize`,
-  `GsTextareaCountFormatter`, and `GsTextareaCountText`) and as `gesso/textarea`.
+  `GsTextareaCountFormatter`, and `GsTextareaCountText`) and as `gesso-ui/textarea`.
 - Every approved property is typed, with its converter: `rows` falls back to 3 and `max-rows` to no
   limit for values that aren't positive integers, and an unknown `resize` reads as `auto` (as
   Input's `type`). The render already has the native `<textarea>`, the value, and `change`; the

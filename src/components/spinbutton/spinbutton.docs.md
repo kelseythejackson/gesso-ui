@@ -90,7 +90,7 @@ Specification and design decisions: [`spinbutton.spec.md`](./spinbutton.spec.md)
 With a bundler:
 
 ```js
-import 'gesso/spinbutton'; // registers <gs-spinbutton>
+import 'gesso-ui/spinbutton'; // registers <gs-spinbutton>
 ```
 
 ```html

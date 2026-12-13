@@ -21,7 +21,7 @@ tracked in `docs/backlog.md`.
 | Planned                 | —                                                                                                                              | Date Picker (#47), Data Grid (#48)                                                    |
 | Dropped                 | Landmarks (a guide replaces it)                                                                                                | —                                                                                     |
 
-Plus CSS utility classes (`src/utilities/`), the locale registry (`gesso/localize`), framework
+Plus CSS utility classes (`src/utilities/`), the locale registry (`gesso-ui/localize`), framework
 typings (React, Preact, Solid, Vue, Svelte), and no-build CDN files.
 
 Status: almost every component is waiting on **Stage 9** (manual browser and screen reader pass)
@@ -81,8 +81,8 @@ amendment to an existing component, **P** parked.
 
 | ID  | Name                                      | Kind                          | Priority | Size | Depends on                                                      |
 | --- | ----------------------------------------- | ----------------------------- | -------- | ---- | --------------------------------------------------------------- |
-| F1  | `gesso/format`                            | Module                        | High     | S    | localize                                                        |
-| F2  | `gesso/announce`                          | Module                        | High     | S    | `live-reveal.ts`, `modal-layer.ts`                              |
+| F1  | `gesso-ui/format`                         | Module                        | High     | S    | localize                                                        |
+| F2  | `gesso-ui/announce`                       | Module                        | High     | S    | `live-reveal.ts`, `modal-layer.ts`                              |
 | F3  | Field parity: `hint`, `error`, `readonly` | Amendment (6 components)      | High     | M    | `field.ts`, `text-field.ts`                                     |
 | U1  | `gs-skeleton`                             | Utility class                 | Medium   | S    | tokens                                                          |
 | U2  | `gs-skip-link`                            | Utility class                 | Low      | S    | `gs-visually-hidden`                                            |
@@ -105,20 +105,20 @@ amendment to an existing component, **P** parked.
 
 ## 4. Entries
 
-### F1 `gesso/format`
+### F1 `gesso-ui/format`
 
 - **Purpose:** one cached, locale-aware formatter for numbers, currency, percent, units, dates,
   relative times, and lists, read from the element's `lang` (`languageOf()`).
 - **API:** `formatNumber(value, options, el)`, `formatDate(value, options, el)`,
   `formatRelativeTime(value, unit, options, el)`, `formatList(items, options, el)`; Intl
-  instances cached per language and options. Exported alongside `gesso/localize`.
+  instances cached per language and options. Exported alongside `gesso-ui/localize`.
 - **Accessibility:** formatted text is what screen readers read, so currency and units must come
   from `Intl`, not string concatenation.
 - **Dependencies:** `localize.ts`. Pagination, Badge, and File Upload move onto it (G6).
 - **Priority:** High. Every item in sections C1–C6 and A1 needs it; removes duplication now.
 - **Size:** S.
 
-### F2 `gesso/announce`
+### F2 `gesso-ui/announce`
 
 - **Purpose:** a page-level live region authors can call: route changes, saved states, results
   counts.
@@ -437,7 +437,7 @@ components waiting on them. New components add to that queue.
 Section 9 gained these rows after row 49 (wording shortened here; CLAUDE.md has the full text):
 
 ```diff
-+| 50 | Format module and announcer | `gesso/format` and `gesso/announce` (robustness-backlog.plan.md F1, F2); not elements; first, since the rows below use them |
++| 50 | Format module and announcer | `gesso-ui/format` and `gesso-ui/announce` (robustness-backlog.plan.md F1, F2); not elements; first, since the rows below use them |
 +| 51 | Field parity | `hint`, `error`, `readonly` on Select, Listbox, Checkbox, Switch, Slider, Multi-Thumb Slider (F3); before Error Summary |
 +| 52 | Format Number | Locale-aware number, currency, percent, unit text; on the format module |
 +| 53 | Format Date | Wraps `<time>`; locale and time-zone formatting; on the format module |

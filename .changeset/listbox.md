@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-listbox>` and `<gs-option-group>`, following the WAI-ARIA APG Listbox pattern: a
@@ -11,5 +11,5 @@ Space extend, Control / Command + Shift + Home / End select to an end, and Contr
 selects all. A click toggles, and Shift + click selects a range. Options can be grouped under
 visible headings. Form-associated: one entry per selected option, `required`, reset, and restore;
 native-shaped `input` and `change`. Themed with `--gs-listbox-*` tokens and the new
-`--gs-size-listbox`. Adds the `gesso/listbox` export. Select's list movement now lives in a
+`--gs-size-listbox`. Adds the `gesso-ui/listbox` export. Select's list movement now lives in a
 shared internal module, with no change to Select's behavior.

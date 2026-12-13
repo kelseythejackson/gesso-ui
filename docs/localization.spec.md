@@ -54,7 +54,7 @@ messages (already in the browser's language), and value formatters that have no 
 Approved as drafted on 2026-12-01: each decision below is the recommended option (bold).
 
 - **A. A registry, Shoelace's shape.** **`registerTranslation(...translations)`, exported from
-  `gesso` and `gesso/localize`. A translation is an object: `$code` (a language tag, `fr` or
+  `gesso-ui` and `gesso-ui/localize`. A translation is an object: `$code` (a language tag, `fr` or
   `fr-CA`), `$name` (its own name, "Français"), then any of the terms in decision D.** Terms left
   out fall back (decision B). Registering a code again merges the new terms over the old.
   - Alternative: no registry; keep the per-element attributes only (Material Web's way).
@@ -156,7 +156,7 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
 - **F. Translations shipped.** **English only, built in.** Shipping other languages means someone
   fluent reviews each one, and a wrong or awkward screen reader announcement is worse than an
   English one the page can fix. The docs show a complete French example to copy. Community
-  translations can come later as `gesso/translations/<code>`.
+  translations can come later as `gesso-ui/translations/<code>`.
 - **G. Docs and tests.**
   - **Docs:** a "Translating Gesso" page in the docs (in Get started's section), with the term
     table, a full example, how the language is chosen, and the per-element overrides. Each of the
@@ -172,7 +172,7 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
 ### API summary
 
 ```js
-import { registerTranslation } from 'gesso'; // or 'gesso/localize'
+import { registerTranslation } from 'gesso-ui'; // or 'gesso-ui/localize'
 
 registerTranslation({
   $code: 'fr',
@@ -198,7 +198,7 @@ registerTranslation({
 ```
 
 Types: `GsTranslation` (every term optional except `$code` and `$name`) and
-`GsTranslationTerms`, exported from `gesso`.
+`GsTranslationTerms`, exported from `gesso-ui`.
 
 ## Build results (2026-12-01)
 
@@ -209,7 +209,7 @@ Types: `GsTranslation` (every term optional except `$code` and `$name`) and
   connected hosts live on `globalThis[Symbol.for('gesso.translations')]`; one `MutationObserver`
   on `<html lang>` and every registration re-render the connected hosts.
 - **Public API:** `registerTranslation`, `GsTranslation`, and `GsTranslationTerms` from
-  `gesso` and a new `gesso/localize` entry (`src/localize.ts`); the CDN build adds
+  `gesso-ui` and a new `gesso-ui/localize` entry (`src/localize.ts`); the CDN build adds
   `dist/cdn/localize.js`, sharing the registry with autoloaded elements (checked by
   `npm run check:cdn`).
 - **The 12 components:** each of the 26 overrides defaults to `undefined` and falls back to its term

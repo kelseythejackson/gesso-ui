@@ -20,7 +20,7 @@ Specification and design decisions: [`button.spec.md`](./button.spec.md).
 With a bundler:
 
 ```js
-import 'gesso'; // registers <gs-button>
+import 'gesso-ui'; // registers <gs-button>
 ```
 
 ```html

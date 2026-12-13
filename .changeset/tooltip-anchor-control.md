@@ -1,5 +1,5 @@
 ---
-'gesso': patch
+'gesso-ui': patch
 ---
 
 Fix `<gs-tooltip>` pointing at empty space when its trigger's element is wider than the

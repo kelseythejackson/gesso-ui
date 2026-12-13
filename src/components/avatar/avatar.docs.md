@@ -67,7 +67,7 @@ Specification and design decisions: [`avatar.spec.md`](./avatar.spec.md). Visual
 With a bundler:
 
 ```js
-import 'gesso/avatar'; // registers <gs-avatar>
+import 'gesso-ui/avatar'; // registers <gs-avatar>
 ```
 
 ```html

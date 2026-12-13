@@ -50,7 +50,7 @@ Specification and design decisions: [`combobox.spec.md`](./combobox.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/combobox'; // registers <gs-combobox>, <gs-option-group>, and <gs-option>
+import 'gesso-ui/combobox'; // registers <gs-combobox>, <gs-option-group>, and <gs-option>
 ```
 
 ```html

@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-slider>`, following the WAI-ARIA APG Slider pattern with a native
@@ -10,4 +10,4 @@ Add `<gs-slider>`, following the WAI-ARIA APG Slider pattern with a native
 is shown beside the label unless `hide-value` is set. `orientation="vertical"`, `label`, `hint`,
 `start`, and `end` slots. Form-associated: submits, resets, and restores like a native range.
 Themed with `--gs-slider-*` tokens. Adds the shared range value model
-(`src/internal/range.ts`) and the `gesso/slider` export.
+(`src/internal/range.ts`) and the `gesso-ui/slider` export.

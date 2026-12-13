@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-tree>` and `<gs-tree-item>`, following the WAI-ARIA APG Tree View pattern. Items
@@ -12,4 +12,4 @@ bubbling from the item); focus inside a closing branch moves to it. `selection="
 Space, or a click selects; selection doesn't follow focus) or `"multiple"` (Listbox's keys and
 clicks); `gs-select` and `gs-activate` (`{ item }`). `branch` and `busy` for children that
 load on open; `disabled` items are reachable but not selectable. Themed with `--gs-tree-*`
-tokens. Adds the `gesso/treeview` export.
+tokens. Adds the `gesso-ui/treeview` export.

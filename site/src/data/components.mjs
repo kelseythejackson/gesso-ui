@@ -111,7 +111,7 @@ export const components = [
       ['Result', 'A status message, “Copied” or “Couldn’t copy”, after the button'],
       ['Icons', 'Hidden from assistive technology; the result is shown by shape'],
     ],
-    preview: '<gs-copy-button value="npm install gesso">Copy</gs-copy-button>',
+    preview: '<gs-copy-button value="npm install gesso-ui">Copy</gs-copy-button>',
   },
   {
     name: 'menu-button',

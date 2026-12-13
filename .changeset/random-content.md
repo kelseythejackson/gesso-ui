@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-random-content>`: shows one of its children chosen at random (or `count` of them),
@@ -12,4 +12,4 @@ the docs require. `animation` fades newly shown items in (`fade`, `fade-up`, `fa
 `fade-start`, `fade-end`), themed with the `--gs-random-content-animation-*` tokens.
 `gs-select` fires for the first choice (`cause: 'initial'`) and each rotation step
 (`cause: 'rotation'`). Carousel's rotation timer moves to shared internal code, unchanged in
-behavior. Adds the `gesso/random-content` export.
+behavior. Adds the `gesso-ui/random-content` export.

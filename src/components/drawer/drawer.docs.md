@@ -66,7 +66,7 @@ Specification and design decisions: [`drawer.spec.md`](./drawer.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/drawer'; // registers <gs-drawer>
+import 'gesso-ui/drawer'; // registers <gs-drawer>
 ```
 
 ```html

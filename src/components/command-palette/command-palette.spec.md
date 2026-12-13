@@ -520,7 +520,7 @@ decisions need the reviewer.
 
 - Files: `command-palette.ts` (extends `GsDialogBase`), `command-palette-item.ts`,
   `command-palette-group.ts`, `command-palette.styles.ts` (empty), `command-palette.test.ts`
-  (two smoke tests). Exported from `src/index.ts` and as `gesso/command-palette`.
+  (two smoke tests). Exported from `src/index.ts` and as `gesso-ui/command-palette`.
 - Passing: typecheck, lint, build, and the smoke tests in Chromium, Firefox, and WebKit. The
   manifest lists all three elements with the approved attributes, slots, parts, and events.
 - `filter` reads `undefined` for the built-in rule, as Combobox's does; the spec's table says the

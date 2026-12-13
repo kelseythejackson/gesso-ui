@@ -396,7 +396,7 @@ items 1 and 2.
   through `closedByValue()`, decision C), `drawer.styles.ts` (layered after Dialog's styles;
   placement, size, edge, and motion are Stage 6), `drawer.test.ts` (two smoke tests). Exported
   from `src/index.ts` with `DRAWER_PLACEMENTS` and `GsDrawerPlacement`, and as
-  `gesso/drawer` in `package.json`; `GsDialogCloseEventDetail` re-exported, no event map
+  `gesso-ui/drawer` in `package.json`; `GsDialogCloseEventDetail` re-exported, no event map
   entry.
 - **Token:** `--gs-size-drawer: var(--gs-scale-size-320)` added to `tokens.css`
   (decision E).

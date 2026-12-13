@@ -1,9 +1,9 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
-Add utility classes: plain CSS exported as `gesso/utilities/layout.css` (stack, cluster, split,
-flank, frame, grid, flex and wrapping, gaps, alignment, justify) and `gesso/utilities/style.css`
+Add utility classes: plain CSS exported as `gesso-ui/utilities/layout.css` (stack, cluster, split,
+flank, frame, grid, flex and wrapping, gaps, alignment, justify) and `gesso-ui/utilities/style.css`
 (text and background colors, borders, native resets, prose, `gs-defined` and `gs-loading` for
 FOUC and FOUCE, rounding, text, visually hidden). Classes are `gs-<utility>[--<modifier>][@<bp>]`,
 take every value from tokens, and stay at one class of specificity; responsive variants use em

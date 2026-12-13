@@ -1,5 +1,5 @@
 {
-  "name": "gesso",
+  "name": "gesso-ui",
   "version": "0.0.0",
   "description": "Accessible, platform-agnostic web components built with Lit.",
   "license": "MIT",

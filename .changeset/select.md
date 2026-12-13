@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-select>` and `<gs-option>`: a select-only combobox following the WAI-ARIA APG
@@ -12,4 +12,4 @@ the native validation message anchored to the combobox, reset, and restore; nati
 `input` and `change`. Follows the open contract. The list is shown in the top layer with the
 Popover API and CSS anchor positioning, start-aligned, at least as wide as the combobox, and
 scrolling within `--gs-select-listbox-max-block-size`. A `<gs-tooltip>` can describe it.
-Adds the `gesso/select` export.
+Adds the `gesso-ui/select` export.

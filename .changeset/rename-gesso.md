@@ -1,10 +1,10 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Renamed the library from Minnow to Gesso, and made the Paint Pot palette the default theme.
 
-- Package: `minnow` is now `gesso` (`import 'gesso'`, `gesso/button`, `gesso/utilities/layout.css`,
+- Package: `minnow` is now `gesso-ui` (`import 'gesso-ui'`, `gesso-ui/button`, `gesso-ui/utilities/layout.css`,
   `dist/cdn/gesso.js`).
 - Elements: `minnow-*` is now `gs-*` (`<gs-button>`, `<gs-option>`), and classes `Minnow*` are
   now `Gs*` (`GsButton`).

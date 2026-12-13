@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-carousel>` and `<gs-carousel-slide>`, following the WAI-ARIA APG Carousel
@@ -11,4 +11,4 @@ mouse is over the carousel or the page is hidden, and starts stopped under reduc
 shown slide is rendered; a newly shown slide is announced while the carousel isn't rotating.
 `gs-select` (`{ slide, index, cause }`) and `gs-toggle`; `next()`, `previous()`, `goTo()`,
 `play()`, `pause()`. Every word it adds is localizable. Themed with `--gs-carousel-*` tokens
-and Button's `--gs-button-*`. Adds the `gesso/carousel` export.
+and Button's `--gs-button-*`. Adds the `gesso-ui/carousel` export.

@@ -39,7 +39,7 @@ specification: [`file-upload.visual.md`](./file-upload.visual.md).
 With a bundler:
 
 ```js
-import 'gesso/file-upload'; // registers <gs-file-upload>
+import 'gesso-ui/file-upload'; // registers <gs-file-upload>
 ```
 
 ```html

@@ -53,7 +53,7 @@ Specification and design decisions: [`menubar.spec.md`](./menubar.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/menubar'; // registers <gs-menubar>, <gs-menu>, and the menu items
+import 'gesso-ui/menubar'; // registers <gs-menubar>, <gs-menu>, and the menu items
 ```
 
 ```html

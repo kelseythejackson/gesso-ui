@@ -47,7 +47,7 @@ Specification and design decisions: [`toast.spec.md`](./toast.spec.md). Visual s
 With a bundler:
 
 ```js
-import 'gesso/toast'; // registers <gs-toast> and <gs-toast-region>
+import 'gesso-ui/toast'; // registers <gs-toast> and <gs-toast-region>
 ```
 
 Put one region on the page, near the end of `<body>`, and show toasts from your code:

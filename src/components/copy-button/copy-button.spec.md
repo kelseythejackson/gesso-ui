@@ -256,7 +256,7 @@ omitted):
 
 ```text
 main
-  StaticText "import 'gesso';"
+  StaticText "import 'gesso-ui';"
   button "Copy code" focusable=true
     StaticText "Copy code"
   status live=polite atomic=true relevant=additions text
@@ -272,7 +272,7 @@ main
 ```
 
 - No icon appears in the tree (`aria-hidden` covers slotted icons too, through the flat tree).
-- The real clipboard held `import 'gesso';` after the click. Focus stayed on the inner button.
+- The real clipboard held `import 'gesso-ui';` after the click. Focus stayed on the inner button.
 - Firefox and WebKit trees are Stage 9 checks (CLAUDE.md section 5, All (testing)).
 
 **Tests (19 new, 21 in the file):** the rendered structure, nothing on the host, the name from text
@@ -422,7 +422,7 @@ booleans only, as Button's tests already did. Added to CLAUDE.md section 5, All 
   leaving it undocumented (Stage 3) would have put an unexplained item on the page. Its JSDoc
   says it has no effect and why the button joins its form. This replaces Stage 3's "undocumented"
   note.
-- **Package:** `gesso/copy-button` export added to `package.json`; the class and event detail
+- **Package:** `gesso-ui/copy-button` export added to `package.json`; the class and event detail
   types are exported from `src/index.ts` (Stage 3).
 - **Docs site:**
   - Copy Button is in the Actions group after Button, with its facts panel, Contract section,
@@ -443,7 +443,7 @@ booleans only, as Button's tests already did. Added to CLAUDE.md section 5, All 
   script measures. Code lines get 3rem of end padding, more than the button's 42px footprint, so
   text under the button can be scrolled clear of it. No tooltip: the name says everything a
   tooltip would, and repeating it would be read twice (Tooltip docs, icon-only).
-- **The home page's `import 'gesso';` pill** now uses one with `label="Copy import statement"`
+- **The home page's `import 'gesso-ui';` pill** now uses one with `label="Copy import statement"`
   and the visible text "Copy" (`FastPath.astro`).
 - **Removed:** the site's hand-written clipboard script and the pill's button and status styles.
 
@@ -452,7 +452,7 @@ booleans only, as Button's tests already did. Added to CLAUDE.md section 5, All 
   reaches the button with a visible focus ring, and Enter copies all five lines and announces
   "Copied".
 - **Docs fix:** the icon-only example's tooltip repeated the button's `label`, which Tooltip's
-  docs warn against. It now describes what is copied ("Copies: npm install gesso").
+  docs warn against. It now describes what is copied ("Copies: npm install gesso-ui").
 
 **Found while switching:** Expressive Code puts each line in its own element, with no newline
 text between them, so `from` (`textContent`, decision 4) joins a block into one line. The site
@@ -563,11 +563,11 @@ activation feedback. A short delay is expected. Silence is a failure.
 | #   | Element (example)                            | Must convey                                                                                                                                                    |
 | --- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | S1  | "Copy" (Copy a value), reading               | Name "Copy"; role button; no state. Exactly one button; the icon is not read; no empty status is read after it.                                                |
-| S2  | "Copy", activate                             | "Copied" is announced once. Focus stays on the button, and its name is still "Copy" when re-read. Pasting into "Paste here" gives `npm install gesso`.         |
+| S2  | "Copy", activate                             | "Copied" is announced once. Focus stays on the button, and its name is still "Copy" when re-read. Pasting into "Paste here" gives `npm install gesso-ui`.      |
 | S3  | "Copy", activate again within 2 seconds      | "Copied" is announced again.                                                                                                                                   |
-| S4  | "Copy code" (Copy from an element), activate | Name "Copy code"; role button; then "Copied". Pasting gives `npm install gesso`.                                                                               |
+| S4  | "Copy code" (Copy from an element), activate | Name "Copy code"; role button; then "Copied". Pasting gives `npm install gesso-ui`.                                                                            |
 | S5  | "Copy link" (from an input), activate        | Name "Copy link"; then "Copied". Pasting gives the link in the "Share link" field.                                                                             |
-| S6  | Icon-only button                             | Name "Copy install command"; role button; the description "Copies: npm install gesso" once (from the tooltip). The name is not read twice.                     |
+| S6  | Icon-only button                             | Name "Copy install command"; role button; the description "Copies: npm install gesso-ui" once (from the tooltip). The name is not read twice.                  |
 | S7  | "Copy code" (Show the status text), activate | "Copied" is announced once, although the text is also visible.                                                                                                 |
 | S8  | "Copy" (When copying fails), activate        | "Couldn't copy" is announced. Focus stays on the button; its name is still "Copy".                                                                             |
 | S9  | "Copy" (Disabled)                            | Name "Copy"; role button; state unavailable / dimmed. Reachable by reading (virtual cursor), skipped by Tab. Activating it does nothing and announces nothing. |
@@ -688,7 +688,7 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
    console warns once per page, like Card's missing-heading warning.
 6. **Backlog: row 6, after Card and before Accordion.** It depends only on Button and the
    description controller, which both already exist. After it is built, the docs site's two ad
-   hoc copy controls switch to it: the code-block "Copy code" button and the `import 'gesso';`
+   hoc copy controls switch to it: the code-block "Copy code" button and the `import 'gesso-ui';`
    pill on the home page.
 7. **Click behavior** (fixed 2026-12-05, from the component API audit): as Button (its decision
    10), through the shared `src/internal/activation.ts`. A click aimed at the host

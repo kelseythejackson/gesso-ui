@@ -260,7 +260,7 @@ Left / Right are left to the control (a slider adjusts; a radio group moves betw
 
 - **Files:** `toolbar.ts` (`GsToolbar`, registered as `gs-toolbar`), `toolbar.styles.ts`
   (host display and `[hidden]` only), `toolbar.test.ts` (one smoke test). Exported from
-  `src/index.ts` (with `GsToolbarOrientation`) and as `gesso/toolbar` in `package.json`.
+  `src/index.ts` (with `GsToolbarOrientation`) and as `gesso-ui/toolbar` in `package.json`.
 - **Class:** `label`, `labelledby`, and `orientation` (reflected), typed, with JSDoc for the
   manifest (`@attr`, `@slot`, `@csspart`; `@cssprop` comes with the tokens in Stage 6). The
   `toolbar` role is set through `ElementInternals` in a module-level function (CLAUDE.md section 5,

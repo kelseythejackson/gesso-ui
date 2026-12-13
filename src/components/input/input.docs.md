@@ -43,7 +43,7 @@ Specification and design decisions: [`input.spec.md`](./input.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/input'; // registers <gs-input>
+import 'gesso-ui/input'; // registers <gs-input>
 ```
 
 ```html

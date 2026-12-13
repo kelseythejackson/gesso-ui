@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-progress>`, a progress bar or spinner with the ARIA `progressbar` role: a native
@@ -9,4 +9,4 @@ a ring with `shape="ring"`, drawn from tokens looks the same in every browser. T
 or turning an arc, and fading in place under reduced motion. A `label` slot or `label` names it,
 else the new `loading` locale term ("Loading"); `value-text` is read instead of a percentage and
 shown beside it. Themed with `--gs-progress-*` tokens. Adds the `--gs-motion-duration-loop`
-token (1.5s), the `loading` translation term, and the `gesso/progress` export.
+token (1.5s), the `loading` translation term, and the `gesso-ui/progress` export.

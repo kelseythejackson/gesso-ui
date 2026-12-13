@@ -60,7 +60,7 @@ Specification and design decisions: [`comparison.spec.md`](./comparison.spec.md)
 With a bundler:
 
 ```js
-import 'gesso/comparison'; // registers <gs-comparison>
+import 'gesso-ui/comparison'; // registers <gs-comparison>
 ```
 
 ```html

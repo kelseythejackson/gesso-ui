@@ -23,7 +23,7 @@ import {
   type ToastTimerState,
 } from './toast-item.js';
 import { styles } from './toast.styles.js';
-// Registers `<gs-toast-region>` with the toast, so `gesso/toast` defines both
+// Registers `<gs-toast-region>` with the toast, so `gesso-ui/toast` defines both
 // (toast.spec.md, Summary).
 import './toast-region.js';
 

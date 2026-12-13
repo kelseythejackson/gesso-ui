@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-menu-button>`, `<gs-menu-item>`, and `<gs-menu-group>`, following the
@@ -10,4 +10,4 @@ Items can be actions, checkbox items, or radio items grouped by `<gs-menu-group 
 `<hr>` separators, icons, and shortcut hints (`keyshortcuts` announces a real shortcut). Choosing
 an item closes the menu and focuses the button before the item's `click` listeners run, then
 fires `gs-select` with `{ item, value, checked }`. Themed with `--gs-button-*` and
-`--gs-menu-*` tokens. Adds the `gesso/menu-button` export.
+`--gs-menu-*` tokens. Adds the `gesso-ui/menu-button` export.

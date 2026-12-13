@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-alert>`, following the WAI-ARIA APG Alert pattern: a live region (`role="alert"`,
@@ -9,4 +9,4 @@ revealed a frame after it connects); `announce()` repeats the current message. V
 `success`, `warning`, and `danger` set the color and a differently shaped icon; an optional
 `heading` slot titles it. Adds red, amber, and green global scales and the semantic
 `--gs-color-{info,success,warning,danger}-{bg,fg,border,icon}` tokens in every theme, the
-`--gs-alert-*` component tokens, and the `gesso/alert` export.
+`--gs-alert-*` component tokens, and the `gesso-ui/alert` export.
