@@ -256,8 +256,6 @@ render() {
 ```
 
 - **Primary name:** slotted text inside the shadow `<label>` (same tree as the input).
-  This is the pattern used by Shoelace `sl-checkbox`
-  ([source](https://github.com/shoelace-style/shoelace/blob/next/src/components/checkbox/checkbox.component.ts)).
 - **Form:** host has `static formAssociated = true` and calls `setFormValue`; Material Web
   `md-checkbox` uses the same split of native input plus form-associated host
   ([source](https://github.com/material-components/material-web/blob/main/checkbox/internal/checkbox.ts)).
