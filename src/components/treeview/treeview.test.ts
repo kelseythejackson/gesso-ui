@@ -658,11 +658,17 @@ describe('gs-tree styling', () => {
     );
     const herbsRow = row(item(el, 'herbs'));
     const box = herbsRow.getBoundingClientRect();
-    await sendMouse({
-      type: 'move',
-      position: [Math.round(box.left + box.width / 2), Math.round(box.top + box.height / 2)],
-    });
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const center: [number, number] = [
+      Math.round(box.left + box.width / 2),
+      Math.round(box.top + box.height / 2),
+    ];
+    // Start from a known pointer position: a pointer already resting where the row is drawn
+    // gets no new move, and Firefox in CI didn't update :hover after one move (found 2026-12-13).
+    await resetMouse();
+    for (let attempt = 0; attempt < 3 && !herbsRow.matches(':hover'); attempt++) {
+      await sendMouse({ type: 'move', position: center });
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    }
     if (!matchMedia('(hover: hover)').matches) return;
     await expect(getComputedStyle(herbsRow).backgroundColor).to.equal(
       resolveColor('var(--gs-color-surface-hover)'),
