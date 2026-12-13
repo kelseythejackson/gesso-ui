@@ -1012,12 +1012,24 @@ describe('gs-accordion icon-placement (amendment)', () => {
   });
 
   it('changes nothing in the accessibility checks: axe passes at both placements', async () => {
-    for (const attrs of ['', 'icon-placement="start"']) {
-      const { el, items } = await accordion(attrs);
-      items[0].open = true;
-      await settle(el, ...items);
-      await expect(el).to.be.accessible();
-      await expect(shadow(items[0], '[part="icon"]')!.getAttribute('aria-hidden')).to.equal('true');
+    // No motion: axe run while the opened content fades in measures text blended with the page
+    // (2.83:1 in Chromium on CI; CLAUDE.md section 5, found 2026-12-13, PR #10).
+    const still = document.createElement('style');
+    still.textContent =
+      ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+    document.head.append(still);
+    try {
+      for (const attrs of ['', 'icon-placement="start"']) {
+        const { el, items } = await accordion(attrs);
+        items[0].open = true;
+        await settle(el, ...items);
+        await expect(el).to.be.accessible();
+        await expect(shadow(items[0], '[part="icon"]')!.getAttribute('aria-hidden')).to.equal(
+          'true',
+        );
+      }
+    } finally {
+      still.remove();
     }
   });
 });
