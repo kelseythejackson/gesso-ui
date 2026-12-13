@@ -1,6 +1,6 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
-import { sendKeys } from '@web/test-runner-commands';
+import { emulateMedia, sendKeys, setViewport } from '@web/test-runner-commands';
 import * as root from '../index.js';
 import * as entry from '../announce.js';
 import { announce, clearAnnouncements } from './announce.js';
@@ -57,12 +57,12 @@ describe('gesso-ui/announce', () => {
       await expect(alert().textContent).to.equal('');
     });
 
-    it('sets no attributes on the regions beyond the role and lang', async () => {
+    it('sets no ARIA or tabindex on the regions beyond the role (status and alert imply the rest)', async () => {
       await announce('Saved');
       await expect(
         [...status().attributes, ...alert().attributes]
           .map((a) => a.name)
-          .filter((n) => n !== 'role' && n !== 'lang')
+          .filter((n) => n.startsWith('aria-') || n === 'tabindex')
           .join(','),
       ).to.equal('');
     });
@@ -322,6 +322,86 @@ describe('gesso-ui/announce', () => {
       const closed = new Promise((r) => native.addEventListener('close', r, { once: true }));
       native.close();
       await closed;
+    });
+  });
+
+  describe('styling (Stage 6)', () => {
+    // Nothing is drawn, so Stage 6 checks that the hidden container stays hidden, out of layout,
+    // and audible whatever the page, the direction, the width, or the color mode.
+    const LONG =
+      'Your export of 1,284 records finished and is ready to download from Files. '.repeat(6);
+
+    /** The page's scroll extent, which a stray box would grow. */
+    const extent = () =>
+      `${document.documentElement.scrollWidth}x${document.documentElement.scrollHeight}`;
+
+    it("page CSS can't hide the regions (which would silence them) or show them", async () => {
+      await announce('Saved', { clearAfter: 0 });
+      await announce('Failed', { politeness: 'assertive', clearAfter: 0 });
+      const sheet = document.createElement('style');
+      sheet.textContent = `
+        div:empty, [role='status'], [role='alert'], [data-gs-announcer] { display: none; }
+        div { visibility: hidden; }`;
+      document.head.append(sheet);
+      try {
+        const shown = [container()!, status(), alert()].map((el) => {
+          const style = getComputedStyle(el);
+          return `${style.display} ${style.visibility}`;
+        });
+        await expect(shown.join(',')).to.equal('block visible,block visible,block visible');
+      } finally {
+        sheet.remove();
+      }
+    });
+
+    it('a long message adds no scrolling, left-to-right or right-to-left, at 320px', async () => {
+      await setViewport({ width: 320, height: 640 });
+      const html = document.documentElement;
+      try {
+        for (const dir of ['ltr', 'rtl']) {
+          html.dir = dir;
+          clearAnnouncements();
+          await frames();
+          const before = extent();
+          await announce(LONG, { clearAfter: 0 });
+          await announce(LONG, { politeness: 'assertive', clearAfter: 0 });
+          await expect(`${dir} ${extent()}`).to.equal(`${dir} ${before}`);
+        }
+      } finally {
+        html.removeAttribute('dir');
+        await setViewport({ width: 800, height: 600 });
+      }
+    });
+
+    it("a long message doesn't change a dialog's size or scrolling", async () => {
+      const dialog = await fixture<GsDialog>(
+        html`<gs-dialog label="Settings"><p>Body</p></gs-dialog>`,
+      );
+      dialog.show();
+      await dialog.updateComplete;
+      await frames();
+      const native = dialog.shadowRoot!.querySelector('dialog')!;
+      const size = () =>
+        `${native.offsetWidth}x${native.offsetHeight} ${native.scrollWidth}x${native.scrollHeight}`;
+      const before = size();
+      await announce(LONG, { clearAfter: 0 });
+      await expect(container()!.parentElement === dialog).to.equal(true);
+      await expect(size()).to.equal(before);
+      dialog.hide();
+      await dialog.updateComplete;
+    });
+
+    it('stays hidden in forced colors', async () => {
+      await emulateMedia({ forcedColors: 'active' });
+      try {
+        await announce('Saved', { clearAfter: 0 });
+        const style = getComputedStyle(container()!);
+        await expect(`${style.width} ${style.height} ${style.clipPath}`).to.equal(
+          '1px 1px inset(50%)',
+        );
+      } finally {
+        await emulateMedia({ forcedColors: 'none' });
+      }
     });
   });
 

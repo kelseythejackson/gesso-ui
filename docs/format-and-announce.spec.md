@@ -1,6 +1,6 @@
 # Format module and announcer specification
 
-**Status:** Stage 5 (keyboard and focus) done 2026-12-13; Stage 6 next. Stage 2 approved 2026-12-13; Stage 2b not needed (nothing is drawn)
+**Status:** Stage 6 (styling) done 2026-12-13; Stage 7 next. Stage 2 approved 2026-12-13; Stage 2b not needed (nothing is drawn)
 **Approval:** Kelsey Jackson, 2026-12-13, in chat: "Approve as drafted" (decisions A–N; reviewer questions 1–4 each the recommended option).
 **Backlog:** CLAUDE.md section 9, row 50; `docs/robustness-backlog.plan.md` F1 and F2.
 
@@ -519,6 +519,20 @@ API.
   - Joining a native modal `<dialog>` leaves focus on the control inside it.
 - Nothing needed changing. Moves use `moveBefore()` where it exists; WebKit's re-insert only
   matters for focus inside what moves, and the container never holds focusable content.
+
+**Stage 6 (styling), 2026-12-13.**
+
+- Nothing is drawn: no parts, tokens, variants, or motion, so reduced motion has nothing to
+  change. The `1px` box is the visually hidden technique the `gs-visually-hidden` utility and
+  Link's hints use; no token applies to it.
+- Found: a page rule such as `[role='status'] { display: none }` or `div:empty { display: none }`
+  hid the regions in all three engines, which would silence every announcement. Fixed: the
+  container and both regions also get `display: block` and `visibility: visible` through
+  `element.style` (decision N's rule, extended), which beat author rules without `!important`.
+- Tests ("styling (Stage 6)", Chromium, Firefox, and WebKit): page CSS can't hide or show the
+  regions; a long message in both regions adds no scrolling at 320px wide (the reflow equivalent
+  of 200% zoom) in left-to-right and right-to-left; it doesn't change an open dialog's size or
+  scrolling; the container stays a clipped 1px box in forced colors.
 
 ## Screen reader results
 

@@ -50,8 +50,18 @@ let nextId = 0;
 const clearTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
 let unsubscribe: (() => void) | null = null;
 
+/**
+ * Keeps an element rendered: a page rule such as `[role='status'] { display: none }` would take a
+ * region out of the accessibility tree and silence it. Inline styles beat author rules that don't
+ * use `!important` (decision N; found in Stage 6).
+ */
+function keepRendered(el: HTMLElement): void {
+  Object.assign(el.style, { display: 'block', visibility: 'visible' });
+}
+
 /** The visually hidden technique (1px box, clipped), written through `element.style` (decision N). */
 function hide(el: HTMLElement): void {
+  keepRendered(el);
   Object.assign(el.style, {
     position: 'absolute',
     inlineSize: '1px',
@@ -73,6 +83,8 @@ function createAnnouncer(doc: Document): Announcer {
   polite.setAttribute('role', 'status');
   const assertive = doc.createElement('div');
   assertive.setAttribute('role', 'alert');
+  keepRendered(polite);
+  keepRendered(assertive);
   container.append(polite, assertive);
   doc.body.append(container);
   return { container, polite, assertive, layer: null };
