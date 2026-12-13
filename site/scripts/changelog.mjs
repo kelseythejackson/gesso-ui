@@ -76,7 +76,7 @@ function addedOn(root, path) {
 }
 
 /**
- * Pending changesets for the `gesso` package, newest first (by the date each was committed;
+ * Pending changesets for the `gesso-ui` package, newest first (by the date each was committed;
  * uncommitted ones first of all).
  */
 export function pendingChanges(root, owners) {
@@ -88,7 +88,7 @@ export function pendingChanges(root, owners) {
       const source = readFileSync(join(dir, file), 'utf8');
       const match = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
       if (!match) throw new Error(`.changeset/${file}: no front matter`);
-      const bump = match[1].match(/['"]?gesso['"]?\s*:\s*(major|minor|patch)/)?.[1];
+      const bump = match[1].match(/['"]?gesso-ui['"]?\s*:\s*(major|minor|patch)/)?.[1];
       if (!bump) return undefined;
       const text = match[2].trim();
       return {

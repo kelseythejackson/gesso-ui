@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `icon-placement` (`end` | `start`) to `<gs-accordion>` and `<gs-disclosure>` (so also

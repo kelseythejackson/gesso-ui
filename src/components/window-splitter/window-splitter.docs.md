@@ -46,7 +46,7 @@ Specification and design decisions: [`window-splitter.spec.md`](./window-splitte
 With a bundler:
 
 ```js
-import 'gesso/window-splitter'; // registers <gs-window-splitter>
+import 'gesso-ui/window-splitter'; // registers <gs-window-splitter>
 ```
 
 ```html

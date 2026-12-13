@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-command-palette>`, `<gs-command-palette-item>`, and
@@ -11,4 +11,4 @@ active one, firing `gs-select`; `gs-search` reports each change of text, for res
 a server, with `loading` while they arrive. Items take an icon (`start`), a `description`, and a
 shortcut hint (`end`, with `keyshortcuts`); each is named by all of its visible parts. Groups have
 a heading (`label`). Also `placeholder`, `query`, `keep-query`, `show-label`, and the `empty` and
-`footer` slots, with `show()`, `hide()`, and `toggle()`. Adds the `gesso/command-palette` export.
+`footer` slots, with `show()`, `hide()`, and `toggle()`. Adds the `gesso-ui/command-palette` export.

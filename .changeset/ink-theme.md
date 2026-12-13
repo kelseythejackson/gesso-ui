@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Give the components a finished default look and make them easier to theme.

@@ -444,8 +444,8 @@ Approved by Kelsey Jackson in chat, 2026-12-07: "Move the region".
   `GsToastCloseCause`, `GsToastCloseEventDetail`, `GsToastCloseFormatter`),
   `toast-region.ts` (`GsToastRegion`, `TOAST_PLACEMENTS`, `GsToastPlacement`,
   `GsToastOptions`), `toast.styles.ts` (`styles`, `regionStyles`: display and `[hidden]`
-  only; a closed toast is `display: none`), `toast.test.ts`. Exported from `gesso` and as
-  `gesso/toast`; the new terms `notifications` and `closeToast` are in `GsTranslationTerms`,
+  only; a closed toast is `display: none`), `toast.test.ts`. Exported from `gesso-ui` and as
+  `gesso-ui/toast`; the new terms `notifications` and `closeToast` are in `GsTranslationTerms`,
   the built-in English, and `docs/localization.spec.md`.
 - **Renders:** the toast's seven parts in the approved order (`base`, `icon`, `message`,
   `heading`, `content`, `actions`, `close`), with `heading` and `actions` hidden while their
@@ -463,7 +463,7 @@ Approved by Kelsey Jackson in chat, 2026-12-07: "Move the region".
     term (Tag group's `statusFormatter` shape); its type is exported as
     `GsToastCloseFormatter`. The toast's text for the name is the heading, then the message.
   - `toast()`'s options are exported as `GsToastOptions`.
-  - Importing `gesso/toast` registers both elements: `toast.ts` imports `toast-region.ts`, which
+  - Importing `gesso-ui/toast` registers both elements: `toast.ts` imports `toast-region.ts`, which
     imports the toast's type only (no import cycle).
 - **Checks:** `npm run typecheck` and `npm run build` pass; `toast.test.ts` passes 6 tests in
   Chromium, Firefox, and WebKit (registration, parts, defaults, no host attributes, attributes and

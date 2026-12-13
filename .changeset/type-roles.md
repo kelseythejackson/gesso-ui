@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add a type scale of 13 roles: `display-lg`, `display-md`, `headline-lg`, `headline-md`,

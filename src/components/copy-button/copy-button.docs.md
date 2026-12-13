@@ -14,8 +14,8 @@ Specification and design decisions: [`copy-button.spec.md`](./copy-button.spec.m
   class="gs-split gs-nowrap gs-bg--raised gs-border gs-rounded--md gs-width--full"
   style="padding: 0.375rem 0.375rem 0.375rem 1rem"
 >
-  <code>$ npm install gesso</code>
-  <gs-copy-button value="npm install gesso" label="Copy install command"></gs-copy-button>
+  <code>$ npm install gesso-ui</code>
+  <gs-copy-button value="npm install gesso-ui" label="Copy install command"></gs-copy-button>
 </div>
 ```
 
@@ -24,11 +24,11 @@ Specification and design decisions: [`copy-button.spec.md`](./copy-button.spec.m
 With a bundler:
 
 ```js
-import 'gesso/copy-button'; // registers <gs-copy-button>
+import 'gesso-ui/copy-button'; // registers <gs-copy-button>
 ```
 
 ```html
-<gs-copy-button value="npm install gesso">Copy</gs-copy-button>
+<gs-copy-button value="npm install gesso-ui">Copy</gs-copy-button>
 ```
 
 Give it the text with `value`, or point `from` at the ID of an element to copy from. Write a
@@ -80,13 +80,13 @@ say, such as the text being copied: if it repeated the name, screen readers woul
 ```html
 <!-- example: icon-only -->
 <p>
-  <code>npm install gesso</code>
+  <code>npm install gesso-ui</code>
   <gs-copy-button
     id="cb-icon"
-    value="npm install gesso"
+    value="npm install gesso-ui"
     label="Copy install command"
   ></gs-copy-button>
-  <gs-tooltip for="cb-icon">Copies: npm install gesso</gs-tooltip>
+  <gs-tooltip for="cb-icon">Copies: npm install gesso-ui</gs-tooltip>
 </p>
 ```
 
@@ -220,7 +220,7 @@ readers, and they are sized with the text.
 <div class="gs-bg--raised gs-border gs-rounded--md gs-width--full" style="position: relative">
   <pre id="cb-install" style="margin: 0; padding: 1rem; overflow-x: auto"><code>&lt;script
   type="module"
-  src="https://cdn.jsdelivr.net/npm/gesso/dist/cdn/autoloader.js"
+  src="https://cdn.jsdelivr.net/npm/gesso-ui/dist/cdn/autoloader.js"
 &gt;&lt;/script&gt;</code></pre>
   <gs-copy-button
     from="cb-install"
@@ -292,7 +292,7 @@ when the button shows only an icon.
 ```html
 <!-- example: labels -->
 <gs-copy-button
-  value="npm install gesso"
+  value="npm install gesso-ui"
   copied-label="Copié"
   error-label="Échec de la copie. Sélectionnez le texte et copiez-le."
   feedback-duration="3000"
@@ -313,7 +313,7 @@ when the button shows only an icon.
     --gs-copy-button-icon-size: 1.125em;
   }
 </style>
-<gs-copy-button class="cb-pill" value="import 'gesso';">Copy import</gs-copy-button>
+<gs-copy-button class="cb-pill" value="import 'gesso-ui';">Copy import</gs-copy-button>
 ```
 
 When you change colors, check that the text and icon still have at least 4.5:1 against the

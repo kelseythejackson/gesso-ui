@@ -255,7 +255,7 @@ one with a modifier (Shift included), is left alone.
 - **`tab-panel.ts`:** `GsTabPanel`, with no properties.
 - **`tabs.styles.ts`:** each host's `display` and `[hidden]` only. Renders are empty; roles,
   links, and the roving controller arrive in Stage 4.
-- **Package:** the `gesso/tabs` export; the three classes and the `GsTabsActivation` and
+- **Package:** the `gesso-ui/tabs` export; the three classes and the `GsTabsActivation` and
   `GsTabsOrientation` types are exported from `src/index.ts`. The manifest lists exactly the
   approved attributes, slots, parts, and public fields for each element.
 - **Smoke tests (2):** registration of all three, the approved defaults, attribute parsing and

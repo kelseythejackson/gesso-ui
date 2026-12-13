@@ -235,7 +235,7 @@ Motion: none (the thumb follows the pointer and keys at once).
 - `slider.ts`: every approved property, typed: numbers for `min`, `max`, `step`, `value`; the
   `value` attribute as `defaultValue` (undefined = the midpoint); `page-step`, `orientation`,
   `value-text`, `valueFormatter` (property only), `hide-value`, `label`; `effectivePageStep`;
-  `delegatesFocus`; an empty render. Exported from `gesso` and `gesso/slider`.
+  `delegatesFocus`; an empty render. Exported from `gesso-ui` and `gesso-ui/slider`.
 
 ## Stage 4 results (2026-11-29)
 

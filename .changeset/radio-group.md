@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-radio-group>` and `<gs-radio>`, following the WAI-ARIA APG Radio Group pattern:
@@ -11,6 +11,6 @@ the form's submit button, as native radios do. `label` / `label` slot, `hide-lab
 `hint` slot, and `error` on the group, `label` and `hint` on each radio, `orientation`
 (`vertical` or a wrapping `horizontal` row), `required`, `disabled`, and form participation
 (`name=value`, reset, restore, validity). Native-shaped `input` and `change` on the group. Themed
-with `--gs-radio-group-*` tokens that fall back to Checkbox's. Adds the `gesso/radio-group`
+with `--gs-radio-group-*` tokens that fall back to Checkbox's. Adds the `gesso-ui/radio-group`
 export. `whenKeyUnhandled()` and `clickDefaultButton()` move out of the text field mixin into
 shared helpers (internal; no change for Input or Spinbutton).

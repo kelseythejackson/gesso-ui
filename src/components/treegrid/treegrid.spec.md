@@ -442,7 +442,7 @@ The chevron turns over `--gs-motion-duration-short` (0s under reduced motion).
   - `treegrid.test.ts`: one smoke test.
   - Exports: from `src/index.ts` (the three classes, `GsTreegridSelection`,
     `GsTreegridSelectEventDetail`, and `GsTreegridActivateEventDetail`), and as
-    `gesso/treegrid` in `package.json`.
+    `gesso-ui/treegrid` in `package.json`.
 - **Classes:**
   - Every property in the API is typed, with JSDoc for the manifest.
   - **Treegrid:** `label`, `labelledby`, and `selection` (other values read as `none`,

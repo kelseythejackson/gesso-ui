@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-toast>` and `<gs-toast-region>`: short notifications in a corner of the screen,
@@ -11,4 +11,4 @@ out when it has buttons in its `actions` slot. `variant` sets the tone; the `hea
 slots are optional. Shown with the region's `toast()` for text,
 or by adding a `<gs-toast>` and calling `show()`; fires
 `gs-before-close` and `gs-close`. The region moves into an open modal dialog so its toasts
-stay usable. Adds the `gesso/toast` export.
+stay usable. Adds the `gesso-ui/toast` export.

@@ -40,7 +40,7 @@ Specification and design decisions: [`accordion.spec.md`](./accordion.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/accordion'; // registers <gs-accordion> and <gs-accordion-item>
+import 'gesso-ui/accordion'; // registers <gs-accordion> and <gs-accordion-item>
 ```
 
 ```html

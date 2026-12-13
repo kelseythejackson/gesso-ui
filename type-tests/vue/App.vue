@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { GsOpenEventDetail } from 'gesso';
+import type { GsOpenEventDetail } from 'gesso-ui';
 
 function onOpen(event: CustomEvent<GsOpenEventDetail>): boolean {
   return event.detail.open;

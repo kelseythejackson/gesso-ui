@@ -272,7 +272,7 @@ Forced colors, RTL (the fill and the low thumb at the inline start), and motion 
 - **Files:** `multi-thumb-slider.ts` (`GsMultiThumbSlider`, registered as
   `gs-multi-thumb-slider`), `multi-thumb-slider.styles.ts` (host display and `[hidden]`
   only), `multi-thumb-slider.test.ts` (one smoke test). Exported from `src/index.ts` (with the
-  `GsMultiThumbSliderThumb` type) and as `gesso/multi-thumb-slider` in `package.json`.
+  `GsMultiThumbSliderThumb` type) and as `gesso-ui/multi-thumb-slider` in `package.json`.
 - **Class:** every property in the API table, typed, with JSDoc for the manifest (`@attr`,
   `@slot`, `@fires`, `@csspart`; the `@cssprop` list comes with the tokens in Stage 6). The value
   model is in place, since the typed `lowerValue` / `upperValue` need it: each value is sanitized

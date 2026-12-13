@@ -45,7 +45,7 @@ Specification and design decisions: [`tooltip.spec.md`](./tooltip.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/tooltip'; // registers <gs-tooltip>
+import 'gesso-ui/tooltip'; // registers <gs-tooltip>
 ```
 
 ```html

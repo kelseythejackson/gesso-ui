@@ -61,7 +61,7 @@ Specification and design decisions: [`table.spec.md`](./table.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/table'; // registers <gs-table>
+import 'gesso-ui/table'; // registers <gs-table>
 ```
 
 ```html

@@ -6,7 +6,7 @@ import { warnUnknownVariant } from '../../internal/variant.js';
 import { tagItem, tagLabel } from './tag-item.js';
 import { actAfterClick } from '../../internal/activation.js';
 import { styles } from './tag.styles.js';
-// Registers `<gs-tag-group>` with the tag, so `gesso/tag` defines both (tag.spec.md,
+// Registers `<gs-tag-group>` with the tag, so `gesso-ui/tag` defines both (tag.spec.md,
 // decision A). The group doesn't import this module back: it finds tags through `tag-item.ts`.
 import './tag-group.js';
 

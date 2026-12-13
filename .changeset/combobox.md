@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-combobox>`, following the WAI-ARIA APG Combobox pattern (editable, with a listbox): a
@@ -14,4 +14,4 @@ many suggestions there are once typing pauses. Form-associated through Input's t
 option's `value`; `restrict` accepts only listed values. `filter` replaces the matching rule, and
 `filter = null` lets a page supply options from a server. Events: `input`, `change`,
 `gs-select` (`{ option }`), and the open contract's events. Themed with `--gs-combobox-*`
-tokens, which fall back to Input's. Adds the `gesso/combobox` export.
+tokens, which fall back to Input's. Adds the `gesso-ui/combobox` export.

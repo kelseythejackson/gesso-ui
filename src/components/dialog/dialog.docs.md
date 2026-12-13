@@ -55,7 +55,7 @@ Specification and design decisions: [`dialog.spec.md`](./dialog.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/dialog'; // registers <gs-dialog>
+import 'gesso-ui/dialog'; // registers <gs-dialog>
 ```
 
 ```html

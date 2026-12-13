@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-textarea>`, a multi-line text field on Input's shared field: the same `label`, `hint`,
@@ -10,6 +10,6 @@ height (`resize="none"`). With `maxlength` it shows a count ("120 / 500"; `hide-
 read with the field as "120 of 500 characters" and announced politely near the limit ("20
 characters left") a second after typing pauses; `countFormatter` overrides the text. Enter adds a
 line and never submits. Adds the locale terms `characterCount` and `charactersLeft`, the
-`--gs-textarea-*` tokens (with the count's body-sm type tokens), and the `gesso/textarea`
+`--gs-textarea-*` tokens (with the count's body-sm type tokens), and the `gesso-ui/textarea`
 export. A form with one Input and a Textarea now submits on Enter in the Input, as natively: a
 textarea doesn't count as a field that blocks implicit submission.

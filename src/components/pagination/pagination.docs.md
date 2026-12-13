@@ -45,7 +45,7 @@ Specification and design decisions: [`pagination.spec.md`](./pagination.spec.md)
 With a bundler:
 
 ```js
-import 'gesso/pagination'; // registers <gs-pagination>
+import 'gesso-ui/pagination'; // registers <gs-pagination>
 ```
 
 **Links**, for pages the server renders: give `href` a URL with `{page}` where the number goes.

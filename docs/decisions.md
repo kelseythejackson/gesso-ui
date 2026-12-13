@@ -9,7 +9,7 @@ until both are reconciled.
 | 1 | Package manager | npm | Comes with Node, so contributors and CI need no extra setup. |
 | 2 | Build tool | `tsc` compiling to `dist/`, ES modules, with `.d.ts` output | One output file per source file fits per-component entry points and leaves bundling to consumers. |
 | 3 | Lint / format | ESLint (flat config) with typescript-eslint and eslint-plugin-lit, plus Prettier | Typed TS rules and Lit template checks, with formatting handled by a separate, standard tool. |
-| 4 | Distribution | One `gesso` package; per-component entry points via the `exports` map; importing a component auto-registers its element | One import is enough in plain HTML, with no extra define step for users. |
+| 4 | Distribution | One `gesso-ui` package; per-component entry points via the `exports` map; importing a component auto-registers its element | One import is enough in plain HTML, with no extra define step for users. |
 | 5 | Versioning | Semver, managed with Changesets | Changeset files per PR produce the changelog entries required by CLAUDE.md section 8. |
 | 6 | Design tokens | Placeholder values in `src/tokens/tokens.css` across all three tiers | No token source exists yet; components use the token names now and values get replaced later. |
 | 7 | Docs site | Astro Starlight, hosted on Netlify | Markdown-first docs with search built in work well with `<name>.docs.md`, and Netlify gives a preview deploy for every PR to support review. |

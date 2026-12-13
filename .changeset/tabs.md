@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-tabs>`, `<gs-tab>`, and `<gs-tab-panel>`, following the WAI-ARIA APG Tabs
@@ -9,5 +9,5 @@ ends, and by default the arrows also select (`activation="manual"` makes Enter o
 instead). Tabs and panels pair by order and are linked through element reflection, so no IDs are
 needed. Name the set with `label` or `labelledby`. Selection is shown by a bar and stronger text,
 themed with `--gs-tabs-*`, `--gs-tab-*`, and `--gs-tab-panel-*` tokens. User
-selections fire a cancelable `gs-before-select`, then `gs-select`. Adds the `gesso/tabs`
+selections fire a cancelable `gs-before-select`, then `gs-select`. Adds the `gesso-ui/tabs`
 export.

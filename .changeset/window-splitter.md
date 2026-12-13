@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-window-splitter>`, following the WAI-ARIA APG Window Splitter pattern: two panes
@@ -11,4 +11,4 @@ it. `orientation`, `primary-position`, `collapsed`, `fixed` (collapse only), `st
 `labelledby` or `label` to name it after the primary pane, and `valueFormatter` for words.
 `gs-resize` fires with `{ value, collapsed }` on every change the user makes. A pane that
 scrolls with nothing focusable inside becomes a Tab stop so it can be scrolled from the keyboard.
-Themed with `--gs-window-splitter-*` tokens. Adds the `gesso/window-splitter` export.
+Themed with `--gs-window-splitter-*` tokens. Adds the `gesso-ui/window-splitter` export.

@@ -40,7 +40,7 @@ Specification and design decisions: [`tag.spec.md`](./tag.spec.md). Visual speci
 With a bundler:
 
 ```js
-import 'gesso/tag'; // registers <gs-tag> and <gs-tag-group>
+import 'gesso-ui/tag'; // registers <gs-tag> and <gs-tag-group>
 ```
 
 ```html

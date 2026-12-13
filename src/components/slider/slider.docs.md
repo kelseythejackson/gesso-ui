@@ -51,7 +51,7 @@ Specification and design decisions: [`slider.spec.md`](./slider.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/slider'; // registers <gs-slider>
+import 'gesso-ui/slider'; // registers <gs-slider>
 ```
 
 ```html

@@ -3,11 +3,11 @@
 // here needs the compiled code, but the typings import its declarations (`dist/index.d.ts`).
 //
 //   dist/types/elements.d.ts     per-element tables: properties, attributes, events, classes
-//   dist/types/react.d.ts        React 19 JSX        (import type {} from 'gesso/react')
-//   dist/types/preact.d.ts       Preact JSX          (gesso/preact)
-//   dist/types/solid.d.ts        Solid 2 JSX         (gesso/solid)
-//   dist/types/vue.d.ts          Vue 3 templates     (gesso/vue)
-//   dist/types/svelte.d.ts       Svelte 5 templates  (gesso/svelte)
+//   dist/types/react.d.ts        React 19 JSX        (import type {} from 'gesso-ui/react')
+//   dist/types/preact.d.ts       Preact JSX          (gesso-ui/preact)
+//   dist/types/solid.d.ts        Solid 2 JSX         (gesso-ui/solid)
+//   dist/types/vue.d.ts          Vue 3 templates     (gesso-ui/vue)
+//   dist/types/svelte.d.ts       Svelte 5 templates  (gesso-ui/svelte)
 //   dist/vscode.html-custom-data.json, dist/vscode.css-custom-data.json, dist/web-types.json
 //
 // Deprecation: `@deprecated` in JSDoc puts `deprecated` on the manifest's class, field,
@@ -236,7 +236,7 @@ const files = {
   'elements.d.ts': tables,
   'react.d.ts': framework(
     `// React 19: props set as properties where the element has them, and \`on\` + an event's
-// name (\`ongs-open\`) adds a listener for it. Opt in: import type {} from 'gesso/react'.
+// name (\`ongs-open\`) adds a listener for it. Opt in: import type {} from 'gesso-ui/react'.
 import type * as React from 'react';`,
     `${SHARED}
 /** \`on\` + the event name, as written (React 19 adds a listener for it). */
@@ -260,7 +260,7 @@ ${tags.map((t) => `${tagDoc(t, '      ')}      ${quote(t)}: ReactProps<${quote(t
   ),
   'preact.d.ts': framework(
     `// Preact: \`on\` + an event's name (\`ongs-open\`) adds a listener for it.
-// Opt in: import type {} from 'gesso/preact'.
+// Opt in: import type {} from 'gesso-ui/preact'.
 import type { HTMLAttributes } from 'preact';`,
     `${SHARED}
 type Handlers<T extends GsTagName> = {
@@ -283,7 +283,7 @@ ${tags.map((t) => `${tagDoc(t, '      ')}      ${quote(t)}: PreactProps<${quote(
   'solid.d.ts': framework(
     `// Solid 2 (@solidjs/web): plain props are set as attributes, \`prop:name\` sets a property, and
 // \`on\` + an upper-case letter adds a listener for the rest of the name, lower-cased
-// (\`onGs-open\` listens for \`gs-open\`). Opt in: import type {} from 'gesso/solid'.
+// (\`onGs-open\` listens for \`gs-open\`). Opt in: import type {} from 'gesso-ui/solid'.
 import type { JSX } from '@solidjs/web/jsx-runtime';`,
     `/** Attributes by attribute name, and writable properties as \`prop:name\`. */
 type Own<T extends GsTagName> = GsElementAllAttributes[T] & {
@@ -311,7 +311,7 @@ ${tags.map((t) => `${tagDoc(t, '      ')}      ${quote(t)}: SolidProps<${quote(t
   ),
   'vue.d.ts': framework(
     `// Vue 3: \`@gs-open\` compiles to an \`onGsOpen\` prop, which listens for \`gs-open\`.
-// Opt in: import type {} from 'gesso/vue', and tell the compiler the gs- tags are custom
+// Opt in: import type {} from 'gesso-ui/vue', and tell the compiler the gs- tags are custom
 // elements (compilerOptions.isCustomElement).
 import type { HTMLAttributes, ReservedProps } from 'vue';`,
     `${SHARED}
@@ -332,7 +332,7 @@ ${tags.map((t) => `${tagDoc(t, '    ')}    ${quote(t)}: VueElement<${quote(t)}>;
   ),
   'svelte.d.ts': framework(
     `// Svelte 5: \`on\` + an event's name (\`ongs-open\`) adds a listener for it.
-// Opt in: import type {} from 'gesso/svelte'.
+// Opt in: import type {} from 'gesso-ui/svelte'.
 import type { HTMLAttributes } from 'svelte/elements';`,
     `${SHARED}
 type Handlers<T extends GsTagName> = {

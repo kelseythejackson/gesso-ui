@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-dialog>`, following the WAI-ARIA APG Dialog (Modal) pattern, built on the native
@@ -10,4 +10,4 @@ backdrop click close it, and a `<form method="dialog">` inside closes it with th
 value as `returnValue`. A body with nothing focusable becomes a Tab stop while it scrolls. User
 closes fire a cancelable `gs-before-close`, then `gs-close`; `requestClose(value)` closes
 it as the user would. Adds the `--gs-color-backdrop` and `--gs-size-dialog` tokens and
-the `gesso/dialog` export.
+the `gesso-ui/dialog` export.

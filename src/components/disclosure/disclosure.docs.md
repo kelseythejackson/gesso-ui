@@ -67,7 +67,7 @@ Specification and design decisions: [`disclosure.spec.md`](./disclosure.spec.md)
 With a bundler:
 
 ```js
-import 'gesso/disclosure'; // registers <gs-disclosure>
+import 'gesso-ui/disclosure'; // registers <gs-disclosure>
 ```
 
 ```html

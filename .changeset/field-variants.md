@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Input takes a `variant` attribute: `outlined` (the default, unchanged), `filled` (a raised

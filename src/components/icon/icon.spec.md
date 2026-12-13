@@ -236,7 +236,7 @@ than one given logs one warning per page.
 
 ### Module functions
 
-Exported from `gesso/components/icon/icon.js` (and the package root).
+Exported from `gesso-ui/components/icon/icon.js` (and the package root).
 
 ```ts
 export interface GsIconLibrary {

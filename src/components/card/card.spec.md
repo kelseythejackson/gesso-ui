@@ -302,7 +302,7 @@ cannot be observed; the delay is covered by code review and the Stage 4 notes.
 - Docs site: Card is a built component in a new "Content" sidebar group, with its facts strip and
   Contract section; removed from Planned. Its screen reader rows read "No test plan yet" until
   Stage 9 writes per-pairing scenario tables in this spec.
-- Changeset: `.changeset/card.md` (minor: new component and `gesso/card` export).
+- Changeset: `.changeset/card.md` (minor: new component and `gesso-ui/card` export).
 
 ## Screen reader results
 

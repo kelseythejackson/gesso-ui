@@ -59,7 +59,7 @@ Specification and design decisions: [`card.spec.md`](./card.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/card'; // registers <gs-card>
+import 'gesso-ui/card'; // registers <gs-card>
 ```
 
 ```html

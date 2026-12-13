@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 `<gs-disclosure>` (and so `<gs-accordion>`) now animates opening and closing: the content

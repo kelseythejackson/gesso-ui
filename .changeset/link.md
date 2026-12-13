@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-link>`, following the WAI-ARIA APG Link pattern with a native link. It wraps the
@@ -12,4 +12,4 @@ history changes and by `checkCurrent()`). Gesso writes only `aria-current` and t
 both back when they stop applying. Hint text is overridable with `new-tab-label`, `external-label`,
 and `download-label`. Always underlined, with visited, hover, current-page, focus, and forced-colors
 styles from `--gs-link-*` tokens; the page's own CSS wins. Adds the semantic tokens
-`--gs-size-icon-inline` and `--gs-space-icon-inline`, and the `gesso/link` export.
+`--gs-size-icon-inline` and `--gs-space-icon-inline`, and the `gesso-ui/link` export.

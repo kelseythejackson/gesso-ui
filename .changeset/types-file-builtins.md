@@ -1,5 +1,5 @@
 ---
-'gesso': patch
+'gesso-ui': patch
 ---
 
 Framework typings: `dist/types/elements.d.ts` no longer imports `File` and `FileList` from the

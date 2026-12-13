@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-popover>`: a non-modal panel of content and controls that opens next to the button
@@ -9,4 +9,4 @@ page stays usable; the panel closes on Escape, a press outside it, or focus movi
 into the panel when it opens and back to the trigger when it closes. Named by its `heading` slot or
 `label`; `placement` sets the side, and it flips when there's no room. Follows Gesso's open contract (`open`, `show()`, `hide()`,
 `toggle()`, `gs-before-open`, `gs-open`, `gs-before-close`, `gs-close`). Adds the
-`gesso/popover` export.
+`gesso-ui/popover` export.

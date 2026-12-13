@@ -33,7 +33,7 @@ default, following the WAI-ARIA APG patterns (https://www.w3.org/WAI/ARIA/apg/pa
 
 **Utility classes** (added 2026-11-29)
 - Plain CSS in `src/utilities/` (`layout.css`, `style.css`, `utilities.docs.md`), exported as
-  `gesso/utilities/layout.css` and `gesso/utilities/style.css`. No JavaScript, no shadow DOM.
+  `gesso-ui/utilities/layout.css` and `gesso-ui/utilities/style.css`. No JavaScript, no shadow DOM.
 - Class names: `gs-<utility>` with BEM-style modifiers (`gs-stack`, `gs-stack--gap-4`); responsive
   variants add the breakpoint last (`gs-grid--cols-3@md`, the `@` escaped in CSS).
 - Values come from tokens only, with the same fallback rule as components. Specificity: one class;
@@ -49,8 +49,9 @@ default, following the WAI-ARIA APG patterns (https://www.w3.org/WAI/ARIA/apg/pa
 - Tests: Web Test Runner + Playwright (Chromium, Firefox, WebKit), `@open-wc/testing`, axe-core.
 - API docs generated from JSDoc into a Custom Elements Manifest.
 
-**Naming** (amended 2026-12-11: the library was renamed from Minnow to Gesso; every prefix is `gs`,
-the package is `gesso`; the repository became `gesso-ui` and the Figma file Gesso on 2026-12-12)
+**Naming** (amended 2026-12-11: the library was renamed from Minnow to Gesso; every prefix is `gs`;
+since 2026-12-12 the package is `gesso-ui` (`gesso` is taken on npm), as is the repository, and the
+Figma file is Gesso)
 - Element: `gs-<component-name>` (lowercase, hyphenated). Class: `GsComponentName`. Exported
   constants: `GS_<NAME>`. Utility classes share the `gs-` prefix with elements, so a utility is
   never named after a component (`gs-table` is the element; a table utility would need another name).
@@ -510,7 +511,7 @@ numbers (reconciled 2026-12-08).
 | 47 | Date Picker | Calendar (#56) in a Dialog or Popover with Input's text field for typed entry; built after Calendar (amended 2026-12-08, `docs/robustness-backlog.plan.md`) |
 | 48 | Data Grid | APG Grid: cells, selection, editing, virtualization; after Table and Treegrid; last |
 | 49 | Random Content | Shows one or more children chosen at random, with optional rotation (Carousel's timing rules, shared; the page provides the pause control); approved 2026-12-05 on request, ahead of its row (random-content.spec.md) |
-| 50 | Format module and announcer | `gesso/format` (cached `Intl` formatting by the element's language) and `gesso/announce` (a page-level live region); modules, not elements; first, since the rows below use them (added 2026-12-08, `docs/robustness-backlog.plan.md` F1, F2) |
+| 50 | Format module and announcer | `gesso-ui/format` (cached `Intl` formatting by the element's language) and `gesso-ui/announce` (a page-level live region); modules, not elements; first, since the rows below use them (added 2026-12-08, `docs/robustness-backlog.plan.md` F1, F2) |
 | 51 | Field parity | `hint` and `error` on Select, Listbox, Checkbox, and Switch, `error` on Slider and Multi-Thumb Slider, `readonly` decided per control; an amendment, not a component; before Error Summary (F3) |
 | 52 | Format Number | Locale-aware number, currency, percent, and unit text; on the format module; Stage 1 decides where its text lives (C1) |
 | 53 | Format Date | Wraps the author's `<time>`, as Link wraps `<a>`; locale and time-zone formatting (C2) |

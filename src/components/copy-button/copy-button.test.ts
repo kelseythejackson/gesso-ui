@@ -116,7 +116,7 @@ describe('gs-copy-button', () => {
     it('reads its attributes', async () => {
       const el = await fixture<GsCopyButton>(html`
         <gs-copy-button
-          value="npm install gesso"
+          value="npm install gesso-ui"
           from="snippet"
           label="Copy install command"
           feedback-duration="500"
@@ -126,7 +126,7 @@ describe('gs-copy-button', () => {
         ></gs-copy-button>
       `);
 
-      await expect(el.value).to.equal('npm install gesso');
+      await expect(el.value).to.equal('npm install gesso-ui');
       await expect(el.from).to.equal('snippet');
       await expect(el.label).to.equal('Copy install command');
       await expect(el.feedbackDuration).to.equal(500);
@@ -296,7 +296,7 @@ describe('gs-copy-button', () => {
 
     it('copies value, fires gs-copy, announces, and returns to rest', async () => {
       const el = await fixture<GsCopyButton>(html`
-        <gs-copy-button value="npm install gesso" feedback-duration="500"> Copy </gs-copy-button>
+        <gs-copy-button value="npm install gesso-ui" feedback-duration="500"> Copy </gs-copy-button>
       `);
       const events: CustomEvent[] = [];
       el.addEventListener('gs-copy', (e) => events.push(e));
@@ -304,8 +304,8 @@ describe('gs-copy-button', () => {
       base(el).click();
       await waitFor(() => events.length === 1);
 
-      await expect(clipboard.calls).to.deep.equal(['npm install gesso']);
-      await expect(events[0].detail).to.deep.equal({ value: 'npm install gesso' });
+      await expect(clipboard.calls).to.deep.equal(['npm install gesso-ui']);
+      await expect(events[0].detail).to.deep.equal({ value: 'npm install gesso-ui' });
       await expect(events[0].bubbles && events[0].composed).to.equal(true);
       await expect(events[0].cancelable).to.equal(false);
 
@@ -326,7 +326,7 @@ describe('gs-copy-button', () => {
     it('copies from an element in its own tree: text, or a form control value', async () => {
       const wrapper = await fixture<HTMLElement>(html`
         <div>
-          <pre id="cb-snippet">import 'gesso';</pre>
+          <pre id="cb-snippet">import 'gesso-ui';</pre>
           <input id="cb-input" value="typed text" />
           <gs-input id="cb-gs-input" value="field value"
             ><span slot="label">Label text</span></gs-input
@@ -343,7 +343,11 @@ describe('gs-copy-button', () => {
       base(fromGessoInput).click();
       await waitFor(() => clipboard.calls.length === 3);
       // A gs-input gives its value, not its label text.
-      await expect(clipboard.calls).to.deep.equal(["import 'gesso';", 'typed text', 'field value']);
+      await expect(clipboard.calls).to.deep.equal([
+        "import 'gesso-ui';",
+        'typed text',
+        'field value',
+      ]);
     });
 
     it('resolves from inside a shadow root', async () => {
@@ -484,14 +488,14 @@ describe('gs-copy-button', () => {
     for (const key of ['Enter', 'Space'] as const) {
       it(`${key} copies, announces, and keeps focus on the button`, async () => {
         const el = await fixture<GsCopyButton>(
-          html`<gs-copy-button value="npm install gesso">Copy</gs-copy-button>`,
+          html`<gs-copy-button value="npm install gesso-ui">Copy</gs-copy-button>`,
         );
         const events: CustomEvent[] = [];
         el.addEventListener('gs-copy', (e) => events.push(e));
 
         await press(el, key);
         await waitFor(() => events.length === 1);
-        await expect(clipboard.calls).to.deep.equal(['npm install gesso']);
+        await expect(clipboard.calls).to.deep.equal(['npm install gesso-ui']);
         await waitFor(() => status(el) === 'Copied');
         await expect(focusOf(el)).to.equal('inner button');
       });
@@ -1076,7 +1080,7 @@ describe('gs-copy-button', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <gs-copy-button value="x" label="Copy install command"></gs-copy-button>
-          <p id="cb-desc">npm install gesso</p>
+          <p id="cb-desc">npm install gesso-ui</p>
         </div>
       `);
       const el = wrapper.querySelector('gs-copy-button')!;

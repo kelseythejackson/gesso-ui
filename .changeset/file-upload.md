@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-file-upload>`: a form field for choosing files, with a labeled "Choose files" button in
@@ -9,4 +9,4 @@ button. It is form-associated, so the files are sent with the form as from a nat
 file, adding more to a selection, dropping files, and checking `accept`, `max-file-size`, and
 `max-files` as files arrive, saying why a file wasn't added and firing `gs-reject`. Also
 `multiple`, `capture`, `required`, `name`, `label`, `hint`, and `error`, with `input`, `change`, and
-`cancel` as natively. Adds the `gesso/file-upload` export.
+`cancel` as natively. Adds the `gesso-ui/file-upload` export.

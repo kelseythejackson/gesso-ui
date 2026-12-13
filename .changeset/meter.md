@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-meter>`, following the WAI-ARIA APG Meter pattern: a native `<meter>` (visually
@@ -8,4 +8,4 @@ the same in every browser. Takes the native `value`, `min`, `max`, `low`, `high`
 a `label` slot or `label` names it; `value-text` is read instead of a percentage and shown beside
 the bar. The fill is colored good, fair, or poor by the native region rules (read it from
 `region`). Themed with `--gs-meter-*` tokens. Adds the `--gs-size-meter` token (a bar's default
-minimum width) and the `gesso/meter` export.
+minimum width) and the `gesso-ui/meter` export.

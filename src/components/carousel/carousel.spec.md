@@ -265,7 +265,7 @@ focused), as Tabs. No other keys.
   slide), `carousel-slide.ts` (`GsCarouselSlide`, registered as `gs-carousel-slide`),
   `carousel.styles.ts` (host display and `[hidden]` for both), `carousel.test.ts` (one smoke
   test). Exported from `src/index.ts` (both classes, `GsCarouselPicker`, and
-  `GsCarouselSelectEventDetail`) and as `gesso/carousel` in `package.json`.
+  `GsCarouselSelectEventDetail`) and as `gesso-ui/carousel` in `package.json`.
 - **Classes:** every property in the API tables, typed, with JSDoc for the manifest (`@attr`,
   `@slot`, `@fires`, `@csspart`; `@cssprop` in Stage 6). Roles set through `ElementInternals` in
   module-level functions (`region` on the carousel, `group` on a slide for now). `slides` returns

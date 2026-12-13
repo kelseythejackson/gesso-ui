@@ -43,7 +43,7 @@ Specification and design decisions: [`feed.spec.md`](./feed.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/feed'; // registers <gs-feed> and <gs-card>
+import 'gesso-ui/feed'; // registers <gs-feed> and <gs-card>
 ```
 
 ```html

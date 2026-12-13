@@ -35,7 +35,7 @@ Specification and design decisions: [`select.spec.md`](./select.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/select'; // registers <gs-select> and <gs-option>
+import 'gesso-ui/select'; // registers <gs-select> and <gs-option>
 ```
 
 ```html

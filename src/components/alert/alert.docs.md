@@ -55,7 +55,7 @@ Specification and design decisions: [`alert.spec.md`](./alert.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/alert'; // registers <gs-alert>
+import 'gesso-ui/alert'; // registers <gs-alert>
 ```
 
 ```html

@@ -279,7 +279,7 @@ None. The `<a>`'s own `click`, `focus`, and `keydown` pass through, as native.
   - `link.styles.ts`: structure only. The host and its `base` part are inline, so the link sits
     in running text as a native one does.
   - `link.test.ts`: one smoke test.
-  - Exports: from `src/index.ts` (`GsLink` and `GsLinkCurrent`), and as `gesso/link` in
+  - Exports: from `src/index.ts` (`GsLink` and `GsLinkCurrent`), and as `gesso-ui/link` in
     `package.json`.
 - **Class:** every property in the API is typed, with JSDoc for the manifest:
   - `current` (reflected), `external` (reflected), `fileInfo` (`file-info`), and the three

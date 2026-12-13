@@ -1,5 +1,5 @@
 ---
-'gesso': patch
+'gesso-ui': patch
 ---
 
 `<gs-copy-button from>` copies the value of a `<gs-input>`, as it does for a native

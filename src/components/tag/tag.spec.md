@@ -437,7 +437,7 @@ than on the API.
   `GsTagRemoveEventDetail`), `tag-group.ts` (`GsTagGroup`,
   `GsTagGroupStatusFormatter`), `tag-item.ts` (the package-internal `tagItem` hook and
   `isTagItem()`), `tag.styles.ts` (`styles`, `groupStyles`: display and `[hidden]` only),
-  `tag.test.ts`. Exported from `gesso` and as `gesso/tag`; the new terms `removeTag` and
+  `tag.test.ts`. Exported from `gesso-ui` and as `gesso-ui/tag`; the new terms `removeTag` and
   `tagRemoved` are in `GsTranslationTerms`, the built-in English, and
   `docs/localization.spec.md`.
 - **Renders:** the tag's `base` and `label` parts around the default slot (`delegatesFocus: true`);
@@ -449,7 +449,7 @@ than on the API.
     fallback value that neutral doesn't have, so `tag.ts` has its own converter, built on
     `warnUnknownVariant()`.
   - `value` doesn't reflect, so it needs no `useDefault`.
-  - Importing `gesso/tag` registers both elements: `tag.ts` imports `tag-group.ts`, and the group
+  - Importing `gesso-ui/tag` registers both elements: `tag.ts` imports `tag-group.ts`, and the group
     finds tags through `tag-item.ts` rather than importing the tag back (no import cycle).
 - **Checks:** `npm run typecheck` and `npm run build` pass; `tag.test.ts` passes 7 tests in
   Chromium, Firefox, and WebKit (registration, defaults, no host attributes, attributes and

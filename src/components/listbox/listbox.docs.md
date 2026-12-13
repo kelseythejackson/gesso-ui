@@ -60,7 +60,7 @@ Specification and design decisions: [`listbox.spec.md`](./listbox.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/listbox'; // registers <gs-listbox>, <gs-option-group>, and <gs-option>
+import 'gesso-ui/listbox'; // registers <gs-listbox>, <gs-option-group>, and <gs-option>
 ```
 
 ```html

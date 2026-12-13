@@ -68,7 +68,7 @@ Specification and design decisions: [`tabs.spec.md`](./tabs.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/tabs'; // registers <gs-tabs>, <gs-tab>, and <gs-tab-panel>
+import 'gesso-ui/tabs'; // registers <gs-tabs>, <gs-tab>, and <gs-tab-panel>
 ```
 
 ```html

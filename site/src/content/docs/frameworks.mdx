@@ -12,8 +12,8 @@ only loads the one it uses.
 
 ```tsx
 // Once, anywhere in your project (a .d.ts file or your entry point):
-import type {} from 'gesso/react';
-import 'gesso/select';
+import type {} from 'gesso-ui/react';
+import 'gesso-ui/select';
 
 <gs-select
   label="Size"
@@ -41,7 +41,7 @@ selection="several">` and `event.detail.nope` are errors.
 ## Preact
 
 ```tsx
-import type {} from 'gesso/preact';
+import type {} from 'gesso-ui/preact';
 
 <gs-tree selection="single" ongs-select={(event) => event.detail.item}>
   …
@@ -54,7 +54,7 @@ as in React 19.
 ## Solid 2
 
 ```tsx
-import type {} from 'gesso/solid';
+import type {} from 'gesso-ui/solid';
 
 <gs-select label="Size" required hide-label onGs-open={(event) => event.detail.open}>
   <gs-option value="s">Small</gs-option>
@@ -78,7 +78,7 @@ vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('g
 
 ```ts
 // env.d.ts
-import type {} from 'gesso/vue';
+import type {} from 'gesso-ui/vue';
 ```
 
 ```vue
@@ -98,7 +98,7 @@ import type {} from 'gesso/vue';
 
 ```svelte
 <script lang="ts">
-  import type {} from 'gesso/svelte'; // or once in a .d.ts file
+  import type {} from 'gesso-ui/svelte'; // or once in a .d.ts file
   let open = $state(false);
 </script>
 
@@ -138,8 +138,8 @@ Property bindings (`[required]`) set properties; `(gs-open)` listens for the eve
 
   ```json
   {
-    "html.customData": ["./node_modules/gesso/dist/vscode.html-custom-data.json"],
-    "css.customData": ["./node_modules/gesso/dist/vscode.css-custom-data.json"]
+    "html.customData": ["./node_modules/gesso-ui/dist/vscode.html-custom-data.json"],
+    "css.customData": ["./node_modules/gesso-ui/dist/vscode.css-custom-data.json"]
   }
   ```
 

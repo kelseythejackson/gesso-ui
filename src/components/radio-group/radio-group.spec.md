@@ -242,7 +242,7 @@ with semantic fallbacks. The circle's corners are `--gs-radius-full`.
   (`GsRadio`, registered as `gs-radio`, a data element that renders nothing, as
   `gs-option`), `radio-group.styles.ts` (host display and `[hidden]` only),
   `radio-group.test.ts` (one smoke test). Exported from `src/index.ts` (both classes and
-  `GsRadioGroupOrientation`) and as `gesso/radio-group` in `package.json`; importing the group
+  `GsRadioGroupOrientation`) and as `gesso-ui/radio-group` in `package.json`; importing the group
   registers `gs-radio` too.
 - **Group class:** every property in the API table, typed, with JSDoc for the manifest (`@attr`,
   `@slot`, `@fires`, `@csspart`; `@cssprop` comes with the tokens in Stage 6). Form-associated

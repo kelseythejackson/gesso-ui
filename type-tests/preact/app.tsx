@@ -1,4 +1,4 @@
-import type {} from 'gesso/preact';
+import type {} from 'gesso-ui/preact';
 
 export const good = (
   <div>

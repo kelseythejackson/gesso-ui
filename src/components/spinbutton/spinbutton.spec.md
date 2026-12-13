@@ -262,7 +262,7 @@ wide enough for the buttons and a few digits, so it doesn't stretch like a text 
 
 - **Files:** `spinbutton.ts` (`GsSpinbutton`, registered as `gs-spinbutton`),
   `spinbutton.styles.ts` (host display and `[hidden]` only), `spinbutton.test.ts` (one smoke
-  test). Exported from `src/index.ts` and as `gesso/spinbutton` in `package.json`.
+  test). Exported from `src/index.ts` and as `gesso-ui/spinbutton` in `package.json`.
 - **Class:** every property in the API table, typed, with JSDoc for the manifest (`@attr`,
   `@slot`, `@fires`, `@csspart`; `@cssprop` comes with the tokens in Stage 6). Converters: `value`
   reads a number or `null`; `min` / `max` a number or none (Slider's shared `optionalNumber`);

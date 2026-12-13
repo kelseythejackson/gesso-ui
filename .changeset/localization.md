@@ -1,9 +1,9 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add a locale registry for the text components show and announce on their own.
-`registerTranslation({ $code, $name, ...terms })`, exported from `gesso` and `gesso/localize`
+`registerTranslation({ $code, $name, ...terms })`, exported from `gesso-ui` and `gesso-ui/localize`
 (and `dist/cdn/localize.js`), translates the 25 built-in terms (Dialog's "Close", Link's hints,
 Combobox's "5 suggestions", Carousel's button names, and the rest) for every component at once.
 Each element uses its own `lang`, the nearest ancestor's (across shadow roots), or `<html lang>`,

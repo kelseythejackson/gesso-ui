@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-spinbutton>`, following the WAI-ARIA APG Spinbutton pattern with a native
@@ -12,7 +12,7 @@ them), an announcement when a button is pressed from outside the field, `valueFo
 for screen readers, and a field the mouse wheel doesn't change. Form-associated: submits the
 number as typed; reset and restore; Enter submits. Themed with `--gs-spinbutton-*` tokens,
 each falling back to the matching Input token, and a new `--gs-size-spinbutton` width token.
-Adds the `gesso/spinbutton` export.
+Adds the `gesso-ui/spinbutton` export.
 
 Input: its field now comes from an internal text field shared with Spinbutton (no API change).
 Enter now submits a form whose default button is a `<gs-button type="submit">`; before, it

@@ -373,7 +373,7 @@ anchor for ranges is the most recently selected option, by key or click.
   - `listbox.styles.ts` (host display and `[hidden]`).
   - `listbox.test.ts` (one smoke test).
   - Exported from `src/index.ts` (both classes and `GsListboxActivation`), and as
-    `gesso/listbox` in `package.json`.
+    `gesso-ui/listbox` in `package.json`.
 - **Classes:**
   - Every property in the API tables is typed, with JSDoc for the manifest.
   - `options` reads options inside groups too, and `selectedOptions` and `value` read the

@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-badge>`: a small label for a count or a short status, such as "3" on an inbox button
@@ -9,4 +9,4 @@ neutral), `solid` the solid fill, and `dot` a small circle whose text is read bu
 `count` and `max` (default 99) show a number capped as "99+" while the full count is read; a
 count of 0 hides the badge unless `show-zero`. `corner` places it on its container's corner, and
 `attention` (`pulse` or `bounce`) runs three times, then stays still. Slots: default, `start`, and `end`.
-Adds the `gesso/badge` export.
+Adds the `gesso-ui/badge` export.

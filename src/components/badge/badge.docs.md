@@ -85,7 +85,7 @@ Specification and design decisions: [`badge.spec.md`](./badge.spec.md). Visual s
 With a bundler:
 
 ```js
-import 'gesso/badge';
+import 'gesso-ui/badge';
 ```
 
 ```html

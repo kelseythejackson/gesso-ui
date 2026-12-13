@@ -12,17 +12,17 @@ Specification and design decisions: [`utilities.spec.md`](./utilities.spec.md).
 Load the tokens, then either utility file, or both. Each works on its own.
 
 ```html
-<link rel="stylesheet" href="/node_modules/gesso/src/tokens/tokens.css" />
-<link rel="stylesheet" href="/node_modules/gesso/src/utilities/layout.css" />
-<link rel="stylesheet" href="/node_modules/gesso/src/utilities/style.css" />
+<link rel="stylesheet" href="/node_modules/gesso-ui/src/tokens/tokens.css" />
+<link rel="stylesheet" href="/node_modules/gesso-ui/src/utilities/layout.css" />
+<link rel="stylesheet" href="/node_modules/gesso-ui/src/utilities/style.css" />
 ```
 
 With a bundler:
 
 ```js
-import 'gesso/tokens.css';
-import 'gesso/utilities/layout.css';
-import 'gesso/utilities/style.css';
+import 'gesso-ui/tokens.css';
+import 'gesso-ui/utilities/layout.css';
+import 'gesso-ui/utilities/style.css';
 ```
 
 ### Names

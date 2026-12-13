@@ -59,7 +59,7 @@ Specification and design decisions: [`alert-dialog.spec.md`](./alert-dialog.spec
 With a bundler:
 
 ```js
-import 'gesso/alert-dialog'; // registers <gs-alert-dialog>
+import 'gesso-ui/alert-dialog'; // registers <gs-alert-dialog>
 ```
 
 ```html

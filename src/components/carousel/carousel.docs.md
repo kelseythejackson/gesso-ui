@@ -83,7 +83,7 @@ Specification and design decisions: [`carousel.spec.md`](./carousel.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/carousel'; // registers <gs-carousel> and <gs-carousel-slide>
+import 'gesso-ui/carousel'; // registers <gs-carousel> and <gs-carousel-slide>
 ```
 
 ```html

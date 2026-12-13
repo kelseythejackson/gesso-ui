@@ -82,7 +82,7 @@ Specification and design decisions: [`multi-thumb-slider.spec.md`](./multi-thumb
 With a bundler:
 
 ```js
-import 'gesso/multi-thumb-slider'; // registers <gs-multi-thumb-slider>
+import 'gesso-ui/multi-thumb-slider'; // registers <gs-multi-thumb-slider>
 ```
 
 ```html

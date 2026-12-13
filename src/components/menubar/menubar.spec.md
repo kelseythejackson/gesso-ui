@@ -277,7 +277,7 @@ and a disabled parent item doesn't open its menu (decision O).
   `GsMenu`; imports Menu Button's item and group so one import registers them all), `menu.ts`
   (`GsMenu`, registered as `gs-menu`), `menubar.styles.ts` (host display and `[hidden]`;
   a menu is hidden until `open`), `menubar.test.ts` (one smoke test). Exported from `src/index.ts`
-  (both classes and `GsMenubarOrientation`) and as `gesso/menubar` in `package.json`.
+  (both classes and `GsMenubarOrientation`) and as `gesso-ui/menubar` in `package.json`.
 - **Classes:** every property in the API tables, typed, with JSDoc for the manifest (`@attr`,
   `@slot`, `@fires`, `@csspart`; `@cssprop` in Stage 6). Roles `menubar` and `menu` set through
   `ElementInternals` in module-level functions. `gs-menu` uses the shared

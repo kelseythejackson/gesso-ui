@@ -317,7 +317,7 @@ on `change`.
   Change from the approved API: the value term takes numbers and formats the percentage itself
   (English "60%", French "60 %"), instead of the component formatting it with
   `Intl.NumberFormat`, so a translation decides the spacing.
-- Exported from `gesso` and `gesso/comparison` (`src/index.ts`, `package.json`).
+- Exported from `gesso-ui` and `gesso-ui/comparison` (`src/index.ts`, `package.json`).
 - Not yet: the site entry and illustration (Stage 8), the changeset (Stage 8).
 - Branch note: `main` doesn't have the Textarea work (it is on the `textarea` branch), which
   also adds terms after `sortedBy`; merging the two will need the term lists joined by hand.

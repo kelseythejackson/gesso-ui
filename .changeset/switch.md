@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-switch>`: an on/off control following the WAI-ARIA APG Switch pattern, with
@@ -8,4 +8,4 @@ toggle it; an external `<label for>` and `aria-label` / `aria-labelledby` / `ari
 on the element apply to the switch itself. Form-associated (`name`, `value`, `required`, the
 `checked` attribute as the default state, reset and restore) with the native validation API;
 native-shaped `input` and `change` events; `label` for switches without visible text; parts and
-`--gs-switch-*` tokens. Adds the `gesso/switch` export.
+`--gs-switch-*` tokens. Adds the `gesso-ui/switch` export.

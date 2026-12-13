@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-toolbar>`, following the WAI-ARIA APG Toolbar pattern: the `toolbar` role on the
@@ -11,7 +11,7 @@ Each control keeps the keys it needs: a menu or list while open, a spinbutton's 
 arrows, a text field's caret (Left / Right move on only at the start or end of the text). Inside a
 toolbar, a radio group's radios are reached one at a time, and Up / Down move between them without
 checking. Separators (`role="separator"` children) are drawn as lines. Themed with
-`--gs-toolbar-*` tokens. Adds the `gesso/toolbar` export.
+`--gs-toolbar-*` tokens. Adds the `gesso-ui/toolbar` export.
 
 Switch, Radio Group, Menu Button, Select, Input, Spinbutton, and Slider gain a package-internal
 hook for the toolbar; nothing changes outside a toolbar.

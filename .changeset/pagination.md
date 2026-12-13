@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-pagination>`: Previous, the first and last pages, the pages near the current one with
@@ -11,4 +11,4 @@ with the new page announced unless `quiet`. Choosing a page fires cancelable
 `gs-select`. The current page has `aria-current="page"`, and each page is named "Page 3" while showing
 "3". `total-pages`, `sibling-count`, and `boundary-count` shape the list, and a compact layout
 (always with `compact`) fits narrow spaces. `previous-label` and `next-label` override the built-in
-text. Adds the `gesso/pagination` export.
+text. Adds the `gesso-ui/pagination` export.

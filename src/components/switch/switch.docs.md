@@ -25,7 +25,7 @@ Specification and design decisions: [`switch.spec.md`](./switch.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/switch'; // registers <gs-switch>
+import 'gesso-ui/switch'; // registers <gs-switch>
 ```
 
 ```html

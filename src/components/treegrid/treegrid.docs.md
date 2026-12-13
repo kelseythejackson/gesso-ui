@@ -146,7 +146,7 @@ Specification and design decisions: [`treegrid.spec.md`](./treegrid.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/treegrid'; // registers <gs-treegrid>, <gs-treegrid-row>, <gs-treegrid-cell>
+import 'gesso-ui/treegrid'; // registers <gs-treegrid>, <gs-treegrid-row>, <gs-treegrid-cell>
 ```
 
 ```html

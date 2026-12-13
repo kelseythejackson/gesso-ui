@@ -39,7 +39,7 @@ Specification and design decisions: [`progress.spec.md`](./progress.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/progress'; // registers <gs-progress>
+import 'gesso-ui/progress'; // registers <gs-progress>
 ```
 
 ```html

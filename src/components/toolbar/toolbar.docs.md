@@ -81,7 +81,7 @@ Specification and design decisions: [`toolbar.spec.md`](./toolbar.spec.md).
 With a bundler:
 
 ```js
-import 'gesso/toolbar'; // registers <gs-toolbar>
+import 'gesso-ui/toolbar'; // registers <gs-toolbar>
 ```
 
 ```html

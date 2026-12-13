@@ -1,5 +1,5 @@
 ---
-'gesso': minor
+'gesso-ui': minor
 ---
 
 Add `<gs-avatar>`: a small round or rounded-square picture of a person, a team, or an account.
@@ -8,4 +8,4 @@ It shows the photo from `src` (and `srcset`) once loaded, the initials from `lab
 are no initials. `label` names it the same way in every state; without one it is decorative.
 `shape` is `circle` (default) or `square`. A `<gs-badge>` in the `badge` slot shows a presence
 dot or a count. Re-dispatches the image's `load` and `error` on the host, as a native `<img>` does.
-Adds the `gesso/avatar` export.
+Adds the `gesso-ui/avatar` export.

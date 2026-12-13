@@ -335,7 +335,7 @@ role="group">` around the child slot, `hidden` while closed.
   - `treeview.styles.ts`: host display and `[hidden]` for both, and a closed group hidden.
   - `treeview.test.ts`: one smoke test.
   - Exports: from `src/index.ts` (both classes, `GsTreeSelection`, and
-    `GsTreeItemEventDetail`), and as `gesso/treeview` in `package.json`. The folder is
+    `GsTreeItemEventDetail`), and as `gesso-ui/treeview` in `package.json`. The folder is
     `treeview` (the backlog's name), and the elements are `gs-tree` and `gs-tree-item`
     (decision A).
 - **Classes:**
