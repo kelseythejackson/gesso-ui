@@ -175,6 +175,9 @@ function cancelPending(): void {
  * @param message - The text to speak.
  * @param options - Politeness, language, and how long the message stays.
  * @returns A promise that resolves once the message is in the region, or a later call replaced it.
+ * @example
+ * announce('20 results');
+ * announce("Couldn't save. Check your connection.", { politeness: 'assertive' });
  */
 export function announce(message: string, options: GsAnnounceOptions = {}): Promise<void> {
   // A node-type check, not `instanceof`: an element from an iframe belongs to another realm.

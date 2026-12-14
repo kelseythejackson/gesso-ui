@@ -1,6 +1,6 @@
 /**
- * Locale-aware formatting in an element's language (docs/format-and-announce.spec.md): numbers,
- * sizes, dates, relative times, durations, and lists. Also exported from `gesso-ui`.
+ * Locale-aware formatting in an element's language: numbers, sizes, dates, relative times,
+ * durations, and lists. Also exported from `gesso-ui`.
  */
 export {
   formatNumber,
