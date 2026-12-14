@@ -94,6 +94,36 @@ describe('gesso-ui/format', () => {
         new Intl.ListFormat('en', { type: 'disjunction' }).format(['red', 'green', 'blue']),
       );
     });
+    it('formats any iterable of strings as a list', async () => {
+      const expected = new Intl.ListFormat('en').format(['a', 'b', 'c']);
+      await expect(formatList(new Set(['a', 'b', 'c']), undefined, 'en')).to.equal(expected);
+      function* items() {
+        yield 'a';
+        yield 'b';
+        yield 'c';
+      }
+      await expect(formatList(items(), undefined, 'en')).to.equal(expected);
+    });
+
+    it('returns a string and changes nothing it was given', async () => {
+      const options: Intl.NumberFormatOptions = { style: 'percent' };
+      const date = new Date(0);
+      const list = ['x', 'y'];
+      const results = [
+        formatNumber(0.5, options, 'en'),
+        formatBytes(10, undefined, 'en'),
+        formatDate(date, undefined, 'en'),
+        formatRelativeTime(1, 'day', undefined, 'en'),
+        formatDuration({ seconds: 1 }, undefined, 'en'),
+        formatList(list, undefined, 'en'),
+      ];
+      await expect(results.map((r) => typeof r).join(',')).to.equal(
+        'string,string,string,string,string,string',
+      );
+      await expect(`${JSON.stringify(options)} ${date.getTime()} ${list.join(',')}`).to.equal(
+        '{"style":"percent"} 0 x,y',
+      );
+    });
   });
 
   describe('formatBytes (decision F)', () => {
@@ -115,6 +145,33 @@ describe('gesso-ui/format', () => {
       await expect(
         formatBytes(2_456_000, { unitDisplay: 'long', maximumFractionDigits: 2 }, 'en'),
       ).to.equal(unit(2.456, 'megabyte', 'long', 2));
+    });
+
+    it('takes narrow units and no fraction, keeps long whole bytes below 1 kB, and signs negatives', async () => {
+      const unit = (value: number, u: string, display: string, digits: number, lang = 'en') =>
+        new Intl.NumberFormat(lang, {
+          style: 'unit',
+          unit: u,
+          unitDisplay: display as 'long',
+          maximumFractionDigits: digits,
+        }).format(value);
+      await expect(formatBytes(1_500_000, { unitDisplay: 'narrow' }, 'en')).to.equal(
+        unit(1.5, 'megabyte', 'narrow', 1),
+      );
+      await expect(formatBytes(1_500_000, { maximumFractionDigits: 0 }, 'en')).to.equal(
+        unit(1.5, 'megabyte', 'short', 0),
+      );
+      // Below 1 kB the options don't apply: whole bytes, long name.
+      await expect(
+        formatBytes(999, { unitDisplay: 'narrow', maximumFractionDigits: 2 }, 'en'),
+      ).to.equal(unit(999, 'byte', 'long', 0));
+      await expect(formatBytes(-2_400_000, undefined, 'en')).to.equal(
+        unit(-2.4, 'megabyte', 'short', 1),
+      );
+      const el = await fixture(html`<p lang="de">x</p>`);
+      await expect(formatBytes(2_400_000, undefined, el)).to.equal(
+        unit(2.4, 'megabyte', 'short', 1, 'de'),
+      );
     });
   });
 
@@ -170,6 +227,49 @@ describe('gesso-ui/format', () => {
         else document.documentElement.setAttribute('lang', page);
       }
     });
+    it("follows a change to the page's language on the next call (no stale cache)", async () => {
+      const page = document.documentElement.getAttribute('lang');
+      try {
+        document.documentElement.setAttribute('lang', 'en');
+        await expect(formatNumber(1234.5)).to.equal(new Intl.NumberFormat('en').format(1234.5));
+        document.documentElement.setAttribute('lang', 'de');
+        await expect(formatNumber(1234.5)).to.equal(new Intl.NumberFormat('de').format(1234.5));
+      } finally {
+        if (page === null) document.documentElement.removeAttribute('lang');
+        else document.documentElement.setAttribute('lang', page);
+      }
+    });
+
+    it("formats in the browser's default language when no tag is usable", async () => {
+      const page = document.documentElement.getAttribute('lang');
+      document.documentElement.setAttribute('lang', '%%');
+      try {
+        await warnings(async () => {
+          await expect(formatNumber(1234.5, undefined, '56-!!')).to.equal(
+            new Intl.NumberFormat().format(1234.5),
+          );
+        });
+      } finally {
+        if (page === null) document.documentElement.removeAttribute('lang');
+        else document.documentElement.setAttribute('lang', page);
+      }
+    });
+
+    it("reads an element's language in its own document (an iframe)", async () => {
+      const frame = document.createElement('iframe');
+      document.body.append(frame);
+      try {
+        const doc = frame.contentDocument!;
+        doc.documentElement.setAttribute('lang', 'fr');
+        const p = doc.createElement('p');
+        doc.body.append(p);
+        await expect(resolveLanguage(p)).to.equal('fr');
+        p.setAttribute('lang', 'de');
+        await expect(resolveLanguage(p)).to.equal('de');
+      } finally {
+        frame.remove();
+      }
+    });
   });
 
   describe('errors (decision D)', () => {
@@ -180,6 +280,29 @@ describe('gesso-ui/format', () => {
       await expect(formatCache.size).to.equal(0);
       // The date formatter is valid; formatting an invalid date is what throws.
       expect(() => formatDate('not a date', undefined, 'en')).to.throw(RangeError);
+    });
+
+    it('every kind throws for invalid options and caches nothing', async () => {
+      const thrown = (run: () => unknown) => {
+        try {
+          run();
+          return 'none';
+        } catch (error) {
+          return (error as Error).name;
+        }
+      };
+      const results = [
+        thrown(() => formatDate(0, { timeZone: 'Mars/Olympus' }, 'en')),
+        thrown(() => formatRelativeTime(1, 'fortnight' as 'day', undefined, 'en')),
+        thrown(() => formatDuration({ hours: 1 }, { style: 'loud' as 'long' }, 'en')),
+        thrown(() => formatList(['a'], { type: 'maybe' as 'unit' }, 'en')),
+        thrown(() => formatBytes(5000, { maximumFractionDigits: 200 }, 'en')),
+      ];
+      await expect(results.join(',')).to.equal(
+        'RangeError,RangeError,RangeError,RangeError,RangeError',
+      );
+      // The relative-time formatter itself is valid (the unit is checked when formatting).
+      await expect(formatCache.keys().filter((k) => !k.startsWith('relative|')).length).to.equal(0);
     });
   });
 

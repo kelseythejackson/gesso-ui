@@ -98,7 +98,9 @@ export function resolveLanguage(lang?: GsLanguage): string | undefined {
   const tag = typeof lang === 'string' ? lang.trim() : languageOf(lang ?? document.documentElement);
   if (tag && isValidTag(tag)) return tag;
   const base = tag.split(/[^a-z0-9]/i)[0];
-  const page = (document.documentElement.getAttribute('lang') ?? '').trim();
+  // The element's own document (an iframe's), else this page's.
+  const root = (typeof lang === 'object' ? lang.ownerDocument : document).documentElement;
+  const page = (root.getAttribute('lang') ?? '').trim();
   const fallback = [base, page].find((candidate) => candidate && isValidTag(candidate));
   if (!warned.has(tag)) {
     warned.add(tag);

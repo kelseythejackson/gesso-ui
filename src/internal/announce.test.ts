@@ -165,6 +165,70 @@ describe('gesso-ui/announce', () => {
     });
   });
 
+  describe('defaults and platform (decisions H, J)', () => {
+    it('keeps a message 7000 ms by default', async () => {
+      const delays: number[] = [];
+      const descriptor = Object.getOwnPropertyDescriptor(window, 'setTimeout')!;
+      const original = window.setTimeout.bind(window);
+      window.setTimeout = ((handler: TimerHandler, delay?: number, ...rest: unknown[]) => {
+        delays.push(delay ?? 0);
+        return original(handler, delay, ...rest);
+      }) as typeof window.setTimeout;
+      try {
+        await announce('Default');
+      } finally {
+        Object.defineProperty(window, 'setTimeout', descriptor);
+      }
+      await expect(delays.join(',')).to.equal('7000');
+      await expect(status().textContent).to.equal('Default');
+    });
+
+    it("doesn't call ariaNotify() where the engine has it (decision H)", async () => {
+      const calls: string[] = [];
+      const targets = [Document.prototype, Element.prototype] as unknown as Record<
+        string,
+        unknown
+      >[];
+      const saved = targets.map((t) => Object.getOwnPropertyDescriptor(t, 'ariaNotify'));
+      for (const t of targets) {
+        Object.defineProperty(t, 'ariaNotify', {
+          configurable: true,
+          value: (message: string) => calls.push(message),
+        });
+      }
+      try {
+        await announce('Saved');
+        await announce('Failed', { politeness: 'assertive' });
+      } finally {
+        targets.forEach((t, i) => {
+          if (saved[i]) Object.defineProperty(t, 'ariaNotify', saved[i]);
+          else delete t.ariaNotify;
+        });
+      }
+      await expect(calls.length).to.equal(0);
+      await expect(`${status().textContent}|${alert().textContent}`).to.equal('Saved|Failed');
+    });
+
+    it('uses the document of an element passed as lang (an iframe gets its own regions)', async () => {
+      const frame = document.createElement('iframe');
+      document.body.append(frame);
+      try {
+        const doc = frame.contentDocument!;
+        doc.documentElement.setAttribute('lang', 'fr');
+        const p = doc.createElement('p');
+        doc.body.append(p);
+        await announce('Enregistré', { lang: p, clearAfter: 0 });
+        const region = doc.querySelector('[data-gs-announcer] [role="status"]');
+        await expect(`${region?.textContent}|${region?.getAttribute('lang')}`).to.equal(
+          'Enregistré|fr',
+        );
+        await expect(document.querySelector('[data-gs-announcer]')?.textContent ?? '').to.equal('');
+      } finally {
+        frame.remove();
+      }
+    });
+  });
+
   describe('language (decision M)', () => {
     it("sets the region's lang from an element, a tag, or the page", async () => {
       const el = await fixture(html`<p lang="fr-CA">x</p>`);
