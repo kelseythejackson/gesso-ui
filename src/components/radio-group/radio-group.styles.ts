@@ -28,6 +28,15 @@ import { css } from 'lit';
  *
  * Motion: the circle's fill and edge ease over `--gs-motion-duration-short` (0s under
  * prefers-reduced-motion, src/tokens/tokens.css).
+ *
+ * Segmented (`variant="segmented"`, radio-group.spec.md amendment V1; radio-group.visual.md):
+ * each radio row is a segment, joined to its neighbors (they overlap by one edge). The native
+ * input covers its segment, transparent, so it stays the focus and touch target; the dot isn't
+ * drawn. A row (`orientation="horizontal"`) becomes a column while `:state(stacked)` is set, which
+ * the group sets when the joined row doesn't fit (V6). The checked segment takes the checked fill
+ * and the indicator color for its text (V4); the focus ring is outside, its offset filled by a
+ * surface halo, the segment raised above its neighbors (V3). States read the same private
+ * properties as the circle, so a Checkbox or radio group theme recolors both looks (V8).
  */
 export const styles = css`
   :host {
@@ -104,6 +113,12 @@ export const styles = css`
       --gs-radio-group-focus-ring-offset,
       var(--gs-checkbox-focus-ring-offset, var(--gs-focus-ring-offset))
     );
+    --_seg-bg: var(--gs-radio-group-segment-bg, var(--gs-color-surface));
+    --_seg-fg: var(--gs-radio-group-segment-fg, var(--gs-color-text));
+    --_seg-bg-hover: var(--gs-radio-group-segment-bg-hover, var(--gs-color-surface-raised));
+    --_seg-radius: var(--gs-radio-group-segment-radius, var(--gs-radius-button));
+    --_seg-padding-inline: var(--gs-radio-group-segment-padding-inline, var(--gs-space-4));
+    --_halo: var(--gs-color-surface);
   }
 
   :host([hidden]) {
@@ -297,6 +312,177 @@ export const styles = css`
     background-color: var(--_fg-disabled);
   }
 
+  /* ---- Segmented (amendment V1) ---- */
+
+  :host([variant='segmented']) [part='radios'] {
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--gs-space-0);
+  }
+
+  /* A column (vertical) is as wide as its widest segment; a stacked row fills the width. */
+  :host([variant='segmented']:not([orientation='horizontal'])) [part='radios'] {
+    align-self: start;
+  }
+
+  :host([variant='segmented'][orientation='horizontal']:state(stacked)) [part='radios'] {
+    flex-direction: column;
+  }
+
+  :host([variant='segmented']) [part='radio'] {
+    position: relative;
+    grid-template-columns: auto;
+    grid-template-areas:
+      'label'
+      'hint';
+    align-content: center;
+    justify-items: start;
+    column-gap: var(--gs-space-0);
+    min-block-size: var(--gs-size-control-min);
+    padding-block: var(--gs-space-2);
+    padding-inline: var(--_seg-padding-inline);
+    border-width: var(--_border-width);
+    border-style: solid;
+    border-color: var(--_border);
+    border-radius: var(--gs-radius-none);
+    background-color: var(--_seg-bg);
+    color: var(--_seg-fg);
+    line-height: var(--gs-type-label-md-line-height);
+    text-align: start;
+    transition-property: background-color, border-color, color;
+    transition-duration: var(--gs-motion-duration-short);
+    transition-timing-function: var(--gs-motion-easing);
+  }
+
+  /* The joined row: segments as wide as their content, labels centered on one line. */
+  :host([variant='segmented'][orientation='horizontal']:not(:state(stacked))) [part='radio'] {
+    flex: none;
+    justify-items: center;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* Neighbors share one edge. */
+  :host([variant='segmented'][orientation='horizontal']:not(:state(stacked)))
+    [part='radio']
+    + [part='radio'] {
+    margin-inline-start: calc(-1 * var(--_border-width));
+  }
+
+  :host([variant='segmented']:not([orientation='horizontal'])) [part='radio'] + [part='radio'],
+  :host([variant='segmented'][orientation='horizontal']:state(stacked))
+    [part='radio']
+    + [part='radio'] {
+    margin-block-start: calc(-1 * var(--_border-width));
+  }
+
+  /* Outer corners: the row's inline ends, the column's block ends. */
+  :host([variant='segmented'][orientation='horizontal']:not(:state(stacked)))
+    [part='radio']:first-child {
+    border-start-start-radius: var(--_seg-radius);
+    border-end-start-radius: var(--_seg-radius);
+  }
+
+  :host([variant='segmented'][orientation='horizontal']:not(:state(stacked)))
+    [part='radio']:last-child {
+    border-start-end-radius: var(--_seg-radius);
+    border-end-end-radius: var(--_seg-radius);
+  }
+
+  :host([variant='segmented']:not([orientation='horizontal'])) [part='radio']:first-child,
+  :host([variant='segmented'][orientation='horizontal']:state(stacked)) [part='radio']:first-child {
+    border-start-start-radius: var(--_seg-radius);
+    border-start-end-radius: var(--_seg-radius);
+  }
+
+  :host([variant='segmented']:not([orientation='horizontal'])) [part='radio']:last-child,
+  :host([variant='segmented'][orientation='horizontal']:state(stacked)) [part='radio']:last-child {
+    border-end-start-radius: var(--_seg-radius);
+    border-end-end-radius: var(--_seg-radius);
+  }
+
+  /* The native radio covers its segment, transparent: the focus and touch target. No dot. */
+  :host([variant='segmented']) [part='control'] {
+    position: absolute;
+    inset: 0;
+    grid-area: auto;
+    /* A form control keeps its own size when absolutely positioned: stretch it explicitly. */
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+    opacity: 0;
+  }
+
+  :host([variant='segmented']) [part='control'] + [part='indicator'] {
+    display: none;
+  }
+
+  :host([variant='segmented']) [part='radio-hint'] {
+    color: inherit;
+  }
+
+  :host([variant='segmented'])
+    [part='radio']:not(:has([part='control']:checked))
+    [part='radio-hint'] {
+    color: var(--_hint-fg);
+  }
+
+  /* Checked: the checked fill and edge, the indicator color for the text (V4); above its neighbors. */
+  :host([variant='segmented']) [part='radio']:has([part='control']:checked) {
+    z-index: 1;
+    border-color: var(--_bg-checked);
+    background-color: var(--_bg-checked);
+    color: var(--_indicator);
+  }
+
+  @media (hover: hover) {
+    :host([variant='segmented']:not([readonly]))
+      [part='radio']:hover:has([part='control']:not(:disabled)) {
+      background-color: var(--_seg-bg-hover);
+    }
+
+    :host([variant='segmented']:not([readonly]))
+      [part='radio']:hover:has([part='control']:checked:not(:disabled)) {
+      border-color: var(--_bg-checked-hover);
+      background-color: var(--_bg-checked-hover);
+    }
+  }
+
+  /* Focus: the ring outside, its offset filled by a surface halo, above every neighbor (V3). */
+  :host([variant='segmented']) [part='radio']:has([part='control']:focus-visible) {
+    z-index: 2;
+    box-shadow: 0 0 0 var(--_ring-offset) var(--_halo);
+  }
+
+  :host([variant='segmented'][readonly]) [part='radio']:has([part='control']:not(:disabled)) {
+    background-color: var(--_bg-readonly);
+  }
+
+  :host([variant='segmented'][readonly])
+    [part='radio']:has([part='control']:checked:not(:disabled)) {
+    border-color: var(--_bg-checked-readonly);
+    background-color: var(--_bg-checked-readonly);
+    color: var(--_indicator-readonly);
+  }
+
+  /* Disabled, after the checked and read-only rules so it wins. */
+  :host([variant='segmented']) [part='radio']:has([part='control']:disabled) {
+    border-color: var(--_border-disabled);
+    background-color: var(--_bg-disabled);
+    color: var(--_fg-disabled);
+  }
+
+  :host([variant='segmented']) [part='radio']:has([part='control']:disabled) [part='radio-hint'] {
+    color: inherit;
+  }
+
+  /* A disabled checked segment keeps its state visible: the disabled colors swapped. */
+  :host([variant='segmented']) [part='radio']:has([part='control']:checked:disabled) {
+    border-color: var(--_fg-disabled);
+    background-color: var(--_fg-disabled);
+    color: var(--_bg-disabled);
+  }
+
   [part='error'] {
     display: flex;
     align-items: start;
@@ -345,6 +531,31 @@ export const styles = css`
 
     [part='indicator'] {
       forced-color-adjust: none;
+    }
+
+    /*
+     * Segmented (V11): the segment opts out, so every color it draws is a system color here. The
+     * checked segment is Highlight; a disabled checked one GrayText with a Canvas label; no halo.
+     */
+    :host([variant='segmented']) {
+      --_seg-bg: Canvas;
+      --_seg-fg: CanvasText;
+      --_seg-bg-hover: Canvas;
+      --_bg-readonly: Canvas;
+      --_bg-checked: Highlight;
+      --_bg-checked-hover: Highlight;
+      --_bg-checked-readonly: Highlight;
+      --_indicator: HighlightText;
+      --_indicator-readonly: HighlightText;
+      --_bg-disabled: Canvas;
+    }
+
+    :host([variant='segmented']) [part='radio'] {
+      forced-color-adjust: none;
+    }
+
+    :host([variant='segmented']) [part='radio']:has([part='control']:focus-visible) {
+      box-shadow: none;
     }
   }
 `;

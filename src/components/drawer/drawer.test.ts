@@ -382,7 +382,10 @@ describe('gs-drawer focus rules (Stage 5)', () => {
     );
   });
 
-  it('a backdrop click closes it only with light-dismiss, at every placement', async () => {
+  it('a backdrop click closes it only with light-dismiss, at every placement', async function () {
+    // Eight drawers, each opened and clicked, pass mocha's 2s under a full run's load (Firefox in
+    // CI's image, 2026-12-14; CLAUDE.md 5, testing row).
+    this.timeout(8000);
     for (const placement of DRAWER_PLACEMENTS) {
       for (const lightDismiss of [false, true]) {
         const { el } = await openDrawer(

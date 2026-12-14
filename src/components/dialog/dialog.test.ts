@@ -148,6 +148,31 @@ describe('gs-dialog semantics', () => {
     await expect(log.join()).to.equal('');
   });
 
+  it('stays open when reopened before the earlier close event arrives', async () => {
+    // The native close event is queued; reopened in the same task, the event for the hide()
+    // arrived with the dialog open again and closed it (found 2026-12-14 in Command Palette).
+    const wrapper = await fixture<HTMLDivElement>(
+      html`<div><gs-dialog label="Settings"></gs-dialog></div>`,
+    );
+    const el = wrapper.querySelector('gs-dialog')!;
+    el.show();
+    await settle(el);
+    const log = recordCloses(el);
+    const closed = new Promise((r) =>
+      nativeDialog(el).addEventListener('close', r, { once: true }),
+    );
+    el.hide();
+    await el.updateComplete;
+    el.show();
+    await el.updateComplete;
+    await closed;
+    await settle(el);
+    await expect(`${el.open},${nativeDialog(el).open}`).to.equal('true,true');
+    await expect(log.join()).to.equal('');
+    el.hide();
+    await settle(el);
+  });
+
   it('opens modally when open is set in markup', async () => {
     const el = await fixture<GsDialog>(html`<gs-dialog open label="Hello"></gs-dialog>`);
     await settle(el);

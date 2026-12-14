@@ -74,6 +74,9 @@ the one checked at the start (and after a form reset); the group's `value` is th
 - **A [Checkbox](/components/checkbox/)** for options that are independent (any number can be on),
   or a single yes/no.
 - **A [Switch](/components/switch/)** for a setting that takes effect at once.
+- **[Tabs](/components/tabs/)** when each choice shows a different panel of content. A segmented
+  radio group looks similar, but it is a choice that is submitted or that filters what's already
+  shown (a sort order, list or grid view).
 
 ### Plain HTML setup
 
@@ -113,6 +116,58 @@ arrow keys work the same either way. Keep rows short: two to four radios with sh
   <gs-radio value="yes">Yes</gs-radio>
   <gs-radio value="no">No</gs-radio>
 </gs-radio-group>
+```
+
+### Segmented
+
+`variant="segmented"` draws the radios as joined buttons, the checked one filled. It is the same
+radio group underneath: screen readers announce the same radios, the keys are the same, and the
+form gets the same value. Use it for two to five short options people compare at a glance.
+
+```html
+<!-- example: segmented -->
+<gs-radio-group
+  variant="segmented"
+  orientation="horizontal"
+  name="shipping"
+  label="Shipping method"
+  hint="Delivery times are in business days."
+>
+  <gs-radio value="standard">Standard</gs-radio>
+  <gs-radio value="express" checked>Express</gs-radio>
+  <gs-radio value="overnight">Overnight</gs-radio>
+</gs-radio-group>
+```
+
+When the row doesn't fit its space (a narrow screen, long labels, zoomed text), it becomes a
+column that fills the width, so nothing scrolls sideways. Style that layout with
+`gs-radio-group:state(stacked)`.
+
+Without `orientation="horizontal"`, the segments form a column, which has room for a hint under
+each label:
+
+```html
+<!-- example: segmented-column -->
+<gs-radio-group variant="segmented" name="delivery" label="Delivery">
+  <gs-radio value="standard" hint="5–7 days, free">Standard</gs-radio>
+  <gs-radio value="express" hint="2–3 days, $9.99" checked>Express</gs-radio>
+  <gs-radio value="overnight" hint="Next day, $24.99">Overnight</gs-radio>
+</gs-radio-group>
+```
+
+In a [Toolbar](/components/toolbar/), a segmented group is the usual alignment control. The
+toolbar's keys apply: Left and Right move through the toolbar, Up and Down move between the
+radios without checking, and Space or Enter checks.
+
+```html
+<!-- example: segmented-toolbar -->
+<gs-toolbar label="Text formatting">
+  <gs-radio-group variant="segmented" orientation="horizontal" label="Alignment" hide-label>
+    <gs-radio value="start" checked>Start</gs-radio>
+    <gs-radio value="center">Center</gs-radio>
+    <gs-radio value="end">End</gs-radio>
+  </gs-radio-group>
+</gs-toolbar>
 ```
 
 ### None checked at the start
@@ -366,6 +421,7 @@ complete reference. Summary:
 | `required`          | `required`    | `boolean`                 | `false`      | A radio must be checked for the form to submit.                                                      |
 | `disabled`          | `disabled`    | `boolean`                 | `false`      | Disables every radio; leaves the Tab order and the form data.                                        |
 | `orientation`       | `orientation` | `string`                  | `'vertical'` | `vertical` (a column) or `horizontal` (a wrapping row).                                              |
+| `variant`           | `variant`     | `string`                  | `'default'`  | `default` (circles with labels) or `segmented` (joined buttons). Appearance only. Reflects.          |
 | `label`             | `label`       | `string \| undefined`     | `undefined`  | The visible label as text; the `label` slot wins. `hide-label` hides it and keeps it as name.        |
 | `hideLabel`         | `hide-label`  | `boolean`                 | `false`      | Hides the label visually.                                                                            |
 | `hint`              | `hint`        | `string \| undefined`     | `undefined`  | The group's hint as text; the `hint` slot wins.                                                      |
@@ -411,18 +467,18 @@ Native `click`, `focus`, `blur`, `keydown`, and `invalid` pass through.
 
 ### Parts
 
-| Part                  | Description                                                                 |
-| --------------------- | --------------------------------------------------------------------------- |
-| `base`                | The `<fieldset>`: label, hint, radios, error                                |
-| `label`               | The `<legend>`: the group's label                                           |
-| `hint`                | The group's hint                                                            |
-| `radios`              | The column or row of radios                                                 |
-| `radio`               | A radio's row (`<label>`, one per radio): the pointer target and focus ring |
-| `control`             | The native radio, drawn as the circle (each)                                |
-| `indicator`           | The dot shown when checked (each)                                           |
-| `radio-label`         | Around the radio's content (each)                                           |
-| `radio-hint`          | The radio's hint (each)                                                     |
-| `error`, `error-icon` | The error message and its icon                                              |
+| Part                  | Description                                                                                                          |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `base`                | The `<fieldset>`: label, hint, radios, error                                                                         |
+| `label`               | The `<legend>`: the group's label                                                                                    |
+| `hint`                | The group's hint                                                                                                     |
+| `radios`              | The column or row of radios                                                                                          |
+| `radio`               | A radio's row (`<label>`, one per radio): the pointer target and focus ring; with `variant="segmented"`, the segment |
+| `control`             | The native radio, drawn as the circle (each); unseen in `segmented`                                                  |
+| `indicator`           | The dot shown when checked (each); not drawn in `segmented`                                                          |
+| `radio-label`         | Around the radio's content (each)                                                                                    |
+| `radio-hint`          | The radio's hint (each)                                                                                              |
+| `error`, `error-icon` | The error message and its icon                                                                                       |
 
 ### CSS custom properties
 
@@ -452,9 +508,32 @@ Native `click`, `focus`, `blur`, `keydown`, and `invalid` pass through.
 | `--gs-radio-group-bg-readonly`           | `--gs-checkbox-bg-readonly`, then `--gs-color-surface-raised`      |
 | `--gs-radio-group-bg-checked-readonly`   | `--gs-checkbox-bg-checked-readonly`, then `--gs-color-text-subtle` |
 
+With `variant="segmented"`, the checked segment uses `--gs-radio-group-bg-checked` for its fill
+and `--gs-radio-group-indicator-color` for its text, and the edges use the border tokens above.
+These are its own:
+
+| Token                                     | Falls back to               |
+| ----------------------------------------- | --------------------------- |
+| `--gs-radio-group-segment-bg`             | `--gs-color-surface`        |
+| `--gs-radio-group-segment-fg`             | `--gs-color-text`           |
+| `--gs-radio-group-segment-bg-hover`       | `--gs-color-surface-raised` |
+| `--gs-radio-group-segment-radius`         | `--gs-radius-button`        |
+| `--gs-radio-group-segment-padding-inline` | `--gs-space-4`              |
+
+### Custom states
+
+| State             | When                                                                                    |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| `:state(stacked)` | `variant="segmented"` and `orientation="horizontal"`, and the row doesn't fit: a column |
+
 ## Accessibility notes
 
 - **A tooltip** on the group is read after the group's hint and error.
+- **Segmented:** only the look changes. Each segment is still a native radio, announced as "radio
+  button, 2 of 3" with its checked state. The checked segment differs from the others in
+  lightness and in text color, not only in hue; with forced colors (Windows Contrast themes) it is
+  drawn in the system highlight color. The focus ring sits outside the segment with a gap in the
+  page color, so it stays visible against a checked neighbor.
 - **Read-only:** a read-only group stays in the Tab order (its radios too) and is marked read-only for
   assistive technology, so people can reach it and hear its value. Whether a screen reader says
   "read only" varies, so add a hint that says why it can't change. Prefer it to `disabled` for a value people need to
@@ -512,3 +591,5 @@ Native `click`, `focus`, `blur`, `keydown`, and `invalid` pass through.
 | Read the group's `value`, and listen for `change` on the group.        | Read `checked` on a `<gs-radio>` for the live choice.        |
 | Theme with tokens (Checkbox's tokens cover radios), then `::part`.     | Style internals with selectors that pierce the shadow root.  |
 | Check the dot and edge contrast after changing tokens.                 | Set colors without checking 3:1 for the dot and the edge.    |
+| Keep segmented labels short, and hints for the column layout.          | Use a segmented group to switch between panels; use Tabs.    |
+| Check the checked segment is 3:1 against the others after theming.     | Rely on hue alone to show which segment is checked.          |

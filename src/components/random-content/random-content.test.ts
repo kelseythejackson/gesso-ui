@@ -190,15 +190,24 @@ describe('gs-random-content', () => {
           <p><img alt="two" loading="lazy" width="20" height="20" src=${src(2)} /></p>
         </gs-random-content>`,
       );
-      const settled = el.items.map((item) => {
-        const img = item.querySelector('img')!;
-        return new Promise<string>((resolve) => {
+      // The chosen image settles however long its request takes (a fixed 1s missed a slow run's
+      // 404, 2026-12-14); the unchosen one then has 1s more in which it would have settled too.
+      const [chosen, unchosen] = el.items.map((item) => item.querySelector('img')!);
+      const settles = (img: HTMLImageElement, ms?: number) =>
+        new Promise<string>((resolve) => {
           img.addEventListener('load', () => resolve('settled'));
           img.addEventListener('error', () => resolve('settled'));
-          setTimeout(() => resolve(img.complete ? 'settled' : 'pending'), 1000);
+          if (ms !== undefined) setTimeout(() => resolve(img.complete ? 'settled' : 'pending'), ms);
         });
-      });
-      await expect((await Promise.all(settled)).join()).to.equal('settled,pending');
+      const later = settles(unchosen);
+      const first = await settles(chosen, 4000);
+      const second = await Promise.race([
+        later,
+        new Promise<string>((r) =>
+          setTimeout(() => r(unchosen.complete ? 'settled' : 'pending'), 1000),
+        ),
+      ]);
+      await expect(`${first},${second}`).to.equal('settled,pending');
     });
 
     it('known limit: a required field in an unchosen item still blocks the form', async () => {

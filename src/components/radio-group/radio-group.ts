@@ -12,6 +12,7 @@ import {
   type ToolbarItemHandle,
 } from '../../internal/toolbar-item.js';
 import { ariaTarget } from '../../internal/describedby-controller.js';
+import { variantConverter } from '../../internal/variant.js';
 import { GsRadio, RADIO_CHANGE_EVENT } from './radio.js';
 import { styles } from './radio-group.styles.js';
 
@@ -19,6 +20,12 @@ export { GsRadio };
 
 /** The radios' layout: a column, or a wrapping row. */
 export type GsRadioGroupOrientation = 'vertical' | 'horizontal';
+
+/** The group's looks (radio-group.spec.md, amendment V1): circles with labels, or joined buttons. */
+export const RADIO_GROUP_VARIANTS = ['default', 'segmented'] as const;
+
+/** `default` (circles with labels, no attribute) or `segmented` (joined buttons). Appearance only. */
+export type GsRadioGroupVariant = (typeof RADIO_GROUP_VARIANTS)[number];
 
 /** Whether an element has content of its own to show as a label (an element, or text). */
 function hasContent(el: Element): boolean {
@@ -52,6 +59,7 @@ function dispatchChange(host: HTMLElement): void {
  * @attr {boolean} required - A radio must be checked for the form to submit.
  * @attr {boolean} disabled - Disables every radio: out of the tab order, not checkable, not submitted.
  * @attr {'vertical' | 'horizontal'} orientation - The radios' layout: a column (default) or a wrapping row. The arrow keys work the same either way.
+ * @attr {'default' | 'segmented'} variant - The look: `default` (circles with labels; no attribute) or `segmented` (the radios drawn as joined buttons). Appearance only: the same radios, keys, and form behavior. Other values read as `default` and log one warning per page.
  * @attr {string} label - The group's visible label as plain text; the `label` slot wins over it, for markup.
  * @attr {boolean} hide-label - Hides the label visually; it stays the group's accessible name.
  * @attr {string} hint - The group's hint as plain text; the `hint` slot wins over it, for markup.
@@ -67,9 +75,9 @@ function dispatchChange(host: HTMLElement): void {
  * @csspart label - The `<legend>`: the group's label.
  * @csspart hint - The group's hint.
  * @csspart radios - The column or row of radios.
- * @csspart radio - A radio's row (`<label>`, one per radio): its control and label; the pointer target and focus ring.
+ * @csspart radio - A radio's row (`<label>`, one per radio): its control and label; the pointer target and focus ring. With `variant="segmented"`, the segment.
  * @csspart control - The native `<input type="radio">` (each), drawn as a circle.
- * @csspart indicator - The dot drawn when checked (each).
+ * @csspart indicator - The dot drawn when checked (each). Not drawn with `variant="segmented"`.
  * @csspart radio-label - Around the radio's content (each).
  * @csspart radio-hint - The radio's hint (each).
  * @csspart error - The group's error message.
@@ -98,6 +106,13 @@ function dispatchChange(host: HTMLElement): void {
  * @cssprop --gs-radio-group-focus-ring-offset - Focus ring offset. Falls back to `--gs-checkbox-focus-ring-offset`, then `--gs-focus-ring-offset`.
  * @cssprop --gs-radio-group-bg-readonly - Each circle's fill while read-only. Falls back to `--gs-checkbox-bg-readonly`, then `--gs-color-surface-raised`.
  * @cssprop --gs-radio-group-bg-checked-readonly - The checked circle's fill while read-only. Falls back to `--gs-checkbox-bg-checked-readonly`, then `--gs-color-text-subtle`.
+ * @cssprop --gs-radio-group-segment-bg - `variant="segmented"`: an unchecked segment's fill. Falls back to `--gs-color-surface`. The checked segment takes `--gs-radio-group-bg-checked` and `--gs-radio-group-indicator-color` (its text), the edges `--gs-radio-group-border-color`.
+ * @cssprop --gs-radio-group-segment-fg - `variant="segmented"`: an unchecked segment's text. Falls back to `--gs-color-text`.
+ * @cssprop --gs-radio-group-segment-bg-hover - `variant="segmented"`: an unchecked segment's fill on hover. Falls back to `--gs-color-surface-raised`.
+ * @cssprop --gs-radio-group-segment-radius - `variant="segmented"`: the outer corners of the joined segments. Falls back to `--gs-radius-button`.
+ * @cssprop --gs-radio-group-segment-padding-inline - `variant="segmented"`: a segment's inline padding. Falls back to `--gs-space-4`.
+ *
+ * @cssstate stacked - With `variant="segmented"` and `orientation="horizontal"`, the joined row doesn't fit, so the segments are drawn as a column.
  */
 @customElement('gs-radio-group')
 export class GsRadioGroup extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElement))) {
@@ -119,6 +134,19 @@ export class GsRadioGroup extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitE
 
   /** The radios' layout: a column or a wrapping row (decision D). */
   @property({ reflect: true }) orientation: GsRadioGroupOrientation = 'vertical';
+
+  /**
+   * The look: `default` (circles with labels) or `segmented` (joined buttons). Appearance only;
+   * the radios, keys, and form behavior are the same (amendment V1, V2). Reflects; with no
+   * attribute the look is `default`, and other values read as `default` and log one warning per
+   * page (CLAUDE.md section 6, Variants; `useDefault`, section 5, reflected properties).
+   */
+  @property({
+    reflect: true,
+    useDefault: true,
+    converter: variantConverter('gs-radio-group', RADIO_GROUP_VARIANTS, 'default'),
+  })
+  variant: GsRadioGroupVariant = 'default';
 
   /** The group's visible label as plain text; the `label` slot wins (CLAUDE.md section 6, Labels). */
   @property() label?: string;
@@ -177,11 +205,69 @@ export class GsRadioGroup extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitE
     this.addEventListener('click', this.handleHostClick);
     this.addEventListener('click', this.cancelReadOnlyClick, { capture: true });
     this.observer.observe(this, { subtree: true, childList: true, characterData: true });
+    // Lit doesn't re-render a reconnected element, so watch the row again here.
+    if (this.hasUpdated) this.observeLayout();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.observer.disconnect();
+    this.layoutObserver?.disconnect();
+    cancelAnimationFrame(this.measureFrame);
+    this.measureFrame = 0;
+  }
+
+  /**
+   * Segmented row (amendment V6): sizes of the row and its segments, watched only while the
+   * group is segmented and horizontal; each change re-measures in the next frame.
+   */
+  private layoutObserver: ResizeObserver | null = null;
+
+  /** The pending measuring frame. */
+  private measureFrame = 0;
+
+  /** Watches the row and its segments, or stops and clears `stacked` when no row is drawn. */
+  private observeLayout(): void {
+    this.layoutObserver?.disconnect();
+    const radios = this.renderRoot?.querySelector<HTMLElement>('[part="radios"]');
+    if (this.variant !== 'segmented' || this.orientation !== 'horizontal' || !radios) {
+      cancelAnimationFrame(this.measureFrame);
+      this.measureFrame = 0;
+      this.setCustomState('stacked', false);
+      return;
+    }
+    this.layoutObserver ??= new ResizeObserver(() => this.scheduleMeasure());
+    this.layoutObserver.observe(radios);
+    for (const segment of radios.querySelectorAll('[part="radio"]')) {
+      this.layoutObserver.observe(segment);
+    }
+  }
+
+  /** Measures in the next frame, once however many changes ask (Toolbar's rule, CLAUDE.md 5). */
+  private scheduleMeasure(): void {
+    if (this.measureFrame || !this.isConnected) return;
+    this.measureFrame = requestAnimationFrame(() => {
+      this.measureFrame = 0;
+      this.measureRow();
+    });
+  }
+
+  /**
+   * Draws the joined row, then keeps it only if every segment fits inside the row's box; else
+   * `stacked` draws a column. Synchronous, so the row is never painted where it doesn't fit. The
+   * resulting size change re-measures once, with the same result, so it settles (no loop).
+   */
+  private measureRow(): void {
+    const radios = this.renderRoot?.querySelector<HTMLElement>('[part="radios"]');
+    if (!radios || this.variant !== 'segmented' || this.orientation !== 'horizontal') return;
+    this.setCustomState('stacked', false);
+    const box = radios.getBoundingClientRect();
+    const segments = [...radios.querySelectorAll<HTMLElement>('[part="radio"]')].map((s) =>
+      s.getBoundingClientRect(),
+    );
+    // Half a pixel of slack: boxes can be fractional (CLAUDE.md 5, All (testing, Linux)).
+    const fits = segments.every((r) => r.left >= box.left - 0.5 && r.right <= box.right + 0.5);
+    this.setCustomState('stacked', !fits);
   }
 
   /**
@@ -263,6 +349,7 @@ export class GsRadioGroup extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitE
     // Radios rendered later take the toolbar's roving state too.
     if (!this.toolbarStop) this.syncToolbarStop();
     this.keepFocus();
+    this.observeLayout();
   }
 
   /**

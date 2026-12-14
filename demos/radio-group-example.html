@@ -212,6 +212,118 @@
           <gs-radio value="fast">Fast</gs-radio>
         </gs-radio-group>
       </div>
+      <div class="stage9-example">
+        <h2 class="stage9-label">Example: segmented</h2>
+        <gs-radio-group
+          variant="segmented"
+          orientation="horizontal"
+          name="shipping-seg"
+          label="Shipping method"
+          hint="Delivery times are in business days."
+        >
+          <gs-radio value="standard">Standard</gs-radio>
+          <gs-radio value="express" checked>Express</gs-radio>
+          <gs-radio value="overnight">Overnight</gs-radio>
+        </gs-radio-group>
+      </div>
+      <div class="stage9-example">
+        <h2 class="stage9-label">Example: segmented-column</h2>
+        <gs-radio-group variant="segmented" name="delivery-seg" label="Delivery">
+          <gs-radio value="standard" hint="5–7 days, free">Standard</gs-radio>
+          <gs-radio value="express" hint="2–3 days, $9.99" checked>Express</gs-radio>
+          <gs-radio value="overnight" hint="Next day, $24.99">Overnight</gs-radio>
+        </gs-radio-group>
+      </div>
+      <div class="stage9-example">
+        <h2 class="stage9-label">Example: segmented-toolbar</h2>
+        <gs-toolbar label="Text formatting">
+          <gs-radio-group variant="segmented" orientation="horizontal" label="Alignment" hide-label>
+            <gs-radio value="start" checked>Start</gs-radio>
+            <gs-radio value="center">Center</gs-radio>
+            <gs-radio value="end">End</gs-radio>
+          </gs-radio-group>
+        </gs-toolbar>
+      </div>
+      <!-- Not docs examples: test-page cases for the segmented look (stacked, states, form). -->
+      <div class="stage9-example">
+        <h2 class="stage9-label">Test: segmented-narrow</h2>
+        <p>A 16rem box: the row doesn't fit, so it is drawn as a column.</p>
+        <div style="inline-size: 16rem; max-inline-size: 100%">
+          <gs-radio-group
+            variant="segmented"
+            orientation="horizontal"
+            name="speed-seg"
+            label="Speed"
+          >
+            <gs-radio value="economy">Economy (5–7 business days)</gs-radio>
+            <gs-radio value="priority" checked>Priority (2–3 business days)</gs-radio>
+            <gs-radio value="next">Next day</gs-radio>
+          </gs-radio-group>
+        </div>
+      </div>
+      <div class="stage9-example">
+        <h2 class="stage9-label">Test: segmented-states</h2>
+        <div class="gs-stack">
+          <gs-radio-group variant="segmented" orientation="horizontal" name="seat-seg" label="Seat">
+            <gs-radio value="aisle" checked>Aisle</gs-radio>
+            <gs-radio value="middle">Middle</gs-radio>
+            <gs-radio value="window" disabled>Window</gs-radio>
+          </gs-radio-group>
+          <gs-radio-group
+            variant="segmented"
+            orientation="horizontal"
+            name="plan-seg"
+            label="Plan"
+            hint="Your plan renews on 1 March."
+            readonly
+          >
+            <gs-radio value="monthly" checked>Monthly</gs-radio>
+            <gs-radio value="annual">Annual</gs-radio>
+          </gs-radio-group>
+          <gs-radio-group
+            variant="segmented"
+            orientation="horizontal"
+            name="meal-seg"
+            label="Meal"
+            disabled
+          >
+            <gs-radio value="standard" checked>Standard</gs-radio>
+            <gs-radio value="vegetarian">Vegetarian</gs-radio>
+          </gs-radio-group>
+        </div>
+      </div>
+      <div class="stage9-example">
+        <h2 class="stage9-label">Test: segmented-form</h2>
+        <form id="order-seg" class="gs-stack">
+          <gs-radio-group
+            variant="segmented"
+            orientation="horizontal"
+            name="size"
+            label="Size"
+            required
+          >
+            <gs-radio value="s">Small</gs-radio>
+            <gs-radio value="m">Medium</gs-radio>
+            <gs-radio value="l">Large</gs-radio>
+          </gs-radio-group>
+          <div class="gs-cluster">
+            <gs-button type="submit">Order</gs-button>
+            <gs-button type="reset">Reset</gs-button>
+          </div>
+        </form>
+        <output id="order-seg-result"></output>
+        <script>
+          {
+            const form = document.querySelector('#order-seg');
+            form.addEventListener('submit', (event) => {
+              event.preventDefault();
+              document.querySelector('#order-seg-result').textContent = new URLSearchParams(
+                new FormData(form),
+              ).toString();
+            });
+          }
+        </script>
+      </div>
       <p><input aria-label="End here" /></p>
     </main>
   </body>

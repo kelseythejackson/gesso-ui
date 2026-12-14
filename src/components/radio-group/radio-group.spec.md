@@ -655,3 +655,313 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
 - **I. Focus target.** **`focus()` and Tab go to the checked radio, else the first enabled one.**
 - **J. Tokens.** **Fall back to Checkbox's tokens, then the semantic ones**, so one theme covers
   both. Alternative: semantic fallbacks only.
+
+## Amendment V1 (approved 2026-12-14): segmented look
+
+**Approval:** Kelsey Jackson, 2026-12-14, in chat: "Approve as drafted" (V1–V12 as proposed). Stage 2b drafted 2026-12-14 (`radio-group.visual.md`; Figma page "Radio Group – segmented mockup"), its open items approved 2026-12-14 ("Approve 1–3"), amending V3, V6, V7, and V8 as recorded below; nothing is built yet.
+
+**Amended 2026-12-14 (V4):** Kelsey Jackson, in chat, after the Stage 2b draft: "the checkmark
+isn't necessary". The checked segment is shown by its fill and text colors only; the `check` icon
+and the room kept for it (visual spec, former open item 3) are dropped. In forced colors, where
+the mark kept a disabled checked segment distinct, that segment is drawn as a GrayText fill with a
+Canvas label instead (V11).
+
+Requested by Kelsey Jackson on 2026-12-14: draw the radios as a row of joined buttons (a segmented control)
+without adding a component. A separate `gs-radio-button` element would put each radio in its own
+shadow root, where native radios don't group, submit, or validate (**measured**, Stage 1), and it
+would duplicate this component. The look changes and the behavior doesn't, so under CLAUDE.md
+section 6 (Variants) it is a `variant`. This amends the approved API (decision D's layout rules and
+decision J's tokens).
+
+| #   | Question             | Proposed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Alternative                                                                                                                      |
+| --- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| V1  | Attribute and values | **`variant`: `default` \| `segmented`**, on the group. Reflects, default unattributed (`useDefault: true`), unknown values read as `default` and warn once (`variantConverter()` in `src/internal/variant.ts`). Types: `RADIO_GROUP_VARIANTS` and `GsRadioGroupVariant`, exported. `segmented` is a new word in the section 6 vocabulary, a container style of its own; `default` follows Button                                                                                                                                                                                                      | `variant="buttons"`; or a separate `appearance` attribute (a second name for the same axis, which section 6 rules out)           |
+| V2  | Semantics            | **Unchanged.** The same shadow `<fieldset>`, `<legend>`, and native `<input type="radio">` in each `<label part="radio">`. The input is visually hidden (CLAUDE.md section 5, visually hidden native controls: `appearance: none` and no margin, padding, or border) and stays the focused, checked, and submitted control. Name, role, "2 of 3", keys, Tab stop, form value, and validity are all as they are today                                                                                                                                                                                  | Keep the circle visible inside each segment (looks like radios, but busier and wider)                                            |
+| V3  | Keys and focus       | **Unchanged** (Keyboard table; decisions F and I). The focus ring is drawn outside the segment (`part="radio"`, `--gs-focus-ring-offset`), the offset filled by a `--gs-color-surface` halo of the same width (a `box-shadow`, removed in forced colors), and the segment sits above its neighbors (`z-index` on `:focus-within`). Amended at Stage 2b: an inset ring matched the checked fill (1.00:1)                                                                                                                                                                                               | n/a                                                                                                                              |
+| V4  | Checked state shown  | **Fill only** (amended 2026-12-14, above). The checked segment takes `--_bg-checked` / `--_indicator` (Checkbox's checked colors, as the circle does today). It differs from an unchecked segment in lightness, not only hue (6.16:1 light, 7.27:1 dark), and its text flips between dark and light, so it doesn't rely on hue (WCAG 1.4.1); the fill and the edge meet 3:1 against an unchecked segment (WCAG 1.4.11)                                                                                                                                                                                | Fill plus a check mark before the label (the first draft; dropped 2026-12-14)                                                    |
+| V5  | Orientation          | **Both.** `horizontal`: one joined row; the first and last segments get the outer corners (logical, so they mirror in right-to-left). `vertical` (still the default): a joined column, top and bottom corners. Segments share a border (each draws its block-start or inline-start edge only, except the first)                                                                                                                                                                                                                                                                                       | `segmented` is horizontal only, and `orientation` is ignored with it                                                             |
+| V6  | Narrow screens       | **A joined column when the joined row doesn't fit**: a `ResizeObserver` on the `radios` part and the segments measures, in the next frame (Toolbar's overflow rule, CLAUDE.md section 5), whether the row fits, and sets a `stacked` custom state; `:state(stacked)` draws the column, filling the width. It follows the content, so long labels and zoom switch sooner. No sideways scroll at 320px (WCAG 1.4.10). Amended at Stage 2b: a container query's condition can't read a custom property, so the width token couldn't set the switch point                                                 | Let the joined row wrap as is (corners and shared edges break); or scroll it sideways inside the group                           |
+| V7  | Size and hints       | **Segments are `--gs-size-control-min` (40px) tall at least**, as Button's `m`, with Button's inline padding and `--gs-space-2` block padding (no token; Stage 2b). No `size` attribute (section 6). A radio's `hint` shows under its label inside the segment, and still describes its input; the docs advise short labels and no hints in a row                                                                                                                                                                                                                                                     | Hide per-radio hints in `segmented` (the description would still be read, but not seen: a mismatch)                              |
+| V8  | Tokens               | **New:** `--gs-radio-group-segment-bg` (→ `--gs-color-surface`), `-segment-fg` (→ `--gs-color-text`), `-segment-bg-hover` (→ `--gs-color-surface-raised`), `-segment-radius` (→ `--gs-radius-button`), `-segment-padding-inline` (→ `--gs-space-4`); `-segmented-min-inline-size` was dropped at Stage 2b (V6). The block padding is `--gs-space-2` with no token of its own (V7). **Reused:** the checked fill, indicator, border, disabled, read-only, and focus-ring tokens the circle already reads, so a Checkbox theme still covers both looks (decision J). The variant block sets tokens only | Fall back to Button's tokens for the segment (it would look like a row of Buttons, but a Button theme would then restyle radios) |
+| V9  | Tabs or radios       | **Radios only.** The docs say: use `segmented` for a choice that is submitted or that filters (shipping method, a sort order, list or grid view of the same content); use `gs-tabs` when each choice shows a different panel. A segmented look on radios that swap panels is announced as radios, not tabs                                                                                                                                                                                                                                                                                            | n/a                                                                                                                              |
+| V10 | Toolbar              | **Unchanged.** Inside `gs-toolbar` the toolbar mode applies as now (each radio a stop, the other arrows move without checking). A segmented group is the usual "align left / center / right" toolbar control, so the docs show one                                                                                                                                                                                                                                                                                                                                                                    | n/a                                                                                                                              |
+| V11 | Forced colors        | **Segments: Canvas with a ButtonText edge; checked: Highlight fill, HighlightText label, with `forced-color-adjust: none` on the segment** (section 5, forced colors row: Chromium's text backplate hides HighlightText on a Highlight background); disabled GrayText; a disabled checked segment GrayText fill with a Canvas label (so it differs from a disabled unchecked one); focus ring Highlight, outside the fill                                                                                                                                                                             | Leave the segment adjustable (the backplate defect above)                                                                        |
+| V12 | Changelog            | **Minor**: a new value, and the default look is unchanged (text-field-type-variant.plan.md, section 3.6)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | n/a                                                                                                                              |
+
+Also, if approved:
+
+- **Stage 2b:** `radio-group.visual.md` from `docs/templates/component.visual.md` for the
+  segmented look only, and a "Radio Group – segmented mockup" page in the Gesso Figma file: every
+  state (unchecked, hover, checked, checked hover, focus-visible, disabled radio, disabled group,
+  read-only, user-invalid), both orientations, the narrow layout from V6, light and dark, right-to-left,
+  and forced colors. The default look needs none (built before 2026-12-05).
+- **Stages 4 and 5:** no new role, state, or key. The tests run the existing name, role, Tab,
+  arrow, Space, Enter, and toolbar suites with `variant="segmented"` as well, so the look can't
+  change the behavior.
+- **Stage 6:** the variant block, the joined edges and corners in both orientations and both
+  directions, the `stacked` measurement, forced colors, reduced motion (the fill eases
+  over `--gs-motion-duration-short`, as now), and 200% zoom.
+- **Stage 7 (all three engines):** the attribute reflects, defaults, and warns on unknown values;
+  axe for every state in `segmented`, both themes; the checked segment's fill; contrast
+  between checked and unchecked segments (3:1); the minimum 40px block size and 24px target; the
+  narrow layout: `:state(stacked)` set when the row doesn't fit and cleared when it does again
+  (width, longer labels, zoom), with no resize loop; the focus ring and its halo outside the
+  segment and not covered by a neighbor; a clicked segment checks its radio; forced colors.
+- **Stage 8:** a "Variants" section on the docs page with the shipping example in both looks, a
+  toolbar example, and do / don't lines (V9; short labels; no per-radio hints in a row).
+- **Stage 9:** add the segmented group to the test page; record that screen readers still say
+  "radio button, 2 of 3" and the checked state, and check that touch targets are comfortable.
+
+### V1 Stage 3 results (2026-12-14)
+
+- `variant` on `GsRadioGroup`: `reflect`, `useDefault: true`, and `variantConverter()` with
+  `RADIO_GROUP_VARIANTS` (`default`, `segmented`), so the default writes no attribute, an
+  author's value is kept as written, and removing the attribute restores `default`. Exported
+  from `src/index.ts` with `GsRadioGroupVariant`; `@attr` JSDoc added and the manifest
+  regenerated (it lists `variant`, the type, and the constant, nothing else changed).
+- No styles or behavior yet: `variant="segmented"` looks like `default` until Stage 6. Its
+  tokens' `@cssprop` entries and `:state(stacked)` are added with the styles, so the manifest
+  never lists API that does nothing.
+- Tests (`gs-radio-group variant (amendment V1, Stage 3)`, 5 tests): the exported values;
+  default, reflection, and removal; an author's attribute kept; an unknown value read as
+  `default` with one warning per page; segmented renders the same radios, checked state, and
+  form value as default. The whole file passes in Chromium, Firefox, and WebKit (144 tests);
+  `npm run typecheck` and ESLint pass.
+
+### V1 Stage 4 results (2026-12-14)
+
+- **No semantic change, as V2 requires.** `variant` changes no markup: the shadow
+  `<fieldset role="radiogroup">`, its legend, the native radios, names, descriptions, and states
+  are the ones Stage 4 built (2026-11-30). Nothing is written on the host.
+- **Chromium's tree (CDP, measured):** a required group with a hint, a radio hint, a checked
+  radio, and a disabled radio gives the same nodes in both looks: `radiogroup "Shipping method"`
+  (description: the hint; `required=true`, `invalid=false`), then `radio "Standard"` (description
+  "5-7 days"), `radio "Express"` (`checked=true`), `radio "Overnight"` (`disabled=true`). Firefox's
+  and WebKit's trees can't be read automatically (CLAUDE.md section 5, All (testing)); the
+  DOM-level tests below run in all three, and the screen readers are checked in Stage 9.
+- **Tests** (`gs-radio-group variant: semantics (amendment V2, Stage 4)`, 11 tests): in five
+  states (checked and horizontal; none checked with label and hint slots and a radio hint;
+  required with a disabled radio and label attributes; error with `hide-label`; disabled and
+  read-only), the segmented group's role, name, description, required, invalid, and disabled,
+  each radio's name, description, checked, disabled, required, and Tab index, the decorative
+  indicators, and the bare host all match the default look's; switching the look at run time
+  keeps the checked radio, the value, and focus; axe passes in each state, segmented. The file
+  passes in Chromium, Firefox, and WebKit (155 tests).
+
+### V1 Stage 5 results (2026-12-14)
+
+- **No key or focus change, as V3 requires.** `variant` adds no listener and changes no
+  `tabindex`, so every row of the keyboard table and every focus rule holds in the segmented
+  look. The ring's new place (outside the segment, with a halo) is a style, built in Stage 6.
+- **Tests run in both looks.** The keyboard, Enter, and focus suites now run once per look
+  (`gs-radio-group keys and focus, <look> look`), each checking first that its groups are in that
+  look: Tab's one stop (checked radio, or the first enabled), Space, the four arrows with
+  wrapping, skipping disabled radios, and canceling their default, right-to-left, horizontal,
+  modified arrows left to the engine, Home and End, Enter and the default button, `focus()`, an
+  external `<label for>`, clicks on the legend and hint, and focus kept when the focused radio is
+  removed. Toolbar's Radio Group tests (`toolbar.test.ts`) run in both looks too (V10): Left and
+  Right through the radios and on, Up and Down without checking, Space and Enter checking, the
+  roving `tabindex` on the radios, and the group's own keys back outside a toolbar.
+- Both files pass in Chromium, Firefox, and WebKit (278 tests).
+
+### V1 Stage 6 results (2026-12-14)
+
+- **Styles** (`radio-group.styles.ts`, "Segmented"): each radio row is a segment, 40px tall at
+  least (`--gs-size-control-min`), `--gs-space-2` block and `--gs-radio-group-segment-padding-inline`
+  inline padding, the label role's line height (a page's tall line height doesn't grow it), a
+  `--gs-radio-group-border-width` edge. Neighbors overlap by one edge, so they share a line; the
+  outer corners take `--gs-radio-group-segment-radius` (the row's inline ends, the column's block
+  ends, logical, so right-to-left mirrors). The native radio covers its segment (`inset: 0`,
+  `inline-size` and `block-size` 100%: an absolutely positioned form control otherwise keeps its
+  own size, measured 0px wide in Chromium) at `opacity: 0`, so it stays the focus, pointer, and
+  touch target; the dot isn't drawn.
+- **States** read the circle's private properties, so a radio group or Checkbox theme recolors
+  both looks (V8): checked `bg-checked` with the `indicator-color` text and hint, raised above its
+  neighbors; hover `segment-bg-hover` (unchecked) or `bg-checked-hover`; read-only `bg-readonly`
+  and `bg-checked-readonly` with the surface text; disabled `bg-disabled` and `fg-disabled`, and a
+  disabled checked segment the two swapped. Colors ease over `--gs-motion-duration-short` (0s with
+  reduced motion).
+- **Focus (V3 as amended):** the group's existing outline (`--gs-radio-group-focus-ring-*`, outside
+  at the offset) plus a `box-shadow` halo of `--gs-color-surface` filling the offset; the focused
+  segment is above every neighbor. Forced colors: `box-shadow: none`, set directly.
+- **`stacked` (V6 as amended):** while segmented and horizontal, a `ResizeObserver` on the row and
+  each segment measures in the next frame: the joined row is drawn, each segment's box is compared
+  with the row's (half a pixel of slack), and `stacked` is set when one doesn't fit. Synchronous,
+  so the row never paints where it doesn't fit; the size change re-measures once with the same
+  result, so it settles. Other variants and orientations clear it and stop observing; a moved
+  group observes again on connect. `:state(stacked)` draws a full-width joined column.
+- **Forced colors (V11):** the segment opts out (`forced-color-adjust: none`) and sets system colors
+  only: Canvas with ButtonText edges and CanvasText text, checked Highlight with HighlightText,
+  disabled GrayText, a disabled checked segment GrayText with a Canvas label.
+- **Exception to section 6 (Variants), approved:** Kelsey Jackson, 2026-12-14, in chat: "Approve
+  exception"; recorded in CLAUDE.md section 6. Section 6 says each variant block sets tokens only,
+  and V8 repeated it. That holds for colors (the forced-colors block and the
+  token reads above), but `segmented` changes layout (joined segments, the covering radio, no
+  dot, the stacked column), which tokens can't express, so those rules sit under
+  `:host([variant='segmented'])`. Each state's color is still decided once per look.
+- **Checked against the visual spec** in Chromium, light and dark: every state's fill, text, and
+  edge, the 40px height, the corners, the focus ring and halo, the stacked column at 343px, and
+  right-to-left match. No difference to record.
+- **Tests** (`gs-radio-group segmented styling (amendment V1, Stage 6)`, 22 tests): size, padding,
+  edge, and no dot; line height; the joined row and its corners; right-to-left; the vertical
+  column; stacking and unstacking with width and label length, with no errors; stacked only while
+  segmented and horizontal; measured again after a move; a centered flex column; every state's
+  colors from tokens in both themes; hints; hover; a click near a segment's corner checks it; the
+  focus ring, halo, and stacking order; the segment tokens; motion and reduced motion; axe in six
+  states; forced colors (where Playwright emulates it: Chromium). The field-parity styling suite
+  now removes its tokens link and motion override when it ends, which had zeroed every later
+  suite's motion. `radio-group.test.ts` passes in Chromium, Firefox, and WebKit (201 tests),
+  `toolbar.test.ts` too (99).
+- **JSDoc and manifest:** the five `--gs-radio-group-segment-*` tokens, `@cssstate stacked`, and
+  the `radio` and `indicator` parts' segmented notes.
+
+### V1 Stage 7 results (2026-12-14)
+
+Every decision maps to at least one test in `radio-group.test.ts` (suite names shortened):
+
+| Decision            | Tests                                                                                                                                                                                           |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V1 attribute        | `variant (Stage 3)`: values, default and reflection, an author's attribute kept, an unknown value warned once                                                                                   |
+| V2 semantics        | `variant: semantics (Stage 4)`: the same tree as default in five states, a run-time switch, axe; `forms, events, and themes (Stage 7)`: click, input, change, submit, reset, fieldset, validity |
+| V3 keys and focus   | `keys and focus, segmented look` (every keyboard-table row, Enter, `focus()`); `segmented styling`: the ring outside, the halo, the stacking order                                              |
+| V4 checked state    | `segmented styling`: the checked fill and text in both themes, 3:1 against an unchecked segment                                                                                                 |
+| V5 orientation      | `segmented styling`: the joined row and its corners, right-to-left, the vertical column                                                                                                         |
+| V6 narrow screens   | `segmented styling`: stacking with width and label length, both ways, without errors; only while segmented and horizontal; after a move; in a centered flex column                              |
+| V7 size and hints   | `segmented styling`: 40px, padding, a page's tall line height, hints; `Stage 7`: a one-character segment is a 24×24 target                                                                      |
+| V8 tokens           | `segmented styling`: the segment tokens; `Stage 7`: a Checkbox theme recolors the checked segment                                                                                               |
+| V9 radios, not tabs | Docs only (Stage 8)                                                                                                                                                                             |
+| V10 toolbar         | `toolbar.test.ts`: the Radio Group tests in both looks                                                                                                                                          |
+| V11 forced colors   | `segmented styling, forced colors`: Canvas, Highlight, GrayText, the disabled checked segment, no halo (Chromium, where Playwright emulates it)                                                 |
+| V12 changelog       | `.changeset/radio-group-segmented.md` (minor)                                                                                                                                                   |
+
+- **Added in Stage 7** (`segmented: forms, events, and themes`, 7 tests): a pointer click on a
+  segment fires one `click` (it lands on the covering radio), then `input` and `change`, and
+  submits; a canceled click checks nothing; reset and a disabled `<fieldset>`; `required` blocks
+  the form until a segment is checked; read-only checks nothing and still submits; a Checkbox
+  theme; a one-character target.
+- **V2's wording:** V2 says the input is visually hidden. As built (Stage 6) it is transparent and
+  covers its segment rather than clipped to 1px, so it is also the pointer and touch target; it
+  is still unseen, `appearance: none`, with no margin or border.
+- `radio-group.test.ts` passes in Chromium, Firefox, and WebKit (208 tests).
+- **Full suite (`npm test`, all 58 files, run twice):** Radio Group and Toolbar pass in every
+  engine both times. Each run had other failures, different each time, in files that share no
+  code with this change: run 1, three Command Palette keyboard and focus tests in Firefox; run 2,
+  two Command Palette tests in Firefox and Table's arrow-key scrolling test in WebKit. Command
+  Palette passes alone in all three engines (twice). Logged as timing flakiness under a full
+  three-engine run, not fixed here; CI (`npm run ci:local`) is the place to confirm.
+
+### V1 Stage 8 results (2026-12-14)
+
+- **`radio-group.docs.md`:** a "Segmented" section with three runnable examples (the shipping
+  row; a column with a hint on each radio; an alignment group in a toolbar), the stacked column
+  and `:state(stacked)`, and Tabs added to "Radio group or something else?" (V9). The API table
+  has `variant`; the parts table notes `radio`, `control`, and `indicator` in `segmented`; the
+  token table adds the five segment tokens and which existing tokens the segment reads; a new
+  "Custom states" table has `stacked`. An accessibility note says only the look changes, how the
+  checked segment differs (lightness, text color, forced colors), and where the focus ring sits;
+  two do/don't rows (short labels and hints in the column; Tabs for panels; checking 3:1 after
+  theming).
+- **JSDoc and manifest** were completed in Stage 6.
+- **Docs site:** `npm run docs:build` passes. On the built page, the three examples render (checked
+  in the site's dark theme; light was checked on a test page in Stage 6), the API, token, and state
+  tables show the new entries, and no process notes reach it; no console errors.
+
+### V1 Stage 9 plan (written 2026-12-14; results pending, human tester)
+
+<!-- Steps and expected results written by the build agent, which can't run screen readers or
+real devices. Every "Actual" and "Result" cell is for the human tester. -->
+
+**Test page:** `npm run build`, then `python3 -m http.server 8000` from the repository root, and
+open `http://localhost:8000/demos/radio-group-example.html` (on iOS, the computer's LAN
+address). The segmented cases are at the end: the three docs examples ("segmented",
+"segmented-column", "segmented-toolbar"), then three test-only cases ("segmented-narrow",
+"segmented-states", "segmented-form"). Reload before each pairing.
+
+**What passes:** the same as the default look (see "How to read Expected" above): the group's
+name on entering, each radio's name, the radio role, checked state, and position ("2 of 3"), and
+each change spoken. Segmented-specific failures:
+
+- a segment read as a button, toggle button, or tab, not a radio
+- a radio's name read twice, or the segment read as an unnamed element before the radio
+- a hint read as part of the name in the column
+- on touch, a segment that can't be found or activated by exploring it with a finger
+- "invalid" before a submit attempt
+
+#### Screen reader scenarios
+
+| #    | Element                                                     | Must convey                                                                                                                                 |
+| ---- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| SG1  | "segmented": Tab in                                         | "Shipping method", group, with "Delivery times are in business days." if read on entering; "Express", radio button, checked, 2 of 3         |
+| SG2  | "segmented": Right Arrow, then Right Arrow                  | "Overnight", checked, 3 of 3; then "Standard", checked, 1 of 3 (wraps); group name not repeated                                             |
+| SG3  | "segmented-column": Tab in; Down Arrow                      | "Delivery"; "Express", checked, 2 of 3, then "2–3 days, $9.99" as a description; Down: "Overnight", checked, with its hint                  |
+| SG4  | "segmented-toolbar": Tab in; Right Arrow; Down Arrow; Space | "Text formatting", toolbar; "Alignment" group; "Start", checked, 1 of 3; Down: "Center", not checked (moves only); Space: "Center", checked |
+| SG5  | "segmented-narrow": Tab in; Down Arrow                      | "Speed"; "Priority (2–3 business days)", checked, 2 of 3; Down: "Next day", checked, 3 of 3 (the stacked column reads the same as a row)    |
+| SG6  | "segmented-states", "Seat": Tab in; Right Arrow twice       | "Aisle", checked; Right: "Middle", checked; Right: "Aisle" (wraps; "Window" skipped); reading mode: "Window" unavailable / dimmed           |
+| SG7  | "segmented-states", "Plan": Tab in; Right Arrow             | "Plan", read only (if read), "Your plan renews on 1 March."; "Monthly", checked; Right: still "Monthly", checked (nothing changes)          |
+| SG8  | "segmented-states", "Meal": reading mode; Tab               | "Meal" and both radios unavailable / dimmed; Tab skips the group                                                                            |
+| SG9  | "segmented-form": submit with no size; Medium; Enter        | The browser's message, focus on "Small", the group invalid; then Enter on Medium submits and "size=m" shows (not announced)                 |
+| SG10 | Touch only: explore "segmented" with a finger; double-tap   | Each segment found as "Standard / Express / Overnight, radio button" with its state; double-tap on "Standard" checks it                     |
+
+#### NVDA + Firefox (Windows)
+
+Focus mode should start on a radio; if an arrow moves the reading cursor, press `NVDA+Space` and
+note it.
+
+| #   | Actual announcement | Result |
+| --- | ------------------- | ------ |
+| SG1 |                     |        |
+| SG2 |                     |        |
+| SG3 |                     |        |
+| SG4 |                     |        |
+| SG5 |                     |        |
+| SG6 |                     |        |
+| SG7 |                     |        |
+| SG8 |                     |        |
+| SG9 |                     |        |
+
+#### VoiceOver + Safari (macOS)
+
+Turn on Safari's "Press Tab to highlight each item on a webpage" (Settings, Advanced), or radios
+aren't Tab stops; otherwise reach each group with `VO+Right Arrow` and interact.
+
+| #   | Actual announcement | Result |
+| --- | ------------------- | ------ |
+| SG1 |                     |        |
+| SG2 |                     |        |
+| SG3 |                     |        |
+| SG4 |                     |        |
+| SG5 |                     |        |
+| SG6 |                     |        |
+| SG7 |                     |        |
+| SG8 |                     |        |
+| SG9 |                     |        |
+
+#### VoiceOver + Safari (iOS) or TalkBack + Chrome (Android)
+
+Swipe right through each example; double-tap to check. Record which pairing was used.
+
+| #    | Actual announcement | Result |
+| ---- | ------------------- | ------ |
+| SG1  |                     |        |
+| SG3  |                     |        |
+| SG5  |                     |        |
+| SG6  |                     |        |
+| SG8  |                     |        |
+| SG10 |                     |        |
+
+#### Cross-browser checks (Chrome, Edge, Firefox, Safari macOS, Safari iOS)
+
+Compare with `radio-group.visual.md` and the Figma page "Radio Group – segmented mockup".
+
+| #   | Check                                                                                                                                                                       | Chrome | Edge | Firefox | Safari | iOS |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---- | ------- | ------ | --- |
+| X1  | Light and dark (`data-gs-theme`, or the OS setting): fills, text, edges, and corners match the visual spec; no gap or double line between segments                          |        |      |         |        | n/a |
+| X2  | Hover (pointer): an unchecked segment rises, a checked one darkens; no hover color stays after a tap on touch                                                               |        |      |         |        |     |
+| X3  | Keyboard focus: the ring outside the segment with the page-colored gap, above its neighbors, on the checked segment and the one beside it ("Plan", read-only)               |        |      |         |        | n/a |
+| X4  | Click or tap anywhere on a segment, including its corners and padding, checks it (one click)                                                                                |        |      |         |        |     |
+| X5  | "segmented-narrow" is a column; resize the window from narrow to wide and back: "segmented" switches between row and column with no flicker or jump                         |        |      |         |        |     |
+| X6  | 200% zoom and 320px wide: rows that don't fit become columns; nothing scrolls sideways                                                                                      |        |      |         |        |     |
+| X7  | Right-to-left (the default look's "rtl" example, with `variant="segmented" orientation="horizontal"` added in devtools): the row starts at the right, corners mirror        |        |      |         |        |     |
+| X8  | Windows Contrast theme (Edge, Chrome, Firefox on Windows): segments Canvas with visible edges, checked in the highlight color, disabled checked visible, focus ring visible |        |      |         | n/a    | n/a |
+| X9  | Reduced motion (OS setting): colors change at once                                                                                                                          |        |      |         |        |     |
+| X10 | "segmented-form": submit empty, the browser's message points at the group; reset restores; back / forward keeps the choice                                                  |        |      |         |        |     |

@@ -378,7 +378,7 @@ describe('gs-toolbar with Gesso controls', () => {
     sw.remove();
   });
 
-  const ALIGN = `<gs-toolbar label="T">
+  const ALIGN_MARKUP = `<gs-toolbar label="T">
     <button id="bold">Bold</button>
     <gs-radio-group id="rg" label="Align" hide-label orientation="horizontal">
       <gs-radio value="l" checked>Left</gs-radio>
@@ -389,58 +389,71 @@ describe('gs-toolbar with Gesso controls', () => {
     <button id="copy">Copy</button>
   </gs-toolbar>`;
 
-  it('Radio Group: Right goes through each radio (skipping disabled), then on', async () => {
-    const el = await toolbar(ALIGN);
-    const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
-    await expect(
-      await press('bold', ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft']),
-    ).to.equal('rg:l rg:c rg:j copy rg:j');
-    await expect(rg.value).to.equal('l'); // moving doesn't check
-  });
+  // The segmented look keeps the toolbar's keys (radio-group.spec.md, amendment V1, V10).
+  for (const look of ['default', 'segmented'] as const) {
+    const ALIGN =
+      look === 'segmented'
+        ? ALIGN_MARKUP.replace('<gs-radio-group', '<gs-radio-group variant="segmented"')
+        : ALIGN_MARKUP;
 
-  it('Radio Group: Down and Up move between its radios without checking, wrapping', async () => {
-    const el = await toolbar(ALIGN);
-    const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
-    await expect(await press('rg', ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp'])).to.equal(
-      'rg:c rg:j rg:l rg:j',
-    );
-    await expect(rg.value).to.equal('l');
-  });
+    it(`Radio Group (${look}): runs in this look`, async () => {
+      const el = await toolbar(ALIGN);
+      await expect(el.querySelector<GsRadioGroup>('gs-radio-group')!.variant).to.equal(look);
+    });
 
-  it('Radio Group: Space and Enter check the focused radio, with input and change', async () => {
-    const el = await toolbar(ALIGN);
-    const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
-    const events: string[] = [];
-    rg.addEventListener('input', () => events.push(`i${rg.value}`));
-    rg.addEventListener('change', () => events.push(`c${rg.value}`));
-    await press('rg', ['ArrowDown', 'Space']);
-    await expect(rg.value).to.equal('c');
-    await press('rg', ['ArrowDown', 'Enter']);
-    await expect(`${rg.value} ${events.join()}`).to.equal('j ic,cc,ij,cj');
-  });
+    it(`Radio Group (${look}): Right goes through each radio (skipping disabled), then on`, async () => {
+      const el = await toolbar(ALIGN);
+      const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
+      await expect(
+        await press('bold', ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft']),
+      ).to.equal('rg:l rg:c rg:j copy rg:j');
+      await expect(rg.value).to.equal('l'); // moving doesn't check
+    });
 
-  it('Radio Group: the roving tabindex is on its radios, never on its host', async () => {
-    const el = await toolbar(ALIGN);
-    const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
-    const radios = () =>
-      [...rg.shadowRoot!.querySelectorAll('input')].map((i) => i.getAttribute('tabindex')).join();
-    await expect(`${rg.hasAttribute('tabindex')} ${radios()}`).to.equal('false -1,-1,-1,-1');
-    await press('bold', ['ArrowRight']);
-    await expect(`${rg.hasAttribute('tabindex')} ${radios()} ${focused()}`).to.equal(
-      'false ,,, rg:l',
-    );
-  });
+    it(`Radio Group (${look}): Down and Up move between its radios without checking, wrapping`, async () => {
+      const el = await toolbar(ALIGN);
+      const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
+      await expect(await press('rg', ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp'])).to.equal(
+        'rg:c rg:j rg:l rg:j',
+      );
+      await expect(rg.value).to.equal('l');
+    });
 
-  it('Radio Group: back outside a toolbar, its own keys return (move and check)', async () => {
-    const el = await toolbar(ALIGN);
-    const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
-    const wrapper = el.parentElement!;
-    wrapper.append(rg);
-    await new Promise((r) => setTimeout(r));
-    rg.focus();
-    await sendKeys({ press: 'ArrowRight' });
-    await expect(`${rg.value} ${rg.hasAttribute('tabindex')}`).to.equal('c false');
-  });
+    it(`Radio Group (${look}): Space and Enter check the focused radio, with input and change`, async () => {
+      const el = await toolbar(ALIGN);
+      const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
+      const events: string[] = [];
+      rg.addEventListener('input', () => events.push(`i${rg.value}`));
+      rg.addEventListener('change', () => events.push(`c${rg.value}`));
+      await press('rg', ['ArrowDown', 'Space']);
+      await expect(rg.value).to.equal('c');
+      await press('rg', ['ArrowDown', 'Enter']);
+      await expect(`${rg.value} ${events.join()}`).to.equal('j ic,cc,ij,cj');
+    });
+
+    it(`Radio Group (${look}): the roving tabindex is on its radios, never on its host`, async () => {
+      const el = await toolbar(ALIGN);
+      const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
+      const radios = () =>
+        [...rg.shadowRoot!.querySelectorAll('input')].map((i) => i.getAttribute('tabindex')).join();
+      await expect(`${rg.hasAttribute('tabindex')} ${radios()}`).to.equal('false -1,-1,-1,-1');
+      await press('bold', ['ArrowRight']);
+      await expect(`${rg.hasAttribute('tabindex')} ${radios()} ${focused()}`).to.equal(
+        'false ,,, rg:l',
+      );
+    });
+
+    it(`Radio Group (${look}): back outside a toolbar, its own keys return (move and check)`, async () => {
+      const el = await toolbar(ALIGN);
+      const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
+      const wrapper = el.parentElement!;
+      wrapper.append(rg);
+      await new Promise((r) => setTimeout(r));
+      rg.focus();
+      await sendKeys({ press: 'ArrowRight' });
+      await expect(`${rg.value} ${rg.hasAttribute('tabindex')}`).to.equal('c false');
+    });
+  }
 
   it('Menu Button: Down opens its menu; the toolbar leaves the open menu’s keys alone', async () => {
     const el = await toolbar(`<gs-toolbar label="T"><button id="m0">A</button>

@@ -225,9 +225,14 @@ describe('gs-menubar semantics', () => {
       'true true',
     );
     // The submenu stacks above its menu (shown after it).
-    const r = inner.getBoundingClientRect();
-    const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-    await expect(top?.closest('gs-menu')?.id).to.equal('m-recent');
+    // Read once it has been placed: on a slow run the first reading came before (CI's image,
+    // emulated x86-64, 2026-12-14).
+    const topMenu = () => {
+      const r = inner.getBoundingClientRect();
+      const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return top?.closest('gs-menu')?.id;
+    };
+    await waitUntil(() => topMenu() === 'm-recent', `${topMenu()} was on top`, { timeout: 2000 });
     outer.hide();
     await outer.updateComplete;
     await inner.updateComplete;
