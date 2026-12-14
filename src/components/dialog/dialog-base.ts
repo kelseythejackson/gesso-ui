@@ -296,7 +296,9 @@ export class GsDialogBase extends OpenContractMixin(LitElement) {
       this.closingForRemoval = false;
       return;
     }
-    if (!this.open) return;
+    // The event is queued, so it can arrive after the dialog has been opened again (hide() then
+    // show() before it fired): it belongs to the earlier close, and the dialog stays open.
+    if (!this.open || this.dialog?.open) return;
     // Closed by the browser without going through userClose (a non-cancelable close request
     // that a gs-before-close listener tried to cancel).
     this.returnValue = this.dialog?.returnValue ?? '';
