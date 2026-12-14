@@ -10,6 +10,9 @@ const products = watch ? ['chromium'] : ['chromium', 'firefox', 'webkit'];
 export default {
   files: ['src/**/*.test.ts'],
   nodeResolve: true,
+  // Mocha's default 2s was too short on CI's runner, about four times slower than a local run:
+  // tests that open and close dialogs a few times timed out at random (CLAUDE.md 5, testing row).
+  testFramework: { config: { timeout: 5000 } },
   // Compile TS on the fly; reading tsconfig.json keeps experimentalDecorators and
   // useDefineForClassFields: false consistent with the build (CLAUDE.md section 2).
   plugins: [esbuildPlugin({ ts: true, tsconfig: 'tsconfig.json', target: 'es2022' })],
