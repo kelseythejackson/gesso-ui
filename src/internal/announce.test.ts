@@ -229,6 +229,32 @@ describe('gesso-ui/announce', () => {
     });
   });
 
+  describe('other documents (Stage 10)', () => {
+    it("clearAnnouncements() also empties an iframe's regions", async () => {
+      const frame = document.createElement('iframe');
+      document.body.append(frame);
+      try {
+        const p = frame.contentDocument!.createElement('p');
+        frame.contentDocument!.body.append(p);
+        await announce('Enregistré', { lang: p, clearAfter: 0 });
+        const region = frame.contentDocument!.querySelector('[data-gs-announcer] [role="status"]')!;
+        await expect(region.textContent).to.equal('Enregistré');
+        clearAnnouncements();
+        await expect(region.textContent).to.equal('');
+      } finally {
+        frame.remove();
+      }
+    });
+
+    it('an element whose document has no <body> announces through the page', async () => {
+      const doc = document.implementation.createDocument(null, 'root', null);
+      const el = doc.createElementNS('http://www.w3.org/1999/xhtml', 'p');
+      doc.documentElement.append(el);
+      await announce('Saved', { lang: el, clearAfter: 0 });
+      await expect(status().textContent).to.equal('Saved');
+    });
+  });
+
   describe('language (decision M)', () => {
     it("sets the region's lang from an element, a tag, or the page", async () => {
       const el = await fixture(html`<p lang="fr-CA">x</p>`);

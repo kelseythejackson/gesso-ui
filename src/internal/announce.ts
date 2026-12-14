@@ -42,6 +42,8 @@ interface Announcer {
 
 /** One announcer per document (an iframe's document gets its own). */
 const announcers = new WeakMap<Document, Announcer>();
+/** Every announcer made, so `clearAnnouncements()` reaches iframes' too; dropped once disconnected. */
+const known = new Set<Announcer>();
 
 /** The message waiting for its two frames, if any: a later call replaces it (decision J). */
 let pending: { id: number; resolve: () => void } | null = null;
@@ -95,8 +97,10 @@ function announcerFor(doc: Document): Announcer {
   let announcer = announcers.get(doc);
   if (!announcer || !announcer.container.isConnected) {
     if (announcer) clearRegions(announcer);
+    if (announcer) known.delete(announcer);
     announcer = createAnnouncer(doc);
     announcers.set(doc, announcer);
+    known.add(announcer);
   }
   if (doc === document) {
     unsubscribe ??= onModalLayerChange(placeInLayer);
@@ -182,8 +186,10 @@ function cancelPending(): void {
 export function announce(message: string, options: GsAnnounceOptions = {}): Promise<void> {
   // A node-type check, not `instanceof`: an element from an iframe belongs to another realm.
   const lang = options.lang;
-  const doc =
-    typeof lang === 'object' && lang.nodeType === Node.ELEMENT_NODE ? lang.ownerDocument : document;
+  // A document with no <body> (a removed iframe's, an XML document) can't hold the regions.
+  const own =
+    typeof lang === 'object' && lang.nodeType === Node.ELEMENT_NODE ? lang.ownerDocument : null;
+  const doc = own?.body ? own : document;
   const announcer = announcerFor(doc);
   const region = options.politeness === 'assertive' ? announcer.assertive : announcer.polite;
   cancelPending();
@@ -227,6 +233,8 @@ export function announce(message: string, options: GsAnnounceOptions = {}): Prom
 /** Empties both regions and cancels a message not yet set (a view whose message no longer applies). */
 export function clearAnnouncements(): void {
   cancelPending();
-  const announcer = announcers.get(document);
-  if (announcer) clearRegions(announcer);
+  for (const announcer of known) {
+    if (announcer.container.isConnected) clearRegions(announcer);
+    else known.delete(announcer);
+  }
 }
