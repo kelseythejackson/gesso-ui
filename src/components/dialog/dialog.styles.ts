@@ -13,7 +13,11 @@ import { css } from 'lit';
  *
  * Backdrop: `::backdrop` inherits custom properties from the dialog, so the token reaches it.
  *
- * Motion: none. Opening and closing are instant, so reduced motion needs no override.
+ * Motion: the box fades in and grows from --gs-motion-overlay-scale, and the backdrop fades in,
+ * over --gs-dialog-motion-duration; closing reverses it where the engine can transition
+ * \`overlay\` and \`display\` (Chromium), and is instant elsewhere. Focus moves and events don't
+ * wait for it. Reduced motion zeroes the duration (tokens.css). Drawer replaces the box's
+ * motion with its slide.
  *
  * Forced colors: the shadow and the backdrop color are removed by the browser, so the box gets a
  * `CanvasText` border, set directly (not through a token an author could override; CLAUDE.md
@@ -54,8 +58,42 @@ export const styles = css`
     flex-direction: column;
   }
 
+  [part='dialog'] {
+    --_gs-dialog-duration: var(--gs-dialog-motion-duration, var(--gs-motion-duration-medium));
+    transition-property: opacity, scale, overlay, display;
+    transition-duration: var(--_gs-dialog-duration);
+    transition-timing-function: var(--gs-motion-easing);
+    transition-behavior: allow-discrete;
+  }
+
+  [part='dialog']:not([open]) {
+    opacity: 0;
+    scale: var(--gs-motion-overlay-scale);
+  }
+
+  @starting-style {
+    [part='dialog'][open] {
+      opacity: 0;
+      scale: var(--gs-motion-overlay-scale);
+    }
+  }
+
   [part='dialog']::backdrop {
     background-color: var(--gs-dialog-backdrop, var(--gs-color-backdrop));
+    transition-property: opacity, overlay, display;
+    transition-duration: var(--_gs-dialog-duration);
+    transition-timing-function: var(--gs-motion-easing);
+    transition-behavior: allow-discrete;
+  }
+
+  [part='dialog']:not([open])::backdrop {
+    opacity: 0;
+  }
+
+  @starting-style {
+    [part='dialog'][open]::backdrop {
+      opacity: 0;
+    }
   }
 
   [part='header'] {

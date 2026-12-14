@@ -56,6 +56,34 @@ export function hideAnchored(popover: HTMLElement): void {
  * anchor side) is the component's, from its own offset token.
  */
 export const anchoredPopupStyles = css`
+  /*
+   * Motion: the popup fades in and grows from --gs-motion-overlay-scale as it opens, and fades
+   * and shrinks back as it closes. A component sets the duration through the private
+   * --_gs-popup-motion-duration from its own token (default: the short motion duration).
+   * \`overlay\` and \`display\` are transitioned so the closing fade shows where the engine can
+   * transition them (Chromium; WebKit for all but the last popup; Firefox not at all: CLAUDE.md
+   * section 5, Toast); elsewhere the popup goes at once. Nothing waits for the transition, so
+   * focus and events are unchanged. Reduced motion zeroes the duration (tokens.css).
+   */
+  [popover] {
+    transition-property: opacity, scale, overlay, display;
+    transition-duration: var(--_gs-popup-motion-duration, var(--gs-motion-duration-short));
+    transition-timing-function: var(--gs-motion-easing);
+    transition-behavior: allow-discrete;
+  }
+
+  [popover]:not(:popover-open) {
+    opacity: 0;
+    scale: var(--gs-motion-overlay-scale);
+  }
+
+  @starting-style {
+    [popover]:popover-open {
+      opacity: 0;
+      scale: var(--gs-motion-overlay-scale);
+    }
+  }
+
   [popover] {
     position-anchor: auto;
     position-try-fallbacks: flip-block, flip-inline;

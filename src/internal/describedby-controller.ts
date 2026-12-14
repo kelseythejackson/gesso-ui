@@ -24,6 +24,23 @@ interface DescriptionTargetProvider {
   [ariaTarget](): Element | readonly Element[] | null;
 }
 
+/**
+ * Package-internal hook for a target whose description doesn't live in its own
+ * `ariaDescribedByElements`: Switch keeps its role and description in `ElementInternals`, and a
+ * reference set on the host itself would replace the hint and error there (measured in Chromium,
+ * field-parity.spec.md, Stage 7). The target adds or removes `description` in its own list.
+ */
+export const descriptionSink = Symbol('gesso.descriptionSink');
+
+interface DescriptionSink {
+  [descriptionSink](description: Element, linked: boolean): void;
+}
+
+const sinkOf = (target: Element): DescriptionSink | null =>
+  typeof (target as Partial<DescriptionSink>)[descriptionSink] === 'function'
+    ? (target as unknown as DescriptionSink)
+    : null;
+
 /** Every element that should carry a description for `trigger` (empty before it renders). */
 export function resolveDescriptionTargets(trigger: Element): Element[] {
   const provider = trigger as Partial<DescriptionTargetProvider>;
@@ -49,7 +66,10 @@ const reflectionSupported = (target: Element) => 'ariaDescribedByElements' in ta
 export function addDescriptionToAll(trigger: Element, description: Element): Element[] {
   const targets = resolveDescriptionTargets(trigger);
   for (const target of targets) {
-    if (reflectionSupported(target)) {
+    const sink = sinkOf(target);
+    if (sink) {
+      sink[descriptionSink](description, true);
+    } else if (reflectionSupported(target)) {
       const current = target.ariaDescribedByElements ?? [];
       if (!current.includes(description)) {
         target.ariaDescribedByElements = [...current, description];
@@ -72,7 +92,10 @@ export function addDescription(trigger: Element, description: Element): Element 
 
 /** Removes only `description` from `target`, leaving any other descriptions in place. */
 export function removeDescription(target: Element, description: Element): void {
-  if (reflectionSupported(target)) {
+  const sink = sinkOf(target);
+  if (sink) {
+    sink[descriptionSink](description, false);
+  } else if (reflectionSupported(target)) {
     const remaining = (target.ariaDescribedByElements ?? []).filter((e) => e !== description);
     target.ariaDescribedByElements = remaining.length ? remaining : null;
   } else {

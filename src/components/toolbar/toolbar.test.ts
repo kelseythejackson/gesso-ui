@@ -1164,3 +1164,61 @@ describe('gs-toolbar quiet Copy Button', () => {
     );
   });
 });
+
+// Field parity (field-parity.spec.md), Stage 7: a read-only control keeps the same keys in a
+// toolbar (its `keeps()` answers don't change), so read-only never hands a key to the toolbar.
+describe('gs-toolbar with read-only controls (field parity)', () => {
+  const MIXED = `<gs-toolbar label="T">
+    <button id="b0">A</button>
+    <gs-checkbox id="cb" label="Bold" hide-label readonly></gs-checkbox>
+    <gs-switch id="sw" label="Wrap" hide-label readonly></gs-switch>
+    <gs-radio-group id="rg" label="Align" hide-label orientation="horizontal" readonly>
+      <gs-radio value="l" checked>Left</gs-radio>
+      <gs-radio value="c">Center</gs-radio>
+    </gs-radio-group>
+    <gs-select id="se" label="Zoom" hide-label readonly>
+      <gs-option>100%</gs-option><gs-option>200%</gs-option>
+    </gs-select>
+    <button id="b5">B</button>
+  </gs-toolbar>`;
+
+  it('Right goes through every read-only control as through editable ones', async () => {
+    await toolbar(MIXED);
+    await expect(
+      await press('b0', [
+        'ArrowRight',
+        'ArrowRight',
+        'ArrowRight',
+        'ArrowRight',
+        'ArrowRight',
+        'ArrowRight',
+      ]),
+    ).to.equal('cb sw rg:l rg:c se b5');
+  });
+
+  it('Space and Enter change nothing on Checkbox, Switch, or Radio Group', async () => {
+    const el = await toolbar(MIXED);
+    const events: string[] = [];
+    for (const name of ['input', 'change']) el.addEventListener(name, () => events.push(name));
+    await press('cb', ['Space']);
+    await press('sw', ['Space', 'Enter']);
+    await press('rg', ['ArrowRight', 'Space', 'Enter']);
+    const cb = el.querySelector<HTMLElement & { checked: boolean }>('#cb')!;
+    const sw = el.querySelector<GsSwitch>('#sw')!;
+    const rg = el.querySelector<GsRadioGroup>('#rg')!;
+    await expect([cb.checked, sw.checked, rg.value, events.join()]).to.deep.equal([
+      false,
+      false,
+      'l',
+      '',
+    ]);
+  });
+
+  it('Select keeps Home and End, as when editable, and the list stays closed', async () => {
+    const el = await toolbar(MIXED);
+    const se = el.querySelector<GsSelect>('#se')!;
+    await expect(await press('se', ['Home', 'End'])).to.equal('se se');
+    await expect(se.open).to.equal(false);
+    await expect(await press('se', ['ArrowLeft'])).to.equal('rg:c');
+  });
+});

@@ -3,6 +3,7 @@ import type { PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import { FormControlMixin } from '../../internal/form-control.js';
+import { FieldMixin } from '../../internal/field.js';
 import type { FormValue } from '../../internal/form-control.js';
 import { ariaTarget } from '../../internal/describedby-controller.js';
 import {
@@ -18,6 +19,7 @@ import {
 } from '../../internal/range.js';
 import { toolbarItem, type ToolbarItemHandle } from '../../internal/toolbar-item.js';
 import { styles } from './slider.styles.js';
+import { fieldMessageStyles } from '../../internal/field.styles.js';
 
 /** A slider's orientation (spec, decision H). */
 export type GsSliderOrientation = 'horizontal' | 'vertical';
@@ -46,6 +48,8 @@ export type GsSliderOrientation = 'horizontal' | 'vertical';
  * @attr {string} label - The visible label as plain text; the `label` slot wins over it, for markup.
  * @attr {boolean} hide-label - Hides the label visually; it stays the slider's accessible name.
  * @attr {string} hint - The hint as plain text (instructions, what the ends mean); the `hint` slot wins over it, for markup. Describes the slider.
+ * @attr {string} error - An author's error message: shown under the hint, read with the slider; the form won't submit while it is set.
+ * @omit required
  * @attr {string} name - Form field name. Nothing is submitted while it is empty.
  * @attr {boolean} disabled - Disables the slider: out of the tab order, not adjustable, not submitted.
  * @prop {HTMLFormElement | null} form - The owning form, or `null`.
@@ -53,7 +57,7 @@ export type GsSliderOrientation = 'horizontal' | 'vertical';
  * @fires {Event} input - The value changed: each key, and while dragging. Passes through from the native input.
  * @fires {Event} change - The user committed a value: after each key, and when a drag ends. Native-shaped `Event` (bubbles, not composed).
  *
- * @csspart base - Root: header, track row, hint.
+ * @csspart base - Root: header, track row, hint, error.
  * @csspart header - The row with the label and, at its end, the visible value.
  * @csspart label - The `<label>` around the `label` slot.
  * @csspart value - The visible value (the value text, or the number); hidden from screen readers, which read the slider's own value.
@@ -62,6 +66,8 @@ export type GsSliderOrientation = 'horizontal' | 'vertical';
  * @csspart start - Area before the track; hidden when empty.
  * @csspart end - Area after the track; hidden when empty.
  * @csspart hint - The hint text, around the `hint` slot.
+ * @csspart error - The error message, under the hint; hidden while there is no error.
+ * @csspart error-icon - The icon before the error message, so the error isn't shown by color alone.
  *
  * @cssprop --gs-slider-track-size - Track thickness. Falls back to `--gs-space-1`.
  * @cssprop --gs-slider-track-bg - Unfilled part of the track. Falls back to `--gs-color-surface-hover`.
@@ -81,10 +87,11 @@ export type GsSliderOrientation = 'horizontal' | 'vertical';
  * @cssprop --gs-slider-focus-ring-color - Focus ring color. Falls back to `--gs-focus-ring-color`.
  * @cssprop --gs-slider-focus-ring-width - Focus ring width. Falls back to `--gs-focus-ring-width`.
  * @cssprop --gs-slider-focus-ring-offset - Focus ring offset. Falls back to `--gs-focus-ring-offset`.
+ * @cssprop --gs-slider-error-fg - The error message and its icon. Falls back to `--gs-color-danger-icon`.
  */
 @customElement('gs-slider')
-export class GsSlider extends FormControlMixin(LitElement) {
-  static override styles = styles;
+export class GsSlider extends FieldMixin(FormControlMixin(LitElement)) {
+  static override styles = [fieldMessageStyles, styles];
 
   /** Focus goes to the inner native input (the thumb): one tab stop, no host `tabindex`. */
   static override shadowRootOptions: ShadowRootInit = {
@@ -121,20 +128,9 @@ export class GsSlider extends FormControlMixin(LitElement) {
   /** Hides the visible value (decision F). */
   @property({ type: Boolean, reflect: true, attribute: 'hide-value' }) hideValue = false;
 
-  /**
-   * The visible label as plain text; the `label` slot, for markup, wins over it (CLAUDE.md
-   * section 6, Labels). It is the slot's fallback content, in the same `<label>`.
-   */
-  @property() label?: string;
-
-  /**
-   * The hint as plain text; the `hint` slot, for markup, wins over it (CLAUDE.md section 6,
-   * Hints). It is the slot's fallback content, so it describes the control the same way.
-   */
-  @property() hint?: string;
-
-  /** Hides the label visually; it stays the slider's accessible name. */
-  @property({ type: Boolean, reflect: true, attribute: 'hide-label' }) hideLabel = false;
+  // `label`, `hint`, `hide-label`, `error`, the user-invalid rule, and which slots have content
+  // (`hasLabel`, `hasHint`) come from FieldMixin (src/internal/field.ts; field-parity.spec.md,
+  // decision A). Its `required` does nothing on a range and is left out of the docs (`@omit`).
 
   private valueValue = 0;
   /** Set once the value changes by the user or code; until then `value` follows the default. */
@@ -167,9 +163,8 @@ export class GsSlider extends FormControlMixin(LitElement) {
     return page !== undefined && page > 0 ? page : defaultPageStep(bounds);
   }
 
-  // Which slots have content, read from the light-DOM children in willUpdate (CLAUDE.md 5).
-  private hasLabel = false;
-  private hasHint = false;
+  // Which adornment slots have content, read from the light-DOM children in willUpdate
+  // (CLAUDE.md 5). Label and hint: FieldMixin.
   private hasStart = false;
   private hasEnd = false;
 
@@ -202,6 +197,8 @@ export class GsSlider extends FormControlMixin(LitElement) {
 
   /** @internal Form reset: the default value (native). */
   override formResetCallback(): void {
+    // FieldMixin's reset clears the user-invalid flag, so a shown error goes (Stage 7).
+    super.formResetCallback();
     this.dirty = false;
     this.valueValue = 0;
     this.requestUpdate();
@@ -241,24 +238,16 @@ export class GsSlider extends FormControlMixin(LitElement) {
     super.willUpdate(changed);
     const slotted = (name: string) =>
       [...this.children].some((c) => c.getAttribute('slot') === name);
-    this.hasLabel = slotted('label');
-    this.hasHint = slotted('hint') || Boolean(this.hint);
     this.hasStart = slotted('start');
     this.hasEnd = slotted('end');
   }
 
-  protected override updated(changed: PropertyValues<this>): void {
-    super.updated(changed);
-    const input = this.input;
-    if (!input) return;
-    // The description: the hint, kept ahead of anything a tooltip added (as Input).
-    const hint = this.renderRoot.querySelector<HTMLElement>('[part="hint"]');
-    const others = (input.ariaDescribedByElements ?? []).filter((e) => e !== hint);
-    const next = [...(this.hasHint && hint ? [hint] : []), ...others];
-    const current = input.ariaDescribedByElements ?? [];
-    if (next.length !== current.length || next.some((e, i) => e !== current[i])) {
-      input.ariaDescribedByElements = next.length ? next : null;
-    }
+  /**
+   * The range carries the description (the hint, then the error, kept ahead of anything a
+   * tooltip added) and `aria-invalid` (FieldMixin; field-parity.spec.md, decision A).
+   */
+  protected override get describedControl(): HTMLElement | null {
+    return this.input;
   }
 
   private readonly handleInput = (event: Event): void => {
@@ -281,6 +270,8 @@ export class GsSlider extends FormControlMixin(LitElement) {
   private readonly handleChange = (): void => {
     if (!this.inputSinceChange) return;
     this.inputSinceChange = false;
+    // A committed change: from now on the browser's message shows (user-invalid rule).
+    this.userValidity = true;
     this.dispatchEvent(new Event('change', { bubbles: true }));
   };
 
@@ -309,10 +300,6 @@ export class GsSlider extends FormControlMixin(LitElement) {
     input.value = String(next);
     input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
-  };
-
-  private readonly handleSlotChange = (): void => {
-    this.requestUpdate();
   };
 
   /**
@@ -364,6 +351,7 @@ export class GsSlider extends FormControlMixin(LitElement) {
       <div part="hint" ?hidden=${!this.hasHint}>
         <slot name="hint" @slotchange=${this.handleSlotChange}>${this.hint ?? ''}</slot>
       </div>
+      ${this.renderError()}
     </div>`;
   }
 }

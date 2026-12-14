@@ -47,6 +47,14 @@ async function openAlertDialog(attrs = '', content = CONFIRM) {
   return { wrapper, el };
 }
 
+// Overlays fade and scale as they open and close (2026-12-14). Tests that measure boxes or run
+// axe read the settled state, so motion is 0s for this file, except where a test turns it back
+// on (CLAUDE.md section 5, "All (testing)": a color that eases reads as the old value).
+const noMotion = document.createElement('style');
+noMotion.textContent =
+  ':root { --gs-motion-duration-short: 0s !important; --gs-motion-duration-medium: 0s !important; }';
+document.head.append(noMotion);
+
 describe('gs-alert-dialog (scaffold)', () => {
   it('registers, renders, and has the approved defaults', async () => {
     const el = await fixture<GsAlertDialog>(html`

@@ -259,6 +259,49 @@ Set `value` to change the selection, and listen for `change` to react to the use
 </script>
 ```
 
+### A hint
+
+A hint goes under the select: instructions or context. It describes the select, so screen
+readers read it after the name and value. Use the `hint` slot for markup, such as a link.
+
+```html
+<!-- example: hint -->
+<gs-select name="country" label="Country">
+  <gs-option value="us">United States</gs-option>
+  <gs-option value="ca">Canada</gs-option>
+  <gs-option value="mx">Mexico</gs-option>
+  <span slot="hint">We ship to these countries. <a href="#shipping">Shipping rates</a></span>
+</gs-select>
+```
+
+### Errors
+
+A required select shows the browser's message under it once someone tries to submit without
+choosing. Set `error` for your own message: it shows at once, is read with the select, and
+keeps the form from submitting until you clear it.
+
+```html
+<!-- example: error -->
+<gs-select name="size" label="Size" error="Medium is sold out. Pick another size.">
+  <gs-option value="s">Small</gs-option>
+  <gs-option value="m" selected>Medium</gs-option>
+  <gs-option value="l">Large</gs-option>
+</gs-select>
+```
+
+### Read-only
+
+`readonly` shows a value people can't change here. The select stays in the Tab order and is
+submitted, but its list doesn't open and its icon is hidden. It isn't validated.
+
+```html
+<!-- example: readonly -->
+<gs-select name="plan" label="Plan" readonly hint="Change your plan from Billing.">
+  <gs-option value="free">Free</gs-option>
+  <gs-option value="team" selected>Team</gs-option>
+</gs-select>
+```
+
 ### Themed
 
 Set component tokens on the select or any ancestor, then use `::part()` for properties no
@@ -308,6 +351,9 @@ complete reference. Summary:
 | `required`                                                        | `required` | `boolean`             | `false`                    | An option other than the placeholder (a first option with an empty value) must be selected.                          |
 | `name`                                                            | `name`     | `string`              | `''`                       | Form field name. Nothing is submitted while it is empty.                                                             |
 | `label`                                                           | `label`    | `string \| undefined` | `undefined`                | Visible label as text; the `label` slot wins (markup). `hide-label` hides it and keeps it as the name.               |
+| `hint`                                                            | `hint`     | `string \| undefined` | `undefined`                | Hint as text; the `hint` slot wins (markup). Describes the select.                                                   |
+| `error`                                                           | `error`    | `string`              | `''`                       | Your error message: shown at once, read with the select, and the form won't submit while it's set. Reflects.         |
+| `readOnly`                                                        | `readonly` | `boolean`             | `false`                    | The user can't change the select; it stays focusable and is submitted, and isn't validated. Reflects.                |
 | `form`, `labels`, `validity`, `validationMessage`, `willValidate` | none       | as native             | n/a                        | Read-only, as on a native `<select>`.                                                                                |
 
 ### Events
@@ -330,18 +376,22 @@ selected. Native `click`, `focus`, `blur`, and `keydown` pass through from the c
 | --------- | ------------------------------------------------------------------------------------------------------------------ |
 | (default) | `<gs-option>` elements. Other content is ignored.                                                                  |
 | `label`   | Visible label, for markup; wins over the `label` attribute. Names the select; clicking it focuses without opening. |
+| `hint`    | Hint, for markup; wins over the `hint` attribute.                                                                  |
 
 ### Parts
 
-| Part      | Description                                                                                                                        |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `base`    | Root; wraps the label, the combobox, and the list.                                                                                 |
-| `label`   | The visible label. Hidden when there's no label at all.                                                                            |
-| `trigger` | The combobox; shows the value and the icon; carries the focus outline.                                                             |
-| `value`   | Text of the selected option.                                                                                                       |
-| `icon`    | The open indicator.                                                                                                                |
-| `listbox` | The list, shown in the top layer next to the combobox.                                                                             |
-| `option`  | Each option. Also `option-active`, `option-selected` (the current value, with a check mark), and `option-disabled` for `::part()`. |
+| Part         | Description                                                                                                                        |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `base`       | Root; wraps the label, the combobox, and the list.                                                                                 |
+| `label`      | The visible label. Hidden when there's no label at all.                                                                            |
+| `trigger`    | The combobox; shows the value and the icon; carries the focus outline.                                                             |
+| `value`      | Text of the selected option.                                                                                                       |
+| `icon`       | The open indicator.                                                                                                                |
+| `listbox`    | The list, shown in the top layer next to the combobox.                                                                             |
+| `option`     | Each option. Also `option-active`, `option-selected` (the current value, with a check mark), and `option-disabled` for `::part()`. |
+| `hint`       | The hint, under the select. Hidden while empty.                                                                                    |
+| `error`      | The error message, under the hint. Hidden while there is no error.                                                                 |
+| `error-icon` | The icon before the error message, so the error isn't shown by color alone.                                                        |
 
 ### CSS custom properties
 
@@ -373,6 +423,11 @@ selected. Native `click`, `focus`, `blur`, and `keydown` pass through from the c
 | `--gs-select-focus-ring-color`       | `--gs-focus-ring-color`                                                  |
 | `--gs-select-focus-ring-width`       | `--gs-focus-ring-width`                                                  |
 | `--gs-select-focus-ring-offset`      | `--gs-focus-ring-offset`                                                 |
+| `--gs-select-hint-fg`                | `--gs-color-text-subtle`                                                 |
+| `--gs-select-error-fg`               | `--gs-color-danger-icon`                                                 |
+| `--gs-select-border-color-invalid`   | `--gs-color-danger-border`                                               |
+| `--gs-select-bg-readonly`            | `--gs-color-surface-raised`                                              |
+| `--gs-select-motion-duration`        | `--gs-motion-duration-short`                                             |
 
 ## More API
 
@@ -400,6 +455,17 @@ The generated API above covers `<gs-select>`. Its methods and the `<gs-option>` 
 
 ## Accessibility notes
 
+- **Hint and error:** the hint and the error describe the select, so screen readers read them
+  after its name, hint first. The error has an icon as well as color, and the select's edge
+  turns to the error color. A `<gs-tooltip>` on the select is read after both.
+- **When the error shows:** your `error` shows at once. The browser's own message (a required
+  select left empty) waits until the user has changed the select or tried to submit, so nobody
+  sees an error before they've done anything. Until then the select isn't exposed as invalid.
+- **Read-only:** a read-only select stays in the Tab order and is marked read-only for
+  assistive technology, so people can reach it and hear its value. Whether a screen reader says
+  "read only" varies, so add a hint that says why it can't change. Prefer it to `disabled` for a value people need to
+  read but not change here: a disabled select is skipped, dimmed, and not submitted. It is
+  drawn on a raised fill so it looks different from an editable one.
 - **Roles:** a `combobox` that shows the value and controls a `listbox` of `option`s. The
   label names both. Screen readers announce the name, "combobox" (wording varies), the
   value, and whether it is expanded.

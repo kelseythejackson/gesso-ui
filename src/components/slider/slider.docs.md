@@ -256,6 +256,24 @@ lets go or after a key.
 </div>
 ```
 
+### Errors
+
+A slider always has a value, so the browser has no message of its own. Set `error` when the
+value doesn't work, for example after checking it on the server: it shows under the hint at once,
+is read with the slider, and keeps the form from submitting until you clear it.
+
+```html
+<!-- example: error -->
+<gs-slider
+  name="guests"
+  label="Guests"
+  min="1"
+  max="12"
+  value="10"
+  error="The room holds 8 people. Choose 8 or fewer."
+></gs-slider>
+```
+
 ### Theming with tokens
 
 ```html
@@ -280,22 +298,23 @@ Keep the fill at 3:1 against the unfilled track and the thumb's edge at 3:1 agai
 The Custom Elements Manifest (`custom-elements.json`, from `npm run docs:manifest`) is the
 complete reference. Summary:
 
-| Property         | Attribute     | Type       | Default        | Description                                                                                            |
-| ---------------- | ------------- | ---------- | -------------- | ------------------------------------------------------------------------------------------------------ |
-| `value`          | none          | `number`   | the start      | The live value, kept in range and on a step.                                                           |
-| `defaultValue`   | `value`       | `number`   | the midpoint   | The starting value, restored on form reset.                                                            |
-| `min`            | `min`         | `number`   | `0`            | The lowest value.                                                                                      |
-| `max`            | `max`         | `number`   | `100`          | The highest value.                                                                                     |
-| `step`           | `step`        | `number`   | `1`            | Values are `min` plus whole steps.                                                                     |
-| `pageStep`       | `page-step`   | `number`   | a tenth        | How far Page Up and Page Down move.                                                                    |
-| `orientation`    | `orientation` | `string`   | `'horizontal'` | `horizontal` or `vertical`.                                                                            |
-| `valueText`      | `value-text`  | `string`   | none           | Words for the value, read and shown.                                                                   |
-| `valueFormatter` | none          | `function` | none           | Builds the words from the value.                                                                       |
-| `hideValue`      | `hide-value`  | `boolean`  | `false`        | Hides the visible value.                                                                               |
-| `label`          | `label`       | `string`   | none           | Visible label as text; the `label` slot wins (markup). `hide-label` hides it and keeps it as the name. |
-| `hint`           | `hint`        | `string`   | none           | Hint as text; the `hint` slot wins (markup). Describes the control.                                    |
-| `name`           | `name`        | `string`   | `''`           | Form field name.                                                                                       |
-| `disabled`       | `disabled`    | `boolean`  | `false`        | Can't be focused or changed; not submitted.                                                            |
+| Property         | Attribute     | Type       | Default        | Description                                                                                                  |
+| ---------------- | ------------- | ---------- | -------------- | ------------------------------------------------------------------------------------------------------------ |
+| `value`          | none          | `number`   | the start      | The live value, kept in range and on a step.                                                                 |
+| `defaultValue`   | `value`       | `number`   | the midpoint   | The starting value, restored on form reset.                                                                  |
+| `min`            | `min`         | `number`   | `0`            | The lowest value.                                                                                            |
+| `max`            | `max`         | `number`   | `100`          | The highest value.                                                                                           |
+| `step`           | `step`        | `number`   | `1`            | Values are `min` plus whole steps.                                                                           |
+| `pageStep`       | `page-step`   | `number`   | a tenth        | How far Page Up and Page Down move.                                                                          |
+| `orientation`    | `orientation` | `string`   | `'horizontal'` | `horizontal` or `vertical`.                                                                                  |
+| `valueText`      | `value-text`  | `string`   | none           | Words for the value, read and shown.                                                                         |
+| `valueFormatter` | none          | `function` | none           | Builds the words from the value.                                                                             |
+| `hideValue`      | `hide-value`  | `boolean`  | `false`        | Hides the visible value.                                                                                     |
+| `label`          | `label`       | `string`   | none           | Visible label as text; the `label` slot wins (markup). `hide-label` hides it and keeps it as the name.       |
+| `hint`           | `hint`        | `string`   | none           | Hint as text; the `hint` slot wins (markup). Describes the control.                                          |
+| `error`          | `error`       | `string`   | `''`           | Your error message: shown at once, read with the slider, and the form won't submit while it's set. Reflects. |
+| `name`           | `name`        | `string`   | `''`           | Form field name.                                                                                             |
+| `disabled`       | `disabled`    | `boolean`  | `false`        | Can't be focused or changed; not submitted.                                                                  |
 
 Methods: `stepUp(n)`, `stepDown(n)`, `checkValidity()`, `reportValidity()`,
 `setCustomValidity()`. Events: `input` and `change`, shaped like a native range's. Slots:
@@ -303,6 +322,8 @@ Methods: `stepUp(n)`, `stepDown(n)`, `checkValidity()`, `reportValidity()`,
 
 ## Accessibility notes
 
+- **Error:** the error describes the slider, after the hint, and shows with an icon as well as
+  color.
 - **A native range** underneath is what assistive technology meets: a slider with its name,
   value, minimum, and maximum. Touch screen readers adjust it as they would any range (swipe up
   and down with VoiceOver on iPhone).

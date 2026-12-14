@@ -3,8 +3,10 @@ import { customElement, property } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import type { PropertyValues } from 'lit';
 import { CheckedStateMixin } from '../../internal/checked-state.js';
+import { FieldMixin, ReadOnlyMixin } from '../../internal/field.js';
 import { ariaTarget } from '../../internal/describedby-controller.js';
 import { styles } from './checkbox.styles.js';
+import { fieldMessageStyles } from '../../internal/field.styles.js';
 
 /**
  * A checkbox with checked, unchecked, and mixed (indeterminate) states that takes part in
@@ -14,6 +16,7 @@ import { styles } from './checkbox.styles.js';
  * @summary Checkbox. Spec: src/components/checkbox/checkbox.spec.md
  *
  * @slot - Label, for markup; wins over the `label` attribute. Names the checkbox; clicking it toggles the checkbox.
+ * @slot hint - For markup; wins over the `hint` attribute. Instructions or context. Describes the checkbox.
  *
  * @attr {boolean} indeterminate - Shows the mixed state. Not reflected: the property changes without changing the attribute.
  * @attr {boolean} disabled - Disables the checkbox: removes it from the tab order, blocks activation, and leaves it out of the form data and validation.
@@ -21,6 +24,9 @@ import { styles } from './checkbox.styles.js';
  * @attr {string} name - Form field name. Nothing is submitted while it is empty.
  * @attr {string} label - The visible label as plain text; the default slot wins over it, for markup.
  * @attr {boolean} hide-label - Hides the label visually; it stays the checkbox's accessible name.
+ * @attr {string} hint - The hint as plain text; the `hint` slot wins over it, for markup. Describes the checkbox.
+ * @attr {string} error - An author's error message: shown under the label, read with the checkbox; the form won't submit while it is set.
+ * @attr {boolean} readonly - The user can't change the checkbox; it stays focusable and submitted, and isn't validated.
  * @prop {boolean} required - The checkbox must be checked for its form to submit.
  * @prop {boolean} disabled - Disables the checkbox: removes it from the tab order, blocks activation, and leaves it out of the form data and validation.
  * @prop {string} name - Form field name. Nothing is submitted while it is empty.
@@ -32,6 +38,9 @@ import { styles } from './checkbox.styles.js';
  * @csspart control - The native `<input type="checkbox">`, drawn as the box.
  * @csspart indicator - The checkmark or dash drawn over the box.
  * @csspart label - Container for the default slot.
+ * @csspart hint - The hint, around the `hint` slot, under the label text inside `base` (clicking it toggles); hidden while empty.
+ * @csspart error - The error message, under the hint inside `base`; hidden while there is no error.
+ * @csspart error-icon - The icon before the error message, so the error isn't shown by color alone.
  *
  * @cssprop --gs-checkbox-size - Box inline and block size. Falls back to `--gs-size-check` (18px).
  * @cssprop --gs-checkbox-radius - Box corner radius. Falls back to `--gs-radius-box`.
@@ -51,10 +60,15 @@ import { styles } from './checkbox.styles.js';
  * @cssprop --gs-checkbox-focus-ring-color - Focus outline color. Falls back to `--gs-focus-ring-color`.
  * @cssprop --gs-checkbox-focus-ring-width - Focus outline width. Falls back to `--gs-focus-ring-width`.
  * @cssprop --gs-checkbox-focus-ring-offset - Focus outline offset. Falls back to `--gs-focus-ring-offset`.
+ * @cssprop --gs-checkbox-hint-fg - The hint. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --gs-checkbox-error-fg - The error message and its icon. Falls back to `--gs-color-danger-icon`.
+ * @cssprop --gs-checkbox-border-color-invalid - The box's edge while user-invalid. Falls back to `--gs-color-danger-border`.
+ * @cssprop --gs-checkbox-bg-readonly - The box's fill while read-only. Falls back to `--gs-color-surface-raised`.
+ * @cssprop --gs-checkbox-bg-checked-readonly - The checked or indeterminate box's fill while read-only. Falls back to `--gs-color-text-subtle`.
  */
 @customElement('gs-checkbox')
-export class GsCheckbox extends CheckedStateMixin(LitElement) {
-  static override styles = styles;
+export class GsCheckbox extends ReadOnlyMixin(FieldMixin(CheckedStateMixin(LitElement))) {
+  static override styles = [fieldMessageStyles, styles];
 
   /** Focus goes to the inner native input: one tab stop, no host `tabindex`. */
   static override shadowRootOptions: ShadowRootInit = {
@@ -91,8 +105,16 @@ export class GsCheckbox extends CheckedStateMixin(LitElement) {
    */
   @property() label?: string;
 
-  /** Hides the label visually; it stays the accessible name. */
-  @property({ type: Boolean, reflect: true, attribute: 'hide-label' }) hideLabel = false;
+  // `hide-label`, `hint`, `error`, the user-invalid rule, and `readonly` come from FieldMixin and
+  // ReadOnlyMixin (src/internal/field.ts; field-parity.spec.md, decision A).
+
+  /**
+   * The inner input carries the description and `aria-invalid` (field-parity.spec.md,
+   * placement): `false` until the user toggles or a submit fails (decision E).
+   */
+  protected override get describedControl(): HTMLElement | null {
+    return this.input;
+  }
 
   /** The inner native checkbox, once rendered. */
   private get input(): HTMLInputElement | null {
@@ -103,6 +125,7 @@ export class GsCheckbox extends CheckedStateMixin(LitElement) {
     super.connectedCallback();
     // Capture phase, after the mixin's disabled check (registered first).
     this.addEventListener('click', this.forwardHostClick, { capture: true });
+    this.addEventListener('click', this.cancelReadOnlyClick, { capture: true });
   }
 
   protected override updated(changed: PropertyValues<this>): void {
@@ -140,6 +163,17 @@ export class GsCheckbox extends CheckedStateMixin(LitElement) {
    * on bare slotted text) does not reach the inner input. Replace it with a click on the
    * input, which toggles natively and reaches host listeners once (spec, decision D).
    */
+  /**
+   * Read-only (field-parity.spec.md, decision G): a click on the inner input (a pointer, Space,
+   * a click on the label, hint, or error, or one forwarded from the host) is canceled, so the box
+   * doesn't flip and no `input` or `change` fires, as a canceled click on a native checkbox.
+   */
+  private readonly cancelReadOnlyClick = (event: MouseEvent): void => {
+    if (this.readOnly && !this.isDisabled && event.composedPath()[0] === this.input) {
+      event.preventDefault();
+    }
+  };
+
   private readonly forwardHostClick = (event: MouseEvent): void => {
     if (event.composedPath()[0] !== this) return;
     event.stopImmediatePropagation();
@@ -160,6 +194,8 @@ export class GsCheckbox extends CheckedStateMixin(LitElement) {
     const input = event.target as HTMLInputElement;
     this.checked = input.checked;
     this.indeterminate = input.indeterminate;
+    // The user toggled: from now on an error shows (user-invalid rule; field-parity decision E).
+    this.userValidity = true;
   };
 
   /** The native `change` is not composed and stops at the shadow root; re-fire it on the host. */
@@ -178,7 +214,9 @@ export class GsCheckbox extends CheckedStateMixin(LitElement) {
 
   override render() {
     // The input has no name, value, or form owner in the shadow root; the host reports value
-    // and validity through ElementInternals (src/internal/form-control.ts).
+    // and validity through ElementInternals (src/internal/form-control.ts). The hint and error sit
+    // inside the label, under its text, so clicking them toggles; the input is named by the
+    // label text alone (`aria-labelledby`) and described by them (field-parity.spec.md, decision B).
     return html`
       <label part="base" @click=${this.handleLabelClick}>
         <input
@@ -188,6 +226,7 @@ export class GsCheckbox extends CheckedStateMixin(LitElement) {
           .indeterminate=${live(this.indeterminate)}
           ?disabled=${this.isDisabled}
           ?required=${this.required}
+          aria-labelledby="label"
           @input=${this.handleInput}
           @change=${this.handleChange}
         />
@@ -205,7 +244,11 @@ export class GsCheckbox extends CheckedStateMixin(LitElement) {
             <line class="dash" x1="4" y1="8" x2="12" y2="8"></line>
           </svg>
         </span>
-        <span part="label"><slot>${this.label ?? ''}</slot></span>
+        <span part="label" id="label"><slot>${this.label ?? ''}</slot></span>
+        <span part="hint" ?hidden=${!this.hasHint}
+          ><slot name="hint" @slotchange=${this.handleSlotChange}>${this.hint ?? ''}</slot></span
+        >
+        ${this.renderError(true)}
       </label>
     `;
   }

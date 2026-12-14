@@ -48,25 +48,11 @@ export const styles = css`
     letter-spacing: inherit;
     overflow-wrap: break-word;
     outline: none;
-    opacity: 1;
-    transition-property: opacity, overlay, display;
-    transition-duration: var(--gs-popover-motion-duration, var(--gs-motion-duration-short));
-    transition-timing-function: var(--gs-motion-easing);
-    transition-behavior: allow-discrete;
+    --_gs-popup-motion-duration: var(--gs-popover-motion-duration, var(--gs-motion-duration-short));
   }
 
   [part='base']:popover-open {
     display: flex;
-  }
-
-  [part='base']:not(:popover-open) {
-    opacity: 0;
-  }
-
-  @starting-style {
-    [part='base']:popover-open {
-      opacity: 0;
-    }
   }
 
   /*

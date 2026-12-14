@@ -1144,3 +1144,601 @@ describe('gs-switch', () => {
     });
   });
 });
+
+// Field parity (field-parity.spec.md), Stage 3: the shared field API is present. Behavior is
+// tested from Stage 4 on.
+describe('gs-switch field parity: API', () => {
+  it('has hint, error, and readonly, with their defaults', async () => {
+    const el = await fixture<GsSwitch>(html`<gs-switch></gs-switch>`);
+    await expect(el.hint === undefined).to.equal(true);
+    await expect(el.error).to.equal('');
+    await expect(el.readOnly).to.equal(false);
+    await expect(el.hasAttribute('error')).to.equal(false);
+  });
+
+  it('reads them from attributes; error and readonly reflect, hint does not', async () => {
+    const el = await fixture<GsSwitch>(
+      html`<gs-switch hint="Help" error="Wrong" readonly></gs-switch>`,
+    );
+    await expect(el.hint).to.equal('Help');
+    await expect(el.error).to.equal('Wrong');
+    await expect(el.readOnly).to.equal(true);
+    el.hint = 'Other';
+    el.error = '';
+    el.readOnly = false;
+    await el.updateComplete;
+    await expect(el.getAttribute('hint')).to.equal('Help');
+    await expect(el.hasAttribute('error')).to.equal(false);
+    await expect(el.hasAttribute('readonly')).to.equal(false);
+  });
+});
+
+// Field parity (field-parity.spec.md), Stage 4: name, description, invalid, and read-only.
+const fpFlat = (node: Node): string => {
+  if (node instanceof HTMLSlotElement) {
+    const assigned = node.assignedNodes();
+    return (assigned.length ? assigned : [...node.childNodes]).map(fpFlat).join('');
+  }
+  if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
+  return [...node.childNodes].map(fpFlat).join('');
+};
+const fpTexts = (els: readonly Element[] | null | undefined): string =>
+  (els ?? []).map((e) => fpFlat(e).replace(/\s+/g, ' ').trim()).join(' | ');
+const fpInternals = (el: Element): ElementInternals =>
+  (el as unknown as { internals: ElementInternals }).internals;
+
+/**
+ * WebKit's getters for internals' element references leave out elements in the host's own shadow
+ * root (they return []), where Chromium and Firefox return them (measured 2026-12-14). Whether
+ * WebKit still uses them in its accessibility tree is a Stage 9 check (field-parity.spec.md,
+ * flagged risks). Tests expect what each engine returns, so a change in WebKit is noticed.
+ */
+const fpShadowRefsHidden = (() => {
+  class Probe extends HTMLElement {
+    internals = this.attachInternals();
+  }
+  customElements.define('fp-internals-probe', Probe);
+  const probe = new Probe();
+  const target = probe.attachShadow({ mode: 'open' }).appendChild(document.createElement('span'));
+  document.body.append(probe);
+  probe.internals.ariaLabelledByElements = [target];
+  const hidden = (probe.internals.ariaLabelledByElements?.length ?? 0) === 0;
+  probe.remove();
+  return hidden;
+})();
+const fpRefs = (text: string): string => (fpShadowRefsHidden ? '' : text);
+
+describe('gs-switch field parity: semantics', () => {
+  it('Description: the hint, then the error; nothing without them', async () => {
+    const el = await fixture<GsSwitch>(html`<gs-switch label="Alerts"></gs-switch>`);
+    await expect(fpTexts(fpInternals(el).ariaDescribedByElements)).to.equal('');
+    el.hint = 'Help text';
+    await el.updateComplete;
+    await expect(fpTexts(fpInternals(el).ariaDescribedByElements)).to.equal(fpRefs('Help text'));
+    el.error = 'Something is wrong';
+    await el.updateComplete;
+    await expect(fpTexts(fpInternals(el).ariaDescribedByElements)).to.equal(
+      fpRefs('Help text | Something is wrong'),
+    );
+  });
+
+  it('The hint slot wins over the attribute and describes the control', async () => {
+    const el = await fixture<GsSwitch>(
+      html`<gs-switch label="Alerts" hint="Plain"
+        ><span slot="hint">Rich <a href="#x">hint</a></span></gs-switch
+      >`,
+    );
+    await expect(fpTexts(fpInternals(el).ariaDescribedByElements)).to.equal(fpRefs('Rich hint'));
+  });
+
+  it('Invalid: false until there is an error, then true; the user-invalid state follows', async () => {
+    const el = await fixture<GsSwitch>(html`<gs-switch label="Alerts"></gs-switch>`);
+    await expect(fpInternals(el).ariaInvalid).to.equal('false');
+    await expect(el.matches(':state(user-invalid)')).to.equal(false);
+    el.error = 'Something is wrong';
+    await el.updateComplete;
+    await expect(fpInternals(el).ariaInvalid).to.equal('true');
+    await expect(el.matches(':state(user-invalid)')).to.equal(true);
+  });
+
+  it('The error is shown with its icon, and hidden without one', async () => {
+    const el = await fixture<GsSwitch>(html`<gs-switch label="Alerts"></gs-switch>`);
+    const error = el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!;
+    await expect(error.hidden).to.equal(true);
+    el.error = 'Something is wrong';
+    await el.updateComplete;
+    await expect([error.hidden, error.textContent?.trim()]).to.deep.equal([
+      false,
+      'Something is wrong',
+    ]);
+    await expect(error.querySelector('[part="error-icon"]')?.getAttribute('aria-hidden')).to.equal(
+      'true',
+    );
+  });
+
+  it('axe: with a hint and an error', async () => {
+    const el = await fixture<GsSwitch>(
+      html`<gs-switch label="Alerts" hint="Help text" error="Something is wrong"></gs-switch>`,
+    );
+    await expect(el).to.be.accessible();
+  });
+
+  it('Read-only: aria-readonly on the role element; none while disabled (decision G)', async () => {
+    const el = await fixture<GsSwitch>(html`<gs-switch label="Alerts" readonly></gs-switch>`);
+    await expect(fpInternals(el).ariaReadOnly).to.equal('true');
+    el.disabled = true;
+    await el.updateComplete;
+    await expect(fpInternals(el).ariaReadOnly === null).to.equal(true);
+    el.disabled = false;
+    el.readOnly = false;
+    await el.updateComplete;
+    await expect(fpInternals(el).ariaReadOnly === null).to.equal(true);
+  });
+
+  it('axe: read-only, with a hint', async () => {
+    const el = await fixture<GsSwitch>(
+      html`<gs-switch label="Alerts" hint="Set by your plan." readonly></gs-switch>`,
+    );
+    await expect(el).to.be.accessible();
+  });
+});
+
+describe('gs-switch field parity: name and host attributes', () => {
+  it('Name: the label part alone, through internals; the hint stays out of it (decision C)', async () => {
+    const el = await fixture<GsSwitch>(
+      html`<gs-switch
+        label="Alerts"
+        hint="Sent when an order ships."
+        error="Required"
+      ></gs-switch>`,
+    );
+    await expect(fpTexts(fpInternals(el).ariaLabelledByElements)).to.equal(fpRefs('Alerts'));
+    await expect(
+      fpInternals(el).ariaLabelledByElements?.[0]?.getAttribute('part') ?? null,
+    ).to.equal(fpShadowRefsHidden ? null : 'label');
+  });
+
+  it('Writes no aria-* attribute on the host (CLAUDE.md 3.3)', async () => {
+    const el = await fixture<GsSwitch>(
+      html`<gs-switch label="Alerts" hint="Help" error="Required" readonly></gs-switch>`,
+    );
+    await expect(
+      el.getAttributeNames().filter((n) => n.startsWith('aria-') || n === 'role'),
+    ).to.deep.equal([]);
+  });
+
+  it('A click on the hint toggles the switch (decision C)', async () => {
+    const el = await fixture<GsSwitch>(html`<gs-switch label="Alerts" hint="Help"></gs-switch>`);
+    el.shadowRoot!.querySelector<HTMLElement>('[part="hint"]')!.click();
+    await el.updateComplete;
+    await expect(el.checked).to.equal(true);
+  });
+});
+
+// Field parity (field-parity.spec.md), Stage 5: read-only keys and clicks.
+const fpCount = (el: HTMLElement, names: string[]): (() => string) => {
+  const seen: string[] = [];
+  for (const name of names) el.addEventListener(name, () => seen.push(name));
+  return () => seen.join();
+};
+const fpTabParity = async (make: (readOnly: boolean) => TemplateResult): Promise<string[]> => {
+  const results: string[] = [];
+  for (const readOnly of [false, true]) {
+    const wrap = await fixture<HTMLElement>(
+      html`<div><input aria-label="Before" />${make(readOnly)}</div>`,
+    );
+    wrap.querySelector('input')!.focus();
+    await sendKeys({ press: 'Tab' });
+    const active = document.activeElement;
+    results.push(active === wrap.querySelector('input') ? 'before' : (active?.localName ?? 'none'));
+    wrap.remove();
+  }
+  return results;
+};
+
+describe('gs-switch field parity: read-only keys and clicks', () => {
+  for (const key of ['Space', 'Enter']) {
+    it(`${key}: nothing, and its default is still canceled`, async () => {
+      const el = await fixture<GsSwitch>(html`<gs-switch label="Alerts" readonly></gs-switch>`);
+      const events = fpCount(el, ['input', 'change']);
+      let prevented = false;
+      el.addEventListener('keydown', (e) => queueMicrotask(() => (prevented = e.defaultPrevented)));
+      el.focus();
+      await sendKeys({ press: key });
+      await el.updateComplete;
+      await expect([el.checked, events(), prevented]).to.deep.equal([false, '', true]);
+    });
+  }
+
+  it('Clicks on the host and the hint change nothing', async () => {
+    const el = await fixture<GsSwitch>(
+      html`<gs-switch label="Alerts" hint="Set by admin." readonly checked></gs-switch>`,
+    );
+    const events = fpCount(el, ['input', 'change']);
+    el.click();
+    el.shadowRoot!.querySelector<HTMLElement>('[part="hint"]')!.click();
+    await el.updateComplete;
+    await expect([el.checked, events()]).to.deep.equal([true, '']);
+  });
+
+  it('Tab, Shift + Tab: a read-only switch is a Tab stop exactly as an editable one', async () => {
+    const [editable, ro] = await fpTabParity(
+      (r) => html`<gs-switch label="Alerts" ?readonly=${r}></gs-switch>`,
+    );
+    await expect(ro).to.equal(editable);
+  });
+});
+
+describe('gs-switch field parity: styling', () => {
+  before(async () => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/src/tokens/tokens.css';
+    const loaded = new Promise((r) => link.addEventListener('load', r));
+    document.head.append(link);
+    await loaded;
+    const still = document.createElement('style');
+    still.textContent =
+      ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+    document.head.append(still);
+  });
+
+  afterEach(async () => {
+    await emulateMedia({ forcedColors: 'none' }).catch(() => undefined);
+    await sendMouse({ type: 'move', position: [0, 0] });
+  });
+
+  const INNER = '';
+  /** Renders the control inside a box with the given theme and direction; returns the control. */
+  const make = async (attrs: string, theme = 'light', dir = 'ltr', inner = INNER) => {
+    const box = await fixture<HTMLElement>(
+      `<div data-gs-theme="${theme}" dir="${dir}" style="background: var(--gs-color-surface)"><gs-switch label="Field" ${attrs}>${inner}</gs-switch></div>`,
+    );
+    const el = box.querySelector<GsSwitch>('gs-switch')!;
+    await el.updateComplete;
+    return el;
+  };
+  const partOf = (el: Element, p: string) =>
+    el.shadowRoot!.querySelector<HTMLElement>(`[part="${p}"]`)!;
+  const cs = (e: Element) => getComputedStyle(e);
+  /** A color value resolved where `el` is, so theme tokens apply. */
+  const resolve = (el: Element, value: string) => {
+    const probe = document.createElement('span');
+    probe.style.color = value;
+    el.parentElement!.append(probe);
+    const out = cs(probe).color;
+    probe.remove();
+    return out;
+  };
+  const lum = (color: string) => {
+    const [r, g, b] = (color.match(/[\d.]+/g) ?? []).slice(0, 3).map((v) => {
+      const x = Number(v) / 255;
+      return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const showError = async (el: GsSwitch) => {
+    (el as unknown as { checkValidity(): boolean }).checkValidity();
+    await el.updateComplete;
+  };
+
+  for (const theme of ['light', 'dark']) {
+    it(`hint: subtle text at 4.5:1 or more on the surface (${theme})`, async () => {
+      const el = await make('hint="Help text"', theme);
+      const hint = partOf(el, 'hint');
+      await expect(cs(hint).color).to.equal(resolve(el, 'var(--gs-color-text-subtle)'));
+      await expect(
+        contrast(cs(hint).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+      ).to.equal(true);
+    });
+  }
+
+  it("hint: the page's type size, not smaller (visual spec, open item 3)", async () => {
+    const el = await make('hint="Help text"');
+    await expect(cs(partOf(el, 'hint')).fontSize).to.equal(cs(el.parentElement!).fontSize);
+  });
+
+  it('hint: --gs-switch-hint-fg themes it; disabled uses the disabled text color', async () => {
+    const el = await make('hint="Help text" style="--gs-switch-hint-fg: rgb(1, 2, 3)"');
+    await expect(cs(partOf(el, 'hint')).color).to.equal('rgb(1, 2, 3)');
+    const off = await make('hint="Help text" disabled');
+    await expect(cs(partOf(off, 'hint')).color).to.equal(
+      resolve(off, 'var(--gs-color-disabled-fg)'),
+    );
+  });
+
+  for (const theme of ['light', 'dark']) {
+    it(`error: danger text with a 16px icon on its first line, 4.5:1 or more (${theme})`, async () => {
+      const el = await make('error="Wrong"', theme);
+      const error = partOf(el, 'error');
+      await expect(cs(error).display).to.equal('flex');
+      await expect(cs(error).color).to.equal(resolve(el, 'var(--gs-color-danger-icon)'));
+      await expect(
+        contrast(cs(error).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+      ).to.equal(true);
+      const icon = partOf(el, 'error-icon').querySelector('svg')!;
+      await expect(Math.round(icon.getBoundingClientRect().width)).to.equal(16);
+      await expect(icon.getBoundingClientRect().top >= error.getBoundingClientRect().top).to.equal(
+        true,
+      );
+    });
+  }
+
+  it('error: hidden while there is none; --gs-switch-error-fg themes it', async () => {
+    const none = await make('');
+    await expect(cs(partOf(none, 'error')).display).to.equal('none');
+    const el = await make('error="Wrong" style="--gs-switch-error-fg: rgb(1, 2, 3)"');
+    await expect(cs(partOf(el, 'error')).color).to.equal('rgb(1, 2, 3)');
+  });
+
+  it('error: the icon comes first in reading order, at inline-start in right-to-left too', async () => {
+    const el = await make('error="Wrong"', 'light', 'rtl');
+    const icon = partOf(el, 'error-icon').getBoundingClientRect();
+    const text =
+      partOf(el, 'error').querySelector('[data-text]')?.getBoundingClientRect() ??
+      partOf(el, 'error').lastElementChild!.getBoundingClientRect();
+    await expect(icon.left > text.left).to.equal(true);
+  });
+
+  it('forced colors: the hint and error are CanvasText', async () => {
+    await emulateMedia({ forcedColors: 'active' });
+    const el = await make('hint="Help" error="Wrong"');
+    await expect(cs(partOf(el, 'error')).color).to.equal(resolve(el, 'CanvasText'));
+    await expect(cs(partOf(el, 'hint')).color).to.equal(resolve(el, 'CanvasText'));
+  });
+
+  it('narrow: a long hint and error wrap inside a 200px container; nothing overflows', async () => {
+    const long = 'A long message that has to wrap over several lines in a narrow column';
+    const el = await make(`hint="${long}" error="${long}"`);
+    el.parentElement!.style.inlineSize = '200px';
+    await frames();
+    for (const p of ['hint', 'error']) {
+      const r = partOf(el, p).getBoundingClientRect();
+      await expect(r.right <= el.parentElement!.getBoundingClientRect().right + 0.5).to.equal(true);
+      await expect(r.height > 30).to.equal(true);
+    }
+  });
+
+  for (const theme of ['light', 'dark']) {
+    it(`user-invalid: a danger edge on [part="track"], 3:1 or more (${theme})`, async () => {
+      const el = await make('error="Wrong"', theme);
+      const plain = cs(partOf(await make('', theme), 'track')).borderTopColor;
+      await showError(el);
+      const edge = cs(partOf(el, 'track')).borderTopColor;
+      await expect([el.matches(':state(user-invalid)'), edge !== plain]).to.deep.equal([
+        true,
+        true,
+      ]);
+      await expect(edge).to.equal(resolve(el, 'var(--gs-color-danger-border)'));
+      await expect(contrast(edge, resolve(el, 'var(--gs-color-surface)')) >= 3).to.equal(true);
+    });
+  }
+
+  it('user-invalid: --gs-switch-border-color-invalid themes the edge; CanvasText in forced colors', async () => {
+    const el = await make('error="Wrong" style="--gs-switch-border-color-invalid: rgb(1, 2, 3)"');
+    await showError(el);
+    await expect(cs(partOf(el, 'track')).borderTopColor).to.equal('rgb(1, 2, 3)');
+    await emulateMedia({ forcedColors: 'active' });
+    const fc = await make('error="Wrong"');
+    await showError(fc);
+    await expect(cs(partOf(fc, 'track')).borderTopColor).to.equal(resolve(fc, 'CanvasText'));
+  });
+
+  for (const theme of ['light', 'dark']) {
+    it(`read-only: a raised fill on [part="track"] with a 3:1 edge (${theme})`, async () => {
+      const el = await make('readonly', theme);
+      const fill = partOf(el, 'track');
+      await expect(cs(fill).backgroundColor).to.equal(
+        resolve(el, 'var(--gs-color-surface-raised)'),
+      );
+      await expect(contrast(cs(fill).borderTopColor, cs(fill).backgroundColor) >= 3).to.equal(true);
+    });
+  }
+
+  it('read-only: --gs-switch-bg-readonly themes it; Canvas in forced colors', async () => {
+    const el = await make('readonly style="--gs-switch-bg-readonly: rgb(1, 2, 3)"');
+    await expect(cs(partOf(el, 'track')).backgroundColor).to.equal('rgb(1, 2, 3)');
+    await emulateMedia({ forcedColors: 'active' });
+    const fc = await make('readonly');
+    await expect(cs(partOf(fc, 'track')).backgroundColor).to.equal(resolve(fc, 'Canvas'));
+  });
+
+  it('read-only: disabled wins, so it looks exactly as a disabled control', async () => {
+    const both = await make('readonly disabled');
+    const off = await make('disabled');
+    await expect(cs(partOf(both, 'track')).backgroundColor).to.equal(
+      cs(partOf(off, 'track')).backgroundColor,
+    );
+    await expect(cs(partOf(both, 'track')).borderTopColor).to.equal(
+      cs(partOf(off, 'track')).borderTopColor,
+    );
+  });
+
+  it('read-only: no hover change, and the default cursor', async () => {
+    const el = await make('readonly');
+    const fill = partOf(el, 'track');
+    const before = [cs(fill).backgroundColor, cs(fill).borderTopColor].join();
+    const r = fill.getBoundingClientRect();
+    await sendMouse({
+      type: 'move',
+      position: [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)],
+    });
+    await frames();
+    await expect([cs(fill).backgroundColor, cs(fill).borderTopColor].join()).to.equal(before);
+    await expect(cs(fill).cursor).to.equal('default');
+  });
+
+  for (const theme of ['light', 'dark']) {
+    it(`read-only checked: a neutral fill and a surface mark, 3:1 or more (${theme}; open item 1)`, async () => {
+      const el = await make('readonly checked', theme, 'ltr', INNER);
+      const fill = cs(partOf(el, 'track')).backgroundColor;
+      await expect(fill).to.equal(resolve(el, 'var(--gs-color-text-subtle)'));
+      const mark = cs(partOf(el, 'thumb')).backgroundColor;
+      await expect(mark).to.equal(resolve(el, 'var(--gs-color-surface)'));
+      await expect(contrast(mark, fill) >= 3).to.equal(true);
+      await expect(contrast(fill, resolve(el, 'var(--gs-color-surface)')) >= 3).to.equal(true);
+    });
+  }
+
+  it('read-only checked: --gs-switch-bg-checked-readonly themes it', async () => {
+    const el = await make(
+      'readonly checked style="--gs-switch-bg-checked-readonly: rgb(1, 2, 3)"',
+      'light',
+      'ltr',
+      INNER,
+    );
+    await expect(cs(partOf(el, 'track')).backgroundColor).to.equal('rgb(1, 2, 3)');
+  });
+
+  for (const dir of ['ltr', 'rtl']) {
+    it(`layout: the hint and error line up with the label text, under it (${dir})`, async () => {
+      const el = await make('hint="Help" error="Wrong"', 'light', dir);
+      const [label, hint, error] = ['label', 'hint', 'error'].map((p) =>
+        partOf(el, p).getBoundingClientRect(),
+      );
+      const start = (r: DOMRect) => Math.round(dir === 'ltr' ? r.left : r.right);
+      await expect([start(hint), start(error)]).to.deep.equal([start(label), start(label)]);
+      await expect(hint.top >= label.bottom - 0.5 && error.top >= hint.bottom - 0.5).to.equal(true);
+    });
+  }
+});
+
+// Field parity (field-parity.spec.md), Stage 7: forms, events, the tooltip, and axe in every state.
+describe('gs-switch field parity: forms, events, and every state', () => {
+  const internalsOf = (el: Element): ElementInternals =>
+    (el as unknown as { internals: ElementInternals }).internals;
+  const inForm = async (attrs: string, inner = '', theme = 'light') => {
+    const form = await fixture<HTMLFormElement>(
+      `<form data-gs-theme="${theme}" style="background: var(--gs-color-surface); color: var(--gs-color-text)"><gs-switch label="Field" ${attrs}>${inner}</gs-switch></form>`,
+    );
+    const el = form.querySelector<GsSwitch>('gs-switch')!;
+    await el.updateComplete;
+    return { form, el };
+  };
+  const errorText = (el: GsSwitch) =>
+    el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!.hidden
+      ? ''
+      : el.shadowRoot!.querySelector('[part="error"]')!.textContent.trim();
+
+  it('custom validity: shown after a failed check; a form reset hides it and clears invalid', async () => {
+    const { form, el } = await inForm('');
+    el.setCustomValidity('Not allowed');
+    await el.updateComplete;
+    await expect(errorText(el)).to.equal('');
+    await expect(form.checkValidity()).to.equal(false);
+    await el.updateComplete;
+    await expect([
+      errorText(el),
+      el.matches(':state(user-invalid)'),
+      internalsOf(el).ariaInvalid,
+    ]).to.deep.equal(['Not allowed', true, 'true']);
+    form.reset();
+    await el.updateComplete;
+    await expect([
+      errorText(el),
+      el.matches(':state(user-invalid)'),
+      internalsOf(el).ariaInvalid,
+    ]).to.deep.equal(['', false, 'false']);
+  });
+
+  it("an error from the attribute wins over the browser's message and stays after a reset", async () => {
+    const { form, el } = await inForm('error="From the page"');
+    el.setCustomValidity('Not allowed');
+    form.checkValidity();
+    await el.updateComplete;
+    await expect(errorText(el)).to.equal('From the page');
+    form.reset();
+    await el.updateComplete;
+    await expect(errorText(el)).to.equal('From the page');
+  });
+
+  it('code changes to hint, error, and readonly fire no events', async () => {
+    const { el } = await inForm('');
+    const seen: string[] = [];
+    for (const name of ['input', 'change', 'invalid'])
+      el.addEventListener(name, () => seen.push(name));
+    el.hint = 'Help';
+    el.error = 'Wrong';
+    el.readOnly = true;
+    await el.updateComplete;
+    el.error = '';
+    await el.updateComplete;
+    await expect(seen.join()).to.equal('');
+  });
+
+  it('read-only: the value is still submitted (decision G)', async () => {
+    const { form } = await inForm('name="n" readonly checked', '');
+    await expect(new FormData(form).get('n')).to.equal('on');
+  });
+
+  it('read-only: barred from validation, so required with no value is valid; editable, it is not', async () => {
+    const { form, el } = await inForm('name="n" required readonly');
+    let invalid = 0;
+    el.addEventListener('invalid', () => invalid++);
+    await expect([el.checkValidity(), form.checkValidity(), invalid]).to.deep.equal([
+      true,
+      true,
+      0,
+    ]);
+    el.readOnly = false;
+    await el.updateComplete;
+    await expect([el.checkValidity(), invalid]).to.deep.equal([false, 1]);
+  });
+
+  it('axe: read-only with a value, and read-only while disabled', async () => {
+    const { form } = await inForm('readonly hint="Set by admin." checked', '');
+    await expect(form).to.be.accessible();
+    const both = await inForm('readonly disabled hint="Set by admin." checked', '');
+    await expect(both.form).to.be.accessible();
+  });
+
+  it('axe: dark theme with a hint and a shown error', async () => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/src/tokens/tokens.css';
+    const loaded = new Promise((r) => link.addEventListener('load', r));
+    document.head.append(link);
+    await loaded;
+    const { form } = await inForm('hint="Help text" error="Something is wrong"', undefined, 'dark');
+    await expect(form).to.be.accessible();
+    link.remove();
+  });
+});
+
+describe('gs-switch field parity: with a tooltip', () => {
+  it('Description: the hint, then the error, then the tooltip, all in internals; nothing on the host', async () => {
+    await import('../tooltip/tooltip.js');
+    const wrap = await fixture<HTMLElement>(
+      html`<div>
+        <gs-switch id="fp-sw" label="Alerts" hint="Help text" error="Wrong"></gs-switch>
+        <gs-tooltip for="fp-sw">Tip text</gs-tooltip>
+      </div>`,
+    );
+    const el = wrap.querySelector<GsSwitch>('gs-switch')!;
+    const tip = wrap.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>(
+      'gs-tooltip',
+    )!;
+    await el.updateComplete;
+    await tip.updateComplete;
+    // WebKit's getter returns only the tooltip, which is in the document tree (fpRefs).
+    await expect(fpTexts(fpInternals(el).ariaDescribedByElements)).to.equal(
+      fpShadowRefsHidden ? 'Tip text' : 'Help text | Wrong | Tip text',
+    );
+    await expect([
+      el.hasAttribute('aria-describedby'),
+      el.ariaDescribedByElements ?? null,
+    ]).to.deep.equal([false, null]);
+    // Removing the tooltip removes only its entry; a later update keeps the order.
+    tip.remove();
+    el.hint = 'New help';
+    await el.updateComplete;
+    await expect(fpTexts(fpInternals(el).ariaDescribedByElements)).to.equal(
+      fpRefs('New help | Wrong'),
+    );
+  });
+});

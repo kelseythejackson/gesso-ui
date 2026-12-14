@@ -1,5 +1,5 @@
 import { html } from 'lit';
-import { expect, fixture } from '@open-wc/testing';
+import { expect, fixture, waitUntil } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
 import { GsMenubar, GsMenu } from './menubar.js';
 import type { GsMenuItem } from '../menu-button/menu-item.js';
@@ -965,5 +965,78 @@ describe('gs-menubar axe, more states', () => {
     byId<GsMenuItem>('view').disabled = true;
     await frames(1);
     await expect(el.parentElement).to.be.accessible();
+  });
+});
+
+describe('gs-menu motion (2026-12-14)', () => {
+  // What is transitioning on the element right now (after a style read starts it).
+  const moving = (part: Element): string => {
+    void getComputedStyle(part).opacity;
+    return [
+      ...new Set(
+        part
+          .getAnimations()
+          .map((a) => (a as CSSTransition).transitionProperty)
+          .filter((p) => p === 'opacity' || p === 'scale'),
+      ),
+    ]
+      .sort()
+      .join();
+  };
+
+  it('fades and scales in as it opens, and out as it closes where the engine can', async () => {
+    try {
+      const bar = await menubar(EDITOR);
+      const part = bar.querySelector<GsMenu>('#m-view')!;
+      const open = async () => {
+        part.show();
+        await part.updateComplete;
+      };
+      const close = async () => {
+        part.hide();
+        await part.updateComplete;
+      };
+      await open();
+      await expect(moving(part)).to.equal('opacity,scale');
+      // Wait for the settled values: \`animation.finished\` resolved mid-fade in Linux WebKit
+      // (found 2026-12-14 in CI's image).
+      await waitUntil(
+        () => getComputedStyle(part).opacity === '1' && getComputedStyle(part).scale === 'none',
+        'the opening fade never settled',
+        { timeout: 2000 },
+      );
+      await expect([getComputedStyle(part).opacity, getComputedStyle(part).scale]).to.deep.equal([
+        '1',
+        'none',
+      ]);
+      await close();
+      // Closing motion needs \`overlay\` transitions (Chromium); Firefox and WebKit remove the
+      // last overlay at once (CLAUDE.md section 5, Toast). A change there is noticed here.
+      await expect(moving(part)).to.equal(CSS.supports('overlay', 'auto') ? 'opacity,scale' : '');
+    } finally {
+      /* nothing to restore */
+    }
+  });
+
+  it('reduced motion: nothing moves', async () => {
+    try {
+      await emulateMedia({ reducedMotion: 'reduce' });
+      const bar = await menubar(EDITOR);
+      const part = bar.querySelector<GsMenu>('#m-view')!;
+      const open = async () => {
+        part.show();
+        await part.updateComplete;
+      };
+      const close = async () => {
+        part.hide();
+        await part.updateComplete;
+      };
+      await open();
+      await expect(moving(part)).to.equal('');
+      await expect(getComputedStyle(part).opacity).to.equal('1');
+      await close();
+    } finally {
+      await emulateMedia({ reducedMotion: 'no-preference' });
+    }
   });
 });

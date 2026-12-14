@@ -69,7 +69,7 @@ The names are stable. Color roles have a light and a dark value (section 2, "Dar
 | Type           | `--gs-font-weight-normal`, `--gs-font-weight-medium` (buttons, field labels, tabs), `--gs-font-weight-strong`; components inherit the page font. For utilities and prose: `--gs-font-size-{xs,sm,md,lg,xl,2xl,3xl}`, `--gs-line-height-{tight,normal,loose}`, `--gs-letter-spacing-{tight,normal,wide}`, `--gs-measure`, `--gs-font-family-code`                                                                                                                                                                                                                                                                        |
 | Type roles     | `--gs-type-<role>-{font-size,line-height,font-weight,letter-spacing}` for `display-{lg,md}`, `headline-{lg,md,sm}`, `title-{md,sm}`, `body-{lg,md,sm}`, `label-{md,sm}`, `caption` (section 8). Display and headline sizes are fluid                                                                                                                                                                                                                                                                                                                                                                                    |
 | Links          | `--gs-color-link`, `--gs-color-link-visited` (prose links, underlined)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| Motion         | `--gs-motion-duration-short`, `--gs-motion-duration-medium`, `--gs-motion-easing`, `--gs-motion-duration-loop` (section 5)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Motion         | `--gs-motion-duration-short`, `--gs-motion-duration-medium`, `--gs-motion-easing`, `--gs-motion-overlay-scale`, `--gs-motion-duration-loop` (section 5)                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Elevation      | `--gs-shadow-raised` (popups, dialogs); `--gs-shadow-control` and `--gs-shadow-control-pressed` (keys: buttons and a selected tab, the edge collapsing while pressed); `--gs-popup-max-inline-size`, `--gs-popup-max-block-size`                                                                                                                                                                                                                                                                                                                                                                                        |
 | Borders        | `--gs-border-width`: default width for control borders, including transparent borders that only become visible in forced colors (section 6); `--gs-border-width-strong` (2px) for a boundary drawn on one side only (an underlined field)                                                                                                                                                                                                                                                                                                                                                                               |
 | Target size    | `--gs-target-size-min`: minimum inline and block size of any pointer target, 24×24 CSS px (WCAG 2.2 SC 2.5.8, CLAUDE.md 3.6); `--gs-size-control-min`: minimum block size of buttons, text fields, and select and combobox triggers, 40px; see "Target size" below                                                                                                                                                                                                                                                                                                                                                      |
@@ -294,8 +294,17 @@ Motion in Gesso answers a user action (a toggle, a hover); nothing moves on its 
 two exceptions below.
 
 - Durations live in tokens set in `tokens.css`, so one media query covers every component.
-  Components read them directly (no component duration tokens) and list the animated
-  properties in `transition-property` with a single `transition-duration`.
+  Components read them directly, or through a component duration token that falls back to them
+  (an overlay's, below, or Drawer's), and list the animated properties in `transition-property`
+  with a single `transition-duration`.
+- **Overlays fade and scale** as they appear and go: Tooltip, Popover, Select's and Combobox's
+  lists, Menu Button's and Menubar's menus (`--gs-motion-duration-short`), and Dialog, Alert
+  Dialog, and Command Palette (`--gs-motion-duration-medium`, with the backdrop fading too).
+  They grow from `--gs-motion-overlay-scale` (0.96; 1 under reduced motion) as they fade in, and
+  shrink back as they fade out. Each has a `--gs-<component>-motion-duration` token. The closing
+  fade needs `overlay` and `display` transitions: Chromium runs it, WebKit for all but the last
+  overlay, Firefox not at all (the overlay goes at once). Drawer slides instead, and Toast keeps
+  its own motion.
 
 ```css
 /* src/tokens/tokens.css */
@@ -303,11 +312,13 @@ two exceptions below.
   --gs-motion-duration-short: var(--gs-scale-duration-120); /* colors */
   --gs-motion-duration-medium: var(--gs-scale-duration-200); /* movement, drawing */
   --gs-motion-easing: var(--gs-scale-easing-out);
+  --gs-motion-overlay-scale: var(--gs-scale-zoom-96); /* overlays grow from this */
 }
 @media (prefers-reduced-motion: reduce) {
   :root {
     --gs-motion-duration-short: var(--gs-scale-duration-0);
     --gs-motion-duration-medium: var(--gs-scale-duration-0);
+    --gs-motion-overlay-scale: var(--gs-scale-zoom-100);
   }
 }
 ```

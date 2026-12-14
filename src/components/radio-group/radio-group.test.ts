@@ -1,4 +1,4 @@
-import { html } from 'lit';
+import { html, type TemplateResult } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
 import { GsRadioGroup, GsRadio } from './radio-group.js';
@@ -37,6 +37,14 @@ function nameText(node: Node): string {
 
 /** The text an IDREF attribute on a shadow element resolves to. */
 function refText(element: Element, attribute: string): string {
+  // The group's description is by element reflection (field-parity.spec.md, Stage 7); the
+  // getter also resolves the radios' ID references.
+  if (attribute === 'aria-describedby') {
+    return (element.ariaDescribedByElements ?? [])
+      .map((e) => nameText(e).replace(/\s+/g, ' ').trim())
+      .filter(Boolean)
+      .join(' ');
+  }
   const root = element.getRootNode() as ShadowRoot;
   return (element.getAttribute(attribute) ?? '')
     .split(/\s+/)
@@ -1268,5 +1276,600 @@ describe('gs-radio-group axe, more variants', () => {
     const el = await group(SIZES);
     await press(el, 'Small', ['ArrowDown']);
     await expect(el.parentElement).to.be.accessible();
+  });
+});
+
+// Field parity (field-parity.spec.md), Stage 3: the shared field API is present. Behavior is
+// tested from Stage 4 on.
+describe('gs-radio-group field parity: API', () => {
+  it('has hint, error, and readonly, with their defaults', async () => {
+    const el = await fixture<GsRadioGroup>(html`<gs-radio-group></gs-radio-group>`);
+    await expect(el.hint === undefined).to.equal(true);
+    await expect(el.error).to.equal('');
+    await expect(el.readOnly).to.equal(false);
+    await expect(el.hasAttribute('error')).to.equal(false);
+  });
+
+  it('reads them from attributes; error and readonly reflect, hint does not', async () => {
+    const el = await fixture<GsRadioGroup>(
+      html`<gs-radio-group hint="Help" error="Wrong" readonly></gs-radio-group>`,
+    );
+    await expect(el.hint).to.equal('Help');
+    await expect(el.error).to.equal('Wrong');
+    await expect(el.readOnly).to.equal(true);
+    el.hint = 'Other';
+    el.error = '';
+    el.readOnly = false;
+    await el.updateComplete;
+    await expect(el.getAttribute('hint')).to.equal('Help');
+    await expect(el.hasAttribute('error')).to.equal(false);
+    await expect(el.hasAttribute('readonly')).to.equal(false);
+  });
+});
+
+// Field parity (field-parity.spec.md), Stage 4: name, description, invalid, and read-only.
+const fpFlat = (node: Node): string => {
+  if (node instanceof HTMLSlotElement) {
+    const assigned = node.assignedNodes();
+    return (assigned.length ? assigned : [...node.childNodes]).map(fpFlat).join('');
+  }
+  if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
+  return [...node.childNodes].map(fpFlat).join('');
+};
+
+describe('gs-radio-group field parity: semantics', () => {
+  it('Description: the hint, then the error; nothing without them', async () => {
+    const el = await fixture<GsRadioGroup>(
+      html`<gs-radio-group label="Plan"
+        ><gs-radio value="a">A</gs-radio><gs-radio value="b">B</gs-radio></gs-radio-group
+      >`,
+    );
+    const t = el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
+    await expect(
+      (t.ariaDescribedByElements ?? [])
+        .map((e) => fpFlat(e).replace(/\s+/g, ' ').trim())
+        .join(' | '),
+    ).to.equal('');
+    el.hint = 'Help text';
+    await el.updateComplete;
+    await expect(
+      (t.ariaDescribedByElements ?? [])
+        .map((e) => fpFlat(e).replace(/\s+/g, ' ').trim())
+        .join(' | '),
+    ).to.equal('Help text');
+    el.error = 'Something is wrong';
+    await el.updateComplete;
+    await expect(
+      (t.ariaDescribedByElements ?? [])
+        .map((e) => fpFlat(e).replace(/\s+/g, ' ').trim())
+        .join(' | '),
+    ).to.equal('Help text | Something is wrong');
+  });
+
+  it('The hint slot wins over the attribute and describes the control', async () => {
+    const el = await fixture<GsRadioGroup>(
+      html`<gs-radio-group label="Plan" hint="Plain"
+        ><gs-radio value="a">A</gs-radio><gs-radio value="b">B</gs-radio
+        ><span slot="hint">Rich <a href="#x">hint</a></span></gs-radio-group
+      >`,
+    );
+    const t = el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
+    await expect(
+      (t.ariaDescribedByElements ?? [])
+        .map((e) => fpFlat(e).replace(/\s+/g, ' ').trim())
+        .join(' | '),
+    ).to.equal('Rich hint');
+  });
+
+  it('Invalid: false until there is an error, then true; the user-invalid state follows', async () => {
+    const el = await fixture<GsRadioGroup>(
+      html`<gs-radio-group label="Plan"
+        ><gs-radio value="a">A</gs-radio><gs-radio value="b">B</gs-radio></gs-radio-group
+      >`,
+    );
+    const t = el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
+    await expect(t.getAttribute('aria-invalid')).to.equal('false');
+    await expect(el.matches(':state(user-invalid)')).to.equal(false);
+    el.error = 'Something is wrong';
+    await el.updateComplete;
+    await expect(t.getAttribute('aria-invalid')).to.equal('true');
+    await expect(el.matches(':state(user-invalid)')).to.equal(true);
+  });
+
+  it('The error is shown with its icon, and hidden without one', async () => {
+    const el = await fixture<GsRadioGroup>(
+      html`<gs-radio-group label="Plan"
+        ><gs-radio value="a">A</gs-radio><gs-radio value="b">B</gs-radio></gs-radio-group
+      >`,
+    );
+    const error = el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!;
+    await expect(error.hidden).to.equal(true);
+    el.error = 'Something is wrong';
+    await el.updateComplete;
+    await expect([error.hidden, error.textContent?.trim()]).to.deep.equal([
+      false,
+      'Something is wrong',
+    ]);
+    await expect(error.querySelector('[part="error-icon"]')?.getAttribute('aria-hidden')).to.equal(
+      'true',
+    );
+  });
+
+  it('axe: with a hint and an error', async () => {
+    const el = await fixture<GsRadioGroup>(
+      html`<gs-radio-group label="Plan" hint="Help text" error="Something is wrong"
+        ><gs-radio value="a">A</gs-radio><gs-radio value="b">B</gs-radio></gs-radio-group
+      >`,
+    );
+    await expect(el).to.be.accessible();
+  });
+
+  it('Read-only: aria-readonly on the role element; none while disabled (decision G)', async () => {
+    const el = await fixture<GsRadioGroup>(
+      html`<gs-radio-group label="Plan" readonly
+        ><gs-radio value="a">A</gs-radio><gs-radio value="b">B</gs-radio></gs-radio-group
+      >`,
+    );
+    const t = el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
+    await expect(t.getAttribute('aria-readonly')).to.equal('true');
+    el.disabled = true;
+    await el.updateComplete;
+    await expect(t.getAttribute('aria-readonly') === null).to.equal(true);
+    el.disabled = false;
+    el.readOnly = false;
+    await el.updateComplete;
+    await expect(t.getAttribute('aria-readonly') === null).to.equal(true);
+  });
+
+  it('axe: read-only, with a hint', async () => {
+    const el = await fixture<GsRadioGroup>(
+      html`<gs-radio-group label="Plan" hint="Set by your plan." readonly
+        ><gs-radio value="a">A</gs-radio><gs-radio value="b">B</gs-radio></gs-radio-group
+      >`,
+    );
+    await expect(el).to.be.accessible();
+  });
+});
+
+// Field parity (field-parity.spec.md), Stage 5: read-only keys and clicks.
+const fpCount = (el: HTMLElement, names: string[]): (() => string) => {
+  const seen: string[] = [];
+  for (const name of names) el.addEventListener(name, () => seen.push(name));
+  return () => seen.join();
+};
+const fpTabParity = async (make: (readOnly: boolean) => TemplateResult): Promise<string[]> => {
+  const results: string[] = [];
+  for (const readOnly of [false, true]) {
+    const wrap = await fixture<HTMLElement>(
+      html`<div><input aria-label="Before" />${make(readOnly)}</div>`,
+    );
+    wrap.querySelector('input')!.focus();
+    await sendKeys({ press: 'Tab' });
+    const active = document.activeElement;
+    results.push(active === wrap.querySelector('input') ? 'before' : (active?.localName ?? 'none'));
+    wrap.remove();
+  }
+  return results;
+};
+
+describe('gs-radio-group field parity: read-only keys and clicks', () => {
+  const make = () =>
+    fixture<GsRadioGroup>(
+      html`<gs-radio-group label="Plan" readonly>
+        <gs-radio value="a" checked>Solo</gs-radio>
+        <gs-radio value="b">Team</gs-radio>
+        <gs-radio value="c">Company</gs-radio>
+      </gs-radio-group>`,
+    );
+  const focused = (el: GsRadioGroup) =>
+    controls(el).indexOf(el.shadowRoot!.activeElement as HTMLInputElement);
+  const checked = (el: GsRadioGroup) =>
+    controls(el)
+      .map((c) => c.checked)
+      .join();
+
+  for (const [key, index] of [
+    ['ArrowDown', 1],
+    ['ArrowRight', 1],
+    ['ArrowUp', 2],
+    ['ArrowLeft', 2],
+  ] as const) {
+    it(`${key}: moves focus to the next radio without checking it`, async () => {
+      const el = await make();
+      const events = fpCount(el, ['input', 'change']);
+      el.focus();
+      await sendKeys({ press: key });
+      await el.updateComplete;
+      await expect([focused(el), el.value, checked(el), events()]).to.deep.equal([
+        index,
+        'a',
+        'true,false,false',
+        '',
+      ]);
+    });
+  }
+
+  it('Space: nothing on a radio that is not checked', async () => {
+    const el = await make();
+    const events = fpCount(el, ['input', 'change']);
+    el.focus();
+    await sendKeys({ press: 'ArrowDown' });
+    await sendKeys({ press: 'Space' });
+    await el.updateComplete;
+    await expect([el.value, checked(el), events()]).to.deep.equal(['a', 'true,false,false', '']);
+  });
+
+  it('Modified arrows check nothing (WebKit moves and checks with them natively)', async () => {
+    const el = await make();
+    el.focus();
+    await sendKeys({ press: 'Control+ArrowDown' });
+    await sendKeys({ press: 'Alt+ArrowDown' });
+    await el.updateComplete;
+    await expect([el.value, checked(el)]).to.deep.equal(['a', 'true,false,false']);
+  });
+
+  it('Clicks on a radio and on its label check nothing', async () => {
+    const el = await make();
+    const events = fpCount(el, ['input', 'change']);
+    controls(el)[1].click();
+    el.querySelectorAll<HTMLElement>('gs-radio')[2].click();
+    await el.updateComplete;
+    await expect([el.value, checked(el), events()]).to.deep.equal(['a', 'true,false,false', '']);
+  });
+
+  it('Tab, Shift + Tab: a read-only group is a Tab stop exactly as an editable one', async () => {
+    const [editable, ro] = await fpTabParity(
+      (r) =>
+        html`<gs-radio-group label="Plan" ?readonly=${r}
+          ><gs-radio value="a">A</gs-radio></gs-radio-group
+        >`,
+    );
+    await expect(ro).to.equal(editable);
+  });
+});
+
+describe('gs-radio-group field parity: styling', () => {
+  before(async () => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/src/tokens/tokens.css';
+    const loaded = new Promise((r) => link.addEventListener('load', r));
+    document.head.append(link);
+    await loaded;
+    const still = document.createElement('style');
+    still.textContent =
+      ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+    document.head.append(still);
+  });
+
+  afterEach(async () => {
+    await emulateMedia({ forcedColors: 'none' }).catch(() => undefined);
+    await sendMouse({ type: 'move', position: [0, 0] });
+  });
+
+  const INNER = '<gs-radio value="a">Solo</gs-radio><gs-radio value="b">Team</gs-radio>';
+  /** Renders the control inside a box with the given theme and direction; returns the control. */
+  const make = async (attrs: string, theme = 'light', dir = 'ltr', inner = INNER) => {
+    const box = await fixture<HTMLElement>(
+      `<div data-gs-theme="${theme}" dir="${dir}" style="background: var(--gs-color-surface)"><gs-radio-group label="Field" ${attrs}>${inner}</gs-radio-group></div>`,
+    );
+    const el = box.querySelector<GsRadioGroup>('gs-radio-group')!;
+    await el.updateComplete;
+    return el;
+  };
+  const partOf = (el: Element, p: string) =>
+    el.shadowRoot!.querySelector<HTMLElement>(`[part="${p}"]`)!;
+  const cs = (e: Element) => getComputedStyle(e);
+  /** A color value resolved where `el` is, so theme tokens apply. */
+  const resolve = (el: Element, value: string) => {
+    const probe = document.createElement('span');
+    probe.style.color = value;
+    el.parentElement!.append(probe);
+    const out = cs(probe).color;
+    probe.remove();
+    return out;
+  };
+  const lum = (color: string) => {
+    const [r, g, b] = (color.match(/[\d.]+/g) ?? []).slice(0, 3).map((v) => {
+      const x = Number(v) / 255;
+      return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+  for (const theme of ['light', 'dark']) {
+    it(`error: danger text with its icon on the first line, 4.5:1 or more (${theme})`, async () => {
+      const el = await make('error="Wrong"', theme);
+      const error = partOf(el, 'error');
+      await expect(cs(error).display).to.equal('flex');
+      await expect(cs(error).color).to.equal(resolve(el, 'var(--gs-color-danger-icon)'));
+      await expect(
+        contrast(cs(error).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+      ).to.equal(true);
+      const icon = partOf(el, 'error-icon').querySelector('svg')!;
+      // Radio Group's icon is sized as its radios, as before this amendment (visual spec, 3).
+      await expect(Math.round(icon.getBoundingClientRect().width)).to.equal(18);
+      await expect(icon.getBoundingClientRect().top >= error.getBoundingClientRect().top).to.equal(
+        true,
+      );
+    });
+  }
+
+  it('error: hidden while there is none; --gs-radio-group-error-fg themes it', async () => {
+    const none = await make('');
+    await expect(cs(partOf(none, 'error')).display).to.equal('none');
+    const el = await make('error="Wrong" style="--gs-radio-group-error-fg: rgb(1, 2, 3)"');
+    await expect(cs(partOf(el, 'error')).color).to.equal('rgb(1, 2, 3)');
+  });
+
+  it('error: the icon comes first in reading order, at inline-start in right-to-left too', async () => {
+    const el = await make('error="Wrong"', 'light', 'rtl');
+    const icon = partOf(el, 'error-icon').getBoundingClientRect();
+    const text =
+      partOf(el, 'error').querySelector('[data-text]')?.getBoundingClientRect() ??
+      partOf(el, 'error').lastElementChild!.getBoundingClientRect();
+    await expect(icon.left > text.left).to.equal(true);
+  });
+
+  it('forced colors: the hint and error are CanvasText', async () => {
+    await emulateMedia({ forcedColors: 'active' });
+    const el = await make('hint="Help" error="Wrong"');
+    await expect(cs(partOf(el, 'error')).color).to.equal(resolve(el, 'CanvasText'));
+    await expect(cs(partOf(el, 'hint')).color).to.equal(resolve(el, 'CanvasText'));
+  });
+
+  it('narrow: a long hint and error wrap inside a 200px container; nothing overflows', async () => {
+    const long = 'A long message that has to wrap over several lines in a narrow column';
+    const el = await make(`hint="${long}" error="${long}"`);
+    el.parentElement!.style.inlineSize = '200px';
+    await frames();
+    for (const p of ['hint', 'error']) {
+      const r = partOf(el, p).getBoundingClientRect();
+      await expect(r.right <= el.parentElement!.getBoundingClientRect().right + 0.5).to.equal(true);
+      await expect(r.height > 30).to.equal(true);
+    }
+  });
+
+  for (const theme of ['light', 'dark']) {
+    it(`read-only: a raised fill on [part="control"] with a 3:1 edge (${theme})`, async () => {
+      const el = await make('readonly', theme);
+      const fill = partOf(el, 'control');
+      await expect(cs(fill).backgroundColor).to.equal(
+        resolve(el, 'var(--gs-color-surface-raised)'),
+      );
+      await expect(contrast(cs(fill).borderTopColor, cs(fill).backgroundColor) >= 3).to.equal(true);
+    });
+  }
+
+  it('read-only: --gs-radio-group-bg-readonly themes it; Canvas in forced colors', async () => {
+    const el = await make('readonly style="--gs-radio-group-bg-readonly: rgb(1, 2, 3)"');
+    await expect(cs(partOf(el, 'control')).backgroundColor).to.equal('rgb(1, 2, 3)');
+    await emulateMedia({ forcedColors: 'active' });
+    const fc = await make('readonly');
+    await expect(cs(partOf(fc, 'control')).backgroundColor).to.equal(resolve(fc, 'Canvas'));
+  });
+
+  it('read-only: disabled wins, so it looks exactly as a disabled control', async () => {
+    const both = await make('readonly disabled');
+    const off = await make('disabled');
+    await expect(cs(partOf(both, 'control')).backgroundColor).to.equal(
+      cs(partOf(off, 'control')).backgroundColor,
+    );
+    await expect(cs(partOf(both, 'control')).borderTopColor).to.equal(
+      cs(partOf(off, 'control')).borderTopColor,
+    );
+  });
+
+  it('read-only: no hover change, and the default cursor', async () => {
+    const el = await make('readonly');
+    const fill = partOf(el, 'control');
+    const before = [cs(fill).backgroundColor, cs(fill).borderTopColor].join();
+    const r = fill.getBoundingClientRect();
+    await sendMouse({
+      type: 'move',
+      position: [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)],
+    });
+    await frames();
+    await expect([cs(fill).backgroundColor, cs(fill).borderTopColor].join()).to.equal(before);
+    await expect(cs(fill).cursor).to.equal('default');
+  });
+
+  for (const theme of ['light', 'dark']) {
+    it(`read-only checked: a neutral fill and a surface mark, 3:1 or more (${theme}; open item 1)`, async () => {
+      const el = await make(
+        'readonly',
+        theme,
+        'ltr',
+        INNER.replace('value="a"', 'value="a" checked'),
+      );
+      const fill = cs(partOf(el, 'control')).backgroundColor;
+      await expect(fill).to.equal(resolve(el, 'var(--gs-color-text-subtle)'));
+      const mark = cs(
+        el.shadowRoot!.querySelector<HTMLElement>('[part="indicator"]')!,
+      ).backgroundColor;
+      await expect(mark).to.equal(resolve(el, 'var(--gs-color-surface)'));
+      await expect(contrast(mark, fill) >= 3).to.equal(true);
+      await expect(contrast(fill, resolve(el, 'var(--gs-color-surface)')) >= 3).to.equal(true);
+    });
+  }
+
+  it('read-only checked: --gs-radio-group-bg-checked-readonly themes it', async () => {
+    const el = await make(
+      'readonly style="--gs-radio-group-bg-checked-readonly: rgb(1, 2, 3)"',
+      'light',
+      'ltr',
+      INNER.replace('value="a"', 'value="a" checked'),
+    );
+    await expect(cs(partOf(el, 'control')).backgroundColor).to.equal('rgb(1, 2, 3)');
+  });
+});
+
+// Field parity (field-parity.spec.md), Stage 7: forms, events, the tooltip, and axe in every state.
+describe('gs-radio-group field parity: forms, events, and every state', () => {
+  const internalsOf = (el: Element): ElementInternals =>
+    (el as unknown as { internals: ElementInternals }).internals;
+  const inForm = async (
+    attrs: string,
+    inner = '<gs-radio value="a">Solo</gs-radio><gs-radio value="b">Team</gs-radio>',
+    theme = 'light',
+  ) => {
+    const form = await fixture<HTMLFormElement>(
+      `<form data-gs-theme="${theme}" style="background: var(--gs-color-surface); color: var(--gs-color-text)"><gs-radio-group label="Field" ${attrs}>${inner}</gs-radio-group></form>`,
+    );
+    const el = form.querySelector<GsRadioGroup>('gs-radio-group')!;
+    await el.updateComplete;
+    return { form, el };
+  };
+  const errorText = (el: GsRadioGroup) =>
+    el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!.hidden
+      ? ''
+      : el.shadowRoot!.querySelector('[part="error"]')!.textContent.trim();
+
+  it('custom validity: shown after a failed check; a form reset hides it and clears invalid', async () => {
+    const { form, el } = await inForm('');
+    el.setCustomValidity('Not allowed');
+    await el.updateComplete;
+    await expect(errorText(el)).to.equal('');
+    await expect(form.checkValidity()).to.equal(false);
+    await el.updateComplete;
+    await expect([
+      errorText(el),
+      el.matches(':state(user-invalid)'),
+      internalsOf(el).ariaInvalid,
+    ]).to.deep.equal(['Not allowed', true, 'true']);
+    form.reset();
+    await el.updateComplete;
+    await expect([
+      errorText(el),
+      el.matches(':state(user-invalid)'),
+      internalsOf(el).ariaInvalid,
+    ]).to.deep.equal(['', false, 'false']);
+  });
+
+  it("an error from the attribute wins over the browser's message and stays after a reset", async () => {
+    const { form, el } = await inForm('error="From the page"');
+    el.setCustomValidity('Not allowed');
+    form.checkValidity();
+    await el.updateComplete;
+    await expect(errorText(el)).to.equal('From the page');
+    form.reset();
+    await el.updateComplete;
+    await expect(errorText(el)).to.equal('From the page');
+  });
+
+  it('code changes to hint, error, and readonly fire no events', async () => {
+    const { el } = await inForm('');
+    const seen: string[] = [];
+    for (const name of ['input', 'change', 'invalid'])
+      el.addEventListener(name, () => seen.push(name));
+    el.hint = 'Help';
+    el.error = 'Wrong';
+    el.readOnly = true;
+    await el.updateComplete;
+    el.error = '';
+    await el.updateComplete;
+    await expect(seen.join()).to.equal('');
+  });
+
+  it('Invalid on the host: internals.ariaInvalid mirrors the role element', async () => {
+    const { el } = await inForm('');
+    await expect([
+      el.shadowRoot!.querySelector('[part="base"]')!.getAttribute('aria-invalid'),
+      internalsOf(el).ariaInvalid,
+    ]).to.deep.equal(['false', 'false']);
+    el.error = 'Wrong';
+    await el.updateComplete;
+    await expect([
+      el.shadowRoot!.querySelector('[part="base"]')!.getAttribute('aria-invalid'),
+      internalsOf(el).ariaInvalid,
+    ]).to.deep.equal(['true', 'true']);
+  });
+
+  it('read-only: the value is still submitted (decision G)', async () => {
+    const { form } = await inForm(
+      'name="n" readonly',
+      '<gs-radio value="a" checked>Solo</gs-radio><gs-radio value="b">Team</gs-radio>',
+    );
+    await expect(new FormData(form).get('n')).to.equal('a');
+  });
+
+  it('read-only: barred from validation, so required with no value is valid; editable, it is not', async () => {
+    const { form, el } = await inForm('name="n" required readonly');
+    let invalid = 0;
+    el.addEventListener('invalid', () => invalid++);
+    await expect([el.checkValidity(), form.checkValidity(), invalid]).to.deep.equal([
+      true,
+      true,
+      0,
+    ]);
+    el.readOnly = false;
+    await el.updateComplete;
+    await expect([el.checkValidity(), invalid]).to.deep.equal([false, 1]);
+  });
+
+  it('axe: read-only with a value, and read-only while disabled', async () => {
+    const { form } = await inForm(
+      'readonly hint="Set by admin." ',
+      '<gs-radio value="a" checked>Solo</gs-radio><gs-radio value="b">Team</gs-radio>',
+    );
+    await expect(form).to.be.accessible();
+    const both = await inForm(
+      'readonly disabled hint="Set by admin." ',
+      '<gs-radio value="a" checked>Solo</gs-radio><gs-radio value="b">Team</gs-radio>',
+    );
+    await expect(both.form).to.be.accessible();
+  });
+
+  it('axe: dark theme with a hint and a shown error', async () => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/src/tokens/tokens.css';
+    const loaded = new Promise((r) => link.addEventListener('load', r));
+    document.head.append(link);
+    await loaded;
+    const { form } = await inForm('hint="Help text" error="Something is wrong"', undefined, 'dark');
+    await expect(form).to.be.accessible();
+    link.remove();
+  });
+});
+
+describe('gs-radio-group field parity: with a tooltip', () => {
+  it('Description: the hint, then the error, then the tooltip, on the radiogroup', async () => {
+    await import('../tooltip/tooltip.js');
+    const wrap = await fixture<HTMLElement>(
+      html`<div>
+        <gs-radio-group id="fp-rg" label="Plan" hint="Help text" error="Wrong">
+          <gs-radio value="a">Solo</gs-radio>
+        </gs-radio-group>
+        <gs-tooltip for="fp-rg">Tip text</gs-tooltip>
+      </div>`,
+    );
+    const el = wrap.querySelector<GsRadioGroup>('gs-radio-group')!;
+    const tip = wrap.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>(
+      'gs-tooltip',
+    )!;
+    await el.updateComplete;
+    await tip.updateComplete;
+    const base = el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
+    const desc = () =>
+      (base.ariaDescribedByElements ?? [])
+        .map((e) => fpFlat(e).replace(/\s+/g, ' ').trim())
+        .join(' | ');
+    await expect(desc()).to.equal('Help text | Wrong | Tip text');
+    await expect([
+      el.hasAttribute('aria-describedby'),
+      el.ariaDescribedByElements ?? null,
+    ]).to.deep.equal([false, null]);
+    // A later update keeps the tooltip last; removing it removes only its entry.
+    el.hint = 'New help';
+    await el.updateComplete;
+    await expect(desc()).to.equal('New help | Wrong | Tip text');
+    tip.remove();
+    await expect(desc()).to.equal('New help | Wrong');
   });
 });

@@ -42,6 +42,7 @@ export const menuButtonStyles = css`
     /* Default: the space available (the anchored popup caps it there), not the 20rem popup
        token, which suits a listbox but cuts most menus short (spec, Stage 6). */
     --_gs-popup-max-block-size: var(--gs-menu-max-block-size, 100dvh);
+    --_gs-popup-motion-duration: var(--gs-menu-motion-duration, var(--gs-motion-duration-short));
     box-sizing: border-box;
     margin-block-start: var(--gs-menu-offset, var(--gs-space-1));
     padding: var(--gs-menu-padding, var(--gs-space-1));

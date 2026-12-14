@@ -748,3 +748,22 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
     overflows. It's never the initial focus.
   - Alternative: always focusable, which adds a Tab stop to every dialog.
   - Alternative: leave it to authors, which leaves the axe failure in place.
+
+## Amendment (2026-12-14): overlay motion
+
+Requested in chat: "the tooltip and any overlay should have a subtle animation when it appears
+and goes away." Every overlay now fades in and grows from `--gs-motion-overlay-scale` (a new
+semantic token, 0.96, 1 under reduced motion) as it opens, and fades and shrinks back as it
+closes. The anchored popups (Tooltip, Popover, Select's and Combobox's lists, Menu Button's menu)
+share the rules in `anchoredPopupStyles`; Menubar's `gs-menu` has the same rules on its host;
+Dialog, Alert Dialog, and Command Palette fade the box and the backdrop. Durations: the short
+motion token for popups, the medium one for dialogs, each through a new component token
+(`--gs-tooltip-motion-duration`, `--gs-select-motion-duration`, `--gs-combobox-motion-duration`,
+`--gs-menu-motion-duration`, `--gs-dialog-motion-duration`; Popover's existing token). Drawer
+keeps its slide and Toast its own motion. Nothing waits for a transition, so focus and events
+are unchanged. The closing fade needs `overlay` and `display` transitions: Chromium runs it;
+WebKit and Firefox remove the overlay at once (tests assert this per engine). Tooltip's host is
+`display: none` while closed, which would cut the closing fade short, so its `display` is
+transitioned too; it is out of flow, so nothing moves while it stays. Each overlay's test file
+checks the opening motion, the closing motion where the engine supports it, and that reduced
+motion moves nothing; files that measure boxes or run axe set motion to 0s.

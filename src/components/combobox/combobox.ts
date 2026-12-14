@@ -188,6 +188,7 @@ function optionsOf(host: Element): GsOption[] {
  * @cssprop --gs-combobox-listbox-padding - Space between the list edge and the options. Falls back to `--gs-space-1`.
  * @cssprop --gs-combobox-listbox-shadow - List elevation; none in forced colors. Falls back to `--gs-shadow-raised`.
  * @cssprop --gs-combobox-listbox-max-block-size - List height before it scrolls; never taller than the space available. Falls back to `--gs-popup-max-block-size`.
+ * @cssprop --gs-combobox-motion-duration - Fade and scale as the list opens and closes. Falls back to `--gs-motion-duration-short` (0s under reduced motion).
  * @cssprop --gs-combobox-listbox-offset - Gap between the field and the list. Falls back to `--gs-space-1`.
  * @cssprop --gs-combobox-option-bg-active - Active option background; Highlight in forced colors. Falls back to `--gs-color-action-bg`.
  * @cssprop --gs-combobox-option-fg-active - Active option text; HighlightText in forced colors. Falls back to `--gs-color-action-fg`.

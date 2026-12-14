@@ -489,7 +489,7 @@ The field: `--gs-combobox-bg`, `-fg`, `-placeholder-fg`, `-border-color`,
 `-border-color-hover`, `-border-color-invalid`, `-border-width`, `-radius`, `-padding-inline`,
 `-padding-block`, `-min-size`, `-font-size`, `-icon-size`, `-gap`, `-hint-fg`, `-error-fg`,
 `-bg-disabled`, `-fg-disabled`, `-bg-readonly`, `-button-fg`, `-button-bg-hover`,
-`-focus-ring-color`, `-focus-ring-width`, `-focus-ring-offset`. Each falls back to Input's
+`-focus-ring-color`, `-focus-ring-width`, `-focus-ring-offset`, and `-motion-duration` (the list's fade, falling back to `--gs-motion-duration-short`). Each other one falls back to Input's
 `--gs-input-*` token, then the semantic token.
 
 The list: `--gs-combobox-listbox-bg`, `-listbox-border-color`, `-listbox-radius`,

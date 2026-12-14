@@ -661,3 +661,33 @@ the same logical side through `placementSide()` in `src/internal/anchored-popup.
 shadow element's `data-placement` keeps the logical side the shared anchored-popup styles read.
 The old words are not accepted: the package is unreleased (0.0.0), so there is no release to
 carry both names (CLAUDE.md section 6). Tooltip's tests, docs, and manifest use the new words.
+
+## Fix (2026-12-14): an open tooltip moved its neighbors
+
+Found on the docs site (a screen recording of the card example). The host was `display: inline`
+while open, so in a flex or grid container with a gap (a card's actions), it became an empty
+item. The row added a gap beside it and the buttons moved by the gap (8px) on every open and
+close. The tooltip is drawn in the top layer and placed from its trigger, so the host now has
+`position: absolute` and takes no slot in flex or grid layout. It is still `display: none` while
+closed, so the description resolves as before. A test in "gs-tooltip layout" checks that nothing
+moves in a flex row and a grid row with a gap; it failed in Chromium, Firefox, and WebKit before
+the fix. No API change.
+
+## Amendment (2026-12-14): overlay motion
+
+Requested in chat: "the tooltip and any overlay should have a subtle animation when it appears
+and goes away." Every overlay now fades in and grows from `--gs-motion-overlay-scale` (a new
+semantic token, 0.96, 1 under reduced motion) as it opens, and fades and shrinks back as it
+closes. The anchored popups (Tooltip, Popover, Select's and Combobox's lists, Menu Button's menu)
+share the rules in `anchoredPopupStyles`; Menubar's `gs-menu` has the same rules on its host;
+Dialog, Alert Dialog, and Command Palette fade the box and the backdrop. Durations: the short
+motion token for popups, the medium one for dialogs, each through a new component token
+(`--gs-tooltip-motion-duration`, `--gs-select-motion-duration`, `--gs-combobox-motion-duration`,
+`--gs-menu-motion-duration`, `--gs-dialog-motion-duration`; Popover's existing token). Drawer
+keeps its slide and Toast its own motion. Nothing waits for a transition, so focus and events
+are unchanged. The closing fade needs `overlay` and `display` transitions: Chromium runs it;
+WebKit and Firefox remove the overlay at once (tests assert this per engine). Tooltip's host is
+`display: none` while closed, which would cut the closing fade short, so its `display` is
+transitioned too; it is out of flow, so nothing moves while it stays. Each overlay's test file
+checks the opening motion, the closing motion where the engine supports it, and that reduced
+motion moves nothing; files that measure boxes or run axe set motion to 0s.

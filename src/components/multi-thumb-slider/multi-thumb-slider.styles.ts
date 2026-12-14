@@ -34,6 +34,7 @@ import { css } from 'lit';
 export const styles = css`
   :host {
     display: block;
+    --_gs-field-error-fg: var(--gs-multi-thumb-slider-error-fg, var(--gs-color-danger-icon));
     --_thumb: var(
       --gs-multi-thumb-slider-thumb-size,
       var(--gs-slider-thumb-size, var(--gs-control-size))
@@ -335,6 +336,8 @@ export const styles = css`
       --_thumb-bg: Highlight;
       --_thumb-edge: CanvasText;
       --gs-multi-thumb-slider-focus-ring-color: Highlight;
+      --gs-multi-thumb-slider-error-fg: CanvasText;
+      --gs-multi-thumb-slider-hint-fg: CanvasText;
     }
 
     :host(:state(disabled)) {

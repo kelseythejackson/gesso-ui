@@ -309,6 +309,9 @@
   --gs-scale-duration-200: 200ms;
   --gs-scale-duration-1500: 1500ms;
   --gs-scale-easing-out: cubic-bezier(0.2, 0.9, 0.1, 1);
+  /* Zoom scale (step name = percent) */
+  --gs-scale-zoom-96: 0.96;
+  --gs-scale-zoom-100: 1;
 
   /* Focus ring primitives */
   --gs-scale-outline-width-2: 2px;
@@ -530,6 +533,9 @@
   --gs-motion-duration-short: var(--gs-scale-duration-120);
   --gs-motion-duration-medium: var(--gs-scale-duration-200);
   --gs-motion-easing: var(--gs-scale-easing-out);
+  /* The size an overlay grows from as it fades in, and shrinks to as it fades out (popups,
+     menus, tooltips, dialogs) */
+  --gs-motion-overlay-scale: var(--gs-scale-zoom-96);
   /* One loop of an indicator that runs while something loads (Progress, indeterminate), and one
      run of a badge's pulse or bounce (three runs, then it stops). The exceptions to "nothing
      moves on its own"; not zeroed under reduced motion, where each swaps its movement for a
@@ -546,6 +552,7 @@
   :root {
     --gs-motion-duration-short: var(--gs-scale-duration-0);
     --gs-motion-duration-medium: var(--gs-scale-duration-0);
+    --gs-motion-overlay-scale: var(--gs-scale-zoom-100);
   }
 }
 

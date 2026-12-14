@@ -61,6 +61,7 @@ function composedContains(container: Node, node: Node | null): boolean {
  * @cssprop --gs-menu-padding - Space around the items. Falls back to `--gs-space-1`.
  * @cssprop --gs-menu-offset - Gap between the item and the menu. Falls back to `--gs-space-1`.
  * @cssprop --gs-menu-max-block-size - Tallest the menu gets before it scrolls. Defaults to the space available.
+ * @cssprop --gs-menu-motion-duration - Fade and scale as the menu opens and closes. Falls back to `--gs-motion-duration-short` (0s under reduced motion).
  * @cssprop --gs-menu-separator-color - The `<hr>` line. Falls back to `--gs-color-border-subtle`.
  */
 @customElement('gs-menu')

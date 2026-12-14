@@ -3,6 +3,7 @@ import { expect, fixture, oneEvent } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
 import { GsCheckbox } from './checkbox.js';
 import { addDescription, removeDescription } from '../../internal/describedby-controller.js';
+import { resetMouse } from '@web/test-runner-commands';
 
 function control(el: GsCheckbox): HTMLInputElement {
   const input = el.shadowRoot?.querySelector<HTMLInputElement>('[part="control"]');
@@ -1337,5 +1338,660 @@ describe('gs-checkbox', () => {
       removeDescription(inner, desc);
       await expect(inner.ariaDescribedByElements).to.equal(null);
     });
+  });
+});
+
+// Field parity (field-parity.spec.md), Stage 3: the shared field API is present. Behavior is
+// tested from Stage 4 on.
+describe('gs-checkbox field parity: API', () => {
+  it('has hint, error, and readonly, with their defaults', async () => {
+    const el = await fixture<GsCheckbox>(html`<gs-checkbox></gs-checkbox>`);
+    await expect(el.hint === undefined).to.equal(true);
+    await expect(el.error).to.equal('');
+    await expect(el.readOnly).to.equal(false);
+    await expect(el.hasAttribute('error')).to.equal(false);
+  });
+
+  it('reads them from attributes; error and readonly reflect, hint does not', async () => {
+    const el = await fixture<GsCheckbox>(
+      html`<gs-checkbox hint="Help" error="Wrong" readonly></gs-checkbox>`,
+    );
+    await expect(el.hint).to.equal('Help');
+    await expect(el.error).to.equal('Wrong');
+    await expect(el.readOnly).to.equal(true);
+    el.hint = 'Other';
+    el.error = '';
+    el.readOnly = false;
+    await el.updateComplete;
+    await expect(el.getAttribute('hint')).to.equal('Help');
+    await expect(el.hasAttribute('error')).to.equal(false);
+    await expect(el.hasAttribute('readonly')).to.equal(false);
+  });
+});
+
+// Field parity (field-parity.spec.md), Stage 4: name, description, invalid, and read-only.
+const fpFlat = (node: Node): string => {
+  if (node instanceof HTMLSlotElement) {
+    const assigned = node.assignedNodes();
+    return (assigned.length ? assigned : [...node.childNodes]).map(fpFlat).join('');
+  }
+  if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
+  return [...node.childNodes].map(fpFlat).join('');
+};
+const fpTexts = (els: readonly Element[] | null | undefined): string =>
+  (els ?? []).map((e) => fpFlat(e).replace(/\s+/g, ' ').trim()).join(' | ');
+
+describe('gs-checkbox field parity: semantics', () => {
+  it('Description: the hint, then the error; nothing without them', async () => {
+    const el = await fixture<GsCheckbox>(html`<gs-checkbox label="Agree"></gs-checkbox>`);
+    const t = el.shadowRoot!.querySelector<HTMLElement>('[part="control"]')!;
+    await expect(fpTexts(t.ariaDescribedByElements)).to.equal('');
+    el.hint = 'Help text';
+    await el.updateComplete;
+    await expect(fpTexts(t.ariaDescribedByElements)).to.equal('Help text');
+    el.error = 'Something is wrong';
+    await el.updateComplete;
+    await expect(fpTexts(t.ariaDescribedByElements)).to.equal('Help text | Something is wrong');
+  });
+
+  it('The hint slot wins over the attribute and describes the control', async () => {
+    const el = await fixture<GsCheckbox>(
+      html`<gs-checkbox label="Agree" hint="Plain"
+        ><span slot="hint">Rich <a href="#x">hint</a></span></gs-checkbox
+      >`,
+    );
+    const t = el.shadowRoot!.querySelector<HTMLElement>('[part="control"]')!;
+    await expect(fpTexts(t.ariaDescribedByElements)).to.equal('Rich hint');
+  });
+
+  it('Invalid: false until there is an error, then true; the user-invalid state follows', async () => {
+    const el = await fixture<GsCheckbox>(html`<gs-checkbox label="Agree"></gs-checkbox>`);
+    const t = el.shadowRoot!.querySelector<HTMLElement>('[part="control"]')!;
+    await expect(t.getAttribute('aria-invalid')).to.equal('false');
+    await expect(el.matches(':state(user-invalid)')).to.equal(false);
+    el.error = 'Something is wrong';
+    await el.updateComplete;
+    await expect(t.getAttribute('aria-invalid')).to.equal('true');
+    await expect(el.matches(':state(user-invalid)')).to.equal(true);
+  });
+
+  it('The error is shown with its icon, and hidden without one', async () => {
+    const el = await fixture<GsCheckbox>(html`<gs-checkbox label="Agree"></gs-checkbox>`);
+    const error = el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!;
+    await expect(error.hidden).to.equal(true);
+    el.error = 'Something is wrong';
+    await el.updateComplete;
+    await expect([error.hidden, error.textContent?.trim()]).to.deep.equal([
+      false,
+      'Something is wrong',
+    ]);
+    await expect(error.querySelector('[part="error-icon"]')?.getAttribute('aria-hidden')).to.equal(
+      'true',
+    );
+  });
+
+  it('axe: with a hint and an error', async () => {
+    const el = await fixture<GsCheckbox>(
+      html`<gs-checkbox label="Agree" hint="Help text" error="Something is wrong"></gs-checkbox>`,
+    );
+    await expect(el).to.be.accessible();
+  });
+
+  it('Read-only: aria-readonly on the role element; none while disabled (decision G)', async () => {
+    const el = await fixture<GsCheckbox>(html`<gs-checkbox label="Agree" readonly></gs-checkbox>`);
+    const t = el.shadowRoot!.querySelector<HTMLElement>('[part="control"]')!;
+    await expect(t.getAttribute('aria-readonly')).to.equal('true');
+    el.disabled = true;
+    await el.updateComplete;
+    await expect(t.getAttribute('aria-readonly') === null).to.equal(true);
+    el.disabled = false;
+    el.readOnly = false;
+    await el.updateComplete;
+    await expect(t.getAttribute('aria-readonly') === null).to.equal(true);
+  });
+
+  it('axe: read-only, with a hint', async () => {
+    const el = await fixture<GsCheckbox>(
+      html`<gs-checkbox label="Agree" hint="Set by your plan." readonly></gs-checkbox>`,
+    );
+    await expect(el).to.be.accessible();
+  });
+});
+
+describe('gs-checkbox field parity: name and invalid at load', () => {
+  it('Name: the label text alone, by aria-labelledby; the hint and error stay out of it (decision B)', async () => {
+    const el = await fixture<GsCheckbox>(
+      html`<gs-checkbox label="Agree" hint="Read them first." error="Required"></gs-checkbox>`,
+    );
+    const input = el.shadowRoot!.querySelector<HTMLInputElement>('[part="control"]')!;
+    const id = input.getAttribute('aria-labelledby')!;
+    await expect(el.shadowRoot!.getElementById(id)?.textContent?.trim()).to.equal('Agree');
+    await expect(el.shadowRoot!.getElementById(id)?.getAttribute('part')).to.equal('label');
+  });
+
+  it('Invalid: a required checkbox is not invalid at load; true after a failed check; false once checked (decision E)', async () => {
+    const el = await fixture<GsCheckbox>(html`<gs-checkbox label="Agree" required></gs-checkbox>`);
+    const input = el.shadowRoot!.querySelector<HTMLInputElement>('[part="control"]')!;
+    await expect(input.getAttribute('aria-invalid')).to.equal('false');
+    el.reportValidity();
+    await el.updateComplete;
+    await expect(input.getAttribute('aria-invalid')).to.equal('true');
+    input.click();
+    await el.updateComplete;
+    await expect([el.checked, input.getAttribute('aria-invalid')]).to.deep.equal([true, 'false']);
+  });
+
+  it('A user toggle makes it user-invalid: unchecking a required box shows the error', async () => {
+    const el = await fixture<GsCheckbox>(
+      html`<gs-checkbox label="Agree" required checked></gs-checkbox>`,
+    );
+    const input = el.shadowRoot!.querySelector<HTMLInputElement>('[part="control"]')!;
+    input.click();
+    await el.updateComplete;
+    await expect([el.checked, input.getAttribute('aria-invalid')]).to.deep.equal([false, 'true']);
+  });
+
+  it('A click on the hint toggles the box, as text in a native label does (decision B)', async () => {
+    const el = await fixture<GsCheckbox>(
+      html`<gs-checkbox label="Agree" hint="Read them first."></gs-checkbox>`,
+    );
+    let changes = 0;
+    el.addEventListener('change', () => changes++);
+    el.shadowRoot!.querySelector<HTMLElement>('[part="hint"]')!.click();
+    await el.updateComplete;
+    await expect([el.checked, changes]).to.deep.equal([true, 1]);
+  });
+});
+
+// Field parity (field-parity.spec.md), Stage 5: read-only keys and clicks.
+const fpCount = (el: HTMLElement, names: string[]): (() => string) => {
+  const seen: string[] = [];
+  for (const name of names) el.addEventListener(name, () => seen.push(name));
+  return () => seen.join();
+};
+const fpTabParity = async (make: (readOnly: boolean) => TemplateResult): Promise<string[]> => {
+  const results: string[] = [];
+  for (const readOnly of [false, true]) {
+    const wrap = await fixture<HTMLElement>(
+      html`<div><input aria-label="Before" />${make(readOnly)}</div>`,
+    );
+    wrap.querySelector('input')!.focus();
+    await sendKeys({ press: 'Tab' });
+    const active = document.activeElement;
+    results.push(active === wrap.querySelector('input') ? 'before' : (active?.localName ?? 'none'));
+    wrap.remove();
+  }
+  return results;
+};
+
+describe('gs-checkbox field parity: read-only keys and clicks', () => {
+  const readOnly = () =>
+    fixture<GsCheckbox>(html`<gs-checkbox label="Agree" readonly></gs-checkbox>`);
+
+  it('Space: nothing (the click is canceled, so the box does not flip)', async () => {
+    const el = await readOnly();
+    const events = fpCount(el, ['input', 'change']);
+    el.focus();
+    await sendKeys({ press: 'Space' });
+    await el.updateComplete;
+    const input = el.shadowRoot!.querySelector<HTMLInputElement>('[part="control"]')!;
+    await expect([el.checked, input.checked, events()]).to.deep.equal([false, false, '']);
+  });
+
+  it('Clicks on the box, the label, the hint, and the host change nothing', async () => {
+    const el = await fixture<GsCheckbox>(
+      html`<gs-checkbox label="Agree" hint="Set by admin." readonly checked></gs-checkbox>`,
+    );
+    const events = fpCount(el, ['input', 'change']);
+    for (const p of ['control', 'label', 'hint']) {
+      el.shadowRoot!.querySelector<HTMLElement>(`[part="${p}"]`)!.click();
+    }
+    el.click();
+    await el.updateComplete;
+    await expect([el.checked, events()]).to.deep.equal([true, '']);
+  });
+
+  it('Code can still change it (decision G)', async () => {
+    const el = await readOnly();
+    el.checked = true;
+    await el.updateComplete;
+    const input = el.shadowRoot!.querySelector<HTMLInputElement>('[part="control"]')!;
+    await expect([el.checked, input.checked]).to.deep.equal([true, true]);
+  });
+
+  it('Tab, Shift + Tab: a read-only checkbox is a Tab stop exactly as an editable one', async () => {
+    const [editable, ro] = await fpTabParity(
+      (r) => html`<gs-checkbox label="Agree" ?readonly=${r}></gs-checkbox>`,
+    );
+    await expect(ro).to.equal(editable);
+  });
+});
+
+describe('gs-checkbox field parity: styling', () => {
+  before(async () => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/src/tokens/tokens.css';
+    const loaded = new Promise((r) => link.addEventListener('load', r));
+    document.head.append(link);
+    await loaded;
+    const still = document.createElement('style');
+    still.textContent =
+      ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+    document.head.append(still);
+  });
+
+  afterEach(async () => {
+    await emulateMedia({ forcedColors: 'none' }).catch(() => undefined);
+    await sendMouse({ type: 'move', position: [0, 0] });
+  });
+
+  const INNER = '';
+  /** Renders the control inside a box with the given theme and direction; returns the control. */
+  const make = async (attrs: string, theme = 'light', dir = 'ltr', inner = INNER) => {
+    const box = await fixture<HTMLElement>(
+      `<div data-gs-theme="${theme}" dir="${dir}" style="background: var(--gs-color-surface)"><gs-checkbox label="Field" ${attrs}>${inner}</gs-checkbox></div>`,
+    );
+    const el = box.querySelector<GsCheckbox>('gs-checkbox')!;
+    await el.updateComplete;
+    return el;
+  };
+  const partOf = (el: Element, p: string) =>
+    el.shadowRoot!.querySelector<HTMLElement>(`[part="${p}"]`)!;
+  const cs = (e: Element) => getComputedStyle(e);
+  /** A color value resolved where `el` is, so theme tokens apply. */
+  const resolve = (el: Element, value: string) => {
+    const probe = document.createElement('span');
+    probe.style.color = value;
+    el.parentElement!.append(probe);
+    const out = cs(probe).color;
+    probe.remove();
+    return out;
+  };
+  const lum = (color: string) => {
+    const [r, g, b] = (color.match(/[\d.]+/g) ?? []).slice(0, 3).map((v) => {
+      const x = Number(v) / 255;
+      return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const showError = async (el: GsCheckbox) => {
+    (el as unknown as { checkValidity(): boolean }).checkValidity();
+    await el.updateComplete;
+  };
+
+  for (const theme of ['light', 'dark']) {
+    it(`hint: subtle text at 4.5:1 or more on the surface (${theme})`, async () => {
+      const el = await make('hint="Help text"', theme);
+      const hint = partOf(el, 'hint');
+      await expect(cs(hint).color).to.equal(resolve(el, 'var(--gs-color-text-subtle)'));
+      await expect(
+        contrast(cs(hint).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+      ).to.equal(true);
+    });
+  }
+
+  it("hint: the page's type size, not smaller (visual spec, open item 3)", async () => {
+    const el = await make('hint="Help text"');
+    await expect(cs(partOf(el, 'hint')).fontSize).to.equal(cs(el.parentElement!).fontSize);
+  });
+
+  it('hint: --gs-checkbox-hint-fg themes it; disabled uses the disabled text color', async () => {
+    const el = await make('hint="Help text" style="--gs-checkbox-hint-fg: rgb(1, 2, 3)"');
+    await expect(cs(partOf(el, 'hint')).color).to.equal('rgb(1, 2, 3)');
+    const off = await make('hint="Help text" disabled');
+    await expect(cs(partOf(off, 'hint')).color).to.equal(
+      resolve(off, 'var(--gs-color-disabled-fg)'),
+    );
+  });
+
+  for (const theme of ['light', 'dark']) {
+    it(`error: danger text with a 16px icon on its first line, 4.5:1 or more (${theme})`, async () => {
+      const el = await make('error="Wrong"', theme);
+      const error = partOf(el, 'error');
+      await expect(cs(error).display).to.equal('flex');
+      await expect(cs(error).color).to.equal(resolve(el, 'var(--gs-color-danger-icon)'));
+      await expect(
+        contrast(cs(error).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+      ).to.equal(true);
+      const icon = partOf(el, 'error-icon').querySelector('svg')!;
+      await expect(Math.round(icon.getBoundingClientRect().width)).to.equal(16);
+      await expect(icon.getBoundingClientRect().top >= error.getBoundingClientRect().top).to.equal(
+        true,
+      );
+    });
+  }
+
+  it('error: hidden while there is none; --gs-checkbox-error-fg themes it', async () => {
+    const none = await make('');
+    await expect(cs(partOf(none, 'error')).display).to.equal('none');
+    const el = await make('error="Wrong" style="--gs-checkbox-error-fg: rgb(1, 2, 3)"');
+    await expect(cs(partOf(el, 'error')).color).to.equal('rgb(1, 2, 3)');
+  });
+
+  it('error: the icon comes first in reading order, at inline-start in right-to-left too', async () => {
+    const el = await make('error="Wrong"', 'light', 'rtl');
+    const icon = partOf(el, 'error-icon').getBoundingClientRect();
+    const text =
+      partOf(el, 'error').querySelector('[data-text]')?.getBoundingClientRect() ??
+      partOf(el, 'error').lastElementChild!.getBoundingClientRect();
+    await expect(icon.left > text.left).to.equal(true);
+  });
+
+  it('forced colors: the hint and error are CanvasText', async () => {
+    await emulateMedia({ forcedColors: 'active' });
+    const el = await make('hint="Help" error="Wrong"');
+    await expect(cs(partOf(el, 'error')).color).to.equal(resolve(el, 'CanvasText'));
+    await expect(cs(partOf(el, 'hint')).color).to.equal(resolve(el, 'CanvasText'));
+  });
+
+  it('narrow: a long hint and error wrap inside a 200px container; nothing overflows', async () => {
+    const long = 'A long message that has to wrap over several lines in a narrow column';
+    const el = await make(`hint="${long}" error="${long}"`);
+    el.parentElement!.style.inlineSize = '200px';
+    await frames();
+    for (const p of ['hint', 'error']) {
+      const r = partOf(el, p).getBoundingClientRect();
+      await expect(r.right <= el.parentElement!.getBoundingClientRect().right + 0.5).to.equal(true);
+      await expect(r.height > 30).to.equal(true);
+    }
+  });
+
+  for (const theme of ['light', 'dark']) {
+    it(`user-invalid: a danger edge on [part="control"], 3:1 or more (${theme})`, async () => {
+      const el = await make('error="Wrong"', theme);
+      const plain = cs(partOf(await make('', theme), 'control')).borderTopColor;
+      await showError(el);
+      const edge = cs(partOf(el, 'control')).borderTopColor;
+      await expect([el.matches(':state(user-invalid)'), edge !== plain]).to.deep.equal([
+        true,
+        true,
+      ]);
+      await expect(edge).to.equal(resolve(el, 'var(--gs-color-danger-border)'));
+      await expect(contrast(edge, resolve(el, 'var(--gs-color-surface)')) >= 3).to.equal(true);
+    });
+  }
+
+  it('user-invalid: --gs-checkbox-border-color-invalid themes the edge; CanvasText in forced colors', async () => {
+    const el = await make('error="Wrong" style="--gs-checkbox-border-color-invalid: rgb(1, 2, 3)"');
+    await showError(el);
+    await expect(cs(partOf(el, 'control')).borderTopColor).to.equal('rgb(1, 2, 3)');
+    await emulateMedia({ forcedColors: 'active' });
+    const fc = await make('error="Wrong"');
+    await showError(fc);
+    await expect(cs(partOf(fc, 'control')).borderTopColor).to.equal(resolve(fc, 'CanvasText'));
+  });
+
+  for (const theme of ['light', 'dark']) {
+    it(`read-only: a raised fill on [part="control"] with a 3:1 edge (${theme})`, async () => {
+      const el = await make('readonly', theme);
+      const fill = partOf(el, 'control');
+      await expect(cs(fill).backgroundColor).to.equal(
+        resolve(el, 'var(--gs-color-surface-raised)'),
+      );
+      await expect(contrast(cs(fill).borderTopColor, cs(fill).backgroundColor) >= 3).to.equal(true);
+    });
+  }
+
+  it('read-only: --gs-checkbox-bg-readonly themes it; Canvas in forced colors', async () => {
+    const el = await make('readonly style="--gs-checkbox-bg-readonly: rgb(1, 2, 3)"');
+    await expect(cs(partOf(el, 'control')).backgroundColor).to.equal('rgb(1, 2, 3)');
+    await emulateMedia({ forcedColors: 'active' });
+    const fc = await make('readonly');
+    await expect(cs(partOf(fc, 'control')).backgroundColor).to.equal(resolve(fc, 'Canvas'));
+  });
+
+  it('read-only: disabled wins, so it looks exactly as a disabled control', async () => {
+    const both = await make('readonly disabled');
+    const off = await make('disabled');
+    await expect(cs(partOf(both, 'control')).backgroundColor).to.equal(
+      cs(partOf(off, 'control')).backgroundColor,
+    );
+    await expect(cs(partOf(both, 'control')).borderTopColor).to.equal(
+      cs(partOf(off, 'control')).borderTopColor,
+    );
+  });
+
+  it('read-only: no hover change, and the default cursor', async () => {
+    const el = await make('readonly');
+    const fill = partOf(el, 'control');
+    const before = [cs(fill).backgroundColor, cs(fill).borderTopColor].join();
+    const r = fill.getBoundingClientRect();
+    await sendMouse({
+      type: 'move',
+      position: [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)],
+    });
+    await frames();
+    await expect([cs(fill).backgroundColor, cs(fill).borderTopColor].join()).to.equal(before);
+    await expect(cs(fill).cursor).to.equal('default');
+  });
+
+  for (const theme of ['light', 'dark']) {
+    it(`read-only checked: a neutral fill and a surface mark, 3:1 or more (${theme}; open item 1)`, async () => {
+      const el = await make('readonly checked', theme, 'ltr', INNER);
+      const fill = cs(partOf(el, 'control')).backgroundColor;
+      await expect(fill).to.equal(resolve(el, 'var(--gs-color-text-subtle)'));
+      const mark = cs(partOf(el, 'indicator')).color;
+      await expect(mark).to.equal(resolve(el, 'var(--gs-color-surface)'));
+      await expect(contrast(mark, fill) >= 3).to.equal(true);
+      await expect(contrast(fill, resolve(el, 'var(--gs-color-surface)')) >= 3).to.equal(true);
+    });
+  }
+
+  it('read-only checked: --gs-checkbox-bg-checked-readonly themes it', async () => {
+    const el = await make(
+      'readonly checked style="--gs-checkbox-bg-checked-readonly: rgb(1, 2, 3)"',
+      'light',
+      'ltr',
+      INNER,
+    );
+    await expect(cs(partOf(el, 'control')).backgroundColor).to.equal('rgb(1, 2, 3)');
+  });
+
+  for (const dir of ['ltr', 'rtl']) {
+    it(`layout: the hint and error line up with the label text, under it (${dir})`, async () => {
+      const el = await make('hint="Help" error="Wrong"', 'light', dir);
+      const [label, hint, error] = ['label', 'hint', 'error'].map((p) =>
+        partOf(el, p).getBoundingClientRect(),
+      );
+      const start = (r: DOMRect) => Math.round(dir === 'ltr' ? r.left : r.right);
+      await expect([start(hint), start(error)]).to.deep.equal([start(label), start(label)]);
+      await expect(hint.top >= label.bottom - 0.5 && error.top >= hint.bottom - 0.5).to.equal(true);
+    });
+  }
+});
+
+// Field parity (field-parity.spec.md), Stage 7: forms, events, the tooltip, and axe in every state.
+describe('gs-checkbox field parity: forms, events, and every state', () => {
+  const internalsOf = (el: Element): ElementInternals =>
+    (el as unknown as { internals: ElementInternals }).internals;
+  const inForm = async (attrs: string, inner = '', theme = 'light') => {
+    const form = await fixture<HTMLFormElement>(
+      `<form data-gs-theme="${theme}" style="background: var(--gs-color-surface); color: var(--gs-color-text)"><gs-checkbox label="Field" ${attrs}>${inner}</gs-checkbox></form>`,
+    );
+    const el = form.querySelector<GsCheckbox>('gs-checkbox')!;
+    await el.updateComplete;
+    return { form, el };
+  };
+  const errorText = (el: GsCheckbox) =>
+    el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!.hidden
+      ? ''
+      : el.shadowRoot!.querySelector('[part="error"]')!.textContent.trim();
+
+  it('custom validity: shown after a failed check; a form reset hides it and clears invalid', async () => {
+    const { form, el } = await inForm('');
+    el.setCustomValidity('Not allowed');
+    await el.updateComplete;
+    await expect(errorText(el)).to.equal('');
+    await expect(form.checkValidity()).to.equal(false);
+    await el.updateComplete;
+    await expect([
+      errorText(el),
+      el.matches(':state(user-invalid)'),
+      internalsOf(el).ariaInvalid,
+    ]).to.deep.equal(['Not allowed', true, 'true']);
+    form.reset();
+    await el.updateComplete;
+    await expect([
+      errorText(el),
+      el.matches(':state(user-invalid)'),
+      internalsOf(el).ariaInvalid,
+    ]).to.deep.equal(['', false, 'false']);
+  });
+
+  it("an error from the attribute wins over the browser's message and stays after a reset", async () => {
+    const { form, el } = await inForm('error="From the page"');
+    el.setCustomValidity('Not allowed');
+    form.checkValidity();
+    await el.updateComplete;
+    await expect(errorText(el)).to.equal('From the page');
+    form.reset();
+    await el.updateComplete;
+    await expect(errorText(el)).to.equal('From the page');
+  });
+
+  it('code changes to hint, error, and readonly fire no events', async () => {
+    const { el } = await inForm('');
+    const seen: string[] = [];
+    for (const name of ['input', 'change', 'invalid'])
+      el.addEventListener(name, () => seen.push(name));
+    el.hint = 'Help';
+    el.error = 'Wrong';
+    el.readOnly = true;
+    await el.updateComplete;
+    el.error = '';
+    await el.updateComplete;
+    await expect(seen.join()).to.equal('');
+  });
+
+  it('Invalid on the host: internals.ariaInvalid mirrors the role element', async () => {
+    const { el } = await inForm('');
+    await expect([
+      el.shadowRoot!.querySelector('[part="control"]')!.getAttribute('aria-invalid'),
+      internalsOf(el).ariaInvalid,
+    ]).to.deep.equal(['false', 'false']);
+    el.error = 'Wrong';
+    await el.updateComplete;
+    await expect([
+      el.shadowRoot!.querySelector('[part="control"]')!.getAttribute('aria-invalid'),
+      internalsOf(el).ariaInvalid,
+    ]).to.deep.equal(['true', 'true']);
+  });
+
+  it('read-only: the value is still submitted (decision G)', async () => {
+    const { form } = await inForm('name="n" readonly checked', '');
+    await expect(new FormData(form).get('n')).to.equal('on');
+  });
+
+  it('read-only: barred from validation, so required with no value is valid; editable, it is not', async () => {
+    const { form, el } = await inForm('name="n" required readonly');
+    let invalid = 0;
+    el.addEventListener('invalid', () => invalid++);
+    await expect([el.checkValidity(), form.checkValidity(), invalid]).to.deep.equal([
+      true,
+      true,
+      0,
+    ]);
+    el.readOnly = false;
+    await el.updateComplete;
+    await expect([el.checkValidity(), invalid]).to.deep.equal([false, 1]);
+  });
+
+  it('axe: read-only with a value, and read-only while disabled', async () => {
+    const { form } = await inForm('readonly hint="Set by admin." checked', '');
+    await expect(form).to.be.accessible();
+    const both = await inForm('readonly disabled hint="Set by admin." checked', '');
+    await expect(both.form).to.be.accessible();
+  });
+
+  it('axe: dark theme with a hint and a shown error', async () => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/src/tokens/tokens.css';
+    const loaded = new Promise((r) => link.addEventListener('load', r));
+    document.head.append(link);
+    await loaded;
+    const { form } = await inForm('hint="Help text" error="Something is wrong"', undefined, 'dark');
+    await expect(form).to.be.accessible();
+    link.remove();
+  });
+
+  it('Description with a tooltip: the hint, then the error, then the tooltip', async () => {
+    await import('../tooltip/tooltip.js');
+    const wrap = await fixture<HTMLElement>(
+      `<div><gs-checkbox id="fp-t" label="Field" hint="Help text" error="Wrong"></gs-checkbox><gs-tooltip for="fp-t">Tip text</gs-tooltip></div>`,
+    );
+    const el = wrap.querySelector<GsCheckbox>('gs-checkbox')!;
+    await el.updateComplete;
+    await wrap.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>('gs-tooltip')!
+      .updateComplete;
+    await expect(
+      fpTexts(
+        el.shadowRoot!.querySelector<HTMLElement>('[part="control"]')!.ariaDescribedByElements,
+      ),
+    ).to.equal('Help text | Wrong | Tip text');
+  });
+});
+
+describe('gs-checkbox field parity: Stage 10 review', () => {
+  it('readonly bars validation at once, in the same task as the property is set', async () => {
+    const form = await fixture<HTMLFormElement>(
+      html`<form><gs-checkbox name="t" required>Terms</gs-checkbox></form>`,
+    );
+    const el = form.querySelector<GsCheckbox>('gs-checkbox')!;
+    await el.updateComplete;
+    el.readOnly = true;
+    await expect([
+      el.hasAttribute('readonly'),
+      el.willValidate,
+      form.checkValidity(),
+    ]).to.deep.equal([true, false, true]);
+    el.readOnly = false;
+    await expect([el.hasAttribute('readonly'), el.willValidate]).to.deep.equal([false, true]);
+    // The attribute still drives the property, and removing it leaves no stray write.
+    el.setAttribute('readonly', '');
+    await expect(el.readOnly).to.equal(true);
+    el.removeAttribute('readonly');
+    await el.updateComplete;
+    await expect([el.readOnly, el.hasAttribute('readonly')]).to.deep.equal([false, false]);
+  });
+
+  it('forced colors: a checked box keeps its edge while hovered (editable and read-only)', async () => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/src/tokens/tokens.css';
+    const loaded = new Promise((r) => link.addEventListener('load', r));
+    document.head.append(link);
+    await loaded;
+    try {
+      await emulateMedia({ forcedColors: 'active' });
+      for (const ro of [false, true]) {
+        const el = await fixture<GsCheckbox>(
+          html`<gs-checkbox checked ?readonly=${ro} style="--gs-motion-duration-short: 0s"
+            >Backup</gs-checkbox
+          >`,
+        );
+        const box = el.shadowRoot!.querySelector<HTMLElement>('[part="control"]')!;
+        const r = box.getBoundingClientRect();
+        await sendMouse({
+          type: 'move',
+          position: [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)],
+        });
+        await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+        const cs = getComputedStyle(box);
+        await expect(
+          `${ro}: ${cs.borderTopColor === cs.backgroundColor ? 'edge lost' : 'edge kept'}`,
+        ).to.equal(`${ro}: edge kept`);
+      }
+    } finally {
+      await resetMouse();
+      await emulateMedia({ forcedColors: 'none' });
+      link.remove();
+    }
   });
 });

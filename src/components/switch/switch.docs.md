@@ -208,6 +208,41 @@ and `aria-describedby` on the element.
 <p id="bluetooth-hint">Turning Bluetooth off disconnects your headphones.</p>
 ```
 
+### A hint
+
+A hint adds a line under the label, such as what turning the switch on does. It describes the
+switch, so screen readers read it after the name and state. Use the `hint` slot for markup.
+
+```html
+<!-- example: hint -->
+<gs-switch name="alerts" hint="Sent when an order ships.">Shipping alerts</gs-switch>
+```
+
+### Errors
+
+A required switch shows the browser's message under its label once someone tries to submit with
+it off. Set `error` for your own message: it shows at once, is read with the switch, and keeps
+the form from submitting until you clear it.
+
+```html
+<!-- example: error -->
+<gs-switch name="location" error="Turn on location to find stores near you."
+  >Use my location</gs-switch
+>
+```
+
+### Read-only
+
+`readonly` shows a setting people can't change here. The switch stays in the Tab order, is
+submitted with its form, and isn't validated; Space and Enter do nothing.
+
+```html
+<!-- example: readonly -->
+<gs-switch name="sync" checked readonly hint="Managed by your organization."
+  >Sync across devices</gs-switch
+>
+```
+
 ### Theming with tokens
 
 Set component tokens on the element or any ancestor. See `docs/guides/theming.md`.
@@ -260,6 +295,9 @@ complete reference. Summary:
 | `name`              | `name`     | `string`                  | `''`        | Form field name.                                                                                              |
 | `value`             | `value`    | `string`                  | `'on'`      | Value submitted with `name` when on.                                                                          |
 | `label`             | `label`    | `string \| undefined`     | `undefined` | Visible label as text; the text in the element wins (markup). `hide-label` hides it and keeps it as the name. |
+| `hint`              | `hint`     | `string \| undefined`     | `undefined` | Hint as text; the `hint` slot wins (markup). Describes the switch.                                            |
+| `error`             | `error`    | `string`                  | `''`        | Your error message: shown at once, read with the switch, and the form won't submit while it's set. Reflects.  |
+| `readOnly`          | `readonly` | `boolean`                 | `false`     | The user can't change the switch; it stays focusable and is submitted, and isn't validated. Reflects.         |
 | `form`              | none       | `HTMLFormElement \| null` | n/a         | Read-only. The owning form. Use the `form` attribute to associate by ID.                                      |
 | `labels`            | none       | `NodeList`                | n/a         | Read-only. Associated `<label>` elements.                                                                     |
 | `validity`          | none       | `ValidityState`           | n/a         | Read-only. Current validity.                                                                                  |
@@ -281,18 +319,22 @@ reach listeners while the switch is disabled.
 
 ### Slots
 
-| Slot      | Description                                                   |
-| --------- | ------------------------------------------------------------- |
-| (default) | Label text. Names the switch; clicking it toggles the switch. |
+| Slot      | Description                                                                       |
+| --------- | --------------------------------------------------------------------------------- |
+| (default) | Label text. Names the switch; clicking it toggles the switch.                     |
+| `hint`    | Hint, for markup; wins over the `hint` attribute. Clicking it toggles the switch. |
 
 ### Parts
 
-| Part    | Description                                                |
-| ------- | ---------------------------------------------------------- |
-| `base`  | Lays out the track and the label text; the pointer target. |
-| `track` | The switch graphic's container.                            |
-| `thumb` | The knob: at inline-start when off, inline-end when on.    |
-| `label` | Container for the default slot.                            |
+| Part         | Description                                                                 |
+| ------------ | --------------------------------------------------------------------------- |
+| `base`       | Lays out the track and the label text; the pointer target.                  |
+| `track`      | The switch graphic's container.                                             |
+| `thumb`      | The knob: at inline-start when off, inline-end when on.                     |
+| `label`      | Container for the default slot.                                             |
+| `hint`       | The hint, under the label text inside `base`. Hidden while empty.           |
+| `error`      | The error message, under the hint. Hidden while there is no error.          |
+| `error-icon` | The icon before the error message, so the error isn't shown by color alone. |
 
 ### CSS custom properties
 
@@ -318,6 +360,11 @@ reach listeners while the switch is disabled.
 | `--gs-switch-focus-ring-color`       | `--gs-focus-ring-color`      |
 | `--gs-switch-focus-ring-width`       | `--gs-focus-ring-width`      |
 | `--gs-switch-focus-ring-offset`      | `--gs-focus-ring-offset`     |
+| `--gs-switch-hint-fg`                | `--gs-color-text-subtle`     |
+| `--gs-switch-error-fg`               | `--gs-color-danger-icon`     |
+| `--gs-switch-border-color-invalid`   | `--gs-color-danger-border`   |
+| `--gs-switch-bg-readonly`            | `--gs-color-surface-raised`  |
+| `--gs-switch-bg-checked-readonly`    | `--gs-color-text-subtle`     |
 
 ## Accessibility notes
 
@@ -330,7 +377,19 @@ reach listeners while the switch is disabled.
   `<label for>` that points at it, or `aria-label` / `aria-labelledby` on it; `hide-label` hides
   the label and keeps it as the name. Keep the
   name the same in both states.
-- **Descriptions:** `aria-describedby` on the element works.
+- **Hint and error:** the hint and the error describe the switch, so screen readers read them
+  after its name, hint first. The error has an icon as well as color, and the switch's edge
+  turns to the error color. A `<gs-tooltip>` on the switch is read after both.
+- **When the error shows:** your `error` shows at once. The browser's own message (a required
+  switch left empty) waits until the user has changed the switch or tried to submit, so nobody
+  sees an error before they've done anything. Until then the switch isn't exposed as invalid.
+- **Your own `aria-describedby`** on the element replaces the hint and the error as its
+  description. Use `hint` for help text instead, so all of them are read.
+- **Read-only:** a read-only switch stays in the Tab order and is marked read-only for
+  assistive technology, so people can reach it and hear its value. Whether a screen reader says
+  "read only" varies, so add a hint that says why it can't change. Prefer it to `disabled` for a value people need to
+  read but not change here: a disabled switch is skipped, dimmed, and not submitted. It is
+  drawn on a raised fill so it looks different from an editable one.
 - **Visible state text:** there is no built-in "On" / "Off" text; the thumb position and fill
   show the state. If your users benefit from words, add them yourself next to the switch and
   mark them `aria-hidden="true"`, because the state is already announced.
@@ -352,8 +411,8 @@ reach listeners while the switch is disabled.
   `name` is empty or the switch is disabled.
 - **Reset** restores the `checked` attribute's state; **back/forward and autofill** restore the
   last state, as natively.
-- **Validation:** a required switch reports its error at the switch itself. It is not exposed
-  to assistive technology as invalid until the user has toggled it or tried to submit.
+- **Validation:** a required switch shows its error under its label, with an icon, and is read
+  as invalid, once the user has toggled it or tried to submit.
 - **Event order:** your `click` listeners on the switch run after `input` and `change`. On a
   native checkbox, `click` comes first.
 - **Canceling a click:** calling `preventDefault()` on `click` stops the toggle only from a

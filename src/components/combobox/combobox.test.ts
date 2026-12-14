@@ -1,6 +1,6 @@
 import { html } from 'lit';
 import { lookup } from '../../internal/localize.js';
-import { expect, fixture } from '@open-wc/testing';
+import { expect, fixture, waitUntil } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
 import { GsCombobox, GsOption, GsOptionGroup, startsWithMatch, statusTick } from './combobox.js';
 import '../toolbar/toolbar.js';
@@ -47,6 +47,14 @@ async function activate(el: GsCombobox, index: number) {
 }
 
 // Sizes come from tokens: load them for the whole file (CLAUDE.md section 5, testing row).
+// Overlays fade and scale as they open and close (2026-12-14). Tests that measure boxes or run
+// axe read the settled state, so motion is 0s for this file, except where a test turns it back
+// on (CLAUDE.md section 5, "All (testing)": a color that eases reads as the old value).
+const noMotion = document.createElement('style');
+noMotion.textContent =
+  ':root { --gs-motion-duration-short: 0s !important; --gs-motion-duration-medium: 0s !important; }';
+document.head.append(noMotion);
+
 before(async () => {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
@@ -1310,5 +1318,91 @@ describe('gs-combobox properties, variants, and edges (Stage 7)', () => {
     await expect(
       `${el.open} ${(part(el, 'input') as HTMLInputElement).disabled} ${(part(el, 'button') as HTMLButtonElement).disabled}`,
     ).to.equal('false true true');
+  });
+});
+
+describe('gs-combobox motion (2026-12-14)', () => {
+  // What is transitioning on the element right now (after a style read starts it).
+  const moving = (part: Element): string => {
+    void getComputedStyle(part).opacity;
+    return [
+      ...new Set(
+        part
+          .getAnimations()
+          .map((a) => (a as CSSTransition).transitionProperty)
+          .filter((p) => p === 'opacity' || p === 'scale'),
+      ),
+    ]
+      .sort()
+      .join();
+  };
+
+  it('fades and scales in as it opens, and out as it closes where the engine can', async () => {
+    noMotion.disabled = true;
+    try {
+      const el = await fixture<GsCombobox>(
+        html`<gs-combobox label="Fruit"
+          ><gs-option value="a">Apple</gs-option
+          ><gs-option value="b">Banana</gs-option></gs-combobox
+        >`,
+      );
+      const part = el.shadowRoot!.querySelector('[part="listbox"]')!;
+      const open = async () => {
+        el.show();
+        await el.updateComplete;
+      };
+      const close = async () => {
+        el.hide();
+        await el.updateComplete;
+      };
+      await open();
+      await expect(moving(part)).to.equal('opacity,scale');
+      // Wait for the settled values: \`animation.finished\` resolved mid-fade in Linux WebKit
+      // (found 2026-12-14 in CI's image).
+      await waitUntil(
+        () => getComputedStyle(part).opacity === '1' && getComputedStyle(part).scale === 'none',
+        'the opening fade never settled',
+        { timeout: 2000 },
+      );
+      await expect([getComputedStyle(part).opacity, getComputedStyle(part).scale]).to.deep.equal([
+        '1',
+        'none',
+      ]);
+      await close();
+      // Closing motion needs \`overlay\` transitions (Chromium); Firefox and WebKit remove the
+      // last overlay at once (CLAUDE.md section 5, Toast). A change there is noticed here.
+      await expect(moving(part)).to.equal(CSS.supports('overlay', 'auto') ? 'opacity,scale' : '');
+    } finally {
+      noMotion.disabled = false;
+    }
+  });
+
+  it('reduced motion: nothing moves', async () => {
+    noMotion.disabled = true;
+    try {
+      await emulateMedia({ reducedMotion: 'reduce' });
+      const el = await fixture<GsCombobox>(
+        html`<gs-combobox label="Fruit"
+          ><gs-option value="a">Apple</gs-option
+          ><gs-option value="b">Banana</gs-option></gs-combobox
+        >`,
+      );
+      const part = el.shadowRoot!.querySelector('[part="listbox"]')!;
+      const open = async () => {
+        el.show();
+        await el.updateComplete;
+      };
+      const close = async () => {
+        el.hide();
+        await el.updateComplete;
+      };
+      await open();
+      await expect(moving(part)).to.equal('');
+      await expect(getComputedStyle(part).opacity).to.equal('1');
+      await close();
+    } finally {
+      await emulateMedia({ reducedMotion: 'no-preference' });
+      noMotion.disabled = false;
+    }
   });
 });

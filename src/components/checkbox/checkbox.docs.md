@@ -254,6 +254,44 @@ The `form` attribute links the checkbox to a form by ID, as with native controls
 <gs-checkbox form="preferences" name="sounds" checked label="Play sounds"></gs-checkbox>
 ```
 
+### A hint
+
+A hint adds a line under the label: instructions, or what checking the box means. It describes
+the checkbox, so screen readers read it after the label. Use the `hint` slot for markup.
+
+```html
+<!-- example: hint -->
+<gs-checkbox name="updates" hint="About once a month. Unsubscribe anytime."
+  >Email me product updates</gs-checkbox
+>
+```
+
+### Errors
+
+A required checkbox shows the browser's message under its label once someone tries to submit
+without checking it. Set `error` for your own message: it shows at once, is read with the
+checkbox, and keeps the form from submitting until you clear it.
+
+```html
+<!-- example: error -->
+<gs-checkbox name="terms" required error="Accept the terms to create an account."
+  >I accept the terms</gs-checkbox
+>
+```
+
+### Read-only
+
+`readonly` shows a choice people can't change here, such as one set by an administrator. Unlike
+`disabled`, the checkbox stays in the Tab order, is submitted with its form, and keeps its
+normal text color; it isn't validated, so a required read-only checkbox doesn't block the form.
+
+```html
+<!-- example: readonly -->
+<gs-checkbox name="backup" checked readonly hint="Set by your administrator."
+  >Back up every night</gs-checkbox
+>
+```
+
 ### Theming with tokens
 
 Set component tokens on the element or any ancestor. See `docs/guides/theming.md`.
@@ -295,21 +333,24 @@ complete reference. Summary:
 
 ### Properties and attributes
 
-| Property            | Attribute       | Type                      | Default     | Description                                                                                                   |
-| ------------------- | --------------- | ------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------- |
-| `checked`           | none            | `boolean`                 | `false`     | Live checked state.                                                                                           |
-| `defaultChecked`    | `checked`       | `boolean`                 | `false`     | Starting state, restored on form reset.                                                                       |
-| `indeterminate`     | `indeterminate` | `boolean`                 | `false`     | Mixed state. Cleared when the user toggles. Not reflected.                                                    |
-| `disabled`          | `disabled`      | `boolean`                 | `false`     | Blocks toggling; leaves the tab order, the form data, and validation.                                         |
-| `required`          | `required`      | `boolean`                 | `false`     | Must be checked for the form to submit.                                                                       |
-| `name`              | `name`          | `string`                  | `''`        | Form field name.                                                                                              |
-| `value`             | `value`         | `string`                  | `'on'`      | Value submitted with `name` when checked.                                                                     |
-| `label`             | `label`         | `string \| undefined`     | `undefined` | Visible label as text; the text in the element wins (markup). `hide-label` hides it and keeps it as the name. |
-| `form`              | none            | `HTMLFormElement \| null` | n/a         | Read-only. The owning form. Use the `form` attribute to associate by ID.                                      |
-| `labels`            | none            | `NodeList`                | n/a         | Read-only. Associated `<label>` elements.                                                                     |
-| `validity`          | none            | `ValidityState`           | n/a         | Read-only. Current validity.                                                                                  |
-| `validationMessage` | none            | `string`                  | n/a         | Read-only. The browser's validation message.                                                                  |
-| `willValidate`      | none            | `boolean`                 | n/a         | Read-only. `false` while disabled.                                                                            |
+| Property            | Attribute       | Type                      | Default     | Description                                                                                                    |
+| ------------------- | --------------- | ------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------- |
+| `checked`           | none            | `boolean`                 | `false`     | Live checked state.                                                                                            |
+| `defaultChecked`    | `checked`       | `boolean`                 | `false`     | Starting state, restored on form reset.                                                                        |
+| `indeterminate`     | `indeterminate` | `boolean`                 | `false`     | Mixed state. Cleared when the user toggles. Not reflected.                                                     |
+| `disabled`          | `disabled`      | `boolean`                 | `false`     | Blocks toggling; leaves the tab order, the form data, and validation.                                          |
+| `required`          | `required`      | `boolean`                 | `false`     | Must be checked for the form to submit.                                                                        |
+| `name`              | `name`          | `string`                  | `''`        | Form field name.                                                                                               |
+| `value`             | `value`         | `string`                  | `'on'`      | Value submitted with `name` when checked.                                                                      |
+| `label`             | `label`         | `string \| undefined`     | `undefined` | Visible label as text; the text in the element wins (markup). `hide-label` hides it and keeps it as the name.  |
+| `hint`              | `hint`          | `string \| undefined`     | `undefined` | Hint as text; the `hint` slot wins (markup). Describes the checkbox.                                           |
+| `error`             | `error`         | `string`                  | `''`        | Your error message: shown at once, read with the checkbox, and the form won't submit while it's set. Reflects. |
+| `readOnly`          | `readonly`      | `boolean`                 | `false`     | The user can't change the checkbox; it stays focusable and is submitted, and isn't validated. Reflects.        |
+| `form`              | none            | `HTMLFormElement \| null` | n/a         | Read-only. The owning form. Use the `form` attribute to associate by ID.                                       |
+| `labels`            | none            | `NodeList`                | n/a         | Read-only. Associated `<label>` elements.                                                                      |
+| `validity`          | none            | `ValidityState`           | n/a         | Read-only. Current validity.                                                                                   |
+| `validationMessage` | none            | `string`                  | n/a         | Read-only. The browser's validation message.                                                                   |
+| `willValidate`      | none            | `boolean`                 | n/a         | Read-only. `false` while disabled.                                                                             |
 
 Methods: `checkValidity()`, `reportValidity()`, and `setCustomValidity(message)`, as on a
 native checkbox.
@@ -325,18 +366,22 @@ None of them reach listeners while the checkbox is disabled.
 
 ### Slots
 
-| Slot      | Description                                                       |
-| --------- | ----------------------------------------------------------------- |
-| (default) | Label text. Names the checkbox; clicking it toggles the checkbox. |
+| Slot      | Description                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------------------- |
+| (default) | Label text. Names the checkbox; clicking it toggles the checkbox.                                        |
+| `hint`    | Hint, for markup; wins over the `hint` attribute. Inside the label, so clicking it toggles the checkbox. |
 
 ### Parts
 
-| Part        | Description                                                    |
-| ----------- | -------------------------------------------------------------- |
-| `base`      | The `<label>` around the box and the text; the pointer target. |
-| `control`   | The native checkbox, drawn as the box.                         |
-| `indicator` | The checkmark or dash drawn over the box.                      |
-| `label`     | Container for the default slot.                                |
+| Part         | Description                                                                 |
+| ------------ | --------------------------------------------------------------------------- |
+| `base`       | The `<label>` around the box and the text; the pointer target.              |
+| `control`    | The native checkbox, drawn as the box.                                      |
+| `indicator`  | The checkmark or dash drawn over the box.                                   |
+| `label`      | Container for the default slot.                                             |
+| `hint`       | The hint, under the label text inside `base`. Hidden while empty.           |
+| `error`      | The error message, under the hint. Hidden while there is no error.          |
+| `error-icon` | The icon before the error message, so the error isn't shown by color alone. |
 
 ### CSS custom properties
 
@@ -360,6 +405,11 @@ None of them reach listeners while the checkbox is disabled.
 | `--gs-checkbox-focus-ring-color`      | `--gs-focus-ring-color`      |
 | `--gs-checkbox-focus-ring-width`      | `--gs-focus-ring-width`      |
 | `--gs-checkbox-focus-ring-offset`     | `--gs-focus-ring-offset`     |
+| `--gs-checkbox-hint-fg`               | `--gs-color-text-subtle`     |
+| `--gs-checkbox-error-fg`              | `--gs-color-danger-icon`     |
+| `--gs-checkbox-border-color-invalid`  | `--gs-color-danger-border`   |
+| `--gs-checkbox-bg-readonly`           | `--gs-color-surface-raised`  |
+| `--gs-checkbox-bg-checked-readonly`   | `--gs-color-text-subtle`     |
 
 ## Accessibility notes
 
@@ -375,8 +425,17 @@ None of them reach listeners while the checkbox is disabled.
 - **Mixed state:** screen readers announce it as "mixed" or "partially checked" (wording
   varies). Pressing Space goes to checked or unchecked; it does not cycle back to mixed. If your
   group needs a three-way cycle, implement it in the group's `change` handler.
-- **Descriptions** (`aria-describedby`) are not supported yet. They will come with Tooltip.
-  Until then, put short help text in the label, or next to the group's legend.
+- **Hint and error:** the hint and the error describe the checkbox, so screen readers read them
+  after its name, hint first. The error has an icon as well as color, and the checkbox's edge
+  turns to the error color. A `<gs-tooltip>` on the checkbox is read after both.
+- **When the error shows:** your `error` shows at once. The browser's own message (a required
+  checkbox left empty) waits until the user has changed the checkbox or tried to submit, so nobody
+  sees an error before they've done anything. Until then the checkbox isn't exposed as invalid.
+- **Read-only:** a read-only checkbox stays in the Tab order and is marked read-only for
+  assistive technology, so people can reach it and hear its value. Whether a screen reader says
+  "read only" varies, so add a hint that says why it can't change. Prefer it to `disabled` for a value people need to
+  read but not change here: a disabled checkbox is skipped, dimmed, and not submitted. It is
+  drawn on a raised fill so it looks different from an editable one.
 - **Disabled checkboxes leave the tab order.** If a focused checkbox becomes disabled, browsers
   may move focus to the page body. Move focus to a sensible place before disabling it.
 - **Safari:** with default settings, Safari may leave checkboxes out of the Tab order and not

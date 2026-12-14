@@ -296,7 +296,12 @@ const PAIRINGS = [
  * recorded result, and how many of those mention a failure.
  */
 function screenReaderResults(name) {
-  const spec = readFileSync(join(root, 'src', 'components', name, `${name}.spec.md`), 'utf8');
+  return specResults(join(root, 'src', 'components', name, `${name}.spec.md`));
+}
+
+/** The same, for the spec at `path`. */
+function specResults(path) {
+  const spec = readFileSync(path, 'utf8');
   const section = spec.split(/^## Screen reader results\n/m)[1]?.split(/^## /m)[0] ?? '';
   const results = {};
   for (const chunk of section.split(/^### /m).slice(1)) {
@@ -418,6 +423,11 @@ function validateMeta() {
  */
 function componentStatus(meta, results) {
   if (meta.status) return meta.status;
+  return resultsStatus(results);
+}
+
+/** Stable once every screen reader pairing is recorded with no failures, else beta. */
+function resultsStatus(results) {
   const complete = PAIRINGS.every(([key]) => {
     const r = results[key];
     return r && r.total > 0 && r.recorded === r.total && r.failed === 0;
@@ -917,6 +927,21 @@ componentMeta.forEach((meta, i) => {
 });
 // Read by PageTitle.astro (status, "Added in") and ComponentIndex.astro (the filters).
 writeFileSync(join(dataOut, 'page-meta.json'), JSON.stringify(pageMeta, null, 2));
+// Hand-written pages for modules that aren't elements, with the spec whose Stage 9 results give
+// their status, worked out as a component's. Read by PageTitle.astro.
+const modulePages = {
+  formatting: 'docs/format-and-announce.spec.md',
+  announcements: 'docs/format-and-announce.spec.md',
+};
+const moduleMeta = Object.fromEntries(
+  Object.entries(modulePages).map(([page, spec]) => {
+    if (!existsSync(join(contentDir, `${page}.mdx`))) {
+      throw new Error(`sync-content.mjs, modulePages: no page at ${page}.mdx`);
+    }
+    return [page, { status: resultsStatus(specResults(join(root, spec))) }];
+  }),
+);
+writeFileSync(join(dataOut, 'module-meta.json'), JSON.stringify(moduleMeta, null, 2));
 writeFileSync(join(contentDir, 'changelog.mdx'), changelogPage());
 writeFileSync(
   join(dataOut, 'screen-readers.json'),

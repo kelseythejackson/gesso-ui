@@ -20,6 +20,8 @@ import { css } from 'lit';
 export const styles = css`
   :host {
     display: inline-block;
+    --_gs-field-hint-fg: var(--gs-checkbox-hint-fg, var(--gs-color-text-subtle));
+    --_gs-field-error-fg: var(--gs-checkbox-error-fg, var(--gs-color-danger-icon));
   }
 
   :host([hidden]) {
@@ -28,7 +30,11 @@ export const styles = css`
 
   [part='base'] {
     display: inline-grid;
-    grid-template-areas: 'control label';
+    /* The hint and error stack under the label text, in its column (field-parity.visual.md). */
+    grid-template-areas:
+      'control label'
+      '. hint'
+      '. error';
     align-items: center;
     column-gap: var(--gs-checkbox-gap, var(--gs-space-2));
     box-sizing: border-box;
@@ -77,6 +83,14 @@ export const styles = css`
 
   [part='label'] {
     grid-area: label;
+  }
+
+  [part='hint'] {
+    grid-area: hint;
+  }
+
+  [part='error'] {
+    grid-area: error;
   }
 
   /* Indicator: checkmark when checked, dash when indeterminate (which takes precedence). */
@@ -146,6 +160,41 @@ export const styles = css`
     }
   }
 
+  /*
+   * Read-only (field-parity.spec.md, decision G; visual spec, open item 1): a raised fill, and a
+   * neutral fill with a surface mark when checked, so it reads as fixed without looking disabled.
+   * No hover change. Disabled wins, so none of this applies while disabled.
+   */
+  :host([readonly]:not(:state(disabled))) [part='base'] {
+    cursor: default;
+  }
+
+  :host([readonly]:not(:state(disabled))) [part='control'],
+  :host([readonly]:not(:state(disabled))) [part='base']:hover [part='control'] {
+    border-color: var(--gs-checkbox-border-color, var(--gs-color-border));
+    background-color: var(--gs-checkbox-bg-readonly, var(--gs-color-surface-raised));
+  }
+
+  :host([readonly]:not(:state(disabled)):state(checked)) [part='control'],
+  :host([readonly]:not(:state(disabled)):state(checked)) [part='base']:hover [part='control'],
+  :host([readonly]:not(:state(disabled)):state(indeterminate)) [part='control'],
+  :host([readonly]:not(:state(disabled)):state(indeterminate))
+    [part='base']:hover
+    [part='control'] {
+    border-color: var(--gs-checkbox-bg-checked-readonly, var(--gs-color-text-subtle));
+    background-color: var(--gs-checkbox-bg-checked-readonly, var(--gs-color-text-subtle));
+  }
+
+  :host([readonly]:not(:state(disabled))) [part='indicator'] {
+    color: var(--gs-checkbox-indicator-color, var(--gs-color-surface));
+  }
+
+  /* User-invalid: a danger edge on the box, after the checked, hover, and read-only rules. */
+  :host(:state(user-invalid)) [part='control'],
+  :host(:state(user-invalid)) [part='base']:hover [part='control'] {
+    border-color: var(--gs-checkbox-border-color-invalid, var(--gs-color-danger-border));
+  }
+
   /* Focus: replace the UA ring only where a visible replacement is drawn (CLAUDE.md 3.5). */
   [part='control']:focus-visible {
     outline-style: solid;
@@ -170,6 +219,10 @@ export const styles = css`
     background-color: var(--gs-checkbox-bg-disabled, var(--gs-color-disabled-bg));
   }
 
+  :host(:state(disabled)) [part='hint'] {
+    color: var(--gs-checkbox-fg-disabled, var(--gs-color-disabled-fg));
+  }
+
   :host(:state(disabled)) [part='indicator'] {
     color: var(--gs-checkbox-fg-disabled, var(--gs-color-disabled-fg));
   }
@@ -190,12 +243,30 @@ export const styles = css`
       --gs-checkbox-border-color-disabled: GrayText;
       --gs-checkbox-bg-disabled: Canvas;
       --gs-checkbox-fg-disabled: GrayText;
+      --gs-checkbox-bg-readonly: Canvas;
+      --gs-checkbox-bg-checked-readonly: Canvas;
+      --gs-checkbox-border-color-invalid: CanvasText;
+      --gs-checkbox-hint-fg: CanvasText;
+      --gs-checkbox-error-fg: CanvasText;
     }
 
-    /* The checked rule paints the border with the checked background; keep the edge. */
+    /* The checked rule paints the border with the checked background; keep the edge, hovered
+       too (the hover rules are more specific; found in Stage 10). */
     :host(:state(checked):not(:state(disabled))) [part='control'],
-    :host(:state(indeterminate):not(:state(disabled))) [part='control'] {
+    :host(:state(checked):not(:state(disabled))) [part='base']:hover [part='control'],
+    :host(:state(indeterminate):not(:state(disabled))) [part='control'],
+    :host(:state(indeterminate):not(:state(disabled))) [part='base']:hover [part='control'],
+    :host([readonly]:not(:state(disabled)):state(checked)) [part='control'],
+    :host([readonly]:not(:state(disabled)):state(checked)) [part='base']:hover [part='control'],
+    :host([readonly]:not(:state(disabled)):state(indeterminate)) [part='control'],
+    :host([readonly]:not(:state(disabled)):state(indeterminate))
+      [part='base']:hover
+      [part='control'] {
       border-color: var(--gs-checkbox-border-color);
+    }
+
+    :host(:state(user-invalid)) [part='control'] {
+      border-color: var(--gs-checkbox-border-color-invalid);
     }
   }
 `;

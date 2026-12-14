@@ -1196,3 +1196,339 @@ describe('gs-multi-thumb-slider hint attribute', () => {
     );
   });
 });
+
+// Field parity (field-parity.spec.md), Stage 3: the shared field API is present. Behavior is
+// tested from Stage 4 on.
+describe('gs-multi-thumb-slider field parity: API', () => {
+  it('has hint and error, and no readonly, with their defaults', async () => {
+    const el = await fixture<GsMultiThumbSlider>(
+      html`<gs-multi-thumb-slider></gs-multi-thumb-slider>`,
+    );
+    await expect(el.hint === undefined).to.equal(true);
+    await expect(el.error).to.equal('');
+    await expect('readOnly' in el).to.equal(false);
+    await expect(el.hasAttribute('error')).to.equal(false);
+  });
+
+  it('reads them from attributes; error reflect, hint does not', async () => {
+    const el = await fixture<GsMultiThumbSlider>(
+      html`<gs-multi-thumb-slider hint="Help" error="Wrong"></gs-multi-thumb-slider>`,
+    );
+    await expect(el.hint).to.equal('Help');
+    await expect(el.error).to.equal('Wrong');
+    el.hint = 'Other';
+    el.error = '';
+    await el.updateComplete;
+    await expect(el.getAttribute('hint')).to.equal('Help');
+    await expect(el.hasAttribute('error')).to.equal(false);
+  });
+});
+
+// Field parity (field-parity.spec.md), Stage 4: name, description, invalid, and read-only.
+const fpFlat = (node: Node): string => {
+  if (node instanceof HTMLSlotElement) {
+    const assigned = node.assignedNodes();
+    return (assigned.length ? assigned : [...node.childNodes]).map(fpFlat).join('');
+  }
+  if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
+  return [...node.childNodes].map(fpFlat).join('');
+};
+const fpTexts = (els: readonly Element[] | null | undefined): string =>
+  (els ?? []).map((e) => fpFlat(e).replace(/\s+/g, ' ').trim()).join(' | ');
+
+describe('gs-multi-thumb-slider field parity: semantics', () => {
+  it('Description: the hint, then the error; nothing without them', async () => {
+    const el = await fixture<GsMultiThumbSlider>(
+      html`<gs-multi-thumb-slider label="Price"></gs-multi-thumb-slider>`,
+    );
+    const t = el.shadowRoot!.querySelector<HTMLElement>('[part="upper"]')!;
+    await expect(fpTexts(t.ariaDescribedByElements)).to.equal('');
+    el.hint = 'Help text';
+    await el.updateComplete;
+    await expect(fpTexts(t.ariaDescribedByElements)).to.equal('Help text');
+    el.error = 'Something is wrong';
+    await el.updateComplete;
+    await expect(fpTexts(t.ariaDescribedByElements)).to.equal('Help text | Something is wrong');
+  });
+
+  it('The hint slot wins over the attribute and describes the control', async () => {
+    const el = await fixture<GsMultiThumbSlider>(
+      html`<gs-multi-thumb-slider label="Price" hint="Plain"
+        ><span slot="hint">Rich <a href="#x">hint</a></span></gs-multi-thumb-slider
+      >`,
+    );
+    const t = el.shadowRoot!.querySelector<HTMLElement>('[part="upper"]')!;
+    await expect(fpTexts(t.ariaDescribedByElements)).to.equal('Rich hint');
+  });
+
+  it('Invalid: false until there is an error, then true; the user-invalid state follows', async () => {
+    const el = await fixture<GsMultiThumbSlider>(
+      html`<gs-multi-thumb-slider label="Price"></gs-multi-thumb-slider>`,
+    );
+    const t = el.shadowRoot!.querySelector<HTMLElement>('[part="upper"]')!;
+    await expect(t.getAttribute('aria-invalid')).to.equal('false');
+    await expect(el.matches(':state(user-invalid)')).to.equal(false);
+    el.error = 'Something is wrong';
+    await el.updateComplete;
+    await expect(t.getAttribute('aria-invalid')).to.equal('true');
+    await expect(el.matches(':state(user-invalid)')).to.equal(true);
+  });
+
+  it('The error is shown with its icon, and hidden without one', async () => {
+    const el = await fixture<GsMultiThumbSlider>(
+      html`<gs-multi-thumb-slider label="Price"></gs-multi-thumb-slider>`,
+    );
+    const error = el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!;
+    await expect(error.hidden).to.equal(true);
+    el.error = 'Something is wrong';
+    await el.updateComplete;
+    await expect([error.hidden, error.textContent?.trim()]).to.deep.equal([
+      false,
+      'Something is wrong',
+    ]);
+    await expect(error.querySelector('[part="error-icon"]')?.getAttribute('aria-hidden')).to.equal(
+      'true',
+    );
+  });
+
+  it('axe: with a hint and an error', async () => {
+    const el = await fixture<GsMultiThumbSlider>(
+      html`<gs-multi-thumb-slider
+        label="Price"
+        hint="Help text"
+        error="Something is wrong"
+      ></gs-multi-thumb-slider>`,
+    );
+    await expect(el).to.be.accessible();
+  });
+});
+
+describe('gs-multi-thumb-slider field parity: both thumbs', () => {
+  it('Both thumbs are described by the hint and the error, and both are invalid', async () => {
+    const el = await fixture<GsMultiThumbSlider>(
+      html`<gs-multi-thumb-slider
+        label="Price"
+        hint="Before taxes."
+        error="No rooms"
+      ></gs-multi-thumb-slider>`,
+    );
+    const thumbs = ['lower', 'upper'].map((p) =>
+      el.shadowRoot!.querySelector<HTMLElement>(`[part="${p}"]`)!,
+    );
+    await expect(thumbs.map((t) => fpTexts(t.ariaDescribedByElements))).to.deep.equal([
+      'Before taxes. | No rooms',
+      'Before taxes. | No rooms',
+    ]);
+    await expect(thumbs.map((t) => t.getAttribute('aria-invalid'))).to.deep.equal(['true', 'true']);
+  });
+});
+
+describe('gs-multi-thumb-slider field parity: styling', () => {
+  before(async () => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/src/tokens/tokens.css';
+    const loaded = new Promise((r) => link.addEventListener('load', r));
+    document.head.append(link);
+    await loaded;
+    const still = document.createElement('style');
+    still.textContent =
+      ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+    document.head.append(still);
+  });
+
+  afterEach(async () => {
+    await emulateMedia({ forcedColors: 'none' }).catch(() => undefined);
+    await sendMouse({ type: 'move', position: [0, 0] });
+  });
+
+  const INNER = '';
+  /** Renders the control inside a box with the given theme and direction; returns the control. */
+  const make = async (attrs: string, theme = 'light', dir = 'ltr', inner = INNER) => {
+    const box = await fixture<HTMLElement>(
+      `<div data-gs-theme="${theme}" dir="${dir}" style="background: var(--gs-color-surface)"><gs-multi-thumb-slider label="Field" ${attrs}>${inner}</gs-multi-thumb-slider></div>`,
+    );
+    const el = box.querySelector<GsMultiThumbSlider>('gs-multi-thumb-slider')!;
+    await el.updateComplete;
+    return el;
+  };
+  const partOf = (el: Element, p: string) =>
+    el.shadowRoot!.querySelector<HTMLElement>(`[part="${p}"]`)!;
+  const cs = (e: Element) => getComputedStyle(e);
+  /** A color value resolved where `el` is, so theme tokens apply. */
+  const resolve = (el: Element, value: string) => {
+    const probe = document.createElement('span');
+    probe.style.color = value;
+    el.parentElement!.append(probe);
+    const out = cs(probe).color;
+    probe.remove();
+    return out;
+  };
+  const lum = (color: string) => {
+    const [r, g, b] = (color.match(/[\d.]+/g) ?? []).slice(0, 3).map((v) => {
+      const x = Number(v) / 255;
+      return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+  for (const theme of ['light', 'dark']) {
+    it(`error: danger text with a 16px icon on its first line, 4.5:1 or more (${theme})`, async () => {
+      const el = await make('error="Wrong"', theme);
+      const error = partOf(el, 'error');
+      await expect(cs(error).display).to.equal('flex');
+      await expect(cs(error).color).to.equal(resolve(el, 'var(--gs-color-danger-icon)'));
+      await expect(
+        contrast(cs(error).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+      ).to.equal(true);
+      const icon = partOf(el, 'error-icon').querySelector('svg')!;
+      await expect(Math.round(icon.getBoundingClientRect().width)).to.equal(16);
+      await expect(icon.getBoundingClientRect().top >= error.getBoundingClientRect().top).to.equal(
+        true,
+      );
+    });
+  }
+
+  it('error: hidden while there is none; --gs-multi-thumb-slider-error-fg themes it', async () => {
+    const none = await make('');
+    await expect(cs(partOf(none, 'error')).display).to.equal('none');
+    const el = await make('error="Wrong" style="--gs-multi-thumb-slider-error-fg: rgb(1, 2, 3)"');
+    await expect(cs(partOf(el, 'error')).color).to.equal('rgb(1, 2, 3)');
+  });
+
+  it('error: the icon comes first in reading order, at inline-start in right-to-left too', async () => {
+    const el = await make('error="Wrong"', 'light', 'rtl');
+    const icon = partOf(el, 'error-icon').getBoundingClientRect();
+    const text =
+      partOf(el, 'error').querySelector('[data-text]')?.getBoundingClientRect() ??
+      partOf(el, 'error').lastElementChild!.getBoundingClientRect();
+    await expect(icon.left > text.left).to.equal(true);
+  });
+
+  it('forced colors: the hint and error are CanvasText', async () => {
+    await emulateMedia({ forcedColors: 'active' });
+    const el = await make('hint="Help" error="Wrong"');
+    await expect(cs(partOf(el, 'error')).color).to.equal(resolve(el, 'CanvasText'));
+    await expect(cs(partOf(el, 'hint')).color).to.equal(resolve(el, 'CanvasText'));
+  });
+
+  it('narrow: a long hint and error wrap inside a 200px container; nothing overflows', async () => {
+    const long = 'A long message that has to wrap over several lines in a narrow column';
+    const el = await make(`hint="${long}" error="${long}"`);
+    el.parentElement!.style.inlineSize = '200px';
+    await frames();
+    for (const p of ['hint', 'error']) {
+      const r = partOf(el, p).getBoundingClientRect();
+      await expect(r.right <= el.parentElement!.getBoundingClientRect().right + 0.5).to.equal(true);
+      await expect(r.height > 30).to.equal(true);
+    }
+  });
+});
+
+// Field parity (field-parity.spec.md), Stage 7: forms, events, the tooltip, and axe in every state.
+describe('gs-multi-thumb-slider field parity: forms, events, and every state', () => {
+  const internalsOf = (el: Element): ElementInternals =>
+    (el as unknown as { internals: ElementInternals }).internals;
+  const inForm = async (attrs: string, inner = '', theme = 'light') => {
+    const form = await fixture<HTMLFormElement>(
+      `<form data-gs-theme="${theme}" style="background: var(--gs-color-surface); color: var(--gs-color-text)"><gs-multi-thumb-slider label="Field" ${attrs}>${inner}</gs-multi-thumb-slider></form>`,
+    );
+    const el = form.querySelector<GsMultiThumbSlider>('gs-multi-thumb-slider')!;
+    await el.updateComplete;
+    return { form, el };
+  };
+  const errorText = (el: GsMultiThumbSlider) =>
+    el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!.hidden
+      ? ''
+      : el.shadowRoot!.querySelector('[part="error"]')!.textContent.trim();
+
+  it('custom validity: shown after a failed check; a form reset hides it and clears invalid', async () => {
+    const { form, el } = await inForm('');
+    el.setCustomValidity('Not allowed');
+    await el.updateComplete;
+    await expect(errorText(el)).to.equal('');
+    await expect(form.checkValidity()).to.equal(false);
+    await el.updateComplete;
+    await expect([
+      errorText(el),
+      el.matches(':state(user-invalid)'),
+      internalsOf(el).ariaInvalid,
+    ]).to.deep.equal(['Not allowed', true, 'true']);
+    form.reset();
+    await el.updateComplete;
+    await expect([
+      errorText(el),
+      el.matches(':state(user-invalid)'),
+      internalsOf(el).ariaInvalid,
+    ]).to.deep.equal(['', false, 'false']);
+  });
+
+  it("an error from the attribute wins over the browser's message and stays after a reset", async () => {
+    const { form, el } = await inForm('error="From the page"');
+    el.setCustomValidity('Not allowed');
+    form.checkValidity();
+    await el.updateComplete;
+    await expect(errorText(el)).to.equal('From the page');
+    form.reset();
+    await el.updateComplete;
+    await expect(errorText(el)).to.equal('From the page');
+  });
+
+  it('code changes to hint, error fire no events', async () => {
+    const { el } = await inForm('');
+    const seen: string[] = [];
+    for (const name of ['input', 'change', 'invalid'])
+      el.addEventListener(name, () => seen.push(name));
+    el.hint = 'Help';
+    el.error = 'Wrong';
+    await el.updateComplete;
+    el.error = '';
+    await el.updateComplete;
+    await expect(seen.join()).to.equal('');
+  });
+
+  it('Invalid on the host: internals.ariaInvalid mirrors the role element', async () => {
+    const { el } = await inForm('');
+    await expect([
+      el.shadowRoot!.querySelector('[part="upper"]')!.getAttribute('aria-invalid'),
+      internalsOf(el).ariaInvalid,
+    ]).to.deep.equal(['false', 'false']);
+    el.error = 'Wrong';
+    await el.updateComplete;
+    await expect([
+      el.shadowRoot!.querySelector('[part="upper"]')!.getAttribute('aria-invalid'),
+      internalsOf(el).ariaInvalid,
+    ]).to.deep.equal(['true', 'true']);
+  });
+
+  it('axe: dark theme with a hint and a shown error', async () => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/src/tokens/tokens.css';
+    const loaded = new Promise((r) => link.addEventListener('load', r));
+    document.head.append(link);
+    await loaded;
+    const { form } = await inForm('hint="Help text" error="Something is wrong"', undefined, 'dark');
+    await expect(form).to.be.accessible();
+    link.remove();
+  });
+
+  it('Description with a tooltip: the hint, then the error, then the tooltip', async () => {
+    await import('../tooltip/tooltip.js');
+    const wrap = await fixture<HTMLElement>(
+      `<div><gs-multi-thumb-slider id="fp-t" label="Field" hint="Help text" error="Wrong"></gs-multi-thumb-slider><gs-tooltip for="fp-t">Tip text</gs-tooltip></div>`,
+    );
+    const el = wrap.querySelector<GsMultiThumbSlider>('gs-multi-thumb-slider')!;
+    await el.updateComplete;
+    await wrap.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>('gs-tooltip')!
+      .updateComplete;
+    await expect(
+      fpTexts(el.shadowRoot!.querySelector<HTMLElement>('[part="upper"]')!.ariaDescribedByElements),
+    ).to.equal('Help text | Wrong | Tip text');
+  });
+});
