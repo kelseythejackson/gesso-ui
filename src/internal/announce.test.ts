@@ -1,10 +1,12 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import * as root from '../index.js';
 import * as entry from '../announce.js';
 import { announce, clearAnnouncements } from './announce.js';
 import '../components/dialog/dialog.js';
 import type { GsDialog } from '../components/dialog/dialog.js';
+import { deepActiveElement } from './roving-tabindex.js';
 
 // docs/format-and-announce.spec.md, Part 2. No test can hear an announcement (CLAUDE.md section 5,
 // "All (testing)"): these check the DOM each engine builds its live regions from, plus axe.
@@ -235,6 +237,91 @@ describe('gesso-ui/announce', () => {
       native.close();
       await closed;
       await expect(container()!.parentElement === document.body).to.equal(true);
+    });
+  });
+
+  describe('focus (Stage 5)', () => {
+    // The spec's focus rules: the regions are never focusable, an announcement never moves focus,
+    // and moving the container into or out of a modal never moves or drops it. No keys (APG Alert).
+
+    it('the container and regions are never focusable and hold text only', async () => {
+      const button = await fixture<HTMLButtonElement>(html`<button>Save</button>`);
+      button.focus();
+      await announce('Saved', { clearAfter: 0 });
+      for (const el of [container()!, status(), alert()]) {
+        el.focus();
+        await expect(document.activeElement === button).to.equal(true);
+        await expect(el.hasAttribute('tabindex')).to.equal(false);
+      }
+      await expect(container()!.querySelectorAll('*').length).to.equal(2);
+      await expect(status().children.length + alert().children.length).to.equal(0);
+    });
+
+    it('Tab never stops in the regions', async () => {
+      // The container is the last thing in <body>, so Tab from the last button would reach it.
+      await announce('Saved', { clearAfter: 0 });
+      const button = document.createElement('button');
+      button.textContent = 'Last';
+      container()!.before(button);
+      try {
+        button.focus();
+        await sendKeys({ press: 'Tab' });
+        const active = deepActiveElement();
+        await expect(!!active && container()!.contains(active)).to.equal(false);
+      } finally {
+        button.remove();
+      }
+    });
+
+    it('an announcement leaves focus where it is, in either politeness', async () => {
+      const input = await fixture<HTMLInputElement>(html`<input aria-label="Name" />`);
+      input.focus();
+      input.setSelectionRange(0, 0);
+      await announce('Saved');
+      await announce('Failed', { politeness: 'assertive' });
+      await expect(document.activeElement === input).to.equal(true);
+    });
+
+    it("moving into and out of a Gesso dialog doesn't move focus", async () => {
+      const wrapper = await fixture<HTMLElement>(
+        html`<div>
+          <button id="invoker">Open</button>
+          <gs-dialog label="Settings"><button id="inside">Inside</button></gs-dialog>
+        </div>`,
+      );
+      const invoker = wrapper.querySelector<HTMLButtonElement>('#invoker')!;
+      const inside = wrapper.querySelector<HTMLButtonElement>('#inside')!;
+      const dialog = wrapper.querySelector<GsDialog>('gs-dialog')!;
+      // The container exists before the dialog opens, so opening moves it.
+      await announce('Ready');
+      invoker.focus();
+      dialog.show();
+      await dialog.updateComplete;
+      await expect(container()!.parentElement === dialog).to.equal(true);
+      inside.focus();
+      await announce('Inside');
+      await expect(deepActiveElement() === inside).to.equal(true);
+
+      dialog.hide();
+      await dialog.updateComplete;
+      await expect(container()!.parentElement === document.body).to.equal(true);
+      // The dialog's own rule: focus goes back to its invoker.
+      await expect(deepActiveElement() === invoker).to.equal(true);
+    });
+
+    it("joining a native modal <dialog> doesn't move focus", async () => {
+      const native = await fixture<HTMLDialogElement>(
+        html`<dialog><input aria-label="Search" /></dialog>`,
+      );
+      native.showModal();
+      const input = native.querySelector('input')!;
+      input.focus();
+      await announce('3 results');
+      await expect(container()!.parentElement === native).to.equal(true);
+      await expect(document.activeElement === input).to.equal(true);
+      const closed = new Promise((r) => native.addEventListener('close', r, { once: true }));
+      native.close();
+      await closed;
     });
   });
 

@@ -1,6 +1,6 @@
 # Format module and announcer specification
 
-**Status:** Stage 4 (semantics) done 2026-12-13; Stage 5 next. Stage 2 approved 2026-12-13; Stage 2b not needed (nothing is drawn)
+**Status:** Stage 5 (keyboard and focus) done 2026-12-13; Stage 6 next. Stage 2 approved 2026-12-13; Stage 2b not needed (nothing is drawn)
 **Approval:** Kelsey Jackson, 2026-12-13, in chat: "Approve as drafted" (decisions A–N; reviewer questions 1–4 each the recommended option).
 **Backlog:** CLAUDE.md section 9, row 50; `docs/robustness-backlog.plan.md` F1 and F2.
 
@@ -503,6 +503,22 @@ API.
   against `Intl` in the same engine, the fallback and warning, errors, the cache and its order,
   the regions' DOM, reveal timing, replacement, clearing, language, both kinds of modal, and axe
   in the body and in a dialog), passing in Chromium, Firefox, and WebKit; the full suite passes.
+
+**Stage 5 (keyboard and focus), 2026-12-13.**
+
+- Keyboard: none for either module (APG Alert has no keyboard interaction), so there are no key
+  tests. Format reads only `lang` and never touches focus.
+- Focus, one test per rule in `src/internal/announce.test.ts` ("focus (Stage 5)"), passing in
+  Chromium, Firefox, and WebKit:
+  - The container and both regions take no focus from `focus()`, have no `tabindex`, and hold
+    text only; Tab from the element just before the container doesn't stop inside it.
+  - `announce()`, polite or assertive, leaves focus where it is.
+  - Opening a Gesso dialog moves the container in and leaves focus where the dialog put it, an
+    announcement there leaves focus on the focused control, and closing it moves the container
+    back while the dialog returns focus to its invoker.
+  - Joining a native modal `<dialog>` leaves focus on the control inside it.
+- Nothing needed changing. Moves use `moveBefore()` where it exists; WebKit's re-insert only
+  matters for focus inside what moves, and the container never holds focusable content.
 
 ## Screen reader results
 
