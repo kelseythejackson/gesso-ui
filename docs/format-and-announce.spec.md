@@ -1,6 +1,6 @@
 # Format module and announcer specification
 
-**Status:** Stage 8 (documentation) done 2026-12-13; Stage 9 next. Stage 2 approved 2026-12-13; Stage 2b not needed (nothing is drawn)
+**Status:** Stage 9 in progress: test page and automated pre-pass done 2026-12-13; the screen reader matrix and the manual browser pass await a tester. Stage 2 approved 2026-12-13; Stage 2b not needed (nothing is drawn)
 **Approval:** Kelsey Jackson, 2026-12-13, in chat: "Approve as drafted" (decisions A–N; reviewer questions 1–4 each the recommended option).
 **Backlog:** CLAUDE.md section 9, row 50; `docs/robustness-backlog.plan.md` F1 and F2.
 
@@ -593,8 +593,186 @@ API.
 
 ## Screen reader results
 
-(Stage 9.)
+<!-- Stage 9, CLAUDE.md 3.7. Steps and expected results written 2026-12-13 by the build agent,
+which cannot run screen readers. Every "Actual" and "Result" cell is for the human tester. -->
+
+### Test page
+
+1. `npm install && npm run build`.
+2. `demos/announce-example.html`: one section per scenario below, each with an `<h2>`
+   ("Example: polite (a filter)"). "Start here" and "End here" fields give Tab fixed ends; a
+   Theme menu switches light and dark, and "Clear announcements" calls `clearAnnouncements()`.
+3. Automated pre-pass on that page, 2026-12-13, in Playwright's Chromium, Firefox, and WebKit (see
+   "Cross-browser results"): every scenario put the expected text in the expected region, no
+   console errors, and no axe violations in light or dark.
+4. `python3 -m http.server 8000` from the repository root; open
+   `http://localhost:8000/demos/announce-example.html` (on iOS, the computer's LAN address).
+5. **Reload before each pairing**, and let each message finish before the next scenario.
+
+### How to read "Expected"
+
+"Must convey" lists what the screen reader has to say. Record exactly what is spoken, and in what
+order. A row passes when the message is spoken once per action, in full, without moving focus.
+Extra or wrong includes:
+
+- the message not spoken at all (the main risk: the regions are plain light-DOM live regions, the
+  most widely supported kind, but no automated test can hear them)
+- a message spoken twice for one action, or the older of two messages spoken (S4)
+- a message cut off by the speech for the button press itself (compare with the baseline, S17)
+- an empty "status" or "alert" read when browsing past the end of the page (S16)
+- a message in the wrong voice or pronunciation (S6, S7, S14)
+
+### Scenarios (same for every pairing)
+
+| #   | Element (example)                                                                                                                             | Must convey                                                                                                                                                                                                  |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| S1  | "polite": check "In stock only"                                                                                                               | The checkbox's new state, then "3 results", politely (after, not over, the state); focus stays on the checkbox                                                                                               |
+| S2  | "assertive": press "Save (fails)"                                                                                                             | "Couldn't save. Check your connection and try again." at once, interrupting (as an alert, if the reader says so)                                                                                             |
+| S3  | "the same message twice": press "Save", wait, press again                                                                                     | "Saved" each time (record how many times)                                                                                                                                                                    |
+| S4  | "last wins": press "Load results"                                                                                                             | "Loaded 20 results" only; "Loading" not spoken                                                                                                                                                               |
+| S5  | "last wins": press "Save and count"                                                                                                           | "Saved. 3 items left to review." whole                                                                                                                                                                       |
+| S6  | "another language": press "Announce in French (tag)"                                                                                          | "Modifications enregistrées" in a French voice or with French pronunciation (if a French voice is installed; record which)                                                                                   |
+| S7  | "another language": press "Announce in German (element)"                                                                                      | "Änderungen gespeichert" in German                                                                                                                                                                           |
+| S8  | "Gesso dialog": "Open settings"; "Save a setting"; Escape                                                                                     | "Setting saved" spoken while in the dialog, focus staying on "Save a setting"; Escape closes it and focus returns to "Open settings"                                                                         |
+| S9  | "native modal dialog": "Open profile"; "Save profile"; "Close"                                                                                | "Profile saved" spoken while in the dialog; "Close" returns to the page                                                                                                                                      |
+| S10 | "how long a message stays": "cleared after 7 seconds"; wait 10 s; browse past "End here" to the end of the page. Then "kept" and browse again | First: "Report ready" spoken, and not found when browsing 10 s later. Then: "Report kept" spoken, and found at the end of the page (record how it's read)                                                    |
+| S11 | After S10: "Clear announcements"; browse past "End here" again                                                                                | Nothing spoken by the button beyond its own name and role; "Report kept" no longer found                                                                                                                     |
+| S12 | "page CSS": check "Apply the page CSS"; press "Announce"; uncheck                                                                             | "Still announced" spoken                                                                                                                                                                                     |
+| S13 | "typing": type "an" in "Search fruit" at normal speed                                                                                         | Typing echo not interrupted; about a second after the last key, "1 match"                                                                                                                                    |
+| S14 | "iframe": press "Enregistrer" inside the frame                                                                                                | "Enregistré" spoken (in French, if a French voice is installed)                                                                                                                                              |
+| S15 | "formatted text": browse the list                                                                                                             | Record how each value is read. Of interest: "2.4 MB" (letters or "megabytes"), "12K" (or "12 thousand"), "12 km/h", the French price and German date in their voices, "1:05:03", "1,234.5" in the Arabic row |
+| S16 | Before any announcement (fresh load): browse from "End here" to the end; then again after S1                                                  | Nothing read after "End here" either time (the regions are empty once the message clears; record anything read)                                                                                              |
+| S17 | Baseline: press "Save (native)"                                                                                                               | Record exactly what is said. S3 should convey the same                                                                                                                                                       |
+| S18 | Extra: "Save (ariaNotify)", where the page says the browser has it                                                                            | Record what is said. Decision H switches to `ariaNotify()` only if every pairing speaks it as reliably as S17                                                                                                |
+
+### NVDA + Firefox (Windows)
+
+Steps: start NVDA; open the test page in Firefox. In browse mode, `H` moves to each example's
+heading, `B` to the next button, `X` to the next checkbox, `Down Arrow` reads on; `Tab` moves
+between controls; `Enter` or `Space` activates. `Insert` is the NVDA key. In the search field NVDA
+switches to focus mode; type there.
+
+| #   | Steps                                                                                                           | Actual announcement | Result |
+| --- | --------------------------------------------------------------------------------------------------------------- | ------------------- | ------ |
+| S1  | `H` to "Example: polite (a filter)"; `X` to "In stock only"; `Space`                                            |                     |        |
+| S2  | `H` to "Example: assertive"; `Tab` to "Save (fails)"; `Enter`                                                   |                     |        |
+| S3  | `Tab` to "Save"; `Enter`; wait; `Enter`                                                                         |                     |        |
+| S4  | `Tab` to "Load results"; `Enter`                                                                                |                     |        |
+| S5  | `Tab` to "Save and count"; `Enter`                                                                              |                     |        |
+| S6  | `Tab` to "Announce in French (tag)"; `Enter`                                                                    |                     |        |
+| S7  | `Tab` to "Announce in German (element)"; `Enter`                                                                |                     |        |
+| S8  | `Tab` to "Open settings"; `Enter`; `Tab` to "Save a setting"; `Enter`; `Escape`                                 |                     |        |
+| S9  | `Tab` to "Open profile"; `Enter`; "Save profile", `Enter`; "Close", `Enter`                                     |                     |        |
+| S10 | "cleared after 7 seconds", `Enter`; wait 10 s; `Ctrl+End`, `Up Arrow` back to "End here". Then "kept" and again |                     |        |
+| S11 | `Tab` to "Clear announcements"; `Enter`; `Ctrl+End`, read back                                                  |                     |        |
+| S12 | `X` to "Apply the page CSS"; `Space`; `Tab` to "Announce"; `Enter`; uncheck                                     |                     |        |
+| S13 | `Tab` to "Search fruit"; type `an`; stop                                                                        |                     |        |
+| S14 | `Tab` into the frame to "Enregistrer"; `Enter`                                                                  |                     |        |
+| S15 | `H` to "Example: formatted text"; `Down Arrow` through the list                                                 |                     |        |
+| S16 | Reload; `Ctrl+End`; `Up Arrow` to "End here". Again after S1                                                    |                     |        |
+| S17 | `Tab` to "Save (native)"; `Enter`                                                                               |                     |        |
+| S18 | `Tab` to "Save (ariaNotify)"; `Enter`                                                                           |                     |        |
+
+Versions tested: NVDA \_\_\_, Firefox \_\_\_, Windows \_\_\_
+
+### VoiceOver + Safari (macOS)
+
+Steps: turn on VoiceOver (`Cmd+F5`); open the test page in Safari. Turn on Safari's "Press Tab to
+highlight each item on a webpage" (Settings, Advanced), as the page's buttons are native buttons.
+`VO` = `Control+Option`; `VO+Space` activates; `VO+Command+H` moves to the next heading;
+`VO+Right Arrow` reads on.
+
+| #   | Steps                                                                                                 | Actual announcement | Result |
+| --- | ----------------------------------------------------------------------------------------------------- | ------------------- | ------ |
+| S1  | `VO+Command+H` to "Example: polite (a filter)"; `Tab` to "In stock only"; `Space`                     |                     |        |
+| S2  | `Tab` to "Save (fails)"; `Return`                                                                     |                     |        |
+| S3  | `Tab` to "Save"; `Return`; wait; `Return`                                                             |                     |        |
+| S4  | `Tab` to "Load results"; `Return`                                                                     |                     |        |
+| S5  | `Tab` to "Save and count"; `Return`                                                                   |                     |        |
+| S6  | `Tab` to "Announce in French (tag)"; `Return`                                                         |                     |        |
+| S7  | `Tab` to "Announce in German (element)"; `Return`                                                     |                     |        |
+| S8  | "Open settings"; `Return`; "Save a setting"; `Return`; `Escape`                                       |                     |        |
+| S9  | "Open profile"; `Return`; "Save profile", `Return`; "Close", `Return`                                 |                     |        |
+| S10 | "cleared after 7 seconds", `Return`; wait 10 s; `VO+End`, `VO+Left Arrow` back. Then "kept" and again |                     |        |
+| S11 | "Clear announcements"; `Return`; `VO+End`, read back                                                  |                     |        |
+| S12 | "Apply the page CSS", `Space`; "Announce", `Return`; uncheck                                          |                     |        |
+| S13 | `Tab` to "Search fruit"; type `an`; stop                                                              |                     |        |
+| S14 | `Tab` into the frame to "Enregistrer"; `Return`                                                       |                     |        |
+| S15 | `VO+Command+H` to "Example: formatted text"; `VO+Right Arrow` through the list                        |                     |        |
+| S16 | Reload; `VO+End`; `VO+Left Arrow` to "End here". Again after S1                                       |                     |        |
+| S17 | `Tab` to "Save (native)"; `Return`                                                                    |                     |        |
+| S18 | Record whether the page says Safari has `ariaNotify()`; if so, "Save (ariaNotify)"                    |                     |        |
+
+Versions tested: macOS \_\_\_, Safari \_\_\_
+
+### VoiceOver + Safari (iOS)
+
+Steps: turn on VoiceOver (Settings, Accessibility, VoiceOver); open the test page in Safari.
+Swipe right / left moves between items; double-tap activates; the rotor (two-finger twist) offers
+Headings. A two-finger scrub is Escape. Type with the on-screen keyboard.
+
+| #   | Steps                                                                                         | Actual announcement | Result |
+| --- | --------------------------------------------------------------------------------------------- | ------------------- | ------ |
+| S1  | Rotor to Headings, "Example: polite (a filter)"; swipe to "In stock only"; double-tap         |                     |        |
+| S2  | Swipe to "Save (fails)"; double-tap                                                           |                     |        |
+| S3  | Double-tap "Save"; wait; double-tap again                                                     |                     |        |
+| S4  | Double-tap "Load results"                                                                     |                     |        |
+| S5  | Double-tap "Save and count"                                                                   |                     |        |
+| S6  | Double-tap "Announce in French (tag)"                                                         |                     |        |
+| S7  | Double-tap "Announce in German (element)"                                                     |                     |        |
+| S8  | "Open settings"; "Save a setting"; two-finger scrub                                           |                     |        |
+| S9  | "Open profile"; "Save profile"; "Close"                                                       |                     |        |
+| S10 | "cleared after 7 seconds"; wait 10 s; swipe past "End here". Then "kept" and again            |                     |        |
+| S11 | "Clear announcements"; swipe past "End here"                                                  |                     |        |
+| S12 | "Apply the page CSS"; "Announce"; uncheck                                                     |                     |        |
+| S13 | Double-tap "Search fruit"; type `an`; stop                                                    |                     |        |
+| S14 | Swipe into the frame to "Enregistrer"; double-tap                                             |                     |        |
+| S15 | Rotor to "Example: formatted text"; swipe through the list                                    |                     |        |
+| S16 | Reload; swipe past "End here" to the end. Again after S1                                      |                     |        |
+| S17 | Double-tap "Save (native)"                                                                    |                     |        |
+| S18 | Record whether the page says Safari has `ariaNotify()`; if so, double-tap "Save (ariaNotify)" |                     |        |
+
+Versions tested: iOS \_\_\_, device \_\_\_
 
 ## Cross-browser results
 
-(Stage 9.)
+<!-- Stage 9 manual pass. Pass / fail / defect link, with notes. Same test page as above. Record
+each browser's version under the table. -->
+
+Measured by the build agent on 2026-12-13 in Playwright's Chromium 158, Firefox 159, and WebKit
+27.2, driving every scenario on the test page (a script in the session scratchpad,
+`stage9-announce.mjs`). All three engines gave the same results:
+
+- **Regions:** none before the first call; then a `role="status"` and a `role="alert"` at the end
+  of `<body>`. Text and `lang` as expected for S1–S7 and S12–S14 (the iframe's own regions for
+  S14). In S3 the region was given "Saved" twice; in S4 it was given "Loaded 20 results" only.
+- **Dialogs:** inside the Gesso dialog through its `layer` slot, and inside the native `<dialog>`
+  as a child, while open; back at the end of `<body>` after each closed.
+- **Focus:** an announcement never moved it. After the Gesso dialog closed, focus went back to
+  "Open settings" in Chromium and Firefox. In WebKit the click hadn't focused the button (Safari's
+  default, as a native button; CLAUDE.md section 5, Button row), so there was nothing to return to.
+- **Page CSS** hiding `[role='status']`, `[role='alert']`, and `div:empty` left the regions
+  displayed (`display: block`).
+- **Clearing:** "Report ready" was gone 7.3 seconds after it was set; "Report kept" stayed.
+- **Formatting:** identical text in all three, including "1 234,50 €" (French), "Sonntag, 13. Dezember 2026" (German), "1:05:03", "12 thousand". Stage 1's open item on Arabic digits:
+  `ar` gives Western digits ("1,234.5") and `ar-EG` Arabic-Indic ("١٬٢٣٤٫٥") in all three engines
+  (and Node 22), so a page that wants Arabic-Indic digits names a region or a numbering system.
+  **Closed.**
+- **axe:** no violations, light or dark, with text in both regions. **Console:** no errors.
+- **Chromium's tree** (CDP): both regions, and the baseline region, exposed with `live=polite` /
+  `live=assertive`, `atomic=true`, not ignored.
+- **`ariaNotify()`:** present in Chromium and Firefox, absent in WebKit 27.2, as measured in
+  Stage 1. The test page says whether the browser has it, so the tester records Safari's own
+  answer at S18. Decision H stands.
+
+Manual pass (the tester):
+
+| Check                                                             | Chrome | Edge | Firefox | Safari (macOS) | Safari (iOS) |
+| ----------------------------------------------------------------- | ------ | ---- | ------- | -------------- | ------------ |
+| Nothing visible appears or moves when any example announces       |        |      |         |                |              |
+| No horizontal scrolling at 320px wide (or on a phone) after S1–S5 |        |      |         |                |              |
+| The dialogs open, close, and return focus as on the rest of Gesso |        |      |         |                |              |
+| The formatted values match the automated list above               |        |      |         |                |              |
+| No errors in the console                                          |        |      |         |                |              |
+
+Versions tested: Chrome \_\_\_, Edge \_\_\_, Firefox \_\_\_, Safari (macOS) \_\_\_, iOS \_\_\_

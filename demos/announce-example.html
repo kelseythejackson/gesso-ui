@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Format and announce test page</title>
+    <link rel="stylesheet" href="/src/tokens/tokens.css" />
+    <link rel="stylesheet" href="/src/utilities/layout.css" />
+    <link rel="stylesheet" href="/src/utilities/style.css" />
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+        margin: 0;
+        padding: 1rem;
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
+      }
+      main {
+        max-inline-size: 48rem;
+        margin-inline: auto;
+      }
+      .stage9-example {
+        margin-block: 2rem;
+        padding-block-start: 1rem;
+        border-block-start: 1px solid var(--gs-color-border-subtle);
+      }
+      .stage9-label {
+        font-size: 1.25rem;
+        margin: 0 0 0.75rem;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "lit": "/node_modules/lit/index.js",
+          "lit/": "/node_modules/lit/",
+          "lit-html": "/node_modules/lit-html/lit-html.js",
+          "lit-html/": "/node_modules/lit-html/",
+          "lit-element/": "/node_modules/lit-element/",
+          "@lit/reactive-element": "/node_modules/@lit/reactive-element/reactive-element.js",
+          "@lit/reactive-element/": "/node_modules/@lit/reactive-element/"
+        }
+      }
+    </script>
+    <script type="module" src="/dist/index.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Format and announce test page</h1>
+      <p>
+        Stage 9 test page for <code>gesso-ui/announce</code> and <code>gesso-ui/format</code>.
+        Scenarios and steps: <code>docs/format-and-announce.spec.md</code>, "Screen reader results".
+        The announcer's regions are created by the first announcement, at the end of the page. Wait
+        for each message to finish before the next scenario.
+      </p>
+      <p class="gs-cluster gs-gap--2">
+        <label
+          >Theme
+          <select id="stage9-theme">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select></label
+        >
+        <button type="button" id="stage9-clear">Clear announcements</button>
+      </p>
+      <p><input aria-label="Start here" /></p>
+
+      <section class="stage9-example" aria-labelledby="ex-polite">
+        <h2 class="stage9-label" id="ex-polite">Example: polite (a filter)</h2>
+        <label><input type="checkbox" id="in-stock" /> In stock only</label>
+        <ul id="results"></ul>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-assertive">
+        <h2 class="stage9-label" id="ex-assertive">Example: assertive</h2>
+        <button type="button" id="save-fails">Save (fails)</button>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-repeat">
+        <h2 class="stage9-label" id="ex-repeat">Example: the same message twice</h2>
+        <button type="button" id="save">Save</button>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-last-wins">
+        <h2 class="stage9-label" id="ex-last-wins">Example: two calls at once (last wins)</h2>
+        <button type="button" id="load">Load results</button>
+        <button type="button" id="joined">Save and count</button>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-lang">
+        <h2 class="stage9-label" id="ex-lang">Example: another language</h2>
+        <button type="button" id="say-fr">Announce in French (tag)</button>
+        <div lang="de" id="german">
+          <button type="button" id="say-de" lang="en">Announce in German (element)</button>
+        </div>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-dialog">
+        <h2 class="stage9-label" id="ex-dialog">Example: in a Gesso dialog</h2>
+        <button type="button" id="open-dialog">Open settings</button>
+        <gs-dialog id="dialog" label="Settings">
+          <p>Settings go here.</p>
+          <button type="button" id="dialog-save">Save a setting</button>
+        </gs-dialog>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-native-dialog">
+        <h2 class="stage9-label" id="ex-native-dialog">Example: in a native modal dialog</h2>
+        <button type="button" id="open-native">Open profile</button>
+        <dialog id="native" aria-labelledby="native-title">
+          <h3 id="native-title">Profile</h3>
+          <button type="button" id="native-save">Save profile</button>
+          <button type="button" id="native-close">Close</button>
+        </dialog>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-clear">
+        <h2 class="stage9-label" id="ex-clear">Example: how long a message stays</h2>
+        <button type="button" id="brief">Announce (cleared after 7 seconds)</button>
+        <button type="button" id="kept">Announce (kept)</button>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-css">
+        <h2 class="stage9-label" id="ex-css">Example: page CSS that hides status regions</h2>
+        <label><input type="checkbox" id="hostile" /> Apply the page CSS</label>
+        <button type="button" id="css-say">Announce</button>
+        <style id="hostile-css" media="not all">
+          [role='status'],
+          [role='alert'],
+          div:empty {
+            display: none;
+          }
+        </style>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-typing">
+        <h2 class="stage9-label" id="ex-typing">Example: announcing after typing pauses</h2>
+        <label>Search fruit <input id="search" /></label>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-iframe">
+        <h2 class="stage9-label" id="ex-iframe">Example: inside an iframe</h2>
+        <iframe
+          id="frame"
+          title="Embedded form"
+          style="inline-size: 100%; block-size: 6rem; border: 1px solid"
+          srcdoc="<!doctype html><html lang='fr'><body><button type='button'>Enregistrer</button></body></html>"
+        ></iframe>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-format">
+        <h2 class="stage9-label" id="ex-format">Example: formatted text</h2>
+        <dl id="formatted">
+          <dt>Price (English)</dt>
+          <dd data-format="price"></dd>
+          <dt>Price (French section)</dt>
+          <dd lang="fr" data-format="price"></dd>
+          <dt>File size, short</dt>
+          <dd data-format="bytes"></dd>
+          <dt>File size, long</dt>
+          <dd data-format="bytes-long"></dd>
+          <dt>Compact number</dt>
+          <dd data-format="compact"></dd>
+          <dt>Compact number, long</dt>
+          <dd data-format="compact-long"></dd>
+          <dt>Speed</dt>
+          <dd data-format="speed"></dd>
+          <dt>Date (German section)</dt>
+          <dd lang="de" data-format="date"></dd>
+          <dt>Relative time</dt>
+          <dd data-format="relative"></dd>
+          <dt>Duration, digital</dt>
+          <dd data-format="duration"></dd>
+          <dt>Number (Arabic section)</dt>
+          <dd lang="ar" data-format="number"></dd>
+          <dt>List</dt>
+          <dd data-format="list"></dd>
+        </dl>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-aria-notify">
+        <h2 class="stage9-label" id="ex-aria-notify">Extra: ariaNotify() for comparison</h2>
+        <p id="aria-notify-support"></p>
+        <button type="button" id="aria-notify">Save (ariaNotify)</button>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-baseline">
+        <h2 class="stage9-label" id="ex-baseline">Baseline: a native status region</h2>
+        <button type="button" id="baseline-save">Save (native)</button>
+        <div id="baseline-status" role="status"></div>
+      </section>
+
+      <p><input aria-label="End here" /></p>
+    </main>
+
+    <script type="module">
+      import {
+        announce,
+        clearAnnouncements,
+        formatBytes,
+        formatDate,
+        formatDuration,
+        formatList,
+        formatNumber,
+        formatRelativeTime,
+      } from '/dist/index.js';
+
+      const $ = (selector) => document.querySelector(selector);
+      const on = (selector, run) => $(selector).addEventListener('click', run);
+
+      $('#stage9-theme').addEventListener('change', (e) =>
+        document.documentElement.setAttribute('data-gs-theme', e.target.value),
+      );
+      on('#stage9-clear', () => clearAnnouncements());
+
+      // Polite: a filter.
+      const fruit = ['Apples', 'Bananas', 'Cherries', 'Dates', 'Figs', 'Grapes', 'Kiwis'];
+      const stocked = new Set(['Apples', 'Cherries', 'Figs']);
+      const showResults = () => {
+        const list = $('#in-stock').checked ? fruit.filter((f) => stocked.has(f)) : fruit;
+        $('#results').replaceChildren(
+          ...list.map((f) => Object.assign(document.createElement('li'), { textContent: f })),
+        );
+        return list.length;
+      };
+      showResults();
+      $('#in-stock').addEventListener('change', () => {
+        const count = showResults();
+        announce(count === 1 ? '1 result' : `${count} results`);
+      });
+
+      on('#save-fails', () =>
+        announce("Couldn't save. Check your connection and try again.", {
+          politeness: 'assertive',
+        }),
+      );
+      on('#save', () => announce('Saved'));
+      on('#load', () => {
+        announce('Loading');
+        announce('Loaded 20 results');
+      });
+      on('#joined', () => announce('Saved. 3 items left to review.'));
+      on('#say-fr', () => announce('Modifications enregistrées', { lang: 'fr' }));
+      on('#say-de', () => announce('Änderungen gespeichert', { lang: $('#german') }));
+
+      on('#open-dialog', () => $('#dialog').show());
+      on('#dialog-save', () => announce('Setting saved'));
+      on('#open-native', () => $('#native').showModal());
+      on('#native-save', () => announce('Profile saved'));
+      on('#native-close', () => $('#native').close());
+
+      on('#brief', () => announce('Report ready'));
+      on('#kept', () => announce('Report kept', { clearAfter: 0 }));
+
+      $('#hostile').addEventListener('change', (e) => {
+        $('#hostile-css').media = e.target.checked ? 'all' : 'not all';
+      });
+      on('#css-say', () => announce('Still announced'));
+
+      let timer;
+      $('#search').addEventListener('input', (e) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          const query = e.target.value.trim().toLowerCase();
+          if (!query) return;
+          const count = fruit.filter((f) => f.toLowerCase().includes(query)).length;
+          announce(count === 1 ? '1 match' : `${count} matches`);
+        }, 1000);
+      });
+
+      const frame = $('#frame');
+      const wireFrame = () => {
+        const doc = frame.contentDocument;
+        const button = doc?.querySelector('button');
+        if (!button || button.dataset.wired) return;
+        button.dataset.wired = '';
+        button.addEventListener('click', () => announce('Enregistré', { lang: button }));
+      };
+      frame.addEventListener('load', wireFrame);
+      wireFrame();
+
+      const formats = {
+        price: (el) => formatNumber(1234.5, { style: 'currency', currency: 'EUR' }, el),
+        bytes: (el) => formatBytes(2_400_000, undefined, el),
+        'bytes-long': (el) => formatBytes(2_400_000, { unitDisplay: 'long' }, el),
+        compact: (el) => formatNumber(12_345, { notation: 'compact' }, el),
+        'compact-long': (el) =>
+          formatNumber(12_345, { notation: 'compact', compactDisplay: 'long' }, el),
+        speed: (el) => formatNumber(12, { style: 'unit', unit: 'kilometer-per-hour' }, el),
+        date: (el) => formatDate(new Date(2026, 11, 13), { dateStyle: 'full' }, el),
+        relative: (el) => formatRelativeTime(-1, 'day', { numeric: 'auto' }, el),
+        duration: (el) =>
+          formatDuration({ hours: 1, minutes: 5, seconds: 3 }, { style: 'digital' }, el),
+        list: (el) => formatList(['red', 'green', 'blue'], undefined, el),
+        number: (el) => formatNumber(1234.5, undefined, el),
+      };
+      for (const el of document.querySelectorAll('[data-format]')) {
+        el.textContent = formats[el.dataset.format](el);
+      }
+
+      const notifySupported = typeof document.ariaNotify === 'function';
+      $('#aria-notify-support').textContent = notifySupported
+        ? 'This browser has ariaNotify().'
+        : "This browser doesn't have ariaNotify(); the button does nothing.";
+      on('#aria-notify', () => document.ariaNotify?.('Saved with ariaNotify'));
+
+      on('#baseline-save', () => {
+        const status = $('#baseline-status');
+        status.textContent = '';
+        requestAnimationFrame(() => requestAnimationFrame(() => (status.textContent = 'Saved')));
+      });
+    </script>
+  </body>
+</html>
