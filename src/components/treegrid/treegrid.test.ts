@@ -1023,22 +1023,29 @@ describe('gs-treegrid properties, variants, and edges (Stage 7)', () => {
     const el = await treegrid(MAIL().replace('id="c"', 'id="c" branch'));
     await settle(el);
     const c = row(el, 'c');
+    // The load finishes when the test says so: a timer raced the key press's round trip, which
+    // can take longer than the timer on a loaded CI machine (busy was already cleared; found
+    // 2026-12-13, PR #9).
+    let finishLoad!: () => void;
+    const loaded = new Promise<void>((resolve) => (finishLoad = resolve));
     el.addEventListener('gs-open', (e) => {
       const target = e.target as GsTreegridRow;
       target.busy = true;
-      setTimeout(() => {
+      void loaded.then(() => {
         const child = document.createElement('gs-treegrid-row');
         child.id = 'c1';
         child.innerHTML =
           '<gs-treegrid-cell>Loaded</gs-treegrid-cell><gs-treegrid-cell>Gil</gs-treegrid-cell><gs-treegrid-cell></gs-treegrid-cell>';
         target.append(child);
         target.busy = false;
-      }, 20);
+      });
     });
     c.focus();
     await press(el, ['ArrowRight']);
+    await c.updateComplete;
     await expect(shadowRow(c).getAttribute('aria-busy')).to.equal('true');
-    await new Promise((r) => setTimeout(r, 60));
+    finishLoad();
+    await loaded;
     await settle(el);
     await expect(
       `${await press(el, ['ArrowDown'])} ${shadowRow(row(el, 'c1')).getAttribute('aria-level')} ${shadowRow(c).getAttribute('aria-busy')}`,
