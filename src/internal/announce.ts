@@ -177,7 +177,10 @@ function cancelPending(): void {
  * @returns A promise that resolves once the message is in the region, or a later call replaced it.
  */
 export function announce(message: string, options: GsAnnounceOptions = {}): Promise<void> {
-  const doc = options.lang instanceof Element ? options.lang.ownerDocument : document;
+  // A node-type check, not `instanceof`: an element from an iframe belongs to another realm.
+  const lang = options.lang;
+  const doc =
+    typeof lang === 'object' && lang.nodeType === Node.ELEMENT_NODE ? lang.ownerDocument : document;
   const announcer = announcerFor(doc);
   const region = options.politeness === 'assertive' ? announcer.assertive : announcer.polite;
   cancelPending();
@@ -187,7 +190,7 @@ export function announce(message: string, options: GsAnnounceOptions = {}): Prom
   const text = String(message ?? '').trim();
   if (!text) return Promise.resolve();
 
-  const lang = resolveLanguage(options.lang);
+  const language = resolveLanguage(lang);
   const clearAfter = options.clearAfter ?? DEFAULT_CLEAR_AFTER;
   const id = ++nextId;
   return new Promise<void>((resolve) => {
@@ -200,7 +203,7 @@ export function announce(message: string, options: GsAnnounceOptions = {}): Prom
         // The region may have been replaced if the page removed the container meanwhile.
         const live = announcerFor(doc);
         const target = region === announcer.assertive ? live.assertive : live.polite;
-        if (lang) target.setAttribute('lang', lang);
+        if (language) target.setAttribute('lang', language);
         else target.removeAttribute('lang');
         target.textContent = text;
         if (clearAfter > 0) {

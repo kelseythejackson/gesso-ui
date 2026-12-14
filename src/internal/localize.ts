@@ -216,16 +216,25 @@ export function registerTranslation(...translations: GsTranslation[]): void {
   updateAll();
 }
 
-/** The language an element uses: its own or an ancestor's `lang` (across shadow roots), else `<html lang>`. */
+/**
+ * The language an element uses: its own or an ancestor's `lang` (across shadow roots), else its
+ * document's `<html lang>`. Checks node types rather than `instanceof`, so an element from another
+ * realm (an iframe's document) reads its own document's language.
+ */
 export function languageOf(el: Element): string {
   for (let node: Node | null = el; node;) {
-    if (node instanceof Element && node.hasAttribute('lang')) {
-      const lang = node.getAttribute('lang')!.trim();
+    if (node.nodeType === Node.ELEMENT_NODE && (node as Element).hasAttribute('lang')) {
+      const lang = (node as Element).getAttribute('lang')!.trim();
       if (lang) return lang.toLowerCase();
     }
-    node = node.parentNode ?? (node instanceof ShadowRoot ? node.host : null);
+    node =
+      node.parentNode ??
+      (node.nodeType === Node.DOCUMENT_FRAGMENT_NODE && 'host' in node
+        ? (node as ShadowRoot).host
+        : null);
   }
-  return (document.documentElement.lang || 'en').toLowerCase();
+  const root = (el.ownerDocument ?? document).documentElement;
+  return (root.lang || 'en').toLowerCase();
 }
 
 /** A term for a language: the exact code, then the language without its region, then English. */

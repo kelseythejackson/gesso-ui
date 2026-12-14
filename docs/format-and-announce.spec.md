@@ -1,6 +1,6 @@
 # Format module and announcer specification
 
-**Status:** Stage 6 (styling) done 2026-12-13; Stage 7 next. Stage 2 approved 2026-12-13; Stage 2b not needed (nothing is drawn)
+**Status:** Stage 7 (tests) done 2026-12-13; Stage 8 next. Stage 2 approved 2026-12-13; Stage 2b not needed (nothing is drawn)
 **Approval:** Kelsey Jackson, 2026-12-13, in chat: "Approve as drafted" (decisions A–N; reviewer questions 1–4 each the recommended option).
 **Backlog:** CLAUDE.md section 9, row 50; `docs/robustness-backlog.plan.md` F1 and F2.
 
@@ -533,6 +533,43 @@ API.
   regions; a long message in both regions adds no scrolling at 320px wide (the reflow equivalent
   of 200% zoom) in left-to-right and right-to-left; it doesn't change an open dialog's size or
   scrolling; the container stays a clipped 1px box in forced colors.
+
+**Stage 7 (tests), 2026-12-13.**
+
+- Every API item, decision, and Part 2 role row maps to at least one test in
+  `src/internal/format.test.ts` or `src/internal/announce.test.ts` (51 tests), passing in
+  Chromium, Firefox, and WebKit on macOS and, twice, in CI's Linux image (`npm run ci:local`).
+  There are no keyboard rows (Stage 5) and no states or variants beyond the two regions, which axe
+  checks in the body and in a modal dialog.
+
+  | Item                                              | Tests                                                                                                                                                   |
+  | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Entries and root exports                          | "is exported from its entry and from the package root" (both files)                                                                                     |
+  | A: each kind, against `Intl` in the same engine   | "each kind": numbers (and `bigint`), dates from three inputs, relative times, durations, lists, any iterable; results are strings and inputs unchanged  |
+  | B: language from an element, a tag, or the page   | "language": element, ancestor across a shadow root, the page; a `<html lang>` change applies on the next call; an iframe element reads its own document |
+  | C: fallback for a rejected tag                    | "language": first subtag with one warning per tag, then the page, then the browser's default; never throws                                              |
+  | D: invalid options throw                          | "errors": `TypeError` / `RangeError` as `Intl` throws, for every kind; nothing cached                                                                   |
+  | E: cache                                          | "cache": key order, `undefined` values, 100 at most, least recently used dropped, faster than new formatters                                            |
+  | F: `formatBytes`                                  | "formatBytes": decimal units, long whole bytes below 1 kB, `unitDisplay` (short, long, narrow), `maximumFractionDigits`, negatives, element language    |
+  | G: relative time takes a value and a unit         | "each kind"                                                                                                                                             |
+  | H: live regions, no `ariaNotify()`                | "defaults and platform": a spy on `ariaNotify` (installed where the engine lacks it) is never called                                                    |
+  | I: clear, then set two frames later               | "regions", "messages": empty region first, text after two frames, a repeat cleared and set again                                                        |
+  | J: last wins; `clearAfter`                        | "messages": replacement with both promises resolved, `clearAfter`, `0`, an older timer; "defaults and platform": the 7,000 ms default                   |
+  | K: end of `<body>` or the topmost modal           | "modal dialogs" and "focus (Stage 5)": Gesso dialog through the layer slot, native dialog, emptied before moves                                         |
+  | M: the region's `lang`                            | "language (decision M)"; the iframe test                                                                                                                |
+  | N: hidden through `element.style`                 | "regions", "styling (Stage 6)"                                                                                                                          |
+  | Polite and assertive regions (Part 2 roles)       | "polite goes to role=status, assertive to role=alert"; no extra ARIA; axe                                                                               |
+  | `clearAnnouncements()`                            | "messages"                                                                                                                                              |
+  | Lifecycle: nothing before the first call; re-made | "creates nothing until the first call", "makes a new container when the page removed it"                                                                |
+
+- Found and fixed: an element from an iframe failed `instanceof Element` in the page's realm.
+  `announce()` then wrote into the page's regions instead of the iframe's, and the language came
+  from the page. Fixed with node-type checks and the element's own document in `languageOf()`
+  (`src/internal/localize.ts`, shared by every component's built-in text; the full suite passes),
+  `resolveLanguage()`, and `announce()`. An iframe's announcer stays at the end of its `<body>`:
+  only the page's own document follows a modal dialog.
+- The full suite's only failure was Command Palette's keep-query test in Firefox, a known flake
+  unrelated to this row (logged for its own fix).
 
 ## Screen reader results
 
