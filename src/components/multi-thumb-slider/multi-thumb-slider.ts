@@ -4,6 +4,7 @@ import { customElement, property } from 'lit/decorators.js';
 import { LocalizeController } from '../../internal/localize.js';
 import { live } from 'lit/directives/live.js';
 import { FormControlMixin } from '../../internal/form-control.js';
+import { FieldMixin } from '../../internal/field.js';
 import type { FormValue } from '../../internal/form-control.js';
 import { ariaTarget } from '../../internal/describedby-controller.js';
 import {
@@ -17,6 +18,7 @@ import {
   type RangeBounds,
 } from '../../internal/range.js';
 import { styles } from './multi-thumb-slider.styles.js';
+import { fieldMessageStyles } from '../../internal/field.styles.js';
 
 /** Which thumb: the low value or the high value. */
 export type GsMultiThumbSliderThumb = 'lower' | 'upper';
@@ -27,6 +29,8 @@ export type GsMultiThumbSliderThumb = 'lower' | 'upper';
  * `<input type="range">` in a shadow `<fieldset>`: each thumb's bounds follow the other thumb,
  * and the thumbs never pass each other. Keys, value words, and the look work as in
  * `<gs-slider>`.
+ *
+ * Each `--gs-*` token falls back to the matching `--gs-slider-*` token, then to Slider's semantic fallback, so theming Slider themes this slider too.
  *
  * @summary Multi-Thumb Slider. Spec: src/components/multi-thumb-slider/multi-thumb-slider.spec.md
  *
@@ -48,6 +52,8 @@ export type GsMultiThumbSliderThumb = 'lower' | 'upper';
  * @attr {string} label - The visible label as plain text; the `label` slot wins over it, for markup.
  * @attr {boolean} hide-label - Hides the label visually; it stays the group's name and starts each thumb's name.
  * @attr {string} hint - The hint as plain text (instructions, what the ends mean); the `hint` slot wins over it, for markup. Describes both thumbs.
+ * @attr {string} error - An author's error message: shown under the hint, read with the thumbs; the form won't submit while it is set.
+ * @omit required
  * @attr {string} name - Form field name: both values are submitted under it, low first.
  * @attr {string} lower-name - Submits the low value under this name instead.
  * @attr {string} upper-name - Submits the high value under this name instead.
@@ -67,8 +73,8 @@ export type GsMultiThumbSliderThumb = 'lower' | 'upper';
  * @csspart start - Area before the track; hidden when empty.
  * @csspart end - Area after the track; hidden when empty.
  * @csspart hint - The hint text, around the `hint` slot.
- *
- * Each token falls back to the matching `--gs-slider-*` token, then to Slider's semantic fallback, so theming Slider themes this slider too.
+ * @csspart error - The error message, under the hint; hidden while there is no error.
+ * @csspart error-icon - The icon before the error message, so the error isn't shown by color alone.
  *
  * @cssprop --gs-multi-thumb-slider-track-size - Track thickness. Falls back to `--gs-slider-track-size`, then `--gs-space-1`.
  * @cssprop --gs-multi-thumb-slider-track-bg - Track outside the selected range. Falls back to `--gs-slider-track-bg`, then `--gs-color-surface-hover`.
@@ -87,10 +93,11 @@ export type GsMultiThumbSliderThumb = 'lower' | 'upper';
  * @cssprop --gs-multi-thumb-slider-focus-ring-color - Focus ring color. Falls back to `--gs-slider-focus-ring-color`, then `--gs-focus-ring-color`.
  * @cssprop --gs-multi-thumb-slider-focus-ring-width - Focus ring width. Falls back to `--gs-slider-focus-ring-width`, then `--gs-focus-ring-width`.
  * @cssprop --gs-multi-thumb-slider-focus-ring-offset - Focus ring offset. Falls back to `--gs-slider-focus-ring-offset`, then `--gs-focus-ring-offset`.
+ * @cssprop --gs-multi-thumb-slider-error-fg - The error message and its icon. Falls back to `--gs-color-danger-icon`.
  */
 @customElement('gs-multi-thumb-slider')
-export class GsMultiThumbSlider extends FormControlMixin(LitElement) {
-  static override styles = styles;
+export class GsMultiThumbSlider extends FieldMixin(FormControlMixin(LitElement)) {
+  static override styles = [fieldMessageStyles, styles];
 
   /** Focus goes to the lower thumb (the first inner native input); no host `tabindex`. */
   static override shadowRootOptions: ShadowRootInit = {
@@ -146,11 +153,9 @@ export class GsMultiThumbSlider extends FormControlMixin(LitElement) {
    */
   @property() label?: string;
 
-  /**
-   * The hint as plain text; the `hint` slot, for markup, wins over it (CLAUDE.md section 6,
-   * Hints). It is the slot's fallback content, so it describes the control the same way.
-   */
-  @property() hint?: string;
+  // `hint`, `error`, the user-invalid rule, and which slots have content (`hasLabel`, `hasHint`)
+  // come from FieldMixin (src/internal/field.ts; field-parity.spec.md, decision A). Its
+  // `required` does nothing on a range and is left out of the docs (`@omit`).
 
   /** Hides the label visually; it stays the group's name and starts each thumb's name. */
   @property({ type: Boolean, reflect: true, attribute: 'hide-label' }) hideLabel = false;
@@ -252,6 +257,8 @@ export class GsMultiThumbSlider extends FormControlMixin(LitElement) {
 
   /** @internal Form reset: the default values. */
   override formResetCallback(): void {
+    // FieldMixin's reset clears the user-invalid flag, so a shown error goes (Stage 7).
+    super.formResetCallback();
     this.lowerRaw = undefined;
     this.upperRaw = undefined;
     this.requestUpdate();
@@ -275,9 +282,8 @@ export class GsMultiThumbSlider extends FormControlMixin(LitElement) {
     return { value: data, state: `${lo},${hi}` };
   }
 
-  // Which slots have content, read from the light-DOM children in willUpdate (CLAUDE.md 5).
-  private hasLabel = false;
-  private hasHint = false;
+  // Which adornment slots have content, read from the light-DOM children in willUpdate
+  // (CLAUDE.md 5). Label and hint: FieldMixin.
   private hasStart = false;
   private hasEnd = false;
 
@@ -322,26 +328,18 @@ export class GsMultiThumbSlider extends FormControlMixin(LitElement) {
     super.willUpdate(changed);
     const slotted = (name: string) =>
       [...this.children].some((c) => c.getAttribute('slot') === name);
-    this.hasLabel = slotted('label');
-    this.hasHint = slotted('hint') || Boolean(this.hint);
     this.hasStart = slotted('start');
     this.hasEnd = slotted('end');
   }
 
-  protected override updated(changed: PropertyValues<this>): void {
-    super.updated(changed);
-    // Each thumb is described by the hint, kept ahead of anything a tooltip added (as Slider).
-    const hint = this.renderRoot.querySelector<HTMLElement>('[part="hint"]');
-    for (const thumb of ['lower', 'upper'] as const) {
-      const input = this.thumbInput(thumb);
-      if (!input) continue;
-      const others = (input.ariaDescribedByElements ?? []).filter((e) => e !== hint);
-      const next = [...(this.hasHint && hint ? [hint] : []), ...others];
-      const current = input.ariaDescribedByElements ?? [];
-      if (next.length !== current.length || next.some((e, i) => e !== current[i])) {
-        input.ariaDescribedByElements = next.length ? next : null;
-      }
-    }
+  /**
+   * Both thumbs carry the description (the hint, then the error, kept ahead of anything a tooltip
+   * added) and `aria-invalid` (FieldMixin; field-parity.spec.md, placement).
+   */
+  protected override get describedControls(): HTMLElement[] {
+    return [this.thumbInput('lower'), this.thumbInput('upper')].filter(
+      (input): input is HTMLInputElement => input !== null,
+    );
   }
 
   /** A thumb moved: keep its value (the native input already stops at the other thumb). */
@@ -365,11 +363,9 @@ export class GsMultiThumbSlider extends FormControlMixin(LitElement) {
     const input = event.target as HTMLInputElement;
     if (!this.inputSinceChange.has(input)) return;
     this.inputSinceChange.delete(input);
+    // A committed change: from now on the browser's message shows (user-invalid rule).
+    this.userValidity = true;
     this.dispatchEvent(new Event('change', { bubbles: true }));
-  };
-
-  private readonly handleSlotChange = (): void => {
-    this.requestUpdate();
   };
 
   /** The rail (the whole track's box), once rendered. */
@@ -582,6 +578,7 @@ export class GsMultiThumbSlider extends FormControlMixin(LitElement) {
       <div part="hint" ?hidden=${!this.hasHint}>
         <slot name="hint" @slotchange=${this.handleSlotChange}>${this.hint ?? ''}</slot>
       </div>
+      ${this.renderError()}
     </fieldset>`;
   }
 }

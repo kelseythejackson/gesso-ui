@@ -18,6 +18,8 @@ import { css } from 'lit';
 export const styles = css`
   :host {
     display: inline-block;
+    --_gs-field-hint-fg: var(--gs-switch-hint-fg, var(--gs-color-text-subtle));
+    --_gs-field-error-fg: var(--gs-switch-error-fg, var(--gs-color-danger-icon));
   }
 
   :host([hidden]) {
@@ -26,7 +28,11 @@ export const styles = css`
 
   [part='base'] {
     display: inline-grid;
-    grid-template-areas: 'track label';
+    /* The hint and error stack under the label text, in its column (field-parity.visual.md). */
+    grid-template-areas:
+      'track label'
+      '. hint'
+      '. error';
     align-items: center;
     column-gap: var(--gs-switch-gap, var(--gs-space-2));
     box-sizing: border-box;
@@ -72,6 +78,14 @@ export const styles = css`
     grid-area: label;
   }
 
+  [part='hint'] {
+    grid-area: hint;
+  }
+
+  [part='error'] {
+    grid-area: error;
+  }
+
   /* On: the thumb moves to inline-end (left in RTL) and the track fills. */
   :host(:state(checked)) [part='track'] {
     border-color: var(--gs-switch-track-bg-checked, var(--gs-color-action-bg));
@@ -113,6 +127,36 @@ export const styles = css`
     }
   }
 
+  /*
+   * Read-only (field-parity.spec.md, decision G; visual spec, open item 1): a raised track when
+   * off; a neutral track with a surface thumb when on. No hover change. Disabled wins.
+   */
+  :host([readonly]:not(:state(disabled))) [part='base'] {
+    cursor: default;
+  }
+
+  :host([readonly]:not(:state(disabled))) [part='track'],
+  :host([readonly]:not(:state(disabled))) [part='base']:hover [part='track'] {
+    border-color: var(--gs-switch-border-color, var(--gs-color-border));
+    background-color: var(--gs-switch-bg-readonly, var(--gs-color-surface-raised));
+  }
+
+  :host([readonly]:not(:state(disabled)):state(checked)) [part='track'],
+  :host([readonly]:not(:state(disabled)):state(checked)) [part='base']:hover [part='track'] {
+    border-color: var(--gs-switch-bg-checked-readonly, var(--gs-color-text-subtle));
+    background-color: var(--gs-switch-bg-checked-readonly, var(--gs-color-text-subtle));
+  }
+
+  :host([readonly]:not(:state(disabled)):state(checked)) [part='thumb'] {
+    background-color: var(--gs-switch-thumb-bg-checked, var(--gs-color-surface));
+  }
+
+  /* User-invalid: a danger edge on the track, after the on, hover, and read-only rules. */
+  :host(:state(user-invalid)) [part='track'],
+  :host(:state(user-invalid)) [part='base']:hover [part='track'] {
+    border-color: var(--gs-switch-border-color-invalid, var(--gs-color-danger-border));
+  }
+
   /* Focus: the host is the focus target; the ring goes around track and label. */
   :host(:focus-visible) {
     outline-style: solid;
@@ -137,6 +181,10 @@ export const styles = css`
     background-color: var(--gs-switch-bg-disabled, var(--gs-color-disabled-bg));
   }
 
+  :host(:state(disabled)) [part='hint'] {
+    color: var(--gs-switch-fg-disabled, var(--gs-color-disabled-fg));
+  }
+
   :host(:state(disabled)) [part='thumb'] {
     background-color: var(--gs-switch-fg-disabled, var(--gs-color-disabled-fg));
   }
@@ -158,6 +206,11 @@ export const styles = css`
       --gs-switch-thumb-bg-checked: HighlightText;
       --gs-switch-bg-disabled: Canvas;
       --gs-switch-fg-disabled: GrayText;
+      --gs-switch-bg-readonly: Canvas;
+      --gs-switch-bg-checked-readonly: Highlight;
+      --gs-switch-border-color-invalid: CanvasText;
+      --gs-switch-hint-fg: CanvasText;
+      --gs-switch-error-fg: CanvasText;
     }
   }
 `;

@@ -912,7 +912,12 @@ describe('gs-file-upload styling', () => {
   const still = (el: GsFileUpload) => el.style.setProperty('--gs-motion-duration-short', '0s');
 
   const sized = async (markup: string, width = '40rem'): Promise<GsFileUpload> => {
-    const el = await upload(`<div style="inline-size: ${width}">${markup}</div>`);
+    // Motion is off before the first render: a state set in that render's update (the
+    // user-invalid edge) would otherwise start a transition that turning motion off later
+    // doesn't stop (WebKit under load read the old color; CLAUDE.md 5, colors that ease).
+    const el = await upload(
+      `<div style="inline-size: ${width}; --gs-motion-duration-short: 0s">${markup}</div>`,
+    );
     still(el);
     await el.updateComplete;
     return el;

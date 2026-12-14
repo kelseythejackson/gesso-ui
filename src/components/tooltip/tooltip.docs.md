@@ -307,6 +307,7 @@ All four bubble and are composed. They fire for user actions only, never when yo
 | `--gs-tooltip-offset`          | `--gs-space-1`               |
 | `--gs-tooltip-max-inline-size` | `--gs-popup-max-inline-size` |
 | `--gs-tooltip-shadow`          | `--gs-shadow-raised`         |
+| `--gs-tooltip-motion-duration` | `--gs-motion-duration-short` |
 
 ## Accessibility notes
 

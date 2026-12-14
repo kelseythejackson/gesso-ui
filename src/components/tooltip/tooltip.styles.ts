@@ -15,8 +15,9 @@ import { css } from 'lit';
  * When the popup flips (`position-try-fallbacks: flip-block, flip-inline`), the browser swaps
  * the margins with it.
  *
- * Reduced motion: there are no transitions or animations, so there is nothing to reduce. Any
- * fade added later must be removed under prefers-reduced-motion: reduce (spec, Tokens).
+ * Motion: the shared popup fade and scale (anchored-popup.ts), over --gs-tooltip-motion-duration.
+ * The host's own \`display\` is transitioned too, so it stays shown until the closing fade ends;
+ * it is out of flow, so nothing moves meanwhile. Reduced motion zeroes the duration.
  *
  * Colors: inverted (dark on a light page, light on a dark one), so the tooltip reads as a
  * separate layer. The border defaults to the background color, so it is invisible but keeps
@@ -26,8 +27,19 @@ import { css } from 'lit';
  * the edge). System colors are set only as token values (CLAUDE.md section 4).
  */
 export const styles = css`
+  /*
+   * The tooltip is drawn in the top layer, placed from its trigger, so the host needs no place
+   * in the page. Out of flow, it takes no flex or grid slot and adds no gap when it opens: in a
+   * flex row with a gap, an open host moved its neighbors (found 2026-12-14). It is \`display:
+   * none\` while closed, so its description still resolves (CLAUDE.md section 5, Tooltip).
+   */
   :host {
     display: inline;
+    position: absolute;
+    transition-property: display;
+    transition-duration: var(--_gs-popup-motion-duration);
+    transition-behavior: allow-discrete;
+    --_gs-popup-motion-duration: var(--gs-tooltip-motion-duration, var(--gs-motion-duration-short));
   }
 
   :host(:not([open])),

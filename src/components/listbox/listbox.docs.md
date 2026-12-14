@@ -368,6 +368,52 @@ jumps to it.
 </gs-listbox>
 ```
 
+### A hint
+
+A hint goes under the listbox: instructions or context. It describes the listbox, so screen
+readers read it after the name. Use the `hint` slot for markup.
+
+```html
+<!-- example: hint -->
+<gs-listbox name="toppings" label="Toppings" multiple hint="Pick up to three.">
+  <gs-option value="basil">Basil</gs-option>
+  <gs-option value="mushroom">Mushroom</gs-option>
+  <gs-option value="olive">Olive</gs-option>
+  <gs-option value="pepper">Pepper</gs-option>
+</gs-listbox>
+```
+
+### Errors
+
+A required listbox shows the browser's message under it once someone tries to submit with
+nothing selected. Set `error` for your own message: it shows at once, is read with the listbox,
+and keeps the form from submitting until you clear it.
+
+```html
+<!-- example: error -->
+<gs-listbox name="toppings" label="Toppings" multiple error="Pick three or fewer.">
+  <gs-option value="basil" selected>Basil</gs-option>
+  <gs-option value="mushroom" selected>Mushroom</gs-option>
+  <gs-option value="olive" selected>Olive</gs-option>
+  <gs-option value="pepper" selected>Pepper</gs-option>
+</gs-listbox>
+```
+
+### Read-only
+
+`readonly` shows a selection people can't change here. The listbox stays in the Tab order and
+is submitted; the arrow keys, Home, End, and type-ahead still move through the options, so
+people can read them, but nothing is selected. It isn't validated.
+
+```html
+<!-- example: readonly -->
+<gs-listbox name="days" label="Delivery days" multiple readonly hint="Set by your route.">
+  <gs-option value="mon" selected>Monday</gs-option>
+  <gs-option value="wed" selected>Wednesday</gs-option>
+  <gs-option value="fri">Friday</gs-option>
+</gs-listbox>
+```
+
 ### Themed
 
 Set component tokens on the listbox or any ancestor, then use `::part()` for properties no token
@@ -442,6 +488,9 @@ complete reference. Summary:
 | `name`                                                            | `name`       | `string`                  | `''`          | Form field name. Nothing is submitted while it is empty; with `multiple`, each selected option is submitted under it. |
 | `label`                                                           | `label`      | `string \| undefined`     | `undefined`   | Visible label as text; the `label` slot wins (markup).                                                                |
 | `hideLabel`                                                       | `hide-label` | `boolean`                 | `false`       | Hides the label visually; it stays the accessible name.                                                               |
+| `hint`                                                            | `hint`       | `string \| undefined`     | `undefined`   | Hint as text; the `hint` slot wins (markup). Describes the listbox.                                                   |
+| `error`                                                           | `error`      | `string`                  | `''`          | Your error message: shown at once, read with the listbox, and the form won't submit while it's set. Reflects.         |
+| `readOnly`                                                        | `readonly`   | `boolean`                 | `false`       | The user can't change the listbox; it stays focusable and is submitted, and isn't validated. Reflects.                |
 | `form`, `labels`, `validity`, `validationMessage`, `willValidate` | none         | as native                 | n/a           | Read-only, as on a native `<select>`.                                                                                 |
 
 ### Methods
@@ -471,6 +520,7 @@ No event fires for changes made in code (`value`, an option's `selected`, `selec
 | --------- | --------------------------------------------------------------------- |
 | (default) | `gs-option` and `gs-option-group` elements. Other content is ignored. |
 | `label`   | Visible label, for markup; wins over the `label` attribute.           |
+| `hint`    | Hint, for markup; wins over the `hint` attribute.                     |
 
 ### Parts
 
@@ -483,31 +533,38 @@ No event fires for changes made in code (`value`, an option's `selected`, `selec
 | `group-label` | Each group's heading.                                                                      |
 | `option`      | Each option. Also `option-active` (highlighted), `option-selected`, and `option-disabled`. |
 | `check`       | The check mark in each selected option.                                                    |
+| `hint`        | The hint, under the listbox. Hidden while empty.                                           |
+| `error`       | The error message, under the hint. Hidden while there is no error.                         |
+| `error-icon`  | The icon before the error message, so the error isn't shown by color alone.                |
 
 ### CSS custom properties
 
-| Token                                | Falls back to            |
-| ------------------------------------ | ------------------------ |
-| `--gs-listbox-bg`                    | `--gs-color-surface`     |
-| `--gs-listbox-fg`                    | `--gs-color-text`        |
-| `--gs-listbox-border-color`          | `--gs-color-border`      |
-| `--gs-listbox-border-color-hover`    | `--gs-color-action-bg`   |
-| `--gs-listbox-border-width`          | `--gs-border-width`      |
-| `--gs-listbox-radius`                | `--gs-radius-control`    |
-| `--gs-listbox-padding`               | `--gs-space-1`           |
-| `--gs-listbox-gap`                   | `--gs-space-2`           |
-| `--gs-listbox-max-block-size`        | `--gs-size-listbox`      |
-| `--gs-listbox-option-padding-inline` | `--gs-space-3`           |
-| `--gs-listbox-option-padding-block`  | `--gs-space-2`           |
-| `--gs-listbox-option-min-size`       | `--gs-target-size-min`   |
-| `--gs-listbox-option-bg-selected`    | `--gs-color-selected-bg` |
-| `--gs-listbox-option-fg-selected`    | `--gs-color-selected-fg` |
-| `--gs-listbox-group-label-fg`        | `--gs-color-text-subtle` |
-| `--gs-listbox-fg-disabled`           | `--gs-color-disabled-fg` |
-| `--gs-listbox-bg-disabled`           | `--gs-color-disabled-bg` |
-| `--gs-listbox-focus-ring-color`      | `--gs-focus-ring-color`  |
-| `--gs-listbox-focus-ring-width`      | `--gs-focus-ring-width`  |
-| `--gs-listbox-focus-ring-offset`     | `--gs-focus-ring-offset` |
+| Token                                | Falls back to               |
+| ------------------------------------ | --------------------------- |
+| `--gs-listbox-bg`                    | `--gs-color-surface`        |
+| `--gs-listbox-fg`                    | `--gs-color-text`           |
+| `--gs-listbox-border-color`          | `--gs-color-border`         |
+| `--gs-listbox-border-color-hover`    | `--gs-color-action-bg`      |
+| `--gs-listbox-border-width`          | `--gs-border-width`         |
+| `--gs-listbox-radius`                | `--gs-radius-control`       |
+| `--gs-listbox-padding`               | `--gs-space-1`              |
+| `--gs-listbox-gap`                   | `--gs-space-2`              |
+| `--gs-listbox-max-block-size`        | `--gs-size-listbox`         |
+| `--gs-listbox-option-padding-inline` | `--gs-space-3`              |
+| `--gs-listbox-option-padding-block`  | `--gs-space-2`              |
+| `--gs-listbox-option-min-size`       | `--gs-target-size-min`      |
+| `--gs-listbox-option-bg-selected`    | `--gs-color-selected-bg`    |
+| `--gs-listbox-option-fg-selected`    | `--gs-color-selected-fg`    |
+| `--gs-listbox-group-label-fg`        | `--gs-color-text-subtle`    |
+| `--gs-listbox-fg-disabled`           | `--gs-color-disabled-fg`    |
+| `--gs-listbox-bg-disabled`           | `--gs-color-disabled-bg`    |
+| `--gs-listbox-focus-ring-color`      | `--gs-focus-ring-color`     |
+| `--gs-listbox-focus-ring-width`      | `--gs-focus-ring-width`     |
+| `--gs-listbox-focus-ring-offset`     | `--gs-focus-ring-offset`    |
+| `--gs-listbox-hint-fg`               | `--gs-color-text-subtle`    |
+| `--gs-listbox-error-fg`              | `--gs-color-danger-icon`    |
+| `--gs-listbox-border-color-invalid`  | `--gs-color-danger-border`  |
+| `--gs-listbox-bg-readonly`           | `--gs-color-surface-raised` |
 
 ### `gs-option-group`
 
@@ -524,6 +581,17 @@ The same element as in Select: `value`, `selected` (the default selection; the l
 
 ## Accessibility notes
 
+- **Hint and error:** the hint and the error describe the listbox, so screen readers read them
+  after its name, hint first. The error has an icon as well as color, and the listbox's edge
+  turns to the error color. A `<gs-tooltip>` on the listbox is read after both.
+- **When the error shows:** your `error` shows at once. The browser's own message (a required
+  listbox left empty) waits until the user has changed the listbox or tried to submit, so nobody
+  sees an error before they've done anything. Until then the listbox isn't exposed as invalid.
+- **Read-only:** a read-only listbox stays in the Tab order and is marked read-only for
+  assistive technology, so people can reach it and hear its value. Whether a screen reader says
+  "read only" varies, so add a hint that says why it can't change. Prefer it to `disabled` for a value people need to
+  read but not change here: a disabled listbox is skipped, dimmed, and not submitted. It is
+  drawn on a raised fill so it looks different from an editable one.
 - **Roles:** a `listbox` of `option`s, in `group`s named by their headings. With `multiple` it is
   marked multi-selectable, and every option says whether it is selected. Screen readers announce
   the name, "list box" (wording varies), and each option's name, selected state, and position.

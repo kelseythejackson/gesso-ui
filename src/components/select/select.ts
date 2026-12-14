@@ -1,7 +1,8 @@
 import { LitElement, html, nothing } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 import type { PropertyValues } from 'lit';
 import { FormControlMixin } from '../../internal/form-control.js';
+import { FieldMixin, ReadOnlyMixin } from '../../internal/field.js';
 import type { FormValue } from '../../internal/form-control.js';
 import { OpenContractMixin } from '../../internal/open-contract.js';
 import { hideAnchored, showAnchored, anchoredPopupStyles } from '../../internal/anchored-popup.js';
@@ -26,6 +27,7 @@ import {
   type ToolbarItemHandle,
 } from '../../internal/toolbar-item.js';
 import { styles } from './select.styles.js';
+import { fieldMessageStyles } from '../../internal/field.styles.js';
 
 export { GsOption };
 
@@ -43,6 +45,9 @@ function optionsOf(host: Element): GsOption[] {
   return Array.from(host.children).filter((c): c is GsOption => c instanceof GsOption);
 }
 
+/** The closed select's keys, canceled and otherwise ignored while read-only. */
+const READ_ONLY_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', ' ']);
+
 /**
  * A select-only combobox: shows the chosen option and opens a list to choose another. Takes
  * part in forms. Implements the WAI-ARIA APG Combobox pattern (select-only variant) with the
@@ -53,6 +58,7 @@ function optionsOf(host: Element): GsOption[] {
  *
  * @slot - `gs-option` elements. Data only: hidden and mirrored into the list. Other content is ignored.
  * @slot label - Visible label, for markup; wins over the `label` attribute. Names the select and its list; clicking it focuses the select without opening it.
+ * @slot hint - For markup; wins over the `hint` attribute. Instructions or context. Describes the select.
  *
  * @attr {boolean} open - Whether the list is shown. Reflects. Stays `false` while disabled.
  * @attr {boolean} disabled - Disables the select: removes it from the tab order, blocks opening, and leaves it out of the form data and validation.
@@ -60,6 +66,9 @@ function optionsOf(host: Element): GsOption[] {
  * @attr {string} name - Form field name. Nothing is submitted while it is empty.
  * @attr {string} label - The visible label as plain text; the `label` slot wins over it, for markup.
  * @attr {boolean} hide-label - Hides the label visually; it stays the select's accessible name.
+ * @attr {string} hint - The hint as plain text; the `hint` slot wins over it, for markup. Describes the select.
+ * @attr {string} error - An author's error message: shown under the select, read with it; the form won't submit while it is set.
+ * @attr {boolean} readonly - The user can't change the select; it stays focusable and submitted, and isn't validated.
  * @prop {string} value - The value of the selected option, or `''`. Setting it selects the first option with that value; a value no option has selects nothing.
  * @prop {boolean} open - Whether the list is shown. Reflects. Stays `false` while disabled.
  * @prop {boolean} disabled - Disables the select: removes it from the tab order, blocks opening, and leaves it out of the form data and validation.
@@ -80,6 +89,9 @@ function optionsOf(host: Element): GsOption[] {
  *
  * @csspart base - Root; wraps the label, the combobox, and the list.
  * @csspart label - The visible label (`<label>` around the `label` slot). Hidden when the slot is empty.
+ * @csspart hint - The hint, around the `hint` slot, under the select; hidden while empty.
+ * @csspart error - The error message, under the hint; hidden while there is no error.
+ * @csspart error-icon - The icon before the error message, so the error isn't shown by color alone.
  * @csspart trigger - The combobox: shows the value and the icon; carries the focus outline.
  * @csspart value - Text of the selected option.
  * @csspart icon - The open indicator (chevron).
@@ -105,6 +117,7 @@ function optionsOf(host: Element): GsOption[] {
  * @cssprop --gs-select-listbox-padding - Space between the list edge and the options. Falls back to `--gs-space-1`.
  * @cssprop --gs-select-listbox-shadow - List elevation; none in forced colors. Falls back to `--gs-shadow-raised`.
  * @cssprop --gs-select-listbox-max-block-size - List height before it scrolls; never taller than the space available. Falls back to `--gs-popup-max-block-size`.
+ * @cssprop --gs-select-motion-duration - Fade and scale as the list opens and closes. Falls back to `--gs-motion-duration-short` (0s under reduced motion).
  * @cssprop --gs-select-listbox-offset - Gap between the combobox and the list, so the focus ring stays visible. Falls back to `--gs-space-1`.
  * @cssprop --gs-select-option-bg-active - Active option background. Falls back to `--gs-color-action-bg`.
  * @cssprop --gs-select-option-fg-active - Active option text. Falls back to `--gs-color-action-fg`.
@@ -112,10 +125,16 @@ function optionsOf(host: Element): GsOption[] {
  * @cssprop --gs-select-focus-ring-color - Focus outline color. Falls back to `--gs-focus-ring-color`.
  * @cssprop --gs-select-focus-ring-width - Focus outline width. Falls back to `--gs-focus-ring-width`.
  * @cssprop --gs-select-focus-ring-offset - Focus outline offset. Falls back to `--gs-focus-ring-offset`.
+ * @cssprop --gs-select-hint-fg - The hint. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --gs-select-error-fg - The error message and its icon. Falls back to `--gs-color-danger-icon`.
+ * @cssprop --gs-select-border-color-invalid - The trigger's edge while user-invalid. Falls back to `--gs-color-danger-border`.
+ * @cssprop --gs-select-bg-readonly - The trigger's fill while read-only. Falls back to `--gs-color-surface-raised`.
  */
 @customElement('gs-select')
-export class GsSelect extends OpenContractMixin(FormControlMixin(LitElement)) {
-  static override styles = [anchoredPopupStyles, styles];
+export class GsSelect extends ReadOnlyMixin(
+  FieldMixin(OpenContractMixin(FormControlMixin(LitElement))),
+) {
+  static override styles = [anchoredPopupStyles, fieldMessageStyles, styles];
 
   /** Focus goes to the inner combobox: one tab stop, no host `tabindex`. */
   static override shadowRootOptions: ShadowRootInit = {
@@ -132,23 +151,16 @@ export class GsSelect extends OpenContractMixin(FormControlMixin(LitElement)) {
    */
   @property() label?: string;
 
-  /** Hides the label visually; it stays the accessible name. */
-  @property({ type: Boolean, reflect: true, attribute: 'hide-label' }) hideLabel = false;
+  // `hide-label`, `hint`, `error`, the user-invalid rule (`userValidity`, set when the user picks
+  // an option or a submission finds the select invalid, cleared by form reset), which slots have
+  // content (`hasLabel`), and `readonly` come from FieldMixin and ReadOnlyMixin
+  // (src/internal/field.ts; field-parity.spec.md, decision A).
 
   /**
    * The option shown as active while the list is open (`aria-activedescendant`), or -1. Moving
    * it never changes `value` (spec, Keyboard).
    */
   protected activeIndex = -1;
-
-  /**
-   * Set when the user picks an option or a submission finds the select invalid, and cleared by
-   * form reset. `aria-invalid` is exposed only after that (HTML-AAM rule for native controls).
-   */
-  private userValidity = false;
-
-  /** Whether the `label` slot has content; an empty label takes no space. */
-  @state() private hasLabel = false;
 
   /** Type-ahead search (spec, Keyboard; shared with Menu Button later). */
   private readonly typeAhead = new TypeAhead();
@@ -159,7 +171,6 @@ export class GsSelect extends OpenContractMixin(FormControlMixin(LitElement)) {
   constructor() {
     super();
     this.addEventListener(OPTION_CHANGE_EVENT, this.handleOptionChange as EventListener);
-    this.addEventListener('invalid', this.handleInvalid);
   }
 
   /** The value of the selected option, or `''` when none is selected (native `select.value`). */
@@ -187,6 +198,11 @@ export class GsSelect extends OpenContractMixin(FormControlMixin(LitElement)) {
   }
 
   /** The combobox element in the shadow root. */
+  /** The combobox carries the description, `aria-invalid`, and `aria-readonly`. */
+  protected override get describedControl(): HTMLElement | null {
+    return this.trigger;
+  }
+
   protected get trigger(): HTMLElement | null {
     return this.renderRoot?.querySelector<HTMLElement>('[part="trigger"]') ?? null;
   }
@@ -246,14 +262,8 @@ export class GsSelect extends OpenContractMixin(FormControlMixin(LitElement)) {
     this.requestUpdate();
   };
 
-  private readonly handleSlotChange = (): void => {
+  private readonly handleOptionsSlotChange = (): void => {
     this.resetSelectedness();
-    this.requestUpdate();
-  };
-
-  private readonly handleInvalid = (): void => {
-    if (this.userValidity) return;
-    this.userValidity = true;
     this.requestUpdate();
   };
 
@@ -306,21 +316,32 @@ export class GsSelect extends OpenContractMixin(FormControlMixin(LitElement)) {
     return this.trigger ?? this;
   }
 
-  /** Opens without events. Does nothing while disabled (spec, decision N). */
-  override show(): void {
-    if (!this.isDisabled) super.show();
+  /**
+   * Never open while disabled (decision N) or read-only (field-parity.spec.md, decision H): the
+   * list would offer a choice the user can't make.
+   */
+  private get cannotOpen(): boolean {
+    return this.isDisabled || this.readOnly;
   }
 
-  /** Toggles without events; returns the new state, which stays `false` while disabled (N). */
+  /** Opens without events. Does nothing while disabled or read-only (spec, decision N). */
+  override show(): void {
+    if (!this.cannotOpen) super.show();
+  }
+
+  /**
+   * Toggles without events; returns the new state, which stays `false` while disabled or
+   * read-only (N).
+   */
   override toggle(force?: boolean): boolean {
-    return this.isDisabled ? false : super.toggle(force);
+    return this.cannotOpen ? false : super.toggle(force);
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {
     super.willUpdate(changed);
-    // Decision N: never open while disabled (also closes it, without events, when it becomes
-    // disabled while open). Closing forgets the active option.
-    if (this.open && this.isDisabled) this.open = false;
+    // Decision N: never open while disabled or read-only (also closes it, without events, when
+    // it becomes one while open). Closing forgets the active option.
+    if (this.open && this.cannotOpen) this.open = false;
     if (!this.open) this.activeIndex = -1;
     // Opened without a key choosing the active option (code, Down Arrow, click): start on the
     // current value, or the first enabled option (spec, Keyboard and Open contract rule 1).
@@ -328,22 +349,13 @@ export class GsSelect extends OpenContractMixin(FormControlMixin(LitElement)) {
   }
 
   protected override updated(changed: PropertyValues<this>): void {
-    // The mixin syncs value and validity first, so aria-invalid below reads current validity.
+    // FieldMixin sets `aria-invalid` on the combobox and the host's internals ('false' until
+    // user-invalid; decision F; CLAUDE.md 5, form-associated hosts), the description, and
+    // ReadOnlyMixin `aria-readonly` (field-parity.spec.md, decisions A and G).
     super.updated(changed);
     this.syncPopover();
     this.scrollActiveIntoView();
     const trigger = this.trigger;
-    // Exposed only once user-invalid (decision F; HTML-AAM rule for native controls).
-    const userInvalid = this.userValidity && !this.internals.validity.valid;
-    // Chromium exposes a form-associated host as invalid from its validity before any
-    // interaction (CLAUDE.md 5, Host-role form controls; measured for Select in Stage 4 via
-    // CDP), so the host says 'false' until user-invalid, as Switch does.
-    this.internals.ariaInvalid = String(userInvalid);
-    if (userInvalid) {
-      trigger?.setAttribute('aria-invalid', 'true');
-    } else {
-      trigger?.removeAttribute('aria-invalid');
-    }
     // Decision G of Switch (match native): a disabled control drops focus. Chromium and
     // Firefox do that when tabindex goes; WebKit keeps it, so blur the combobox.
     if (this.isDisabled && trigger && this.shadowRoot?.activeElement === trigger) trigger.blur();
@@ -370,7 +382,7 @@ export class GsSelect extends OpenContractMixin(FormControlMixin(LitElement)) {
 
   /** Opens with `index` active, as a user action. Returns false if canceled or disabled. */
   private openAt(index: number): boolean {
-    if (this.isDisabled) return false;
+    if (this.cannotOpen) return false;
     this.activeIndex = index;
     const opened = this.requestOpen(true);
     if (!opened) {
@@ -434,6 +446,13 @@ export class GsSelect extends OpenContractMixin(FormControlMixin(LitElement)) {
     // In a vertical toolbar, Up and Down move between the controls (toolbar.spec.md, decision E).
     const vertical = this.toolbarOrientation === 'vertical';
     if (!this.open && vertical && (key === 'ArrowUp' || key === 'ArrowDown')) return;
+    if (this.readOnly) {
+      // Read-only (field-parity.spec.md, decision H): the keys that would open the list or
+      // choose by type-ahead do nothing. Their defaults are still canceled, so Space and the
+      // arrows don't scroll the page from a focused select, as when it is editable.
+      if (READ_ONLY_KEYS.has(key)) event.preventDefault();
+      return;
+    }
     if (!this.open) {
       if (key === 'ArrowDown' || key === 'Enter' || key === ' ') {
         event.preventDefault();
@@ -505,7 +524,7 @@ export class GsSelect extends OpenContractMixin(FormControlMixin(LitElement)) {
 
   /** Clicking the trigger opens on the current value, or closes without committing. */
   private readonly handleTriggerClick = (): void => {
-    if (this.isDisabled) return;
+    if (this.cannotOpen) return;
     if (this.open) this.requestOpen(false);
     else this.openAt(this.initialActiveIndex());
   };
@@ -519,10 +538,6 @@ export class GsSelect extends OpenContractMixin(FormControlMixin(LitElement)) {
   /** Keeps focus on the trigger when the list is clicked (spec, Focus rules). */
   private readonly handleListboxMousedown = (event: MouseEvent): void => {
     event.preventDefault();
-  };
-
-  private readonly handleLabelSlotChange = (event: Event): void => {
-    this.hasLabel = (event.target as HTMLSlotElement).assignedNodes().length > 0;
   };
 
   /** The visible label focuses the select without opening it, like a native label. */
@@ -539,9 +554,7 @@ export class GsSelect extends OpenContractMixin(FormControlMixin(LitElement)) {
     return html`
       <div part="base">
         <label part="label" id="label" ?hidden=${!labeled} @click=${this.handleLabelClick}
-          ><slot name="label" @slotchange=${this.handleLabelSlotChange}
-            >${this.label ?? ''}</slot
-          ></label
+          ><slot name="label" @slotchange=${this.handleSlotChange}>${this.label ?? ''}</slot></label
         >
         <div
           part="trigger"
@@ -599,7 +612,11 @@ export class GsSelect extends OpenContractMixin(FormControlMixin(LitElement)) {
             </div>`;
           })}
         </div>
-        <slot hidden @slotchange=${this.handleSlotChange}></slot>
+        <div part="hint" ?hidden=${!this.hasHint}>
+          <slot name="hint" @slotchange=${this.handleSlotChange}>${this.hint ?? ''}</slot>
+        </div>
+        ${this.renderError()}
+        <slot hidden @slotchange=${this.handleOptionsSlotChange}></slot>
         <select hidden tabindex="-1" aria-hidden="true">
           ${options.map((option) => html`<option .value=${option.value}></option>`)}
         </select>

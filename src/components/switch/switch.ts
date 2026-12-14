@@ -2,8 +2,11 @@ import { LitElement, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import type { PropertyValues } from 'lit';
 import { CheckedStateMixin } from '../../internal/checked-state.js';
+import { FieldMixin, ReadOnlyMixin } from '../../internal/field.js';
 import { toolbarItem, type ToolbarItemHandle } from '../../internal/toolbar-item.js';
+import { descriptionSink } from '../../internal/describedby-controller.js';
 import { styles } from './switch.styles.js';
+import { fieldMessageStyles } from '../../internal/field.styles.js';
 
 /**
  * Sets the host's role. A module function rather than an assignment in the constructor, which
@@ -20,6 +23,7 @@ function setSwitchRole(internals: ElementInternals): void {
  * @summary Switch. Spec: src/components/switch/switch.spec.md
  *
  * @slot - Label, for markup; wins over the `label` attribute. Names the switch; clicking it toggles the switch.
+ * @slot hint - For markup; wins over the `hint` attribute. Instructions or context. Describes the switch.
  *
  * @attr {boolean} checked - Initial on/off state (`defaultChecked`), restored on form reset. The live state is the `checked` property.
  * @attr {string} value - Value submitted with `name` when on. Defaults to `on`.
@@ -28,6 +32,9 @@ function setSwitchRole(internals: ElementInternals): void {
  * @attr {string} name - Form field name. Nothing is submitted while it is empty.
  * @attr {string} label - The visible label as plain text; the default slot wins over it, for markup.
  * @attr {boolean} hide-label - Hides the label visually; it stays the switch's accessible name.
+ * @attr {string} hint - The hint as plain text; the `hint` slot wins over it, for markup. Describes the switch.
+ * @attr {string} error - An author's error message: shown under the label, read with the switch; the form won't submit while it is set.
+ * @attr {boolean} readonly - The user can't change the switch; it stays focusable and submitted, and isn't validated.
  * @prop {boolean} checked - Live on/off state. Starts from `defaultChecked`; has no attribute (the `checked` attribute sets `defaultChecked`).
  * @prop {boolean} defaultChecked - Initial on/off state, restored on form reset. Set by the `checked` attribute. Until the state is dirty, `checked` follows it at once.
  * @prop {boolean} disabled - Disables the switch: removes it from the tab order, blocks toggling, and leaves it out of the form data and validation.
@@ -43,6 +50,9 @@ function setSwitchRole(internals: ElementInternals): void {
  * @csspart track - The switch graphic's container.
  * @csspart thumb - The knob: at inline-start when off, inline-end when on.
  * @csspart label - Container for the default slot.
+ * @csspart hint - The hint, around the `hint` slot, under the label text inside `base` (clicking it toggles); hidden while empty.
+ * @csspart error - The error message, under the hint inside `base`; hidden while there is no error.
+ * @csspart error-icon - The icon before the error message, so the error isn't shown by color alone.
  *
  * @cssprop --gs-switch-track-inline-size - Track width. Falls back to `--gs-size-switch-inline` (40px).
  * @cssprop --gs-switch-track-block-size - Track height. Falls back to `--gs-size-switch-block` (22px).
@@ -64,10 +74,15 @@ function setSwitchRole(internals: ElementInternals): void {
  * @cssprop --gs-switch-focus-ring-color - Focus outline color. Falls back to `--gs-focus-ring-color`.
  * @cssprop --gs-switch-focus-ring-width - Focus outline width. Falls back to `--gs-focus-ring-width`.
  * @cssprop --gs-switch-focus-ring-offset - Focus outline offset. Falls back to `--gs-focus-ring-offset`.
+ * @cssprop --gs-switch-hint-fg - The hint. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --gs-switch-error-fg - The error message and its icon. Falls back to `--gs-color-danger-icon`.
+ * @cssprop --gs-switch-border-color-invalid - The track's edge while user-invalid. Falls back to `--gs-color-danger-border`.
+ * @cssprop --gs-switch-bg-readonly - The track's fill while read-only. Falls back to `--gs-color-surface-raised`.
+ * @cssprop --gs-switch-bg-checked-readonly - The on track's fill while read-only. Falls back to `--gs-color-text-subtle`.
  */
 @customElement('gs-switch')
-export class GsSwitch extends CheckedStateMixin(LitElement) {
-  static override styles = styles;
+export class GsSwitch extends ReadOnlyMixin(FieldMixin(CheckedStateMixin(LitElement))) {
+  static override styles = [fieldMessageStyles, styles];
 
   /**
    * The visible label as plain text; the default slot, for markup, wins over it (CLAUDE.md section 6,
@@ -75,14 +90,9 @@ export class GsSwitch extends CheckedStateMixin(LitElement) {
    */
   @property() label?: string;
 
-  /** Hides the label visually; it stays the accessible name. */
-  @property({ type: Boolean, reflect: true, attribute: 'hide-label' }) hideLabel = false;
-
-  /**
-   * Set when the user toggles the switch or a form submission finds it invalid, and cleared by
-   * form reset. `aria-invalid` is exposed only after that (HTML-AAM rule for native controls).
-   */
-  private userValidity = false;
+  // `hide-label`, `hint`, `error`, `required`, the user-invalid rule (`userValidity`, set when the
+  // user toggles or a submission finds the switch invalid, cleared by form reset), and `readonly`
+  // come from FieldMixin and ReadOnlyMixin (src/internal/field.ts; field-parity.spec.md, decision A).
 
   /** Space went down on this switch; it activates on keyup, as native controls do. */
   private spaceDown = false;
@@ -91,7 +101,6 @@ export class GsSwitch extends CheckedStateMixin(LitElement) {
     super();
     // The host is the switch (spec, decision A). Role and states only through ElementInternals.
     setSwitchRole(this.internals);
-    this.addEventListener('invalid', this.handleInvalid);
     // Registered first, so the toggle happens before author listeners on the host run.
     this.addEventListener('click', this.handleClick);
     this.addEventListener('keydown', this.handleKeydown);
@@ -110,9 +119,15 @@ export class GsSwitch extends CheckedStateMixin(LitElement) {
     internals.ariaChecked = String(this.checked);
     internals.ariaDisabled = this.isDisabled ? 'true' : null;
     internals.ariaRequired = this.required ? 'true' : null;
-    // Explicit 'false' until user-invalid: Chromium otherwise exposes the host's validity as
-    // invalid from the start, which HTML-AAM forbids for native controls (measured in Stage 4).
-    internals.ariaInvalid = String(this.userValidity && !internals.validity.valid);
+    // `aria-invalid` ('false' until user-invalid: Chromium otherwise exposes the host's validity
+    // as invalid from the start, which HTML-AAM forbids for native controls), the description,
+    // and `aria-readonly` are set by FieldMixin and ReadOnlyMixin through the hooks below. The
+    // name is the label part alone, so the hint and error inside `base` stay out of it
+    // (field-parity.spec.md, decision C; measured in Chromium).
+    const label = this.renderRoot.querySelector<HTMLElement>('[part="label"]');
+    if (label && internals.ariaLabelledByElements?.[0] !== label) {
+      internals.ariaLabelledByElements = [label];
+    }
     // Focusable while enabled, removed from focus and the tab order while disabled. tabindex
     // is not a role or aria-* attribute (CLAUDE.md 3.3); it is the one attribute Gesso sets.
     if (this.isDisabled) {
@@ -123,6 +138,48 @@ export class GsSwitch extends CheckedStateMixin(LitElement) {
     } else if (!this.inToolbar) {
       this.setAttribute('tabindex', '0');
     }
+  }
+
+  /**
+   * The host is the switch, so `aria-invalid` goes only in its internals, never as a host
+   * attribute (CLAUDE.md 3.3; field-parity.spec.md, decision A).
+   */
+  protected override applyInvalid(_control: HTMLElement, invalid: boolean): void {
+    this.internals.ariaInvalid = String(invalid);
+  }
+
+  /** The host is the switch: it carries the description, through its internals. */
+  protected override get describedControl(): HTMLElement | null {
+    return this.hasUpdated ? this : null;
+  }
+
+  /**
+   * The description Switch last wrote into its internals. Kept here, not read back: WebKit's
+   * getter leaves out elements in the host's own shadow root (CLAUDE.md section 5, Switch).
+   */
+  private description: Element[] = [];
+
+  protected override readDescription(): readonly Element[] {
+    return this.description;
+  }
+
+  protected override writeDescription(_control: HTMLElement, elements: HTMLElement[]): void {
+    this.description = elements;
+    this.internals.ariaDescribedByElements = elements.length ? elements : null;
+  }
+
+  /**
+   * @internal Description controller hook: a Tooltip's description joins the internals' list,
+   * after the hint and error, instead of the host's own `ariaDescribedByElements`, which would
+   * replace them (field-parity.spec.md, Stage 7).
+   */
+  [descriptionSink](description: Element, linked: boolean): void {
+    const rest = this.description.filter((e) => e !== description);
+    this.writeDescription(this, (linked ? [...rest, description] : rest) as HTMLElement[]);
+  }
+
+  protected override applyReadOnly(_control: HTMLElement, readOnly: boolean): void {
+    this.internals.ariaReadOnly = readOnly ? 'true' : null;
   }
 
   /** Set while a `<gs-toolbar>` manages this switch's `tabindex` (toolbar.spec.md, decision I). */
@@ -146,12 +203,6 @@ export class GsSwitch extends CheckedStateMixin(LitElement) {
     };
   }
 
-  /** @internal Form reset also clears user validity (native). */
-  override formResetCallback(): void {
-    this.userValidity = false;
-    super.formResetCallback();
-  }
-
   /** Copies the state that affects validity onto the hidden checkbox (spec, Form behavior). */
   protected override validationTarget(): HTMLInputElement | null {
     const input = this.validationInput;
@@ -173,7 +224,9 @@ export class GsSwitch extends CheckedStateMixin(LitElement) {
    * listener does not toggle. The mixin's capture listener already stops clicks while disabled.
    */
   private readonly handleClick = (event: MouseEvent): void => {
-    if (event.defaultPrevented || this.isDisabled) return;
+    // Read-only: the click (and Space or Enter, which dispatch one) changes nothing and fires
+    // nothing (field-parity.spec.md, decision G). Space and Enter keep canceling their defaults.
+    if (event.defaultPrevented || this.isDisabled || this.readOnly) return;
     this.checked = !this.checked;
     this.userValidity = true;
     // Native-shaped events (spec, decision H): `input` crosses shadow roots, `change` does not.
@@ -217,12 +270,6 @@ export class GsSwitch extends CheckedStateMixin(LitElement) {
     this.spaceDown = false;
   };
 
-  private readonly handleInvalid = (): void => {
-    if (this.userValidity) return;
-    this.userValidity = true;
-    this.requestUpdate();
-  };
-
   override render() {
     // Shadow content is decorative: role="switch" has presentational children, and the track
     // is aria-hidden so it never joins the name. The hidden input is for validation only.
@@ -230,6 +277,10 @@ export class GsSwitch extends CheckedStateMixin(LitElement) {
       <span part="base">
         <span part="track" aria-hidden="true"><span part="thumb"></span></span>
         <span part="label"><slot>${this.label ?? ''}</slot></span>
+        <span part="hint" ?hidden=${!this.hasHint}
+          ><slot name="hint" @slotchange=${this.handleSlotChange}>${this.hint ?? ''}</slot></span
+        >
+        ${this.renderError(true)}
         <input type="checkbox" hidden tabindex="-1" aria-hidden="true" />
       </span>
     `;

@@ -28,6 +28,7 @@ import { css } from 'lit';
 export const styles = css`
   :host {
     display: block;
+    --_gs-field-error-fg: var(--gs-slider-error-fg, var(--gs-color-danger-icon));
     --_thumb: var(--gs-slider-thumb-size, var(--gs-control-size));
     --_track: var(--gs-slider-track-size, var(--gs-space-1));
     --_fill-color: var(--gs-slider-fill, var(--gs-color-action-bg));
@@ -234,6 +235,8 @@ export const styles = css`
       --_thumb-bg: Highlight;
       --_thumb-edge: CanvasText;
       --gs-slider-focus-ring-color: Highlight;
+      --gs-slider-error-fg: CanvasText;
+      --gs-slider-hint-fg: CanvasText;
     }
 
     :host(:state(disabled)) {

@@ -1,5 +1,5 @@
 import { html, type TemplateResult } from 'lit';
-import { expect, fixture } from '@open-wc/testing';
+import { expect, fixture, waitUntil } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse, resetMouse } from '@web/test-runner-commands';
 import { GsTooltip } from './tooltip.js';
 import '../button/button.js';
@@ -1136,5 +1136,171 @@ describe('gs-tooltip', () => {
       await expect(cs.borderTopWidth).to.equal('1px');
       await expect(cs.borderTopColor).to.equal(cs.color);
     });
+  });
+});
+
+describe('gs-tooltip layout', () => {
+  // Found 2026-12-14 on the docs site: in a flex row with a gap (a card's actions), an open
+  // tooltip's host became an empty flex item, so the row added a gap and the buttons moved.
+  for (const display of ['flex', 'grid']) {
+    it(`opening and closing moves nothing in a ${display} container with a gap`, async () => {
+      const row = await fixture<HTMLElement>(
+        `<div style="display: ${display}; grid-auto-flow: column; justify-content: end; gap: 8px; inline-size: 400px">
+          <button id="lay-a" aria-label="Archive">A</button><gs-tooltip for="lay-a">Hides it</gs-tooltip>
+          <button id="lay-b">Publish</button><gs-tooltip for="lay-b">Makes it visible</gs-tooltip>
+        </div>`,
+      );
+      const tips = [...row.querySelectorAll<GsTooltip>('gs-tooltip')];
+      const places = () =>
+        [...row.querySelectorAll('button')]
+          .map(
+            (b) =>
+              `${Math.round(b.getBoundingClientRect().left)},${Math.round(b.getBoundingClientRect().top)}`,
+          )
+          .join(' ');
+      const before = places();
+      for (const tip of tips) {
+        tip.show();
+        await tip.updateComplete;
+        await expect(places()).to.equal(before);
+        tip.hide();
+        await tip.updateComplete;
+      }
+      await expect(places()).to.equal(before);
+    });
+  }
+});
+
+describe('gs-tooltip motion (2026-12-14)', () => {
+  // What is transitioning on the element right now (after a style read starts it).
+  const moving = (part: Element): string => {
+    void getComputedStyle(part).opacity;
+    return [
+      ...new Set(
+        part
+          .getAnimations()
+          .map((a) => (a as CSSTransition).transitionProperty)
+          .filter((p) => p === 'opacity' || p === 'scale'),
+      ),
+    ]
+      .sort()
+      .join();
+  };
+
+  // Earlier blocks in this file load the token sheet and leave motion at 0s; this block needs
+  // the real durations.
+  let stills: HTMLStyleElement[] = [];
+  before(async () => {
+    if (!document.querySelector('link[href="/src/tokens/tokens.css"]')) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = '/src/tokens/tokens.css';
+      const loaded = new Promise((resolve) => link.addEventListener('load', resolve));
+      document.head.append(link);
+      await loaded;
+    }
+    stills = [...document.querySelectorAll('style')].filter((s) =>
+      s.textContent?.includes('--gs-motion-duration-short: 0s'),
+    );
+    for (const s of stills) s.disabled = true;
+  });
+  after(() => {
+    for (const s of stills) s.disabled = false;
+  });
+
+  it('fades and scales in as it opens, and out as it closes where the engine can', async () => {
+    try {
+      const wrap = await fixture<HTMLElement>(
+        html`<div><button id="mo-t">Save</button><gs-tooltip for="mo-t">Tip</gs-tooltip></div>`,
+      );
+      const el = wrap.querySelector<GsTooltip>('gs-tooltip')!;
+      const part = el.shadowRoot!.querySelector('[part="base"]')!;
+      const open = async () => {
+        el.show();
+        await el.updateComplete;
+      };
+      const close = async () => {
+        el.hide();
+        await el.updateComplete;
+      };
+      await open();
+      await expect(moving(part)).to.equal('opacity,scale');
+      // Wait for the settled values: \`animation.finished\` resolved mid-fade in Linux WebKit
+      // (found 2026-12-14 in CI's image).
+      await waitUntil(
+        () => getComputedStyle(part).opacity === '1' && getComputedStyle(part).scale === 'none',
+        'the opening fade never settled',
+        { timeout: 2000 },
+      );
+      await expect([getComputedStyle(part).opacity, getComputedStyle(part).scale]).to.deep.equal([
+        '1',
+        'none',
+      ]);
+      await close();
+      // Closing motion needs \`overlay\` transitions (Chromium); Firefox and WebKit remove the
+      // last overlay at once (CLAUDE.md section 5, Toast). A change there is noticed here.
+      await expect(moving(part)).to.equal(CSS.supports('overlay', 'auto') ? 'opacity,scale' : '');
+    } finally {
+      /* nothing to restore */
+    }
+  });
+
+  it('reduced motion: nothing moves', async () => {
+    try {
+      await emulateMedia({ reducedMotion: 'reduce' });
+      const wrap = await fixture<HTMLElement>(
+        html`<div><button id="mo-t">Save</button><gs-tooltip for="mo-t">Tip</gs-tooltip></div>`,
+      );
+      const el = wrap.querySelector<GsTooltip>('gs-tooltip')!;
+      const part = el.shadowRoot!.querySelector('[part="base"]')!;
+      const open = async () => {
+        el.show();
+        await el.updateComplete;
+      };
+      const close = async () => {
+        el.hide();
+        await el.updateComplete;
+      };
+      await open();
+      await expect(moving(part)).to.equal('');
+      await expect(getComputedStyle(part).opacity).to.equal('1');
+      await close();
+    } finally {
+      await emulateMedia({ reducedMotion: 'no-preference' });
+    }
+  });
+});
+
+describe('gs-tooltip with a Gesso trigger defined later (Stage 10 review)', () => {
+  it('waits for the definition, then links through its hooks; nothing written on the host', async () => {
+    const { descriptionSink } = await import('../../internal/describedby-controller.js');
+    const wrap = await fixture<HTMLElement>(
+      html`<div>
+        <gs-late-trigger id="late"></gs-late-trigger><gs-tooltip for="late">Tip</gs-tooltip>
+      </div>`,
+    );
+    const host = wrap.querySelector('gs-late-trigger')!;
+    const tip = wrap.querySelector<GsTooltip>('gs-tooltip')!;
+    await tip.updateComplete;
+    await expect([
+      host.hasAttribute('aria-describedby'),
+      (host.ariaDescribedByElements ?? []).length,
+    ]).to.deep.equal([false, 0]);
+    const sunk: string[] = [];
+    customElements.define(
+      'gs-late-trigger',
+      class extends HTMLElement {
+        [descriptionSink](description: Element, linked: boolean): void {
+          sunk.push(`${linked ? '+' : '-'}${description.textContent?.trim()}`);
+        }
+      },
+    );
+    await waitUntil(() => sunk.length > 0, 'the tooltip never linked', { timeout: 1000 });
+    await expect([sunk.join(), host.hasAttribute('aria-describedby')]).to.deep.equal([
+      '+Tip',
+      false,
+    ]);
+    tip.remove();
+    await expect(sunk.join()).to.equal('+Tip,-Tip');
   });
 });

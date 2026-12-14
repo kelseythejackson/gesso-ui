@@ -77,6 +77,24 @@ export const menuStyles = css`
     font: inherit;
     font-weight: var(--gs-font-weight-normal);
     text-align: start;
+    /* Motion: Menu Button's popup fade and scale (anchored-popup.ts), on the host, which is the
+       popover; reduced motion zeroes the duration. */
+    transition-property: opacity, scale, overlay, display;
+    transition-duration: var(--gs-menu-motion-duration, var(--gs-motion-duration-short));
+    transition-timing-function: var(--gs-motion-easing);
+    transition-behavior: allow-discrete;
+  }
+
+  :host(:not(:popover-open)) {
+    opacity: 0;
+    scale: var(--gs-motion-overlay-scale);
+  }
+
+  @starting-style {
+    :host(:popover-open) {
+      opacity: 0;
+      scale: var(--gs-motion-overlay-scale);
+    }
   }
 
   :host(:state(side)) {

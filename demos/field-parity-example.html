@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Field parity test page</title>
+    <link rel="stylesheet" href="/src/tokens/tokens.css" />
+    <link rel="stylesheet" href="/src/utilities/layout.css" />
+    <link rel="stylesheet" href="/src/utilities/style.css" />
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+        margin: 0;
+        padding: 1rem;
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
+      }
+      main {
+        max-inline-size: 48rem;
+        margin-inline: auto;
+      }
+      .stage9-example {
+        margin-block: 2rem;
+        padding-block-start: 1rem;
+        border-block-start: 1px solid var(--gs-color-border-subtle);
+      }
+      .stage9-label {
+        font-size: 1.25rem;
+        margin: 0 0 0.75rem;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "lit": "/node_modules/lit/index.js",
+          "lit/": "/node_modules/lit/",
+          "lit-html": "/node_modules/lit-html/lit-html.js",
+          "lit-html/": "/node_modules/lit-html/",
+          "lit-element/": "/node_modules/lit-element/",
+          "@lit/reactive-element": "/node_modules/@lit/reactive-element/reactive-element.js",
+          "@lit/reactive-element/": "/node_modules/@lit/reactive-element/"
+        }
+      }
+    </script>
+    <script type="module" src="/dist/index.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Field parity test page</h1>
+      <p>
+        Stage 9 test page for hints, errors, and read-only on Checkbox, Switch, Radio Group, Select,
+        Listbox, Slider, and Multi-Thumb Slider, and for the overlays' fade. Scenarios and steps:
+        <code>docs/field-parity.spec.md</code>, "Screen reader results".
+      </p>
+      <p class="gs-cluster gs-gap--2">
+        <label
+          >Theme
+          <select id="stage9-theme">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select></label
+        >
+        <label
+          >Direction
+          <select id="stage9-dir">
+            <option value="ltr">Left to right</option>
+            <option value="rtl">Right to left</option>
+          </select></label
+        >
+      </p>
+      <p><input aria-label="Start here" /></p>
+
+      <section class="stage9-example" aria-labelledby="ex-checkbox">
+        <h2 class="stage9-label" id="ex-checkbox">Example: checkbox</h2>
+        <div class="gs-stack gs-gap--3">
+          <gs-checkbox name="updates" hint="About once a month.">Email me updates</gs-checkbox>
+          <gs-checkbox name="terms" error="Accept the terms to continue."
+            >I accept the terms</gs-checkbox
+          >
+          <gs-checkbox name="backup" checked readonly hint="Set by your administrator."
+            >Back up every night</gs-checkbox
+          >
+          <gs-checkbox id="cb-tip" name="share" hint="Only your name is shown."
+            >Share my reviews</gs-checkbox
+          >
+          <gs-tooltip for="cb-tip">Reviews appear on product pages.</gs-tooltip>
+        </div>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-switch">
+        <h2 class="stage9-label" id="ex-switch">Example: switch</h2>
+        <div class="gs-stack gs-gap--3">
+          <gs-switch
+            name="alerts"
+            hint="Sent when an order ships."
+            error="Turn on alerts to track orders."
+            >Shipping alerts</gs-switch
+          >
+          <gs-switch name="sync" checked readonly hint="Managed by your organization."
+            >Sync across devices</gs-switch
+          >
+          <gs-switch id="sw-tip" name="dark" hint="Follows your system until you change it."
+            >Dark mode</gs-switch
+          >
+          <gs-tooltip for="sw-tip">Easier on the eyes at night.</gs-tooltip>
+        </div>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-radio">
+        <h2 class="stage9-label" id="ex-radio">Example: radio group</h2>
+        <div class="gs-stack gs-gap--4">
+          <gs-radio-group
+            name="room"
+            label="Room"
+            hint="Prices are per night."
+            error="That room was just booked."
+          >
+            <gs-radio value="single">Single</gs-radio>
+            <gs-radio value="double" checked>Double</gs-radio>
+          </gs-radio-group>
+          <gs-radio-group
+            name="billing"
+            label="Billing"
+            readonly
+            hint="Ask your account owner to change it."
+          >
+            <gs-radio value="monthly">Monthly</gs-radio>
+            <gs-radio value="yearly" checked>Yearly</gs-radio>
+          </gs-radio-group>
+          <gs-radio-group
+            id="rg-tip"
+            name="delivery"
+            label="Delivery"
+            hint="Orders before 2 pm ship today."
+          >
+            <gs-radio value="standard" checked>Standard</gs-radio>
+            <gs-radio value="express">Express</gs-radio>
+          </gs-radio-group>
+          <gs-tooltip for="rg-tip">Express costs $5 more.</gs-tooltip>
+        </div>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-select">
+        <h2 class="stage9-label" id="ex-select">Example: select</h2>
+        <div class="gs-stack gs-gap--4">
+          <gs-select name="country" label="Country">
+            <gs-option value="us">United States</gs-option>
+            <gs-option value="ca">Canada</gs-option>
+            <span slot="hint"
+              >We ship to these countries. <a href="#shipping">Shipping rates</a></span
+            >
+          </gs-select>
+          <gs-select name="size" label="Size" error="Medium is sold out.">
+            <gs-option value="s">Small</gs-option>
+            <gs-option value="m" selected>Medium</gs-option>
+          </gs-select>
+          <gs-select name="plan" label="Plan" readonly hint="Change your plan from Billing.">
+            <gs-option value="free">Free</gs-option>
+            <gs-option value="team" selected>Team</gs-option>
+          </gs-select>
+        </div>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-listbox">
+        <h2 class="stage9-label" id="ex-listbox">Example: listbox</h2>
+        <div class="gs-stack gs-gap--4">
+          <gs-listbox
+            name="toppings"
+            label="Toppings"
+            multiple
+            hint="Pick up to two."
+            error="Pick two or fewer."
+          >
+            <gs-option value="basil" selected>Basil</gs-option>
+            <gs-option value="olive" selected>Olive</gs-option>
+            <gs-option value="pepper" selected>Pepper</gs-option>
+          </gs-listbox>
+          <gs-listbox name="days" label="Delivery days" multiple readonly hint="Set by your route.">
+            <gs-option value="mon" selected>Monday</gs-option>
+            <gs-option value="wed">Wednesday</gs-option>
+            <gs-option value="fri" selected>Friday</gs-option>
+          </gs-listbox>
+        </div>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-slider">
+        <h2 class="stage9-label" id="ex-slider">Example: sliders</h2>
+        <div class="gs-stack gs-gap--4">
+          <gs-slider
+            name="guests"
+            label="Guests"
+            min="1"
+            max="12"
+            value="10"
+            hint="Including children."
+            error="The room holds 8 people."
+          ></gs-slider>
+          <gs-multi-thumb-slider
+            name="price"
+            label="Price"
+            max="500"
+            step="10"
+            lower-value="20"
+            upper-value="40"
+            hint="Per night, before taxes."
+            error="No rooms in that range."
+          ></gs-multi-thumb-slider>
+        </div>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-form">
+        <h2 class="stage9-label" id="ex-form">Example: required, then submit</h2>
+        <form id="required-form" class="gs-stack gs-gap--4">
+          <gs-checkbox name="agree" required>I agree to the house rules</gs-checkbox>
+          <gs-switch name="consent" required>Share my booking with the host</gs-switch>
+          <gs-radio-group name="arrival" label="Arrival" required>
+            <gs-radio value="am">Morning</gs-radio>
+            <gs-radio value="pm">Evening</gs-radio>
+          </gs-radio-group>
+          <gs-select name="beds" label="Beds" required>
+            <gs-option value="">Choose…</gs-option>
+            <gs-option value="1">One</gs-option>
+            <gs-option value="2">Two</gs-option>
+          </gs-select>
+          <gs-listbox name="extras" label="Extras" required>
+            <gs-option value="breakfast">Breakfast</gs-option>
+            <gs-option value="parking">Parking</gs-option>
+          </gs-listbox>
+          <p class="gs-cluster gs-gap--2">
+            <gs-button type="submit">Book</gs-button>
+            <gs-button type="reset">Reset</gs-button>
+          </p>
+          <p id="form-result" role="status"></p>
+        </form>
+      </section>
+
+      <section class="stage9-example" aria-labelledby="ex-motion">
+        <h2 class="stage9-label" id="ex-motion">Example: overlays (fade in and out)</h2>
+        <p class="gs-cluster gs-gap--2">
+          <gs-button id="tip-trigger">Archive</gs-button>
+          <gs-tooltip for="tip-trigger">Hides it from the inbox.</gs-tooltip>
+          <gs-button id="pop-trigger">Filters</gs-button>
+          <gs-popover for="pop-trigger" label="Filters"><p>In stock only</p></gs-popover>
+          <gs-menu-button label="More">
+            <gs-menu-item>Duplicate</gs-menu-item>
+            <gs-menu-item>Delete</gs-menu-item>
+          </gs-menu-button>
+          <gs-button id="dialog-trigger">Open dialog</gs-button>
+        </p>
+        <gs-dialog id="motion-dialog" label="Settings"><p>Close with Escape.</p></gs-dialog>
+      </section>
+
+      <p><input aria-label="End here" /></p>
+    </main>
+
+    <script type="module">
+      const $ = (s) => document.querySelector(s);
+      $('#stage9-theme').addEventListener('change', (e) =>
+        document.documentElement.setAttribute('data-gs-theme', e.target.value),
+      );
+      $('#stage9-dir').addEventListener('change', (e) =>
+        document.documentElement.setAttribute('dir', e.target.value),
+      );
+      $('#dialog-trigger').addEventListener('click', () => $('#motion-dialog').show());
+      const form = $('#required-form');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        $('#form-result').textContent = 'Booked.';
+      });
+      form.addEventListener('reset', () => ($('#form-result').textContent = ''));
+    </script>
+  </body>
+</html>

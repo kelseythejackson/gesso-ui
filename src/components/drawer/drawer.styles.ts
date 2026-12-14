@@ -83,9 +83,19 @@ export const drawerStyles = css`
     translate: 0 0;
   }
 
+  /* The drawer slides instead of Dialog's fade and scale, so the panel stays opaque and full
+     size whether open, opening, or closing. */
+  [part='dialog'],
+  [part='dialog']:not([open]) {
+    opacity: 1;
+    scale: none;
+  }
+
   @starting-style {
     [part='dialog'][open] {
       translate: var(--_gs-drawer-offset);
+      opacity: 1;
+      scale: none;
     }
   }
 

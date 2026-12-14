@@ -3,13 +3,15 @@
  * Starlight PageTitle override. Component pages get a plain header (Figma, "Button – component
  * page mockup"): the section and group, the title, the element's tag with the status, group, and
  * release as badges, the one-line summary as a lead, and other names. The status and the version
- * it was added in (once released) are worked out by site/scripts/sync-content.mjs. Other pages
- * keep Starlight's title. The h1 keeps Starlight's id, so the "Overview" link in the table of
+ * it was added in (once released) are worked out by site/scripts/sync-content.mjs. Module pages
+ * (formatting, announcements) keep Starlight's title with their status under it; other pages keep
+ * Starlight's title. The h1 keeps Starlight's id, so the "Overview" link in the table of
  * contents still lands on it.
  */
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import { components } from '../data/components.mjs';
 import pageMeta from '../data/generated/page-meta.json';
+import moduleMeta from '../data/generated/module-meta.json';
 
 const statusLabels: Record<string, string> = {
   stable: 'Stable',
@@ -32,6 +34,7 @@ const facts = meta
   ? (pageMeta as Record<string, { status: string; addedIn?: string }>)[meta.name]
   : undefined;
 const status = facts?.status;
+const moduleStatus = (moduleMeta as Record<string, { status: string }>)[entry.id]?.status;
 ---
 
 {
@@ -57,6 +60,16 @@ const status = facts?.status;
         <p class="docs-page-header__aliases">Also called {meta.aliases.join(', ')}.</p>
       )}
     </header>
+  ) : moduleStatus ? (
+    <>
+      <Default />
+      <p class="docs-page-header__meta">
+        <a class="docs-status" href={`/get-started/#component-status`}>
+          <span class="gs-visually-hidden">Status: </span>
+          <gs-badge variant={statusTones[moduleStatus]}>{statusLabels[moduleStatus]}</gs-badge>
+        </a>
+      </p>
+    </>
   ) : (
     <Default />
   )

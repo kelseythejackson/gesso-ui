@@ -277,6 +277,20 @@ radio marked `checked`.
 </script>
 ```
 
+### Read-only
+
+`readonly` shows a choice people can't change here. Every radio stays reachable: the arrow keys
+move focus between them without checking one, so people can hear each option. The value is
+submitted, and the group isn't validated.
+
+```html
+<!-- example: readonly -->
+<gs-radio-group name="billing" label="Billing" readonly hint="Ask your account owner to change it.">
+  <gs-radio value="monthly">Monthly</gs-radio>
+  <gs-radio value="yearly" checked>Yearly</gs-radio>
+</gs-radio-group>
+```
+
 ### Theming with tokens
 
 Each `--gs-radio-group-*` token falls back to the matching `--gs-checkbox-*` token, so a
@@ -345,22 +359,23 @@ complete reference. Summary:
 
 ### `<gs-radio-group>`
 
-| Property            | Attribute     | Type                      | Default      | Description                                                                                   |
-| ------------------- | ------------- | ------------------------- | ------------ | --------------------------------------------------------------------------------------------- |
-| `value`             | none          | `string`                  | the default  | The checked radio's `value`, or `''`. Setting it checks that radio (or none); no events.      |
-| `name`              | `name`        | `string`                  | `''`         | Form field name.                                                                              |
-| `required`          | `required`    | `boolean`                 | `false`      | A radio must be checked for the form to submit.                                               |
-| `disabled`          | `disabled`    | `boolean`                 | `false`      | Disables every radio; leaves the Tab order and the form data.                                 |
-| `orientation`       | `orientation` | `string`                  | `'vertical'` | `vertical` (a column) or `horizontal` (a wrapping row).                                       |
-| `label`             | `label`       | `string \| undefined`     | `undefined`  | The visible label as text; the `label` slot wins. `hide-label` hides it and keeps it as name. |
-| `hideLabel`         | `hide-label`  | `boolean`                 | `false`      | Hides the label visually.                                                                     |
-| `hint`              | `hint`        | `string \| undefined`     | `undefined`  | The group's hint as text; the `hint` slot wins.                                               |
-| `error`             | `error`       | `string`                  | `''`         | Your error message: shown, read with the group, and the form won't submit.                    |
-| `form`              | none          | `HTMLFormElement \| null` | n/a          | Read-only. The owning form. Use the `form` attribute to associate by ID.                      |
-| `labels`            | none          | `NodeList`                | n/a          | Read-only. Associated `<label>` elements.                                                     |
-| `validity`          | none          | `ValidityState`           | n/a          | Read-only. `valueMissing` when required and none is checked.                                  |
-| `validationMessage` | none          | `string`                  | n/a          | Read-only. The browser's validation message.                                                  |
-| `willValidate`      | none          | `boolean`                 | n/a          | Read-only. `false` while disabled.                                                            |
+| Property            | Attribute     | Type                      | Default      | Description                                                                                          |
+| ------------------- | ------------- | ------------------------- | ------------ | ---------------------------------------------------------------------------------------------------- |
+| `value`             | none          | `string`                  | the default  | The checked radio's `value`, or `''`. Setting it checks that radio (or none); no events.             |
+| `name`              | `name`        | `string`                  | `''`         | Form field name.                                                                                     |
+| `required`          | `required`    | `boolean`                 | `false`      | A radio must be checked for the form to submit.                                                      |
+| `disabled`          | `disabled`    | `boolean`                 | `false`      | Disables every radio; leaves the Tab order and the form data.                                        |
+| `orientation`       | `orientation` | `string`                  | `'vertical'` | `vertical` (a column) or `horizontal` (a wrapping row).                                              |
+| `label`             | `label`       | `string \| undefined`     | `undefined`  | The visible label as text; the `label` slot wins. `hide-label` hides it and keeps it as name.        |
+| `hideLabel`         | `hide-label`  | `boolean`                 | `false`      | Hides the label visually.                                                                            |
+| `hint`              | `hint`        | `string \| undefined`     | `undefined`  | The group's hint as text; the `hint` slot wins.                                                      |
+| `error`             | `error`       | `string`                  | `''`         | Your error message: shown, read with the group, and the form won't submit.                           |
+| `readOnly`          | `readonly`    | `boolean`                 | `false`      | The user can't change the group; it stays focusable and is submitted, and isn't validated. Reflects. |
+| `form`              | none          | `HTMLFormElement \| null` | n/a          | Read-only. The owning form. Use the `form` attribute to associate by ID.                             |
+| `labels`            | none          | `NodeList`                | n/a          | Read-only. Associated `<label>` elements.                                                            |
+| `validity`          | none          | `ValidityState`           | n/a          | Read-only. `valueMissing` when required and none is checked.                                         |
+| `validationMessage` | none          | `string`                  | n/a          | Read-only. The browser's validation message.                                                         |
+| `willValidate`      | none          | `boolean`                 | n/a          | Read-only. `false` while disabled.                                                                   |
 
 Methods: `focus()` (the checked radio, else the first enabled one), `blur()`, `checkValidity()`,
 `reportValidity()`, `setCustomValidity(message)`.
@@ -411,32 +426,40 @@ Native `click`, `focus`, `blur`, `keydown`, and `invalid` pass through.
 
 ### CSS custom properties
 
-| Token                                    | Falls back to                                                  |
-| ---------------------------------------- | -------------------------------------------------------------- |
-| `--gs-radio-group-control-size`          | `--gs-checkbox-size`, then `--gs-control-size`                 |
-| `--gs-radio-group-indicator-size`        | half the circle                                                |
-| `--gs-radio-group-border-width`          | `--gs-checkbox-border-width`, then `--gs-border-width`         |
-| `--gs-radio-group-border-color`          | `--gs-checkbox-border-color`, then `--gs-color-border`         |
-| `--gs-radio-group-border-color-hover`    | `--gs-checkbox-border-color-hover`, then action background     |
-| `--gs-radio-group-bg`                    | `--gs-checkbox-bg`, then `--gs-color-surface`                  |
-| `--gs-radio-group-bg-checked`            | `--gs-checkbox-bg-checked`, then `--gs-color-action-bg`        |
-| `--gs-radio-group-bg-checked-hover`      | `--gs-checkbox-bg-checked-hover`, then action hover background |
-| `--gs-radio-group-indicator-color`       | `--gs-checkbox-indicator-color`, then `--gs-color-action-fg`   |
-| `--gs-radio-group-fg`                    | `--gs-checkbox-fg`, then `--gs-color-text`                     |
-| `--gs-radio-group-border-color-disabled` | `--gs-checkbox-border-color-disabled`, then disabled text      |
-| `--gs-radio-group-bg-disabled`           | `--gs-checkbox-bg-disabled`, then disabled background          |
-| `--gs-radio-group-fg-disabled`           | `--gs-checkbox-fg-disabled`, then disabled text                |
-| `--gs-radio-group-gap`                   | `--gs-checkbox-gap`, then `--gs-space-2`                       |
-| `--gs-radio-group-row-gap`               | `--gs-space-2`                                                 |
-| `--gs-radio-group-min-size`              | `--gs-checkbox-min-size`, then `--gs-target-size-min`          |
-| `--gs-radio-group-hint-fg`               | `--gs-color-text-subtle`                                       |
-| `--gs-radio-group-error-fg`              | `--gs-color-danger-icon`                                       |
-| `--gs-radio-group-focus-ring-color`      | `--gs-checkbox-focus-ring-color`, then the focus ring color    |
-| `--gs-radio-group-focus-ring-width`      | `--gs-checkbox-focus-ring-width`, then the focus ring width    |
-| `--gs-radio-group-focus-ring-offset`     | `--gs-checkbox-focus-ring-offset`, then the focus ring offset  |
+| Token                                    | Falls back to                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------ |
+| `--gs-radio-group-control-size`          | `--gs-checkbox-size`, then `--gs-control-size`                     |
+| `--gs-radio-group-indicator-size`        | half the circle                                                    |
+| `--gs-radio-group-border-width`          | `--gs-checkbox-border-width`, then `--gs-border-width`             |
+| `--gs-radio-group-border-color`          | `--gs-checkbox-border-color`, then `--gs-color-border`             |
+| `--gs-radio-group-border-color-hover`    | `--gs-checkbox-border-color-hover`, then action background         |
+| `--gs-radio-group-bg`                    | `--gs-checkbox-bg`, then `--gs-color-surface`                      |
+| `--gs-radio-group-bg-checked`            | `--gs-checkbox-bg-checked`, then `--gs-color-action-bg`            |
+| `--gs-radio-group-bg-checked-hover`      | `--gs-checkbox-bg-checked-hover`, then action hover background     |
+| `--gs-radio-group-indicator-color`       | `--gs-checkbox-indicator-color`, then `--gs-color-action-fg`       |
+| `--gs-radio-group-fg`                    | `--gs-checkbox-fg`, then `--gs-color-text`                         |
+| `--gs-radio-group-border-color-disabled` | `--gs-checkbox-border-color-disabled`, then disabled text          |
+| `--gs-radio-group-bg-disabled`           | `--gs-checkbox-bg-disabled`, then disabled background              |
+| `--gs-radio-group-fg-disabled`           | `--gs-checkbox-fg-disabled`, then disabled text                    |
+| `--gs-radio-group-gap`                   | `--gs-checkbox-gap`, then `--gs-space-2`                           |
+| `--gs-radio-group-row-gap`               | `--gs-space-2`                                                     |
+| `--gs-radio-group-min-size`              | `--gs-checkbox-min-size`, then `--gs-target-size-min`              |
+| `--gs-radio-group-hint-fg`               | `--gs-color-text-subtle`                                           |
+| `--gs-radio-group-error-fg`              | `--gs-color-danger-icon`                                           |
+| `--gs-radio-group-focus-ring-color`      | `--gs-checkbox-focus-ring-color`, then the focus ring color        |
+| `--gs-radio-group-focus-ring-width`      | `--gs-checkbox-focus-ring-width`, then the focus ring width        |
+| `--gs-radio-group-focus-ring-offset`     | `--gs-checkbox-focus-ring-offset`, then the focus ring offset      |
+| `--gs-radio-group-bg-readonly`           | `--gs-checkbox-bg-readonly`, then `--gs-color-surface-raised`      |
+| `--gs-radio-group-bg-checked-readonly`   | `--gs-checkbox-bg-checked-readonly`, then `--gs-color-text-subtle` |
 
 ## Accessibility notes
 
+- **A tooltip** on the group is read after the group's hint and error.
+- **Read-only:** a read-only group stays in the Tab order (its radios too) and is marked read-only for
+  assistive technology, so people can reach it and hear its value. Whether a screen reader says
+  "read only" varies, so add a hint that says why it can't change. Prefer it to `disabled` for a value people need to
+  read but not change here: a disabled group is skipped, dimmed, and not submitted. It is
+  drawn on a raised fill so it looks different from an editable one.
 - **Native radios, one group.** The radios are real `<input type="radio">` elements in one
   fieldset with the `radiogroup` role, so the browser exposes the group's name, each radio's name
   and state, and its position ("2 of 3") for screen readers to announce.

@@ -3,16 +3,22 @@ import type { PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import type { Constructor } from './form-associated.js';
 import type { FormControlInterface } from './form-control.js';
-import { FieldMixin, optionalString, type FieldInterface } from './field.js';
+import {
+  FieldMixin,
+  ReadOnlyMixin,
+  optionalString,
+  type FieldInterface,
+  type ReadOnlyInterface,
+} from './field.js';
 
 export { errorIcon, optionalString } from './field.js';
 
 /**
  * The text field shared by Input, Spinbutton, Combobox, and Textarea (spinbutton.spec.md,
  * decision J; textarea.spec.md, decision A), built on `FieldMixin` (src/internal/field.ts: label,
- * hint, `required`, `error`, the user-invalid rule, and the description). It adds `readonly`,
- * `placeholder`, `autocomplete`, the start and end slots, Enter's implicit submission, and the
- * field's pointer handling. Styles: `text-field.styles.ts`.
+ * hint, `required`, `error`, the user-invalid rule, and the description) and `ReadOnlyMixin`
+ * (`readonly`). It adds `placeholder`, `autocomplete`, the start and end slots, Enter's implicit
+ * submission, and the field's pointer handling. Styles: `text-field.styles.ts`.
  *
  * A component using it renders `[part="input"]` (the native field: an `<input>`, or Textarea's
  * `<textarea>`), `[part="field"]` with `@pointerdown=${this.handleFieldPointerdown}`,
@@ -73,7 +79,7 @@ export function clickDefaultButton(form: HTMLFormElement): boolean {
 
 /** Public and protected surface added by `TextFieldMixin`. */
 export declare class TextFieldInterface extends FieldInterface {
-  readOnly: boolean;
+  readOnly: ReadOnlyInterface['readOnly'];
   placeholder: string;
   autocomplete: string;
   get [blocksImplicitSubmission](): boolean;
@@ -90,10 +96,7 @@ export declare class TextFieldInterface extends FieldInterface {
 export function TextFieldMixin<T extends Constructor<LitElement & FormControlInterface>>(
   Base: T,
 ): Constructor<TextFieldInterface> & T {
-  class TextField extends FieldMixin(Base) {
-    /** Focusable and submitted, but not editable; not validated. */
-    @property({ type: Boolean, reflect: true, attribute: 'readonly' }) readOnly = false;
-
+  class TextField extends ReadOnlyMixin(FieldMixin(Base)) {
     /** Example text shown while empty. Never the field's name. */
     @property({ converter: optionalString, reflect: true }) placeholder = '';
 
@@ -127,14 +130,12 @@ export function TextFieldMixin<T extends Constructor<LitElement & FormControlInt
       return field instanceof HTMLInputElement ? field : null;
     }
 
+    /** The native field's own `readonly` exposes read-only, so no `aria-readonly` is added. */
+    protected override applyReadOnly(): void {}
+
     /** The native field carries the name, description, and `aria-invalid`. */
     protected override get describedControl(): HTMLElement | null {
       return this.nativeField;
-    }
-
-    /** A read-only field isn't validated, so it shows no browser message. */
-    protected override get validationSuppressed(): boolean {
-      return super.validationSuppressed || this.readOnly;
     }
 
     protected override willUpdate(changed: PropertyValues<this>): void {

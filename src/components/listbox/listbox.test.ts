@@ -1,4 +1,4 @@
-import { html } from 'lit';
+import { html, type TemplateResult } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
 import { GsListbox, GsOption, GsOptionGroup } from './listbox.js';
@@ -231,12 +231,12 @@ describe('gs-listbox', () => {
       await expect(part(el, 'listbox').hasAttribute('aria-required')).to.equal(false);
     });
 
-    it('Invalid: no aria-invalid until user-invalid; the host internals say false until then', async () => {
+    it('Invalid: aria-invalid false until user-invalid, on the listbox and the host internals', async () => {
       const el = await fruits('required');
       el.value = '';
       await el.updateComplete;
       await expect(el.validity.valueMissing).to.equal(true);
-      await expect(part(el, 'listbox').hasAttribute('aria-invalid')).to.equal(false);
+      await expect(part(el, 'listbox').getAttribute('aria-invalid')).to.equal('false');
       await expect(internalsOf(el).ariaInvalid).to.equal('false');
       el.reportValidity();
       await el.updateComplete;
@@ -411,7 +411,7 @@ describe('gs-listbox', () => {
       form.reset();
       await el.updateComplete;
       await expect(values(el.selectedOptions)).to.equal('pep,ham');
-      await expect(part(el, 'listbox').hasAttribute('aria-invalid')).to.equal(false);
+      await expect(part(el, 'listbox').getAttribute('aria-invalid')).to.equal('false');
     });
 
     it('restores a saved state: a value (single) or the values (multiple)', async () => {
@@ -1171,5 +1171,585 @@ describe('gs-listbox properties, variants, and edges (Stage 7)', () => {
     await expect(act(el)).to.equal('Banana');
     const empty = await listbox('<gs-listbox label="E"></gs-listbox>');
     await expect(await press(empty, ['ArrowDown', 'Home', ' '])).to.equal('∅/∅ ∅/∅ ∅/∅');
+  });
+});
+
+// Field parity (field-parity.spec.md), Stage 3: the shared field API is present. Behavior is
+// tested from Stage 4 on.
+describe('gs-listbox field parity: API', () => {
+  it('has hint, error, and readonly, with their defaults', async () => {
+    const el = await fixture<GsListbox>(html`<gs-listbox></gs-listbox>`);
+    await expect(el.hint === undefined).to.equal(true);
+    await expect(el.error).to.equal('');
+    await expect(el.readOnly).to.equal(false);
+    await expect(el.hasAttribute('error')).to.equal(false);
+  });
+
+  it('reads them from attributes; error and readonly reflect, hint does not', async () => {
+    const el = await fixture<GsListbox>(
+      html`<gs-listbox hint="Help" error="Wrong" readonly></gs-listbox>`,
+    );
+    await expect(el.hint).to.equal('Help');
+    await expect(el.error).to.equal('Wrong');
+    await expect(el.readOnly).to.equal(true);
+    el.hint = 'Other';
+    el.error = '';
+    el.readOnly = false;
+    await el.updateComplete;
+    await expect(el.getAttribute('hint')).to.equal('Help');
+    await expect(el.hasAttribute('error')).to.equal(false);
+    await expect(el.hasAttribute('readonly')).to.equal(false);
+  });
+});
+
+// Field parity (field-parity.spec.md), Stage 4: name, description, invalid, and read-only.
+const fpFlat = (node: Node): string => {
+  if (node instanceof HTMLSlotElement) {
+    const assigned = node.assignedNodes();
+    return (assigned.length ? assigned : [...node.childNodes]).map(fpFlat).join('');
+  }
+  if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
+  return [...node.childNodes].map(fpFlat).join('');
+};
+const fpTexts = (els: readonly Element[] | null | undefined): string =>
+  (els ?? []).map((e) => fpFlat(e).replace(/\s+/g, ' ').trim()).join(' | ');
+
+describe('gs-listbox field parity: semantics', () => {
+  it('Description: the hint, then the error; nothing without them', async () => {
+    const el = await fixture<GsListbox>(
+      html`<gs-listbox label="Fruit"><gs-option>Apple</gs-option></gs-listbox>`,
+    );
+    const t = el.shadowRoot!.querySelector<HTMLElement>('[part="listbox"]')!;
+    await expect(fpTexts(t.ariaDescribedByElements)).to.equal('');
+    el.hint = 'Help text';
+    await el.updateComplete;
+    await expect(fpTexts(t.ariaDescribedByElements)).to.equal('Help text');
+    el.error = 'Something is wrong';
+    await el.updateComplete;
+    await expect(fpTexts(t.ariaDescribedByElements)).to.equal('Help text | Something is wrong');
+  });
+
+  it('The hint slot wins over the attribute and describes the control', async () => {
+    const el = await fixture<GsListbox>(
+      html`<gs-listbox label="Fruit" hint="Plain"
+        ><gs-option>Apple</gs-option><span slot="hint">Rich <a href="#x">hint</a></span></gs-listbox
+      >`,
+    );
+    const t = el.shadowRoot!.querySelector<HTMLElement>('[part="listbox"]')!;
+    await expect(fpTexts(t.ariaDescribedByElements)).to.equal('Rich hint');
+  });
+
+  it('Invalid: false until there is an error, then true; the user-invalid state follows', async () => {
+    const el = await fixture<GsListbox>(
+      html`<gs-listbox label="Fruit"><gs-option>Apple</gs-option></gs-listbox>`,
+    );
+    const t = el.shadowRoot!.querySelector<HTMLElement>('[part="listbox"]')!;
+    await expect(t.getAttribute('aria-invalid')).to.equal('false');
+    await expect(el.matches(':state(user-invalid)')).to.equal(false);
+    el.error = 'Something is wrong';
+    await el.updateComplete;
+    await expect(t.getAttribute('aria-invalid')).to.equal('true');
+    await expect(el.matches(':state(user-invalid)')).to.equal(true);
+  });
+
+  it('The error is shown with its icon, and hidden without one', async () => {
+    const el = await fixture<GsListbox>(
+      html`<gs-listbox label="Fruit"><gs-option>Apple</gs-option></gs-listbox>`,
+    );
+    const error = el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!;
+    await expect(error.hidden).to.equal(true);
+    el.error = 'Something is wrong';
+    await el.updateComplete;
+    await expect([error.hidden, error.textContent?.trim()]).to.deep.equal([
+      false,
+      'Something is wrong',
+    ]);
+    await expect(error.querySelector('[part="error-icon"]')?.getAttribute('aria-hidden')).to.equal(
+      'true',
+    );
+  });
+
+  it('axe: with a hint and an error', async () => {
+    const el = await fixture<GsListbox>(
+      html`<gs-listbox label="Fruit" hint="Help text" error="Something is wrong"
+        ><gs-option>Apple</gs-option></gs-listbox
+      >`,
+    );
+    await expect(el).to.be.accessible();
+  });
+
+  it('Read-only: aria-readonly on the role element; none while disabled (decision G)', async () => {
+    const el = await fixture<GsListbox>(
+      html`<gs-listbox label="Fruit" readonly><gs-option>Apple</gs-option></gs-listbox>`,
+    );
+    const t = el.shadowRoot!.querySelector<HTMLElement>('[part="listbox"]')!;
+    await expect(t.getAttribute('aria-readonly')).to.equal('true');
+    el.disabled = true;
+    await el.updateComplete;
+    await expect(t.getAttribute('aria-readonly') === null).to.equal(true);
+    el.disabled = false;
+    el.readOnly = false;
+    await el.updateComplete;
+    await expect(t.getAttribute('aria-readonly') === null).to.equal(true);
+  });
+
+  it('axe: read-only, with a hint', async () => {
+    const el = await fixture<GsListbox>(
+      html`<gs-listbox label="Fruit" hint="Set by your plan." readonly
+        ><gs-option>Apple</gs-option></gs-listbox
+      >`,
+    );
+    await expect(el).to.be.accessible();
+  });
+});
+
+// Field parity (field-parity.spec.md), Stage 5: read-only keys and clicks.
+const fpCount = (el: HTMLElement, names: string[]): (() => string) => {
+  const seen: string[] = [];
+  for (const name of names) el.addEventListener(name, () => seen.push(name));
+  return () => seen.join();
+};
+const fpTabParity = async (make: (readOnly: boolean) => TemplateResult): Promise<string[]> => {
+  const results: string[] = [];
+  for (const readOnly of [false, true]) {
+    const wrap = await fixture<HTMLElement>(
+      html`<div><input aria-label="Before" />${make(readOnly)}</div>`,
+    );
+    wrap.querySelector('input')!.focus();
+    await sendKeys({ press: 'Tab' });
+    const active = document.activeElement;
+    results.push(active === wrap.querySelector('input') ? 'before' : (active?.localName ?? 'none'));
+    wrap.remove();
+  }
+  return results;
+};
+
+describe('gs-listbox field parity: read-only keys and clicks', () => {
+  const make = (multiple = false) =>
+    fixture<GsListbox>(
+      html`<gs-listbox label="Fruit" readonly ?multiple=${multiple}>
+        <gs-option value="apple">Apple</gs-option>
+        <gs-option value="banana" selected>Banana</gs-option>
+        <gs-option value="cherry">Cherry</gs-option>
+      </gs-listbox>`,
+    );
+  const selected = (el: GsListbox) =>
+    [...el.querySelectorAll<GsOption>('gs-option')]
+      .filter((o) => o.selected)
+      .map((o) => o.value)
+      .join();
+  const active = (el: GsListbox) =>
+    el.shadowRoot!.querySelector('[part="listbox"]')!.getAttribute('aria-activedescendant');
+
+  const moves: [string, string][] = [
+    ['ArrowDown', 'option-2'],
+    ['ArrowUp', 'option-0'],
+    ['Home', 'option-0'],
+    ['End', 'option-2'],
+    ['c', 'option-2'],
+  ];
+  for (const [key, expected] of moves) {
+    it(`${key === 'c' ? 'Type-ahead' : key}: moves the active option; nothing is selected, even in automatic single selection`, async () => {
+      const el = await make();
+      const events = fpCount(el, ['input', 'change']);
+      el.focus();
+      await el.updateComplete;
+      await sendKeys({ press: key });
+      await el.updateComplete;
+      await expect([active(el), selected(el), events()]).to.deep.equal([expected, 'banana', '']);
+    });
+  }
+
+  for (const key of ['Space', 'Shift+ArrowDown', 'Control+a']) {
+    it(`${key}: nothing is selected (multiple)`, async () => {
+      const el = await make(true);
+      const events = fpCount(el, ['input', 'change']);
+      el.focus();
+      await el.updateComplete;
+      await sendKeys({ press: key });
+      await el.updateComplete;
+      await expect([selected(el), events()]).to.deep.equal(['banana', '']);
+    });
+  }
+
+  it('A click on an option selects nothing; the option becomes active', async () => {
+    const el = await make();
+    const events = fpCount(el, ['input', 'change']);
+    el.shadowRoot!.getElementById('option-0')!.click();
+    await el.updateComplete;
+    await expect([active(el), selected(el), events()]).to.deep.equal(['option-0', 'banana', '']);
+  });
+
+  it('Tab, Shift + Tab: a read-only listbox is a Tab stop exactly as an editable one', async () => {
+    const [editable, ro] = await fpTabParity(
+      (r) =>
+        html`<gs-listbox label="Fruit" ?readonly=${r}
+          ><gs-option value="a">A</gs-option></gs-listbox
+        >`,
+    );
+    await expect(ro).to.equal(editable);
+  });
+});
+
+describe('gs-listbox field parity: styling', () => {
+  before(async () => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/src/tokens/tokens.css';
+    const loaded = new Promise((r) => link.addEventListener('load', r));
+    document.head.append(link);
+    await loaded;
+    const still = document.createElement('style');
+    still.textContent =
+      ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+    document.head.append(still);
+  });
+
+  afterEach(async () => {
+    await emulateMedia({ forcedColors: 'none' }).catch(() => undefined);
+    await sendMouse({ type: 'move', position: [0, 0] });
+  });
+
+  const INNER = '<gs-option value="a">Apple</gs-option><gs-option value="b">Banana</gs-option>';
+  /** Renders the control inside a box with the given theme and direction; returns the control. */
+  const make = async (attrs: string, theme = 'light', dir = 'ltr', inner = INNER) => {
+    const box = await fixture<HTMLElement>(
+      `<div data-gs-theme="${theme}" dir="${dir}" style="background: var(--gs-color-surface)"><gs-listbox label="Field" ${attrs}>${inner}</gs-listbox></div>`,
+    );
+    const el = box.querySelector<GsListbox>('gs-listbox')!;
+    await el.updateComplete;
+    return el;
+  };
+  const partOf = (el: Element, p: string) =>
+    el.shadowRoot!.querySelector<HTMLElement>(`[part="${p}"]`)!;
+  const cs = (e: Element) => getComputedStyle(e);
+  /** A color value resolved where `el` is, so theme tokens apply. */
+  const resolve = (el: Element, value: string) => {
+    const probe = document.createElement('span');
+    probe.style.color = value;
+    el.parentElement!.append(probe);
+    const out = cs(probe).color;
+    probe.remove();
+    return out;
+  };
+  const lum = (color: string) => {
+    const [r, g, b] = (color.match(/[\d.]+/g) ?? []).slice(0, 3).map((v) => {
+      const x = Number(v) / 255;
+      return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const showError = async (el: GsListbox) => {
+    (el as unknown as { checkValidity(): boolean }).checkValidity();
+    await el.updateComplete;
+  };
+
+  for (const theme of ['light', 'dark']) {
+    it(`hint: subtle text at 4.5:1 or more on the surface (${theme})`, async () => {
+      const el = await make('hint="Help text"', theme);
+      const hint = partOf(el, 'hint');
+      await expect(cs(hint).color).to.equal(resolve(el, 'var(--gs-color-text-subtle)'));
+      await expect(
+        contrast(cs(hint).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+      ).to.equal(true);
+    });
+  }
+
+  it("hint: the page's type size, not smaller (visual spec, open item 3)", async () => {
+    const el = await make('hint="Help text"');
+    await expect(cs(partOf(el, 'hint')).fontSize).to.equal(cs(el.parentElement!).fontSize);
+  });
+
+  it('hint: --gs-listbox-hint-fg themes it; disabled uses the disabled text color', async () => {
+    const el = await make('hint="Help text" style="--gs-listbox-hint-fg: rgb(1, 2, 3)"');
+    await expect(cs(partOf(el, 'hint')).color).to.equal('rgb(1, 2, 3)');
+    const off = await make('hint="Help text" disabled');
+    await expect(cs(partOf(off, 'hint')).color).to.equal(
+      resolve(off, 'var(--gs-color-disabled-fg)'),
+    );
+  });
+
+  for (const theme of ['light', 'dark']) {
+    it(`error: danger text with a 16px icon on its first line, 4.5:1 or more (${theme})`, async () => {
+      const el = await make('error="Wrong"', theme);
+      const error = partOf(el, 'error');
+      await expect(cs(error).display).to.equal('flex');
+      await expect(cs(error).color).to.equal(resolve(el, 'var(--gs-color-danger-icon)'));
+      await expect(
+        contrast(cs(error).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+      ).to.equal(true);
+      const icon = partOf(el, 'error-icon').querySelector('svg')!;
+      await expect(Math.round(icon.getBoundingClientRect().width)).to.equal(16);
+      await expect(icon.getBoundingClientRect().top >= error.getBoundingClientRect().top).to.equal(
+        true,
+      );
+    });
+  }
+
+  it('error: hidden while there is none; --gs-listbox-error-fg themes it', async () => {
+    const none = await make('');
+    await expect(cs(partOf(none, 'error')).display).to.equal('none');
+    const el = await make('error="Wrong" style="--gs-listbox-error-fg: rgb(1, 2, 3)"');
+    await expect(cs(partOf(el, 'error')).color).to.equal('rgb(1, 2, 3)');
+  });
+
+  it('error: the icon comes first in reading order, at inline-start in right-to-left too', async () => {
+    const el = await make('error="Wrong"', 'light', 'rtl');
+    const icon = partOf(el, 'error-icon').getBoundingClientRect();
+    const text =
+      partOf(el, 'error').querySelector('[data-text]')?.getBoundingClientRect() ??
+      partOf(el, 'error').lastElementChild!.getBoundingClientRect();
+    await expect(icon.left > text.left).to.equal(true);
+  });
+
+  it('forced colors: the hint and error are CanvasText', async () => {
+    await emulateMedia({ forcedColors: 'active' });
+    const el = await make('hint="Help" error="Wrong"');
+    await expect(cs(partOf(el, 'error')).color).to.equal(resolve(el, 'CanvasText'));
+    await expect(cs(partOf(el, 'hint')).color).to.equal(resolve(el, 'CanvasText'));
+  });
+
+  it('narrow: a long hint and error wrap inside a 200px container; nothing overflows', async () => {
+    const long = 'A long message that has to wrap over several lines in a narrow column';
+    const el = await make(`hint="${long}" error="${long}"`);
+    el.parentElement!.style.inlineSize = '200px';
+    await frames();
+    for (const p of ['hint', 'error']) {
+      const r = partOf(el, p).getBoundingClientRect();
+      await expect(r.right <= el.parentElement!.getBoundingClientRect().right + 0.5).to.equal(true);
+      await expect(r.height > 30).to.equal(true);
+    }
+  });
+
+  for (const theme of ['light', 'dark']) {
+    it(`user-invalid: a danger edge on [part="listbox"], 3:1 or more (${theme})`, async () => {
+      const el = await make('error="Wrong"', theme);
+      const plain = cs(partOf(await make('', theme), 'listbox')).borderTopColor;
+      await showError(el);
+      const edge = cs(partOf(el, 'listbox')).borderTopColor;
+      await expect([el.matches(':state(user-invalid)'), edge !== plain]).to.deep.equal([
+        true,
+        true,
+      ]);
+      await expect(edge).to.equal(resolve(el, 'var(--gs-color-danger-border)'));
+      await expect(contrast(edge, resolve(el, 'var(--gs-color-surface)')) >= 3).to.equal(true);
+    });
+  }
+
+  it('user-invalid: --gs-listbox-border-color-invalid themes the edge; CanvasText in forced colors', async () => {
+    const el = await make('error="Wrong" style="--gs-listbox-border-color-invalid: rgb(1, 2, 3)"');
+    await showError(el);
+    await expect(cs(partOf(el, 'listbox')).borderTopColor).to.equal('rgb(1, 2, 3)');
+    await emulateMedia({ forcedColors: 'active' });
+    const fc = await make('error="Wrong"');
+    await showError(fc);
+    await expect(cs(partOf(fc, 'listbox')).borderTopColor).to.equal(resolve(fc, 'CanvasText'));
+  });
+
+  for (const theme of ['light', 'dark']) {
+    it(`read-only: a raised fill on [part="listbox"] with a 3:1 edge (${theme})`, async () => {
+      const el = await make('readonly', theme);
+      const fill = partOf(el, 'listbox');
+      await expect(cs(fill).backgroundColor).to.equal(
+        resolve(el, 'var(--gs-color-surface-raised)'),
+      );
+      await expect(contrast(cs(fill).borderTopColor, cs(fill).backgroundColor) >= 3).to.equal(true);
+    });
+  }
+
+  it('read-only: --gs-listbox-bg-readonly themes it; Canvas in forced colors', async () => {
+    const el = await make('readonly style="--gs-listbox-bg-readonly: rgb(1, 2, 3)"');
+    await expect(cs(partOf(el, 'listbox')).backgroundColor).to.equal('rgb(1, 2, 3)');
+    await emulateMedia({ forcedColors: 'active' });
+    const fc = await make('readonly');
+    await expect(cs(partOf(fc, 'listbox')).backgroundColor).to.equal(resolve(fc, 'Canvas'));
+  });
+
+  it('read-only: disabled wins, so it looks exactly as a disabled control', async () => {
+    const both = await make('readonly disabled');
+    const off = await make('disabled');
+    await expect(cs(partOf(both, 'listbox')).backgroundColor).to.equal(
+      cs(partOf(off, 'listbox')).backgroundColor,
+    );
+    await expect(cs(partOf(both, 'listbox')).borderTopColor).to.equal(
+      cs(partOf(off, 'listbox')).borderTopColor,
+    );
+  });
+
+  it('read-only: no hover change, and the default cursor', async () => {
+    const el = await make('readonly');
+    const fill = partOf(el, 'listbox');
+    const before = [cs(fill).backgroundColor, cs(fill).borderTopColor].join();
+    const r = fill.getBoundingClientRect();
+    await sendMouse({
+      type: 'move',
+      position: [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)],
+    });
+    await frames();
+    await expect([cs(fill).backgroundColor, cs(fill).borderTopColor].join()).to.equal(before);
+    const option = el.shadowRoot!.querySelector<HTMLElement>('[part~="option"]')!;
+    await expect(cs(option).cursor).to.equal('default');
+  });
+
+  it('read-only: a selected option keeps the selected colors', async () => {
+    const el = await make(
+      'readonly',
+      'light',
+      'ltr',
+      INNER.replace('value="a"', 'value="a" selected'),
+    );
+    const option = el.shadowRoot!.querySelector<HTMLElement>('[part~="option-selected"]')!;
+    await expect(cs(option).backgroundColor).to.equal(resolve(el, 'var(--gs-color-selected-bg)'));
+    await expect(cs(option).color).to.equal(resolve(el, 'var(--gs-color-selected-fg)'));
+  });
+});
+
+// Field parity (field-parity.spec.md), Stage 7: forms, events, the tooltip, and axe in every state.
+describe('gs-listbox field parity: forms, events, and every state', () => {
+  const internalsOf = (el: Element): ElementInternals =>
+    (el as unknown as { internals: ElementInternals }).internals;
+  const inForm = async (
+    attrs: string,
+    inner = '<gs-option value="a">Apple</gs-option><gs-option value="b">Banana</gs-option>',
+    theme = 'light',
+  ) => {
+    const form = await fixture<HTMLFormElement>(
+      `<form data-gs-theme="${theme}" style="background: var(--gs-color-surface); color: var(--gs-color-text)"><gs-listbox label="Field" ${attrs}>${inner}</gs-listbox></form>`,
+    );
+    const el = form.querySelector<GsListbox>('gs-listbox')!;
+    await el.updateComplete;
+    return { form, el };
+  };
+  const errorText = (el: GsListbox) =>
+    el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!.hidden
+      ? ''
+      : el.shadowRoot!.querySelector('[part="error"]')!.textContent.trim();
+
+  it('custom validity: shown after a failed check; a form reset hides it and clears invalid', async () => {
+    const { form, el } = await inForm('');
+    el.setCustomValidity('Not allowed');
+    await el.updateComplete;
+    await expect(errorText(el)).to.equal('');
+    await expect(form.checkValidity()).to.equal(false);
+    await el.updateComplete;
+    await expect([
+      errorText(el),
+      el.matches(':state(user-invalid)'),
+      internalsOf(el).ariaInvalid,
+    ]).to.deep.equal(['Not allowed', true, 'true']);
+    form.reset();
+    await el.updateComplete;
+    await expect([
+      errorText(el),
+      el.matches(':state(user-invalid)'),
+      internalsOf(el).ariaInvalid,
+    ]).to.deep.equal(['', false, 'false']);
+  });
+
+  it("an error from the attribute wins over the browser's message and stays after a reset", async () => {
+    const { form, el } = await inForm('error="From the page"');
+    el.setCustomValidity('Not allowed');
+    form.checkValidity();
+    await el.updateComplete;
+    await expect(errorText(el)).to.equal('From the page');
+    form.reset();
+    await el.updateComplete;
+    await expect(errorText(el)).to.equal('From the page');
+  });
+
+  it('code changes to hint, error, and readonly fire no events', async () => {
+    const { el } = await inForm('');
+    const seen: string[] = [];
+    for (const name of ['input', 'change', 'invalid'])
+      el.addEventListener(name, () => seen.push(name));
+    el.hint = 'Help';
+    el.error = 'Wrong';
+    el.readOnly = true;
+    await el.updateComplete;
+    el.error = '';
+    await el.updateComplete;
+    await expect(seen.join()).to.equal('');
+  });
+
+  it('Invalid on the host: internals.ariaInvalid mirrors the role element', async () => {
+    const { el } = await inForm('');
+    await expect([
+      el.shadowRoot!.querySelector('[part="listbox"]')!.getAttribute('aria-invalid'),
+      internalsOf(el).ariaInvalid,
+    ]).to.deep.equal(['false', 'false']);
+    el.error = 'Wrong';
+    await el.updateComplete;
+    await expect([
+      el.shadowRoot!.querySelector('[part="listbox"]')!.getAttribute('aria-invalid'),
+      internalsOf(el).ariaInvalid,
+    ]).to.deep.equal(['true', 'true']);
+  });
+
+  it('read-only: the value is still submitted (decision G)', async () => {
+    const { form } = await inForm(
+      'name="n" readonly',
+      '<gs-option value="a" selected>Apple</gs-option><gs-option value="b">Banana</gs-option>',
+    );
+    await expect(new FormData(form).get('n')).to.equal('a');
+  });
+
+  it('read-only: barred from validation, so required with no value is valid; editable, it is not', async () => {
+    const { form, el } = await inForm('name="n" required readonly');
+    let invalid = 0;
+    el.addEventListener('invalid', () => invalid++);
+    await expect([el.checkValidity(), form.checkValidity(), invalid]).to.deep.equal([
+      true,
+      true,
+      0,
+    ]);
+    el.readOnly = false;
+    await el.updateComplete;
+    await expect([el.checkValidity(), invalid]).to.deep.equal([false, 1]);
+  });
+
+  it('axe: read-only with a value, and read-only while disabled', async () => {
+    const { form } = await inForm(
+      'readonly hint="Set by admin." ',
+      '<gs-option value="a" selected>Apple</gs-option><gs-option value="b">Banana</gs-option>',
+    );
+    await expect(form).to.be.accessible();
+    const both = await inForm(
+      'readonly disabled hint="Set by admin." ',
+      '<gs-option value="a" selected>Apple</gs-option><gs-option value="b">Banana</gs-option>',
+    );
+    await expect(both.form).to.be.accessible();
+  });
+
+  it('axe: dark theme with a hint and a shown error', async () => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/src/tokens/tokens.css';
+    const loaded = new Promise((r) => link.addEventListener('load', r));
+    document.head.append(link);
+    await loaded;
+    const { form } = await inForm('hint="Help text" error="Something is wrong"', undefined, 'dark');
+    await expect(form).to.be.accessible();
+    link.remove();
+  });
+
+  it('Description with a tooltip: the hint, then the error, then the tooltip', async () => {
+    await import('../tooltip/tooltip.js');
+    const wrap = await fixture<HTMLElement>(
+      `<div><gs-listbox id="fp-t" label="Field" hint="Help text" error="Wrong"><gs-option value="a" selected>Apple</gs-option><gs-option value="b">Banana</gs-option></gs-listbox><gs-tooltip for="fp-t">Tip text</gs-tooltip></div>`,
+    );
+    const el = wrap.querySelector<GsListbox>('gs-listbox')!;
+    await el.updateComplete;
+    await wrap.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>('gs-tooltip')!
+      .updateComplete;
+    await expect(
+      fpTexts(
+        el.shadowRoot!.querySelector<HTMLElement>('[part="listbox"]')!.ariaDescribedByElements,
+      ),
+    ).to.equal('Help text | Wrong | Tip text');
   });
 });

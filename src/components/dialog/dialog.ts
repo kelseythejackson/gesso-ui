@@ -32,6 +32,7 @@ export type { GsDialogCloseEventDetail } from './dialog-base.js';
  * @cssprop --gs-dialog-padding - Inner spacing at the edges. Falls back to `--gs-space-6`.
  * @cssprop --gs-dialog-gap - Space between the header, body, and footer. Falls back to `--gs-space-4`.
  * @cssprop --gs-dialog-inline-size - Preferred width; never wider than the viewport minus `--gs-space-4` on each side. Falls back to `--gs-size-dialog`.
+ * @cssprop --gs-dialog-motion-duration - Fade and scale of the box, and fade of the backdrop, as it opens and closes. Falls back to `--gs-motion-duration-medium` (0s under reduced motion).
  * @cssprop --gs-dialog-max-block-size - Tallest it gets before the body scrolls. Defaults to the viewport height minus `--gs-space-6` on each side.
  * @cssprop --gs-dialog-shadow - Elevation. Falls back to `--gs-shadow-raised`; removed in forced colors.
  * @cssprop --gs-dialog-backdrop - The backdrop color. Falls back to `--gs-color-backdrop`.

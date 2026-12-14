@@ -127,6 +127,10 @@ const own = css`
   }
 
   [part='listbox'] {
+    --_gs-popup-motion-duration: var(
+      --gs-combobox-motion-duration,
+      var(--gs-motion-duration-short)
+    );
     --_gs-popup-max-block-size: var(
       --gs-combobox-listbox-max-block-size,
       var(--gs-popup-max-block-size)

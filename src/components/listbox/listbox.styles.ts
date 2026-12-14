@@ -27,6 +27,8 @@ import { css } from 'lit';
 export const styles = css`
   :host {
     display: block;
+    --_gs-field-hint-fg: var(--gs-listbox-hint-fg, var(--gs-color-text-subtle));
+    --_gs-field-error-fg: var(--gs-listbox-error-fg, var(--gs-color-danger-icon));
   }
 
   :host([hidden]) {
@@ -132,7 +134,8 @@ export const styles = css`
 
   /* Hover only on devices that hover, so touch does not leave a sticky outline. */
   @media (hover: hover) {
-    :host(:not(:state(disabled))) [part~='option']:not([part~='option-disabled']):hover {
+    :host(:not(:state(disabled)):not([readonly]))
+      [part~='option']:not([part~='option-disabled']):hover {
       outline-style: solid;
       outline-width: var(--gs-listbox-border-width, var(--gs-border-width));
       outline-color: var(--gs-listbox-border-color-hover, var(--gs-color-action-bg));
@@ -153,6 +156,23 @@ export const styles = css`
     cursor: default;
   }
 
+  /*
+   * Read-only (field-parity.spec.md, decision J): a raised fill; selected options keep their
+   * selected look; no hover outline. Disabled wins.
+   */
+  :host([readonly]:not(:state(disabled))) [part='listbox'] {
+    background-color: var(--gs-listbox-bg-readonly, var(--gs-color-surface-raised));
+  }
+
+  :host([readonly]:not(:state(disabled))) [part~='option'] {
+    cursor: default;
+  }
+
+  /* User-invalid: a danger edge on the list. */
+  :host(:state(user-invalid)) [part='listbox'] {
+    border-color: var(--gs-listbox-border-color-invalid, var(--gs-color-danger-border));
+  }
+
   :host(:state(disabled)) [part='listbox'] {
     border-color: var(--gs-listbox-fg-disabled, var(--gs-color-disabled-fg));
     background-color: var(--gs-listbox-bg-disabled, var(--gs-color-disabled-bg));
@@ -161,6 +181,7 @@ export const styles = css`
 
   :host(:state(disabled)) [part~='option'],
   :host(:state(disabled)) [part='label'],
+  :host(:state(disabled)) [part='hint'],
   :host(:state(disabled)) [part='group-label'] {
     color: var(--gs-listbox-fg-disabled, var(--gs-color-disabled-fg));
     cursor: default;
@@ -175,6 +196,10 @@ export const styles = css`
       --gs-listbox-option-fg-selected: HighlightText;
       --gs-listbox-focus-ring-color: CanvasText;
       --gs-listbox-fg-disabled: GrayText;
+      --gs-listbox-bg-readonly: Canvas;
+      --gs-listbox-border-color-invalid: CanvasText;
+      --gs-listbox-hint-fg: CanvasText;
+      --gs-listbox-error-fg: CanvasText;
     }
 
     /* The active outline sits on a Highlight background when the option is also selected. */

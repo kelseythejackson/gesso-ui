@@ -1,6 +1,6 @@
 # Format module and announcer specification
 
-**Status:** Stage 9 in progress: test page and automated pre-pass done 2026-12-13; the screen reader matrix and the manual browser pass await a tester. Stage 2 approved 2026-12-13; Stage 2b not needed (nothing is drawn)
+**Status:** Stage 9 in progress: test page and automated pre-pass done 2026-12-13; the screen reader matrix and the manual browser pass await a tester. Stage 10 pre-review done 2026-12-14. Stage 2 approved 2026-12-13; Stage 2b not needed (nothing is drawn)
 **Approval:** Kelsey Jackson, 2026-12-13, in chat: "Approve as drafted" (decisions A–N; reviewer questions 1–4 each the recommended option).
 **Backlog:** CLAUDE.md section 9, row 50; `docs/robustness-backlog.plan.md` F1 and F2.
 
@@ -221,10 +221,10 @@ Playwright's WebKit may lag Safari. **verify** in Safari (macOS and iOS) in Stag
 
 ## Deviations
 
-| Deviation (draft)                                                 | Reason                                                                                                       |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| The region is visually hidden, unlike APG's visible alert         | It carries messages that have their own visible result, or none; visible messages are Toast and Alert        |
-| The region empties itself after a message has had time to be read | So the same message can be announced again and stale text isn't found by browsing; length decided in Stage 2 |
+| Deviation                                                         | Reason                                                                                                                                       |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| The region is visually hidden, unlike APG's visible alert         | It carries messages that have their own visible result, or none; visible messages are Toast and Alert                                        |
+| The region empties itself after a message has had time to be read | So stale text isn't found by browsing; 7,000 ms by default, `clearAfter` to change it, `0` to keep it (decision J); S10 checks it in Stage 9 |
 
 ## Roles, states, and properties
 
@@ -590,6 +590,38 @@ API.
 - Checks: `docs:build` builds both pages, and their links resolve; neither scrolls sideways.
   Every example on both pages was run against `dist/cdn/format.js` and `dist/cdn/announce.js` in
   Chromium and gave the results the pages show.
+
+**Stage 10 pre-review, 2026-12-14.** Run at the owner's request while Stage 9's manual passes
+are open, so Stage 10 itself hasn't started. CLAUDE.md section 8:
+
+| Item                                                                | Result                                                                                                                                                                                     |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Spec links the APG pattern; deviations listed with reasons          | Pass. Format: no pattern (text, not a widget), WCAG 3.1.2 and 1.3.1. Announce: Alert, with its two deviations; the table's "draft" wording was replaced with the decided `clearAfter` rule |
+| Visual spec approved; styles match it                               | Not applicable: nothing is drawn (Stage 2b not needed)                                                                                                                                     |
+| Semantics follow the placement rule; no unnecessary ARIA            | Pass: two light-DOM `div`s with `role="status"` and `role="alert"` and nothing else (tested)                                                                                               |
+| Every APG key implemented and tested                                | Not applicable: Alert has no keyboard interaction (Stage 5)                                                                                                                                |
+| Focus visible, never lost, restored where required                  | Pass: nothing is focusable, and no announcement or move changes focus (Stage 5 tests; Stage 9 pre-pass)                                                                                    |
+| axe passes for every state in Chromium, Firefox, WebKit             | Pass: both regions with text, in the body and in a modal dialog (tests); the test page in light and dark                                                                                   |
+| Screen reader results recorded for the full matrix                  | **Open**: Stage 9's tables await a tester                                                                                                                                                  |
+| Only tokens in styles; parts documented; forced colors, RTL, motion | Pass: no styles or parts. The hidden box's `1px` values are the visually hidden technique, as in `gs-visually-hidden`; forced colors and RTL tested (Stage 6); no motion                   |
+| Works in plain HTML; form behavior                                  | Pass: `check:cdn` loads `format.js` and `announce.js`; the test page uses no framework. Not form controls                                                                                  |
+| JSDoc complete; manifest regenerated; docs examples                 | Pass: Stage 8 (every example run against the CDN files); the manifest check passes in CI's steps                                                                                           |
+| No breaking change without a changelog entry                        | **Fixed**: there was no changeset. Added `.changeset/format-and-announce.md` (minor). The dialog base's slot rename (decision L) is package-internal                                       |
+| Section 5 updated                                                   | Pass: the Announcer row (page CSS, Stage 6; cross-realm elements, Stage 7)                                                                                                                 |
+
+Also found and fixed, with a test each that failed in all three engines before the fix:
+
+- `clearAnnouncements()` emptied only the page's own regions, leaving an iframe's set. It now
+  clears every document's regions, and forgets those whose document has gone.
+- An element from a document without a `<body>` (a removed iframe's, an XML document) passed as
+  `lang` threw when the regions were created. It now announces through the page.
+
+Checks: `npm run ci:local` (CI's steps in CI's Linux browsers) passed every step after the fixes:
+typecheck, lint, the full suite in Chromium, Firefox, and WebKit, build, the manifest check, the
+CDN files, and the framework typings.
+
+What Stage 10 still needs: Stage 9's screen reader and browser tables filled in, any defects they
+find fixed or logged, and the reviewer's approval.
 
 ## Screen reader results
 

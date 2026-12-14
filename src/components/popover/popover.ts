@@ -115,7 +115,7 @@ function modalDialogAround(node: Node): Element | null {
  * @cssprop --gs-popover-max-inline-size - Width cap; never wider than the viewport minus `--gs-space-4` on each side. Falls back to `--gs-popup-max-inline-size`.
  * @cssprop --gs-popover-max-block-size - Height cap; the body scrolls past it. Falls back to `--gs-popup-max-block-size`.
  * @cssprop --gs-popover-shadow - Elevation. Falls back to `--gs-shadow-raised`; none in forced colors.
- * @cssprop --gs-popover-motion-duration - Fade in and out. Falls back to `--gs-motion-duration-short` (0s under reduced motion).
+ * @cssprop --gs-popover-motion-duration - Fade and scale as it appears and goes. Falls back to `--gs-motion-duration-short` (0s under reduced motion).
  * @cssprop --gs-popover-focus-ring-color - Focus ring on the panel or its scrolling body. Falls back to `--gs-focus-ring-color`.
  */
 @customElement('gs-popover')

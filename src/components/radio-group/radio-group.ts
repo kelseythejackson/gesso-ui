@@ -3,18 +3,15 @@ import type { PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import { FormControlMixin } from '../../internal/form-control.js';
+import { FieldMixin, ReadOnlyMixin } from '../../internal/field.js';
 import type { FormValue } from '../../internal/form-control.js';
-import {
-  clickDefaultButton,
-  errorIcon,
-  optionalString,
-  whenKeyUnhandled,
-} from '../../internal/text-field.js';
+import { clickDefaultButton, errorIcon, whenKeyUnhandled } from '../../internal/text-field.js';
 import {
   toolbarItem,
   type ToolbarContext,
   type ToolbarItemHandle,
 } from '../../internal/toolbar-item.js';
+import { ariaTarget } from '../../internal/describedby-controller.js';
 import { GsRadio, RADIO_CHANGE_EVENT } from './radio.js';
 import { styles } from './radio-group.styles.js';
 
@@ -43,6 +40,8 @@ function dispatchChange(host: HTMLElement): void {
  * group's shadow `<fieldset>`, one per `<gs-radio>` child, each showing its `<gs-radio>`
  * (and so its content) in its label (radio-group.spec.md decision B).
  *
+ * Each `--gs-*` token falls back to the matching `--gs-checkbox-*` token, then Checkbox's semantic fallback, so theming Checkbox themes radios too (decision J).
+ *
  * @summary Radio Group. Spec: src/components/radio-group/radio-group.spec.md
  *
  * @slot - The `<gs-radio>` elements; each one's content is shown as its label.
@@ -57,6 +56,7 @@ function dispatchChange(host: HTMLElement): void {
  * @attr {boolean} hide-label - Hides the label visually; it stays the group's accessible name.
  * @attr {string} hint - The group's hint as plain text; the `hint` slot wins over it, for markup.
  * @attr {string} error - An author's error message: shown, read with the group, and the form won't submit.
+ * @attr {boolean} readonly - The user can't change which radio is checked; the radios stay focusable, the value is submitted, and it isn't validated.
  * @prop {string} value - The checked radio's `value`, or `''` when none is checked. Setting it checks that radio (or none) without firing events.
  * @prop {HTMLFormElement | null} form - The owning form, or `null`.
  *
@@ -73,9 +73,7 @@ function dispatchChange(host: HTMLElement): void {
  * @csspart radio-label - Around the radio's content (each).
  * @csspart radio-hint - The radio's hint (each).
  * @csspart error - The group's error message.
- * @csspart error-icon - The icon before the error message.
-
- * Each token falls back to the matching `--gs-checkbox-*` token, then Checkbox's semantic fallback, so theming Checkbox themes radios too (decision J).
+ * @csspart error-icon - The icon before the error message, so the error isn't shown by color alone.
  *
  * @cssprop --gs-radio-group-control-size - Circle diameter. Falls back to `--gs-checkbox-size`, then `--gs-size-check` (18px).
  * @cssprop --gs-radio-group-indicator-size - Dot diameter. Falls back to half the circle.
@@ -98,9 +96,11 @@ function dispatchChange(host: HTMLElement): void {
  * @cssprop --gs-radio-group-focus-ring-color - Focus ring around the radio's row. Falls back to `--gs-checkbox-focus-ring-color`, then `--gs-focus-ring-color`.
  * @cssprop --gs-radio-group-focus-ring-width - Focus ring width. Falls back to `--gs-checkbox-focus-ring-width`, then `--gs-focus-ring-width`.
  * @cssprop --gs-radio-group-focus-ring-offset - Focus ring offset. Falls back to `--gs-checkbox-focus-ring-offset`, then `--gs-focus-ring-offset`.
+ * @cssprop --gs-radio-group-bg-readonly - Each circle's fill while read-only. Falls back to `--gs-checkbox-bg-readonly`, then `--gs-color-surface-raised`.
+ * @cssprop --gs-radio-group-bg-checked-readonly - The checked circle's fill while read-only. Falls back to `--gs-checkbox-bg-checked-readonly`, then `--gs-color-text-subtle`.
  */
 @customElement('gs-radio-group')
-export class GsRadioGroup extends FormControlMixin(LitElement) {
+export class GsRadioGroup extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElement))) {
   static override styles = styles;
 
   /**
@@ -123,14 +123,11 @@ export class GsRadioGroup extends FormControlMixin(LitElement) {
   /** The group's visible label as plain text; the `label` slot wins (CLAUDE.md section 6, Labels). */
   @property() label?: string;
 
-  /** The group's hint as plain text; the `hint` slot wins (CLAUDE.md section 6, Hints). */
-  @property() hint?: string;
-
-  /** Hides the label visually; it stays the group's accessible name. */
-  @property({ type: Boolean, reflect: true, attribute: 'hide-label' }) hideLabel = false;
-
-  /** An author's error message: shown, read with the group, and the form won't submit. */
-  @property({ converter: optionalString, reflect: true }) error = '';
+  // `hint`, `hide-label`, `error` (and `setCustomValidity()`, which it wins over), the
+  // user-invalid rule (`userValidity`, set when the user checks a radio or a submit is attempted),
+  // the shown message (`shownError`), which slots have content (`hasLabel`, `hasHint`), and
+  // `readonly` come from FieldMixin and ReadOnlyMixin (src/internal/field.ts;
+  // field-parity.spec.md, decision A).
 
   /**
    * The live value: `undefined` until the user or code checks a radio (until then, and after a
@@ -138,16 +135,8 @@ export class GsRadioGroup extends FormControlMixin(LitElement) {
    */
   private liveValue: string | undefined = undefined;
 
-  /** Set once the user has checked a radio or a submit was attempted (Input's user-invalid rule). */
-  private userValidity = false;
-
-  /** The author's own `setCustomValidity()` message; `error` wins over it. */
-  private authorValidity = '';
-
   // Read from the light-DOM children in willUpdate (CLAUDE.md section 5, slotted content).
   private radioList: GsRadio[] = [];
-  private hasLabel = false;
-  private hasHint = false;
 
   /** Watches the radios' content and the group's children, which the group shows. */
   private readonly observer = new MutationObserver(() => this.requestUpdate());
@@ -185,8 +174,8 @@ export class GsRadioGroup extends FormControlMixin(LitElement) {
     customElements.upgrade(this);
     super.connectedCallback();
     this.addEventListener(RADIO_CHANGE_EVENT, this.handleRadioChange);
-    this.addEventListener('invalid', this.handleInvalid);
     this.addEventListener('click', this.handleHostClick);
+    this.addEventListener('click', this.cancelReadOnlyClick, { capture: true });
     this.observer.observe(this, { subtree: true, childList: true, characterData: true });
   }
 
@@ -214,12 +203,6 @@ export class GsRadioGroup extends FormControlMixin(LitElement) {
     const inputs = this.inputs;
     const checked = inputs.find((input) => input.checked && !input.disabled);
     return checked ?? inputs.find((input) => !input.disabled) ?? null;
-  }
-
-  /** Sets a custom validation message; an `error` attribute, when set, wins. */
-  override setCustomValidity(message: string): void {
-    this.authorValidity = String(message);
-    super.setCustomValidity(this.error || this.authorValidity);
   }
 
   /** @internal Form reset: the radio marked `checked`, or none. */
@@ -263,13 +246,6 @@ export class GsRadioGroup extends FormControlMixin(LitElement) {
     return inputs.find((input) => !input.disabled) ?? inputs[0];
   }
 
-  /** The message shown under the group: the author's `error`, or the browser's once user-invalid. */
-  private get shownError(): string {
-    if (this.error) return this.error;
-    if (!this.userValidity || this.isDisabled) return '';
-    return this.internals.validationMessage;
-  }
-
   /** The focused radio's index before a render that may remove it (CLAUDE.md 5, open-state row). */
   private focusedIndex = -1;
 
@@ -278,11 +254,6 @@ export class GsRadioGroup extends FormControlMixin(LitElement) {
     const active = this.shadowRoot?.activeElement;
     this.focusedIndex = active instanceof HTMLInputElement ? this.inputs.indexOf(active) : -1;
     this.radioList = this.radios;
-    const slotted = (name: string) =>
-      [...this.children].some((c) => c.getAttribute('slot') === name);
-    this.hasLabel = slotted('label');
-    this.hasHint = slotted('hint') || Boolean(this.hint);
-    if (changed.has('error')) super.setCustomValidity(this.error || this.authorValidity);
   }
 
   protected override updated(changed: PropertyValues<this>): void {
@@ -292,28 +263,33 @@ export class GsRadioGroup extends FormControlMixin(LitElement) {
     // Radios rendered later take the toolbar's roving state too.
     if (!this.toolbarStop) this.syncToolbarStop();
     this.keepFocus();
-    const message = this.shownError;
-    const error = this.renderRoot.querySelector<HTMLElement>('[part="error"]');
-    const errorText = this.renderRoot.querySelector<HTMLElement>('[part="error"] [data-text]');
-    if (error && errorText && errorText.textContent !== message) {
-      errorText.textContent = message;
-      error.hidden = !message;
-    }
-    const base = this.renderRoot.querySelector<HTMLElement>('[part="base"]');
-    if (base) {
-      const invalid = message !== '';
-      base.setAttribute('aria-invalid', String(invalid));
-      // Each radio says what the group says (as Input's field), so a required radio with none
-      // checked isn't exposed as invalid from its native validity before any interaction.
-      for (const input of this.inputs) input.setAttribute('aria-invalid', String(invalid));
-      const describedBy = [this.hasHint ? 'hint' : '', invalid ? 'error' : ''].filter(Boolean);
-      if (describedBy.length) base.setAttribute('aria-describedby', describedBy.join(' '));
-      else base.removeAttribute('aria-describedby');
-      // Chromium exposes a form-associated host as invalid from its validity before any
-      // interaction (CLAUDE.md 5, form-associated hosts), so the host says 'false' until then.
-      this.internals.ariaInvalid = String(invalid);
-      this.setCustomState('user-invalid', invalid);
-    }
+  }
+
+  /**
+   * The radiogroup (`part="base"`) carries the description, `aria-invalid`, and `aria-readonly`;
+   * the error message and the user-invalid state come from FieldMixin (field-parity.spec.md,
+   * decision A).
+   */
+  protected override get describedControl(): HTMLElement | null {
+    return this.renderRoot?.querySelector<HTMLElement>('[part="base"]') ?? null;
+  }
+
+  /**
+   * Each radio says what the group says (as Input's field), so a required radio with none
+   * checked isn't exposed as invalid from its native validity before any interaction.
+   */
+  protected override applyInvalid(control: HTMLElement, invalid: boolean): void {
+    super.applyInvalid(control, invalid);
+    for (const input of this.inputs) input.setAttribute('aria-invalid', String(invalid));
+  }
+
+  /**
+   * @internal Description controller hook: a `<gs-tooltip>` describes the radiogroup, after the
+   * hint and error (FieldMixin keeps its entry), not the host, which has no role. The group's
+   * description is by element reflection, as the other fields' (field-parity.spec.md, Stage 7).
+   */
+  [ariaTarget](): Element | null {
+    return this.describedControl;
   }
 
   /**
@@ -368,7 +344,12 @@ export class GsRadioGroup extends FormControlMixin(LitElement) {
    * native radio does in all three engines (measured, Stage 5).
    */
   private readonly handleKeydown = (event: KeyboardEvent): void => {
-    if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+    const arrow = event.key.startsWith('Arrow');
+    if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing) {
+      // Read-only: WebKit moves and checks a radio on a modified arrow; that move is canceled.
+      if (this.readOnly && arrow) event.preventDefault();
+      return;
+    }
     const input = event.target as HTMLInputElement;
     if (this.toolbarOrientation) {
       this.handleToolbarKeydown(event, input);
@@ -399,9 +380,22 @@ export class GsRadioGroup extends FormControlMixin(LitElement) {
       if (target.disabled) continue;
       target.focus();
       // A click checks it and fires click, input, and change, as a native arrow key does.
-      target.click();
+      // Read-only: focus moves without checking, as in a toolbar (field-parity.spec.md,
+      // decision I), so every option can still be read.
+      if (!this.readOnly) target.click();
       return;
     }
+  };
+
+  /**
+   * Read-only (field-parity.spec.md, decisions G and I): a click on a radio (a pointer, Space, a
+   * click on its label, or `click()` from code) is canceled, so nothing is checked and no `input`
+   * or `change` fires, as a canceled click on a native radio.
+   */
+  private readonly cancelReadOnlyClick = (event: MouseEvent): void => {
+    if (!this.readOnly || this.isDisabled) return;
+    const target = event.composedPath()[0];
+    if (target instanceof HTMLInputElement && this.inputs.includes(target)) event.preventDefault();
   };
 
   /** Set while the group is in a `<gs-toolbar>`: its keys change (toolbar.spec.md, decision C). */
@@ -483,12 +477,6 @@ export class GsRadioGroup extends FormControlMixin(LitElement) {
     this.requestUpdate();
   };
 
-  private readonly handleInvalid = (): void => {
-    if (this.userValidity) return;
-    this.userValidity = true;
-    this.requestUpdate();
-  };
-
   /** The user checked a radio: it becomes the live value. Native `input` is composed and passes through. */
   private readonly handleInput = (event: Event): void => {
     const index = this.inputs.indexOf(event.target as HTMLInputElement);
@@ -503,10 +491,6 @@ export class GsRadioGroup extends FormControlMixin(LitElement) {
   private readonly handleChange = (event: Event): void => {
     event.stopPropagation();
     dispatchChange(this);
-  };
-
-  private readonly handleSlotChange = (): void => {
-    this.requestUpdate();
   };
 
   protected override render() {

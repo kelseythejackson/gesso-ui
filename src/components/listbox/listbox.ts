@@ -1,7 +1,8 @@
 import { LitElement, html, nothing } from 'lit';
 import type { PropertyValues, TemplateResult } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 import { FormControlMixin } from '../../internal/form-control.js';
+import { FieldMixin, ReadOnlyMixin } from '../../internal/field.js';
 import type { FormValue } from '../../internal/form-control.js';
 import { ariaTarget } from '../../internal/describedby-controller.js';
 import {
@@ -21,6 +22,7 @@ import {
 } from '../select/option.js';
 import { GsOptionGroup, OPTION_GROUP_CHANGE_EVENT } from './option-group.js';
 import { styles } from './listbox.styles.js';
+import { fieldMessageStyles } from '../../internal/field.styles.js';
 
 export { GsOption, GsOptionGroup };
 
@@ -73,6 +75,7 @@ const check = html`<span part="check" aria-hidden="true"
  *
  * @slot - `gs-option` and `gs-option-group` elements. Data only: hidden and mirrored into the list. Other content is ignored.
  * @slot label - Visible label, for markup; wins over the `label` attribute. Names the listbox.
+ * @slot hint - For markup; wins over the `hint` attribute. Instructions or context. Describes the listbox.
  *
  * @attr {boolean} multiple - Lets the user select several options (Space toggles, Shift extends, Control or Command + A selects all).
  * @attr {'automatic' | 'manual'} activation - With one selection: `automatic` selects the option the arrows move to; `manual` moves without selecting, and Space or Enter selects. Ignored with `multiple`.
@@ -81,6 +84,9 @@ const check = html`<span part="check" aria-hidden="true"
  * @attr {string} name - Form field name. Nothing is submitted while it is empty; with `multiple`, each selected option is submitted under it.
  * @attr {string} label - The visible label as plain text; the `label` slot wins over it, for markup.
  * @attr {boolean} hide-label - Hides the label visually; it stays the listbox's accessible name.
+ * @attr {string} hint - The hint as plain text; the `hint` slot wins over it, for markup. Describes the listbox.
+ * @attr {string} error - An author's error message: shown under the listbox, read with it; the form won't submit while it is set.
+ * @attr {boolean} readonly - The user can't change the listbox's selection; it stays focusable and submitted, and isn't validated.
  * @prop {string} value - The value of the first selected option, or `''`. Setting it selects the first option with that value, and only it; a value no option has selects nothing.
  * @prop {GsOption[]} options - The options, in tree order (grouped ones included). Read-only.
  * @prop {GsOption[]} selectedOptions - The selected options, in tree order. Read-only.
@@ -100,6 +106,9 @@ const check = html`<span part="check" aria-hidden="true"
  *
  * @csspart base - Root; the label above the listbox.
  * @csspart label - The visible label (`<label>` around the `label` slot). Hidden when the slot is empty.
+ * @csspart hint - The hint, around the `hint` slot, under the list; hidden while empty.
+ * @csspart error - The error message, under the hint; hidden while there is no error.
+ * @csspart error-icon - The icon before the error message, so the error isn't shown by color alone.
  * @csspart listbox - The listbox: carries the focus outline and scrolls.
  * @csspart group - Each group of options.
  * @csspart group-label - Each group's visible heading, which names it.
@@ -126,10 +135,14 @@ const check = html`<span part="check" aria-hidden="true"
  * @cssprop --gs-listbox-focus-ring-color - The listbox's focus ring and the active option's outline. Falls back to `--gs-focus-ring-color`.
  * @cssprop --gs-listbox-focus-ring-width - Width of both. Falls back to `--gs-focus-ring-width`.
  * @cssprop --gs-listbox-focus-ring-offset - The listbox's focus ring offset. Falls back to `--gs-focus-ring-offset`.
+ * @cssprop --gs-listbox-hint-fg - The hint. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --gs-listbox-error-fg - The error message and its icon. Falls back to `--gs-color-danger-icon`.
+ * @cssprop --gs-listbox-border-color-invalid - The list's edge while user-invalid. Falls back to `--gs-color-danger-border`.
+ * @cssprop --gs-listbox-bg-readonly - The list's fill while read-only. Falls back to `--gs-color-surface-raised`.
  */
 @customElement('gs-listbox')
-export class GsListbox extends FormControlMixin(LitElement) {
-  static override styles = styles;
+export class GsListbox extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElement))) {
+  static override styles = [fieldMessageStyles, styles];
 
   /** `focus()` and a `<label for>` reach the listbox, the only focusable shadow element. */
   static override shadowRootOptions: ShadowRootInit = {
@@ -152,8 +165,9 @@ export class GsListbox extends FormControlMixin(LitElement) {
    */
   @property() label?: string;
 
-  /** Hides the label visually; it stays the accessible name. */
-  @property({ type: Boolean, reflect: true, attribute: 'hide-label' }) hideLabel = false;
+  // `hide-label`, `hint`, `error`, the user-invalid rule (`userValidity`, decision I; Select F),
+  // which slots have content (`hasLabel`, read in `willUpdate`), and `readonly` come from
+  // FieldMixin and ReadOnlyMixin (src/internal/field.ts; field-parity.spec.md, decision A).
 
   /**
    * The active option (`aria-activedescendant`), kept as an element so it survives options being
@@ -172,17 +186,10 @@ export class GsListbox extends FormControlMixin(LitElement) {
 
   private readonly typeAhead = new TypeAhead();
 
-  /** Set once the user has interacted or a submit was attempted (decision I; Select F). */
-  private userValidity = false;
-
-  /** Whether the `label` slot has content (read in `willUpdate`, CLAUDE.md 5, slotted content). */
-  @state() private hasLabel = false;
-
   constructor() {
     super();
     this.addEventListener(OPTION_CHANGE_EVENT, this.handleOptionChange as EventListener);
     this.addEventListener(OPTION_GROUP_CHANGE_EVENT, this.handleChildrenChange);
-    this.addEventListener('invalid', this.handleInvalid);
   }
 
   /** The options, in tree order (grouped ones included). */
@@ -232,6 +239,11 @@ export class GsListbox extends FormControlMixin(LitElement) {
   }
 
   /** The listbox element in the shadow root. */
+  /** The listbox carries the description, `aria-invalid`, and `aria-readonly`. */
+  protected override get describedControl(): HTMLElement | null {
+    return this.listbox;
+  }
+
   protected get listbox(): HTMLElement | null {
     return this.renderRoot?.querySelector<HTMLElement>('[part="listbox"]') ?? null;
   }
@@ -376,8 +388,11 @@ export class GsListbox extends FormControlMixin(LitElement) {
     const count = this.options.length;
     const active = this.activeIndex;
     const multiple = this.multiple;
+    // Read-only (field-parity.spec.md, decision J): the active option still moves, so every
+    // option can be read, but nothing is selected. Selection keys keep canceling their defaults.
+    const readOnly = this.readOnly;
     // Single, automatic: selection follows the active option (decision D).
-    const follows = !multiple && this.activation === 'automatic';
+    const follows = !multiple && this.activation === 'automatic' && !readOnly;
     let target = -1;
     if (!mod) {
       switch (key) {
@@ -408,6 +423,7 @@ export class GsListbox extends FormControlMixin(LitElement) {
       event.preventDefault();
       if (target < 0) return;
       if (multiple && shiftKey && (key === 'ArrowDown' || key === 'ArrowUp')) {
+        if (readOnly) return;
         // Shift + Up / Down: move and select the target (the rearrangeable example, decision B).
         this.userChange(() => {
           this.moveTo(target, false);
@@ -423,14 +439,14 @@ export class GsListbox extends FormControlMixin(LitElement) {
     }
     if (key === ' ' && !mod) {
       event.preventDefault();
-      if (active < 0) return;
+      if (active < 0 || readOnly) return;
       if (!multiple) this.userChange(() => this.selectOnly(active));
       else if (shiftKey) this.userChange(() => this.selectRange(this.anchorIndex(), active));
       else this.userChange(() => this.toggleOption(active));
       return;
     }
     if (key === 'Enter' && !mod && !shiftKey) {
-      if (!multiple && this.activation === 'manual' && active >= 0) {
+      if (!multiple && this.activation === 'manual' && active >= 0 && !readOnly) {
         event.preventDefault();
         this.userChange(() => this.selectOnly(active));
         return;
@@ -451,7 +467,7 @@ export class GsListbox extends FormControlMixin(LitElement) {
         this.isOptionDisabled,
         key === 'Home' ? 'first' : 'last',
       );
-      if (edge < 0 || active < 0) return;
+      if (edge < 0 || active < 0 || readOnly) return;
       this.userChange(() => {
         this.selectRange(active, edge);
         this.anchorOption = this.options[active];
@@ -462,6 +478,7 @@ export class GsListbox extends FormControlMixin(LitElement) {
     if (multiple && mod && !shiftKey && key.toLowerCase() === 'a') {
       // Control / Command + A: select all, or unselect all when all are selected.
       event.preventDefault();
+      if (readOnly) return;
       const enabled = this.options.filter((o) => !optionDisabled(o));
       const all = enabled.length > 0 && enabled.every((o) => o.selected);
       this.userChange(() => {
@@ -488,7 +505,10 @@ export class GsListbox extends FormControlMixin(LitElement) {
     if (!target) return;
     const index = Number(target.id.replace('option-', ''));
     if (this.isOptionDisabled(index)) return;
-    if (!this.multiple) {
+    if (this.readOnly) {
+      // Read-only (decision J): the clicked option becomes active; nothing is selected.
+      this.moveTo(index, false);
+    } else if (!this.multiple) {
       this.userChange(() => this.moveTo(index, true));
     } else if (event.shiftKey) {
       this.userChange(() => {
@@ -506,16 +526,6 @@ export class GsListbox extends FormControlMixin(LitElement) {
   /** Options or groups were added, removed, or changed. */
   private readonly handleChildrenChange = (): void => {
     this.resetSelectedness();
-    this.requestUpdate();
-  };
-
-  private readonly handleInvalid = (): void => {
-    if (this.userValidity) return;
-    this.userValidity = true;
-    this.requestUpdate();
-  };
-
-  private readonly handleLabelSlotChange = (): void => {
     this.requestUpdate();
   };
 
@@ -595,8 +605,6 @@ export class GsListbox extends FormControlMixin(LitElement) {
 
   protected override willUpdate(changed: PropertyValues<this>): void {
     super.willUpdate(changed);
-    // Read the label slot's content from the light DOM, so the first render is right.
-    this.hasLabel = Array.from(this.children).some((c) => c.slot === 'label');
     if (changed.has('multiple') && !this.multiple) this.resetSelectedness();
     this.keepActiveOption();
   }
@@ -624,16 +632,11 @@ export class GsListbox extends FormControlMixin(LitElement) {
   }
 
   protected override updated(changed: PropertyValues<this>): void {
-    // The mixin syncs value and validity first, so aria-invalid below reads current validity.
+    // FieldMixin sets `aria-invalid` on the listbox and the host's internals ('false' until
+    // user-invalid; CLAUDE.md 5, form-associated hosts), the description, and ReadOnlyMixin
+    // `aria-readonly` (field-parity.spec.md, decisions A and G).
     super.updated(changed);
     const listbox = this.listbox;
-    // Exposed only once user-invalid (HTML-AAM rule for native controls). Chromium exposes a
-    // form-associated host as invalid before any interaction (CLAUDE.md 5), so the host says
-    // 'false' until then, as Select and Switch.
-    const userInvalid = this.userValidity && !this.internals.validity.valid;
-    this.internals.ariaInvalid = String(userInvalid);
-    if (userInvalid) listbox?.setAttribute('aria-invalid', 'true');
-    else listbox?.removeAttribute('aria-invalid');
     // A disabled control drops focus (match native; WebKit keeps it when tabindex goes).
     if (this.isDisabled && listbox && this.shadowRoot?.activeElement === listbox) listbox.blur();
     // Browsers don't scroll to an aria-activedescendant target (Focus rules).
@@ -698,9 +701,7 @@ export class GsListbox extends FormControlMixin(LitElement) {
     this.lastActiveIndex = active;
     return html`<div part="base">
       <label part="label" id="label" ?hidden=${!labeled}
-        ><slot name="label" @slotchange=${this.handleLabelSlotChange}
-          >${this.label ?? ''}</slot
-        ></label
+        ><slot name="label" @slotchange=${this.handleSlotChange}>${this.label ?? ''}</slot></label
       >
       <div
         part="listbox"
@@ -718,6 +719,10 @@ export class GsListbox extends FormControlMixin(LitElement) {
       >
         ${this.renderItems()}
       </div>
+      <div part="hint" ?hidden=${!this.hasHint}>
+        <slot name="hint" @slotchange=${this.handleSlotChange}>${this.hint ?? ''}</slot>
+      </div>
+      ${this.renderError()}
       <slot hidden @slotchange=${this.handleChildrenChange}></slot>
       <select hidden tabindex="-1" aria-hidden="true">
         ${this.options.map((option) => html`<option .value=${option.value}></option>`)}

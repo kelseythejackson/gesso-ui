@@ -29,6 +29,8 @@ import { css } from 'lit';
 export const styles = css`
   :host {
     display: inline-block;
+    --_gs-field-hint-fg: var(--gs-select-hint-fg, var(--gs-color-text-subtle));
+    --_gs-field-error-fg: var(--gs-select-error-fg, var(--gs-color-danger-icon));
   }
 
   :host([hidden]) {
@@ -107,7 +109,7 @@ export const styles = css`
 
   /* Hover only on devices that hover, so touch does not leave a sticky hover color. */
   @media (hover: hover) {
-    :host(:not(:state(disabled))) [part='trigger']:hover {
+    :host(:not(:state(disabled)):not([readonly])) [part='trigger']:hover {
       border-color: var(--gs-select-border-color-hover, var(--gs-color-action-bg));
     }
 
@@ -135,6 +137,24 @@ export const styles = css`
     outline-style: none;
   }
 
+  /*
+   * Read-only (field-parity.spec.md, decision H; visual spec, open item 2): a raised fill and no
+   * chevron, since the list never opens. Disabled wins.
+   */
+  :host([readonly]:not(:state(disabled))) [part='trigger'] {
+    background-color: var(--gs-select-bg-readonly, var(--gs-color-surface-raised));
+    cursor: default;
+  }
+
+  :host([readonly]:not(:state(disabled))) [part='icon'] {
+    display: none;
+  }
+
+  /* User-invalid: a danger edge on the trigger. */
+  :host(:state(user-invalid)) [part='trigger'] {
+    border-color: var(--gs-select-border-color-invalid, var(--gs-color-danger-border));
+  }
+
   :host(:state(disabled)) [part='trigger'] {
     border-color: var(--gs-select-fg-disabled, var(--gs-color-disabled-fg));
     background-color: var(--gs-select-bg-disabled, var(--gs-color-disabled-bg));
@@ -142,11 +162,13 @@ export const styles = css`
     cursor: default;
   }
 
-  :host(:state(disabled)) [part='label'] {
+  :host(:state(disabled)) [part='label'],
+  :host(:state(disabled)) [part='hint'] {
     color: var(--gs-select-fg-disabled, var(--gs-color-disabled-fg));
   }
 
   [part='listbox'] {
+    --_gs-popup-motion-duration: var(--gs-select-motion-duration, var(--gs-motion-duration-short));
     --_gs-popup-max-block-size: var(
       --gs-select-listbox-max-block-size,
       var(--gs-popup-max-block-size)
@@ -206,6 +228,10 @@ export const styles = css`
       --gs-select-listbox-border-color: CanvasText;
       --gs-select-fg-disabled: GrayText;
       --gs-select-listbox-shadow: none;
+      --gs-select-bg-readonly: Canvas;
+      --gs-select-border-color-invalid: CanvasText;
+      --gs-select-hint-fg: CanvasText;
+      --gs-select-error-fg: CanvasText;
     }
   }
 `;

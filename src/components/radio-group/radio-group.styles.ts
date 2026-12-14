@@ -60,6 +60,18 @@ export const styles = css`
       var(--gs-checkbox-indicator-color, var(--gs-color-action-fg))
     );
     --_fg: var(--gs-radio-group-fg, var(--gs-checkbox-fg, var(--gs-color-text)));
+    --_bg-readonly: var(
+      --gs-radio-group-bg-readonly,
+      var(--gs-checkbox-bg-readonly, var(--gs-color-surface-raised))
+    );
+    --_bg-checked-readonly: var(
+      --gs-radio-group-bg-checked-readonly,
+      var(--gs-checkbox-bg-checked-readonly, var(--gs-color-text-subtle))
+    );
+    --_indicator-readonly: var(
+      --gs-radio-group-indicator-color,
+      var(--gs-checkbox-indicator-color, var(--gs-color-surface))
+    );
     --_border-disabled: var(
       --gs-radio-group-border-color-disabled,
       var(--gs-checkbox-border-color-disabled, var(--gs-color-disabled-fg))
@@ -220,11 +232,11 @@ export const styles = css`
 
   /* Hover only on devices that hover, so touch doesn't leave a sticky hover color. */
   @media (hover: hover) {
-    [part='radio']:hover [part='control']:not(:disabled) {
+    :host(:not([readonly])) [part='radio']:hover [part='control']:not(:disabled) {
       border-color: var(--_border-hover);
     }
 
-    [part='radio']:hover [part='control']:checked:not(:disabled) {
+    :host(:not([readonly])) [part='radio']:hover [part='control']:checked:not(:disabled) {
       border-color: var(--_bg-checked-hover);
       background-color: var(--_bg-checked-hover);
     }
@@ -240,6 +252,28 @@ export const styles = css`
 
   [part='control']:focus {
     outline-style: none;
+  }
+
+  /*
+   * Read-only (field-parity.spec.md, decisions G and I; visual spec, open item 1): raised
+   * circles, and a neutral fill with a surface dot on the checked one. No hover change. A
+   * disabled radio, or a disabled group, keeps the disabled look.
+   */
+  :host([readonly]) [part='radio'] {
+    cursor: default;
+  }
+
+  :host([readonly]) [part='control']:not(:disabled) {
+    background-color: var(--_bg-readonly);
+  }
+
+  :host([readonly]) [part='control']:checked:not(:disabled) {
+    border-color: var(--_bg-checked-readonly);
+    background-color: var(--_bg-checked-readonly);
+  }
+
+  :host([readonly]) [part='control']:checked:not(:disabled) + [part='indicator'] {
+    background-color: var(--_indicator-readonly);
   }
 
   /* Disabled: a radio, or every radio when the group is. After the checked rules, so it wins. */
@@ -297,11 +331,15 @@ export const styles = css`
       --_fg-disabled: GrayText;
       --_hint-fg: CanvasText;
       --_error-fg: CanvasText;
+      --_bg-readonly: Canvas;
+      --_bg-checked-readonly: Canvas;
+      --_indicator-readonly: CanvasText;
       --_ring-color: Highlight;
     }
 
     /* The checked rule paints the edge with the checked fill; keep the edge. */
-    [part='control']:checked:not(:disabled) {
+    [part='control']:checked:not(:disabled),
+    :host([readonly]) [part='control']:checked:not(:disabled) {
       border-color: var(--_border);
     }
 

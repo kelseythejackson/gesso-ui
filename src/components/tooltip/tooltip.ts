@@ -75,6 +75,7 @@ function isDisabled(trigger: Element): boolean {
  * @cssprop --gs-tooltip-padding-inline - Inline padding. Falls back to `--gs-space-2`.
  * @cssprop --gs-tooltip-offset - Gap between the trigger and the tooltip. Falls back to `--gs-space-1`.
  * @cssprop --gs-tooltip-max-inline-size - Line length before the text wraps. Falls back to `--gs-popup-max-inline-size`.
+ * @cssprop --gs-tooltip-motion-duration - Fade and scale as it appears and goes. Falls back to `--gs-motion-duration-short` (0s under reduced motion).
  * @cssprop --gs-tooltip-shadow - Elevation. Falls back to `--gs-shadow-raised`; none in forced colors.
  */
 @customElement('gs-tooltip')
@@ -338,6 +339,17 @@ export class GsTooltip extends OpenContractMixin(LitElement) {
     this.unlinkTrigger();
     const trigger = this.trigger;
     if (!trigger || !this.isConnected) return;
+    // A Gesso trigger that isn't defined yet has none of its hooks (\`[ariaTarget]()\`,
+    // \`[descriptionSink]()\`), so linking now would describe the host for good. Link once it is
+    // defined (found in Stage 10: a switch loaded after the tooltip lost its hint and error).
+    if (trigger.localName.startsWith('gs-') && !customElements.get(trigger.localName)) {
+      void customElements.whenDefined(trigger.localName).then(() => {
+        if (this.isConnected && this.trigger === trigger && this.linkedTrigger !== trigger) {
+          this.linkTrigger();
+        }
+      });
+      return;
+    }
     this.linkedTrigger = trigger;
     trigger.addEventListener('pointerenter', this.handleTriggerPointerEnter as EventListener);
     trigger.addEventListener('pointerleave', this.handleTriggerPointerLeave as EventListener);

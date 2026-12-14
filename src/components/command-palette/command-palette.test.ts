@@ -1,5 +1,5 @@
 import { html } from 'lit';
-import { expect, fixture, nextFrame } from '@open-wc/testing';
+import { expect, fixture, nextFrame, waitUntil } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse, setViewport } from '@web/test-runner-commands';
 import { registerTranslation } from '../../internal/localize.js';
 import {
@@ -27,6 +27,14 @@ function fillerButtonStyle(): HTMLStyleElement {
 // "All (testing)"). One palette stays connected for the whole file, so WebKit re-evaluates the
 // shared stylesheet's media queries when a test emulates media (section 5, shadow stylesheet
 // media).
+// Overlays fade and scale as they open and close (2026-12-14). Tests that measure boxes or run
+// axe read the settled state, so motion is 0s for this file, except where a test turns it back
+// on (CLAUDE.md section 5, "All (testing)": a color that eases reads as the old value).
+const noMotion = document.createElement('style');
+noMotion.textContent =
+  ':root { --gs-motion-duration-short: 0s !important; --gs-motion-duration-medium: 0s !important; }';
+document.head.append(noMotion);
+
 before(async () => {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
@@ -419,6 +427,9 @@ async function openFromInvoker(attrs = 'label="Commands"', content = KEYS_CONTEN
   wrapper.querySelector<HTMLButtonElement>('#invoker')!.focus();
   el.show();
   await settle(el);
+  // Keys typed before the field has focus are lost. Under a full run's load Firefox throttles
+  // animation frames in background tabs, so wait for the focus itself (found in Stage 10).
+  await waitUntil(() => focused() === 'input', 'the field never took focus', { timeout: 1500 });
   return { wrapper, el, input: part(el, 'input') as HTMLInputElement };
 }
 
@@ -487,6 +498,9 @@ describe('gs-command-palette focus (Stage 5)', () => {
     el.show();
     await settle(el);
     await expect(activeId(el)).to.equal('theme');
+    // The field takes focus after the reopen's render; keys typed before then were lost under
+    // load (Firefox, and Linux WebKit in CI's image; found 2026-12-14).
+    await waitUntil(() => focused() === 'input', 'the field never took focus', { timeout: 2000 });
     await sendKeys({ type: 'clo' });
     el.hide();
     await settle(el);

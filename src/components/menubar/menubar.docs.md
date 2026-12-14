@@ -389,16 +389,17 @@ Items and groups: see [Menu Button](/components/menu-button/) (`type`, `checked`
 
 ### Tokens
 
-| Token                       | Falls back to              |
-| --------------------------- | -------------------------- |
-| `--gs-menubar-bg`           | `--gs-color-surface`       |
-| `--gs-menubar-gap`          | `--gs-space-1`             |
-| `--gs-menubar-padding`      | `--gs-space-1`             |
-| `--gs-menubar-border-color` | `--gs-color-border`        |
-| `--gs-menubar-border-width` | `--gs-border-width`        |
-| `--gs-menubar-radius`       | `--gs-radius-box`          |
-| `--gs-menubar-item-bg-open` | `--gs-color-surface-hover` |
-| `--gs-menu-*`               | As in Menu Button          |
+| Token                       | Falls back to                |
+| --------------------------- | ---------------------------- |
+| `--gs-menubar-bg`           | `--gs-color-surface`         |
+| `--gs-menubar-gap`          | `--gs-space-1`               |
+| `--gs-menubar-padding`      | `--gs-space-1`               |
+| `--gs-menubar-border-color` | `--gs-color-border`          |
+| `--gs-menubar-border-width` | `--gs-border-width`          |
+| `--gs-menubar-radius`       | `--gs-radius-box`            |
+| `--gs-menubar-item-bg-open` | `--gs-color-surface-hover`   |
+| `--gs-menu-*`               | As in Menu Button            |
+| `--gs-menu-motion-duration` | `--gs-motion-duration-short` |
 
 ## Accessibility notes
 
