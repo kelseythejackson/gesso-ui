@@ -1010,6 +1010,12 @@ describe('gs-toast styling', () => {
 
   const still = 'style="--gs-motion-duration-short: 0s; --gs-toast-motion-duration: 0s"';
 
+  /**
+   * A size rounded to 1/100 px: Chromium can place a box at a fractional position, so a 24px
+   * button measures 23.9999px (CI, found 2026-12-13, PR #10; CLAUDE.md section 5, Linux row).
+   */
+  const px = (n: number) => Math.round(n * 100) / 100;
+
   async function one(toast: string, regionAttrs = ''): Promise<GsToast> {
     const region = await setup(`<gs-toast-region ${regionAttrs}>${toast}</gs-toast-region>`);
     await frames();
@@ -1100,20 +1106,20 @@ describe('gs-toast styling', () => {
       const close = part(el, 'close')!.getBoundingClientRect();
       const icon = part(el, 'icon')!.getBoundingClientRect();
       const line = (hasHeading ? heading : part(el, 'message')!).getBoundingClientRect();
+      const [w, h] = [px(close.width), px(close.height)];
       await expect([
-        `${close.width >= 24 && close.height >= 24} ${close.width}x${close.height}`,
+        `${w >= 24 && h >= 24} ${w}x${h}`,
         Math.abs(center(close) - center(line)) <= 1,
         Math.abs(center(icon) - center(line)) <= 1,
-      ]).to.deep.equal([`true ${close.width}x${close.height}`, true, true]);
+      ]).to.deep.equal([`true ${w}x${h}`, true, true]);
     }
   });
 
   it('a page token below 24px does not shrink the close button', async () => {
     const el = await one('<gs-toast open style="--gs-toast-close-size: 12px">Message.</gs-toast>');
     const close = part(el, 'close')!.getBoundingClientRect();
-    await expect(
-      `${close.width >= 24 && close.height >= 24} ${close.width}x${close.height}`,
-    ).to.equal(`true ${close.width}x${close.height}`);
+    const [w, h] = [px(close.width), px(close.height)];
+    await expect(`${w >= 24 && h >= 24} ${w}x${h}`).to.equal(`true ${w}x${h}`);
   });
 
   it('hover fills the close button with the text color and draws the × in the background', async () => {
