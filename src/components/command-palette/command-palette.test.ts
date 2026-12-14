@@ -506,6 +506,9 @@ describe('gs-command-palette focus (Stage 5)', () => {
     await settle(el);
     el.show();
     await settle(el);
+    // The same wait after the second reopen: CI's Linux WebKit still had focus on the invoker
+    // when it was asserted (found 2026-12-14, PR #16).
+    await waitUntil(() => focused() === 'input', 'the field never took focus', { timeout: 2000 });
     await expect(input.value).to.equal('clo');
     await expect(shownIds(el)).to.equal('close');
     await expect(activeId(el)).to.equal('close');
