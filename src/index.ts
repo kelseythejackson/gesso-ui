@@ -79,7 +79,9 @@ export {
 export {
   GsRadioGroup,
   GsRadio,
+  RADIO_GROUP_VARIANTS,
   type GsRadioGroupOrientation,
+  type GsRadioGroupVariant,
 } from './components/radio-group/radio-group.js';
 export {
   GsToolbar,

@@ -338,6 +338,11 @@ New difficulties found during a build are added to this table in the same PR.
   the aliases `small | medium | large`, default `m` (40px, the page's font size). Menu Button's
   trigger takes the same `variant`, `size`, and `pill` (approved 2026-12-05, menu-button.spec.md
   decision O).
+  Exception for Radio Group (approved 2026-12-14, radio-group.spec.md amendment V1, Stage 6
+  results): `variant="segmented"` changes layout (joined segments, the native radio covering each
+  one, no dot, a column when the row doesn't fit), which tokens can't express, so its layout rules
+  sit under `:host([variant='segmented'])`; its colors still come from the shared tokens, and each
+  state's color is decided once per look.
 - **Slots.** Default slot for primary content; named slots `start` / `end` for adornments.
   Do not use props for content that could be markup (exceptions: labels and hints, below).
 - **Labels** (added 2026-11-30). A labeled control (Input, Textarea, Spinbutton, Combobox, Select,
