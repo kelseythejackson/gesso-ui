@@ -1,0 +1,174 @@
+---
+title: Formatting numbers and dates
+description: Format numbers, prices, file sizes, dates, durations, and lists in the language of the part of the page they appear in.
+---
+
+`gesso-ui/format` writes numbers, prices, percentages, file sizes, dates, relative times,
+durations, and lists the way the reader's language writes them. Each function wraps the
+browser's own `Intl` formatter, takes the same options, and adds three things:
+
+- **The language comes from the page.** Pass the element the text will sit in, and the text is
+  formatted in that element's language: its `lang`, an ancestor's (through shadow roots too), or
+  `<html lang>`. A screen reader reads text in the language of the element it's in, so a
+  French-formatted "1 234,5" read with English rules is garbled.
+- **A mistyped `lang` doesn't break the page.** `Intl` throws for a language tag it can't read.
+  These functions fall back instead and warn once in the console.
+- **Formatters are reused.** Making an `Intl` formatter is slow; each one made here is kept and
+  reused for the same language and options.
+
+## Use it
+
+```js
+import { formatNumber, formatDate, formatList } from 'gesso-ui'; // or 'gesso-ui/format'
+
+const price = document.querySelector('#price');
+price.textContent = formatNumber(12.5, { style: 'currency', currency: 'EUR' }, price);
+// "€12.50" on an English page, "12,50 €" inside lang="de"
+```
+
+Every function takes the value, the options of the matching `Intl` formatter, and the language
+last. The language is an element or a language tag (`'fr'`, `'pt-BR'`); without it, `<html lang>`
+is used.
+
+### In plain HTML or from a CDN
+
+With the [no-build files](/get-started/#use-in-plain-html), import `format.js` from the same folder
+as the autoloader:
+
+```html
+<p lang="de">Total: <span id="total"></span></p>
+<script type="module">
+  import { formatNumber } from '/dist/cdn/format.js';
+  const total = document.querySelector('#total');
+  total.textContent = formatNumber(1234.5, { style: 'currency', currency: 'EUR' }, total);
+  // "1.234,50 €"
+</script>
+```
+
+## The functions
+
+| Function                                           | Formats                                             | Options from              | Example result                        |
+| -------------------------------------------------- | --------------------------------------------------- | ------------------------- | ------------------------------------- |
+| `formatNumber(value, options?, lang?)`             | Numbers, currency, percentages, units, compact text | `Intl.NumberFormat`       | "1,234.5", "€12.50", "42%", "12 km/h" |
+| `formatBytes(bytes, options?, lang?)`              | File sizes                                          | Its own (below)           | "512 bytes", "2.4 MB"                 |
+| `formatDate(value, options?, lang?)`               | Dates and times                                     | `Intl.DateTimeFormat`     | "Dec 13, 2026, 3:30 PM"               |
+| `formatRelativeTime(value, unit, options?, lang?)` | Times relative to now                               | `Intl.RelativeTimeFormat` | "in 3 hours", "yesterday"             |
+| `formatDuration(duration, options?, lang?)`        | Lengths of time                                     | `Intl.DurationFormat`     | "1 hour, 5 minutes"                   |
+| `formatList(items, options?, lang?)`               | Lists of words                                      | `Intl.ListFormat`         | "red, green, and blue"                |
+
+Each returns a string.
+
+### Numbers
+
+```js
+formatNumber(1234.5); // "1,234.5" (English page)
+formatNumber(1234.5, undefined, 'fr'); // "1 234,5"
+formatNumber(0.42, { style: 'percent' }); // "42%"
+formatNumber(12, { style: 'unit', unit: 'kilometer-per-hour' }); // "12 km/h"
+formatNumber(12_345, { notation: 'compact' }); // "12K"
+```
+
+`value` can also be a `bigint`.
+
+### File sizes
+
+```js
+formatBytes(512); // "512 bytes"
+formatBytes(2_400_000); // "2.4 MB"
+formatBytes(2_400_000, { unitDisplay: 'long' }); // "2.4 megabytes"
+formatBytes(2_400_000, undefined, 'de'); // "2,4 MB"
+```
+
+Sizes use decimal units (1 kB is 1,000 bytes), as macOS and iOS show file sizes. Below 1 kB
+the size is whole bytes with the unit written out. The options:
+
+| Option                  | Values                          | Default   | Applies from 1 kB up          |
+| ----------------------- | ------------------------------- | --------- | ----------------------------- |
+| `unitDisplay`           | `'short'`, `'long'`, `'narrow'` | `'short'` | "2.4 MB", "2.4 megabytes"     |
+| `maximumFractionDigits` | A number                        | `1`       | Digits after the decimal sign |
+
+### Dates and times
+
+```js
+formatDate(new Date(2026, 11, 13), { dateStyle: 'long' }, 'fr'); // "13 décembre 2026"
+formatDate(Date.now(), { dateStyle: 'medium', timeStyle: 'short' }); // "Dec 13, 2026, 3:30 PM"
+formatDate('2026-12-13T15:30:00Z', { timeStyle: 'short', timeZone: 'UTC' });
+```
+
+`value` is a `Date`, a timestamp in milliseconds, or a string `new Date()` can read. For a date on
+the page, put the formatted text in a `<time datetime="2026-12-13">` element, so the
+machine-readable date stays with it.
+
+### Relative times
+
+```js
+formatRelativeTime(3, 'hour'); // "in 3 hours"
+formatRelativeTime(-1, 'day', { numeric: 'auto' }); // "yesterday"
+formatRelativeTime(3, 'hour', undefined, 'es'); // "dentro de 3 horas"
+```
+
+A negative value is in the past. You choose the unit: the function doesn't compare two dates.
+
+### Durations
+
+```js
+formatDuration({ hours: 1, minutes: 5 }, { style: 'long' }); // "1 hour, 5 minutes"
+formatDuration({ hours: 1, minutes: 5, seconds: 3 }, { style: 'digital' }); // "1:05:03"
+```
+
+The duration takes any of `years`, `months`, `weeks`, `days`, `hours`, `minutes`, `seconds`,
+`milliseconds`, `microseconds`, and `nanoseconds`.
+
+### Lists
+
+```js
+formatList(['red', 'green', 'blue']); // "red, green, and blue"
+formatList(['red', 'green', 'blue'], { type: 'disjunction' }); // "red, green, or blue"
+formatList(['rot', 'grün', 'blau'], undefined, 'de'); // "rot, grün und blau"
+```
+
+`items` is any iterable of strings: an array, a `Set`, or a generator.
+
+## Which language is used
+
+1. The `lang` you pass: an element's own `lang`, else its nearest ancestor's (through the shadow
+   roots it sits in), else `<html lang>` of the element's document. Or a tag you pass directly.
+2. With no `lang`, `<html lang>`.
+3. If `Intl` can't read the tag (a typo such as `lang="en_US!"`), the language part of it
+   (`en`), then `<html lang>`, then the browser's own language. The console warns once for each
+   tag.
+
+The text is formatted when you call the function. If the page's language changes later, call it
+again: Gesso's components do this for their own text.
+
+## Errors
+
+Invalid options throw, as `Intl` does, because the mistake is in the code and a quiet fallback
+would show a wrong value:
+
+- `formatNumber(1, { style: 'currency' })` throws a `TypeError` (no `currency`).
+- `formatNumber(1, { style: 'unit', unit: 'parsec' })` throws a `RangeError`.
+- `formatDate('not a date')` throws a `RangeError`.
+
+A bad language never throws (above).
+
+## Accessibility
+
+- **Format in the language of the text around it.** Pass the element the text goes in, not just
+  the page's language, when part of the page is in another language.
+- **Check short units and compact numbers with a screen reader.** "MB", "km/h", and "12K" may be
+  read letter by letter or as "12 K". Where the text matters (a price, a limit), consider
+  `unitDisplay: 'long'` or `compactDisplay: 'long'` ("12 thousand"), or a visually hidden long
+  form next to the short one.
+- **Don't build text from pieces.** `formatNumber(12.5, { style: 'currency', currency: 'EUR' })`
+  puts the symbol and spacing where the language expects them; `'€' + amount` doesn't.
+
+| Do                                                                           | Don't                                                    |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Pass the element the text will sit in                                        | Format a German section's prices with the page's English |
+| Use `style: 'currency'`, `'percent'`, or `'unit'`                            | Join a symbol or unit to a number yourself               |
+| Keep a machine-readable value next to it (`<time datetime>`, `<data value>`) | Replace the only copy of a value with formatted text     |
+| Let invalid options throw while you develop                                  | Catch every error and show an unformatted number         |
+
+In TypeScript, `GsLanguage`, `GsBytesFormatOptions`, `GsDuration`, and `GsDurationFormatOptions`
+type the arguments.

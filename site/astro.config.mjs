@@ -69,6 +69,8 @@ export default defineConfig({
       sidebar: [
         { label: 'Get started', link: '/get-started/' },
         { label: 'Translating Gesso', link: '/localization/' },
+        { label: 'Formatting numbers and dates', link: '/formatting/' },
+        { label: 'Screen reader announcements', link: '/announcements/' },
         { label: 'Use with a framework', link: '/frameworks/' },
         {
           label: 'Components',

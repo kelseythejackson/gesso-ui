@@ -1,6 +1,6 @@
 # Format module and announcer specification
 
-**Status:** Stage 7 (tests) done 2026-12-13; Stage 8 next. Stage 2 approved 2026-12-13; Stage 2b not needed (nothing is drawn)
+**Status:** Stage 8 (documentation) done 2026-12-13; Stage 9 next. Stage 2 approved 2026-12-13; Stage 2b not needed (nothing is drawn)
 **Approval:** Kelsey Jackson, 2026-12-13, in chat: "Approve as drafted" (decisions A–N; reviewer questions 1–4 each the recommended option).
 **Backlog:** CLAUDE.md section 9, row 50; `docs/robustness-backlog.plan.md` F1 and F2.
 
@@ -570,6 +570,26 @@ API.
   only the page's own document follows a modal dialog.
 - The full suite's only failure was Command Palette's keep-query test in Firefox, a known flake
   unrelated to this row (logged for its own fix).
+
+**Stage 8 (documentation), 2026-12-13.**
+
+- Where the docs live: two hand-written site pages, as module-level API is documented in
+  "Translating Gesso" (`site/src/content/docs/localization.mdx`), not a `<name>.docs.md`. A
+  component page's sync expects an element and a manifest entry, which neither module has.
+  - `site/src/content/docs/formatting.mdx`, "Formatting numbers and dates": what the module adds
+    over `Intl`; use from a bundler and from the CDN files; every function with examples, and
+    `formatBytes`'s options; which language is used; errors; accessibility notes and do / don't.
+  - `site/src/content/docs/announcements.mdx`, "Screen reader announcements": when to use it and
+    when a component already announces; how it works (repeat, last wins, the 7-second clear, modal
+    dialogs); `announce()` options, `clearAnnouncements()`, formatted messages; accessibility
+    notes and do / don't.
+  - Both are in the sidebar after "Translating Gesso", which now links to the formatting page.
+- JSDoc: every public function has `@returns`, `@throws` where `Intl` throws, and an `@example`;
+  contributor notes (decision letters, the spec's path) were taken out of the public entries and
+  types, which editors show. The manifest lists only the entries' exports, so it is unchanged.
+- Checks: `docs:build` builds both pages, and their links resolve; neither scrolls sideways.
+  Every example on both pages was run against `dist/cdn/format.js` and `dist/cdn/announce.js` in
+  Chromium and gave the results the pages show.
 
 ## Screen reader results
 

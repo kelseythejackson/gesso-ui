@@ -1,0 +1,128 @@
+---
+title: Screen reader announcements
+description: Tell screen reader users about a change they can't see from where they are, without moving focus.
+---
+
+`gesso-ui/announce` has screen readers speak a short message, such as "20 results" after a filter
+or "Saved" after an autosave, without moving focus and without anything appearing on screen. It
+is for changes a sighted person notices at a glance but a screen reader user would miss, because
+the change happened away from where their focus is (WCAG 4.1.3, Status Messages).
+
+```js
+import { announce } from 'gesso-ui'; // or 'gesso-ui/announce'
+
+announce('20 results');
+```
+
+Before reaching for it, check whether a component already says it. Alert and Toast announce
+their own messages, Combobox announces its result count, and Copy Button announces "Copied". When
+people should also see the message, use one of those ([Choosing a message](/guides/choosing-a-message/)).
+
+## How it works
+
+The first call adds two visually hidden live regions to the end of `<body>`: a
+`role="status"` region for polite messages and a `role="alert"` region for assertive ones. Each
+call empties its region, then puts the message in it two frames later. Screen readers read a
+region when its text changes, so:
+
+- **The same message is read again.** Announcing "Saved" twice is read twice.
+- **The last call wins.** A call made before the previous message was read replaces it. To say
+  two things, join them into one message: `announce('Saved. 3 items left to review.')`.
+- **The message doesn't stay.** It's removed after 7 seconds, so someone browsing the page later
+  doesn't come across old messages.
+- **It works with dialogs open.** While a modal dialog is open, everything outside it is hidden
+  from screen readers, so the regions move into the dialog until it closes. Gesso's dialogs and
+  native `<dialog>` elements opened with `showModal()` both work.
+
+Nothing is drawn and nothing takes focus, whatever the page's CSS does.
+
+### In plain HTML or from a CDN
+
+With the [no-build files](/get-started/#use-in-plain-html), import `announce.js` from the same
+folder as the autoloader:
+
+```html
+<form id="filters">
+  <label><input type="checkbox" name="in-stock" /> In stock only</label>
+</form>
+<ul id="results"></ul>
+<script type="module">
+  import { announce } from '/dist/cdn/announce.js';
+  document.querySelector('#filters').addEventListener('change', () => {
+    // …update the list, then:
+    const count = document.querySelectorAll('#results li').length;
+    announce(count === 1 ? '1 result' : `${count} results`);
+  });
+</script>
+```
+
+## `announce()`
+
+Returns a promise that resolves once the message is in its region, or once a later call has
+replaced it. An empty message only empties the region.
+
+| Option       | Values                    | Default       | Use                                                                                 |
+| ------------ | ------------------------- | ------------- | ----------------------------------------------------------------------------------- |
+| `politeness` | `'polite'`, `'assertive'` | `'polite'`    | `'assertive'` interrupts what the screen reader is saying: use it for failures only |
+| `lang`       | An element, or a tag      | `<html lang>` | The message's language, so it's spoken with the right voice and pronunciation       |
+| `clearAfter` | Milliseconds              | `7000`        | How long the message stays once set; `0` keeps it until the next call               |
+
+```js
+announce('20 results');
+announce("Couldn't save. Check your connection and try again.", { politeness: 'assertive' });
+announce('Enregistré', { lang: 'fr' });
+announce('Gespeichert', { lang: document.querySelector('#german-section') });
+```
+
+Pass an element as `lang` when the message comes from a part of the page in another language: the
+element's own `lang`, an ancestor's, or its document's `<html lang>` is used. An element inside
+an iframe announces through that iframe's own regions.
+
+## `clearAnnouncements()`
+
+Empties both regions and cancels a message that hasn't been read yet. Call it when the message no
+longer applies, such as when a single-page app moves to another view.
+
+```js
+import { clearAnnouncements } from 'gesso-ui';
+
+// When your app shows another view:
+clearAnnouncements();
+```
+
+## Formatted messages
+
+Numbers, dates, and lists in a message should be written in the message's language. Use the
+[formatting functions](/formatting/) with the same language:
+
+```js
+import { announce, formatNumber } from 'gesso-ui';
+
+const section = document.querySelector('#results');
+announce(`${formatNumber(1234, undefined, section)} results`, { lang: section });
+```
+
+## Accessibility
+
+- **Announce what changed, briefly.** "20 results", not "The results have been updated and there
+  are now 20 results shown below".
+- **Polite by default.** An assertive message cuts off what the screen reader is reading. Keep it
+  for errors that stop someone from going on.
+- **Don't announce what focus already says.** Moving focus to a field reads its label and error;
+  announcing the same text reads it twice.
+- **Don't announce on every keystroke.** Wait until typing pauses (a debounce of about a second),
+  then announce once.
+- **Announcements aren't a replacement for visible text.** Someone using a screen magnifier, or
+  with a cognitive disability, needs to see what changed too.
+- **Listen to it.** Screen readers differ in how they read live regions. Check messages with at
+  least NVDA or JAWS with Firefox or Chrome, and VoiceOver with Safari.
+
+| Do                                                   | Don't                                                       |
+| ---------------------------------------------------- | ----------------------------------------------------------- |
+| Announce a result count after a filter or search     | Announce something a component already announces            |
+| Join two facts into one message                      | Call `announce()` twice in a row and expect both to be read |
+| Use `'assertive'` for a failure that blocks the task | Use `'assertive'` for "Saved"                               |
+| Set `lang` for a message in another language         | Announce French text on an English page without `lang`      |
+| Show the same information on screen                  | Make an announcement the only way to learn something        |
+
+In TypeScript, `GsAnnounceOptions` types the options.

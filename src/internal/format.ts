@@ -12,7 +12,7 @@ import { languageOf } from './localize.js';
 /** The language to format in: an element (its `lang`, an ancestor's, else `<html lang>`) or a tag. */
 export type GsLanguage = Element | string;
 
-/** Options for `formatBytes()` (decision F). */
+/** Options for `formatBytes()`. */
 export interface GsBytesFormatOptions {
   /** How the unit is written from 1 kB up. Default `'short'` ("2.4 MB"); `'long'` gives "2.4 megabytes". */
   unitDisplay?: 'short' | 'long' | 'narrow';
@@ -38,8 +38,8 @@ type GsDurationUnitDisplay = 'long' | 'short' | 'narrow';
 type GsDurationDisplay = 'always' | 'auto';
 
 /**
- * `Intl.DurationFormat` options (ECMA-402), declared here because TypeScript's ES2022 library,
- * which Gesso targets, doesn't include them.
+ * `Intl.DurationFormat` options, as ECMA-402 defines them (TypeScript's ES2022 library doesn't
+ * declare them yet).
  */
 export interface GsDurationFormatOptions {
   localeMatcher?: 'lookup' | 'best fit';
@@ -172,6 +172,12 @@ export const formatCache = {
  * @param value - The number.
  * @param options - `Intl.NumberFormat` options.
  * @param lang - An element whose language to use, or a language tag. Default: the page's language.
+ * @returns The formatted text.
+ * @throws {TypeError | RangeError} When the options are invalid, as `Intl.NumberFormat` throws
+ * (`style: 'currency'` without a `currency`, an unknown `unit`).
+ * @example
+ * formatNumber(12.5, { style: 'currency', currency: 'EUR' }, 'de'); // "12,50 €"
+ * formatNumber(1234.5, undefined, document.querySelector('#price')); // in that element's language
  */
 export function formatNumber(
   value: number | bigint,
@@ -191,6 +197,10 @@ const BYTE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte', 'pet
  * @param bytes - The size in bytes.
  * @param options - How the unit is written, and the most fraction digits.
  * @param lang - An element whose language to use, or a language tag. Default: the page's language.
+ * @returns The formatted text. Below 1 kB it is whole bytes with the unit written out.
+ * @example
+ * formatBytes(512); // "512 bytes"
+ * formatBytes(2_400_000); // "2.4 MB"
  */
 export function formatBytes(
   bytes: number,
@@ -216,11 +226,15 @@ export function formatBytes(
 }
 
 /**
- * A date, a time, or both. A string is read by `new Date()`; an invalid date throws `RangeError`.
+ * A date, a time, or both. A string is read by `new Date()`.
  *
  * @param value - A `Date`, a timestamp in milliseconds, or a date string.
  * @param options - `Intl.DateTimeFormat` options.
  * @param lang - An element whose language to use, or a language tag. Default: the page's language.
+ * @returns The formatted text.
+ * @throws {RangeError} When the date is invalid or the options are (an unknown `timeZone`).
+ * @example
+ * formatDate(new Date(2026, 11, 13), { dateStyle: 'long' }, 'fr'); // "13 décembre 2026"
  */
 export function formatDate(
   value: Date | number | string,
@@ -239,6 +253,10 @@ export function formatDate(
  * @param unit - The unit (`'day'`, `'hour'`, …).
  * @param options - `Intl.RelativeTimeFormat` options.
  * @param lang - An element whose language to use, or a language tag. Default: the page's language.
+ * @returns The formatted text.
+ * @throws {RangeError} When the unit or options are invalid.
+ * @example
+ * formatRelativeTime(-1, 'day', { numeric: 'auto' }); // "yesterday"
  */
 export function formatRelativeTime(
   value: number,
@@ -259,6 +277,10 @@ export function formatRelativeTime(
  * @param duration - The duration's fields (at least one).
  * @param options - `Intl.DurationFormat` options.
  * @param lang - An element whose language to use, or a language tag. Default: the page's language.
+ * @returns The formatted text.
+ * @throws {RangeError} When the duration or options are invalid.
+ * @example
+ * formatDuration({ hours: 1, minutes: 5 }, { style: 'long' }); // "1 hour, 5 minutes"
  */
 export function formatDuration(
   duration: GsDuration,
@@ -277,6 +299,10 @@ export function formatDuration(
  * @param items - The items, already as text.
  * @param options - `Intl.ListFormat` options.
  * @param lang - An element whose language to use, or a language tag. Default: the page's language.
+ * @returns The formatted text.
+ * @throws {RangeError} When the options are invalid.
+ * @example
+ * formatList(['red', 'green', 'blue']); // "red, green, and blue"
  */
 export function formatList(
   items: Iterable<string>,
