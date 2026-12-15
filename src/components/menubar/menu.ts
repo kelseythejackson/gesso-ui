@@ -1,6 +1,7 @@
 import { LitElement, html } from 'lit';
 import type { PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { OpenContractMixin } from '../../internal/open-contract.js';
 import { deepActiveElement } from '../../internal/roving-tabindex.js';
 import { GsMenuItem, submenuLink } from '../menu-button/menu-item.js';

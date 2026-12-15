@@ -1,5 +1,6 @@
 import { LitElement, html } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import type { PropertyValues } from 'lit';
 import { OpenContractMixin } from '../../internal/open-contract.js';
 import { addDescriptionToAll, removeDescription } from '../../internal/describedby-controller.js';

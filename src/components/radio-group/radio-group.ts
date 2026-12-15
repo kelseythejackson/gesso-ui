@@ -1,6 +1,7 @@
 import { LitElement, html, nothing } from 'lit';
 import type { PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { live } from 'lit/directives/live.js';
 import { FormControlMixin } from '../../internal/form-control.js';
 import { FieldMixin, ReadOnlyMixin } from '../../internal/field.js';

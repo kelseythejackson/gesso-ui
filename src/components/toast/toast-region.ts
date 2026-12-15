@@ -1,5 +1,6 @@
 import { LitElement, html } from 'lit';
-import { customElement, property, query, state } from 'lit/decorators.js';
+import { property, query, state } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { LocalizeController } from '../../internal/localize.js';
 import { variantConverter } from '../../internal/variant.js';
 import { onModalLayerChange, topModalLayer } from '../../internal/modal-layer.js';

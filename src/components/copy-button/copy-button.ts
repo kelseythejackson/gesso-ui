@@ -1,5 +1,6 @@
 import { LitElement, html, nothing, svg } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { LocalizeController } from '../../internal/localize.js';
 import { actAfterClick, forwardHostClick } from '../../internal/activation.js';
 import type { PropertyValues } from 'lit';

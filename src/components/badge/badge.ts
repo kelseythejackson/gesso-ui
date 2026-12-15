@@ -1,6 +1,7 @@
 import { LitElement, html, nothing } from 'lit';
 import type { ComplexAttributeConverter, PropertyValues } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { LocalizeController } from '../../internal/localize.js';
 import { warnUnknownVariant } from '../../internal/variant.js';
 import { styles } from './badge.styles.js';

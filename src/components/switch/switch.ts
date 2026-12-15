@@ -1,5 +1,6 @@
 import { LitElement, html } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import type { PropertyValues } from 'lit';
 import { CheckedStateMixin } from '../../internal/checked-state.js';
 import { FieldMixin, ReadOnlyMixin } from '../../internal/field.js';

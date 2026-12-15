@@ -1,6 +1,7 @@
 import { LitElement, html } from 'lit';
 import type { PropertyValues } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { LocalizeController } from '../../internal/localize.js';
 import { groupStyles } from './tag.styles.js';
 import { isTagItem, tagItem, tagLabel } from './tag-item.js';

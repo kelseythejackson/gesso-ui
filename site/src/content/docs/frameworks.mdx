@@ -135,6 +135,33 @@ export class AppComponent {
 
 Property bindings (`[required]`) set properties; `(gs-open)` listens for the event.
 
+## Server rendering
+
+Gesso's elements render in the browser. A framework that renders pages on the server (Next.js,
+Nuxt, SvelteKit, Remix, Astro) sends them as plain tags with your content inside, such as
+`<gs-button>Save</gs-button>`, and they start working once Gesso's code runs in the browser.
+
+- **Importing Gesso on the server is safe in Node.** Every entry point imports without a DOM, so
+  components that import Gesso can render on the server.
+- **Edge runtimes can't import it.** In Cloudflare Workers or Vercel's Edge runtime, importing
+  Gesso fails (`HTMLElement is not defined`), as it does for any Lit-based library. Render pages
+  that use Gesso in the Node.js runtime, or import Gesso only in the browser, for example from an
+  effect: `useEffect(() => { import('gesso-ui/button'); }, [])`.
+- **The shadow DOM isn't rendered on the server.** Don't use a Lit server-rendering integration
+  (`@lit-labs/ssr`, `@lit-labs/nextjs`, or Astro's Lit integration) for Gesso's elements: they
+  aren't built for it, and most fail there. Until Gesso loads, an element shows only its own
+  content; to keep that from flashing, wrap those parts of the page in the `gs-defined` utility
+  class, which hides undefined elements and keeps their space.
+- **React warns about some attributes after hydration.** In development, React reports that
+  attributes such as `tabindex` don't match what it rendered: some elements set them on
+  themselves when they start (the arrow keys move between items by moving `tabindex`). The
+  difference is expected and nothing breaks; add `suppressHydrationWarning` to that element to
+  quiet the warning.
+- **A link's hint text makes React re-render.** `<gs-link>` adds text such as "(opens in a new
+  tab)" inside your `<a>` when it starts, and React treats the changed text as a mismatch: it
+  replaces the server's HTML with a client render. To avoid it, render those `<gs-link>` elements
+  only in the browser.
+
 ## Your editor
 
 - **VS Code:** add Gesso's HTML and CSS data to `.vscode/settings.json` for completion and

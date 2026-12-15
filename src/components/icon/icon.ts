@@ -1,7 +1,8 @@
 import { LitElement, html, nothing } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import type { PropertyValues, TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { MIRRORED_ICONS, iconTemplate, isIconName } from '../../internal/icons.js';
 import type { GsIconName } from '../../internal/icons.js';
 import { styles } from './icon.styles.js';

@@ -1,4 +1,4 @@
-import { customElement } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { GsDialogBase } from '../dialog/dialog-base.js';
 
 /**

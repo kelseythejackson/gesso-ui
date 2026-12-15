@@ -1,6 +1,7 @@
 import { html, nothing } from 'lit';
 import type { CSSResultGroup, PropertyValues } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { live } from 'lit/directives/live.js';
 import { actAfterClick } from '../../internal/activation.js';
 import { scrollOptionIntoView } from '../../internal/listbox-model.js';

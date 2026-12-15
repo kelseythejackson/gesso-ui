@@ -1,5 +1,6 @@
 import { LitElement, html } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { itemStyles } from './command-palette.styles.js';
 
 /** Collapses whitespace, as an accessible name is read. */

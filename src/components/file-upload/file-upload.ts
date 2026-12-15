@@ -1,6 +1,7 @@
 import { LitElement, html, nothing, svg, type ComplexAttributeConverter } from 'lit';
 import type { PropertyValues } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { actAfterClick, forwardHostClick } from '../../internal/activation.js';
 import { ariaTarget } from '../../internal/describedby-controller.js';

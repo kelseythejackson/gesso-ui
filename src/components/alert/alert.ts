@@ -1,6 +1,7 @@
 import { LitElement, html } from 'lit';
 import type { PropertyValues } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { styles } from './alert.styles.js';
 import { resolveVariant, variantConverter } from '../../internal/variant.js';
 import { LiveRevealController } from '../../internal/live-reveal.js';

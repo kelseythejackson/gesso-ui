@@ -1,6 +1,7 @@
 import { LitElement, html, nothing, svg } from 'lit';
 import type { PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { menuItemStyles } from './menu-button.styles.js';
 
 /** An item's kind, which decides its role: `menuitem`, `menuitemcheckbox`, or `menuitemradio`. */

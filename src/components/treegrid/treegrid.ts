@@ -1,5 +1,6 @@
 import { LitElement, html } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { pageIndex } from '../../internal/listbox-model.js';
 import { isToolbarItem, toolbarItem } from '../../internal/toolbar-item.js';
 import type { ToolbarItemHandle } from '../../internal/toolbar-item.js';

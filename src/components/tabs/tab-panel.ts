@@ -1,5 +1,5 @@
 import { LitElement, html } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { tabPanelStyles } from './tabs.styles.js';
 
 /** Sets the host's role (a module function, CLAUDE.md section 5, docs tooling). */

@@ -1,5 +1,6 @@
 import { LitElement, html, nothing, type ComplexAttributeConverter } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { FormAssociatedMixin } from '../../internal/form-associated.js';
 import { resetForm, submitForm } from '../../internal/form-actions.js';
 import { ariaTarget } from '../../internal/describedby-controller.js';

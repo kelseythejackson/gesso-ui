@@ -1,5 +1,6 @@
 import { LitElement, html, nothing } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { LocalizeController } from '../../internal/localize.js';
 import { breadcrumbStyles } from './breadcrumb.styles.js';
 import { GsBreadcrumbItem, setImpliedCurrent } from './breadcrumb-item.js';
