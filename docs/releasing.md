@@ -32,6 +32,52 @@ the lockfile's version, `CHANGELOG.md`, and the changesets, and the release stil
 an administrator, or give the version job a GitHub App token (`actions/create-github-app-token`,
 passed to the version step's `github-token`) so its pull request runs CI.
 
+## Breaking changes
+
+CI compares the package's public API with the version on npm (`npm run check:api`,
+`scripts/check-api.mjs`), so a breaking change can't be released as a minor or a patch by
+mistake. It reads the same files a user installs, from both packages:
+
+- the `exports` subpaths and their conditions, and the CDN files (not the hashed chunks);
+- each element in `custom-elements.json`: its attributes and their defaults, events, slots, parts,
+  and CSS custom properties;
+- the TypeScript declarations: the names each entry point exports, the values of literal unions
+  (`GsButtonVariant`), the properties of exported interfaces (event details), and each element's
+  public properties and methods (not lifecycle methods such as `render`);
+- the tokens in `tokens.css` and the utility classes.
+
+**Breaking** is anything removed or renamed, a value dropped from a union, or an attribute's
+default changed (CLAUDE.md section 6, "Variants"). Each must be covered by a changeset marked
+breaking that names the element it affects (`<gs-button>`), as the changelog wants anyway:
+
+- while the version is `0.x`: bump `minor`, and text starting `**Breaking:**`;
+- from `1.0.0`: bump `major`.
+
+A change that belongs to no element (a token, a utility class, an entry point) needs any breaking
+changeset. Once the "Version packages" pull request turns the changesets into `CHANGELOG.md`
+entries, those entries count instead, until that version is on npm. The check also lists other type
+changes for review without failing, and notes when the API grew but every changeset is a patch.
+
+When the check flags something that isn't a breaking change (a default whose text was rewritten
+without changing its value), accept it for the published version it differs from, in
+`.changeset/api-accepted.json`, with the line the check printed:
+
+```json
+[
+  {
+    "version": "0.1.0",
+    "change": "<gs-button> attribute \"variant\"",
+    "reason": "Same default, now a constant."
+  }
+]
+```
+
+An entry stops applying once a newer version is published, so the file can be emptied then. Before
+the first publish there is nothing to compare, and the check passes. To compare with another
+version or a local build: `node scripts/check-api.mjs --base gesso-ui@0.1.0` (an npm spec, a
+`.tgz`, or a package folder; `--current` takes the same, and defaults to the working tree, built
+with `npm run build:cdn` and `npm run build:types`).
+
 ## One-time setup
 
 Do these once, in this order. Steps 1 and 2 are GitHub settings; steps 3 to 5 are for the first

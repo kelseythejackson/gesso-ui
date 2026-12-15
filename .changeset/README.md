@@ -8,7 +8,10 @@ npx changeset
 ```
 
 Pick the bump (patch, minor, major) and describe the change for the changelog. Breaking
-changes to public API, parts, or tokens need a changeset (CLAUDE.md section 8).
+changes to public API, parts, or tokens need a changeset (CLAUDE.md section 8): while the version
+is 0.x, bump `minor` and start the text `**Breaking:**`; from 1.0, bump `major`. Name every element
+the break affects. CI checks this against the version on npm (`npm run check:api`,
+`docs/releasing.md`, "Breaking changes").
 
 Name each element the change affects as `<gs-name>` (or `gs-name` in code): the docs
 site files the change under every component it names, in that component's History and with links
