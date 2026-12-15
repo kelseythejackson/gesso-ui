@@ -16,5 +16,6 @@ on the docs site's Changelog page (`site/scripts/changelog.mjs`). A change that 
 appears only on the changelog page. When a release note covers several components, give each its
 own bullet naming its element; a component's History shows the bullet that names it.
 
-`npx changeset status` shows the pending release. Versioning and publishing happen in a
-separate release step; do not run `changeset publish` locally.
+`npx changeset status` shows the pending release. Versioning and publishing happen in GitHub
+Actions (`.github/workflows/release.yml`, `docs/releasing.md`): merging the "Version packages"
+pull request releases. Do not run `changeset version` or `changeset publish` locally.

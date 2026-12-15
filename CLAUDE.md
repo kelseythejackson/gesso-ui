@@ -126,6 +126,9 @@ root (`python3 -m http.server 8000`) and open `http://localhost:8000/demos/`: th
 - `npm run check:package`: after `build:cdn` and `build:types`, pack the tarball and check it: publint,
   arethetypeswrong (ESM), its contents, and an empty project that imports, type-checks, and bundles
   it (`scripts/check-package.mjs`).
+- `npm run version-packages`: what the release workflow runs to make the "Version packages" pull
+  request (`changeset version`, the lockfile's version, `CHANGELOG.md` formatted); not run by hand.
+  Releasing: `docs/releasing.md`.
 - `npm run ci:local`: CI's steps in CI's Linux browsers (the Playwright Docker image for the
   installed Playwright; Docker must be running), on the working tree as it is, before a push
   (`scripts/ci-local.mjs`). `--repeat 3` runs the tests three times, `--tests-only` skips the
