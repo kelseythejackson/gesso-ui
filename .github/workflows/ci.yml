@@ -1,11 +1,11 @@
 # CI for Gesso (GitHub Actions, docs/decisions.md decision 8b).
-# Runs on every pull request and on pushes to main. No secrets and no publish step.
+# Runs on every pull request. On main it runs inside the Release workflow (release.yml calls it
+# first, so the commit that passes is the one released). No secrets and no publish step.
 name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
 
 permissions:
   contents: read
