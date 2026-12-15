@@ -15,9 +15,6 @@ npm install gesso-ui
 
 Gesso's only runtime dependency is Lit, which npm installs with it.
 
-Gesso isn't on npm yet. Until it is, build it from this repository: `npm install`, then
-`npm run build:cdn`.
-
 ## Use in plain HTML
 
 No build step and no import map: `dist/cdn/` has the components bundled with Lit. Load the tokens
@@ -60,7 +57,7 @@ Components still work without the tokens, but have no default styling.
 
 ## Use from a CDN
 
-Once Gesso is published to npm, the same files come from any npm CDN. Pin a version:
+The same files come from any npm CDN, with nothing to install. Pin a version:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gesso-ui@0.1.0/dist/cdn/tokens.css" />
