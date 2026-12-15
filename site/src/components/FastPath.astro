@@ -4,13 +4,14 @@
  * stretched-link recipe from the Card docs. Each card has one link (its heading), following the
  * Card docs' own advice: no second button to the same place.
  */
+import { withBase } from '../lib/base.mjs';
 import Illustration from './Illustration.astro';
 ---
 
 <ul class="docs-fastpath not-content" role="list">
   <li class="docs-fastpath__main">
     <gs-card class="docs-linked-card">
-      <h3 slot="heading"><a href="/get-started/">Get started</a></h3>
+      <h3 slot="heading"><a href={withBase('/get-started/')}>Get started</a></h3>
       <div slot="media" class="docs-card-art docs-card-art--row">
         <Illustration name="switch" />
         <Illustration name="checkbox" />
@@ -27,19 +28,19 @@ import Illustration from './Illustration.astro';
   </li>
   <li>
     <gs-card class="docs-linked-card">
-      <h3 slot="heading"><a href="/theming/guide/">Theming</a></h3>
+      <h3 slot="heading"><a href={withBase('/theming/guide/')}>Theming</a></h3>
       <div slot="media" class="docs-card-art"><Illustration name="theming" /></div>
       <p>Tokens for color, corners, and motion; the dark theme with one attribute.</p>
     </gs-card>
   </li>
   <li>
     <gs-card class="docs-linked-card">
-      <h3 slot="heading"><a href="/accessibility/">Accessibility</a></h3>
+      <h3 slot="heading"><a href={withBase('/accessibility/')}>Accessibility</a></h3>
       <div slot="media" class="docs-card-art"><Illustration name="accessibility" /></div>
       <p>
         What every component promises. See every key in the{' '}
-        <a href="/accessibility/keyboard/">keyboard map</a>, and testing status in{' '}
-        <a href="/accessibility/screen-readers/">screen reader support</a>.
+        <a href={withBase('/accessibility/keyboard/')}>keyboard map</a>, and testing status in{' '}
+        <a href={withBase('/accessibility/screen-readers/')}>screen reader support</a>.
       </p>
     </gs-card>
   </li>

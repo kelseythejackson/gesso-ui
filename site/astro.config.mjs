@@ -7,6 +7,8 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { components, groups, planned, subgroups } from './src/data/components.mjs';
 import { guides } from './src/data/guides.mjs';
+import { base } from './src/lib/base.mjs';
+import rehypeBase from './src/lib/rehype-base.mjs';
 
 // Components grouped by job (site/src/data/components.mjs), then the planned list. A group with
 // sub-headings (Form controls) holds one nested group per sub-heading.
@@ -25,6 +27,11 @@ const componentGroups = groups.map((label) => {
 });
 
 export default defineConfig({
+  // GitHub Pages project URL (.github/workflows/docs.yml). Root-relative links in the site's
+  // sources are put under `base` by withBase() and rehypeBase (src/lib/base.mjs).
+  site: 'https://kelseythejackson.github.io',
+  base,
+  markdown: { rehypePlugins: [rehypeBase] },
   integrations: [
     starlight({
       title: 'Gesso',

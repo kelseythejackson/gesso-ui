@@ -8,6 +8,7 @@
  * Starlight's title. The h1 keeps Starlight's id, so the "Overview" link in the table of
  * contents still lands on it.
  */
+import { withBase } from '../lib/base.mjs';
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import { components } from '../data/components.mjs';
 import pageMeta from '../data/generated/page-meta.json';
@@ -45,7 +46,7 @@ const moduleStatus = (moduleMeta as Record<string, { status: string }>)[entry.id
       <p class="docs-page-header__meta">
         <code class="docs-page-header__tag">&lt;{meta.tag ?? `gs-${meta.name}`}&gt;</code>
         {status && (
-          <a class="docs-status" href={`/get-started/#component-status`}>
+          <a class="docs-status" href={withBase(`/get-started/#component-status`)}>
             <span class="gs-visually-hidden">Status: </span>
             <gs-badge variant={statusTones[status]}>{statusLabels[status]}</gs-badge>
           </a>
@@ -64,7 +65,7 @@ const moduleStatus = (moduleMeta as Record<string, { status: string }>)[entry.id
     <>
       <Default />
       <p class="docs-page-header__meta">
-        <a class="docs-status" href={`/get-started/#component-status`}>
+        <a class="docs-status" href={withBase(`/get-started/#component-status`)}>
           <span class="gs-visually-hidden">Status: </span>
           <gs-badge variant={statusTones[moduleStatus]}>{statusLabels[moduleStatus]}</gs-badge>
         </a>

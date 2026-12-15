@@ -1,5 +1,6 @@
 ---
 /** Every key every component responds to, one table per component. */
+import { withBase } from '../lib/base.mjs';
 import { ordered } from '../data/components.mjs';
 
 ---
@@ -8,7 +9,7 @@ import { ordered } from '../data/components.mjs';
   ordered.map((c) => (
     <section class="gs-keymap" aria-labelledby={`keys-${c.name}`}>
       <h2 id={`keys-${c.name}`}>
-        <a href={`/components/${c.name}/`}>{c.title}</a>
+        <a href={withBase(`/components/${c.name}/`)}>{c.title}</a>
       </h2>
       {c.keys.length === 0 ? (
         <p>{c.noKeys ?? 'No keys of its own.'}</p>

@@ -9,6 +9,8 @@
  * `data-gs-theme` (set in Head.astro), so component contrast is the verified light or dark
  * contrast from tokens.css.
  */
+import { rebaseHtml } from '../lib/base.mjs';
+
 interface Props {
   /** Example id from the `<!-- example: id -->` comment in <name>.docs.md. */
   name: string;
@@ -19,6 +21,9 @@ interface Props {
 }
 
 const { name, code, layout } = Astro.props;
+// The live canvas runs on this site, so its root-relative links go under the site's base; the
+// code shown and copied keeps them as written.
+const live = rebaseHtml(code);
 ---
 
 <div class="gs-example" data-example={name}>
@@ -26,7 +31,7 @@ const { name, code, layout } = Astro.props;
     class:list={['gs-example__canvas', 'not-content', layout && `gs-example__canvas--${layout}`]}
     role="group"
     aria-label="Live example"
-    set:html={code}
+    set:html={live}
   />
   <div class="gs-example__bar">
     <slot />

@@ -6,6 +6,7 @@
  * <gs-table> is the scroll container when the table is wider than the page: unlike a plain
  * `overflow: auto` box, it is a Tab stop in Safari too, named by the caption, while it scrolls.
  */
+import { withBase } from '../lib/base.mjs';
 import { ordered } from '../data/components.mjs';
 import results from '../data/generated/screen-readers.json';
 
@@ -30,7 +31,7 @@ const pairings = [
         ordered.map((c) => (
           <tr>
             <th scope="row">
-              <a href={`/components/${c.name}/#screen-readers`}>{c.title}</a>
+              <a href={withBase(`/components/${c.name}/#screen-readers`)}>{c.title}</a>
             </th>
             {pairings.map(([key]) => {
               const r = (results as Record<string, Record<string, { status: string; recorded?: number }>>)[c.name]?.[key];

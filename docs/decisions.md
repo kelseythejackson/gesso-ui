@@ -12,7 +12,7 @@ until both are reconciled.
 | 4 | Distribution | One `gesso-ui` package; per-component entry points via the `exports` map; importing a component auto-registers its element | One import is enough in plain HTML, with no extra define step for users. |
 | 5 | Versioning | Semver, managed with Changesets | Changeset files per PR produce the changelog entries required by CLAUDE.md section 8. |
 | 6 | Design tokens | Placeholder values in `src/tokens/tokens.css` across all three tiers | No token source exists yet; components use the token names now and values get replaced later. |
-| 7 | Docs site | Astro Starlight, hosted on Netlify | Markdown-first docs with search built in work well with `<name>.docs.md`, and Netlify gives a preview deploy for every PR to support review. |
+| 7 | Docs site | Astro Starlight, hosted on GitHub Pages (amended 2026-12-15; was Netlify) | Markdown-first docs with search built in work well with `<name>.docs.md`. Pages deploys from the same GitHub Actions as CI and release, with no other account; it has no preview deploys, so pull requests build the site and check its links instead (`.github/workflows/docs.yml`). |
 | 8a | License | MIT | Short, permissive, and the norm for web component libraries. |
 | 8b | CI provider | GitHub Actions | Runs the Playwright matrix (Chromium, Firefox, WebKit), lint and type-check, and has a ready-made Changesets release action. |
 
@@ -25,5 +25,7 @@ until both are reconciled.
   variables use their own names (`color/field-bg`, `size/control`, …) and include component-level
   values (raised-key shadows, segmented tabs, 40px controls) that `tokens.css` doesn't hold, so
   `tokens.css` remains the source of truth for the global and semantic tiers.
-- Since the docs host (Netlify) is separate from CI (GitHub Actions), set up the Netlify site and PR previews.
+- ~~Since the docs host (Netlify) is separate from CI (GitHub Actions), set up the Netlify site and PR previews.~~
+  Replaced 2026-12-15: the site is on GitHub Pages at a project URL,
+  https://kelseythejackson.github.io/gesso-ui/, deployed by `.github/workflows/docs.yml` (decision 7).
 - ~~Add the `LICENSE` file (MIT) when the repo is scaffolded.~~ Added 2026-12-01.

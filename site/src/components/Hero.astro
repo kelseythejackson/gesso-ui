@@ -7,6 +7,8 @@
  * The search trigger is a button, not a text field: it opens the same search dialog as the
  * header (and ⌘K / Ctrl+K), so there is one search, with one set of keyboard behavior.
  */
+import { withBase } from '../lib/base.mjs';
+
 const { title, tagline, actions = [] } = Astro.locals.starlightRoute.entry.data.hero ?? {};
 ---
 
@@ -28,7 +30,7 @@ const { title, tagline, actions = [] } = Astro.locals.starlightRoute.entry.data.
         <ul class="docs-hero__tasks" aria-label="Common tasks">
           {actions.map((a) => (
             <li>
-              <a href={a.link}>{a.text}</a>
+              <a href={withBase(a.link)}>{a.text}</a>
             </li>
           ))}
         </ul>

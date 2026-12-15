@@ -11,6 +11,7 @@
  * components.mjs. Every filter that is checked must match; checked statuses match any of them.
  * The cards all render without JavaScript; the filters do nothing until the script runs.
  */
+import { withBase } from '../lib/base.mjs';
 import { ordered, planned } from '../data/components.mjs';
 import pageMeta from '../data/generated/page-meta.json';
 import Illustration from './Illustration.astro';
@@ -64,7 +65,7 @@ const statuses = Object.keys(statusLabels).filter((s) =>
       >
         <gs-card class="docs-linked-card">
           <h3 slot="heading">
-            <a href={`/components/${c.name}/`}>{c.title}</a>
+            <a href={withBase(`/components/${c.name}/`)}>{c.title}</a>
           </h3>
           <div slot="media" class="docs-card-art">
             <Illustration name={c.name} />
@@ -79,7 +80,7 @@ const statuses = Object.keys(statusLabels).filter((s) =>
       <li data-planned>
         <gs-card class="docs-linked-card docs-planned-card">
           <h3 slot="heading">
-            <a href="/components/planned/">{planned.length} more planned</a>
+            <a href={withBase('/components/planned/')}>{planned.length} more planned</a>
           </h3>
           <div slot="media" class="docs-card-art">
             <Illustration name="planned" />
