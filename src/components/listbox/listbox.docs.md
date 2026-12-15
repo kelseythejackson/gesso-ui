@@ -76,6 +76,10 @@ options in the default slot. Each option's text is its label; its `value` attrib
 form submits (without one, the text is the value). The `selected` attribute marks the default
 selection, as on a native `<option>`.
 
+Setting `value` before the options exist works too, as some frameworks do when they render the
+options after the listbox: the option with that value is selected when it's added, unless the user
+or your code chooses another one first. A native `<select>` forgets such a value.
+
 ### Listbox, Select, or native?
 
 - **One choice, list closed until needed:** use [Select](/components/select/) (or a native

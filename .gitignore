@@ -13,3 +13,6 @@ site/src/content/docs/utilities/
 site/src/data/generated/
 # Local assistant skill (kept out of the repository).
 .claude/skills/component-spec-audit/
+# Framework suite: the bundled apps and React 18's own install (framework-tests/README.md).
+framework-tests/.build/
+framework-tests/react-18/node_modules/

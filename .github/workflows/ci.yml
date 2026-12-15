@@ -79,6 +79,15 @@ jobs:
       - name: Check framework typings
         run: npm run check:types
 
+      # Gesso inside each framework at run time: the same suite against a small app per framework
+      # (plain HTML, React 19 and 18, Preact, Vue, Svelte, Solid, Angular), in all three engines
+      # (framework-tests/README.md). dist/ is already built.
+      - name: Build framework apps
+        run: npm run build:framework-tests
+
+      - name: Test in frameworks (Chromium, Firefox, WebKit)
+        run: npx wtr --config web-test-runner.frameworks.config.js
+
       # The tarball a user installs: publint, arethetypeswrong, its contents, and a consumer
       # project that imports, type-checks, and bundles it (scripts/check-package.mjs).
       - name: Check package

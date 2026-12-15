@@ -69,7 +69,7 @@ const READ_ONLY_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', 
  * @attr {string} hint - The hint as plain text; the `hint` slot wins over it, for markup. Describes the select.
  * @attr {string} error - An author's error message: shown under the select, read with it; the form won't submit while it is set.
  * @attr {boolean} readonly - The user can't change the select; it stays focusable and submitted, and isn't validated.
- * @prop {string} value - The value of the selected option, or `''`. Setting it selects the first option with that value; a value no option has selects nothing.
+ * @prop {string} value - The value of the selected option, or `''`. Setting it selects the first option with that value; a value no option has selects nothing for now, and the option is selected when one with that value is added, unless the user or code chooses another first.
  * @prop {boolean} open - Whether the list is shown. Reflects. Stays `false` while disabled.
  * @prop {boolean} disabled - Disables the select: removes it from the tab order, blocks opening, and leaves it out of the form data and validation.
  * @prop {boolean} required - An option other than the placeholder must be selected for the form to submit.
@@ -173,18 +173,42 @@ export class GsSelect extends ReadOnlyMixin(
     this.addEventListener(OPTION_CHANGE_EVENT, this.handleOptionChange as EventListener);
   }
 
+  /**
+   * A value set when no option had it, kept until an option with it arrives (spec, amendment
+   * V1): frameworks such as Svelte and Angular set `value` before they render the options.
+   * `null` when nothing is kept.
+   */
+  private keptValue: string | null = null;
+
   /** The value of the selected option, or `''` when none is selected (native `select.value`). */
   get value(): string {
     return this.options[this.selectedIndex]?.value ?? '';
   }
   set value(value: string) {
     // Native setter: deselect all, then select the first option with that value, if any. The
-    // selectedness setting algorithm does not run, so no match leaves nothing selected.
+    // selectedness setting algorithm does not run, so no match leaves nothing selected. Unlike
+    // native, no match also keeps the value for an option added later (amendment V1).
+    const wanted = String(value);
     const options = this.options;
     for (const option of options) optionInternals.setSelectedness(option, false);
-    const match = options.find((o) => o.value === String(value));
+    const match = options.find((o) => o.value === wanted);
     if (match) match.selected = true;
+    this.keptValue = match ? null : wanted;
     this.requestUpdate();
+  }
+
+  /**
+   * Selects the option with the kept value, if one has arrived, and forgets the value. Returns
+   * whether it did.
+   */
+  private applyKeptValue(): boolean {
+    if (this.keptValue === null) return false;
+    const options = this.options;
+    const match = options.find((o) => o.value === this.keptValue);
+    if (!match) return false;
+    for (const option of options) optionInternals.setSelectedness(option, option === match);
+    this.keptValue = null;
+    return true;
   }
 
   /** The options, in tree order. */
@@ -225,6 +249,7 @@ export class GsSelect extends ReadOnlyMixin(
    * only the last selected option; if none is selected, select the first enabled option.
    */
   private resetSelectedness(): void {
+    if (this.applyKeptValue()) return;
     const options = this.options;
     const selected = options.filter((o) => o.selected);
     if (selected.length > 1) {
@@ -251,6 +276,8 @@ export class GsSelect extends ReadOnlyMixin(
   private readonly handleOptionChange = (event: CustomEvent<OptionChangeDetail>): void => {
     const { option, selectedSet } = event.detail;
     if (selectedSet) {
+      // A choice made by the user or by code replaces a kept value.
+      this.keptValue = null;
       if (option.selected) {
         for (const other of this.options) {
           if (other !== option) optionInternals.setSelectedness(other, false);
@@ -258,6 +285,9 @@ export class GsSelect extends ReadOnlyMixin(
       } else {
         this.resetSelectedness();
       }
+    } else {
+      // An option's value or text changed: it may now have the kept value.
+      this.applyKeptValue();
     }
     this.requestUpdate();
   };
@@ -281,6 +311,7 @@ export class GsSelect extends ReadOnlyMixin(
   /** @internal Form reset: default selection, user validity cleared (native). */
   override formResetCallback(): void {
     this.userValidity = false;
+    this.keptValue = null;
     for (const option of this.options) optionInternals.resetToDefault(option);
     this.resetSelectedness();
     this.requestUpdate();

@@ -14,6 +14,8 @@ export default tseslint.config(
       'site/.astro/',
       'site/node_modules/',
       'type-tests/',
+      'framework-tests/.build/',
+      'framework-tests/react-18/node_modules/',
     ],
   },
 

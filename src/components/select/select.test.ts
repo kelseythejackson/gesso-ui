@@ -429,6 +429,106 @@ describe('gs-select', () => {
     });
   });
 
+  // A value set before its option exists is kept (amendment V1): Svelte and Angular set `value`
+  // before they render the options (framework-tests/).
+  describe('a value set before its option exists (amendment V1)', () => {
+    /** An empty select, as a framework creates it before its options. */
+    async function empty() {
+      const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
+      wrapper.innerHTML = '<gs-select name="size" label="Size"></gs-select>';
+      const el = wrapper.querySelector('gs-select')!;
+      await el.updateComplete;
+      return el;
+    }
+    /** Appends options one at a time, as a framework renders a list. */
+    function addOptions(el: GsSelect, ...values: string[]) {
+      for (const value of values) {
+        const option = document.createElement('gs-option');
+        option.value = value;
+        option.textContent = value.toUpperCase();
+        el.append(option);
+      }
+    }
+    const settle = async (el: GsSelect) => {
+      await wait(0);
+      await el.updateComplete;
+    };
+
+    it('selects the option when it arrives, after the options before it', async () => {
+      const el = await empty();
+      let events = 0;
+      el.addEventListener('input', () => events++);
+      el.addEventListener('change', () => events++);
+      el.value = 'm';
+      await expect(el.value, 'nothing to select yet').to.equal('');
+      addOptions(el, 's', 'm', 'l');
+      await settle(el);
+      await expect(el.value).to.equal('m');
+      await expect(part(el, 'value').textContent).to.equal('M');
+      await expect(new FormData(wrapperForm(el)).get('size')).to.equal('m');
+      await expect(events, 'no events for a code change').to.equal(0);
+    });
+
+    it('shows the first option until a later one has the value', async () => {
+      const el = await empty();
+      el.value = 'l';
+      addOptions(el, 's');
+      await settle(el);
+      await expect(el.value, 'the usual rule meanwhile').to.equal('s');
+      addOptions(el, 'm', 'l');
+      await settle(el);
+      await expect(el.value).to.equal('l');
+    });
+
+    it('selects an option whose value changes to the kept value', async () => {
+      const el = await fruits();
+      el.value = 'kiwi';
+      await expect(el.value).to.equal('');
+      el.querySelector<GsOption>('gs-option[value="apple"]')!.value = 'kiwi';
+      await settle(el);
+      await expect(el.value).to.equal('kiwi');
+    });
+
+    it('is forgotten once the user chooses', async () => {
+      const el = await empty();
+      el.value = 'xl';
+      addOptions(el, 's', 'm');
+      await settle(el);
+      await press(el, 'ArrowDown', 'ArrowDown', 'Enter');
+      await expect(el.value).to.equal('m');
+      addOptions(el, 'xl');
+      await settle(el);
+      await expect(el.value, 'the user choice stays').to.equal('m');
+    });
+
+    it('is forgotten when code sets value or an option, or the form resets', async () => {
+      for (const replace of [
+        (el: GsSelect) => (el.value = 's'),
+        (el: GsSelect) => (el.querySelector<GsOption>('gs-option[value="m"]')!.selected = true),
+        (el: GsSelect) => wrapperForm(el).reset(),
+      ]) {
+        const el = await empty();
+        el.value = 'xl';
+        addOptions(el, 's', 'm');
+        await settle(el);
+        replace(el);
+        const before = el.value;
+        addOptions(el, 'xl');
+        await settle(el);
+        await expect(el.value, replace.toString()).to.equal(before);
+      }
+    });
+
+    /** Wraps the select in a form (once) and returns it. */
+    function wrapperForm(el: GsSelect): HTMLFormElement {
+      if (el.parentElement instanceof HTMLFormElement) return el.parentElement;
+      const form = document.createElement('form');
+      el.before(form);
+      form.append(el);
+      return form;
+    }
+  });
+
   // One test per row of the spec's keyboard tables, with real key events.
   describe('keyboard table: closed', () => {
     it('Tab: the select is one stop, like a native select in the same engine; the list and options are not', async () => {

@@ -30,13 +30,13 @@ import 'gesso-ui/select';
   (`hide-label`, `new-tab-label`) also work.
 - **Events:** `on` followed by the event's name exactly as written: `ongs-open`,
   `ongs-select`. React 19 adds a listener for that name. For the native-shaped `input` and
-  `change` events Gesso's form controls send, use the lower-case `oninput` and `onchange`: React's
-  own `onChange` and `onInput` are its synthetic events, which don't listen to custom elements.
+  `change` events Gesso's form controls send, React's own `onInput` and `onChange` work, as on a
+  native field, and so do the lower-case `oninput` and `onchange`, which add a listener directly.
 - **Types** check every attribute's value and every event's `detail`; `<gs-tree
 selection="several">` and `event.detail.nope` are errors.
-- **React 18** sets every prop as an attribute and can't listen for custom events from JSX. Use a
-  `ref` and `addEventListener`, or wrap the elements with
-  [`@lit/react`](https://lit.dev/docs/frameworks/react/).
+- **React 18** sets every prop as an attribute and can't listen for custom events from JSX. Give
+  the element a `ref`, then set its properties and add its listeners in an effect, or wrap the
+  elements with [`@lit/react`](https://lit.dev/docs/frameworks/react/).
 
 ## Preact
 
@@ -88,7 +88,11 @@ import type {} from 'gesso-ui/vue';
 ```
 
 - **Events:** `@` + the event's name (`@gs-open`); Vue listens for it as written.
-- **Properties:** `:hide-label="true"` binds a property where the element has one.
+- **Properties:** Vue sets a binding as a property when its name, as written, is one of the
+  element's properties, so write properties in camelCase: `:hideLabel="true"`,
+  `:valueFormatter="format"`. A kebab-case binding (`:hide-label`) is set as an attribute instead,
+  and `false` becomes `hide-label="false"`, which still counts as set. In an in-DOM template, where
+  the browser lower-cases attribute names, add `.camel`: `:value-formatter.camel="format"`.
 - **`v-model`:** Vue's `v-model` targets native inputs; on a Gesso form control, bind `:value`
   and listen to `@input` instead.
 - **Types** need `vue-tsc` (or Volar in your editor); they check attribute values and event
