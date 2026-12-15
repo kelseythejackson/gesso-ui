@@ -27,6 +27,7 @@ import {
   subgroups,
 } from '../src/data/components.mjs';
 import { guides as choosingGuides } from '../src/data/guides.mjs';
+import { rebaseHtml } from '../src/lib/base.mjs';
 import { micromark } from 'micromark';
 import {
   addedIn,
@@ -570,8 +571,11 @@ function markdownHtml(markdown, inline = false) {
   return inline ? out.replace(/^<p>([\s\S]*)<\/p>$/, '$1') : out;
 }
 
-/** Raw HTML inside the generated MDX, through Astro's `set:html` (no JSX escaping needed). */
-const rawHtml = (html) => `<Fragment set:html={${JSON.stringify(html)}} />`;
+/**
+ * Raw HTML inside the generated MDX, through Astro's `set:html` (no JSX escaping needed). The
+ * Markdown plugin can't see into it, so its root-relative links are put under the site's base here.
+ */
+const rawHtml = (html) => `<Fragment set:html={${JSON.stringify(rebaseHtml(html))}} />`;
 
 /**
  * One change on the changelog page: the type's icon, the first sentence, links to the components

@@ -10,6 +10,7 @@
  * Search with its button hidden: its dialog and ⌘K / Ctrl+K still work, and the home page's
  * large search button (Hero.astro) opens it.
  */
+import { withBase } from '../lib/base.mjs';
 import Search from 'virtual:starlight/components/Search';
 import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
 import { currentSection, repository, sections } from '../data/nav.mjs';
@@ -19,7 +20,7 @@ const { hasSidebar } = Astro.locals.starlightRoute;
 ---
 
 <div class="docs-header">
-  <a class="docs-header__title" href="/">Gesso</a>
+  <a class="docs-header__title" href={withBase('/')}>Gesso</a>
   <gs-badge class="docs-header__badge">Docs</gs-badge>
   <nav class="docs-header__nav" aria-label="Sections">
     <ul>

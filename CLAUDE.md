@@ -110,7 +110,13 @@ root (`python3 -m http.server 8000`) and open `http://localhost:8000/demos/`: th
   config in `custom-elements-manifest.config.js`.
 - `npm run docs:dev`: regenerate the manifest and the generated site pages (`docs:sync`), then
   serve the Astro Starlight docs site in `site/` with live reload.
-- `npm run docs:build`: same generation steps, then build the static docs site to `site/dist/`.
+- `npm run docs:build`: same generation steps, then build the static docs site to `site/dist/` and
+  check that every root-relative link is under the site's base (`site/scripts/check-links.mjs`).
+  The site is published to GitHub Pages at https://kelseythejackson.github.io/gesso-ui/ by
+  `.github/workflows/docs.yml` on each push to `main` (built, not deployed, on pull requests), so
+  it is served under `/gesso-ui/`: links in `.astro` components use `withBase()`, and links in
+  Markdown are rebased by a rehype plugin (`site/src/lib/base.mjs`). In development, open
+  `http://localhost:4321/gesso-ui/`.
 - `npm run build:cdn`: build, then write the no-build files to `dist/cdn/` (`scripts/build-cdn.mjs`);
   `npm run check:cdn` loads them in Chromium, Firefox, and WebKit.
 - `npm run demos:index`: rewrite `demos/index.html`, the list of every `demos/*-example.html`

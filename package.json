@@ -7,7 +7,7 @@
     "type": "git",
     "url": "git+https://github.com/kelseythejackson/gesso-ui.git"
   },
-  "homepage": "https://github.com/kelseythejackson/gesso-ui#readme",
+  "homepage": "https://kelseythejackson.github.io/gesso-ui/",
   "bugs": {
     "url": "https://github.com/kelseythejackson/gesso-ui/issues"
   },
@@ -275,7 +275,7 @@
     "docs:manifest": "cem analyze --config custom-elements-manifest.config.js",
     "docs:sync": "node site/scripts/sync-content.mjs",
     "docs:dev": "npm run docs:manifest && npm run docs:sync && cd site && astro dev",
-    "docs:build": "npm run docs:manifest && npm run docs:sync && cd site && astro build",
+    "docs:build": "npm run docs:manifest && npm run docs:sync && cd site && astro build && node scripts/check-links.mjs",
     "prepack": "npm run docs:manifest && npm run build:cdn && npm run build:types",
     "changeset": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund && prettier --write CHANGELOG.md"

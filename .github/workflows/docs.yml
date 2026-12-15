@@ -1,0 +1,62 @@
+# Docs site (Astro Starlight in site/) on GitHub Pages, at the project URL
+# https://kelseythejackson.github.io/gesso-ui/ (site/src/lib/base.mjs).
+#
+# - Pull requests: build the site, which also checks that every root-relative link is under the
+#   site's base (site/scripts/check-links.mjs), so a link that would be a 404 on Pages fails here.
+# - Pushes to main, and the manual "Run workflow" button: build, then deploy to Pages.
+#
+# Pages must be set to deploy from GitHub Actions: Settings, Pages, Build and deployment,
+# Source: "GitHub Actions".
+name: Docs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Each job states its own permissions.
+permissions: {}
+
+# One deployment at a time; a newer push to main replaces a deployment still waiting, and a
+# newer push to a pull request cancels its older build.
+concurrency:
+  group: docs-${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build docs site
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Manifest, generated pages, the Astro build, and the link check.
+      - run: npm run docs:build
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site/dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

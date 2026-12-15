@@ -106,7 +106,7 @@ Importing a component module registers its element, so these modules are listed 
 ## Documentation
 
 The documentation site has usage, live examples, and the full API for every component:
-**<docs-url>** <!-- TODO: replace with the hosted docs URL once the Netlify site exists. -->
+**https://kelseythejackson.github.io/gesso-ui/**
 
 In the repository, the same site runs locally with `npm run docs:dev`, and the guides are in
 [`docs/`](docs/): [Theming](docs/guides/theming.md) and
