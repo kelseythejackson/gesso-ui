@@ -1,6 +1,6 @@
 ---
 title: Get started
-description: Install Gesso, load the tokens, and use the components in plain HTML or with a bundler.
+description: Install Gesso from npm or load it from a CDN, load the tokens, and use the components in plain HTML or with a bundler.
 ---
 
 Gesso is a library of web components built with [Lit](https://lit.dev). They are standard
@@ -8,22 +8,17 @@ custom elements, so they work in plain HTML and in any framework, with no wrappe
 
 ## Install
 
-Gesso is not published to npm yet. Until it is, build it from the repository:
-
 ```sh
-git clone <repository-url> gesso-ui
-cd gesso-ui
-npm install
-npm run build:cdn
+npm install gesso-ui
 ```
 
-`npm run build:cdn` writes the components to `dist/`, and the no-build files to `dist/cdn/`.
-Once Gesso is published, `npm install gesso-ui` will replace these steps.
+Gesso's only runtime dependency is Lit, which npm installs with it. To try Gesso without
+installing anything, load it from a CDN instead ([Use in plain HTML](#use-in-plain-html)).
 
 ## Load the tokens
 
 Every component reads its colors, spacing, corners, focus ring, and motion from CSS custom
-properties defined in `src/tokens/tokens.css`. Load that file on every page, or define the same
+properties defined in `gesso-ui/tokens.css`. Load that file on every page, or define the same
 tokens yourself. Without it the components still work, but have no colors, borders, or spacing.
 
 Gesso is light by default. For the dark theme, set `data-gs-theme="dark"` on `<html>` or on
@@ -32,11 +27,10 @@ any element, or `"system"` to follow the visitor's setting. See the
 
 ## Use in plain HTML
 
-`dist/cdn/` has the components bundled with Lit, so a page needs no import map and no build
-step. Load the tokens and one script.
-
-Save this page in the repository root as `example.html`. Every example in these docs can be
-pasted where the comment says.
+The package's `dist/cdn/` folder has the components bundled with Lit, so a page needs no import
+map and no build step: load the tokens and one script. The quickest way is from jsDelivr, with
+nothing to install. Save this page as `example.html` and open it in a browser. Every example in
+these docs can be pasted where the comment says.
 
 ```html
 <!doctype html>
@@ -44,11 +38,14 @@ pasted where the comment says.
   <head>
     <meta charset="utf-8" />
     <title>Gesso in plain HTML</title>
-    <link rel="stylesheet" href="/dist/cdn/tokens.css" />
-    <link rel="stylesheet" href="/dist/cdn/layout.css" />
-    <link rel="stylesheet" href="/dist/cdn/style.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gesso-ui@0.1.0/dist/cdn/tokens.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gesso-ui@0.1.0/dist/cdn/layout.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gesso-ui@0.1.0/dist/cdn/style.css" />
     <!-- Loads each element the first time it appears on the page: -->
-    <script type="module" src="/dist/cdn/autoloader.js"></script>
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/npm/gesso-ui@0.1.0/dist/cdn/autoloader.js"
+    ></script>
   </head>
   <body>
     <main>
@@ -60,13 +57,9 @@ pasted where the comment says.
 </html>
 ```
 
-Then serve the repository root and open the page:
-
-```sh
-python3 -m http.server 8000
-# open http://localhost:8000/example.html
-```
-
+- **Pin the version** in every URL, as above, so a new release can't change your page. Each
+  release is listed in the [changelog](/changelog/). Any npm CDN serves the same files
+  (`https://unpkg.com/gesso-ui@0.1.0/dist/cdn/autoloader.js`).
 - **`autoloader.js`** loads only the elements the page uses, including ones added later. It
   exports `ready`, a promise for the elements on the page when it loaded, and `discover(root)`,
   for elements in a shadow root you create.
@@ -74,18 +67,18 @@ python3 -m http.server 8000
   load everything at once.
 - `layout.css` and `style.css` are the [utility classes](/utilities/); the examples use them.
 
-## Use from a CDN
+### Host the files yourself
 
-Once Gesso is published to npm, the same files come from any npm CDN, with no download or
-server. Pin the version:
+To serve Gesso from your own site instead of a CDN, install it and copy
+`node_modules/gesso-ui/dist/cdn/` to your site, or point the same tags at it:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gesso-ui@0.1.0/dist/cdn/tokens.css" />
-<script
-  type="module"
-  src="https://cdn.jsdelivr.net/npm/gesso-ui@0.1.0/dist/cdn/autoloader.js"
-></script>
+<link rel="stylesheet" href="/node_modules/gesso-ui/dist/cdn/tokens.css" />
+<script type="module" src="/node_modules/gesso-ui/dist/cdn/autoloader.js"></script>
 ```
+
+Serve the folder with any static server (`npx http-server`, `python3 -m http.server`); browsers
+don't load module scripts from your own disk.
 
 ## Use with a bundler
 
@@ -102,7 +95,16 @@ Or import only what you use; each component has its own entry point:
 import 'gesso-ui/select'; // registers <gs-select> and <gs-option>
 ```
 
-Include `src/tokens/tokens.css` (or your own values for the same tokens) in your stylesheet.
+Include the tokens once in your CSS (or set your own values for the same tokens), and the utility
+classes if you use them:
+
+```css
+@import 'gesso-ui/tokens.css';
+@import 'gesso-ui/utilities/layout.css';
+@import 'gesso-ui/utilities/style.css';
+```
+
+Types are included: `import type { GsButton } from 'gesso-ui';`.
 
 Load Gesso once per page. If two copies load (the CDN files and a bundled copy, say), the first one
 defines the elements and the second logs a warning and defines nothing.

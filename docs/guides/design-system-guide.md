@@ -42,8 +42,7 @@ What you inherit by building on Gesso:
 npm install gesso-ui
 ```
 
-Gesso's only runtime dependency is Lit. If Gesso is not on npm yet when you read this, build
-it from the repository as described in [Get started](/get-started/).
+Gesso's only runtime dependency is Lit, which npm installs with it.
 
 ### Step 2: Create a design system package
 
