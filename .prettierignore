@@ -13,5 +13,9 @@ site/node_modules/
 site/src/content/docs/components/
 site/src/content/docs/changelog.mdx
 
-# Framework type fixtures: Prettier has no Svelte parser here; checked by npm run check:types.
+# Framework type fixtures and the framework suite's Svelte app: Prettier has no Svelte parser here;
+# checked by npm run check:types and compiled by npm run build:framework-tests.
 type-tests/**/*.svelte
+framework-tests/**/*.svelte
+framework-tests/.build/
+framework-tests/react-18/package-lock.json

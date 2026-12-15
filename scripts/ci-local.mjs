@@ -109,6 +109,11 @@ const steps = [
         step('Check CDN files', 'npm run check:cdn'),
         step('Build framework typings', 'npm run build:types'),
         step('Check framework typings', 'npm run check:types'),
+        step('Build framework apps', 'npm run build:framework-tests'),
+        step(
+          'Test in frameworks (Chromium, Firefox, WebKit)',
+          'npx wtr --config web-test-runner.frameworks.config.js',
+        ),
       ]),
 ];
 const inside = [

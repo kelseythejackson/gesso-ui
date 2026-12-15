@@ -356,6 +356,83 @@ describe('gs-listbox', () => {
     });
   });
 
+  // A value set before its option exists is kept (amendment V1, as Select's): Svelte and Angular
+  // set `value` before they render the options (framework-tests/).
+  describe('a value set before its option exists (amendment V1)', () => {
+    function addOptions(parent: Element, ...items: string[]) {
+      for (const value of items) {
+        const option = document.createElement('gs-option');
+        option.value = value;
+        option.textContent = value.toUpperCase();
+        parent.append(option);
+      }
+    }
+    const settle = async (el: GsListbox) => {
+      await new Promise((r) => setTimeout(r));
+      await el.updateComplete;
+    };
+
+    it('selects the option when it arrives, with no events', async () => {
+      const el = await listbox('<gs-listbox label="Size" name="size"></gs-listbox>');
+      let events = 0;
+      el.addEventListener('input', () => events++);
+      el.addEventListener('change', () => events++);
+      el.value = 'm';
+      await expect(el.value).to.equal('');
+      addOptions(el, 's', 'm', 'l');
+      await settle(el);
+      await expect(values(el.selectedOptions)).to.equal('m');
+      await expect(events).to.equal(0);
+    });
+
+    it('selects it when it arrives inside a group', async () => {
+      const el = await listbox(
+        '<gs-listbox label="Size"><gs-option-group label="Sizes"></gs-option-group></gs-listbox>',
+      );
+      el.value = 'l';
+      addOptions(el.querySelector('gs-option-group')!, 's', 'l');
+      await settle(el);
+      await expect(values(el.selectedOptions)).to.equal('l');
+    });
+
+    it('is forgotten when the user, code, or a form reset chooses', async () => {
+      const choices: ((el: GsListbox) => void | Promise<void>)[] = [
+        async (el) => {
+          // The user: focus the listbox, go to the first option, select it.
+          el.focus();
+          await sendKeys({ press: 'Home' });
+          await sendKeys({ press: ' ' });
+        },
+        (el) => void (el.value = 's'),
+        (el) => el.deselectAll(),
+        (el) => void (el.options[1].selected = true),
+      ];
+      for (const replace of choices) {
+        const el = await listbox('<gs-listbox label="Size"></gs-listbox>');
+        el.value = 'xl';
+        addOptions(el, 's', 'm');
+        await settle(el);
+        await replace(el);
+        await settle(el);
+        const before = values(el.selectedOptions);
+        addOptions(el, 'xl');
+        await settle(el);
+        await expect(values(el.selectedOptions), replace.toString()).to.equal(before);
+      }
+      const form = await fixture<HTMLFormElement>(html`<form></form>`);
+      form.innerHTML = '<gs-listbox label="Size" name="size"></gs-listbox>';
+      const el = form.querySelector('gs-listbox')!;
+      await el.updateComplete;
+      el.value = 'xl';
+      addOptions(el, 's');
+      await settle(el);
+      form.reset();
+      addOptions(el, 'xl');
+      await settle(el);
+      await expect(values(el.selectedOptions), 'after reset').to.equal('');
+    });
+  });
+
   describe('form (decision I)', () => {
     async function inForm(markup: string) {
       const form = await fixture<HTMLFormElement>(html`<form></form>`);

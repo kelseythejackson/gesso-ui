@@ -347,15 +347,15 @@ whose anchor is clipped by a scroll container.
 
 `gs-select`
 
-| Property                                                          | Attribute        | Type                  | Default                     | Reflects | Native equivalent           | Description                                                                                                                                                                             |
-| ----------------------------------------------------------------- | ---------------- | --------------------- | --------------------------- | -------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`                                                           | none             | `string`              | value of the default option | n/a      | `select.value`              | Live value. Setting it selects the first option with that value; a value that matches no option selects nothing and reads back as `''` (native). Decision D                             |
-| `open`                                                            | `open`           | `boolean`             | `false`                     | Yes      | none                        | Whether the listbox is shown. Open contract rule 1: settable, reflects, no events when set in code. Styled with `:host([open])`. While disabled it stays `false` (decision N, approved) |
-| `disabled`                                                        | `disabled`       | `boolean`             | `false`                     | Yes      | `select.disabled`           | From the shared mixin. Removes the select from the tab order and from form data and validation                                                                                          |
-| `required`                                                        | `required`       | `boolean`             | `false`                     | Yes      | `select.required`           | A non-placeholder option must be selected for the form to submit                                                                                                                        |
-| `name`                                                            | `name`           | `string`              | `''`                        | Yes      | `select.name`               | From the shared mixin. Form field name                                                                                                                                                  |
-| `label`                                                           | `label`          | `string \| undefined` | `undefined`                 | No       | none (maps to `aria-label`) | Accessible name when there is no visible label. Same meaning as on Button and Checkbox                                                                                                  |
-| `form`, `labels`, `validity`, `validationMessage`, `willValidate` | none (read-only) | as native             | n/a                         | n/a      | same names on `select`      | From the shared mixin                                                                                                                                                                   |
+| Property                                                          | Attribute        | Type                  | Default                     | Reflects | Native equivalent           | Description                                                                                                                                                                                                             |
+| ----------------------------------------------------------------- | ---------------- | --------------------- | --------------------------- | -------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`                                                           | none             | `string`              | value of the default option | n/a      | `select.value`              | Live value. Setting it selects the first option with that value; a value that matches no option selects nothing and reads back as `''` (native), and is kept until an option with it arrives (amendment V1). Decision D |
+| `open`                                                            | `open`           | `boolean`             | `false`                     | Yes      | none                        | Whether the listbox is shown. Open contract rule 1: settable, reflects, no events when set in code. Styled with `:host([open])`. While disabled it stays `false` (decision N, approved)                                 |
+| `disabled`                                                        | `disabled`       | `boolean`             | `false`                     | Yes      | `select.disabled`           | From the shared mixin. Removes the select from the tab order and from form data and validation                                                                                                                          |
+| `required`                                                        | `required`       | `boolean`             | `false`                     | Yes      | `select.required`           | A non-placeholder option must be selected for the form to submit                                                                                                                                                        |
+| `name`                                                            | `name`           | `string`              | `''`                        | Yes      | `select.name`               | From the shared mixin. Form field name                                                                                                                                                                                  |
+| `label`                                                           | `label`          | `string \| undefined` | `undefined`                 | No       | none (maps to `aria-label`) | Accessible name when there is no visible label. Same meaning as on Button and Checkbox                                                                                                                                  |
+| `form`, `labels`, `validity`, `validationMessage`, `willValidate` | none (read-only) | as native             | n/a                         | n/a      | same names on `select`      | From the shared mixin                                                                                                                                                                                                   |
 
 Methods: `checkValidity()`, `reportValidity()`, `setCustomValidity(message)` from the shared
 mixin; `show()`, `hide()`, and `toggle(force?)` from the open contract (rule 6: equal to setting
@@ -927,3 +927,27 @@ The active option is now a solid highlight in the action colors (`--gs-select-op
 dark, so it meets 3:1 and isn't shown by color alone. The bar at the inline-start edge is removed
 (requested by the maintainer), with `--gs-select-option-indicator-color` and `-width`, which were public tokens: a breaking change,
 recorded in the changelog. Forced colors are unchanged (Highlight / HighlightText).
+
+## Amendment V1 (2026-12-14): a value set before its option exists
+
+**Approved:** Kelsey Jackson, 2026-12-14, in chat ("Yes, fix both"), for Select and Listbox.
+
+**Why:** the framework suite (`framework-tests/`) found that Svelte 5 and Angular set `value` on
+the element before they render its options. Decision D's native setter selected nothing, so the
+value was lost and the first option was shown (`s` for `m`) in all three engines. Frameworks
+special-case a native `<select>` (they set its value after its options); they can't do that for a
+custom element. React, Preact, Vue, and Solid set it afterwards and were unaffected.
+
+**Rule:** setting `value` when no option has it still selects nothing at once, as natively, and
+now also keeps the value. When an option with it arrives (options added, in a group too, or an
+option's value or text changes), that option is selected, only it, with no events, and the value
+is forgotten. Until then the usual rules apply (Select shows the first enabled option). The kept
+value is forgotten when anything else chooses: the user, code setting `value` or an option's
+`selected` (or its `selected` attribute before it is dirty), `selectAll()` or `deselectAll()`
+(Listbox), a form reset, or a restored form state. Combobox needs nothing: it keeps its value as
+text.
+
+**Deviation from native:** a native `<select>` forgets the value. Listed here and in the docs.
+
+**Tests:** the components' "a value set before its option exists (amendment V1)" blocks, and the
+framework suite's Svelte and Angular runs, in Chromium, Firefox, and WebKit.

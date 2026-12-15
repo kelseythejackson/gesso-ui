@@ -87,7 +87,7 @@ const check = html`<span part="check" aria-hidden="true"
  * @attr {string} hint - The hint as plain text; the `hint` slot wins over it, for markup. Describes the listbox.
  * @attr {string} error - An author's error message: shown under the listbox, read with it; the form won't submit while it is set.
  * @attr {boolean} readonly - The user can't change the listbox's selection; it stays focusable and submitted, and isn't validated.
- * @prop {string} value - The value of the first selected option, or `''`. Setting it selects the first option with that value, and only it; a value no option has selects nothing.
+ * @prop {string} value - The value of the first selected option, or `''`. Setting it selects the first option with that value, and only it; a value no option has selects nothing for now, and the option is selected when one with that value is added, unless the user or code chooses another first.
  * @prop {GsOption[]} options - The options, in tree order (grouped ones included). Read-only.
  * @prop {GsOption[]} selectedOptions - The selected options, in tree order. Read-only.
  * @prop {boolean} multiple - Lets the user select several options.
@@ -202,22 +202,47 @@ export class GsListbox extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElem
     return this.options.filter((o) => o.selected);
   }
 
+  /**
+   * A value set when no option had it, kept until an option with it arrives (spec, amendment
+   * V1, as Select's): frameworks such as Svelte and Angular set `value` before they render the
+   * options. `null` when nothing is kept.
+   */
+  private keptValue: string | null = null;
+
   /** The first selected option's value, or `''` (native `select.value`). */
   get value(): string {
     return this.selectedOptions[0]?.value ?? '';
   }
   set value(value: string) {
     // Native setter: deselect all, then select the first option with that value, if any.
+    // Unlike native, no match also keeps the value for an option added later (amendment V1).
+    const wanted = String(value);
     const options = this.options;
     for (const option of options) optionInternals.setSelectedness(option, false);
-    const match = options.find((o) => o.value === String(value));
+    const match = options.find((o) => o.value === wanted);
     if (match) optionInternals.setSelectedness(match, true);
+    this.keptValue = match ? null : wanted;
     this.requestUpdate();
+  }
+
+  /**
+   * Selects only the option with the kept value, if one has arrived, and forgets the value.
+   * Returns whether it did.
+   */
+  private applyKeptValue(): boolean {
+    if (this.keptValue === null) return false;
+    const options = this.options;
+    const match = options.find((o) => o.value === this.keptValue);
+    if (!match) return false;
+    for (const option of options) optionInternals.setSelectedness(option, option === match);
+    this.keptValue = null;
+    return true;
   }
 
   /** Selects every enabled option (with `multiple`). No events. */
   selectAll(): void {
     if (!this.multiple) return;
+    this.keptValue = null;
     for (const option of this.options) {
       if (!optionDisabled(option)) optionInternals.setSelectedness(option, true);
     }
@@ -226,6 +251,7 @@ export class GsListbox extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElem
 
   /** Deselects every option. No events. */
   deselectAll(): void {
+    this.keptValue = null;
     for (const option of this.options) optionInternals.setSelectedness(option, false);
     this.requestUpdate();
   }
@@ -262,7 +288,7 @@ export class GsListbox extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElem
    * last selected option stays selected; none selected is allowed.
    */
   private resetSelectedness(): void {
-    if (this.multiple) return;
+    if (this.applyKeptValue() || this.multiple) return;
     const selected = this.selectedOptions;
     for (const option of selected.slice(0, -1)) optionInternals.setSelectedness(option, false);
   }
@@ -270,6 +296,9 @@ export class GsListbox extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElem
   /** An option changed: in single mode, selecting one deselects the others (native). */
   private readonly handleOptionChange = (event: CustomEvent<OptionChangeDetail>): void => {
     const { option, selectedSet } = event.detail;
+    // A choice made by code replaces a kept value; any other change may bring it.
+    if (selectedSet) this.keptValue = null;
+    else this.applyKeptValue();
     if (selectedSet && option.selected && !this.multiple) {
       for (const other of this.options) {
         if (other !== option) optionInternals.setSelectedness(other, false);
@@ -345,6 +374,7 @@ export class GsListbox extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElem
     this.userValidity = true;
     this.requestUpdate();
     if (this.options.map((o) => o.selected).join() === before) return;
+    this.keptValue = null;
     this.performUpdate();
     dispatchValueEvents(this);
   }
@@ -544,6 +574,7 @@ export class GsListbox extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElem
   /** @internal Form reset: default selection, user validity cleared (native). */
   override formResetCallback(): void {
     this.userValidity = false;
+    this.keptValue = null;
     for (const option of this.options) optionInternals.resetToDefault(option);
     this.resetSelectedness();
     this.requestUpdate();
@@ -559,6 +590,7 @@ export class GsListbox extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElem
           : [];
     const options = this.options;
     if (!values.some((v) => options.some((o) => o.value === v))) return;
+    this.keptValue = null;
     for (const option of options) optionInternals.setSelectedness(option, false);
     for (const value of this.multiple ? values : values.slice(0, 1)) {
       const match = options.find((o) => o.value === value);

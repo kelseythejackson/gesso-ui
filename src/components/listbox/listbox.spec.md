@@ -251,18 +251,18 @@ groups render in the listbox's shadow root (decision A).
 
 ### `<gs-listbox>` properties and attributes
 
-| Property                                                          | Attribute    | Type                      | Default       | Reflects | Native equivalent                     | Description                                                                                                    |
-| ----------------------------------------------------------------- | ------------ | ------------------------- | ------------- | -------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `multiple`                                                        | `multiple`   | `boolean`                 | `false`       | Yes      | `select.multiple`                     | Multiple selection (decisions B, C)                                                                            |
-| `activation`                                                      | `activation` | `'automatic' \| 'manual'` | `'automatic'` | Yes      | none                                  | Single mode: whether selection follows the active option (decision D)                                          |
-| `value`                                                           | none         | `string`                  | `''`          | n/a      | `select.value`                        | First selected option's value; setting it selects the first option with that value and only it, without events |
-| `name`                                                            | `name`       | `string`                  | `''`          | Yes      | `select.name`                         | Form field name                                                                                                |
-| `disabled`                                                        | `disabled`   | `boolean`                 | `false`       | Yes      | `select.disabled`                     | Not focusable, not submitted                                                                                   |
-| `required`                                                        | `required`   | `boolean`                 | `false`       | Yes      | `select.required`                     | At least one option must be selected                                                                           |
-| `label`                                                           | `label`      | `string`                  | none          | No       | none                                  | Visible label as plain text; the `label` slot wins (decision K)                                                |
-| `hideLabel`                                                       | `hide-label` | `boolean`                 | `false`       | Yes      | none                                  | Hides the label visually; it stays the accessible name                                                         |
-| `options`, `selectedOptions`                                      | none         | `GsOption[]`              | n/a           | n/a      | `select.options` / `.selectedOptions` | Read-only, in document order (groups included)                                                                 |
-| `form`, `labels`, `validity`, `validationMessage`, `willValidate` | none         | as native                 | n/a           | n/a      | same                                  | From the shared mixin                                                                                          |
+| Property                                                          | Attribute    | Type                      | Default       | Reflects | Native equivalent                     | Description                                                                                                                                                                    |
+| ----------------------------------------------------------------- | ------------ | ------------------------- | ------------- | -------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `multiple`                                                        | `multiple`   | `boolean`                 | `false`       | Yes      | `select.multiple`                     | Multiple selection (decisions B, C)                                                                                                                                            |
+| `activation`                                                      | `activation` | `'automatic' \| 'manual'` | `'automatic'` | Yes      | none                                  | Single mode: whether selection follows the active option (decision D)                                                                                                          |
+| `value`                                                           | none         | `string`                  | `''`          | n/a      | `select.value`                        | First selected option's value; setting it selects the first option with that value and only it, without events; a value no option has is kept until one arrives (amendment V1) |
+| `name`                                                            | `name`       | `string`                  | `''`          | Yes      | `select.name`                         | Form field name                                                                                                                                                                |
+| `disabled`                                                        | `disabled`   | `boolean`                 | `false`       | Yes      | `select.disabled`                     | Not focusable, not submitted                                                                                                                                                   |
+| `required`                                                        | `required`   | `boolean`                 | `false`       | Yes      | `select.required`                     | At least one option must be selected                                                                                                                                           |
+| `label`                                                           | `label`      | `string`                  | none          | No       | none                                  | Visible label as plain text; the `label` slot wins (decision K)                                                                                                                |
+| `hideLabel`                                                       | `hide-label` | `boolean`                 | `false`       | Yes      | none                                  | Hides the label visually; it stays the accessible name                                                                                                                         |
+| `options`, `selectedOptions`                                      | none         | `GsOption[]`              | n/a           | n/a      | `select.options` / `.selectedOptions` | Read-only, in document order (groups included)                                                                                                                                 |
+| `form`, `labels`, `validity`, `validationMessage`, `willValidate` | none         | as native                 | n/a           | n/a      | same                                  | From the shared mixin                                                                                                                                                          |
 
 Methods: `checkValidity()`, `reportValidity()`, `setCustomValidity()` (shared mixin);
 `selectAll()` and `deselectAll()` (multiple mode; no events). Setting an option's `selected` in
@@ -877,3 +877,27 @@ Versions tested: iOS \_\_\_, device \_\_\_
 | 200% zoom / reflow | Zoom to 200%, and separately narrow the window to 320 CSS px: options wrap, no sideways scroll on the page                                                            |        |      |         |                |              |
 
 Defects and workarounds: <list, or "none">
+
+## Amendment V1 (2026-12-14): a value set before its option exists
+
+**Approved:** Kelsey Jackson, 2026-12-14, in chat ("Yes, fix both"), for Select and Listbox.
+
+**Why:** the framework suite (`framework-tests/`) found that Svelte 5 and Angular set `value` on
+the element before they render its options. Decision D's native setter selected nothing, so the
+value was lost and the first option was shown (`s` for `m`) in all three engines. Frameworks
+special-case a native `<select>` (they set its value after its options); they can't do that for a
+custom element. React, Preact, Vue, and Solid set it afterwards and were unaffected.
+
+**Rule:** setting `value` when no option has it still selects nothing at once, as natively, and
+now also keeps the value. When an option with it arrives (options added, in a group too, or an
+option's value or text changes), that option is selected, only it, with no events, and the value
+is forgotten. Until then the usual rules apply (Select shows the first enabled option). The kept
+value is forgotten when anything else chooses: the user, code setting `value` or an option's
+`selected` (or its `selected` attribute before it is dirty), `selectAll()` or `deselectAll()`
+(Listbox), a form reset, or a restored form state. Combobox needs nothing: it keeps its value as
+text.
+
+**Deviation from native:** a native `<select>` forgets the value. Listed here and in the docs.
+
+**Tests:** the components' "a value set before its option exists (amendment V1)" blocks, and the
+framework suite's Svelte and Angular runs, in Chromium, Firefox, and WebKit.

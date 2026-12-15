@@ -16742,11 +16742,32 @@
             },
             {
               "kind": "field",
+              "name": "keptValue",
+              "type": {
+                "text": "string | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "A value set when no option had it, kept until an option with it arrives: frameworks such as Svelte and Angular set `value` before they render the\noptions. `null` when nothing is kept."
+            },
+            {
+              "kind": "field",
               "name": "value",
               "type": {
                 "text": "string"
               },
-              "description": "The value of the first selected option, or `''`. Setting it selects the first option with that value, and only it; a value no option has selects nothing."
+              "description": "The value of the first selected option, or `''`. Setting it selects the first option with that value, and only it; a value no option has selects nothing for now, and the option is selected when one with that value is added, unless the user or code chooses another first."
+            },
+            {
+              "kind": "method",
+              "name": "applyKeptValue",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Selects only the option with the kept value, if one has arrived, and forgets the value.\nReturns whether it did."
             },
             {
               "kind": "method",
@@ -25724,11 +25745,32 @@
             },
             {
               "kind": "field",
+              "name": "keptValue",
+              "type": {
+                "text": "string | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "A value set when no option had it, kept until an option with it arrives: frameworks such as Svelte and Angular set `value` before they render the options.\n`null` when nothing is kept."
+            },
+            {
+              "kind": "field",
               "name": "value",
               "type": {
                 "text": "string"
               },
-              "description": "The value of the selected option, or `''`. Setting it selects the first option with that value; a value no option has selects nothing."
+              "description": "The value of the selected option, or `''`. Setting it selects the first option with that value; a value no option has selects nothing for now, and the option is selected when one with that value is added, unless the user or code chooses another first."
+            },
+            {
+              "kind": "method",
+              "name": "applyKeptValue",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Selects the option with the kept value, if one has arrived, and forgets the value. Returns\nwhether it did."
             },
             {
               "kind": "field",

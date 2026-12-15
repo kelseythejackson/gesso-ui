@@ -176,3 +176,24 @@ decides from what `src/index.ts` exports, read with the same TypeScript program 
 unions: an exported name is imported; a type that TypeScript's own libraries declare globally is
 used as is; any other name stops the build with an error naming the element, the member, and the
 type, so a type the package forgets to export is caught there and not in a framework's compiler.
+
+## Later changes (2026-12-14): run-time framework tests
+
+`framework-tests/` now runs Gesso inside each framework, in Chromium, Firefox, and WebKit
+(`npm run test:frameworks`, in CI after the typings check): plain HTML, React 19, React 18, Preact,
+Vue 3, Svelte 5, Solid 2, and Angular 22. It confirmed two of this spec's rules and corrected two:
+
+- **React 19's `onChange` and `onInput` do reach custom elements.** The Build results above said
+  React's synthetic events don't listen to them. React DOM 19.3's change plugin has a branch for
+  custom elements (`isCustomElement(targetInst.elementType)`, then `getTargetInstForChangeEvent`),
+  and `input` is delegated like any bubbling event. Both pass the suite, so the docs page now
+  offers them beside the lower-case `oninput` and `onchange`. The React types are unchanged: React's
+  own `onChange` and `onInput` were already allowed.
+- **Vue sets a binding as a property only when its name, as written, is a property** (React-style
+  `key in el`; it camel-cases only for elements Vue itself defined). So `:value-formatter` and the
+  docs' `:hide-label` were set as attributes, and `:hide-label="false"` wrote `hide-label="false"`,
+  which still hides the label. The docs now say to write properties in camelCase
+  (`:hideLabel`), or add `.camel` in an in-DOM template (`.prop` alone would set a property named
+  `value-formatter`). The Vue types already accepted the camelCase names.
+- **Confirmed:** React 19's `on` + the event's name (`ongs-open`), Solid's `onGs-open` and `prop:`,
+  Svelte's `ongs-open`, Angular's `(gs-open)` and `[prop]` bindings, and React 18's `ref` route.
