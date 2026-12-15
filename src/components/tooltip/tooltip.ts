@@ -113,7 +113,7 @@ export class GsTooltip extends OpenContractMixin(LitElement) {
   }
 
   /** ID of the trigger element, in the same tree. */
-  @property({ attribute: 'for', reflect: true }) htmlFor = '';
+  @property({ attribute: 'for', reflect: true, useDefault: true }) htmlFor = '';
 
   /**
    * The trigger element. Setting it wins over `for`; reading it returns the resolved trigger,
@@ -133,7 +133,7 @@ export class GsTooltip extends OpenContractMixin(LitElement) {
   }
 
   /** Preferred side of the trigger. `start` and `end` follow the writing direction. Flips when there is no room. */
-  @property({ reflect: true }) placement: GsTooltipPlacement = 'top';
+  @property({ reflect: true, useDefault: true }) placement: GsTooltipPlacement = 'top';
 
   /** Milliseconds a pointer must rest on the trigger before the tooltip opens. */
   @property({ type: Number, attribute: 'hover-delay' }) hoverDelay = 500;

@@ -155,7 +155,7 @@ export class GsListbox extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitElem
   @property({ type: Boolean, reflect: true }) multiple = false;
 
   /** With one selection, whether selection follows the arrows (decision D). */
-  @property({ reflect: true }) activation: GsListboxActivation = 'automatic';
+  @property({ reflect: true, useDefault: true }) activation: GsListboxActivation = 'automatic';
 
   /** At least one option must be selected for the form to submit. */
   @property({ type: Boolean, reflect: true }) required = false;

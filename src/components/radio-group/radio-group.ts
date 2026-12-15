@@ -134,7 +134,7 @@ export class GsRadioGroup extends ReadOnlyMixin(FieldMixin(FormControlMixin(LitE
   @property({ type: Boolean, reflect: true }) required = false;
 
   /** The radios' layout: a column or a wrapping row (decision D). */
-  @property({ reflect: true }) orientation: GsRadioGroupOrientation = 'vertical';
+  @property({ reflect: true, useDefault: true }) orientation: GsRadioGroupOrientation = 'vertical';
 
   /**
    * The look: `default` (circles with labels) or `segmented` (joined buttons). Appearance only;

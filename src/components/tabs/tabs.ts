@@ -90,6 +90,7 @@ export class GsTabs extends LitElement {
    */
   @property({
     reflect: true,
+    useDefault: true,
     converter: variantConverter('gs-tabs', TABS_ACTIVATIONS, 'automatic', 'activation'),
   })
   activation: GsTabsActivation = 'automatic';
@@ -100,6 +101,7 @@ export class GsTabs extends LitElement {
    */
   @property({
     reflect: true,
+    useDefault: true,
     converter: variantConverter('gs-tabs', TABS_ORIENTATIONS, 'horizontal', 'orientation'),
   })
   orientation: GsTabsOrientation = 'horizontal';

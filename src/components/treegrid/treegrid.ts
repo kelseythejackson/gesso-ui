@@ -158,7 +158,7 @@ export class GsTreegrid extends LitElement {
   private selectionValue: GsTreegridSelection = 'none';
 
   /** `none` (default), `single`, or `multiple` (decision G); other values read as `none`. */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get selection(): GsTreegridSelection {
     return this.selectionValue;
   }

@@ -102,7 +102,7 @@ export function CheckedStateMixin<T extends Constructor<LitElement>>(
     @property({ type: Boolean, reflect: true }) required = false;
 
     /** Value submitted with `name` when checked. */
-    @property({ reflect: true }) value = 'on';
+    @property({ reflect: true, useDefault: true }) value = 'on';
 
     /**
      * The live state held by an inner native control, or `null` to use the stored state.

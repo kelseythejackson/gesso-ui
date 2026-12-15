@@ -100,7 +100,7 @@ export class GsTree extends LitElement {
   private selectionValue: GsTreeSelection = 'none';
 
   /** `none` (default), `single`, or `multiple` (decision F); other values read as `none`. */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get selection(): GsTreeSelection {
     return this.selectionValue;
   }

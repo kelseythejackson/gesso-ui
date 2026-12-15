@@ -203,6 +203,28 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
 
 None. The pattern recommends a native link, and Model W keeps the author's.
 
+### Amendment H1 (2026-12-14): a hint the author writes
+
+Decision D's span is written into the author's `<a>` when the element connects, so markup a
+framework rendered on the server no longer matches the page it hydrates: React 19 treats the added
+text as a mismatch and replaces the server HTML with a client render of the whole root, in
+production too (measured 2026-12-14, `docs/server-rendering.md`).
+
+- **Approved (2026-12-14): an author may write the hint themselves.** A direct child of the `<a>`
+  with `data-gs-link-hint` is the author's hint. While one is there, Gesso writes no hint of its
+  own (and removes one it wrote), and never changes or removes the author's, even on disconnect.
+  `aria-current` is still Gesso's (decision C). Removing the author's hint brings Gesso's back.
+- The hint keeps decision D's accessibility: text inside the `<a>`, so it is part of the link's
+  name and in links lists. What it says is the author's: Gesso doesn't check it against `target`,
+  `external`, or `download`.
+- The `gs-link-hint` utility class (`style.css`) gives it Gesso's look with a `<gs-icon>` child
+  (`new-tab`, `external`, or `download`): Link's icon tokens, the same gap, no wrap.
+- Measured: React 19 hydrates the docs example written this way with no mismatch and no client
+  render; a utility test compares the author's icon with Gesso's in size and gap.
+- Alternatives not taken: keep decision D and render server links only in the browser (A); move the
+  hint out of the link's text into a description (C), which leaves links lists and depends on
+  screen readers reading a description on a plain link.
+
 ## API (approved 2026-12-01)
 
 ```html

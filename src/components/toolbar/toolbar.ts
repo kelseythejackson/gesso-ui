@@ -161,7 +161,7 @@ export class GsToolbar extends OpenContractMixin(LitElement) {
   @property() labelledby?: string;
 
   /** Which arrows move between the controls, and the layout. */
-  @property({ reflect: true }) orientation: GsToolbarOrientation = 'horizontal';
+  @property({ reflect: true, useDefault: true }) orientation: GsToolbarOrientation = 'horizontal';
 
   /**
    * `wrap`: every control shows, on as many rows as it needs. `expand`: one row, and what doesn't

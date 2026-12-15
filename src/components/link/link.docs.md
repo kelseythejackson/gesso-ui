@@ -262,6 +262,42 @@ or set `new-tab-label`, `external-label`, or `download-label` on one link.
 </p>
 ```
 
+### Server-rendered pages
+
+`<gs-link>` adds its hint inside your `<a>` when it starts. A framework that renders the page on
+the server and then hydrates it (React, Vue, Svelte) sees text it didn't render; React then
+replaces the server's HTML. Write the hint yourself instead: a last child of the `<a>` marked
+`data-gs-link-hint`, which Link uses in place of its own. The `gs-link-hint` utility class gives
+it Link's look; put the words in `gs-visually-hidden` so they're read, as part of the link's name,
+but not shown.
+
+```html
+<!-- example: server-rendered -->
+<p>
+  Read the
+  <gs-link
+    ><a href="https://github.com/" target="_blank"
+      >release notes<span data-gs-link-hint class="gs-link-hint"
+        ><gs-icon name="new-tab"></gs-icon
+        ><span class="gs-visually-hidden"> (opens in a new tab)</span></span
+      ></a
+    ></gs-link
+  >
+  or get the
+  <gs-link
+    ><a href="/price-list.pdf" download
+      >price list<span data-gs-link-hint class="gs-link-hint"
+        ><gs-icon name="download"></gs-icon
+        ><span class="gs-visually-hidden"> (download) (PDF, 2 MB)</span></span
+      ></a
+    ></gs-link
+  >.
+</p>
+```
+
+Use the icon that matches: `new-tab`, `external`, or `download`. Link doesn't check what your hint
+says, so keep it in step with `target`, `external`, and `download`, and translate it with the page.
+
 ### Themed
 
 Set component tokens on the link or any ancestor.
@@ -351,6 +387,8 @@ Your page's own CSS for the `<a>` wins over these styles.
 ## Known limits
 
 - One `<a href>` per `<gs-link>`.
+- A hint you write yourself (`data-gs-link-hint`) is used as written: Link doesn't update it when
+  `target`, `external`, `download`, or the page's language changes.
 - The underline stops before the icon.
 - `current="auto"` compares the address only; for "this section" matching (a parent page of the
   current one), set `current` yourself.

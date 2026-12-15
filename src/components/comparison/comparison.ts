@@ -103,10 +103,10 @@ export class GsComparison extends LitElement {
    * the before version shows (decision B). Clamped to 0–100 and rounded. Setting it fires no
    * events.
    */
-  @property({ converter: numberOr(50), reflect: true }) position = 50;
+  @property({ converter: numberOr(50), reflect: true, useDefault: true }) position = 50;
 
   /** `horizontal` (default) or `vertical`, before on top (decision C). */
-  @property({ converter: orientationConverter, reflect: true })
+  @property({ converter: orientationConverter, reflect: true, useDefault: true })
   orientation: GsComparisonOrientation = 'horizontal';
 
   /** The before caption as plain text; the `before-label` slot wins (decision H). */

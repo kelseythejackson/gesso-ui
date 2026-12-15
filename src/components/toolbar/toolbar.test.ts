@@ -56,8 +56,9 @@ describe('gs-toolbar', () => {
     const el = await toolbar(THREE);
     await expect(customElements.get('gs-toolbar') === GsToolbar).to.equal(true);
     await expect(el.shadowRoot?.querySelector('[part="base"] slot') !== null).to.equal(true);
-    await expect(`${el.orientation} ${el.getAttribute('orientation')}`).to.equal(
-      'horizontal horizontal',
+    // The default isn't written onto the host (CLAUDE.md section 5, "reflected properties").
+    await expect(`${el.orientation} ${el.hasAttribute('orientation')}`).to.equal(
+      'horizontal false',
     );
   });
 });

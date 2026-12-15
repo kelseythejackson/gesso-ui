@@ -209,7 +209,7 @@ export class GsTextarea extends TextFieldMixin(FormControlMixin(LitElement)) {
   @property({ attribute: 'maxlength', converter: length, reflect: true }) maxLength = -1;
 
   /** Lines tall; the minimum while growing (decision C). */
-  @property({ converter: rowsConverter, reflect: true }) rows = 3;
+  @property({ converter: rowsConverter, reflect: true, useDefault: true }) rows = 3;
 
   /** `resize="auto"`: lines before the field scrolls, or `undefined` for no limit (decision C). */
   @property({ attribute: 'max-rows', converter: maxRowsConverter, reflect: true })
@@ -218,7 +218,7 @@ export class GsTextarea extends TextFieldMixin(FormControlMixin(LitElement)) {
   private resizeValue: GsTextareaResize = 'auto';
 
   /** `auto` (default) grows with the content, `vertical` adds a handle, `none` is fixed (C). */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get resize(): GsTextareaResize {
     return this.resizeValue;
   }
@@ -243,6 +243,7 @@ export class GsTextarea extends TextFieldMixin(FormControlMixin(LitElement)) {
    */
   @property({
     reflect: true,
+    useDefault: true,
     converter: variantConverter('gs-textarea', FIELD_VARIANTS, 'outlined'),
   })
   variant: GsFieldVariant = 'outlined';

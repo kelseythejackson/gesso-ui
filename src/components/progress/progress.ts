@@ -93,7 +93,8 @@ export class GsProgress extends LitElement {
   @property({ type: Number }) max = 1;
 
   /** `bar` (default) or `ring`. Reflects; unknown values read as `bar` and warn once per page. */
-  @property({ reflect: true, converter: shapeConverter }) shape: GsProgressShape = 'bar';
+  @property({ reflect: true, useDefault: true, converter: shapeConverter }) shape: GsProgressShape =
+    'bar';
 
   /**
    * The visible label as plain text; the `label` slot, for markup, wins over it (CLAUDE.md

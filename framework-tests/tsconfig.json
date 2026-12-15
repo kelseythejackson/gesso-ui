@@ -11,5 +11,5 @@
     "jsxImportSource": "react",
     "types": ["mocha"]
   },
-  "include": ["*.ts", "apps/*.ts", "apps/*.tsx"]
+  "include": ["*.ts", "apps/*.ts", "apps/*.tsx", "apps/hydrate/*.ts", "apps/hydrate/*.tsx"]
 }

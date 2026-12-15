@@ -80,8 +80,9 @@ jobs:
         run: npm run check:types
 
       # Gesso inside each framework at run time: the same suite against a small app per framework
-      # (plain HTML, React 19 and 18, Preact, Vue, Svelte, Solid, Angular), in all three engines
-      # (framework-tests/README.md). dist/ is already built.
+      # (plain HTML, React 19 and 18, Preact, Vue, Svelte, Solid, Angular), and a server-rendered
+      # page hydrated in each framework that can, in all three engines (framework-tests/README.md).
+      # dist/ is already built.
       - name: Build framework apps
         run: npm run build:framework-tests
 

@@ -107,13 +107,13 @@ export class GsMultiThumbSlider extends FieldMixin(FormControlMixin(LitElement))
   };
 
   /** The lowest value. */
-  @property({ converter: numberOr(0), reflect: true }) min = 0;
+  @property({ converter: numberOr(0), reflect: true, useDefault: true }) min = 0;
 
   /** The highest value. */
-  @property({ converter: numberOr(100), reflect: true }) max = 100;
+  @property({ converter: numberOr(100), reflect: true, useDefault: true }) max = 100;
 
   /** Values are `min` plus a whole number of steps. */
-  @property({ converter: numberOr(1), reflect: true }) step = 1;
+  @property({ converter: numberOr(1), reflect: true, useDefault: true }) step = 1;
 
   /** The starting low value (the `lower-value` attribute), or `undefined` for `min` (decision B). */
   @property({ attribute: 'lower-value', converter: optionalNumber, reflect: true })
@@ -128,7 +128,8 @@ export class GsMultiThumbSlider extends FieldMixin(FormControlMixin(LitElement))
     undefined;
 
   /** The smallest distance between the values, snapped to whole steps (decision F). */
-  @property({ attribute: 'min-gap', converter: numberOr(0), reflect: true }) minGap = 0;
+  @property({ attribute: 'min-gap', converter: numberOr(0), reflect: true, useDefault: true })
+  minGap = 0;
 
   /** The low thumb's own word in its name (decision C). */
   @property({ attribute: 'lower-label' }) lowerLabel?: string;

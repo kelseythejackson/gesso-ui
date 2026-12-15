@@ -521,6 +521,18 @@
   text-align: end;
 }
 
+/* ---- Link hint: the look of <gs-link>'s own hint, for a hint the author writes inside the <a>
+   (server-rendered pages), with a <gs-icon> child. Reads Link's icon tokens. ---- */
+
+.gs-link-hint {
+  white-space: nowrap;
+}
+
+.gs-link-hint > :where(gs-icon) {
+  --gs-icon-size: var(--gs-link-icon-size, var(--gs-size-icon-inline));
+  margin-inline-start: var(--gs-link-icon-gap, var(--gs-space-icon-inline));
+}
+
 /* ---- Visually hidden: out of sight, still read by screen readers. --focusable shows while it or
    something in it has focus (skip links). !important so no display or size rule undoes it. ---- */
 

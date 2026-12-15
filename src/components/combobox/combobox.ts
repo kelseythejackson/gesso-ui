@@ -208,7 +208,7 @@ export class GsCombobox extends OpenContractMixin(TextFieldMixin(FormControlMixi
   private completionValue: GsComboboxCompletion = 'list';
 
   /** `list` (default), `both`, or `none` (decision B); other values read as `list`. */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get completion(): GsComboboxCompletion {
     return this.completionValue;
   }

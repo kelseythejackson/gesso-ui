@@ -443,6 +443,28 @@ Press Tab into the example to see the skip link. Give its target `tabindex="-1"`
 [Landmarks guide](/accessibility/landmarks/) has the whole page. `gs-visually-hidden@md` hides from a breakpoint
 up, such as a label shown on small screens and replaced by an icon on wide ones.
 
+### Link hint
+
+`gs-link-hint` gives a hint you write inside a link the look of [`<gs-link>`](/components/link/)'s
+own: the icon at the text's size after a small gap, kept on the same line as the last word. Use it
+on server-rendered pages, where `<gs-link>` then adds no hint of its own (so the page doesn't change
+when it loads). Mark the hint with `data-gs-link-hint`, make it the link's last child, and put the
+words in `gs-visually-hidden`:
+
+```html
+<!-- example: link-hint -->
+<gs-link>
+  <a href="https://example.com/bylaws" target="_blank"
+    >Harbour bylaws<span data-gs-link-hint class="gs-link-hint"
+      ><gs-icon name="new-tab"></gs-icon
+      ><span class="gs-visually-hidden"> (opens in a new tab)</span></span
+    ></a
+  >
+</gs-link>
+```
+
+Use the icon for the hint: `new-tab`, `external`, or `download`.
+
 ## Accessibility notes
 
 - **Layouts don't change reading or focus order.** There's no `row-reverse` class, and grids

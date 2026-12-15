@@ -35,7 +35,7 @@ function notifyParent(radio: GsRadio): void {
 @customElement('gs-radio')
 export class GsRadio extends ReactiveElement {
   /** What the form submits when this radio is checked. */
-  @property({ reflect: true }) value = '';
+  @property({ reflect: true, useDefault: true }) value = '';
 
   /** Checked at the start and after a form reset (the default); the live state is the group's `value`. */
   @property({ type: Boolean, reflect: true }) checked = false;
