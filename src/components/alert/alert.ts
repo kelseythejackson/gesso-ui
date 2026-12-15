@@ -58,7 +58,11 @@ export class GsAlert extends LitElement {
    * unknown attribute value reads as `info`, as native enumerated attributes read their default;
    * an unknown value also logs one console warning per page.
    */
-  @property({ reflect: true, converter: variantConverter('gs-alert', VARIANTS, 'info') })
+  @property({
+    reflect: true,
+    useDefault: true,
+    converter: variantConverter('gs-alert', VARIANTS, 'info'),
+  })
   variant: GsAlertVariant = 'info';
 
   /** Uses `role="status"`, which waits for the screen reader to finish, instead of `alert`. Reflects. */

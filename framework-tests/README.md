@@ -36,10 +36,32 @@ is part of the bundling step, not `npm run typecheck`, because the apps import `
   the root's React 19 blocks, so the build installs it there (`npm ci`) and points the React 18
   app at it.
 
+## Hydration
+
+A second suite checks server-rendered pages: each framework renders one page on the server and
+hydrates it in the browser after Gesso's elements have upgraded, the order a server-rendered page
+loads in (the docs page, "Server rendering").
+
+- **`hydration.ts`**: the page every hydration app renders, the `Hydrate` interface, and
+  `WRITTEN_BY_DESIGN`, the attributes elements may write onto the server's markup.
+- **`apps/hydrate/`**: one page per framework, exporting the page and `hydrate`. React 19 and 18
+  share `react.tsx`; Svelte's page is `svelte-page.svelte`. Angular has none yet: its server
+  rendering needs `@angular/platform-server` and a build of its own.
+- **The build** bundles each page for Node, renders it with the framework's own server renderer
+  (react-dom/server, preact-render-to-string, vue/server-renderer, svelte/server, Solid's
+  `renderToString`) in a process of its own, and writes `.build/<name>.hydrate.json`: the body, and
+  any head markup the framework needs (Solid's hydration script). Then it bundles the page for the
+  browser (`.build/<name>.hydrate.js`).
+- **`hydration-suite.ts`** and **`<name>.hydrate.test.ts`**: the markup must come through upgrading
+  unchanged apart from `WRITTEN_BY_DESIGN`; hydrating must log no error or warning and replace no
+  element; and a click afterwards must update the framework's state.
+
 ## Adding a framework
 
 Add an app in `apps/` that implements `contract.ts`, an entry in the build script's `apps` table,
-and a `<name>.test.ts` calling `runSuite('<name>')`. If the app needs the docs to say something
+and a `<name>.test.ts` calling `runSuite('<name>')`. If it renders on the server, add a page in
+`apps/hydrate/`, an entry in the build script's `hydrationApps` table, and a `<name>.hydrate.test.ts`
+calling `runHydration('<name>')`. If the app needs the docs to say something
 new, change the docs page in the same change.
 
 ## Adding a test

@@ -16287,6 +16287,16 @@
             },
             {
               "kind": "field",
+              "name": "ownHint",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "The hint span this link created. Any other `[data-gs-link-hint]` child of the `<a>` is the\nauthor's own hint, which is left exactly as written."
+            },
+            {
+              "kind": "field",
               "name": "observer",
               "privacy": "private",
               "readonly": true,
@@ -16346,7 +16356,17 @@
                   }
                 }
               ],
-              "description": "The hint span: an icon and hidden text, inside the `<a>` as its last child."
+              "description": "The hint span: an icon and hidden text, inside the `<a>` as its last child.\nWhen the author wrote their own hint (an element with `data-gs-link-hint`),\nnothing is written: server-rendered markup that already holds the hint then matches what the\nbrowser has once Gesso loads, so a framework hydrating it finds no difference."
+            },
+            {
+              "kind": "method",
+              "name": "removeOwnHint",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
             },
             {
               "kind": "method",
@@ -16357,7 +16377,7 @@
                   "text": "void"
                 }
               },
-              "description": "Takes back Gesso's writes from the `<a>` it last wrote to."
+              "description": "Takes back Gesso's writes from the `<a>` it last wrote to (never an author's hint)."
             }
           ],
           "attributes": [

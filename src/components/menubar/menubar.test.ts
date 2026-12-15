@@ -761,7 +761,7 @@ describe('gs-menubar properties and edges', () => {
     await resetMouse();
   });
 
-  it('defaults; only orientation (menubar) and open (menu) reflect', async () => {
+  it('defaults; only orientation (menubar) and open (menu) reflect, defaults unwritten', async () => {
     const el = await menubar(EDITOR);
     const menu = byId<GsMenu>('m-file');
     await expect(
@@ -774,7 +774,10 @@ describe('gs-menubar properties and edges', () => {
     await menu.updateComplete;
     await expect(
       `${el.hasAttribute('labelledby')} ${menu.hasAttribute('label')} ${menu.hasAttribute('open')} ${el.getAttribute('orientation')}`,
-    ).to.equal('false false true horizontal');
+    ).to.equal('false false true null');
+    el.orientation = 'vertical';
+    await el.updateComplete;
+    await expect(el.getAttribute('orientation')).to.equal('vertical');
   });
 
   it('toggle(force) and the open attribute work as the open contract', async () => {

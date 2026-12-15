@@ -1054,9 +1054,10 @@ describe('gs-input variants', () => {
     ].join(' ');
   }
 
-  it('defaults to outlined and reflects; reads filled and underlined', async () => {
+  it('defaults to outlined without writing it; reflects and reads filled and underlined', async () => {
     const el = await field(`<gs-input label="Name"></gs-input>`);
-    await expect([el.variant, el.getAttribute('variant')].join()).to.equal('outlined,outlined');
+    // The default isn't written onto the host (CLAUDE.md section 5, "reflected properties").
+    await expect(`${el.variant} ${el.hasAttribute('variant')}`).to.equal('outlined false');
     el.variant = 'filled';
     await el.updateComplete;
     await expect(el.getAttribute('variant')).to.equal('filled');

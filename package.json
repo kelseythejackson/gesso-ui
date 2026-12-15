@@ -312,6 +312,7 @@
     "eslint-plugin-lit": "^2.3.1",
     "micromark": "^4.0.3",
     "preact": "^11.2.0",
+    "preact-render-to-string": "^6.8.4",
     "prettier": "^3.9.10",
     "publint": "^0.3.25",
     "react": "^19.3.1",

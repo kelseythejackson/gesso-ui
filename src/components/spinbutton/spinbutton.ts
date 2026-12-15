@@ -150,7 +150,7 @@ export class GsSpinbutton extends TextFieldMixin(FormControlMixin(LitElement)) {
   @property({ converter: optionalNumber, reflect: true }) max: number | undefined = undefined;
 
   /** Up and Down move by it; `any` allows every number. */
-  @property({ converter: stepConverter, reflect: true }) step: number | 'any' = 1;
+  @property({ converter: stepConverter, reflect: true, useDefault: true }) step: number | 'any' = 1;
 
   /** How far Page Up / Page Down move; `undefined` for the default (decision D). */
   @property({ attribute: 'page-step', converter: optionalNumber }) pageStep: number | undefined =

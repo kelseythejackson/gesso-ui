@@ -996,7 +996,8 @@ describe('gs-tabs veto, modifiers, and unknown values', () => {
       const { el, tabs } = await tabsFixture('label="T" orientation="Vertical" activation="bogus"');
       await expect(el.orientation).to.equal('horizontal');
       await expect(el.activation).to.equal('automatic');
-      await expect(el.getAttribute('orientation')).to.equal('horizontal');
+      // The author's attribute is left as written, not rewritten to the default.
+      await expect(el.getAttribute('orientation')).to.equal('Vertical');
       await expect(tablistOf(el).hasAttribute('aria-orientation')).to.equal(false);
       await expect(getComputedStyle(tablistOf(el)).flexDirection).to.equal('row');
       tabs[0].focus();

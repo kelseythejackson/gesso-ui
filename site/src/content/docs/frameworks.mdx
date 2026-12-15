@@ -154,13 +154,15 @@ Nuxt, SvelteKit, Remix, Astro) sends them as plain tags with your content inside
   class, which hides undefined elements and keeps their space.
 - **React warns about some attributes after hydration.** In development, React reports that
   attributes such as `tabindex` don't match what it rendered: some elements set them on
-  themselves when they start (the arrow keys move between items by moving `tabindex`). The
-  difference is expected and nothing breaks; add `suppressHydrationWarning` to that element to
-  quiet the warning.
-- **A link's hint text makes React re-render.** `<gs-link>` adds text such as "(opens in a new
-  tab)" inside your `<a>` when it starts, and React treats the changed text as a mismatch: it
-  replaces the server's HTML with a client render. To avoid it, render those `<gs-link>` elements
-  only in the browser.
+  themselves when they start (the arrow keys move between items by moving `tabindex`, and Tabs
+  marks the selected tab with `selected`). The difference is expected and nothing breaks; add
+  `suppressHydrationWarning` to that element to quiet the warning, such as each `<gs-tab>` and
+  `<gs-tab-panel>`.
+- **Write a link's hint yourself on server-rendered pages.** `<gs-link>` adds text such as
+  "(opens in a new tab)" inside your `<a>` when it starts, and React treats the changed text as a
+  mismatch: it replaces the server's HTML with a client render. Write the hint in your markup
+  instead, marked `data-gs-link-hint`, and Link adds none of its own
+  ([Link, "Server-rendered pages"](/components/link/#server-rendered-pages)).
 
 ## Your editor
 

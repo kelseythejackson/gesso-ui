@@ -101,13 +101,13 @@ export class GsSlider extends FieldMixin(FormControlMixin(LitElement)) {
   };
 
   /** The lowest value. */
-  @property({ converter: numberOr(0), reflect: true }) min = 0;
+  @property({ converter: numberOr(0), reflect: true, useDefault: true }) min = 0;
 
   /** The highest value. */
-  @property({ converter: numberOr(100), reflect: true }) max = 100;
+  @property({ converter: numberOr(100), reflect: true, useDefault: true }) max = 100;
 
   /** Values are `min` plus a whole number of steps. */
-  @property({ converter: numberOr(1), reflect: true }) step = 1;
+  @property({ converter: numberOr(1), reflect: true, useDefault: true }) step = 1;
 
   /** The starting value (the `value` attribute), or `undefined` for the midpoint (decision B). */
   @property({ attribute: 'value', converter: optionalNumber, reflect: true })
@@ -118,7 +118,7 @@ export class GsSlider extends FieldMixin(FormControlMixin(LitElement)) {
     undefined;
 
   /** `horizontal` (default) or `vertical`, the minimum at the bottom (decision H). */
-  @property({ reflect: true }) orientation: GsSliderOrientation = 'horizontal';
+  @property({ reflect: true, useDefault: true }) orientation: GsSliderOrientation = 'horizontal';
 
   /** Words for the current value: read instead of the number, and shown (decision E). */
   @property({ attribute: 'value-text' }) valueText?: string;

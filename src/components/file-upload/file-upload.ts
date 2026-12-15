@@ -245,7 +245,7 @@ export class GsFileUpload extends FieldMixin(FormControlMixin(LitElement)) {
   private chosen: FileList = emptyFiles();
 
   /** File types allowed: extensions and MIME types, comma-separated. Checked on pick and drop. */
-  @property({ reflect: true }) accept = '';
+  @property({ reflect: true, useDefault: true }) accept = '';
 
   /** Allows more than one file; a later pick or drop adds to the list. */
   @property({ type: Boolean, reflect: true }) multiple = false;

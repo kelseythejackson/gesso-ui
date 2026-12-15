@@ -751,6 +751,35 @@ describe('utilities: visually hidden', () => {
   });
 });
 
+describe('utilities: link hint', () => {
+  it("gs-link-hint draws an author's hint as <gs-link> draws its own: icon size, gap, no wrap", async () => {
+    await import('../components/link/link.js');
+    await import('../components/icon/icon.js');
+    const el = await render(
+      `<p style="font-size: 20px"><gs-link><a href="https://example.com/" target="_blank">Own</a></gs-link> <gs-link><a href="https://example.com/" target="_blank">Author<span data-gs-link-hint class="gs-link-hint"><gs-icon name="new-tab"></gs-icon><span class="gs-visually-hidden"> (opens in a new tab)</span></span></a></gs-link></p>`,
+    );
+    const [own, author] = [
+      ...el.querySelectorAll<HTMLElement & { updateComplete: Promise<unknown> }>('gs-link'),
+    ];
+    await own.updateComplete;
+    await author.updateComplete;
+    const icon = author.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>(
+      'gs-icon',
+    )!;
+    await icon.updateComplete;
+    const svg = own.querySelector('svg')!;
+    const box = (e: Element) => {
+      const r = e.getBoundingClientRect();
+      return `${Math.round(r.width)}x${Math.round(r.height)}`;
+    };
+    await expect(box(icon)).to.equal(box(svg));
+    await expect(cs(icon).marginInlineStart).to.equal(cs(svg).marginInlineStart);
+    await expect(cs(author.querySelector('.gs-link-hint')!).whiteSpace).to.equal('nowrap');
+    await expect(author.querySelectorAll('[data-gs-link-hint]').length).to.equal(1);
+    await expect(el).to.be.accessible();
+  });
+});
+
 describe('utilities: FOUC and FOUCE', () => {
   it('gs-defined hides undefined elements, keeping their space, until they register', async () => {
     const name = `gs-test-late-${Math.random().toString(36).slice(2)}`;

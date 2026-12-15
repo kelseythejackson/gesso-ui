@@ -69,22 +69,24 @@ export class GsWindowSplitter extends LitElement {
   static override styles = styles;
 
   /** The starting size of the primary pane, in percent (the `value` attribute) (decision D). */
-  @property({ attribute: 'value', converter: numberOr(50), reflect: true }) defaultValue = 50;
+  @property({ attribute: 'value', converter: numberOr(50), reflect: true, useDefault: true })
+  defaultValue = 50;
 
   /** The primary pane's smallest size, in percent. */
-  @property({ converter: numberOr(0), reflect: true }) min = 0;
+  @property({ converter: numberOr(0), reflect: true, useDefault: true }) min = 0;
 
   /** The primary pane's largest size, in percent. */
-  @property({ converter: numberOr(100), reflect: true }) max = 100;
+  @property({ converter: numberOr(100), reflect: true, useDefault: true }) max = 100;
 
   /** How far an arrow key moves the splitter, in percent (decision F). */
-  @property({ converter: numberOr(5), reflect: true }) step = 5;
+  @property({ converter: numberOr(5), reflect: true, useDefault: true }) step = 5;
 
   /** The splitter's line: `vertical` between side-by-side panes, `horizontal` between stacked ones (C). */
-  @property({ reflect: true }) orientation: GsWindowSplitterOrientation = 'vertical';
+  @property({ reflect: true, useDefault: true }) orientation: GsWindowSplitterOrientation =
+    'vertical';
 
   /** Which side the primary pane is on (decision C). */
-  @property({ attribute: 'primary-position', reflect: true })
+  @property({ attribute: 'primary-position', reflect: true, useDefault: true })
   primaryPosition: GsWindowSplitterPrimaryPosition = 'start';
 
   /** The primary pane is collapsed: hidden and inert; the value is 0 (decision E). */

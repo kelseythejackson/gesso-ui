@@ -189,6 +189,12 @@ export class GsLink extends LitElement {
   /** Whether `aria-current` on `written` is Gesso's (an author's own value is left alone). */
   private wroteCurrent = false;
 
+  /**
+   * The hint span this link created. Any other `[data-gs-link-hint]` child of the `<a>` is the
+   * author's own hint (amendment H1), which is left exactly as written.
+   */
+  private ownHint: HTMLElement | null = null;
+
   /** The link's children or the `<a>`'s attributes changed: sync again. */
   private readonly observer = new MutationObserver(() => this.sync());
 
@@ -258,8 +264,20 @@ export class GsLink extends LitElement {
     }
   }
 
-  /** The hint span: an icon and hidden text, inside the `<a>` as its last child (decision D). */
+  /**
+   * The hint span: an icon and hidden text, inside the `<a>` as its last child (decision D).
+   * When the author wrote their own hint (an element with `data-gs-link-hint`, amendment H1),
+   * nothing is written: server-rendered markup that already holds the hint then matches what the
+   * browser has once Gesso loads, so a framework hydrating it finds no difference.
+   */
   private syncHint(a: HTMLAnchorElement): void {
+    const authored = [...a.children].some(
+      (c) => c !== this.ownHint && c.hasAttribute('data-gs-link-hint'),
+    );
+    if (authored) {
+      this.removeOwnHint();
+      return;
+    }
     const kinds = hintKinds(a, this.external);
     const texts = kinds.map((kind) =>
       kind === 'new-tab'
@@ -270,12 +288,11 @@ export class GsLink extends LitElement {
             ? `${this.downloadLabel ?? this.localize.term('download')} (${this.fileInfo})`
             : (this.downloadLabel ?? this.localize.term('download')),
     );
-    let hint = a.querySelector<HTMLElement>(':scope > [data-gs-link-hint]');
     if (texts.length === 0) {
-      hint?.remove();
+      this.removeOwnHint();
       return;
     }
-    if (!hint) hint = createHint();
+    const hint = (this.ownHint ??= createHint());
     if (hint !== a.lastElementChild || a.lastChild !== hint) a.append(hint);
     // One icon, the most specific: download, then external, then new tab.
     const icon = kinds.includes('download')
@@ -298,11 +315,16 @@ export class GsLink extends LitElement {
     if (text.textContent !== words) text.textContent = words;
   }
 
-  /** Takes back Gesso's writes from the `<a>` it last wrote to. */
+  private removeOwnHint(): void {
+    this.ownHint?.remove();
+    this.ownHint = null;
+  }
+
+  /** Takes back Gesso's writes from the `<a>` it last wrote to (never an author's hint). */
   private release(): void {
     const a = this.written;
     if (!a) return;
-    a.querySelector(':scope > [data-gs-link-hint]')?.remove();
+    this.removeOwnHint();
     if (this.wroteCurrent) a.removeAttribute('aria-current');
     this.wroteCurrent = false;
     this.written = null;

@@ -156,7 +156,7 @@ export class GsCarousel extends LitElement {
   @property({ type: Number }) interval = 6000;
 
   /** A tab picker for choosing a slide (decision C). */
-  @property({ reflect: true }) picker: GsCarouselPicker = 'none';
+  @property({ reflect: true, useDefault: true }) picker: GsCarouselPicker = 'none';
 
   /** Uses the `group` role instead of a `region` landmark (decision K). */
   @property({ type: Boolean, reflect: true }) group = false;

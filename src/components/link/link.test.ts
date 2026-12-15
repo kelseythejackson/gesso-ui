@@ -529,6 +529,59 @@ describe('gs-link properties, variants, and edges (Stage 7)', () => {
     );
   });
 
+  it('an author-written hint (data-gs-link-hint) is kept as written, and Link adds none (amendment H1)', async () => {
+    const inner =
+      'Bylaws<span data-gs-link-hint="" class="gs-link-hint"><gs-icon name="new-tab"></gs-icon><span class="gs-visually-hidden"> (opens in a new tab)</span></span>';
+    const el = await link(
+      `<gs-link current="page"><a href="https://example.com/" target="_blank">${inner}</a></gs-link>`,
+    );
+    await settle(el);
+    const a = el.link!;
+    // The markup is exactly what the server sent, apart from aria-current (decision C).
+    await expect(a.innerHTML).to.equal(inner);
+    await expect(a.querySelectorAll('[data-gs-link-hint]').length).to.equal(1);
+    await expect(a.getAttribute('aria-current')).to.equal('page');
+    // Changes that would change Link's own hint leave the author's alone.
+    el.external = true;
+    el.setAttribute('download', '');
+    await settle(el);
+    await expect(a.innerHTML).to.equal(inner);
+    // Leaving the page takes back Gesso's writes only.
+    el.remove();
+    await expect(`${a.innerHTML === inner} ${a.hasAttribute('aria-current')}`).to.equal(
+      'true false',
+    );
+  });
+
+  it("an author's hint added later replaces Link's; removing it brings Link's back", async () => {
+    const el = await link(
+      '<gs-link><a href="https://example.com/" target="_blank">Source</a></gs-link>',
+    );
+    await settle(el);
+    const a = el.link!;
+    await expect(a.querySelectorAll('[data-gs-link-hint]').length).to.equal(1);
+    const own = document.createElement('span');
+    own.dataset.gsLinkHint = '';
+    own.textContent = ' (new window)';
+    a.append(own);
+    await settle(el);
+    await expect(
+      [...a.querySelectorAll('[data-gs-link-hint]')].map((h) => h.textContent).join('|'),
+    ).to.equal(' (new window)');
+    own.remove();
+    await settle(el);
+    await expect(hintText(el).trim()).to.equal('(opens in a new tab)');
+  });
+
+  it("an author's hint passes axe and joins the link's name, as Link's own does", async () => {
+    const el = await link(
+      '<gs-link><a href="https://example.com/" target="_blank">Bylaws<span data-gs-link-hint class="gs-link-hint"><svg aria-hidden="true" width="8" height="8"></svg><span style="position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)"> (opens in a new tab)</span></span></a></gs-link>',
+    );
+    await settle(el);
+    await expect(el.link!.textContent).to.equal('Bylaws (opens in a new tab)');
+    await expect(el.parentElement).to.be.accessible();
+  });
+
   it('a link that loses its <a> warns no more than once, and one that gains it starts writing', async () => {
     const el = await link('<gs-link current="page">Soon a link</gs-link>');
     await settle(el);

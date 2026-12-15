@@ -68,7 +68,7 @@ export class GsMenubar extends LitElement {
   @property() labelledby?: string;
 
   /** A row (menus open below) or a column (menus open to the side) (decision C). */
-  @property({ reflect: true }) orientation: GsMenubarOrientation = 'horizontal';
+  @property({ reflect: true, useDefault: true }) orientation: GsMenubarOrientation = 'horizontal';
 
   constructor() {
     super();

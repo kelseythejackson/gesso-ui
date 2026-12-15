@@ -132,7 +132,7 @@ export class GsInput extends TextFieldMixin(FormControlMixin(LitElement)) {
   private typeValue: GsInputType = 'text';
 
   /** `text` (default), `email`, `url`, `tel`, `password`, or `search`; other values read as `text`. */
-  @property({ reflect: true })
+  @property({ reflect: true, useDefault: true })
   get type(): GsInputType {
     return this.typeValue;
   }
@@ -176,6 +176,7 @@ export class GsInput extends TextFieldMixin(FormControlMixin(LitElement)) {
    */
   @property({
     reflect: true,
+    useDefault: true,
     converter: variantConverter('gs-input', FIELD_VARIANTS, 'outlined'),
   })
   variant: GsFieldVariant = 'outlined';
