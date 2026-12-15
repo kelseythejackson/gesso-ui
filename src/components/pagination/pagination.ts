@@ -1,5 +1,6 @@
 import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { actAfterClick } from '../../internal/activation.js';
 import { iconTemplate } from '../../internal/icons.js';

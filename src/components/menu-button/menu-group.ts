@@ -1,5 +1,6 @@
 import { LitElement, html, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { menuGroupStyles } from './menu-button.styles.js';
 
 /** Sets the host's role and name (module function: CLAUDE.md section 5, docs tooling). */

@@ -1,4 +1,5 @@
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { GsDialogBase } from './dialog-base.js';
 
 export type { GsDialogCloseEventDetail } from './dialog-base.js';

@@ -1,6 +1,7 @@
 import { LitElement, html, nothing } from 'lit';
 import type { PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { OpenContractMixin } from '../../internal/open-contract.js';
 import { anchoredPopupStyles, hideAnchored, showAnchored } from '../../internal/anchored-popup.js';
 import { ariaTarget } from '../../internal/describedby-controller.js';

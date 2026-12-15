@@ -1,4 +1,4 @@
-import { customElement } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { GsDisclosure } from '../disclosure/disclosure.js';
 import type { GsIconPlacement } from '../disclosure/disclosure.js';
 import { dispatchOpenEvent } from '../../internal/open-contract.js';

@@ -1,5 +1,6 @@
 import { LitElement, html, nothing } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import { styles } from './meter.styles.js';
 
 /** How good the value is, by the native `<meter>` rules for `low`, `high`, and `optimum`. */

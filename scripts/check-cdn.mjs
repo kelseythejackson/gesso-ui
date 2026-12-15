@@ -5,6 +5,8 @@
 // - gesso.js alone (no import map) defines and renders every element;
 // - the autoloader loads only the modules the page uses, finds elements added later, and finds
 //   elements in a shadow root through discover();
+// - gesso.js loaded twice (two copies of Gesso, each with its own Lit) logs one warning instead of
+//   throwing, and the first copy's elements work;
 // - nothing is requested from anywhere but the two origins, and nothing logs an error.
 
 // The functions passed to `evaluate()` run in the browser, hence its globals here.
@@ -53,10 +55,11 @@ for (const [engine, type] of [
 ]) {
   console.log(`== ${engine}`);
   const browser = await type.launch();
-  for (const mode of ['bundle', 'autoloader']) {
+  for (const mode of ['bundle', 'twice', 'autoloader']) {
     const context = await browser.newContext();
     const requests = [];
     const errors = [];
+    const warnings = [];
     await context.route('**/*', async (route) => {
       const url = route.request().url();
       requests.push(url);
@@ -70,20 +73,39 @@ for (const [engine, type] of [
         });
       }
       if (url === SITE) {
-        const head =
-          mode === 'bundle'
-            ? `<script type="module" src="${CDN}gesso.js"></script>`
-            : `<script type="module">import { ready } from '${CDN}autoloader.js'; window.gsReady = ready;</script>`;
+        const head = {
+          bundle: `<script type="module" src="${CDN}gesso.js"></script>`,
+          // A second URL is a second module: another whole copy of Gesso and Lit.
+          twice: `<script type="module" src="${CDN}gesso.js"></script><script type="module" src="${CDN}gesso.js?copy=2"></script>`,
+          autoloader: `<script type="module">import { ready } from '${CDN}autoloader.js'; window.gsReady = ready;</script>`,
+        }[mode];
         return route.fulfill({ body: page(head, MARKUP), contentType: 'text/html' });
       }
       return route.fulfill({ status: 404, body: 'not served' });
     });
     const tab = await context.newPage();
     tab.on('pageerror', (e) => errors.push(String(e)));
-    tab.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    tab.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text());
+      if (m.type() === 'warning') warnings.push(m.text());
+    });
     await tab.goto(SITE);
 
-    if (mode === 'bundle') {
+    if (mode === 'twice') {
+      await tab.waitForFunction(() => customElements.get('gs-button'), null, {
+        timeout: 10000,
+      });
+      // Both module scripts have run once the second one's request has been answered and the
+      // page is loaded.
+      await tab.waitForLoadState('load');
+      const duplicate = warnings.filter((w) => w.includes('is already defined'));
+      check(
+        engine,
+        'gesso.js loaded twice warns once instead of throwing',
+        duplicate.length === 1 && requests.includes(`${CDN}gesso.js?copy=2`),
+        `${duplicate.length} warning(s)`,
+      );
+    } else if (mode === 'bundle') {
       await tab.waitForFunction(() => customElements.get('gs-button'), null, {
         timeout: 10000,
       });

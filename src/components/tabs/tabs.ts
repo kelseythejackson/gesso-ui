@@ -1,5 +1,6 @@
 import { LitElement, html, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import type { PropertyValues } from 'lit';
 import { GsTab, applyTabState, linkPanel } from './tab.js';
 import { GsTabPanel, linkTab, showPanel } from './tab-panel.js';

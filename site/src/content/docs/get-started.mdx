@@ -104,6 +104,9 @@ import 'gesso-ui/select'; // registers <gs-select> and <gs-option>
 
 Include `src/tokens/tokens.css` (or your own values for the same tokens) in your stylesheet.
 
+Load Gesso once per page. If two copies load (the CDN files and a bundled copy, say), the first one
+defines the elements and the second logs a warning and defines nothing.
+
 ## Use with a framework
 
 React, Preact, Solid, Vue, Svelte, and Angular each have their own syntax for properties and events, and

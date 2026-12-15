@@ -1,6 +1,7 @@
 import { LitElement, html, nothing } from 'lit';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement } from '../../internal/define.js';
 import type { PropertyValues } from 'lit';
 import { OpenContractMixin, type GsOpenEventDetail } from '../../internal/open-contract.js';
 import { ICON_PLACEMENTS, warnUnknownVariant } from '../../internal/variant.js';
