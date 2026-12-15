@@ -262,6 +262,7 @@
     "build:types": "node scripts/build-types.mjs",
     "check:types": "node scripts/check-types.mjs",
     "check:package": "node scripts/check-package.mjs",
+    "check:api": "node scripts/check-api.mjs",
     "demos:index": "node scripts/demos-index.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint . && prettier --check .",

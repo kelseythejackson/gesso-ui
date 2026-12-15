@@ -126,6 +126,10 @@ root (`python3 -m http.server 8000`) and open `http://localhost:8000/demos/`: th
 - `npm run check:package`: after `build:cdn` and `build:types`, pack the tarball and check it: publint,
   arethetypeswrong (ESM), its contents, and an empty project that imports, type-checks, and bundles
   it (`scripts/check-package.mjs`).
+- `npm run check:api`: after `build:cdn` and `build:types`, compare the public API (exports,
+  elements' attributes, defaults, events, slots, parts, and tokens, exported types, utility classes)
+  with the version on npm; a breaking change fails unless a changeset marked breaking names its
+  element (`scripts/check-api.mjs`; `docs/releasing.md`, "Breaking changes"). In CI.
 - `npm run version-packages`: what the release workflow runs to make the "Version packages" pull
   request (`changeset version`, the lockfile's version, `CHANGELOG.md` formatted); not run by hand.
   Releasing: `docs/releasing.md`.

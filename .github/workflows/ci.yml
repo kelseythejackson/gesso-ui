@@ -93,6 +93,12 @@ jobs:
       - name: Check package
         run: npm run check:package
 
+      # The public API against the version on npm: a breaking change needs a changeset marked
+      # breaking that names the element (scripts/check-api.mjs, docs/releasing.md). The Release
+      # workflow runs this file, so a breaking change without one can't be published.
+      - name: Check API against the published version
+        run: npm run check:api
+
       # The docs site: syncs the generated pages, then builds every page with Astro.
       - name: Build docs site
         run: npm run docs:build
