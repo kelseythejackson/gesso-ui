@@ -133,6 +133,14 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
   | `noResults`         | No results                                                                         | Command Palette (added 2026-12-08) |
   | `results`           | `(count) => …` ("No results", "1 result", "5 results")                             | Command Palette (added 2026-12-08) |
   | `moreControls`      | More controls                                                                      | Toolbar (added 2026-12-08)         |
+  | `chooseColor`       | Choose color                                                                       | Color Picker (added 2026-12-17)    |
+  | `colorSaturation`   | Saturation                                                                         | Color Picker (added 2026-12-17)    |
+  | `colorBrightness`   | Brightness                                                                         | Color Picker (added 2026-12-17)    |
+  | `colorHue`          | Hue                                                                                | Color Picker (added 2026-12-17)    |
+  | `colorOpacity`      | Opacity                                                                            | Color Picker (added 2026-12-17)    |
+  | `colorSwatches`     | Swatches                                                                           | Color Picker (added 2026-12-17)    |
+  | `pickFromScreen`    | Pick a color from the screen                                                       | Color Picker (added 2026-12-17)    |
+  | `colorInvalid`      | Enter a color, such as #1e40af                                                     | Color Picker (added 2026-12-17)    |
 
   Functions take the numbers or words they need, so a translation can handle plurals and word
   order (`Intl.PluralRules` is available to them).

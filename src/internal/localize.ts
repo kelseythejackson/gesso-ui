@@ -94,6 +94,22 @@ export interface GsTranslationTerms {
   results: (count: number) => string;
   /** A toolbar's overflow toggle name (toolbar.spec.md, amendment of 2026-12-08). */
   moreControls: string;
+  /** A color picker's trigger name, after the label (color-picker.spec.md, open question 11). */
+  chooseColor: string;
+  /** A color picker area's horizontal axis, after the label. */
+  colorSaturation: string;
+  /** A color picker area's vertical axis, after the label. */
+  colorBrightness: string;
+  /** A color picker's hue slider, after the label. */
+  colorHue: string;
+  /** A color picker's opacity slider, after the label. */
+  colorOpacity: string;
+  /** A color picker's swatch group. */
+  colorSwatches: string;
+  /** A color picker's eyedropper button. */
+  pickFromScreen: string;
+  /** A color picker's message for typed text that isn't a color (decision F). */
+  colorInvalid: string;
 }
 
 /** A translation: its language tag and name, and any terms (the rest fall back). */
@@ -181,6 +197,14 @@ const ENGLISH: GsTranslation & GsTranslationTerms = {
   noResults: 'No results',
   results: (count) => (count === 0 ? 'No results' : count === 1 ? '1 result' : `${count} results`),
   moreControls: 'More controls',
+  chooseColor: 'Choose color',
+  colorSaturation: 'Saturation',
+  colorBrightness: 'Brightness',
+  colorHue: 'Hue',
+  colorOpacity: 'Opacity',
+  colorSwatches: 'Swatches',
+  pickFromScreen: 'Pick a color from the screen',
+  colorInvalid: 'Enter a color, such as #1e40af',
 };
 
 /** What a page shares, however many copies of Gesso it loads (decision E). */

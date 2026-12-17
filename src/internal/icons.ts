@@ -42,6 +42,7 @@ export const ICON_NAMES = [
   'grip',
   'play',
   'pause',
+  'eyedropper',
 ] as const;
 
 /** A built-in icon's name. */
@@ -95,6 +96,7 @@ const SHAPES: Record<GsIconName, SVGTemplateResult> = {
   grip: svg`<path d="M6 4L2 8l4 4" /><path d="M10 4l4 4-4 4" />`,
   play: svg`<path d="M5 3.5v9l7-4.5z" fill="currentColor" />`,
   pause: svg`<path d="M5.5 3.5v9M10.5 3.5v9" />`,
+  eyedropper: svg`<path d="M8.25 3.75l4 4" /><path d="M9.75 5.25l1.5-1.5a1.41 1.41 0 0 1 2 2l-1.5 1.5" /><path d="M9.25 5.75l-5.5 5.5-.75 2.25 2.25-.75 5.5-5.5" />`,
 };
 
 /** Options for `iconTemplate()`. */

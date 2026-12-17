@@ -1,7 +1,7 @@
 # Icon
 
 `<gs-icon>` draws one small picture in the size and color of the text around it: one of
-Gesso's 29 built-in icons, an SVG file, an icon from a library you register, or your own inline
+Gesso's 30 built-in icons, an SVG file, an icon from a library you register, or your own inline
 `<svg>`. It is decorative and hidden from screen readers unless you give it a `label`, and the
 icons that point along the line (chevrons, arrows, "external") turn round in right-to-left.
 
@@ -129,6 +129,7 @@ text color. ↔ marks the six that mirror in right-to-left.
   <li><gs-icon name="grip"></gs-icon> grip</li>
   <li><gs-icon name="play"></gs-icon> play</li>
   <li><gs-icon name="pause"></gs-icon> pause</li>
+  <li><gs-icon name="eyedropper"></gs-icon> eyedropper</li>
 </ul>
 ```
 

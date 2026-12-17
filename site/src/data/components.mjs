@@ -308,6 +308,11 @@ export const components = [
         rel: 'alternative',
         when: 'Select when there are many options or little space',
       },
+      {
+        name: 'color-picker',
+        rel: 'alternative',
+        when: 'Color Picker when people choose any color, not one of a few',
+      },
     ],
     summary: 'Lets people pick one option from a short list, all shown at once.',
     pattern: { name: 'Radio Group', url: 'https://www.w3.org/WAI/ARIA/apg/patterns/radio/' },
@@ -479,6 +484,53 @@ export const components = [
     ],
     preview:
       '<gs-combobox label="Country" hide-label value="Can"><gs-option>Canada</gs-option></gs-combobox>',
+  },
+  {
+    name: 'color-picker',
+    title: 'Color Picker',
+    group: 'Form controls',
+    subgroup: 'Choice',
+    overlay: true,
+    aliases: ['color input', 'colour picker', 'color chooser', 'swatches', 'eyedropper'],
+    related: [
+      { name: 'input', rel: 'extends', note: 'Input’s text field, label, hint, and error' },
+      {
+        name: 'slider',
+        rel: 'extends',
+        note: 'Slider’s range model and keys, for hue and opacity',
+      },
+      { name: 'popover', rel: 'extends', note: 'Popover’s panel, anchored to the field' },
+      {
+        name: 'radio-group',
+        rel: 'alternative',
+        when: 'Radio Group when only a few named colors are allowed',
+      },
+    ],
+    summary:
+      'Chooses a color, with or without transparency, by dragging, keys, typing, swatches, or an eyedropper. The value is always in a text field.',
+    pattern: {
+      name: 'None; the Slider and Radio Group patterns for its parts',
+      url: 'https://www.w3.org/WAI/ARIA/apg/patterns/slider/',
+    },
+    native:
+      '<input type="color">, which differs by browser; native ranges, radios, and a text field in the shadow root',
+    forms: 'Submits the color in its format (hex, rgb, hsl, or oklch); never empty; reset, restore',
+    keys: [
+      [['Left', 'Right'], 'On the square: saturation; Left and Right follow the page’s direction'],
+      [['Up', 'Down'], 'On the square: brightness. On hue and opacity: one step'],
+      [['Page Up', 'Page Down'], 'A bigger step on the square, hue, and opacity'],
+      [['Home', 'End'], 'The lowest or highest value of the part focused'],
+      [['Enter'], 'In the field: commits the typed color, then submits the form'],
+      [['Escape'], 'In the field: puts the color back. In the panel: closes it'],
+      [['Arrows'], 'On the swatches: moves to the next or previous swatch and picks it'],
+    ],
+    semantics: [
+      ['Role', 'A text field; a button that opens a non-modal dialog; sliders; a radio group'],
+      ['Name', 'The label, then each part: “Accent color Saturation”, “Accent color Hue”'],
+      ['Value', 'Percentages, and degrees for hue; the exact color is in the field'],
+      ['State', 'Expanded or not; read-only, disabled, and invalid on every part'],
+    ],
+    preview: '<gs-color-picker label="Accent color" hide-label value="#1e40af"></gs-color-picker>',
   },
   {
     name: 'input',

@@ -140,6 +140,16 @@ describe('anchored-popup', () => {
     await expect(offset()).to.equal(before);
   });
 
+  it('uses the anchor-visible keyword the engine supports, and only that one', async () => {
+    const el = await fixture<AnchoredPopupTest>(html`<anchored-popup-test></anchored-popup-test>`);
+    const renamed = CSS.supports('position-visibility', 'anchor-visible');
+    await expect(getComputedStyle(el.popup).positionVisibility).to.equal(
+      renamed ? 'anchor-visible' : 'anchors-visible',
+    );
+    // Chromium warns wherever the old keyword is parsed, so it must not be in the stylesheet.
+    await expect(anchoredPopupStyles.cssText.includes('anchors-visible')).to.equal(!renamed);
+  });
+
   // Known defect (tooltip.spec.md, Risks): Firefox and WebKit report position-visibility
   // support but keep showing the popover. Asserts the defect there, so a fix is noticed.
   it('is not shown while the source is scrolled out of view (Chromium; known defect in Firefox and WebKit)', async () => {

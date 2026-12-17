@@ -5749,6 +5749,1923 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/color-picker/color-picker.styles.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "styles",
+          "type": {
+            "text": "array"
+          },
+          "default": "[tokens, layout, field, controls, forcedColors]"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "styles",
+          "declaration": {
+            "name": "styles",
+            "module": "src/components/color-picker/color-picker.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/color-picker/color-picker.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "COLOR_PICKER_FORMATS",
+          "type": {
+            "text": "['hex', 'rgb', 'hsl', 'oklch']"
+          },
+          "default": "['hex', 'rgb', 'hsl', 'oklch']",
+          "description": "The ways a color picker writes its value."
+        },
+        {
+          "kind": "function",
+          "name": "resetColorPickerWarnings",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "description": "Forgets which warnings were given. Tests only."
+        },
+        {
+          "kind": "class",
+          "description": "Chooses a color, optionally with opacity, by dragging, keys, typing, or a preset swatch. The\ntyped value is always visible in a text field; the controls (a saturation and brightness area,\nhue and opacity sliders, swatches, and an eyedropper) open in a panel from a button inside the\nfield, or sit in place with `inline`. The value is never empty and is submitted with its form.\n\nSwatches are `gs-option` children, each with a `value` and its name as content:\n`<gs-option value=\"#1e40af\">Brand blue</gs-option>`.",
+          "name": "GsColorPicker",
+          "cssProperties": [
+            {
+              "description": "The area's width, and the inline picker's. Falls back to `--gs-size-color-area` (15rem); never wider than the container.",
+              "name": "--gs-color-picker-area-inline-size"
+            },
+            {
+              "description": "The area's height. Falls back to `--gs-size-color-area-block` (10rem).",
+              "name": "--gs-color-picker-area-block-size"
+            },
+            {
+              "description": "The area's corners. Falls back to `--gs-radius-box`.",
+              "name": "--gs-color-picker-area-radius"
+            },
+            {
+              "description": "The area's, hue's, and opacity's thumbs. Falls back to `--gs-control-size`.",
+              "name": "--gs-color-picker-thumb-size"
+            },
+            {
+              "description": "The thumbs' inner ring, and the check mark on dark swatches. Falls back to `--gs-color-gray-0`.",
+              "name": "--gs-color-picker-thumb-inner-color"
+            },
+            {
+              "description": "The thumbs' outer edge, and the check mark on light swatches. Falls back to `--gs-color-gray-950`.",
+              "name": "--gs-color-picker-thumb-outer-color"
+            },
+            {
+              "description": "The hue and opacity tracks' thickness. Falls back to `--gs-space-3`.",
+              "name": "--gs-color-picker-track-size"
+            },
+            {
+              "description": "The edges of the area, the tracks, and the button's swatch. Falls back to `--gs-color-border`.",
+              "name": "--gs-color-picker-track-border-color"
+            },
+            {
+              "description": "The checkerboard under translucent colors, light squares. Falls back to `--gs-color-gray-0`.",
+              "name": "--gs-color-picker-checker-light"
+            },
+            {
+              "description": "The checkerboard's dark squares. Falls back to `--gs-color-gray-200`.",
+              "name": "--gs-color-picker-checker-dark"
+            },
+            {
+              "description": "One checkerboard square. Falls back to `--gs-space-2`.",
+              "name": "--gs-color-picker-checker-size"
+            },
+            {
+              "description": "A swatch's size; keep it 24px or more. Falls back to `--gs-size-control-sm`.",
+              "name": "--gs-color-picker-swatch-size"
+            },
+            {
+              "description": "A swatch's corners, and the button's swatch. Falls back to `--gs-radius-sm`.",
+              "name": "--gs-color-picker-swatch-radius"
+            },
+            {
+              "description": "A swatch's edge. Falls back to `--gs-color-border`.",
+              "name": "--gs-color-picker-swatch-border-color"
+            },
+            {
+              "description": "The ring around the checked swatch. Falls back to `--gs-color-action-bg`.",
+              "name": "--gs-color-picker-swatch-checked-color"
+            },
+            {
+              "description": "Space between the picker's rows. Falls back to `--gs-space-3`.",
+              "name": "--gs-color-picker-gap"
+            },
+            {
+              "description": "The panel's padding. Falls back to `--gs-space-4`.",
+              "name": "--gs-color-picker-panel-padding"
+            },
+            {
+              "description": "The panel's background. Falls back to `--gs-popover-bg`, then `--gs-color-surface-raised`.",
+              "name": "--gs-color-picker-panel-bg"
+            },
+            {
+              "description": "The panel's edge. Falls back to `--gs-popover-border-color`, then `--gs-color-border`.",
+              "name": "--gs-color-picker-panel-border-color"
+            },
+            {
+              "description": "The panel's corners. Falls back to `--gs-popover-radius`, then `--gs-radius-popup`.",
+              "name": "--gs-color-picker-panel-radius"
+            },
+            {
+              "description": "The panel's shadow. Falls back to `--gs-popover-shadow`, then `--gs-shadow-raised`.",
+              "name": "--gs-color-picker-panel-shadow"
+            },
+            {
+              "description": "Hint text. Falls back to `--gs-color-text-subtle`.",
+              "name": "--gs-color-picker-hint-fg"
+            },
+            {
+              "description": "Error text and icon. Falls back to `--gs-color-danger-icon`.",
+              "name": "--gs-color-picker-error-fg"
+            },
+            {
+              "description": "Focus rings. Falls back to `--gs-focus-ring-color`.",
+              "name": "--gs-color-picker-focus-ring-color"
+            },
+            {
+              "description": "Focus ring width. Falls back to `--gs-focus-ring-width`.",
+              "name": "--gs-color-picker-focus-ring-width"
+            },
+            {
+              "description": "Focus ring offset. Falls back to `--gs-focus-ring-offset`. The field reads Input's tokens (`--gs-input-fg`, `--gs-input-bg`, `--gs-input-border-color`, `--gs-input-radius`, and the rest), so a page that themes Input themes this field.",
+              "name": "--gs-color-picker-focus-ring-offset"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Root: a group named by the label with `inline`, else the label, field, and panel.",
+              "name": "base"
+            },
+            {
+              "description": "The visible label.",
+              "name": "label"
+            },
+            {
+              "description": "The text field holding the typed value.",
+              "name": "field"
+            },
+            {
+              "description": "Popup only: the bordered box around the field and the trigger; draws the field's focus ring.",
+              "name": "field-box"
+            },
+            {
+              "description": "The button inside the field that opens the panel; shows the current color.",
+              "name": "trigger"
+            },
+            {
+              "description": "The current color inside the button, over a checkerboard.",
+              "name": "trigger-swatch"
+            },
+            {
+              "description": "The panel holding the controls (not with `inline`).",
+              "name": "panel"
+            },
+            {
+              "description": "The saturation and brightness surface.",
+              "name": "area"
+            },
+            {
+              "description": "The area's thumb; draws its focus ring.",
+              "name": "area-thumb"
+            },
+            {
+              "description": "The area's saturation range (transparent).",
+              "name": "saturation"
+            },
+            {
+              "description": "The area's brightness range (transparent).",
+              "name": "brightness"
+            },
+            {
+              "description": "The hue slider.",
+              "name": "hue"
+            },
+            {
+              "description": "The opacity slider, with `alpha`.",
+              "name": "alpha"
+            },
+            {
+              "description": "The group of swatches.",
+              "name": "swatches"
+            },
+            {
+              "description": "One swatch.",
+              "name": "swatch"
+            },
+            {
+              "description": "The eyedropper button, with `eyedropper` where the browser has one.",
+              "name": "eyedropper"
+            },
+            {
+              "description": "The hint text, around the `hint` slot.",
+              "name": "hint"
+            },
+            {
+              "description": "The error message with its icon; shown only while there is an error.",
+              "name": "error"
+            },
+            {
+              "description": "The error's icon, so the error is not shown by color alone.",
+              "name": "error-icon"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Visible label, for markup; wins over the `label` attribute.",
+              "name": "label"
+            },
+            {
+              "description": "For markup; wins over the `hint` attribute. Describes the field.",
+              "name": "hint"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "defaultValue",
+              "default": "'#000000'",
+              "description": "The starting color (the `value` attribute), restored on form reset.",
+              "attribute": "value",
+              "reflects": true,
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "format",
+              "type": {
+                "text": "GsColorPickerFormat"
+              },
+              "default": "'hex'",
+              "description": "How the value is written, shown in the field, and submitted. Other values read as `hex`.",
+              "attribute": "format",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "alpha",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Adds the opacity slider; the value keeps its transparency.",
+              "attribute": "alpha",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "inline",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows the controls in place instead of in a panel.",
+              "attribute": "inline",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "eyedropper",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows the eyedropper button where the browser has one.",
+              "attribute": "eyedropper",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "triggerLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Name of the trigger, after the label. Default: the locale's `chooseColor` term (\"Choose color\").",
+              "attribute": "trigger-label"
+            },
+            {
+              "kind": "field",
+              "name": "saturationLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Name of the area's horizontal slider. Default: the locale's `colorSaturation` term (\"Saturation\").",
+              "attribute": "saturation-label"
+            },
+            {
+              "kind": "field",
+              "name": "brightnessLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Name of the area's vertical slider. Default: the locale's `colorBrightness` term (\"Brightness\").",
+              "attribute": "brightness-label"
+            },
+            {
+              "kind": "field",
+              "name": "hueLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Name of the hue slider. Default: the locale's `colorHue` term (\"Hue\").",
+              "attribute": "hue-label"
+            },
+            {
+              "kind": "field",
+              "name": "alphaLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Name of the opacity slider. Default: the locale's `colorOpacity` term (\"Opacity\").",
+              "attribute": "alpha-label"
+            },
+            {
+              "kind": "field",
+              "name": "swatchesLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Name of the swatch group. Default: the locale's `colorSwatches` term (\"Swatches\").",
+              "attribute": "swatches-label"
+            },
+            {
+              "kind": "field",
+              "name": "eyedropperLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Name of the eyedropper button. Default: the locale's `pickFromScreen` term.",
+              "attribute": "eyedropper-label"
+            },
+            {
+              "kind": "field",
+              "name": "invalidMessage",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Message for typed text that isn't a color. Default: the locale's `colorInvalid` term.",
+              "attribute": "invalid-message"
+            },
+            {
+              "kind": "field",
+              "name": "valueFormatter",
+              "type": {
+                "text": "(value: number, axis: GsColorPickerAxis) => string"
+              },
+              "description": "Words read for a slider's value (a percentage, or degrees for hue). Default: the page's number format."
+            },
+            {
+              "kind": "field",
+              "name": "localize",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new LocalizeController(this)"
+            },
+            {
+              "kind": "field",
+              "name": "colorValue",
+              "type": {
+                "text": "Rgba"
+              },
+              "privacy": "private",
+              "default": "{ r: 0, g: 0, b: 0, a: 1 }",
+              "description": "The color set by the user or by code; until then the color follows `defaultValue`."
+            },
+            {
+              "kind": "field",
+              "name": "dirty",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "hsv",
+              "type": {
+                "text": "Hsv"
+              },
+              "privacy": "private",
+              "default": "{ h: 0, s: 0, v: 0 }",
+              "description": "The HSV the area and hue show. Kept apart from the color, so a gray keeps its hue."
+            },
+            {
+              "kind": "field",
+              "name": "hsvKey",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''",
+              "description": "The 8-bit color `hsv` was last derived from or written to."
+            },
+            {
+              "kind": "field",
+              "name": "typed",
+              "type": {
+                "text": "string | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "Text typed in the field and not yet committed, or `null`."
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "type": {
+                "text": "HTMLElement[]"
+              },
+              "privacy": "private",
+              "default": "[]",
+              "description": "The swatches' `gs-option` children, read in `willUpdate`."
+            },
+            {
+              "kind": "field",
+              "name": "observer",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new MutationObserver(() => this.requestUpdate())"
+            },
+            {
+              "kind": "field",
+              "name": "eyedropperAbort",
+              "type": {
+                "text": "AbortController | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The live color, written in `format`. Setting it fires no events."
+            },
+            {
+              "kind": "field",
+              "name": "currentColor",
+              "type": {
+                "text": "Rgba"
+              },
+              "privacy": "private",
+              "description": "The current color, with its alpha dropped unless `alpha` is set.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "field",
+              "type": {
+                "text": "HTMLInputElement | null"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "trigger",
+              "type": {
+                "text": "HTMLButtonElement | null"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "panel",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleHostClick",
+              "privacy": "private",
+              "readonly": true,
+              "description": "A click aimed at the host itself (an external `<label for>`, `host.click()`) focuses the field,\nas a native text field's label does (Radio Group's rule). Clicks inside are left alone."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Removes focus from whichever part has it (the field, a slider, a swatch, a button)."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the text field, in both layouts (Focus rules)."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Opens without events; never with `inline`, or while disabled or read-only."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "force",
+                  "optional": true,
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "Toggles without events; stays closed with `inline`, or while disabled or read-only."
+            },
+            {
+              "kind": "method",
+              "name": "formValue",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "FormValue"
+                }
+              },
+              "description": "The color, always submitted while the control has a name."
+            },
+            {
+              "kind": "method",
+              "name": "validationTarget",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "HTMLInputElement | null"
+                }
+              },
+              "description": "The field: the browser's messages and the `error` point at it."
+            },
+            {
+              "kind": "method",
+              "name": "syncFormState",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Typed text that isn't a color is `badInput`, unless something else is wrong."
+            },
+            {
+              "kind": "method",
+              "name": "applyReadOnly",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "control",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                },
+                {
+                  "name": "readOnly",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "The field's native `readonly` says read-only; the ranges and swatches carry `aria-readonly`."
+            },
+            {
+              "kind": "field",
+              "name": "describedControl",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "protected",
+              "description": "The field carries the name, the description, and `aria-invalid`.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "closeCause",
+              "type": {
+                "text": "'focus' | 'outside' | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "Why the panel is closing, while a user close renders: focus leaving keeps focus where it\nwent; a press outside lets the press decide (Focus rules)."
+            },
+            {
+              "kind": "field",
+              "name": "focusAfterUpdate",
+              "type": {
+                "text": "'trigger' | 'field' | 'after-press' | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "Where focus goes after this update, when the focused part is removed or hidden."
+            },
+            {
+              "kind": "method",
+              "name": "watchWhileOpen",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "stopWatchingWhileOpen",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "userOpen",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Opens the panel for the user; focus moves to the area before `gs-open` (Focus rules)."
+            },
+            {
+              "kind": "method",
+              "name": "userClose",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "cancelable",
+                  "default": "true"
+                },
+                {
+                  "name": "cause",
+                  "default": "null",
+                  "type": {
+                    "text": "'focus' | 'outside' | null"
+                  }
+                }
+              ],
+              "description": "Closes the panel for the user; focus inside it moves to the trigger (`willUpdate`)."
+            },
+            {
+              "kind": "field",
+              "name": "handleDocumentPointerDown",
+              "privacy": "private",
+              "readonly": true,
+              "description": "A press outside the picker closes the panel (Popover's rule)."
+            },
+            {
+              "kind": "field",
+              "name": "handleFocusOut",
+              "privacy": "private",
+              "readonly": true,
+              "description": "Focus leaving the picker closes the panel; a move to the field or trigger doesn't. Only a\nmove to a known element counts (Popover's rule): `relatedTarget` is null when the window\nloses focus or a press lands on something that takes no focus, which the press rule handles.\nNot cancelable: focus is already leaving (as Select)."
+            },
+            {
+              "kind": "field",
+              "name": "handleBaseKeydown",
+              "privacy": "private",
+              "readonly": true,
+              "description": "Escape anywhere in the picker closes an open panel; consumed only while open and only if\nnothing inside used it first, so a dialog around stays open (Select's rule)."
+            },
+            {
+              "kind": "method",
+              "name": "area",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HTMLInputElement | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "axis",
+                  "type": {
+                    "text": "'saturation' | 'brightness'"
+                  }
+                }
+              ],
+              "description": "The area's range for `axis`."
+            },
+            {
+              "kind": "method",
+              "name": "stepRange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "range",
+                  "type": {
+                    "text": "HTMLInputElement"
+                  }
+                },
+                {
+                  "name": "next",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Sets a range as a native key would: its value, then its own `input` and `change`, so the\nrest follows the native path (`handleRangeInput`, `handleRangeChange`). Slider's rule."
+            },
+            {
+              "kind": "field",
+              "name": "handleAreaKeydown",
+              "privacy": "private",
+              "readonly": true,
+              "description": "The area's keys: Left / Right move saturation (mirrored in right-to-left) and Up /\nDown brightness, focus following the axis; Page keys move the focused axis by 10; Home and End\nstay native. Read-only: focus still follows the axis, but nothing changes and the key isn't\ncanceled (field parity)."
+            },
+            {
+              "kind": "field",
+              "name": "handleAreaFocusOut",
+              "privacy": "private",
+              "readonly": true,
+              "description": "Focus leaving the area gives its Tab stop back to the saturation range."
+            },
+            {
+              "kind": "field",
+              "name": "handleSliderKeydown",
+              "privacy": "private",
+              "readonly": true,
+              "description": "Hue and opacity: Slider's keys (Page keys by a tenth, Left / Right follow the track)."
+            },
+            {
+              "kind": "field",
+              "name": "drag",
+              "type": {
+                "text": "{ pointerId: number } | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "The drag in progress on the area, or `null`."
+            },
+            {
+              "kind": "field",
+              "name": "handleAreaPointerDown",
+              "privacy": "private",
+              "readonly": true,
+              "description": "A press on the area focuses it and moves both axes to the point; dragging follows the\npointer; release fires `change` (Focus rules; Multi-Thumb Slider's rule for WebKit, which\ndoesn't focus a range on click). Read-only: focus only."
+            },
+            {
+              "kind": "field",
+              "name": "handleAreaPointerMove",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleAreaPointerUp",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "moveToPointer",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "area",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
+                }
+              ],
+              "description": "Sets saturation and brightness from the pointer's place on the area (mirrored in RTL)."
+            },
+            {
+              "kind": "field",
+              "name": "handleFieldKeydown",
+              "privacy": "private",
+              "readonly": true,
+              "description": "The field's keys: Enter commits typed text, or, with nothing to commit, submits as a native\ntext field (implicit submission, decided after page listeners). Escape with uncommitted text\nputs the value back and is consumed; otherwise it passes on."
+            },
+            {
+              "kind": "method",
+              "name": "implicitSubmit",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "HTML implicit submission: the default button, else submit when this is the only text field."
+            },
+            {
+              "kind": "field",
+              "name": "handleSwatchKeydown",
+              "privacy": "private",
+              "readonly": true,
+              "description": "The swatches' keys (Radio Group's rule, the same in every engine): the arrows move to the\nnext or previous swatch, wrapping, skipping disabled ones, Left / Right following the\ndirection, and pick it by `click()`; read-only moves without picking. Enter clicks the form's\ndefault button. Modified keys are left to the engine (read-only cancels a modified arrow,\nwhich WebKit would use to check a radio)."
+            },
+            {
+              "kind": "field",
+              "name": "changePending",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "description": "An `input` was fired that no `change` has followed yet (a drag in progress)."
+            },
+            {
+              "kind": "method",
+              "name": "commitColor",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "color",
+                  "type": {
+                    "text": "Rgba"
+                  }
+                },
+                {
+                  "name": "{ fromHsv = false, commit = true }",
+                  "default": "{}"
+                }
+              ],
+              "description": "Sets the color from a user action and fires `input` when it changed. `commit` also fires\n`change` (a swatch, the eyedropper, typed text); a range fires `change` from its own native\n`change`, at the end of a drag or after a key, and only after an `input` (Slider's rule)."
+            },
+            {
+              "kind": "method",
+              "name": "fireChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "handleRangeChange",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleOptionChange",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "stopInner",
+              "privacy": "private",
+              "readonly": true,
+              "description": "Inner native events stop at the shadow root; the host fires its own."
+            },
+            {
+              "kind": "field",
+              "name": "handleRangeInput",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleFieldInput",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleFieldChange",
+              "privacy": "private",
+              "readonly": true,
+              "description": "The field commits when the user leaves it after an edit (its native `change`)."
+            },
+            {
+              "kind": "method",
+              "name": "commitTyped",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Commits the typed text: a color sets the value; anything else is kept and shown invalid."
+            },
+            {
+              "kind": "field",
+              "name": "handleSwatchClick",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleSwatchChange",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleTriggerClick",
+              "privacy": "private",
+              "readonly": true,
+              "description": "The trigger toggles the panel, after page listeners could cancel its click."
+            },
+            {
+              "kind": "field",
+              "name": "handleEyedropperClick",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "optionValue",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "option",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "valueText",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "axis",
+                  "type": {
+                    "text": "GsColorPickerAxis"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "renderRange",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "axis",
+                  "type": {
+                    "text": "GsColorPickerAxis"
+                  }
+                },
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "max",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "labelId",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "colorStyle",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "The colors the styles draw from (color-picker.styles.ts), on `base`."
+            },
+            {
+              "kind": "method",
+              "name": "renderControls",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "renderSwatches",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "swatchName",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "option",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                }
+              ],
+              "description": "A swatch's name: its text, else its value, with a warning."
+            },
+            {
+              "kind": "method",
+              "name": "renderEyedropper",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "renderField",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "renderNames",
+              "privacy": "private",
+              "description": "Words that name the parts after the label, hidden and referenced by `aria-labelledby`."
+            },
+            {
+              "kind": "method",
+              "name": "renderLabelText",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "renderMessages",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "description": "The owning form, or `null`.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "readOnlyValue",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "readOnly",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Focusable and submitted, but the user can't change it; not validated. The attribute is\nwritten at once, not at the next render: the browser bars the host from validation only\nwhile it is present, so \\`el.readOnly = true; form.requestSubmit()\\` in one task would\notherwise still validate.",
+              "attribute": "readonly"
+            },
+            {
+              "kind": "field",
+              "name": "validationSuppressed",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "A read-only control isn't validated, so it shows no browser message.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The visible label as plain text; the `label` slot, for markup, wins over it. It is the slot's fallback content, in the same element.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "hint",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The hint as plain text; the `hint` slot, for markup, wins over it. It is the slot's fallback content, so it describes the control the same way.",
+              "attribute": "hint"
+            },
+            {
+              "kind": "field",
+              "name": "hideLabel",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Hides the label visually; it stays the control's accessible name.",
+              "attribute": "hide-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "An author's error message: shown, read with the control, and the form won't submit.",
+              "attribute": "error",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "userValidity",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "default": "false",
+              "description": "Set once the user has committed a change or tried to submit (user-invalid rule)."
+            },
+            {
+              "kind": "field",
+              "name": "authorValidity",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''",
+              "description": "The author's own `setCustomValidity()` message; `error` wins over it."
+            },
+            {
+              "kind": "field",
+              "name": "hasLabel",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "hasHint",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "describedControls",
+              "type": {
+                "text": "HTMLElement[]"
+              },
+              "privacy": "protected",
+              "description": "Every element that carries the field's description and `aria-invalid`: the described\ncontrol by default. Multi-Thumb Slider returns both thumbs.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "readDescription",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "readonly Element[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "control",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                }
+              ],
+              "description": "The control's current description elements (its own and others', such as a tooltip's)."
+            },
+            {
+              "kind": "method",
+              "name": "writeDescription",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "control",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                },
+                {
+                  "name": "elements",
+                  "type": {
+                    "text": "HTMLElement[]"
+                  }
+                }
+              ],
+              "description": "Sets the control's description by element reflection. A host-role control (Switch)\noverrides this to use its internals, so no `aria-describedby` is written on the host."
+            },
+            {
+              "kind": "method",
+              "name": "applyInvalid",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "control",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                },
+                {
+                  "name": "invalid",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "Exposes whether the field is user-invalid. By default `aria-invalid` goes on the described\ncontrol (an element with a role of its own), and the host's internals say the same, since\nChromium otherwise exposes a form-associated host as invalid from its validity before any\ninteraction. A host-role control (Switch) overrides\nthis to set `internals.ariaInvalid` only, never a host attribute."
+            },
+            {
+              "kind": "method",
+              "name": "extraDescription",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "Array<[HTMLElement | null, boolean]>"
+                }
+              },
+              "description": "Description elements read between the hint and the error, each with whether it is shown\nnow (Textarea's count). Every listed element is the component's own, so it is removed when\nnot shown; others (a tooltip's) are kept."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sets a custom validation message; an `error` attribute, when set, wins."
+            },
+            {
+              "kind": "field",
+              "name": "shownError",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "protected",
+              "description": "The message shown: the author's `error`, or the browser's once user-invalid.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "syncDescription",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "control",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                },
+                {
+                  "name": "error",
+                  "type": {
+                    "text": "HTMLElement | null"
+                  }
+                }
+              ],
+              "description": "The control's description: the hint, then any extra description, then the error, then\nanything else (a tooltip added through the description controller), by element reflection."
+            },
+            {
+              "kind": "field",
+              "name": "handleInvalid",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleSlotChange",
+              "privacy": "protected",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "renderError",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "TemplateResult"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "inline",
+                  "default": "false"
+                }
+              ],
+              "description": "The error message: hidden until there is one; its text is set in `updated`. `inline` renders\nit as a `<span>`, for a control whose error sits inside its `<label>` (Checkbox, Switch)."
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the content is shown. Reflects to the `open` attribute.",
+              "attribute": "open",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Closes without firing events."
+            },
+            {
+              "kind": "method",
+              "name": "requestOpen",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "next",
+                  "type": {
+                    "text": "boolean"
+                  }
+                },
+                {
+                  "name": "cancelable",
+                  "default": "true"
+                },
+                {
+                  "name": "afterApply",
+                  "optional": true,
+                  "type": {
+                    "text": "() => void"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "customValidityMessage",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "labels",
+              "type": {
+                "text": "NodeList"
+              },
+              "description": "`<label>` elements associated with the control.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "description": "The control's validity state, current even right after a property change.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "description": "The browser's validation message, or `''` when valid.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the control takes part in constraint validation (`false` while disabled).",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Returns `true` if valid; otherwise fires `invalid` on the host and returns `false`."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Like `checkValidity()`, and also shows the browser's validation message."
+            },
+            {
+              "kind": "method",
+              "name": "validationAnchor",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "HTMLElement"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "ValidationTarget"
+                  }
+                }
+              ],
+              "description": "The element the browser's validation message points at: the host itself or any\nshadow-including descendant (`ElementInternals.setValidity()`). Defaults to the\nvalidation target."
+            },
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "default": "true",
+              "description": "Form-associated, so the host takes part in its form."
+            },
+            {
+              "kind": "field",
+              "name": "internals",
+              "type": {
+                "text": "ElementInternals"
+              },
+              "privacy": "protected",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "formDisabled",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "description": "Disabled by an ancestor `<fieldset disabled>`. Recomputed before each render."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables the control: removes it from the tab order and blocks activation.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form field name. `useDefault`: the empty default is not reflected, so the host gets no\n`name=\"\"` nobody wrote.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "isDisabled",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "setCustomState",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "name",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "on",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "Adds or removes a custom state for `:state(...)` styling."
+            },
+            {
+              "kind": "field",
+              "name": "suppressClickWhenDisabled",
+              "privacy": "private",
+              "readonly": true,
+              "description": "Clicks on slotted content or the host can reach listeners while disabled. Stop them."
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "Event"
+              },
+              "description": "The user changed the color: each step of a drag or key, a swatch, an eyedropper result, or a typed value committed.",
+              "name": "input"
+            },
+            {
+              "type": {
+                "text": "Event"
+              },
+              "description": "The user committed a color. Native-shaped `Event` (bubbles, not composed).",
+              "name": "change"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<GsOpenEventDetail>"
+              },
+              "description": "The button was activated while closed. Cancelable.",
+              "name": "gs-before-open"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<GsOpenEventDetail>"
+              },
+              "description": "The panel is shown and focus is in it.",
+              "name": "gs-open"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<GsOpenEventDetail>"
+              },
+              "description": "The panel is about to close. Cancelable, except when focus is already leaving.",
+              "name": "gs-before-close"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<GsOpenEventDetail>"
+              },
+              "description": "The panel is hidden and focus has moved.",
+              "name": "gs-close"
+            }
+          ],
+          "attributes": [
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "The starting color (the `value` attribute), restored on form reset.",
+              "name": "value",
+              "default": "DEFAULT_COLOR",
+              "fieldName": "defaultValue"
+            },
+            {
+              "type": {
+                "text": "GsColorPickerFormat"
+              },
+              "description": "How the value is written, shown in the field, and submitted. Other values read as `hex`.",
+              "name": "format",
+              "default": "'hex'",
+              "fieldName": "format"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Adds the opacity slider; the value keeps its transparency.",
+              "name": "alpha",
+              "default": "false",
+              "fieldName": "alpha"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the controls in place instead of in a panel.",
+              "name": "inline",
+              "default": "false",
+              "fieldName": "inline"
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the panel is shown. Ignored with `inline`.",
+              "fieldName": "open"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the eyedropper button where the browser has one.",
+              "name": "eyedropper",
+              "default": "false",
+              "fieldName": "eyedropper"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The visible label as plain text; the `label` slot wins over it, for markup.",
+              "fieldName": "label"
+            },
+            {
+              "name": "hide-label",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Hides the label visually; it stays the accessible name.",
+              "fieldName": "hideLabel"
+            },
+            {
+              "name": "hint",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The hint as plain text; the `hint` slot wins over it, for markup. Describes the field.",
+              "fieldName": "hint"
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "An author's error message: shown under the hint, read with the field; the form won't submit while it is set.",
+              "fieldName": "error"
+            },
+            {
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Name of the trigger, after the label. Default: the locale's `chooseColor` term (\"Choose color\").",
+              "name": "trigger-label",
+              "fieldName": "triggerLabel"
+            },
+            {
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Name of the area's horizontal slider. Default: the locale's `colorSaturation` term (\"Saturation\").",
+              "name": "saturation-label",
+              "fieldName": "saturationLabel"
+            },
+            {
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Name of the area's vertical slider. Default: the locale's `colorBrightness` term (\"Brightness\").",
+              "name": "brightness-label",
+              "fieldName": "brightnessLabel"
+            },
+            {
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Name of the hue slider. Default: the locale's `colorHue` term (\"Hue\").",
+              "name": "hue-label",
+              "fieldName": "hueLabel"
+            },
+            {
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Name of the opacity slider. Default: the locale's `colorOpacity` term (\"Opacity\").",
+              "name": "alpha-label",
+              "fieldName": "alphaLabel"
+            },
+            {
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Name of the swatch group. Default: the locale's `colorSwatches` term (\"Swatches\").",
+              "name": "swatches-label",
+              "fieldName": "swatchesLabel"
+            },
+            {
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Name of the eyedropper button. Default: the locale's `pickFromScreen` term.",
+              "name": "eyedropper-label",
+              "fieldName": "eyedropperLabel"
+            },
+            {
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Message for typed text that isn't a color. Default: the locale's `colorInvalid` term.",
+              "name": "invalid-message",
+              "fieldName": "invalidMessage"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form field name. Nothing is submitted while it is empty.",
+              "fieldName": "name"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables every part: out of the tab order, not changeable, not submitted.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Focusable and submitted, but the color can't change and the panel doesn't open.",
+              "fieldName": "readOnly"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "gs-color-picker",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "COLOR_PICKER_FORMATS",
+          "declaration": {
+            "name": "COLOR_PICKER_FORMATS",
+            "module": "src/components/color-picker/color-picker.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "resetColorPickerWarnings",
+          "declaration": {
+            "name": "resetColorPickerWarnings",
+            "module": "src/components/color-picker/color-picker.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsColorPicker",
+          "declaration": {
+            "name": "GsColorPicker",
+            "module": "src/components/color-picker/color-picker.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "gs-color-picker",
+          "declaration": {
+            "name": "GsColorPicker",
+            "module": "src/components/color-picker/color-picker.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/combobox/combobox.styles.ts",
       "declarations": [
         {
@@ -41170,6 +43087,38 @@
           "declaration": {
             "name": "GsRandomContentSelectEventDetail",
             "module": "./components/random-content/random-content.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsColorPicker",
+          "declaration": {
+            "name": "GsColorPicker",
+            "module": "./components/color-picker/color-picker.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "COLOR_PICKER_FORMATS",
+          "declaration": {
+            "name": "COLOR_PICKER_FORMATS",
+            "module": "./components/color-picker/color-picker.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsColorPickerFormat",
+          "declaration": {
+            "name": "GsColorPickerFormat",
+            "module": "./components/color-picker/color-picker.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsColorPickerAxis",
+          "declaration": {
+            "name": "GsColorPickerAxis",
+            "module": "./components/color-picker/color-picker.js"
           }
         },
         {
