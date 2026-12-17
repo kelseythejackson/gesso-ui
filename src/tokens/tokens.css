@@ -503,6 +503,12 @@
      instead of squeezing items to their longest word (timeline.spec.md, amendment V1) */
   --gs-size-timeline: var(--gs-scale-size-192);
 
+  /* Steps: the narrowest each horizontal step gets, so a label and its hint fit under the marker
+     (four steps need 664px before the compact form), and the narrowest the whole component gets
+     when nothing gives it a width (steps.visual.md, open item 3) */
+  --gs-size-steps-item: var(--gs-scale-size-160);
+  --gs-size-steps: var(--gs-scale-size-256);
+
   /* Color pickers: the saturation-and-brightness area, 3:2; it shrinks to a narrower container
      (color-picker.spec.md, Tokens) */
   --gs-size-color-area: var(--gs-scale-size-240);

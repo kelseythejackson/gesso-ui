@@ -30,6 +30,10 @@ export function Page() {
         </gs-timeline-item>
         <gs-timeline-item>Delivered</gs-timeline-item>
       </gs-timeline>
+      <gs-steps label="Checkout" current="1">
+        <gs-step href="#cart">Cart</gs-step>
+        <gs-step hint="Optional">Shipping</gs-step>
+      </gs-steps>
       <gs-tabs label="Sections">
         <gs-tab slot="tab">One</gs-tab>
         <gs-tab slot="tab">Two</gs-tab>

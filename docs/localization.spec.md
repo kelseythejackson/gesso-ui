@@ -141,6 +141,11 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
   | `colorSwatches`     | Swatches                                                                           | Color Picker (added 2026-12-17)    |
   | `pickFromScreen`    | Pick a color from the screen                                                       | Color Picker (added 2026-12-17)    |
   | `colorInvalid`      | Enter a color, such as #1e40af                                                     | Color Picker (added 2026-12-17)    |
+  | `steps`             | Progress                                                                           | Steps (added 2026-12-17)           |
+  | `stepComplete`      | Completed                                                                          | Steps (added 2026-12-17)           |
+  | `stepIncomplete`    | Not completed                                                                      | Steps (added 2026-12-17)           |
+  | `stepError`         | Has errors                                                                         | Steps (added 2026-12-17)           |
+  | `stepOf`            | `(step, total, label) => …` ("Step 2 of 4: Shipping")                              | Steps (added 2026-12-17)           |
 
   Functions take the numbers or words they need, so a translation can handle plurals and word
   order (`Intl.PluralRules` is available to them).
