@@ -1,5 +1,29 @@
 # gesso-ui
 
+## 0.3.0
+
+### Minor Changes
+
+- 7bf860b: Add `<gs-color-picker>`: chooses a color, with or without transparency (`alpha`), by dragging
+  across a saturation and brightness square, with hue and opacity sliders, by typing in a text
+  field that always shows the value, from swatches (`<gs-option>` children), or with an eyedropper
+  where the browser has one (`eyedropper`). The controls open in a panel from a button in the field,
+  or sit in place with `inline`. The value is written and submitted in `format` (`hex`, `rgb`,
+  `hsl`, or `oklch`) and is never empty; typed text that isn't a color is invalid. Every part is a
+  native control in the shadow root, named from `label`; the square is one Tab stop whose arrows
+  move both axes. It takes part in forms (reset, restore, `error`, `readonly`), follows the open
+  contract for its panel, and has the locale terms `chooseColor`, `colorSaturation`,
+  `colorBrightness`, `colorHue`, `colorOpacity`, `colorSwatches`, `pickFromScreen`, and
+  `colorInvalid`. Adds the `gesso-ui/color-picker` export.
+- 7bf860b: Add the `eyedropper` built-in icon to `<gs-icon>` (`ICON_NAMES` now has 30 names), and the
+  `--gs-size-color-area`, `--gs-size-color-area-block`, and `--gs-scale-size-240` tokens.
+
+### Patch Changes
+
+- 7bf860b: Tooltip, Popover, Select, Combobox, Menu Button, and Color Picker no longer make Chromium log that
+  `position-visibility: anchors-visible` is deprecated: the popup uses `anchor-visible` wherever the
+  browser supports it, and the old keyword only in Firefox.
+
 ## 0.2.0
 
 ### Minor Changes
