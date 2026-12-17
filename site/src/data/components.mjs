@@ -1248,6 +1248,11 @@ export const components = [
         rel: 'alternative',
         when: 'Pagination when people need to reach a given page',
       },
+      {
+        name: 'timeline',
+        rel: 'alternative',
+        when: 'Timeline for a short list of dated events, each with a status',
+      },
     ],
     summary: 'A stream of card articles that loads more as people read.',
     pattern: { name: 'Feed', url: 'https://www.w3.org/WAI/ARIA/apg/patterns/feed/' },
@@ -1502,6 +1507,40 @@ export const components = [
     preview: null,
   },
   {
+    name: 'timeline',
+    title: 'Timeline',
+    group: 'Content',
+    aliases: ['activity log', 'history', 'event list', 'milestones'],
+    related: [
+      {
+        name: 'feed',
+        rel: 'alternative',
+        when: 'Feed for a long stream of articles that loads more as people read',
+      },
+      { name: 'icon', rel: 'pairs-with', note: 'An icon in an item’s marker shows its status' },
+    ],
+    summary:
+      'Dated events in order, on a vertical or horizontal line. Each event’s status is a word, never color alone.',
+    pattern: {
+      name: 'None (an ordered list)',
+      url: 'https://www.w3.org/WAI/tutorials/page-structure/content/#lists',
+    },
+    native: '<ol>, drawn with markers, a line, and several layouts',
+    forms: 'None',
+    keys: [
+      [['Tab'], 'Through the links and controls in the items, in the order written'],
+      [['Tab'], 'Stops on a horizontal timeline that scrolls and holds nothing focusable'],
+    ],
+    semantics: [
+      ['Role', 'list, named by label; listitem for each item; region while it scrolls'],
+      ['Status', 'Read before each item’s content, even when hidden from view'],
+      ['Markers', 'Decorative: the dot, the icon in it, and the line are never read'],
+      ['Order', 'Your markup’s order in every layout and direction'],
+    ],
+    preview:
+      '<gs-timeline label="Order" style="inline-size: 16rem"><gs-timeline-item variant="success" status="Done">Ordered</gs-timeline-item><gs-timeline-item variant="info" status="In progress">Shipped</gs-timeline-item></gs-timeline>',
+  },
+  {
     name: 'tag',
     title: 'Tag',
     group: 'Indicators',
@@ -1739,12 +1778,6 @@ export const planned = [
     pattern: 'Slider (for its parts)',
     url: 'https://www.w3.org/WAI/ARIA/apg/patterns/slider/',
     note: 'A color with transparency, typed or picked, the same in every browser',
-  },
-  {
-    name: 'timeline',
-    title: 'Timeline',
-    pattern: 'None: an ordered list of dated events',
-    note: 'Dated events in order, each with its status in words',
   },
   {
     name: 'data-grid',

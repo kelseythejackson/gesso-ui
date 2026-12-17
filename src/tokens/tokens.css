@@ -224,6 +224,7 @@
   --gs-scale-size-48: 3rem;
   --gs-scale-size-56: 3.5rem;
   --gs-scale-size-160: 10rem;
+  --gs-scale-size-192: 12rem;
   --gs-scale-size-256: 16rem;
   --gs-scale-size-320: 20rem;
   --gs-scale-size-384: 24rem;
@@ -495,6 +496,11 @@
      container gives it no width of its own); wide enough for the compact row on one line, and
      never wider than its container (pagination.spec.md, amendment S2) */
   --gs-size-pagination: var(--gs-scale-size-320);
+
+  /* Timelines: the narrowest a timeline gets when nothing gives it a width (its own container
+     gives it none), and the narrowest each horizontal item gets, so a long timeline scrolls
+     instead of squeezing items to their longest word (timeline.spec.md, amendment V1) */
+  --gs-size-timeline: var(--gs-scale-size-192);
 
   /* Listboxes: the height of a listbox before it scrolls (about eight options) */
   --gs-size-listbox: var(--gs-scale-size-256);

@@ -9,6 +9,8 @@
 //     <gs-slider name="volume" label="Volume" value="40">
 //     <gs-progress label="Upload" value="30">
 //     <gs-checkbox name="terms">Terms</gs-checkbox>
+//     <gs-timeline label="History"> two items, one with a tone, status, and an
+//       opposite <time> </gs-timeline>
 //     <gs-tabs label="Sections">
 //       <gs-tab slot="tab">One</gs-tab> <gs-tab slot="tab">Two</gs-tab>
 //       <gs-tab-panel>First</gs-tab-panel> <gs-tab-panel>Second</gs-tab-panel>
@@ -22,7 +24,8 @@
 // The elements were chosen from the hydration measurement (docs/server-rendering.md): controls
 // that used to write their defaults, Link with the hint written by the author, and Tabs, which
 // moves `tabindex` on its tabs by design (where the framework warns about that, the app follows
-// the docs' advice for it). The button shows the page still works after hydrating.
+// the docs' advice for it), and Timeline, which assigns its items to slots by script and must
+// write nothing on them. The button shows the page still works after hydrating.
 
 /** A hydrated app, for the suite to tidy up. */
 export interface HydratedApp {

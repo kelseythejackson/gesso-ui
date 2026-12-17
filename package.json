@@ -220,6 +220,10 @@
       "types": "./dist/components/tag/tag.d.ts",
       "default": "./dist/components/tag/tag.js"
     },
+    "./timeline": {
+      "types": "./dist/components/timeline/timeline.d.ts",
+      "default": "./dist/components/timeline/timeline.js"
+    },
     "./toast": {
       "types": "./dist/components/toast/toast.d.ts",
       "default": "./dist/components/toast/toast.js"
