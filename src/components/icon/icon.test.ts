@@ -139,7 +139,7 @@ describe('gs-icon', () => {
         }
       }
       await expect(missing.join()).to.equal('');
-      await expect(ICON_NAMES.length).to.equal(29);
+      await expect(ICON_NAMES.length).to.equal(30);
     });
 
     it('takes no focus', async () => {

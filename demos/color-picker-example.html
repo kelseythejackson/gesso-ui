@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Color Picker test page</title>
+    <link rel="stylesheet" href="/src/tokens/tokens.css" />
+    <link rel="stylesheet" href="/src/utilities/layout.css" />
+    <link rel="stylesheet" href="/src/utilities/style.css" />
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+        margin: 0;
+        padding: 1rem;
+        color: var(--gs-color-text);
+        background: var(--gs-color-surface);
+      }
+      main {
+        max-inline-size: 48rem;
+        margin-inline: auto;
+      }
+      .stage9-example {
+        margin-block: 2rem;
+        padding-block-start: 1rem;
+        border-block-start: 1px solid var(--gs-color-border-subtle);
+      }
+      .stage9-label {
+        font-size: 1.25rem;
+        margin: 0 0 0.75rem;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "lit": "/node_modules/lit/index.js",
+          "lit/": "/node_modules/lit/",
+          "lit-html": "/node_modules/lit-html/lit-html.js",
+          "lit-html/": "/node_modules/lit-html/",
+          "lit-element/": "/node_modules/lit-element/",
+          "@lit/reactive-element": "/node_modules/@lit/reactive-element/reactive-element.js",
+          "@lit/reactive-element/": "/node_modules/@lit/reactive-element/"
+        }
+      }
+    </script>
+    <script type="module" src="/dist/index.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Color Picker test page</h1>
+      <p>
+        Stage 9 test page, generated from
+        <code>src/components/color-picker/color-picker.docs.md</code>. Scenarios and steps:
+        <code>src/components/color-picker/color-picker.spec.md</code>, "Screen reader results".
+      </p>
+      <p>
+        <label
+          >Theme
+          <select id="stage9-theme">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select></label
+        >
+      </p>
+      <script>
+        document
+          .querySelector('#stage9-theme')
+          .addEventListener('change', (e) =>
+            document.documentElement.setAttribute('data-gs-theme', e.target.value),
+          );
+      </script>
+      <p><input aria-label="Start here" /></p>
+      <section class="stage9-example" aria-labelledby="ex-hero">
+        <h2 class="stage9-label" id="ex-hero">Example: hero</h2>
+        <div class="gs-cluster gs-gap--6 gs-align--start">
+          <gs-color-picker id="hero-accent" name="accent" value="#1e40af" label="Accent color">
+            <gs-option value="#1e40af">Harbor blue</gs-option>
+            <gs-option value="#b0266f">Berry</gs-option>
+            <gs-option value="#047857">Kelp</gs-option>
+            <gs-option value="#b45309">Rust</gs-option>
+          </gs-color-picker>
+          <div
+            id="hero-preview"
+            class="gs-stack gs-gap--2 gs-rounded--md"
+            style="padding: 1rem 1.25rem; min-inline-size: 12rem; border: 2px solid #1e40af"
+          >
+            <strong>Westhaven Marina</strong>
+            <span class="gs-fg--subtle gs-text--sm">12 berths free this week</span>
+          </div>
+        </div>
+        <script>
+          {
+            const picker = document.querySelector('#hero-accent');
+            picker.addEventListener('input', () => {
+              document.querySelector('#hero-preview').style.borderColor = picker.value;
+            });
+          }
+        </script>
+      </section>
+      <section class="stage9-example" aria-labelledby="ex-default">
+        <h2 class="stage9-label" id="ex-default">Example: default</h2>
+        <gs-color-picker
+          name="highlight"
+          value="#f5c542"
+          label="Highlight"
+          hint="Used behind selected text."
+        ></gs-color-picker>
+      </section>
+      <section class="stage9-example" aria-labelledby="ex-inline">
+        <h2 class="stage9-label" id="ex-inline">Example: inline</h2>
+        <gs-color-picker inline name="fill" value="#047857" label="Fill"></gs-color-picker>
+      </section>
+      <section class="stage9-example" aria-labelledby="ex-alpha">
+        <h2 class="stage9-label" id="ex-alpha">Example: alpha</h2>
+        <gs-color-picker
+          alpha
+          name="overlay"
+          value="#1e40af80"
+          label="Overlay"
+          hint="The photo shows through where the overlay is transparent."
+        ></gs-color-picker>
+      </section>
+      <section class="stage9-example" aria-labelledby="ex-formats">
+        <h2 class="stage9-label" id="ex-formats">Example: formats</h2>
+        <div class="gs-stack gs-gap--4">
+          <gs-color-picker format="rgb" alpha name="shadow" value="#00000033" label="Shadow (rgb)">
+          </gs-color-picker>
+          <gs-color-picker format="oklch" name="brand" value="#b0266f" label="Brand (oklch)">
+          </gs-color-picker>
+        </div>
+      </section>
+      <section class="stage9-example" aria-labelledby="ex-swatches">
+        <h2 class="stage9-label" id="ex-swatches">Example: swatches</h2>
+        <gs-color-picker inline name="label-color" value="#b0266f" label="Label color">
+          <gs-option value="#1e40af">Harbor blue</gs-option>
+          <gs-option value="#b0266f">Berry</gs-option>
+          <gs-option value="#047857">Kelp</gs-option>
+          <gs-option value="#b45309">Rust</gs-option>
+          <gs-option value="#7b7b7b">Slate</gs-option>
+          <gs-option value="#ffffff">White</gs-option>
+        </gs-color-picker>
+      </section>
+      <section class="stage9-example" aria-labelledby="ex-eyedropper">
+        <h2 class="stage9-label" id="ex-eyedropper">Example: eyedropper</h2>
+        <gs-color-picker
+          eyedropper
+          inline
+          name="sampled"
+          value="#1e40af"
+          label="Sampled color"
+        ></gs-color-picker>
+      </section>
+      <section class="stage9-example" aria-labelledby="ex-error">
+        <h2 class="stage9-label" id="ex-error">Example: error</h2>
+        <gs-color-picker
+          name="text-color"
+          value="#d4d4d4"
+          label="Text color"
+          hint="Text is shown on white."
+          error="This color is too light to read on white. Choose a darker one."
+        ></gs-color-picker>
+      </section>
+      <section class="stage9-example" aria-labelledby="ex-states">
+        <h2 class="stage9-label" id="ex-states">Example: states</h2>
+        <div class="gs-stack gs-gap--4">
+          <gs-color-picker
+            readonly
+            name="locked"
+            value="#1e40af"
+            label="Brand color"
+            hint="Set by your organization."
+          ></gs-color-picker>
+          <gs-color-picker
+            disabled
+            name="off"
+            value="#047857"
+            label="Accent color"
+            hint="Turn on custom colors to change this."
+          ></gs-color-picker>
+        </div>
+      </section>
+      <section class="stage9-example" aria-labelledby="ex-hidden-label">
+        <h2 class="stage9-label" id="ex-hidden-label">Example: hidden-label</h2>
+        <div class="gs-cluster gs-gap--4 gs-align--center">
+          <span id="row-name">Link color</span>
+          <gs-color-picker
+            hide-label
+            name="link"
+            value="#1e40af"
+            label="Link color"
+          ></gs-color-picker>
+        </div>
+      </section>
+      <section class="stage9-example" aria-labelledby="ex-form">
+        <h2 class="stage9-label" id="ex-form">Example: form</h2>
+        <form id="theme-form" class="gs-stack gs-gap--4">
+          <gs-color-picker name="background" value="#fffdf8" label="Background"></gs-color-picker>
+          <gs-color-picker name="text" value="#171524" label="Text"></gs-color-picker>
+          <div class="gs-cluster">
+            <gs-button type="submit" variant="primary">Save theme</gs-button>
+            <gs-button type="reset">Reset</gs-button>
+          </div>
+          <output id="theme-output" class="gs-fg--subtle gs-text--sm"></output>
+        </form>
+        <script>
+          {
+            const form = document.querySelector('#theme-form');
+            form.addEventListener('submit', (event) => {
+              event.preventDefault();
+              const data = new FormData(form);
+              document.querySelector('#theme-output').textContent =
+                `Saved: background ${data.get('background')}, text ${data.get('text')}`;
+            });
+          }
+        </script>
+      </section>
+      <section class="stage9-example" aria-labelledby="ex-events">
+        <h2 class="stage9-label" id="ex-events">Example: events</h2>
+        <style>
+          .tag-preview {
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            color: #fff;
+          }
+          #tag-color:state(light) + .tag-preview {
+            color: #171524;
+          }
+        </style>
+        <div class="gs-stack gs-gap--3">
+          <gs-color-picker id="tag-color" value="#b0266f" label="Tag color"></gs-color-picker>
+          <span class="tag-preview" style="background: #b0266f; align-self: flex-start"
+            >Urgent</span
+          >
+        </div>
+        <script>
+          {
+            const picker = document.querySelector('#tag-color');
+            picker.addEventListener('input', () => {
+              document.querySelector('.tag-preview').style.background = picker.value;
+            });
+          }
+        </script>
+      </section>
+      <section class="stage9-example" aria-labelledby="ex-theming">
+        <h2 class="stage9-label" id="ex-theming">Example: theming</h2>
+        <style>
+          .roomy-picker {
+            --gs-color-picker-area-inline-size: 18rem;
+            --gs-color-picker-area-block-size: 12rem;
+            --gs-color-picker-swatch-radius: var(--gs-radius-full);
+            --gs-color-picker-swatch-checked-color: var(--gs-color-text);
+          }
+        </style>
+        <gs-color-picker class="roomy-picker" inline name="paint" value="#b45309" label="Paint">
+          <gs-option value="#b45309">Rust</gs-option>
+          <gs-option value="#047857">Kelp</gs-option>
+          <gs-option value="#1e40af">Harbor blue</gs-option>
+        </gs-color-picker>
+      </section>
+      <section class="stage9-example" aria-labelledby="ex-rtl">
+        <h2 class="stage9-label" id="ex-rtl">Example: rtl</h2>
+        <div dir="rtl" lang="ar" class="gs-stack gs-gap--6">
+          <gs-color-picker name="rtl-popup" value="#047857" label="لون التمييز"></gs-color-picker>
+          <gs-color-picker inline alpha name="rtl-inline" value="#1e40af80" label="لون الخلفية">
+            <gs-option value="#1e40af">أزرق</gs-option>
+            <gs-option value="#b0266f">توتي</gs-option>
+            <gs-option value="#047857">أخضر</gs-option>
+          </gs-color-picker>
+        </div>
+      </section>
+      <section class="stage9-example" aria-labelledby="ex-native">
+        <h2 class="stage9-label" id="ex-native">Baseline: native color field and range</h2>
+        <div class="gs-stack gs-gap--4">
+          <label class="gs-stack gs-gap--1"
+            >Native accent color <input type="color" value="#1e40af"
+          /></label>
+          <label class="gs-stack gs-gap--1"
+            >Native hue <input type="range" min="0" max="359" value="226"
+          /></label>
+        </div>
+      </section>
+      <p><input aria-label="End here" /></p>
+    </main>
+  </body>
+</html>

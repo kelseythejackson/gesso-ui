@@ -1,4 +1,4 @@
-import { css } from 'lit';
+import { css, unsafeCSS } from 'lit';
 
 /**
  * Anchored popup foundation (tooltip.spec.md, "Anchored popup foundation"). A `popover="manual"`
@@ -55,6 +55,19 @@ export function hideAnchored(popover: HTMLElement): void {
  * shown while the anchor is scrolled out of view. Spacing from the anchor (a margin on the
  * anchor side) is the component's, from its own offset token.
  */
+/**
+ * The `position-visibility` keyword for "hidden while the anchor is out of view". The spec renamed
+ * `anchors-visible` to `anchor-visible`: Chromium and WebKit take both, and Chromium warns about
+ * the old one wherever it is parsed (even inside an `@supports` block that doesn't apply);
+ * Firefox takes only the old one (measured 2026-12-17: Chromium 158, Firefox 159, WebKit 27.2).
+ * So the keyword is chosen once, here, by asking for the new one. Outside a browser (Node) the
+ * new keyword is used.
+ */
+const anchorVisible =
+  typeof CSS === 'undefined' || CSS.supports('position-visibility', 'anchor-visible')
+    ? 'anchor-visible'
+    : 'anchors-visible';
+
 export const anchoredPopupStyles = css`
   /*
    * Motion: the popup fades in and grows from --gs-motion-overlay-scale as it opens, and fades
@@ -87,7 +100,7 @@ export const anchoredPopupStyles = css`
   [popover] {
     position-anchor: auto;
     position-try-fallbacks: flip-block, flip-inline;
-    position-visibility: anchors-visible;
+    position-visibility: ${unsafeCSS(anchorVisible)};
     inset: auto;
     margin: 0;
   }

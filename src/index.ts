@@ -146,6 +146,12 @@ export {
   type GsRandomContentSelectEventDetail,
 } from './components/random-content/random-content.js';
 export {
+  GsColorPicker,
+  COLOR_PICKER_FORMATS,
+  type GsColorPickerFormat,
+  type GsColorPickerAxis,
+} from './components/color-picker/color-picker.js';
+export {
   GsTag,
   TAG_VARIANTS,
   type GsTagVariant,

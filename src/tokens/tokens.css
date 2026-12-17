@@ -225,6 +225,7 @@
   --gs-scale-size-56: 3.5rem;
   --gs-scale-size-160: 10rem;
   --gs-scale-size-192: 12rem;
+  --gs-scale-size-240: 15rem;
   --gs-scale-size-256: 16rem;
   --gs-scale-size-320: 20rem;
   --gs-scale-size-384: 24rem;
@@ -501,6 +502,11 @@
      gives it none), and the narrowest each horizontal item gets, so a long timeline scrolls
      instead of squeezing items to their longest word (timeline.spec.md, amendment V1) */
   --gs-size-timeline: var(--gs-scale-size-192);
+
+  /* Color pickers: the saturation-and-brightness area, 3:2; it shrinks to a narrower container
+     (color-picker.spec.md, Tokens) */
+  --gs-size-color-area: var(--gs-scale-size-240);
+  --gs-size-color-area-block: var(--gs-scale-size-160);
 
   /* Listboxes: the height of a listbox before it scrolls (about eight options) */
   --gs-size-listbox: var(--gs-scale-size-256);
