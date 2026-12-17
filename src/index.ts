@@ -153,6 +153,18 @@ export {
 } from './components/tag/tag.js';
 export { GsTagGroup, type GsTagGroupStatusFormatter } from './components/tag/tag-group.js';
 export {
+  GsTimeline,
+  GsTimelineItem,
+  TIMELINE_ORIENTATIONS,
+  TIMELINE_LAYOUTS,
+  TIMELINE_MARKER_ALIGNMENTS,
+  TIMELINE_ITEM_VARIANTS,
+  type GsTimelineOrientation,
+  type GsTimelineLayout,
+  type GsTimelineMarkerAlignment,
+  type GsTimelineItemVariant,
+} from './components/timeline/timeline.js';
+export {
   GsToast,
   TOAST_VARIANTS,
   type GsToastVariant,

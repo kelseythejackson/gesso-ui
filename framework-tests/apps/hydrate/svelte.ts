@@ -6,6 +6,7 @@ import 'gesso-ui/textarea';
 import 'gesso-ui/slider';
 import 'gesso-ui/progress';
 import 'gesso-ui/checkbox';
+import 'gesso-ui/timeline';
 import 'gesso-ui/tabs';
 import 'gesso-ui/link';
 import 'gesso-ui/icon';

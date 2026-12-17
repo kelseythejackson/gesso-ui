@@ -12,6 +12,10 @@
   <gs-slider name="volume" label="Volume" value={40}></gs-slider>
   <gs-progress label="Upload" value={30}></gs-progress>
   <gs-checkbox name="terms">Terms</gs-checkbox>
+  <gs-timeline label="History">
+    <gs-timeline-item variant="success" status="Done"><time slot="opposite">Dec 1</time>Ordered</gs-timeline-item>
+    <gs-timeline-item>Delivered</gs-timeline-item>
+  </gs-timeline>
   <gs-tabs label="Sections">
     <gs-tab slot="tab">One</gs-tab>
     <gs-tab slot="tab">Two</gs-tab>

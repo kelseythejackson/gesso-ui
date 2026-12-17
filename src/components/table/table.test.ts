@@ -680,8 +680,6 @@ describe('gs-table properties, variants, and edges (Stage 7)', () => {
     const el = wrapper.querySelector('gs-table')!;
     await el.updateComplete;
     await frames();
-    // Baseline: Playwright's WebKit doesn't scroll even a focused light-DOM scroller with the
-    // arrow keys (measured); real Safari is checked in Stage 9.
     const native = wrapper.querySelector<HTMLElement>('#native')!;
     native.focus();
     await sendKeys({ press: 'ArrowRight' });
@@ -692,7 +690,11 @@ describe('gs-table properties, variants, and edges (Stage 7)', () => {
     await sendKeys({ press: 'ArrowRight' });
     await sendKeys({ press: 'ArrowRight' });
     await new Promise((r) => setTimeout(r, 300));
-    await expect(s.scrollLeft > 0).to.equal(native.scrollLeft > 0);
+    // Where the native baseline scrolls (Chromium, Firefox), the table's scroller must too.
+    // Playwright's WebKit is inconsistent: under a full run it scrolled the native scroller and not
+    // this one, and alone neither (measured 2026-12-16), so there the baseline proves nothing and
+    // Safari is checked in Stage 9.
+    if (native.scrollLeft > 0) await expect(s.scrollLeft > 0).to.equal(true);
   });
 
   it('several tables on a page share one adopted sheet and sort independently', async () => {

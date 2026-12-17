@@ -33893,6 +33893,682 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/timeline/timeline-item.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "TIMELINE_ITEM_VARIANTS",
+          "type": {
+            "text": "['info', 'success', 'warning', 'danger']"
+          },
+          "default": "['info', 'success', 'warning', 'danger']",
+          "description": "An item's tone. Appearance only. Unset is neutral."
+        },
+        {
+          "kind": "class",
+          "description": "One event in a `<gs-timeline>`: a marker on the axis, an optional status word, and the author's\ncontent, with optional content across the axis (usually its date). The marker and connector are\ndecorative; the status text carries the item's meaning, so a tone is never shown by color alone.",
+          "name": "GsTimelineItem",
+          "cssParts": [
+            {
+              "description": "The item's root: the opposite, axis, and content columns.",
+              "name": "base"
+            },
+            {
+              "description": "The column holding the marker and the connector.",
+              "name": "axis"
+            },
+            {
+              "description": "The dot, or the circle around a `marker` slot icon.",
+              "name": "marker"
+            },
+            {
+              "description": "The line from the marker to the next item.",
+              "name": "connector"
+            },
+            {
+              "description": "The column across the axis.",
+              "name": "opposite"
+            },
+            {
+              "description": "The status and the event.",
+              "name": "content"
+            },
+            {
+              "description": "The status text.",
+              "name": "status"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The event: a heading, a `<time>`, text, links.",
+              "name": ""
+            },
+            {
+              "description": "Content across the axis from the event, usually its `<time>`.",
+              "name": "opposite"
+            },
+            {
+              "description": "An icon (a `<gs-icon>`, an `<svg>`) drawn in a larger marker. Decorative: never read.",
+              "name": "marker"
+            },
+            {
+              "description": "Status markup, when plain text isn't enough. Wins over the `status` attribute.",
+              "name": "status"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "internals",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "GsTimelineItemVariant | undefined"
+              },
+              "description": "Tone of the marker and the status text: `info`, `success`, `warning`, or `danger`.\n`undefined` (no attribute) is neutral. Appearance only; meaning goes in `status`.",
+              "attribute": "variant",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "status",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Status text, read before the content. The `status` slot wins when both are set.",
+              "attribute": "status"
+            },
+            {
+              "kind": "field",
+              "name": "hideStatus",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Hides the status text visually; it is still read.",
+              "attribute": "hide-status",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "drawn",
+              "type": {
+                "text": "TimelineItemState"
+              },
+              "privacy": "private",
+              "default": "{ first: true, last: true, oppositeSide: false, orientation: 'vertical', contentSide: 'after', stacked: false, center: false, }",
+              "description": "How the timeline draws this item (`timelineItemState`); drives the shadow classes."
+            },
+            {
+              "kind": "field",
+              "name": "hasStatus",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "description": "Whether the item has status text to show: the `status` attribute or `status` slot content."
+            },
+            {
+              "kind": "field",
+              "name": "hasOpposite",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "description": "Whether the author gave opposite content, or an icon for the marker."
+            },
+            {
+              "kind": "field",
+              "name": "hasIcon",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "method",
+              "name": "layoutClasses",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "Shadow classes for the drawn layout (styles: `itemStyles`). Internal, not public API."
+            },
+            {
+              "kind": "field",
+              "name": "handleSlotChange",
+              "privacy": "private",
+              "readonly": true,
+              "description": "Slotted status, opposite, or marker content was added or removed: re-read it in `willUpdate`."
+            }
+          ],
+          "attributes": [
+            {
+              "type": {
+                "text": "GsTimelineItemVariant | undefined"
+              },
+              "description": "Tone of the marker and the status text: `info`, `success`, `warning`, or `danger`.\n`undefined` (no attribute) is neutral. Appearance only; meaning goes in `status`.",
+              "name": "variant",
+              "fieldName": "variant"
+            },
+            {
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Status text, read before the content. The `status` slot wins when both are set.",
+              "name": "status",
+              "fieldName": "status"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Hides the status text visually; it is still read.",
+              "name": "hide-status",
+              "default": "false",
+              "fieldName": "hideStatus"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "The first item in its timeline.",
+              "name": "first"
+            },
+            {
+              "description": "The last item in its timeline; it draws no connector.",
+              "name": "last"
+            },
+            {
+              "description": "Drawn on the other side of the axis, in an `alternate` timeline.",
+              "name": "opposite-side"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "gs-timeline-item",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "TIMELINE_ITEM_VARIANTS",
+          "declaration": {
+            "name": "TIMELINE_ITEM_VARIANTS",
+            "module": "src/components/timeline/timeline-item.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsTimelineItem",
+          "declaration": {
+            "name": "GsTimelineItem",
+            "module": "src/components/timeline/timeline-item.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "gs-timeline-item",
+          "declaration": {
+            "name": "GsTimelineItem",
+            "module": "src/components/timeline/timeline-item.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/timeline/timeline.styles.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "styles",
+          "default": "css` :host { display: block; /* The narrowest it gets when nothing gives it a width, never wider than its container. */ min-inline-size: min(var(--gs-timeline-min-inline-size, var(--gs-size-timeline)), 100%); /* Private: shared by the list's tracks and each item's marker column. */ --_gs-timeline-axis-size: var( --gs-timeline-marker-icon-size, calc(var(--gs-size-icon) + 2 * var(--gs-space-1)) ); } :host([hidden]) { display: none; } /* The scroller's ring is drawn inside it, so an ancestor's overflow can't clip it (visual spec, assumption 9). Only a Tab stop while horizontal, overflowing, and holding nothing focusable. */ [part='base']:focus-visible { outline: var(--gs-focus-ring-width) solid var(--gs-focus-ring-color); outline-offset: calc(-1 * var(--gs-focus-ring-width)); } /* Measures the timeline's inline size for the narrow fallback (timeline.ts, measure()). */ .sizer { block-size: 0; } [part='list'] { display: grid; margin: 0; padding: 0; list-style: none; } [part='item'] { display: grid; } /* Vertical: columns. The opposite column is as wide as its widest content in start and end. */ .vertical { grid-template-columns: [before-start] var(--gs-timeline-opposite-inline-size, auto) [before-end axis-start] var(--_gs-timeline-axis-size) [axis-end after-start] minmax(0, 1fr) [after-end]; } .vertical.end { grid-template-columns: [before-start] minmax(0, 1fr) [before-end axis-start] var(--_gs-timeline-axis-size) [axis-end after-start] var(--gs-timeline-opposite-inline-size, auto) [after-end]; } .vertical.alternate { grid-template-columns: [before-start] minmax(0, 1fr) [before-end axis-start] var(--_gs-timeline-axis-size) [axis-end after-start] minmax(0, 1fr) [after-end]; } /* Stacked: the opposite moves into the event's column (decision E), so the before track is empty. */ .vertical.stacked { grid-template-columns: [before-start] 0 [before-end axis-start] var(--_gs-timeline-axis-size) [axis-end after-start] minmax(0, 1fr) [after-end]; } .vertical [part='item'] { grid-column: before-start / after-end; grid-template-columns: subgrid; } /* Horizontal: rows, opposite above the axis and the event below (visual spec, assumption 7); items in a row, each at least --gs-timeline-item-min-inline-size wide (amendment V1), so a long timeline scrolls inside base instead of squeezing. */ :host([orientation='horizontal']) [part='base'] { overflow-x: auto; } .horizontal { grid-auto-flow: column; grid-auto-columns: minmax( var(--gs-timeline-item-min-inline-size, var(--gs-size-timeline)), 1fr ); grid-template-rows: [before-start] auto [before-end axis-start] var(--_gs-timeline-axis-size) [axis-end after-start] auto [after-end]; } .horizontal [part='item'] { grid-row: before-start / after-end; grid-template-rows: subgrid; } @media (forced-colors: active) { [part='base']:focus-visible { outline-color: Highlight; } } `",
+          "description": "Styles for `<gs-timeline>` and `<gs-timeline-item>`. Every value is a component token with a semantic fallback from\nsrc/tokens/tokens.css; system colors appear only as token values in the\nforced-colors blocks. Logical properties only, so right-to-left mirrors with no rules of its own.\n\nGrid: the list is a grid of three named tracks, `before`, `axis`, and `after` (columns when\nvertical, rows when horizontal). Each list item, and the item's `base` inside it, is a subgrid\nalong that axis, so markers, dates, and events line up down the whole list (visual spec,\nassumption 5; the item host is `display: contents`, as Treegrid's rows). The timeline tells each\nitem which side its event is drawn on (`content-before` / `content-after`), so `start`, `end`,\n`alternate`, horizontal, and stacked are one mechanism, and DOM order (reading and Tab order)\nnever changes.\n\nSpace between items is padding at the end of each item's columns, not a grid gap, so the axis\ncolumn stretches through it and the connector reaches the next item."
+        },
+        {
+          "kind": "variable",
+          "name": "itemStyles",
+          "default": "css` :host { /* The item's base is the grid item of the timeline's list item (see styles, above). */ display: contents; --_gs-timeline-tone-marker: var(--gs-color-text-subtle); --_gs-timeline-tone-status: var(--gs-color-text); } :host([hidden]), [hidden] { display: none; } :host([variant='info']) { --_gs-timeline-tone-marker: var(--gs-color-info-icon); --_gs-timeline-tone-status: var(--gs-color-info-fg); } :host([variant='success']) { --_gs-timeline-tone-marker: var(--gs-color-success-icon); --_gs-timeline-tone-status: var(--gs-color-success-fg); } :host([variant='warning']) { --_gs-timeline-tone-marker: var(--gs-color-warning-icon); --_gs-timeline-tone-status: var(--gs-color-warning-fg); } :host([variant='danger']) { --_gs-timeline-tone-marker: var(--gs-color-danger-icon); --_gs-timeline-tone-status: var(--gs-color-danger-fg); } [part='base'] { --_gap: var(--gs-timeline-gap, var(--gs-space-6)); --_axis-gap: var(--gs-timeline-axis-gap, var(--gs-space-3)); --_axis-size: var( --gs-timeline-marker-icon-size, calc(var(--gs-size-icon) + 2 * var(--gs-space-1)) ); --_dot-size: var(--gs-timeline-marker-size, var(--gs-space-3)); --_line: var(--gs-timeline-connector-width, var(--gs-border-width-strong)); --_line-color: var(--gs-timeline-connector-color, var(--gs-color-border)); --_line-gap: var(--gs-timeline-connector-gap, var(--gs-space-1)); display: grid; } /* Vertical: a subgrid of the list's columns (alone, outside a timeline: its own three). */ .vertical { grid-template-columns: subgrid; grid-template-rows: auto; grid-column: before-start / after-end; } .vertical.stacked { grid-template-rows: auto 1fr; } .vertical [part='axis'] { grid-column: axis; grid-row: 1 / -1; } .vertical.content-after [part='content'], .vertical.content-before [part='opposite'] { grid-column: after; grid-row: 1; padding-inline-start: var(--_axis-gap); text-align: start; } .vertical.content-before [part='content'], .vertical.content-after [part='opposite'] { grid-column: before; grid-row: 1; padding-inline-end: var(--_axis-gap); text-align: end; } /* Stacked: the opposite sits above the status and event in the after column, as it is read. */ .vertical.stacked [part='opposite'] { grid-column: after; grid-row: 1; padding-inline: var(--_axis-gap) 0; text-align: start; } .vertical.stacked [part='content'] { grid-row: 2; } /* Space to the next item: inside the event's column, so the axis stretches through it. */ .vertical [part='content'] { padding-block-end: var(--_gap); } /* Horizontal: a subgrid of the list's rows. */ .horizontal { grid-template-rows: subgrid; grid-row: before-start / after-end; } .horizontal [part='opposite'] { grid-row: before; padding-block-end: var(--_axis-gap); } .horizontal [part='axis'] { grid-row: axis; } .horizontal [part='content'] { grid-row: after; padding-block-start: var(--_axis-gap); } .horizontal [part='opposite'], .horizontal [part='content'] { padding-inline-end: var(--_gap); } :host(:state(last)) [part='content'], :host(:state(last)) [part='opposite'] { padding-block-end: 0; } .horizontal [part='content'], .horizontal [part='opposite'] { padding-block-end: 0; } :host(:state(last)) .horizontal [part='content'], :host(:state(last)) .horizontal [part='opposite'] { padding-inline-end: 0; } [part='content'], [part='opposite'] { min-inline-size: 0; overflow-wrap: break-word; } [part='opposite'] { color: var(--gs-timeline-opposite-fg, var(--gs-color-text-subtle)); } [part='status'] { color: var(--gs-timeline-status-fg, var(--_gs-timeline-tone-status)); font-size: var(--gs-timeline-status-font-size, var(--gs-type-label-sm-font-size)); line-height: var(--gs-timeline-status-line-height, var(--gs-type-label-sm-line-height)); font-weight: var(--gs-timeline-status-font-weight, var(--gs-type-label-sm-font-weight)); letter-spacing: var( --gs-timeline-status-letter-spacing, var(--gs-type-label-sm-letter-spacing) ); } /* hide-status: the status is still read but isn't shown (decision C). 1px is part of the visually-hidden technique, not a theme value (as Input's hide-label). */ :host([hide-status]) [part='status'] { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* The axis: the marker on the first line, then the connector to the next item. */ [part='axis'] { display: flex; align-items: center; } .vertical [part='axis'] { flex-direction: column; } [part='marker'] { flex: none; display: grid; place-items: center; box-sizing: border-box; border-radius: var(--gs-radius-full); background: var(--gs-timeline-marker-bg, var(--_gs-timeline-tone-marker)); color: var(--gs-timeline-marker-fg, var(--gs-color-text-inverse)); } [part='marker'].dot { inline-size: var(--_dot-size); block-size: var(--_dot-size); --_marker-size: var(--_dot-size); } [part='marker'].icon { inline-size: var(--_axis-size); block-size: var(--_axis-size); --_marker-size: var(--_axis-size); } [part='marker'] ::slotted(*) { inline-size: var(--gs-size-icon); block-size: var(--gs-size-icon); } /* On the item's first line (amendment V2): half of one line minus the marker, never negative. */ .vertical [part='marker'] { margin-block-start: var( --gs-timeline-marker-offset, max(0px, calc((1lh - var(--_marker-size)) / 2)) ); } .horizontal [part='marker'] { margin-inline-start: calc((var(--_axis-size) - var(--_marker-size)) / 2); } [part='connector'] { flex: 1 1 auto; background: var(--_line-color); } .vertical [part='connector'] { inline-size: var(--_line); margin-block-start: var(--_line-gap); } .horizontal [part='connector'] { block-size: var(--_line); margin-inline-start: var(--_line-gap); } :host(:state(last)) [part='connector'] { visibility: hidden; } /* marker-alignment=\"center\": a line before the marker as well, so it sits mid-item. */ .center [part='axis']::before { content: ''; flex: 1 1 auto; background: var(--_line-color); } .center.vertical [part='axis']::before { inline-size: var(--_line); margin-block-end: var(--_line-gap); } .center.horizontal [part='axis']::before { block-size: var(--_line); margin-inline-end: var(--_line-gap); } .center [part='marker'] { margin: 0; } :host(:state(first)) .center [part='axis']::before { visibility: hidden; } @media (forced-colors: active) { :host { --gs-timeline-marker-bg: CanvasText; --gs-timeline-marker-fg: Canvas; --gs-timeline-connector-color: CanvasText; --gs-timeline-status-fg: CanvasText; --gs-timeline-opposite-fg: CanvasText; } /* Backgrounds would be forced to Canvas: the marker and lines draw in system colors already. */ [part='marker'], [part='connector'], [part='axis']::before { forced-color-adjust: none; } } `",
+          "description": "Styles for `<gs-timeline-item>`."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "styles",
+          "declaration": {
+            "name": "styles",
+            "module": "src/components/timeline/timeline.styles.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "itemStyles",
+          "declaration": {
+            "name": "itemStyles",
+            "module": "src/components/timeline/timeline.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/timeline/timeline.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "TIMELINE_ORIENTATIONS",
+          "type": {
+            "text": "['vertical', 'horizontal']"
+          },
+          "default": "['vertical', 'horizontal']",
+          "description": "Axis directions."
+        },
+        {
+          "kind": "variable",
+          "name": "TIMELINE_LAYOUTS",
+          "type": {
+            "text": "['start', 'end', 'alternate']"
+          },
+          "default": "['start', 'end', 'alternate']",
+          "description": "Where a vertical axis sits."
+        },
+        {
+          "kind": "variable",
+          "name": "TIMELINE_MARKER_ALIGNMENTS",
+          "type": {
+            "text": "['start', 'center']"
+          },
+          "default": "['start', 'center']",
+          "description": "Where a marker sits against its item."
+        },
+        {
+          "kind": "function",
+          "name": "resetTimelineWarnings",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "description": "Forgets which warnings were given. Tests only."
+        },
+        {
+          "kind": "class",
+          "description": "A list of dated events in order: an order's history, an account's activity, a project's\nmilestones. Its items are drawn on an axis, vertical or horizontal, and read as an ordered list\n(\"list, 5 items\"). Each item's tone has a status word, so meaning is never in color alone.",
+          "name": "GsTimeline",
+          "cssProperties": [
+            {
+              "description": "Space between items. Falls back to `--gs-space-6`.",
+              "name": "--gs-timeline-gap"
+            },
+            {
+              "description": "Space between the axis and the content and opposite columns. Falls back to `--gs-space-3`.",
+              "name": "--gs-timeline-axis-gap"
+            },
+            {
+              "description": "Dot diameter. Falls back to `--gs-space-3`.",
+              "name": "--gs-timeline-marker-size"
+            },
+            {
+              "description": "A marker holding an icon, and the axis column's width. Falls back to `--gs-size-icon` plus twice `--gs-space-1`.",
+              "name": "--gs-timeline-marker-icon-size"
+            },
+            {
+              "description": "Marker fill. Falls back to `--gs-color-text-subtle`, or the item's `--gs-color-<tone>-icon`; `CanvasText` in forced colors.",
+              "name": "--gs-timeline-marker-bg"
+            },
+            {
+              "description": "Icon color in a marker. Falls back to `--gs-color-text-inverse`; `Canvas` in forced colors.",
+              "name": "--gs-timeline-marker-fg"
+            },
+            {
+              "description": "The marker's block offset from its item's first line. Falls back to half of one line minus the marker; set it when the first line is a larger heading.",
+              "name": "--gs-timeline-marker-offset"
+            },
+            {
+              "description": "The line between markers. Falls back to `--gs-color-border`; `CanvasText` in forced colors.",
+              "name": "--gs-timeline-connector-color"
+            },
+            {
+              "description": "Line thickness. Falls back to `--gs-border-width-strong`.",
+              "name": "--gs-timeline-connector-width"
+            },
+            {
+              "description": "Space between a marker and the line leaving it. Falls back to `--gs-space-1`.",
+              "name": "--gs-timeline-connector-gap"
+            },
+            {
+              "description": "Status text. Falls back to `--gs-color-text`, or the item's `--gs-color-<tone>-fg`; `CanvasText` in forced colors.",
+              "name": "--gs-timeline-status-fg"
+            },
+            {
+              "description": "Status text size. Falls back to `--gs-type-label-sm-font-size`.",
+              "name": "--gs-timeline-status-font-size"
+            },
+            {
+              "description": "Status line height. Falls back to `--gs-type-label-sm-line-height`.",
+              "name": "--gs-timeline-status-line-height"
+            },
+            {
+              "description": "Status weight. Falls back to `--gs-type-label-sm-font-weight`.",
+              "name": "--gs-timeline-status-font-weight"
+            },
+            {
+              "description": "Status letter spacing. Falls back to `--gs-type-label-sm-letter-spacing`.",
+              "name": "--gs-timeline-status-letter-spacing"
+            },
+            {
+              "description": "Opposite column text. Falls back to `--gs-color-text-subtle`; `CanvasText` in forced colors.",
+              "name": "--gs-timeline-opposite-fg"
+            },
+            {
+              "description": "Opposite column width in the `start` and `end` layouts. Falls back to `auto` (the widest item's).",
+              "name": "--gs-timeline-opposite-inline-size"
+            },
+            {
+              "description": "Minimum width of each horizontal item. Falls back to `--gs-size-timeline`.",
+              "name": "--gs-timeline-item-min-inline-size"
+            },
+            {
+              "description": "The timeline's minimum width. Falls back to `--gs-size-timeline`.",
+              "name": "--gs-timeline-min-inline-size"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The scroller around the list. A Tab stop, named by `label`, only while a horizontal timeline overflows and holds nothing focusable.",
+              "name": "base"
+            },
+            {
+              "description": "The ordered list.",
+              "name": "list"
+            },
+            {
+              "description": "Each list item, holding one `gs-timeline-item`.",
+              "name": "item"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The `gs-timeline-item`s, in the order they are read. Other children aren't shown.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "shadowRootOptions",
+              "type": {
+                "text": "ShadowRootInit"
+              },
+              "static": true,
+              "default": "{ ...LitElement.shadowRootOptions, slotAssignment: 'manual', }"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The list's accessible name. Also names the scroller while it is a Tab stop.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "type": {
+                "text": "GsTimelineOrientation"
+              },
+              "default": "'vertical'",
+              "description": "The axis direction. A horizontal timeline narrower than 30rem is drawn vertical.",
+              "attribute": "orientation",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "layout",
+              "type": {
+                "text": "GsTimelineLayout"
+              },
+              "default": "'start'",
+              "description": "Vertical only: where the axis sits. Below 30rem, `end` and `alternate` draw as `start`.",
+              "attribute": "layout",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "markerAlignment",
+              "type": {
+                "text": "GsTimelineMarkerAlignment"
+              },
+              "default": "'start'",
+              "description": "Each marker on its item's first line (`start`) or centered on the item (`center`).",
+              "attribute": "marker-alignment",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "internals",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "narrow",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "description": "Narrower than the breakpoint, so drawn stacked; from the `ResizeObserver`."
+            },
+            {
+              "kind": "field",
+              "name": "items",
+              "type": {
+                "text": "GsTimelineItem[]"
+              },
+              "privacy": "private",
+              "default": "[]",
+              "description": "The items, in order; read from the light DOM before each render."
+            },
+            {
+              "kind": "field",
+              "name": "childObserver",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new MutationObserver(() => this.requestUpdate())",
+              "description": "Sees items added, removed, or reordered, and content added inside them (a link makes the\nscroller stop being a Tab stop)."
+            },
+            {
+              "kind": "field",
+              "name": "resizeObserver",
+              "privacy": "private",
+              "readonly": true,
+              "description": "Watches the host's inline size for the narrow fallback, and the scroller and\nlist for the scroll stop (scroll-region.ts)."
+            },
+            {
+              "kind": "method",
+              "name": "measure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "entry",
+                  "type": {
+                    "text": "ResizeObserverEntry"
+                  }
+                }
+              ],
+              "description": "Stacks below 30rem of the root font size, the breakpoint a container query would use. Measured in script so the timeline, its items, and `:state(stacked)` always\nagree on one answer."
+            },
+            {
+              "kind": "method",
+              "name": "drawn",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "{ orientation: GsTimelineOrientation; layout: GsTimelineLayout }"
+                }
+              },
+              "description": "The layout as drawn: below the breakpoint every timeline is vertical `start`, and a\nhorizontal timeline has no `layout`."
+            },
+            {
+              "kind": "method",
+              "name": "syncScroller",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "While a horizontal timeline overflows and its items hold nothing focusable, `base` is a Tab\nstop (so Safari users can scroll it from the keyboard) and a region named by `label`. Otherwise it is a plain container."
+            }
+          ],
+          "attributes": [
+            {
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The list's accessible name. Also names the scroller while it is a Tab stop.",
+              "name": "label",
+              "fieldName": "label"
+            },
+            {
+              "type": {
+                "text": "GsTimelineOrientation"
+              },
+              "description": "The axis direction. A horizontal timeline narrower than 30rem is drawn vertical.",
+              "name": "orientation",
+              "default": "'vertical'",
+              "fieldName": "orientation"
+            },
+            {
+              "type": {
+                "text": "GsTimelineLayout"
+              },
+              "description": "Vertical only: where the axis sits. Below 30rem, `end` and `alternate` draw as `start`.",
+              "name": "layout",
+              "default": "'start'",
+              "fieldName": "layout"
+            },
+            {
+              "type": {
+                "text": "GsTimelineMarkerAlignment"
+              },
+              "description": "Each marker on its item's first line (`start`) or centered on the item (`center`).",
+              "name": "marker-alignment",
+              "default": "'start'",
+              "fieldName": "markerAlignment"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "Drawn as one vertical column because the timeline is narrower than 30rem: a horizontal timeline, and the `end` and `alternate` layouts, draw as vertical `start`.",
+              "name": "stacked"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "gs-timeline",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "GsTimelineItem",
+          "declaration": {
+            "name": "GsTimelineItem",
+            "module": "src/components/timeline/timeline.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TIMELINE_ITEM_VARIANTS",
+          "declaration": {
+            "name": "TIMELINE_ITEM_VARIANTS",
+            "module": "src/components/timeline/timeline.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsTimelineItemVariant",
+          "declaration": {
+            "name": "GsTimelineItemVariant",
+            "module": "src/components/timeline/timeline.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TIMELINE_ORIENTATIONS",
+          "declaration": {
+            "name": "TIMELINE_ORIENTATIONS",
+            "module": "src/components/timeline/timeline.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TIMELINE_LAYOUTS",
+          "declaration": {
+            "name": "TIMELINE_LAYOUTS",
+            "module": "src/components/timeline/timeline.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TIMELINE_MARKER_ALIGNMENTS",
+          "declaration": {
+            "name": "TIMELINE_MARKER_ALIGNMENTS",
+            "module": "src/components/timeline/timeline.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "resetTimelineWarnings",
+          "declaration": {
+            "name": "resetTimelineWarnings",
+            "module": "src/components/timeline/timeline.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsTimeline",
+          "declaration": {
+            "name": "GsTimeline",
+            "module": "src/components/timeline/timeline.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "gs-timeline",
+          "declaration": {
+            "name": "GsTimeline",
+            "module": "src/components/timeline/timeline.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/toast/toast-item.ts",
       "declarations": [
         {
@@ -40542,6 +41218,86 @@
           "declaration": {
             "name": "GsTagGroupStatusFormatter",
             "module": "./components/tag/tag-group.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsTimeline",
+          "declaration": {
+            "name": "GsTimeline",
+            "module": "./components/timeline/timeline.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsTimelineItem",
+          "declaration": {
+            "name": "GsTimelineItem",
+            "module": "./components/timeline/timeline.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TIMELINE_ORIENTATIONS",
+          "declaration": {
+            "name": "TIMELINE_ORIENTATIONS",
+            "module": "./components/timeline/timeline.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TIMELINE_LAYOUTS",
+          "declaration": {
+            "name": "TIMELINE_LAYOUTS",
+            "module": "./components/timeline/timeline.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TIMELINE_MARKER_ALIGNMENTS",
+          "declaration": {
+            "name": "TIMELINE_MARKER_ALIGNMENTS",
+            "module": "./components/timeline/timeline.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TIMELINE_ITEM_VARIANTS",
+          "declaration": {
+            "name": "TIMELINE_ITEM_VARIANTS",
+            "module": "./components/timeline/timeline.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsTimelineOrientation",
+          "declaration": {
+            "name": "GsTimelineOrientation",
+            "module": "./components/timeline/timeline.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsTimelineLayout",
+          "declaration": {
+            "name": "GsTimelineLayout",
+            "module": "./components/timeline/timeline.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsTimelineMarkerAlignment",
+          "declaration": {
+            "name": "GsTimelineMarkerAlignment",
+            "module": "./components/timeline/timeline.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsTimelineItemVariant",
+          "declaration": {
+            "name": "GsTimelineItemVariant",
+            "module": "./components/timeline/timeline.js"
           }
         },
         {
