@@ -31348,6 +31348,1125 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/steps/step.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "STEP_STATUSES",
+          "type": {
+            "text": "['complete', 'incomplete', 'error']"
+          },
+          "default": "['complete', 'incomplete', 'error']",
+          "description": "A step's status. Unset, the status is derived from the parent's `current`."
+        },
+        {
+          "kind": "function",
+          "name": "resetStepWarnings",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "description": "Forgets which warnings were given. Tests only."
+        },
+        {
+          "kind": "variable",
+          "name": "optionalString",
+          "type": {
+            "text": "object"
+          },
+          "default": "{ fromAttribute: (value: string | null): string | undefined => value ?? undefined, }",
+          "description": "Reads a removed attribute as `undefined`, not Lit's `null`, so a step whose `href` is removed\nstops being a link."
+        },
+        {
+          "kind": "class",
+          "description": "One step in a `<gs-steps>`: a marker, a label, and an optional hint. A completed step (or any\nstep, in a nonlinear set) is a link when it has `href`, or a button when the set is\n`selectable`; otherwise it is text. Its status is read as a word, never shown by color alone.\n\nIts tokens are `gs-steps`' (`--gs-steps-*`): set on the set, they reach every step; set on\none step, they change only it.",
+          "name": "GsStep",
+          "cssParts": [
+            {
+              "description": "The step's root.",
+              "name": "base"
+            },
+            {
+              "description": "The link, button, or text around the marker and label.",
+              "name": "control"
+            },
+            {
+              "description": "The circle with the number, the icon, or the status shape.",
+              "name": "marker"
+            },
+            {
+              "description": "Around the label.",
+              "name": "label"
+            },
+            {
+              "description": "The hint.",
+              "name": "hint"
+            },
+            {
+              "description": "The line to the next step; not rendered on the last.",
+              "name": "connector"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The step's label: short text, phrasing content only. Wins over the `label` attribute.",
+              "name": ""
+            },
+            {
+              "description": "Secondary text (\"Optional\"). Wins over the `hint` attribute.",
+              "name": "hint"
+            },
+            {
+              "description": "An icon (a `<gs-icon>`, an `<svg>`) in place of the number. Decorative: never read. Replaced by the status shape when complete or in error.",
+              "name": "marker"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "internals",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The step's URL. A choosable step with `href` is a link.",
+              "attribute": "href"
+            },
+            {
+              "kind": "field",
+              "name": "status",
+              "type": {
+                "text": "GsStepStatus | undefined"
+              },
+              "description": "Overrides the derived status: `complete`, `incomplete`, or `error`. `undefined` (no attribute)\nis derived from the set's `current`: steps before it complete, the rest incomplete.",
+              "attribute": "status",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Never choosable, whatever its status; drawn as an ordinary text step, not dimmed.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Plain-text label, the default slot's fallback.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "hint",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Plain-text hint, the `hint` slot's fallback.",
+              "attribute": "hint"
+            },
+            {
+              "kind": "field",
+              "name": "index",
+              "type": {
+                "text": "number"
+              },
+              "description": "Its position, 0-based; `-1` outside a `gs-steps`.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "state",
+              "type": {
+                "text": "StepState"
+              },
+              "privacy": "private",
+              "default": "{ index: -1, total: 0, status: 'incomplete', current: false, kind: 'text', statusText: '', number: '', before: false, vertical: false, }",
+              "description": "What the set told this step (`stepState`)."
+            },
+            {
+              "kind": "field",
+              "name": "hasHint",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "description": "Whether the author gave a hint: the `hint` attribute or `hint` slot content."
+            },
+            {
+              "kind": "field",
+              "name": "handleSlotChange",
+              "privacy": "private",
+              "readonly": true,
+              "description": "Slotted label or hint content was added or removed: re-read it in `willUpdate`."
+            }
+          ],
+          "attributes": [
+            {
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The step's URL. A choosable step with `href` is a link.",
+              "name": "href",
+              "fieldName": "href"
+            },
+            {
+              "type": {
+                "text": "GsStepStatus | undefined"
+              },
+              "description": "Overrides the derived status: `complete`, `incomplete`, or `error`. `undefined` (no attribute)\nis derived from the set's `current`: steps before it complete, the rest incomplete.",
+              "name": "status",
+              "fieldName": "status"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Never choosable, whatever its status; drawn as an ordinary text step, not dimmed.",
+              "name": "disabled",
+              "default": "false",
+              "fieldName": "disabled"
+            },
+            {
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Plain-text label, the default slot's fallback.",
+              "name": "label",
+              "fieldName": "label"
+            },
+            {
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Plain-text hint, the `hint` slot's fallback.",
+              "name": "hint",
+              "fieldName": "hint"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "The current step.",
+              "name": "current"
+            },
+            {
+              "description": "Its status is complete, set or derived.",
+              "name": "complete"
+            },
+            {
+              "description": "Its status is incomplete, set or derived.",
+              "name": "incomplete"
+            },
+            {
+              "description": "Its status is error.",
+              "name": "error"
+            },
+            {
+              "description": "It is a link or a button.",
+              "name": "choosable"
+            },
+            {
+              "description": "It is a link.",
+              "name": "link"
+            },
+            {
+              "description": "The first step in its set.",
+              "name": "first"
+            },
+            {
+              "description": "The last step in its set; it draws no connector.",
+              "name": "last"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "gs-step",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "STEP_STATUSES",
+          "declaration": {
+            "name": "STEP_STATUSES",
+            "module": "src/components/steps/step.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "resetStepWarnings",
+          "declaration": {
+            "name": "resetStepWarnings",
+            "module": "src/components/steps/step.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "optionalString",
+          "declaration": {
+            "name": "optionalString",
+            "module": "src/components/steps/step.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsStep",
+          "declaration": {
+            "name": "GsStep",
+            "module": "src/components/steps/step.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "gs-step",
+          "declaration": {
+            "name": "GsStep",
+            "module": "src/components/steps/step.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/steps/steps.styles.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "styles",
+          "default": "css` :host { display: block; box-sizing: border-box; /* Its width comes from its container, never from its steps: otherwise a container that sizes to its content (a centered flex column) grows to the row's width and overflows, and once compact it shrinks to the summary and never gives the row room again (decision I). */ contain: inline-size; inline-size: 100%; /* With no width given (an inline-block, an auto grid track), it is this wide, never wider than its container (CLAUDE.md section 5, All (inline-size containers), Meter's rule). Contained, its own width counts as this, not 0. */ contain-intrinsic-inline-size: var(--gs-steps-min-inline-size, var(--gs-size-steps)); min-inline-size: min(var(--gs-steps-min-inline-size, var(--gs-size-steps)), 100%); } :host([hidden]) { display: none; } [part='list'] { display: flex; gap: var(--gs-steps-gap, var(--gs-space-2)); margin: var(--gs-space-0); padding: var(--gs-space-0); list-style: none; } [part='item'] { flex: 1 1 0; min-inline-size: var(--gs-steps-item-min-inline-size, var(--gs-size-steps-item)); } :host([orientation='vertical']) [part='list'] { flex-direction: column; } :host([orientation='vertical']) [part='item'] { flex: none; min-inline-size: var(--gs-space-0); } [part='summary'] { margin: var(--gs-space-0); color: var(--gs-steps-summary-color, var(--gs-color-text-subtle)); font-size: var(--gs-steps-summary-font-size, var(--gs-type-label-md-font-size)); line-height: var(--gs-steps-summary-line-height, var(--gs-type-label-md-line-height)); font-weight: var(--gs-type-label-md-font-weight); font-variant-numeric: tabular-nums; } /* Focused only when a step's control was hidden under focus by the compact attribute (focus rules). */ [part='summary']:focus-visible { outline: var(--gs-steps-focus-ring-width, var(--gs-focus-ring-width)) solid var(--gs-steps-focus-ring-color, var(--gs-focus-ring-color)); outline-offset: var(--gs-steps-focus-ring-offset, var(--gs-focus-ring-offset)); } [hidden] { display: none; } /* Visually hidden, still read: the button-mode status (as Pagination's). The 1px is part of the technique, not a theme value. */ .read { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } @media (forced-colors: active) { :host { --gs-steps-summary-color: CanvasText; } } `",
+          "description": "Styles for `<gs-steps>` and `<gs-step>`. Every value is a component token with a semantic\nfallback from src/tokens/tokens.css; system colors appear only as token\nvalues inside the forced-colors blocks. Logical properties only. Values and states:\n`steps.visual.md`; tokens: steps.spec.md, Tokens.\n\n- Horizontal: steps share the row equally, each at least `--gs-steps-item-min-inline-size`;\n  the label sits under its marker, centered, and the connector runs between markers on their\n  center line. Vertical: the label beside the marker, the hint under the label, the connector\n  down to the next marker (assumption 5).\n- The compact form hides the list (`display: none`, so it leaves the accessibility tree) and\n  shows the summary; `gs-steps` decides when.\n- Status by shape as well as color (WCAG 1.4.1): check (complete), cross (error), a 2px ring\n  and colored number (current, also a strong label), an open circle (incomplete).\n- Links and buttons look the same; hover underlines the label and fills the control. Text\n  steps have no hover or focus.\n- Motion: colors ease over `--gs-steps-motion-duration` → `--gs-motion-duration-short`, which\n  is 0s under prefers-reduced-motion. Nothing moves."
+        },
+        {
+          "kind": "variable",
+          "name": "stepStyles",
+          "default": "css` :host { display: block; /* Private shorthands for the geometry below; each reads its public token. */ --_gs-steps-marker: var(--gs-steps-marker-size, var(--gs-size-control-sm)); --_gs-steps-padding: var(--gs-steps-control-padding, var(--gs-space-2)); --_gs-steps-line: var(--gs-steps-connector-width, var(--gs-border-width-strong)); --_gs-steps-line-gap: var(--gs-steps-connector-gap, var(--gs-space-2)); --_gs-steps-gap: var(--gs-steps-gap, var(--gs-space-2)); --_gs-steps-duration: var(--gs-steps-motion-duration, var(--gs-motion-duration-short)); } :host([hidden]) { display: none; } [hidden] { display: none; } [part='base'] { position: relative; block-size: 100%; box-sizing: border-box; } [part='base'].horizontal { display: flex; flex-direction: column; align-items: center; text-align: center; } /* The control: a link, a button, or plain text, all drawn the same. */ [part='control'] { /* The visually hidden status word sits inside its control. */ position: relative; box-sizing: border-box; display: inline-flex; align-items: center; gap: var(--gs-space-2); max-inline-size: 100%; margin: var(--gs-space-0); padding: var(--_gs-steps-padding); border: var(--gs-space-0); border-radius: var(--gs-steps-control-radius, var(--gs-radius-control)); background-color: transparent; color: var(--gs-steps-label-color, var(--gs-color-text)); font-family: inherit; font-size: inherit; font-weight: var(--gs-steps-font-weight, var(--gs-type-label-md-font-weight)); line-height: var(--gs-steps-line-height, var(--gs-type-label-md-line-height)); text-align: inherit; text-decoration-line: none; cursor: default; transition-property: background-color, color; transition-duration: var(--_gs-steps-duration); transition-timing-function: var(--gs-motion-easing); } .horizontal [part='control'] { flex-direction: column; } /* Vertical: the marker stays at the top beside a label that wraps, where the connector starts; the label's first line is centered on it. */ .vertical [part='control'] { align-items: flex-start; } .vertical [part='label'] { padding-block-start: max(var(--gs-space-0), (var(--_gs-steps-marker) - 1lh) / 2); } a[part='control'], button[part='control'] { cursor: pointer; } @media (hover: hover) { a[part='control']:hover, button[part='control']:hover { background-color: var(--gs-steps-control-bg-hover, var(--gs-color-surface-hover)); } a[part='control']:hover [part='label'], button[part='control']:hover [part='label'] { text-decoration-line: underline; } } a[part='control']:active, button[part='control']:active { background-color: var(--gs-steps-control-bg-hover, var(--gs-color-surface-hover)); } a[part='control']:active [part='label'], button[part='control']:active [part='label'] { text-decoration-line: underline; } [part='control']:focus { outline: none; } [part='control']:focus-visible { outline: var(--gs-steps-focus-ring-width, var(--gs-focus-ring-width)) solid var(--gs-steps-focus-ring-color, var(--gs-focus-ring-color)); outline-offset: var(--gs-steps-focus-ring-offset, var(--gs-focus-ring-offset)); } :host(:state(current)) [part='control'] { font-weight: var(--gs-steps-current-font-weight, var(--gs-font-weight-strong)); } :host(:state(error)) [part='control'] { color: var(--gs-steps-error-color, var(--gs-color-danger-fg)); } [part='label'] { min-inline-size: var(--gs-space-0); overflow-wrap: break-word; } /* Incomplete: an open circle with the number. */ [part='marker'] { box-sizing: border-box; display: inline-grid; flex: none; place-items: center; inline-size: var(--_gs-steps-marker); block-size: var(--_gs-steps-marker); border: var(--gs-border-width) solid var(--gs-steps-marker-border-color, var(--gs-color-border)); border-radius: var(--gs-radius-full); background-color: var(--gs-steps-marker-bg, var(--gs-color-surface)); color: var(--gs-steps-marker-fg, var(--gs-color-text)); font-size: var(--gs-steps-marker-font-size, var(--gs-type-label-sm-font-size)); line-height: var(--gs-steps-marker-line-height, var(--gs-type-label-sm-line-height)); font-weight: var(--gs-steps-marker-font-weight, var(--gs-font-weight-strong)); font-variant-numeric: tabular-nums; transition-property: background-color, border-color, color; transition-duration: var(--_gs-steps-duration); transition-timing-function: var(--gs-motion-easing); } [part='marker'] svg, [part='marker'] ::slotted(svg) { inline-size: var(--gs-size-icon); block-size: var(--gs-size-icon); } /* Current: a 2px ring and a colored number. */ :host(:state(current)) [part='marker'] { border-width: var(--gs-border-width-strong); border-color: var(--gs-steps-current-marker-border-color, var(--gs-color-action-bg)); background-color: var(--gs-steps-current-marker-bg, var(--gs-color-surface)); color: var(--gs-steps-current-marker-fg, var(--gs-color-action-bg)); } /* Complete: filled, with the check. */ :host(:state(complete)) [part='marker'] { border-color: var(--gs-steps-complete-marker-bg, var(--gs-color-action-bg)); background-color: var(--gs-steps-complete-marker-bg, var(--gs-color-action-bg)); color: var(--gs-steps-complete-marker-fg, var(--gs-color-action-fg)); } /* Error: filled in danger, with the cross. Current with an error keeps a ring, drawn outside the fill so it shows (visual spec, states). */ :host(:state(error)) [part='marker'] { border-width: var(--gs-border-width); border-color: var(--gs-steps-error-marker-bg, var(--gs-color-danger-solid-bg)); background-color: var(--gs-steps-error-marker-bg, var(--gs-color-danger-solid-bg)); color: var(--gs-steps-error-marker-fg, var(--gs-color-danger-solid-fg)); } :host(:state(error):state(current)) [part='marker'] { outline: var(--gs-border-width-strong) solid var(--gs-steps-error-marker-bg, var(--gs-color-danger-solid-bg)); outline-offset: var(--gs-border-width-strong); } [part='hint'] { display: block; color: var(--gs-steps-hint-color, var(--gs-color-text-subtle)); font-size: var(--gs-steps-hint-font-size, var(--gs-type-label-sm-font-size)); line-height: var(--gs-steps-hint-line-height, var(--gs-type-label-sm-line-height)); font-weight: var(--gs-steps-hint-font-weight, var(--gs-type-label-sm-font-weight)); letter-spacing: var(--gs-steps-hint-letter-spacing, var(--gs-type-label-sm-letter-spacing)); padding-inline: var(--_gs-steps-padding); overflow-wrap: break-word; } /* Vertical: the hint lines up with the label, past the marker. */ .vertical [part='hint'] { padding-inline-start: calc( var(--_gs-steps-padding) + var(--_gs-steps-marker) + var(--gs-space-2) ); padding-block-end: var(--_gs-steps-padding); } /* The line to the next marker, a connector-gap clear of each. Horizontal: steps have equal widths, so the next marker's center is one step and one gap further along. */ [part='connector'] { position: absolute; background-color: var(--gs-steps-connector-color, var(--gs-color-border)); transition-property: background-color; transition-duration: var(--_gs-steps-duration); transition-timing-function: var(--gs-motion-easing); } [part='connector'].done { background-color: var(--gs-steps-connector-complete-color, var(--gs-color-action-bg)); } .horizontal [part='connector'] { inset-block-start: calc( var(--_gs-steps-padding) + (var(--_gs-steps-marker) - var(--_gs-steps-line)) / 2 ); inset-inline-start: calc(50% + var(--_gs-steps-marker) / 2 + var(--_gs-steps-line-gap)); inset-inline-end: calc( -50% - var(--_gs-steps-gap) + var(--_gs-steps-marker) / 2 + var(--_gs-steps-line-gap) ); block-size: var(--_gs-steps-line); } .vertical [part='connector'] { inset-inline-start: calc( var(--_gs-steps-padding) + (var(--_gs-steps-marker) - var(--_gs-steps-line)) / 2 ); inset-block-start: calc( var(--_gs-steps-padding) + var(--_gs-steps-marker) + var(--_gs-steps-line-gap) ); inset-block-end: calc( var(--_gs-steps-line-gap) - var(--_gs-steps-gap) - var(--_gs-steps-padding) ); inline-size: var(--_gs-steps-line); } /* Visually hidden, still read: the status word (as Pagination's). The 1px is part of the technique, not a theme value. */ .read { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* * Forced colors (visual spec 6.4): complete and error markers filled in CanvasText with Canvas * shapes (told apart by check and cross), the current ring in Highlight, open rings and * connectors in CanvasText; labels LinkText, ButtonText, or CanvasText by kind. The markers draw * their own fills (forced-color-adjust: none), or the fill would be dropped. Nothing has a * shadow, so there is none to remove. */ @media (forced-colors: active) { :host { --gs-steps-label-color: CanvasText; --gs-steps-error-color: CanvasText; --gs-steps-hint-color: CanvasText; --gs-steps-marker-bg: Canvas; --gs-steps-marker-fg: CanvasText; --gs-steps-marker-border-color: CanvasText; --gs-steps-current-marker-bg: Canvas; --gs-steps-current-marker-fg: CanvasText; --gs-steps-current-marker-border-color: Highlight; --gs-steps-complete-marker-bg: CanvasText; --gs-steps-complete-marker-fg: Canvas; --gs-steps-error-marker-bg: CanvasText; --gs-steps-error-marker-fg: Canvas; --gs-steps-connector-color: CanvasText; --gs-steps-connector-complete-color: CanvasText; --gs-steps-control-bg-hover: Canvas; --gs-steps-focus-ring-color: CanvasText; } :host(:state(link)) { --gs-steps-label-color: LinkText; --gs-steps-error-color: LinkText; } :host(:state(choosable):not(:state(link))) { --gs-steps-label-color: ButtonText; --gs-steps-error-color: ButtonText; } [part='marker'], [part='connector'] { forced-color-adjust: none; } } `"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "styles",
+          "declaration": {
+            "name": "styles",
+            "module": "src/components/steps/steps.styles.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "stepStyles",
+          "declaration": {
+            "name": "stepStyles",
+            "module": "src/components/steps/steps.styles.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/steps/steps.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "resetStepsWarnings",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "description": "Forgets which warnings were given. Tests only."
+        },
+        {
+          "kind": "variable",
+          "name": "STEPS_ORIENTATIONS",
+          "type": {
+            "text": "['horizontal', 'vertical']"
+          },
+          "default": "['horizontal', 'vertical']",
+          "description": "Directions."
+        },
+        {
+          "kind": "class",
+          "description": "Progress through a process of several steps: a checkout, a sign-up, a setup wizard. The steps\nare an ordered list, in a navigation landmark when any step can be chosen; the current step is\nmarked `aria-current=\"step\"`, and each step's status is read as a word. Completed steps are links\n(with `href`) or buttons (`selectable`); the page shows each step's content.",
+          "name": "GsSteps",
+          "cssProperties": [
+            {
+              "description": "Space between steps. Falls back to `--gs-space-2`.",
+              "name": "--gs-steps-gap"
+            },
+            {
+              "description": "Each horizontal step's narrowest width; below it the row becomes the summary. Falls back to `--gs-size-steps-item` (10rem).",
+              "name": "--gs-steps-item-min-inline-size"
+            },
+            {
+              "description": "The set's narrowest width in a shrink-to-fit parent. Falls back to `--gs-size-steps` (16rem).",
+              "name": "--gs-steps-min-inline-size"
+            },
+            {
+              "description": "The marker's diameter. Falls back to `--gs-size-control-sm`.",
+              "name": "--gs-steps-marker-size"
+            },
+            {
+              "description": "The marker's number. Falls back to `--gs-type-label-sm-font-size`.",
+              "name": "--gs-steps-marker-font-size"
+            },
+            {
+              "description": "Its line height. Falls back to `--gs-type-label-sm-line-height`.",
+              "name": "--gs-steps-marker-line-height"
+            },
+            {
+              "description": "Its weight. Falls back to `--gs-font-weight-strong`.",
+              "name": "--gs-steps-marker-font-weight"
+            },
+            {
+              "description": "An incomplete marker's fill. Falls back to `--gs-color-surface`; `Canvas` in forced colors.",
+              "name": "--gs-steps-marker-bg"
+            },
+            {
+              "description": "Its number. Falls back to `--gs-color-text`; `CanvasText` in forced colors.",
+              "name": "--gs-steps-marker-fg"
+            },
+            {
+              "description": "Its ring. Falls back to `--gs-color-border`; `CanvasText` in forced colors.",
+              "name": "--gs-steps-marker-border-color"
+            },
+            {
+              "description": "The current marker's fill. Falls back to `--gs-color-surface`; `Canvas` in forced colors.",
+              "name": "--gs-steps-current-marker-bg"
+            },
+            {
+              "description": "Its number. Falls back to `--gs-color-action-bg`; `CanvasText` in forced colors.",
+              "name": "--gs-steps-current-marker-fg"
+            },
+            {
+              "description": "Its 2px ring. Falls back to `--gs-color-action-bg`; `Highlight` in forced colors.",
+              "name": "--gs-steps-current-marker-border-color"
+            },
+            {
+              "description": "A complete marker's fill. Falls back to `--gs-color-action-bg`; `CanvasText` in forced colors.",
+              "name": "--gs-steps-complete-marker-bg"
+            },
+            {
+              "description": "Its check. Falls back to `--gs-color-action-fg`; `Canvas` in forced colors.",
+              "name": "--gs-steps-complete-marker-fg"
+            },
+            {
+              "description": "An error marker's fill (and the current error step's outer ring). Falls back to `--gs-color-danger-solid-bg`; `CanvasText` in forced colors.",
+              "name": "--gs-steps-error-marker-bg"
+            },
+            {
+              "description": "Its cross. Falls back to `--gs-color-danger-solid-fg`; `Canvas` in forced colors.",
+              "name": "--gs-steps-error-marker-fg"
+            },
+            {
+              "description": "The line ahead of progress. Falls back to `--gs-color-border`; `CanvasText` in forced colors.",
+              "name": "--gs-steps-connector-color"
+            },
+            {
+              "description": "The line after a complete step, or an error step before the current one. Falls back to `--gs-color-action-bg`; `CanvasText` in forced colors.",
+              "name": "--gs-steps-connector-complete-color"
+            },
+            {
+              "description": "The line's thickness. Falls back to `--gs-border-width-strong`.",
+              "name": "--gs-steps-connector-width"
+            },
+            {
+              "description": "Space between the line and each marker. Falls back to `--gs-space-2`.",
+              "name": "--gs-steps-connector-gap"
+            },
+            {
+              "description": "Labels. Falls back to `--gs-color-text`; `LinkText`, `ButtonText`, or `CanvasText` by kind in forced colors.",
+              "name": "--gs-steps-label-color"
+            },
+            {
+              "description": "The current step's label. Falls back to `--gs-font-weight-strong`.",
+              "name": "--gs-steps-current-font-weight"
+            },
+            {
+              "description": "An error step's label. Falls back to `--gs-color-danger-fg`.",
+              "name": "--gs-steps-error-color"
+            },
+            {
+              "description": "Labels' weight. Falls back to `--gs-type-label-md-font-weight`.",
+              "name": "--gs-steps-font-weight"
+            },
+            {
+              "description": "Labels' line height, so a tall page line height doesn't grow steps. Falls back to `--gs-type-label-md-line-height`.",
+              "name": "--gs-steps-line-height"
+            },
+            {
+              "description": "Hints. Falls back to `--gs-type-label-sm-font-size`.",
+              "name": "--gs-steps-hint-font-size"
+            },
+            {
+              "description": "Falls back to `--gs-type-label-sm-line-height`.",
+              "name": "--gs-steps-hint-line-height"
+            },
+            {
+              "description": "Falls back to `--gs-type-label-sm-font-weight`.",
+              "name": "--gs-steps-hint-font-weight"
+            },
+            {
+              "description": "Falls back to `--gs-type-label-sm-letter-spacing`.",
+              "name": "--gs-steps-hint-letter-spacing"
+            },
+            {
+              "description": "Falls back to `--gs-color-text-subtle`; `CanvasText` in forced colors.",
+              "name": "--gs-steps-hint-color"
+            },
+            {
+              "description": "The compact summary. Falls back to `--gs-type-label-md-font-size`.",
+              "name": "--gs-steps-summary-font-size"
+            },
+            {
+              "description": "Falls back to `--gs-type-label-md-line-height`.",
+              "name": "--gs-steps-summary-line-height"
+            },
+            {
+              "description": "Falls back to `--gs-color-text-subtle`; `CanvasText` in forced colors.",
+              "name": "--gs-steps-summary-color"
+            },
+            {
+              "description": "Space inside a step's link or button, around marker and label. Falls back to `--gs-space-2`.",
+              "name": "--gs-steps-control-padding"
+            },
+            {
+              "description": "Its corners, hover fill, and focus ring. Falls back to `--gs-radius-control`.",
+              "name": "--gs-steps-control-radius"
+            },
+            {
+              "description": "A hovered or pressed link or button. Falls back to `--gs-color-surface-hover`.",
+              "name": "--gs-steps-control-bg-hover"
+            },
+            {
+              "description": "Keyboard focus ring. Falls back to `--gs-focus-ring-color`; `CanvasText` in forced colors.",
+              "name": "--gs-steps-focus-ring-color"
+            },
+            {
+              "description": "Its width. Falls back to `--gs-focus-ring-width`.",
+              "name": "--gs-steps-focus-ring-width"
+            },
+            {
+              "description": "Its distance from the control. Falls back to `--gs-focus-ring-offset`.",
+              "name": "--gs-steps-focus-ring-offset"
+            },
+            {
+              "description": "Color changes. Falls back to `--gs-motion-duration-short` (0s with reduced motion).",
+              "name": "--gs-steps-motion-duration"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The landmark (`<nav>`), or a `<div>` when no step can be chosen.",
+              "name": "base"
+            },
+            {
+              "description": "The ordered list.",
+              "name": "list"
+            },
+            {
+              "description": "Each list item, holding one `gs-step`.",
+              "name": "item"
+            },
+            {
+              "description": "\"Step 2 of 4: Shipping\" in the compact form.",
+              "name": "summary"
+            },
+            {
+              "description": "The visually hidden status announced after a change in button mode.",
+              "name": "status"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The `gs-step`s, in order. Other children aren't shown.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "shadowRootOptions",
+              "type": {
+                "text": "ShadowRootInit"
+              },
+              "static": true,
+              "default": "{ ...LitElement.shadowRootOptions, slotAssignment: 'manual', }",
+              "description": "Steps are assigned to their list items by script, so the author writes no `slot` attributes."
+            },
+            {
+              "kind": "field",
+              "name": "internals",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "current",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Index of the current step, 0-based. Equal to the number of steps: every step complete.",
+              "attribute": "current"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The landmark's (or list's) accessible name; else the `steps` term (\"Progress\").",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "type": {
+                "text": "GsStepsOrientation"
+              },
+              "default": "'horizontal'",
+              "description": "A row or a column.",
+              "attribute": "orientation",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "selectable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Choosable steps without `href` are buttons, and choosing one changes `current`.",
+              "attribute": "selectable",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "nonlinear",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Any step may be chosen, not only completed ones.",
+              "attribute": "nonlinear",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "compact",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Always the compact form, at any width.",
+              "attribute": "compact",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "quiet",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "No status announcement after a change.",
+              "attribute": "quiet"
+            },
+            {
+              "kind": "field",
+              "name": "statusFormatter",
+              "type": {
+                "text": "GsStepsStatusFormatter | undefined"
+              },
+              "description": "Each step's status word. `undefined` uses the terms `stepComplete` (\"Completed\"),\n`stepIncomplete` (\"Not completed\"), and `stepError` (\"Has errors\")."
+            },
+            {
+              "kind": "field",
+              "name": "summaryFormatter",
+              "type": {
+                "text": "GsStepsSummaryFormatter | undefined"
+              },
+              "description": "The compact text and the status. `undefined` uses the `stepOf` term (\"Step 2 of 4: Shipping\")."
+            },
+            {
+              "kind": "field",
+              "name": "currentStep",
+              "type": {
+                "text": "GsStep | null"
+              },
+              "description": "The current step, or `null` when every step is complete (or there are none).",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "next",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Moves `current` to the next step that isn't disabled, or past the last. Fires no events; in\nbutton mode, says \"Step 3 of 4: Payment\" in the status unless `quiet` (open question 9)."
+            },
+            {
+              "kind": "method",
+              "name": "previous",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Moves `current` to the previous step that isn't disabled; nothing on the first. Fires no\nevents; the same status rule as `next()`."
+            },
+            {
+              "kind": "field",
+              "name": "localize",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new LocalizeController(this)"
+            },
+            {
+              "kind": "field",
+              "name": "statusText",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''",
+              "description": "The status's text: empty, then \"Step 2 of 4: Shipping\" a frame after a change."
+            },
+            {
+              "kind": "field",
+              "name": "statusFrame",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "0"
+            },
+            {
+              "kind": "field",
+              "name": "announceTarget",
+              "type": {
+                "text": "number | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "The step a method or the user moved to, so `willUpdate` keeps its status; `current` set in code\nto anything else clears it."
+            },
+            {
+              "kind": "method",
+              "name": "moveTo",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Moves `current` and says so in the status (button mode, unless `quiet`)."
+            },
+            {
+              "kind": "method",
+              "name": "announce",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Says \"Step 2 of 4: Shipping\" in the status: emptied now, filled a frame later, so the same text\ntwice is announced twice (Copy Button's rule)."
+            },
+            {
+              "kind": "field",
+              "name": "childObserver",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new MutationObserver((records) => { // A step taken out of the set forgets what the set told it (an index of -1, plain text). for (const record of records) { for (const node of record.removedNodes) { if (node instanceof GsStep && node.parentElement !== this) node[stepState](STANDALONE); } } this.requestUpdate(); })"
+            },
+            {
+              "kind": "field",
+              "name": "fits",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "true",
+              "description": "Whether a horizontal row fits its width; measured, not set by the author."
+            },
+            {
+              "kind": "field",
+              "name": "measureFrame",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "0",
+              "description": "The pending measuring frame, so many reports measure once."
+            },
+            {
+              "kind": "field",
+              "name": "resizeObserver",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new ResizeObserver(() => this.scheduleMeasure())",
+              "description": "Reports the host's size. Measuring waits a frame (Toolbar's rule): switching forms inside the\ncallback would resize what is observed."
+            },
+            {
+              "kind": "field",
+              "name": "shownCompact",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "description": "The compact form is drawn: forced with `compact`, or a horizontal row that doesn't fit.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "scheduleMeasure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "measure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Decision I: the row needs every step at its narrowest width plus the gaps. Once compact, it\nreturns to the row only with a quarter of a step to spare, so it can't flip at the boundary\n(a scroll bar appearing, a rounding difference)."
+            },
+            {
+              "kind": "field",
+              "name": "focusedStep",
+              "type": {
+                "text": "GsStep | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "The step whose link or button had focus before a render, for the focus rule."
+            },
+            {
+              "kind": "method",
+              "name": "onClick",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "MouseEvent"
+                  }
+                }
+              ],
+              "description": "A user's click on a step's link or button: choose it."
+            },
+            {
+              "kind": "field",
+              "name": "steps",
+              "type": {
+                "text": "GsStep[]"
+              },
+              "privacy": "private",
+              "description": "The `gs-step` children, in order; a step with `hidden` is left out (not counted).",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "shownCurrent",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "description": "`current` as shown: a whole number from 0 to the number of steps.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "navigable",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "description": "Whether any step can be a link or a button: the base is a `<nav>`.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "statusWord",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "status",
+                  "type": {
+                    "text": "GsStepStatus"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "format",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "n",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "summaryText",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "\"Step 2 of 4: Shipping\": the compact summary and the status. When all are complete, the last."
+            },
+            {
+              "kind": "method",
+              "name": "restoreFocus",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "focused",
+                  "type": {
+                    "text": "GsStep"
+                  }
+                }
+              ],
+              "description": "Focus rule: when the focused step's control was replaced (it\nbecame text, or a link became a button), focus its new control; if it has none, the current\nstep's; if that is text, the nearest choosable step before it; else focus stays with the page."
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent<GsStepsSelectEventDetail>"
+              },
+              "description": "The user chose a step other than the current one, before anything changes. Cancelable: canceling stops the navigation, or keeps `current`.",
+              "name": "gs-before-select"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<GsStepsSelectEventDetail>"
+              },
+              "description": "A button step changed `current` and rendered, or a link step is about to be followed.",
+              "name": "gs-select"
+            }
+          ],
+          "attributes": [
+            {
+              "type": {
+                "text": "number"
+              },
+              "description": "Index of the current step, 0-based. Equal to the number of steps: every step complete.",
+              "name": "current",
+              "default": "0",
+              "fieldName": "current"
+            },
+            {
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The landmark's (or list's) accessible name; else the `steps` term (\"Progress\").",
+              "name": "label",
+              "fieldName": "label"
+            },
+            {
+              "type": {
+                "text": "GsStepsOrientation"
+              },
+              "description": "A row or a column.",
+              "name": "orientation",
+              "default": "'horizontal'",
+              "fieldName": "orientation"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Choosable steps without `href` are buttons, and choosing one changes `current`.",
+              "name": "selectable",
+              "default": "false",
+              "fieldName": "selectable"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Any step may be chosen, not only completed ones.",
+              "name": "nonlinear",
+              "default": "false",
+              "fieldName": "nonlinear"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Always the compact form, at any width.",
+              "name": "compact",
+              "default": "false",
+              "fieldName": "compact"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No status announcement after a change.",
+              "name": "quiet",
+              "default": "false",
+              "fieldName": "quiet"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "The compact form is drawn, forced or because the row doesn't fit.",
+              "name": "compact"
+            },
+            {
+              "description": "`current` equals the number of steps: every step is complete.",
+              "name": "complete"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "gs-steps",
+          "customElement": true
+        },
+        {
+          "kind": "variable",
+          "name": "index"
+        },
+        {
+          "kind": "variable",
+          "name": "previousIndex"
+        },
+        {
+          "kind": "variable",
+          "name": "step",
+          "default": "steps[index]"
+        },
+        {
+          "kind": "variable",
+          "name": "href"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "GsStep",
+          "declaration": {
+            "name": "GsStep",
+            "module": "src/components/steps/steps.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "STEP_STATUSES",
+          "declaration": {
+            "name": "STEP_STATUSES",
+            "module": "src/components/steps/steps.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsStepStatus",
+          "declaration": {
+            "name": "GsStepStatus",
+            "module": "src/components/steps/steps.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "resetStepsWarnings",
+          "declaration": {
+            "name": "resetStepsWarnings",
+            "module": "src/components/steps/steps.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "STEPS_ORIENTATIONS",
+          "declaration": {
+            "name": "STEPS_ORIENTATIONS",
+            "module": "src/components/steps/steps.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsSteps",
+          "declaration": {
+            "name": "GsSteps",
+            "module": "src/components/steps/steps.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "gs-steps",
+          "declaration": {
+            "name": "GsSteps",
+            "module": "src/components/steps/steps.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/switch/switch.styles.ts",
       "declarations": [
         {
@@ -43639,6 +44758,78 @@
           "declaration": {
             "name": "GsCommandPaletteSearchEventDetail",
             "module": "./components/command-palette/command-palette.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsSteps",
+          "declaration": {
+            "name": "GsSteps",
+            "module": "./components/steps/steps.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsStep",
+          "declaration": {
+            "name": "GsStep",
+            "module": "./components/steps/steps.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "STEPS_ORIENTATIONS",
+          "declaration": {
+            "name": "STEPS_ORIENTATIONS",
+            "module": "./components/steps/steps.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "STEP_STATUSES",
+          "declaration": {
+            "name": "STEP_STATUSES",
+            "module": "./components/steps/steps.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsStepsOrientation",
+          "declaration": {
+            "name": "GsStepsOrientation",
+            "module": "./components/steps/steps.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsStepStatus",
+          "declaration": {
+            "name": "GsStepStatus",
+            "module": "./components/steps/steps.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsStepsSelectEventDetail",
+          "declaration": {
+            "name": "GsStepsSelectEventDetail",
+            "module": "./components/steps/steps.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsStepsStatusFormatter",
+          "declaration": {
+            "name": "GsStepsStatusFormatter",
+            "module": "./components/steps/steps.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GsStepsSummaryFormatter",
+          "declaration": {
+            "name": "GsStepsSummaryFormatter",
+            "module": "./components/steps/steps.js"
           }
         },
         {

@@ -28,6 +28,10 @@ export const Page = {
       <gs-timeline-item variant="success" status="Done"><time slot="opposite">Dec 1</time>Ordered</gs-timeline-item>
       <gs-timeline-item>Delivered</gs-timeline-item>
     </gs-timeline>
+    <gs-steps label="Checkout" current="1">
+      <gs-step href="#cart">Cart</gs-step>
+      <gs-step hint="Optional">Shipping</gs-step>
+    </gs-steps>
     <gs-tabs label="Sections">
       <gs-tab slot="tab">One</gs-tab>
       <gs-tab slot="tab">Two</gs-tab>

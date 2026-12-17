@@ -839,6 +839,11 @@ export const components = [
         rel: 'alternative',
         when: 'Accordion when the sections stack, and more than one may be open',
       },
+      {
+        name: 'steps',
+        rel: 'alternative',
+        when: 'Steps when the sections are stages to finish in order',
+      },
     ],
     summary: 'Shows one panel at a time, chosen from a row of tabs.',
     pattern: { name: 'Tabs', url: 'https://www.w3.org/WAI/ARIA/apg/patterns/tabs/' },
@@ -1185,6 +1190,11 @@ export const components = [
         name: 'meter',
         rel: 'alternative',
         when: 'Meter for a measurement in a known range, like disk usage',
+      },
+      {
+        name: 'steps',
+        rel: 'alternative',
+        when: 'Steps for a process people work through, with named stages',
       },
     ],
     summary:
@@ -1569,6 +1579,11 @@ export const components = [
         rel: 'alternative',
         when: 'Feed for a long stream of articles that loads more as people read',
       },
+      {
+        name: 'steps',
+        rel: 'alternative',
+        when: 'Steps for where people are in a process they are working through',
+      },
       { name: 'icon', rel: 'pairs-with', note: 'An icon in an item’s marker shows its status' },
     ],
     summary:
@@ -1756,6 +1771,62 @@ export const components = [
       ],
     ],
     preview: '<gs-pagination page="3" total-pages="20" style="inline-size: 32rem"></gs-pagination>',
+  },
+  {
+    name: 'steps',
+    title: 'Steps',
+    group: 'Navigation',
+    aliases: ['stepper', 'wizard', 'progress steps', 'checkout steps'],
+    related: [
+      {
+        name: 'progress',
+        rel: 'alternative',
+        when: 'Progress for a task the page runs, with no named stages',
+      },
+      {
+        name: 'tabs',
+        rel: 'alternative',
+        when: 'Tabs for sections people open in any order',
+      },
+      {
+        name: 'timeline',
+        rel: 'alternative',
+        when: 'Timeline for dated events, such as an order’s history',
+      },
+      {
+        name: 'icon',
+        rel: 'pairs-with',
+        note: 'An icon in a step’s marker in place of its number',
+      },
+    ],
+    summary:
+      'Where people are in a process of several steps. Each step’s status is a word, and completed steps can link back.',
+    pattern: {
+      name: 'None; its parts follow Link and Button, in a navigation landmark',
+      url: 'https://www.w3.org/WAI/ARIA/apg/patterns/link/',
+    },
+    native: '<nav>, <ol>, and native <a> or <button> elements, which it puts together',
+    forms: 'None; links navigate, and buttons set current and fire gs-select',
+    keys: [
+      [['Tab'], 'Moves through the steps that can be chosen; other steps aren’t stops'],
+      [['Enter'], 'Follows the link, or goes to that step in button mode'],
+      [['Space'], 'Button mode only: goes to that step'],
+    ],
+    semantics: [
+      [
+        'Landmark',
+        'navigation, named “Progress” (or label), when a step can be chosen; else a named list',
+      ],
+      ['Names', '“Shipping, Completed”: the label, then the status word; the number is hidden'],
+      [
+        'Current step',
+        'aria-current="step", still a link or button; shown by a ring and bold text',
+      ],
+      ['Hints', 'Read as each step’s description'],
+      ['Changes', 'Button mode: “Step 2 of 4: Shipping” announced politely; focus never lost'],
+    ],
+    preview:
+      '<gs-steps label="Checkout" current="1" style="inline-size: 32rem"><gs-step href="#a">Cart</gs-step><gs-step href="#b">Shipping</gs-step><gs-step href="#c">Payment</gs-step></gs-steps>',
   },
 ];
 

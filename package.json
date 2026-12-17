@@ -240,6 +240,10 @@
       "types": "./dist/components/drawer/drawer.d.ts",
       "default": "./dist/components/drawer/drawer.js"
     },
+    "./steps": {
+      "types": "./dist/components/steps/steps.d.ts",
+      "default": "./dist/components/steps/steps.js"
+    },
     "./tokens.css": "./src/tokens/tokens.css",
     "./utilities/layout.css": "./src/utilities/layout.css",
     "./utilities/style.css": "./src/utilities/style.css",

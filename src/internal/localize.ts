@@ -110,6 +110,16 @@ export interface GsTranslationTerms {
   pickFromScreen: string;
   /** A color picker's message for typed text that isn't a color (decision F). */
   colorInvalid: string;
+  /** A steps list's name when it has no `label` (steps.spec.md, decision G). */
+  steps: string;
+  /** A completed step's status word, read after its label. */
+  stepComplete: string;
+  /** A step's status word when it isn't completed. */
+  stepIncomplete: string;
+  /** A step's status word when it has errors. */
+  stepError: string;
+  /** A steps list's compact summary and status, given the formatted step, total, and the label. */
+  stepOf: (step: string, total: string, label: string) => string;
 }
 
 /** A translation: its language tag and name, and any terms (the rest fall back). */
@@ -205,6 +215,11 @@ const ENGLISH: GsTranslation & GsTranslationTerms = {
   colorSwatches: 'Swatches',
   pickFromScreen: 'Pick a color from the screen',
   colorInvalid: 'Enter a color, such as #1e40af',
+  steps: 'Progress',
+  stepComplete: 'Completed',
+  stepIncomplete: 'Not completed',
+  stepError: 'Has errors',
+  stepOf: (step, total, label) => `Step ${step} of ${total}: ${label}`,
 };
 
 /** What a page shares, however many copies of Gesso it loads (decision E). */

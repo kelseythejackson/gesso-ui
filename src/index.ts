@@ -233,6 +233,17 @@ export {
   type GsCommandPaletteSelectEventDetail,
   type GsCommandPaletteSearchEventDetail,
 } from './components/command-palette/command-palette.js';
+export {
+  GsSteps,
+  GsStep,
+  STEPS_ORIENTATIONS,
+  STEP_STATUSES,
+  type GsStepsOrientation,
+  type GsStepStatus,
+  type GsStepsSelectEventDetail,
+  type GsStepsStatusFormatter,
+  type GsStepsSummaryFormatter,
+} from './components/steps/steps.js';
 export { registerTranslation, type GsTranslation, type GsTranslationTerms } from './localize.js';
 export {
   formatNumber,
