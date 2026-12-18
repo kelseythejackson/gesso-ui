@@ -1,0 +1,38 @@
+# Release watchdog (docs/releasing.md, "When something goes wrong").
+# Fails when the version on main isn't on npm, which means a "Version packages" pull request was
+# merged but its publish failed (0.3.0 was lost that way,
+# 2026-12-17). GitHub emails the repository owner when a scheduled workflow fails.
+name: Release watchdog
+
+on:
+  schedule:
+    - cron: '0 9 * * 1' # Mondays, 09:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Version on main is on npm
+    # Forks have nothing to publish.
+    if: github.repository == 'kelseythejackson/gesso-ui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Compare package.json with npm
+        run: |
+          # The version on main changes only when a "Version packages" pull request is merged, and
+          # the Release workflow publishes it minutes later, so it should always be on npm.
+          # Pending changesets don't matter: they aren't in package.json until that pull request.
+          version=$(node -p "require('./package.json').version")
+          if npm view "gesso-ui@$version" version >/dev/null 2>&1; then
+            echo "gesso-ui@$version is on npm."
+            exit 0
+          fi
+          echo "::error::gesso-ui@$version is on main but not on npm. Re-run the publish job of the last failed Release run (docs/releasing.md, \"When something goes wrong\")."
+          exit 1

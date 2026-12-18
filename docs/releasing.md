@@ -125,7 +125,12 @@ Commit that too; the next version pull request produces the stable version.
 ## When something goes wrong
 
 - **The publish job failed** (npm was down, the token expired): re-run the failed job from the
-  workflow run. The version on `main` still isn't on npm, so the workflow publishes it.
+  workflow run. The version on `main` still isn't on npm, so the workflow publishes it. If nobody
+  notices, the Release watchdog (`.github/workflows/release-watchdog.yml`, Mondays) fails while
+  the version on `main` is missing from npm.
+- **npm refuses with `OIDC permission denied for this action`**: on npmjs.com, in the package's
+  trusted publisher, tick "Allow `npm publish`" under allowed actions. Without it only
+  `npm stage publish` is allowed (found 2026-12-17; 0.3.0 was never published).
 - **A published version is broken**: npm allows unpublishing only within 72 hours and under
   conditions; prefer `npm deprecate gesso-ui@<version> "<why>"` and release a fix.
 - **The version pull request is wrong**: fix the changesets on `main` (edit or delete them in a
