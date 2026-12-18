@@ -57,7 +57,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version-file: .node-version
           cache: npm
       - run: npm ci --ignore-scripts
       - id: select-mode
@@ -76,7 +76,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version-file: .node-version
       - run: npm ci --ignore-scripts
       # Pull requests opened with the workflow's own token don't start other workflows, so CI
       # doesn't run on this one; the release it leads to still waits for CI on main (job `ci`).
@@ -101,7 +101,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version-file: .node-version
       - run: npm ci
       # What `npm pack` runs as prepack: the manifest, dist/ with the CDN files, and the framework
       # typings. Run here in case the pack step packs without scripts.
@@ -127,7 +127,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version-file: .node-version
           registry-url: https://registry.npmjs.org
       # Trusted publishing needs npm 11.5.1 or later.
       - run: npm install --global npm@^11.5.1

@@ -1,0 +1,47 @@
+# Dependency updates (Dependabot), grouped so a week's updates arrive as a few pull requests.
+# A package goes in the first group whose patterns match it. Major updates outside the named
+# groups come as their own pull requests, since they are the ones that need reading.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      # The test runner brings Playwright, which brings new browser engines: review alone
+      # (CLAUDE.md section 5 records engine differences that tests assert).
+      test-runner:
+        patterns: ['@web/*', '@open-wc/*', 'playwright', 'playwright-core', '@esm-bundle/*']
+      # Frameworks used by framework-tests/ and type-tests/ (npm run test:frameworks).
+      frameworks:
+        patterns:
+          - 'react'
+          - 'react-dom'
+          - '@types/react*'
+          - 'preact'
+          - 'preact-render-to-string'
+          - 'vue'
+          - 'vue-tsc'
+          - 'svelte'
+          - 'svelte-check'
+          - 'solid-js'
+          - '@solidjs/*'
+          - '@angular/*'
+          - 'rxjs'
+      # The docs site (site/).
+      docs-site:
+        patterns: ['astro', '@astrojs/*', 'micromark']
+      # Everything else, minor and patch only.
+      tooling:
+        update-types: [minor, patch]
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

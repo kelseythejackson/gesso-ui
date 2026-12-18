@@ -15,6 +15,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A pull request that changes what is published (src/, apart from tests and Markdown) adds a
+  # changeset (.changeset/README.md), so nothing reaches main without a changelog entry and a
+  # version bump. For a change with nothing to tell users: `npx changeset --empty`.
+  # Skipped on push (inside the Release workflow) and on the "Version packages" pull request.
+  changeset:
+    name: Changeset present
+    if: github.event_name == 'pull_request' && github.head_ref != 'changeset-release/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Changes to src/ come with a changeset
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          base="origin/$BASE_REF"
+          if git diff --quiet "$base"...HEAD -- src \
+            ':(exclude,glob)src/**/*.test.ts' ':(exclude,glob)src/**/*.md'; then
+            echo "No published files changed."
+            exit 0
+          fi
+          if git diff --name-only --diff-filter=A "$base"...HEAD -- '.changeset/*.md' | grep -q .; then
+            echo "Changeset found."
+            exit 0
+          fi
+          echo "::error::This pull request changes published files in src/ but adds no changeset. Run 'npx changeset' (or 'npx changeset --empty' for a change with nothing to tell users) and commit the file."
+          exit 1
+
   check:
     name: Typecheck, lint, test, build, manifest
     runs-on: ubuntu-latest
@@ -28,7 +60,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version-file: .node-version
           cache: npm
 
       - name: Install dependencies
