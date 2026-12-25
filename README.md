@@ -60,14 +60,14 @@ Components still work without the tokens, but have no default styling.
 The same files come from any npm CDN, with nothing to install. Pin a version:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/staple-ui@0.5.0/dist/cdn/tokens.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/staple-ui@0.5.1/dist/cdn/tokens.css" />
 <script
   type="module"
-  src="https://cdn.jsdelivr.net/npm/staple-ui@0.5.0/dist/cdn/autoloader.js"
+  src="https://cdn.jsdelivr.net/npm/staple-ui@0.5.1/dist/cdn/autoloader.js"
 ></script>
 ```
 
-`https://cdn.jsdelivr.net/npm/staple-ui@0.5.0` on its own serves `dist/cdn/staple.js` (the
+`https://cdn.jsdelivr.net/npm/staple-ui@0.5.1` on its own serves `dist/cdn/staple.js` (the
 `jsdelivr` and `unpkg` fields in `package.json`).
 
 ## Use with a bundler
