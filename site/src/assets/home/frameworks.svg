@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 342 158" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path class="line-ink" d="M83 87C98 118 131 131 159 111C171 103 172 87 163 83C154 79 144 91 150 102C158 117 181 110 194 98C204 89 213 81 230 81" stroke-width="1.9"/>
+  <path class="fill-ink" d="M235 81C230.3 79 226 76.7 222 74L226 81L221 87C225.7 84.3 230.3 82.3 235 81Z"/>
+  <path class="line-ink" d="M101 112C107.7 118 115.3 121.3 124 122M147 98C146.3 94 147.7 90 151 86M193 103C197.7 99.7 202 95.7 206 91" stroke-width="0.8"/>
+  <path class="fill-shade line-ink" d="M68 32L74 37L58 54L73 66L71 70L64 73L46 56L45 52L68 32Z" stroke-width="1.5"/>
+  <path class="fill-paper line-ink" d="M67 30L74 36L56 53L72 65L65 71L45 54C43.7 52.7 44 51.3 46 50L67 30Z" stroke-width="2"/>
+  <path class="line-ink" d="M49 51L64 36M60 63L65 67M67 69V71" stroke-width="0.8"/>
+  <path class="fill-shade line-ink" d="M84 24L91 22L111 41V45L91 66L84 61L83 57L100 42L84 24Z" stroke-width="1.5"/>
+  <path class="fill-shade line-ink" d="M83 27L90 21L111 41L90 62L83 57L99 41L83 27Z" stroke-width="2"/>
+  <path class="line-ink" d="M89 26L100 36M94 56L104 46M94 60L96 61M98 56L100 57" stroke-width="0.8"/>
+  <path class="fill-tint line-ink" d="M113.3 57.7C113.6 55.8 115.1 55 117.7 55.4L146.2 60.9C148.2 61.2 148.9 62.7 148.5 65.3L145.7 77C145.2 79.7 143.7 80.8 141.1 80.4L112.6 74.8C110.6 74.5 109.8 73.1 110.3 70.4L113.3 57.7Z" stroke-width="1.5"/>
+  <path class="fill-tint line-ink" d="M111.6 55.5C111.9 53.5 113.4 52.7 116 53.1L144.5 58.6C146.5 59 147.3 60.4 146.9 63.1L144 74.8C143.7 76.7 142.5 77.6 140.6 77.2L112.1 71.7C109.4 71.3 108.3 70.1 108.6 68.1L111.6 55.5Z" stroke-width="1.9"/>
+  <path class="line-ink" d="M115.6 56.1L124.5 57.5M141.8 69.3L140.7 73.2L132.3 71.9M133.7 76.2L132.3 78M137.6 76.8L136.3 78.6" stroke-width="0.8"/>
+  <path class="line-ink" d="M98 69L104 70M100 74L107 75"/>
+  <path class="fill-paper line-ink" d="M205 42C205 38.7 207 37 211 37L285 34C290.3 34 293.3 36.7 294 42L297 126C297 130.7 294.7 133.3 290 134L215 137C209.7 137 207 134.7 207 130L206 100L211 95L214 129L289 126L286 40L205 42Z" stroke-width="1.7"/>
+  <path class="fill-paper line-ink" d="M204 76L203 42C202.9 38 204.9 36 209 36L284 33C288 32.9 290.2 34.9 290.5 39L293.5 125C293.8 129 291.7 131.2 287 131.5L214 134C209.3 134.3 206.8 132.3 206.5 128L205.5 96C208.5 92 212.3 89 217 87L229 85L239 81L223 71L219 75C214.3 74.3 209.3 75.3 204 78V76Z" stroke-width="2"/>
+  <path class="fill-paper" d="M202 74L220 69L243 79L241 90H217L207 101L204 100V94L213 87L218 83L217 79L204 80L202 74Z"/>
+  <path class="line-ink" d="M204 56C230.7 54.7 259.7 53.7 291 53" stroke-width="1.6"/>
+  <path class="line-ink" d="M250 37C262.7 36.3 273.3 36 282 36M210 118L210.5 126C210.6 128.7 212.1 130 215 130L236 129M278 134L282 131.8M283 134L287 131M288 133L292 130" stroke-width="0.8"/>
+  <path class="fill-tint line-ink" d="M212 49.1C213.4 49.1 214.5 48 214.5 46.6C214.5 45.2 213.4 44 212 44C210.6 44 209.4 45.2 209.4 46.6C209.4 48 210.6 49.1 212 49.1Z" stroke-width="1.2"/>
+  <path class="fill-shade line-ink" d="M221 48.8C222.4 48.8 223.5 47.6 223.5 46.2C223.5 44.8 222.4 43.6 221 43.6C219.6 43.6 218.4 44.8 218.4 46.2C218.4 47.6 219.6 48.8 221 48.8Z" stroke-width="1.2"/>
+  <path class="fill-paper line-ink" d="M230 48.4C231.4 48.4 232.5 47.2 232.5 45.8C232.5 44.4 231.4 43.2 230 43.2C228.6 43.2 227.4 44.4 227.4 45.8C227.4 47.2 228.6 48.4 230 48.4Z" stroke-width="1.2"/>
+  <path class="line-ink" d="M201 91.8C210 84 218 80.7 230 81" stroke-width="1.9"/>
+  <path class="fill-ink" d="M235 81C230.3 79 226 76.7 222 74L226 81L221 87C225.7 84.3 230.3 82.3 235 81Z"/>
+  <path class="line-ink" d="M244 75C244 73.7 245 73 247 73L278 72C280 72 281 73 281 75L281.5 86C281.5 88 280.3 89 278 89L247 90C245.3 90 244.5 89 244.5 87L244 75Z" stroke-width="1.4"/>
+  <path class="line-ink" d="M248 77L248.4 86L260 85.7" stroke-width="0.8"/>
+</svg>

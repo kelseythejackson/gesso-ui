@@ -1,47 +1,73 @@
 ---
 /**
- * Starlight Header override (Figma: "Chosen: Search first, offset fill", Top bar): the site
- * title with a "Docs" badge, then the section links and GitHub at the inline end. Search moves to
- * the top of the sidebar (Sidebar.astro). The theme picker isn't in the Figma frame; it stays at
- * the end so the light and dark themes can still be chosen. Below 50rem the links move into the
- * sidebar's menu, as Starlight does with its own header items.
+ * Starlight Header override. Pages with a sidebar: the site title with a "Docs" badge, then the
+ * section links, GitHub, and the theme picker at the inline end (search is at the top of the
+ * sidebar, Sidebar.astro). Below 50rem the links and the picker move into the sidebar's menu, as
+ * Starlight does with its own header items.
  *
- * Pages without a sidebar (the home page) have no search there, so the header renders Starlight's
- * Search with its button hidden: its dialog and ⌘K / Ctrl+K still work, and the home page's
- * large search button (Hero.astro) opens it.
+ * Pages without a sidebar (home, 404): the title and section links at the start, then search, the
+ * current release, GitHub, and the theme picker. They have no menu to move into, so below 50rem
+ * search and the picker stay and the section links go; the home page links to every section.
  */
 import { withBase } from '../lib/base.mjs';
 import Search from 'virtual:starlight/components/Search';
 import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
 import { currentSection, repository, sections } from '../data/nav.mjs';
+import { release } from '../data/release.mjs';
 
 const current = currentSection(Astro.url.pathname);
 const { hasSidebar } = Astro.locals.starlightRoute;
 ---
 
-<div class="docs-header">
-  <a class="docs-header__title" href={withBase('/')}>Staple</a>
-  <sta-badge class="docs-header__badge">Docs</sta-badge>
-  <nav class="docs-header__nav" aria-label="Sections">
-    <ul>
-      {
-        sections.map((s) => (
+{
+  hasSidebar ? (
+    <div class="docs-header">
+      <a class="docs-header__title" href={withBase('/')}>
+        Staple
+      </a>
+      <sta-badge class="docs-header__badge">Docs</sta-badge>
+      <nav class="docs-header__nav" aria-label="Sections">
+        <ul>
+          {sections.map((s) => (
+            <li>
+              <a href={s.href} aria-current={s === current ? 'true' : undefined}>
+                {s.label}
+              </a>
+            </li>
+          ))}
           <li>
-            <a href={s.href} aria-current={s === current ? 'true' : undefined}>
-              {s.label}
-            </a>
+            <a href={repository}>GitHub</a>
           </li>
-        ))
-      }
-      <li><a href={repository}>GitHub</a></li>
-    </ul>
-  </nav>
-  <div class="docs-header__theme"><ThemeSelect /></div>
-  {
-    !hasSidebar && (
-      <div class="docs-header__search">
+        </ul>
+      </nav>
+      <div class="docs-header__theme">
+        <ThemeSelect />
+      </div>
+    </div>
+  ) : (
+    <div class="docs-header docs-header--wide">
+      <a class="docs-header__title" href={withBase('/')}>
+        Staple
+      </a>
+      <nav class="docs-header__nav" aria-label="Sections">
+        <ul>
+          {sections.map((s) => (
+            <li>
+              <a href={s.href}>{s.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="docs-header__search docs-search">
         <Search />
       </div>
-    )
-  }
-</div>
+      <sta-badge class="docs-header__release">v{release}</sta-badge>
+      <a class="docs-header__github" href={repository}>
+        GitHub
+      </a>
+      <div class="docs-header__theme">
+        <ThemeSelect />
+      </div>
+    </div>
+  )
+}

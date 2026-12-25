@@ -2,8 +2,8 @@
 /**
  * A live example: renders the example's HTML (including its inline scripts) on a Staple
  * surface, then a bar with the example's "Code" disclosure (the slot: a closed
- * <sta-disclosure> around the highlighted source, written by sync-content.mjs), a
- * right-to-left switch for the canvas, and a button that copies the source.
+ * <sta-disclosure> around the highlighted source, written by sync-content.mjs) and a button that
+ * copies the source.
  *
  * The canvas uses Staple's surface tokens, which follow the site theme through
  * `data-sta-theme` (set in Head.astro), so component contrast is the verified light or dark
@@ -36,31 +36,9 @@ const live = rebaseHtml(code);
   <div class="sta-example__bar">
     <slot />
     <div class="sta-example__tools not-content">
-      <sta-button
-        class="sta-example__tool"
-        toggle
-        size="s"
-        label="Right to left"
-        data-example-dir
-      >
-        <sta-icon name="arrow-start"></sta-icon>
-      </sta-button>
       <sta-copy-button class="sta-example__tool" value={code}>
         Copy<span class="sta-visually-hidden"> code</span>
       </sta-copy-button>
     </div>
   </div>
 </div>
-
-<script>
-  // The right-to-left switch sets `dir` on its example's canvas, so every component in it
-  // follows (start and end swap, arrows mirror), and takes it off again.
-  document.addEventListener('sta-toggle', (event) => {
-    const button = event.target as HTMLElement & { pressed: boolean };
-    if (!button.matches?.('[data-example-dir]')) return;
-    const canvas = button.closest('.sta-example')?.querySelector('.sta-example__canvas');
-    if (!canvas) return;
-    if (button.pressed) canvas.setAttribute('dir', 'rtl');
-    else canvas.removeAttribute('dir');
-  });
-</script>

@@ -9,10 +9,7 @@ Specification and design decisions: [`button.spec.md`](./button.spec.md).
 
 ```html
 <!-- example: hero -->
-<form class="sta-cluster sta-align--end" onsubmit="event.preventDefault()">
-  <sta-input label="Display name" value="Ada Moreno" name="display-name"></sta-input>
-  <sta-button variant="primary" type="submit">Save changes</sta-button>
-</form>
+<sta-button variant="primary" type="submit">Save changes</sta-button>
 ```
 
 ## Usage
@@ -43,11 +40,11 @@ cue, so say what the button does in its label ("Delete project", not "OK").
 ```html
 <!-- example: variants -->
 <div class="sta-cluster">
-  <sta-button>Save draft</sta-button>
-  <sta-button variant="primary">Publish</sta-button>
-  <sta-button variant="success">Mark as paid</sta-button>
-  <sta-button variant="warning">Retry upload</sta-button>
-  <sta-button variant="danger">Delete project</sta-button>
+  <sta-button>Default</sta-button>
+  <sta-button variant="primary">Primary</sta-button>
+  <sta-button variant="success">Success</sta-button>
+  <sta-button variant="warning">Warning</sta-button>
+  <sta-button variant="danger">Danger</sta-button>
 </div>
 ```
 

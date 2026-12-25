@@ -1,0 +1,92 @@
+---
+/**
+ * The home page below its hero: where to go next, what the library does for you, and the
+ * project's links. Each band is as wide as the window; its contents line up with the hero's.
+ */
+import { withBase } from '../lib/base.mjs';
+import { repository } from '../data/nav.mjs';
+import { release } from '../data/release.mjs';
+import HomeArt from './HomeArt.astro';
+
+const next = [
+  {
+    title: 'Getting started guide',
+    href: '/get-started/',
+    text: 'Build your first page, with the CDN or npm.',
+  },
+  {
+    title: 'Theming',
+    href: '/theming/guide/',
+    text: 'Customize color, corners, and motion.',
+  },
+  {
+    title: 'Accessibility',
+    href: '/accessibility/',
+    text: 'Review keyboard and screen reader support.',
+  },
+];
+
+const features = [
+  {
+    art: 'frameworks',
+    title: 'Plain HTML or any framework',
+    text: 'Use native custom elements in plain HTML or alongside your framework.',
+  },
+  {
+    art: 'keyboard',
+    title: 'Keyboard and screen readers',
+    text: 'Components follow WAI-ARIA patterns. The docs list supported keys and screen reader testing status.',
+  },
+  {
+    art: 'themes',
+    title: 'Token-based light and dark themes',
+    text: 'Customize color, corners, and motion, and switch to dark mode with one attribute.',
+  },
+] as const;
+---
+
+<div class="docs-home not-content">
+  <section class="docs-band docs-band--next" aria-labelledby="get-started">
+    <h2 id="get-started">Get started</h2>
+    <ul class="docs-home__next" role="list">
+      {
+        next.map((n) => (
+          <li>
+            <a href={withBase(n.href)}>
+              {n.title} <span aria-hidden="true">↗</span>
+            </a>
+            <p>{n.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="docs-band docs-band--features" aria-labelledby="built-right-in">
+    <h2 id="built-right-in">Built right in</h2>
+    <p>Write plain HTML, support keyboard users, and make the look your own.</p>
+    <ul class="docs-home__features" role="list">
+      {
+        features.map((f) => (
+          <li>
+            <HomeArt name={f.art} />
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <div class="docs-home__footer">
+    <span class="docs-header__title">Staple</span>
+    <nav aria-label="Project">
+      <ul role="list">
+        <li><a href={withBase('/guides/choosing-a-selection-control/')}>Guides</a></li>
+        <li><a href={withBase('/changelog/')}>Changelog</a></li>
+        <li><a href={repository}>GitHub</a></li>
+        <li>v{release}</li>
+      </ul>
+    </nav>
+  </div>
+</div>

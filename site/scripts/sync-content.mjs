@@ -829,7 +829,7 @@ function componentPage(name, markdown, order, meta, status, addedInVersion) {
 /**
  * Every ```html block marked <!-- example: id --> becomes a live example: the canvas, then a bar
  * with a closed "Code" disclosure (its content is `hidden="until-found"`, so find-in-page still
- * reaches the code), a right-to-left switch, and a copy button (Example.astro).
+ * reaches the code) and a copy button (Example.astro).
  * `layout: 'block'` gives the canvas normal block flow instead of the centered flex row, for
  * examples that are themselves layouts (the utilities page).
  */

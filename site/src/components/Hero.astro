@@ -1,40 +1,80 @@
 ---
 /**
- * Starlight Hero override, used only by the home page (the only page with `hero` front matter).
- * A dot texture that clears around the middle, the page's h1 and tagline, a large button that
- * opens Starlight's search dialog, and task links from the hero's `actions`.
+ * Starlight Hero override. The home page is the only page with a hero title; Starlight's 404 page
+ * has a hero without one, and gets a short message with ways back instead.
  *
- * The search trigger is a button, not a text field: it opens the same search dialog as the
- * header (and ⌘K / Ctrl+K), so there is one search, with one set of keyboard behavior.
+ * Home: the page's h1 and introduction, the assembly drawing on its dot field, the CDN snippet with a
+ * Copy button, and a link to the component index. The fastest way to start comes first, so npm
+ * is a link under the snippet.
+ *
+ * The snippet's lines are too long for a narrow screen, so the box scrolls sideways. While it
+ * does, it is a named Tab stop, since Safari doesn't make scrolling boxes focusable itself.
  */
 import { withBase } from '../lib/base.mjs';
+import { ordered } from '../data/components.mjs';
+import { cdnAutoloader, cdnSnippet, cdnTokens } from '../data/release.mjs';
+import HomeArt from './HomeArt.astro';
 
-const { title, tagline, actions = [] } = Astro.locals.starlightRoute.entry.data.hero ?? {};
+const { title } = Astro.locals.starlightRoute.entry.data.hero ?? {};
 ---
 
-<section class="docs-hero not-content" aria-labelledby="_top">
-  <div class="docs-hero__dots" aria-hidden="true"></div>
-  <div class="docs-hero__content">
-    <h1 id="_top" set:html={title} />
-    {tagline && <p class="docs-hero__tagline" set:html={tagline} />}
-    <button type="button" class="docs-search-trigger" data-open-search>
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"></path>
-        <path d="M20 20l-4-4"></path>
-      </svg>
-      <span class="docs-search-trigger__label">Search components, tokens, and keys</span>
-      <kbd class="docs-search-trigger__keys" aria-hidden="true">⌘K</kbd>
-    </button>
-    {
-      actions.length > 0 && (
-        <ul class="docs-hero__tasks" aria-label="Common tasks">
-          {actions.map((a) => (
-            <li>
-              <a href={withBase(a.link)}>{a.text}</a>
-            </li>
-          ))}
-        </ul>
-      )
-    }
-  </div>
-</section>
+{
+  title ? (
+    <section class="docs-hero not-content" aria-labelledby="_top">
+      <div class="docs-hero__intro">
+        <h1 id="_top" set:html={title} />
+        <p>
+          {ordered.length} components that keep their native semantics, follow{' '}
+          <span class="docs-hero__term">WAI-ARIA</span> patterns, and work in plain HTML or with any framework.
+        </p>
+      </div>
+
+      <div class="docs-hero__figure"><HomeArt name="assembly" /></div>
+
+      <div class="docs-hero__start">
+        <div class="docs-snippet">
+          <pre
+            class="docs-snippet__code"
+            data-snippet><code><span>{'<link '}<i>rel</i>=<b>"stylesheet"</b> <i>href</i>=<b>"{cdnTokens}"</b>{'>'}</span>
+<span>{'<script '}<i>type</i>=<b>"module"</b> <i>src</i>=<b>"{cdnAutoloader}"</b>{'></script>'}</span></code></pre>
+          <sta-copy-button value={cdnSnippet} label="Copy CDN snippet">Copy</sta-copy-button>
+        </div>
+        <p class="docs-hero__notes">
+          <span>Paste into your HTML, then use any component.</span>
+          <a href={withBase('/get-started/#install')}>
+            Install with npm <span aria-hidden="true">↗</span>
+          </a>
+        </p>
+      </div>
+
+      <a class="docs-hero__browse" href={withBase('/components/')}>Browse components</a>
+    </section>
+  ) : (
+    <section class="docs-hero not-content" aria-labelledby="_top">
+      <div class="docs-hero__intro">
+        <h1 id="_top">Page not found</h1>
+        <p>
+          The page may have moved. Search for it, or <a href={withBase('/')}>go to the home page</a>.
+        </p>
+      </div>
+      <a class="docs-hero__browse" href={withBase('/components/')}>
+        Browse components
+      </a>
+    </section>
+  )
+}
+
+<script>
+  const code = document.querySelector<HTMLElement>('[data-snippet]');
+  if (code) {
+    new ResizeObserver(() => {
+      if (code.scrollWidth > code.clientWidth) {
+        code.tabIndex = 0;
+        code.setAttribute('role', 'region');
+        code.setAttribute('aria-label', 'CDN snippet');
+      } else {
+        for (const name of ['tabindex', 'role', 'aria-label']) code.removeAttribute(name);
+      }
+    }).observe(code);
+  }
+</script>

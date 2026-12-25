@@ -23,6 +23,12 @@ Nobody publishes from their own machine. The workflow is `.github/workflows/rele
 The docs site reads `CHANGELOG.md` for its Changelog page and each component's History, so a
 release shows there at the next docs build.
 
+### After it's published
+
+The docs and the README show a pinned CDN version. Once npm has the new one, change it in
+`site/src/data/release.mjs` (the home page), `site/src/content/docs/get-started.mdx`, and
+`README.md`.
+
 ### No CI on the version pull request
 
 GitHub doesn't start workflows for pull requests opened with a workflow's own token, so the

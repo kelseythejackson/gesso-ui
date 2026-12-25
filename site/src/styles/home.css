@@ -1,0 +1,505 @@
+/*
+ * The home page (Hero.astro, HomeSections.astro) and the header of pages without a sidebar.
+ * Figma: "Staple / Default theme / Dot-field landing page" and its dark version. Sizes are the
+ * frame's px values in rem (16px base); colors are Staple's semantic tokens, so the dark theme
+ * needs only the page background and the drawings' paper changed.
+ */
+
+/* ---------- Page ---------- */
+:root[data-has-hero] {
+  --sl-font: 'Inter', system-ui, sans-serif;
+  --sl-content-width: 100%;
+  --docs-page-bg: var(--sta-color-gray-25);
+  --docs-art-paper: var(--sta-color-surface);
+  --docs-art-tint: var(--sta-color-selected-bg);
+  --docs-dot-opacity: 0.34;
+  /* Contents are at most 76rem wide, and keep this far from the window's edges. */
+  --docs-home-gutter: max(clamp(1.25rem, 5vw, 4rem), (100% - 76rem) / 2);
+}
+
+:root[data-has-hero][data-sta-theme='dark'] {
+  --docs-page-bg: var(--sta-color-surface);
+  --docs-art-paper: var(--sta-color-surface-raised);
+  --docs-art-tint: var(--sta-color-info-bg);
+  --docs-dot-opacity: 0.52;
+}
+
+/* The bands reach the window's edges, so Starlight's page padding goes. */
+[data-has-hero] main,
+[data-has-hero] .content-panel {
+  padding: 0;
+}
+
+[data-has-hero] .sl-container > * + * {
+  margin-block-start: 0;
+}
+
+/* Starlight's own footer has nothing to show on the home page. */
+[data-has-hero] .sl-container > footer {
+  display: none;
+}
+
+/* ---------- Drawings ---------- */
+.docs-art {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.docs-art .fill-ink {
+  fill: var(--sta-color-text);
+}
+
+.docs-art .fill-paper {
+  fill: var(--docs-art-paper);
+}
+
+.docs-art .fill-accent {
+  fill: var(--sta-color-action-bg);
+}
+
+.docs-art .fill-tint {
+  fill: var(--docs-art-tint);
+}
+
+.docs-art .fill-shade {
+  fill: var(--sta-color-surface-hover);
+}
+
+.docs-art .line-ink {
+  stroke: var(--sta-color-text);
+}
+
+.docs-art .line-accent {
+  stroke: var(--sta-color-action-bg);
+}
+
+/* ---------- Hero ---------- */
+.docs-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding-block: clamp(2.5rem, 6vw, 3.75rem) 3.5rem;
+  padding-inline: var(--docs-home-gutter);
+  overflow: clip; /* the dot field is wider than the drawing */
+  background-color: var(--docs-page-bg);
+  text-align: center;
+}
+
+.docs-hero__intro {
+  display: grid;
+  justify-items: center;
+  gap: 0.875rem;
+}
+
+.docs-hero h1 {
+  margin: 0;
+  max-inline-size: 58.75rem;
+  font-family: var(--docs-font-heading);
+  font-size: clamp(2.25rem, 1.25rem + 4.2vw, 4rem);
+  font-weight: 400;
+  line-height: 1.09375;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: var(--sta-color-text);
+}
+
+.docs-hero__intro p {
+  margin: 0;
+  max-inline-size: 43.125rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  text-wrap: balance;
+  color: var(--sta-color-text-subtle);
+}
+
+.docs-hero__intro a {
+  color: var(--sta-color-link);
+}
+
+/* Not broken at its hyphen. */
+.docs-hero__term {
+  white-space: nowrap;
+}
+
+.docs-hero__figure {
+  position: relative;
+  inline-size: min(100%, 53.125rem);
+  isolation: isolate;
+}
+
+/* The dot field: 46 by 10 cells, sized from the drawing so the two scale together, fading out
+   from the middle in the drawing's own steps. */
+.docs-hero__figure::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: 6% 4.5%;
+  inset-inline: -15%;
+  background-image: radial-gradient(
+    circle closest-side,
+    var(--sta-color-action-bg) 24%,
+    transparent 29%
+  );
+  background-size: calc(100% / 46) 10%;
+  mask-image: radial-gradient(
+    ellipse closest-side,
+    #000 50%,
+    rgb(0 0 0 / 0.6) 72%,
+    rgb(0 0 0 / 0.3) 94%,
+    transparent 100%
+  );
+  opacity: var(--docs-dot-opacity);
+}
+
+.docs-hero__start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0.625rem;
+  inline-size: 100%;
+}
+
+.docs-snippet {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  max-inline-size: 100%;
+  padding-block: 1rem;
+  padding-inline: 1.25rem 0.75rem;
+  border: 1px solid var(--sta-color-border-subtle);
+  border-radius: var(--sta-radius-popup);
+  background-color: var(--sta-color-surface);
+}
+
+.docs-snippet__code {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  overflow-x: auto;
+  font-family: var(--__sl-font-mono);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  text-align: start;
+  direction: ltr;
+  color: var(--sta-color-text);
+}
+
+.docs-snippet__code code {
+  font: inherit;
+}
+
+.docs-snippet__code i {
+  font-style: normal;
+  color: var(--sta-color-text-subtle);
+}
+
+.docs-snippet__code b {
+  font-weight: 400;
+  color: var(--sta-color-link);
+}
+
+.docs-snippet__code:focus-visible {
+  outline: var(--sta-focus-ring-width) solid var(--sta-focus-ring-color);
+  outline-offset: var(--sta-focus-ring-offset);
+}
+
+.docs-snippet sta-copy-button {
+  flex: none;
+  --sta-copy-button-bg: transparent;
+  --sta-copy-button-border-color: transparent;
+  --sta-copy-button-fg: var(--sta-color-text-subtle);
+  --sta-copy-button-padding-block: 0.25rem;
+  --sta-copy-button-padding-inline: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.docs-hero__notes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--sta-color-text-subtle);
+}
+
+.docs-hero__notes a,
+.docs-home__next a {
+  color: var(--sta-color-link);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.docs-hero__notes a:hover,
+.docs-home__next a:hover,
+.docs-home__footer a:hover,
+.docs-header__github:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.docs-hero__browse {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.5rem;
+  padding-inline: 1rem;
+  border: 1px solid transparent; /* the button's edge in forced colors */
+  border-radius: var(--sta-radius-control);
+  background-color: var(--sta-color-action-bg);
+  color: var(--sta-color-action-fg);
+  font-weight: 500;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.docs-hero__browse:hover {
+  background-color: var(--sta-color-action-bg-hover);
+}
+
+.docs-hero__browse:active {
+  background-color: var(--sta-color-action-bg-pressed);
+}
+
+:is(.docs-hero, .docs-home, .docs-header) a:focus-visible {
+  outline: var(--sta-focus-ring-width) solid var(--sta-focus-ring-color);
+  outline-offset: var(--sta-focus-ring-offset);
+}
+
+/* ---------- Bands under the hero ---------- */
+.docs-band {
+  padding-inline: var(--docs-home-gutter);
+}
+
+.docs-band h2 {
+  margin: 0;
+  font-family: var(--docs-font-heading);
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.125rem);
+  font-weight: 400;
+  line-height: 1.235;
+  letter-spacing: -0.01em;
+  color: var(--sta-color-text);
+}
+
+.docs-band p {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--sta-color-text-subtle);
+}
+
+.docs-band--next {
+  padding-block: 3.375rem;
+  background-color: var(--sta-color-surface-raised);
+}
+
+.docs-band--features {
+  padding-block: 3.75rem;
+  background-color: var(--sta-color-surface);
+}
+
+.docs-band--features > p {
+  margin-block-start: 0.3125rem;
+}
+
+.docs-home ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-home__next,
+.docs-home__features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.docs-home .docs-home__next {
+  gap: 1.5rem 1.25rem;
+  margin-block-start: 1.5rem;
+}
+
+.docs-home__next a {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.docs-home__next p {
+  margin-block-start: 0.3125rem;
+  font-size: 0.875rem;
+}
+
+.docs-home .docs-home__features {
+  gap: 2.5rem 2.625rem;
+  margin-block-start: 1.375rem;
+}
+
+.docs-home__features .docs-art {
+  max-inline-size: 21.375rem;
+}
+
+.docs-home__features h3 {
+  margin: 0.75rem 0 0;
+  font-family: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--sta-color-text);
+}
+
+.docs-home__features p {
+  margin-block-start: 0.3125rem;
+  font-size: 0.875rem;
+}
+
+.docs-home__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding-block: 1.625rem;
+  padding-inline: clamp(1.25rem, 5vw, 4rem);
+  background-color: var(--sta-color-surface);
+}
+
+.docs-home__footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--sta-color-text-subtle);
+}
+
+.docs-home__footer a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- Header on pages without a sidebar ---------- */
+:root:not([data-has-sidebar]) {
+  --sl-nav-pad-x: clamp(1rem, 5vw, 4rem);
+}
+
+:root:not([data-has-sidebar]) .header {
+  padding-inline: var(--sl-nav-pad-x);
+  border-block-end: 1px solid var(--sta-color-border-subtle);
+}
+
+.docs-header--wide .docs-header__title,
+.docs-home__footer .docs-header__title {
+  font-size: 1.5rem;
+}
+
+.docs-header--wide .docs-header__nav {
+  margin-inline: 0.5rem auto;
+}
+
+.docs-header--wide .docs-header__nav ul {
+  gap: 1.75rem;
+}
+
+.docs-header--wide .docs-header__nav a,
+.docs-header__github {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--sta-color-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.docs-header__release {
+  --sta-badge-border-color: var(--sta-color-border-subtle);
+  --sta-badge-fg: var(--sta-color-text-subtle);
+}
+
+.docs-header__search {
+  flex: 0 1 17.5rem;
+  min-inline-size: 0;
+}
+
+.docs-header__search site-search {
+  margin-block-end: 0;
+}
+
+.docs-header__search site-search > button[data-open-modal] {
+  padding-block: 0.3125rem;
+  border-color: var(--sta-color-border);
+  border-radius: var(--sta-radius-control);
+}
+
+.docs-header__search site-search > button[data-open-modal] > kbd {
+  padding-block: 0;
+  border: 0;
+  border-radius: var(--sta-radius-box);
+  font-size: 0.75rem;
+}
+
+.docs-header--wide .docs-header__theme {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+@media (max-width: 71.99rem) {
+  .docs-header--wide .docs-header__nav ul {
+    gap: 1.125rem;
+  }
+
+  .docs-header__release {
+    display: none;
+  }
+}
+
+/* Search is an icon until its field fits beside the section links. */
+@media (max-width: 63.99rem) {
+  .docs-header__search {
+    flex: none;
+  }
+
+  .docs-header__search site-search > button[data-open-modal] {
+    padding: 0.5rem;
+  }
+
+  .docs-header__search site-search > button[data-open-modal] > :is(span, kbd) {
+    display: none !important; /* over Starlight's inline and utility-class display */
+  }
+}
+
+@media (max-width: 49.99rem) {
+  .docs-header--wide {
+    gap: 0.75rem;
+  }
+
+  .docs-header__search {
+    margin-inline-start: auto;
+  }
+
+  .docs-header__github {
+    display: none;
+  }
+
+  .docs-header--wide .docs-header__theme {
+    display: flex;
+  }
+}
+
+@media (forced-colors: active) {
+  .docs-hero__figure::before {
+    display: none;
+  }
+
+  .docs-art :is(.fill-paper, .fill-tint, .fill-shade) {
+    fill: Canvas;
+  }
+
+  .docs-art :is(.fill-ink, .fill-accent) {
+    fill: CanvasText;
+  }
+
+  .docs-art :is(.line-ink, .line-accent) {
+    stroke: CanvasText;
+  }
+}
