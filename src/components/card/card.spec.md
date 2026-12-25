@@ -157,7 +157,7 @@ None. Native events from the author's content pass through.
 | `--sta-card-border-width`       | `--sta-border-width`        | Edge width (added in Stage 6, like every other component's `-border-width` token) |
 | `--sta-card-border-color`       | `--sta-color-border-subtle` | Edge; `CanvasText` in forced colors                                               |
 | `--sta-card-border-color-hover` | `--sta-color-border`        | Edge on hover (used by the docs recipe)                                           |
-| `--sta-card-radius`             | `--sta-radius-popup`        | Corners                                                                           |
+| `--sta-card-radius`             | `--sta-radius-panel`        | Corners                                                                           |
 | `--sta-card-padding`            | `--sta-space-6`             | Inner spacing                                                                     |
 | `--sta-card-gap`                | `--sta-space-3`             | Space between sections                                                            |
 | `--sta-card-shadow`             | none                        | Optional elevation                                                                |
@@ -302,6 +302,13 @@ cannot be observed; the delay is covered by code review and the Stage 4 notes.
   Contract section; removed from Planned. Its screen reader rows read "No test plan yet" until
   Stage 9 writes per-pairing scenario tables in this spec.
 - Changeset: `.changeset/card.md` (minor: new component and `staple-ui/card` export).
+
+## Amendment R1: host corners (2026-12-24)
+
+A CSS `border` on `sta-card` drew a square around the rounded `base`, with the page showing in the
+corners. `:host` now has the same `border-radius` as `base` (`--sta-card-radius`), so a border,
+outline, or shadow on the host follows the corners. The base keeps its own edge, so a host border
+is a second one; the docs' "Highlighted card" example uses the border tokens instead.
 
 ## Screen reader results
 

@@ -441,6 +441,23 @@ describe('sta-card', () => {
       ]).to.deep.equal(['rgb(1, 2, 3)', '0px', false]);
     });
 
+    it("rounds the host like its base, so an author's border on the card follows the corners", async () => {
+      const el = await fixture<StaCard>(full());
+      const radii = () =>
+        [el, part(el, 'base')!].map((box) => {
+          const s = getComputedStyle(box);
+          return [
+            s.borderTopLeftRadius,
+            s.borderTopRightRadius,
+            s.borderBottomRightRadius,
+            s.borderBottomLeftRadius,
+          ].join(' ');
+        });
+      await expect(radii()).to.deep.equal(['8px 8px 8px 8px', '8px 8px 8px 8px']);
+      el.style.setProperty('--sta-card-radius', '16px');
+      await expect(radii()).to.deep.equal(['16px 16px 16px 16px', '16px 16px 16px 16px']);
+    });
+
     it('hides empty sections, including a default slot with only white space', async () => {
       const el = await fixture<StaCard>(html`
         <sta-card>

@@ -188,7 +188,7 @@ work. The focus ring goes around the whole card.
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: var(--sta-card-radius, var(--sta-radius-popup));
+    border-radius: var(--sta-card-radius, var(--sta-radius-panel));
   }
   .linked-card > :not([slot='heading'], [slot='media']) {
     position: relative;
@@ -277,6 +277,29 @@ with their position, and take focus with a ring (`--sta-card-focus-ring-*` token
   </div>
 </section>
 ```
+
+### Highlighted card
+
+To make one card stand out, such as the recommended plan, change its own edge with the border
+tokens. Say why it's highlighted in text too, so the meaning doesn't depend on color.
+
+```html
+<!-- example: highlighted -->
+<style>
+  .highlighted-card {
+    --sta-card-border-color: var(--sta-color-link);
+    --sta-card-border-width: 2px;
+  }
+</style>
+<sta-card class="highlighted-card">
+  <h3 slot="heading">Team <sta-badge>Most popular</sta-badge></h3>
+  <p>$12 per member per month, with unlimited projects.</p>
+  <sta-button slot="actions" variant="primary">Choose Team</sta-button>
+</sta-card>
+```
+
+Use the tokens rather than a CSS `border` on `sta-card`. That border follows the card's corners,
+but it's drawn around the card's own edge, so you see two.
 
 ### Theming with tokens
 
@@ -374,7 +397,7 @@ through.
 | `--sta-card-border-width`       | `--sta-border-width`        |
 | `--sta-card-border-color`       | `--sta-color-border-subtle` |
 | `--sta-card-border-color-hover` | `--sta-color-border`        |
-| `--sta-card-radius`             | `--sta-radius-popup`        |
+| `--sta-card-radius`             | `--sta-radius-panel`        |
 | `--sta-card-padding`            | `--sta-space-6`             |
 | `--sta-card-gap`                | `--sta-space-3`             |
 | `--sta-card-shadow`             | `none`                      |

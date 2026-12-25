@@ -24,6 +24,8 @@ export const styles = css`
   :host {
     display: block;
     position: relative;
+    /* The base's corners, so a border, outline, or shadow set on the card itself follows them. */
+    border-radius: var(--sta-card-radius, var(--sta-radius-panel));
   }
 
   :host([hidden]) {
