@@ -551,7 +551,7 @@ describe('gs-accordion styling', () => {
     const s = base(el);
     await expect(s.borderTopStyle).to.equal('solid');
     await expect(s.borderTopColor).to.equal(resolveColor('var(--gs-color-border-subtle)'));
-    await expect(s.borderTopLeftRadius).to.equal(resolveLength('var(--gs-radius-box)'));
+    await expect(s.borderTopLeftRadius).to.equal(resolveLength('var(--gs-radius-panel)'));
     await expect(s.backgroundColor).to.equal(resolveColor('var(--gs-color-surface)'));
 
     el.style.setProperty('--gs-accordion-border-color', 'rgb(1, 2, 3)');
@@ -584,7 +584,7 @@ describe('gs-accordion styling', () => {
 
   it("rounds the outer headers to the box's inner corners, square elsewhere", async () => {
     const { items } = await accordion();
-    const inner = `${parseFloat(resolveLength('var(--gs-radius-box)')) - 1}px`;
+    const inner = `${parseFloat(resolveLength('var(--gs-radius-panel)')) - 1}px`;
     const corners = (item: Item) => {
       const s = buttonStyle(item);
       return [s.borderTopLeftRadius, s.borderBottomLeftRadius].join(' ');

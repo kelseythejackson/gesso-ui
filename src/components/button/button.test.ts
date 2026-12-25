@@ -894,7 +894,7 @@ describe('gs-button', () => {
 
     it('reads component tokens before semantic fallbacks', async () => {
       const el = await fixture<GsButton>(html`<gs-button>Save</gs-button>`);
-      await expect(styleOf(el).backgroundColor).to.equal('rgb(32, 29, 49)');
+      await expect(styleOf(el).backgroundColor).to.equal('rgb(31, 33, 37)');
       el.style.setProperty('--gs-button-bg', 'rgb(1, 2, 3)');
       await expect(styleOf(el).backgroundColor).to.equal('rgb(1, 2, 3)');
     });
@@ -931,7 +931,7 @@ describe('gs-button', () => {
     it('pressed toggle has the pressed background and an inner ring', async () => {
       const el = await fixture<GsButton>(html`<gs-button toggle pressed>Bold</gs-button>`);
       const s = styleOf(el);
-      await expect(s.backgroundColor).to.equal('rgb(91, 88, 103)');
+      await expect(s.backgroundColor).to.equal('rgb(90, 93, 100)');
       await expect(s.boxShadow).to.equal('none');
       await expect(s.borderTopColor).to.equal(s.color);
       await expect(s.borderTopWidth).to.equal('1px');
@@ -948,7 +948,7 @@ describe('gs-button', () => {
       // The same toggle enabled shows the pressed fill: the two states differ.
       el.disabled = false;
       await el.updateComplete;
-      await expect(styleOf(el).backgroundColor).to.equal('rgb(91, 88, 103)');
+      await expect(styleOf(el).backgroundColor).to.equal('rgb(90, 93, 100)');
     });
 
     it('variant: default is dark, primary the action color, the rest their solid tones; 4.5:1 text', async () => {
@@ -1075,8 +1075,8 @@ describe('gs-button', () => {
     it('disabled uses the disabled tokens', async () => {
       const el = await fixture<GsButton>(html`<gs-button disabled>Save</gs-button>`);
       const s = styleOf(el);
-      await expect(s.backgroundColor).to.equal('rgb(237, 234, 232)');
-      await expect(s.color).to.equal('rgb(102, 99, 113)');
+      await expect(s.backgroundColor).to.equal('rgb(233, 233, 236)');
+      await expect(s.color).to.equal('rgb(98, 101, 108)');
       await expect(s.cursor).to.equal('not-allowed');
     });
 

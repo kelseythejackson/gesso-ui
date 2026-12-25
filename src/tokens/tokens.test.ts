@@ -57,7 +57,7 @@ describe('design tokens', () => {
       await expect([
         colorOf(el, '--gs-color-surface'),
         colorOf(el, '--gs-color-text'),
-      ]).to.deep.equal(['rgb(255, 253, 248)', 'rgb(38, 35, 56)']);
+      ]).to.deep.equal(['rgb(255, 255, 255)', 'rgb(28, 29, 32)']);
     });
 
     it('data-gs-theme="dark" swaps the color roles for that subtree only', async () => {
@@ -73,7 +73,7 @@ describe('design tokens', () => {
         colorOf(inside, '--gs-color-surface'),
         colorOf(inside, '--gs-color-action-bg'),
         colorOf(outside, '--gs-color-surface'),
-      ]).to.deep.equal(['rgb(23, 21, 36)', 'rgb(242, 128, 177)', 'rgb(255, 253, 248)']);
+      ]).to.deep.equal(['rgb(24, 25, 28)', 'rgb(123, 167, 234)', 'rgb(255, 255, 255)']);
       await expect(getComputedStyle(wrapper.querySelector('section')!).colorScheme).to.equal(
         'dark',
       );
@@ -84,7 +84,7 @@ describe('design tokens', () => {
         <div data-gs-theme="dark"><p data-gs-theme="light"></p></div>
       `);
       await expect(colorOf(wrapper.querySelector('p')!, '--gs-color-surface')).to.equal(
-        'rgb(255, 253, 248)',
+        'rgb(255, 255, 255)',
       );
     });
 
@@ -94,7 +94,7 @@ describe('design tokens', () => {
       const light = colorOf(el, '--gs-color-surface');
       await emulateMedia({ colorScheme: 'dark' });
       const dark = colorOf(el, '--gs-color-surface');
-      await expect([light, dark]).to.deep.equal(['rgb(255, 253, 248)', 'rgb(23, 21, 36)']);
+      await expect([light, dark]).to.deep.equal(['rgb(255, 255, 255)', 'rgb(24, 25, 28)']);
     });
   });
 });

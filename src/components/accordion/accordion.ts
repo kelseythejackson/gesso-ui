@@ -28,7 +28,7 @@ const HEADING_LEVELS: readonly number[] = [1, 2, 3, 4, 5, 6];
  *
  * @cssprop --gs-accordion-border-width - Edge and divider width. Falls back to `--gs-border-width`.
  * @cssprop --gs-accordion-border-color - Edge and divider color. Falls back to `--gs-color-border-subtle`; `CanvasText` in forced colors.
- * @cssprop --gs-accordion-radius - Outer corners. Falls back to `--gs-radius-box`.
+ * @cssprop --gs-accordion-radius - Outer corners. Falls back to `--gs-radius-panel`.
  * @cssprop --gs-accordion-bg - Background. Falls back to `--gs-color-surface`.
  */
 @customElement('gs-accordion')

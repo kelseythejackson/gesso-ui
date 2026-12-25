@@ -27,7 +27,7 @@ export const styles = css`
     display: block;
     /* Internal: the box's radius minus its edge, for the outer headers' corners. */
     --_gs-accordion-inner-radius: calc(
-      var(--gs-accordion-radius, var(--gs-radius-box)) - var(
+      var(--gs-accordion-radius, var(--gs-radius-panel)) - var(
           --gs-accordion-border-width,
           var(--gs-border-width)
         )
@@ -42,7 +42,7 @@ export const styles = css`
     border-width: var(--gs-accordion-border-width, var(--gs-border-width));
     border-style: solid;
     border-color: var(--gs-accordion-border-color, var(--gs-color-border-subtle));
-    border-radius: var(--gs-accordion-radius, var(--gs-radius-box));
+    border-radius: var(--gs-accordion-radius, var(--gs-radius-panel));
     background-color: var(--gs-accordion-bg, var(--gs-color-surface));
   }
 

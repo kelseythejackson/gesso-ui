@@ -877,7 +877,7 @@ describe('gs-spinbutton styling', () => {
   it('buttons have 6px corners, and follow the field once a theme sets its radius', async () => {
     const el = await spin(`<gs-spinbutton label="A"></gs-spinbutton>`);
     await expect(getComputedStyle(dec(el)).borderTopLeftRadius).to.equal('6px');
-    await expect(getComputedStyle(part(el, 'field')).borderTopLeftRadius).to.equal('10px');
+    await expect(getComputedStyle(part(el, 'field')).borderTopLeftRadius).to.equal('6px');
     el.style.setProperty('--gs-input-radius', '2px');
     await expect(getComputedStyle(dec(el)).borderTopLeftRadius).to.equal('2px');
     el.style.setProperty('--gs-spinbutton-radius', '20px');

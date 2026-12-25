@@ -851,7 +851,7 @@ describe('gs-tag styling', () => {
       // :focus-visible after a key press in every engine; the host's own outline is replaced.
       await expect(
         `${base.outlineStyle} ${base.outlineWidth} ${base.borderTopLeftRadius}`,
-      ).to.equal('solid 2px 6px');
+      ).to.equal('solid 2px 4px');
       await expect(getComputedStyle(el).outlineStyle).to.equal('none');
     });
   });

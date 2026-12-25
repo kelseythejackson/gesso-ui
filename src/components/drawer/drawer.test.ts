@@ -556,7 +556,7 @@ describe('gs-drawer styling (Stage 6)', () => {
     const r = rect(el);
     await expect([r.r, r.t, r.b, r.w].join()).to.equal([W(), 0, H(), 20 * ONE_REM()].join());
     await expect(borders(el)).to.equal('0px 0px 0px 1px');
-    await expect(radii(el)).to.equal('12px 0px 0px 12px');
+    await expect(radii(el)).to.equal('8px 0px 0px 8px');
   });
 
   it('start: flush with the inline start, the line and rounded corners on its inner side', async () => {
@@ -564,7 +564,7 @@ describe('gs-drawer styling (Stage 6)', () => {
     const r = rect(el);
     await expect([r.l, r.t, r.b, r.w].join()).to.equal([0, 0, H(), 20 * ONE_REM()].join());
     await expect(borders(el)).to.equal('0px 1px 0px 0px');
-    await expect(radii(el)).to.equal('0px 12px 12px 0px');
+    await expect(radii(el)).to.equal('0px 8px 8px 0px');
   });
 
   it('top and bottom: full width, sized to their content (amendment V2)', async () => {
@@ -580,9 +580,7 @@ describe('gs-drawer styling (Stage 6)', () => {
       await expect(borders(el)).to.equal(
         placement === 'top' ? '0px 0px 1px 0px' : '1px 0px 0px 0px',
       );
-      await expect(radii(el)).to.equal(
-        placement === 'top' ? '0px 0px 12px 12px' : '12px 12px 0px 0px',
-      );
+      await expect(radii(el)).to.equal(placement === 'top' ? '0px 0px 8px 8px' : '8px 8px 0px 0px');
       await close(el);
     }
   });
@@ -599,12 +597,12 @@ describe('gs-drawer styling (Stage 6)', () => {
   it('right to left: end is on the left and start on the right, mirrored', async () => {
     let { el } = await openDrawer('', FILTERS, 'rtl');
     await expect([rect(el).l, borders(el), radii(el)].join()).to.equal(
-      [0, '0px 1px 0px 0px', '0px 12px 12px 0px'].join(),
+      [0, '0px 1px 0px 0px', '0px 8px 8px 0px'].join(),
     );
     await close(el);
     ({ el } = await openDrawer('placement="start"', FILTERS, 'rtl'));
     await expect([rect(el).r, borders(el), radii(el)].join()).to.equal(
-      [W(), '0px 0px 0px 1px', '12px 0px 0px 12px'].join(),
+      [W(), '0px 0px 0px 1px', '8px 0px 0px 8px'].join(),
     );
     const closeButton = el
       .shadowRoot!.querySelector('[part="close-button"]')!

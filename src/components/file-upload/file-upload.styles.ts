@@ -27,7 +27,7 @@ import { css } from 'lit';
  * `:state(disabled)`. Drag-over and invalid change the border's width, not only its color.
  *
  * Focus: on "Choose files" and each remove button, a gap in the surface color, then the ring
- * (visual spec 6.2), so the ring shows against the emerald button and the dragged-over fill.
+ * (visual spec 6.2), so the ring shows against the action-colored button and the dragged-over fill.
  *
  * Motion: the panel's border and fill, the icon tile, and the buttons' colors ease over
  * `--gs-motion-duration-short` (0s under reduced motion). Nothing moves or scales.

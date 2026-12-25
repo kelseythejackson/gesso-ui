@@ -90,8 +90,8 @@ const cssColor = (color: Rgba): string => formatColor(color, 'rgb', true);
 function darkMark(color: Rgba): boolean {
   const over = (c: number) => c * color.a + (1 - color.a);
   const lum = luminance({ r: over(color.r), g: over(color.g), b: over(color.b) });
-  // The dark mark is --gs-color-gray-950, #171524.
-  const dark = luminance({ r: 0x17 / 255, g: 0x15 / 255, b: 0x24 / 255 });
+  // The dark mark is --gs-color-gray-950, #18191c.
+  const dark = luminance({ r: 0x18 / 255, g: 0x19 / 255, b: 0x1c / 255 });
   return contrastRatio(lum, dark) >= contrastRatio(lum, 1);
 }
 

@@ -57,7 +57,7 @@ function setSwitchRole(internals: ElementInternals): void {
  *
  * @cssprop --gs-switch-track-inline-size - Track width. Falls back to `--gs-size-switch-inline` (40px).
  * @cssprop --gs-switch-track-block-size - Track height. Falls back to `--gs-size-switch-block` (22px).
- * @cssprop --gs-switch-thumb-size - Thumb inline and block size. Falls back to `--gs-size-switch-thumb` (18px).
+ * @cssprop --gs-switch-thumb-size - Thumb inline and block size. Falls back to `--gs-size-switch-thumb` (16px).
  * @cssprop --gs-switch-radius - Track and thumb corners. Falls back to `--gs-radius-full`.
  * @cssprop --gs-switch-border-width - Track border, and the gap between thumb and border. Falls back to `--gs-border-width`.
  * @cssprop --gs-switch-border-color - Track border when off. Falls back to `--gs-color-border`.

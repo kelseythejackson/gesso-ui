@@ -1167,7 +1167,7 @@ describe('gs-checkbox', () => {
       const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
       const s = styleOf(el, 'control');
       await expect(s.borderTopStyle).to.equal('solid');
-      await expect(s.borderTopColor).to.equal('rgb(139, 136, 145)');
+      await expect(s.borderTopColor).to.equal('rgb(133, 136, 143)');
       await expect(contrast(s.borderTopColor, surface()) >= 3).to.equal(true);
       await expect([shown(el, 'check'), shown(el, 'dash')]).to.deep.equal([false, false]);
       const label = styleOf(el, 'base');
@@ -1177,7 +1177,7 @@ describe('gs-checkbox', () => {
     it('checked: filled box and checkmark with at least 3:1 contrast', async () => {
       const el = await fixture<GsCheckbox>(html`<gs-checkbox checked>Agree</gs-checkbox>`);
       const box = styleOf(el, 'control');
-      await expect(box.backgroundColor).to.equal('rgb(176, 38, 111)');
+      await expect(box.backgroundColor).to.equal('rgb(31, 95, 191)');
       await expect(contrast(box.backgroundColor, surface()) >= 3).to.equal(true);
       await expect([shown(el, 'check'), shown(el, 'dash')]).to.deep.equal([true, false]);
       const mark = styleOf(el, 'indicator').color;
@@ -1189,7 +1189,7 @@ describe('gs-checkbox', () => {
         html`<gs-checkbox indeterminate checked>All</gs-checkbox>`,
       );
       await expect([shown(el, 'check'), shown(el, 'dash')]).to.deep.equal([false, true]);
-      await expect(styleOf(el, 'control').backgroundColor).to.equal('rgb(176, 38, 111)');
+      await expect(styleOf(el, 'control').backgroundColor).to.equal('rgb(31, 95, 191)');
       el.checked = false;
       await el.updateComplete;
       await expect([shown(el, 'check'), shown(el, 'dash')]).to.deep.equal([false, true]);
@@ -1201,7 +1201,7 @@ describe('gs-checkbox', () => {
       const rect = part(el, 'base').getBoundingClientRect();
       await sendMouse({ type: 'move', position: [Math.round(rect.x + 2), Math.round(rect.y + 2)] });
       const border = styleOf(el, 'control').borderTopColor;
-      await expect(border).to.equal('rgb(176, 38, 111)');
+      await expect(border).to.equal('rgb(31, 95, 191)');
       await expect(contrast(border, surface()) >= 3).to.equal(true);
     });
 
@@ -1210,7 +1210,7 @@ describe('gs-checkbox', () => {
       if (!matchMedia('(hover: hover)').matches) return;
       const rect = part(el, 'base').getBoundingClientRect();
       await sendMouse({ type: 'move', position: [Math.round(rect.x + 2), Math.round(rect.y + 2)] });
-      await expect(styleOf(el, 'control').backgroundColor).to.equal('rgb(151, 33, 95)');
+      await expect(styleOf(el, 'control').backgroundColor).to.equal('rgb(25, 78, 157)');
     });
 
     it('disabled uses the disabled tokens, directly or via a fieldset, checked or not', async () => {
@@ -1225,12 +1225,12 @@ describe('gs-checkbox', () => {
       await Promise.all(boxes.map((b) => b.updateComplete));
       for (const el of boxes) {
         const box = styleOf(el, 'control');
-        await expect(box.backgroundColor).to.equal('rgb(237, 234, 232)');
-        await expect(box.borderTopColor).to.equal('rgb(102, 99, 113)');
-        await expect(styleOf(el, 'base').color).to.equal('rgb(102, 99, 113)');
+        await expect(box.backgroundColor).to.equal('rgb(233, 233, 236)');
+        await expect(box.borderTopColor).to.equal('rgb(98, 101, 108)');
+        await expect(styleOf(el, 'base').color).to.equal('rgb(98, 101, 108)');
         await expect(styleOf(el, 'base').cursor).to.equal('not-allowed');
       }
-      await expect(styleOf(boxes[1], 'indicator').color).to.equal('rgb(102, 99, 113)');
+      await expect(styleOf(boxes[1], 'indicator').color).to.equal('rgb(98, 101, 108)');
       await expect(shown(boxes[1], 'check')).to.equal(true);
     });
 

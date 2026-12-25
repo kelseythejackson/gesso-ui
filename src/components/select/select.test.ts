@@ -1465,21 +1465,21 @@ describe('gs-select', () => {
         l.marginTop,
         l.maxHeight,
       ]).to.deep.equal([
-        'rgb(255, 253, 248)',
-        'rgb(38, 35, 56)',
-        'rgb(176, 38, 111)', // open: the hover / open border color
+        'rgb(255, 255, 255)',
+        'rgb(28, 29, 32)',
+        'rgb(31, 95, 191)', // open: the hover / open border color
         '1px',
-        '10px',
+        '6px',
         '4px', // the trigger's height comes from --gs-size-control-min
         '12px',
-        'rgb(255, 253, 248)',
+        'rgb(255, 255, 255)',
         '4px',
         'min(320px, 100%)',
       ]);
       await expect(l.boxShadow).to.not.equal('none');
       const active = getComputedStyle(part(el, 'option-active'));
       await expect([active.backgroundColor, active.color]).to.deep.equal([
-        'rgb(176, 38, 111)', // a solid highlight in the action color, 3:1 or more on the list
+        'rgb(31, 95, 191)', // a solid highlight in the action color, 3:1 or more on the list
         'rgb(255, 255, 255)',
       ]);
       await expect(getComputedStyle(part(el, 'option-active'), '::before').content).to.equal(
@@ -1582,7 +1582,7 @@ describe('gs-select', () => {
       await expect([focusOf(el), t.outlineStyle, t.outlineColor, t.outlineWidth]).to.deep.equal([
         'trigger',
         'solid',
-        'rgb(176, 38, 111)',
+        'rgb(31, 95, 191)',
         '2px',
       ]);
       input.remove();
@@ -1599,10 +1599,10 @@ describe('gs-select', () => {
         t.borderTopColor,
         styleOf(el, 'label').color,
       ]).to.deep.equal([
-        'rgb(237, 234, 232)',
-        'rgb(102, 99, 113)',
-        'rgb(102, 99, 113)',
-        'rgb(102, 99, 113)',
+        'rgb(233, 233, 236)',
+        'rgb(98, 101, 108)',
+        'rgb(98, 101, 108)',
+        'rgb(98, 101, 108)',
       ]);
     });
 
