@@ -1,6 +1,6 @@
 ---
 /**
- * The component index on the home page: every built component as an illustrated <sta-card>,
+ * The component index (/components/): every built component as an illustrated <sta-card>,
  * in sidebar order (grouped by job), then one card for the planned components. Cards are
  * whole-card clickable with the Card docs' stretched-link recipe.
  *
@@ -64,9 +64,9 @@ const statuses = Object.keys(statusLabels).filter((s) =>
         data-status={facts[c.name]?.status}
       >
         <sta-card class="docs-linked-card">
-          <h3 slot="heading">
+          <h2 slot="heading">
             <a href={withBase(`/components/${c.name}/`)}>{c.title}</a>
-          </h3>
+          </h2>
           <div slot="media" class="docs-card-art">
             <Illustration name={c.name} />
           </div>
@@ -79,9 +79,9 @@ const statuses = Object.keys(statusLabels).filter((s) =>
     planned.length > 0 && (
       <li data-planned>
         <sta-card class="docs-linked-card docs-planned-card">
-          <h3 slot="heading">
+          <h2 slot="heading">
             <a href={withBase('/components/planned/')}>{planned.length} more planned</a>
-          </h3>
+          </h2>
           <div slot="media" class="docs-card-art">
             <Illustration name="planned" />
           </div>

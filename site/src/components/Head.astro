@@ -4,9 +4,20 @@
 // sta-copy-button "Copy code" control, in the block's corner, in place of Expressive
 // Code's native copy button.
 import Default from '@astrojs/starlight/components/Head.astro';
+
+const isHome = Boolean(Astro.locals.starlightRoute.entry.data.hero);
 ---
 
 <Default />
+{/* The home page's text is in Inter (home.css); the other pages don't load it. */}
+{
+  isHome && (
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+    />
+  )
+}
 
 <script is:inline>
   // Staple's dark theme follows the site's light/dark toggle (docs/guides/theming.md, "Dark theme").
@@ -23,16 +34,6 @@ import Default from '@astrojs/starlight/components/Head.astro';
 
 <script>
   import '../../../src/index.ts';
-
-  // The home page's large search button opens the same search dialog as the header.
-  for (const trigger of document.querySelectorAll<HTMLButtonElement>('[data-open-search]')) {
-    trigger.addEventListener('click', (event) => {
-      // Starlight closes its dialog on any click that reaches window from outside it, so stop
-      // this one there, as Starlight's own button does.
-      event.stopPropagation();
-      document.querySelector<HTMLButtonElement>('site-search button[data-open-modal]')?.click();
-    });
-  }
 
   // Every code block gets an icon-only <sta-copy-button> in its top inline-end corner,
   // inside the frame and after the code in reading order. Expressive Code puts each line in its

@@ -57,6 +57,7 @@ export default defineConfig({
       customCss: [
         '../src/tokens/tokens.css',
         './src/styles/site.css',
+        './src/styles/home.css',
         '../src/utilities/layout.css',
         '../src/utilities/style.css',
       ],
