@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,88 +56,88 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <gs-radio-group name="size" label="Size">
-          <gs-radio value="s">Small</gs-radio>
-          <gs-radio value="m" checked>Medium</gs-radio>
-          <gs-radio value="l">Large</gs-radio>
-        </gs-radio-group>
+        <sta-radio-group name="size" label="Size">
+          <sta-radio value="s">Small</sta-radio>
+          <sta-radio value="m" checked>Medium</sta-radio>
+          <sta-radio value="l">Large</sta-radio>
+        </sta-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: none-checked</h2>
-        <gs-radio-group name="contact" label="How should we contact you?" required>
-          <gs-radio value="email">Email</gs-radio>
-          <gs-radio value="phone">Phone</gs-radio>
-          <gs-radio value="post">Post</gs-radio>
-        </gs-radio-group>
+        <sta-radio-group name="contact" label="How should we contact you?" required>
+          <sta-radio value="email">Email</sta-radio>
+          <sta-radio value="phone">Phone</sta-radio>
+          <sta-radio value="post">Post</sta-radio>
+        </sta-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: hints</h2>
-        <gs-radio-group
+        <sta-radio-group
           name="delivery"
           label="Delivery"
           hint="Orders placed before 2 pm ship today."
         >
-          <gs-radio value="standard" checked hint="3 to 5 working days. Free.">Standard</gs-radio>
-          <gs-radio value="express" hint="Next working day. £4.95.">Express</gs-radio>
-          <gs-radio value="collect" disabled hint="Back next week.">Collect in store</gs-radio>
-        </gs-radio-group>
+          <sta-radio value="standard" checked hint="3 to 5 working days. Free.">Standard</sta-radio>
+          <sta-radio value="express" hint="Next working day. £4.95.">Express</sta-radio>
+          <sta-radio value="collect" disabled hint="Back next week.">Collect in store</sta-radio>
+        </sta-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: markup</h2>
-        <gs-radio-group name="plan">
+        <sta-radio-group name="plan">
           <span slot="label">Billing <strong>plan</strong></span>
-          <gs-radio value="annual"><strong>Annual</strong>, two months free</gs-radio>
-          <gs-radio value="monthly" label="Monthly" checked></gs-radio>
-        </gs-radio-group>
+          <sta-radio value="annual"><strong>Annual</strong>, two months free</sta-radio>
+          <sta-radio value="monthly" label="Monthly" checked></sta-radio>
+        </sta-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: horizontal</h2>
-        <gs-radio-group name="answer" label="Was this page helpful?" orientation="horizontal">
-          <gs-radio value="yes">Yes</gs-radio>
-          <gs-radio value="no">No</gs-radio>
-        </gs-radio-group>
+        <sta-radio-group name="answer" label="Was this page helpful?" orientation="horizontal">
+          <sta-radio value="yes">Yes</sta-radio>
+          <sta-radio value="no">No</sta-radio>
+        </sta-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: hide-label</h2>
         <h3>Sort results</h3>
-        <gs-radio-group name="sort" label="Sort results" hide-label orientation="horizontal">
-          <gs-radio value="relevance" checked>Relevance</gs-radio>
-          <gs-radio value="newest">Newest</gs-radio>
-          <gs-radio value="price">Price</gs-radio>
-        </gs-radio-group>
+        <sta-radio-group name="sort" label="Sort results" hide-label orientation="horizontal">
+          <sta-radio value="relevance" checked>Relevance</sta-radio>
+          <sta-radio value="newest">Newest</sta-radio>
+          <sta-radio value="price">Price</sta-radio>
+        </sta-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: disabled</h2>
-        <div class="gs-stack">
-          <gs-radio-group name="seat" label="Seat">
-            <gs-radio value="aisle" checked>Aisle</gs-radio>
-            <gs-radio value="window" disabled>Window (sold out)</gs-radio>
-            <gs-radio value="middle">Middle</gs-radio>
-          </gs-radio-group>
-          <gs-radio-group name="meal" label="Meal" disabled>
-            <gs-radio value="standard" checked>Standard</gs-radio>
-            <gs-radio value="vegetarian">Vegetarian</gs-radio>
-          </gs-radio-group>
+        <div class="sta-stack">
+          <sta-radio-group name="seat" label="Seat">
+            <sta-radio value="aisle" checked>Aisle</sta-radio>
+            <sta-radio value="window" disabled>Window (sold out)</sta-radio>
+            <sta-radio value="middle">Middle</sta-radio>
+          </sta-radio-group>
+          <sta-radio-group name="meal" label="Meal" disabled>
+            <sta-radio value="standard" checked>Standard</sta-radio>
+            <sta-radio value="vegetarian">Vegetarian</sta-radio>
+          </sta-radio-group>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: error</h2>
-        <gs-radio-group name="room" label="Room" error="That room was just booked. Pick another.">
-          <gs-radio value="single">Single</gs-radio>
-          <gs-radio value="double">Double</gs-radio>
-        </gs-radio-group>
+        <sta-radio-group name="room" label="Room" error="That room was just booked. Pick another.">
+          <sta-radio value="single">Single</sta-radio>
+          <sta-radio value="double">Double</sta-radio>
+        </sta-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: form</h2>
-        <form id="order" class="gs-stack">
-          <gs-radio-group name="size" label="Size" required>
-            <gs-radio value="s">Small</gs-radio>
-            <gs-radio value="m">Medium</gs-radio>
-            <gs-radio value="l">Large</gs-radio>
-          </gs-radio-group>
-          <div class="gs-cluster">
-            <gs-button type="submit">Order</gs-button>
-            <gs-button type="reset">Reset</gs-button>
+        <form id="order" class="sta-stack">
+          <sta-radio-group name="size" label="Size" required>
+            <sta-radio value="s">Small</sta-radio>
+            <sta-radio value="m">Medium</sta-radio>
+            <sta-radio value="l">Large</sta-radio>
+          </sta-radio-group>
+          <div class="sta-cluster">
+            <sta-button type="submit">Order</sta-button>
+            <sta-button type="reset">Reset</sta-button>
           </div>
         </form>
         <output id="order-result"></output>
@@ -155,11 +155,11 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: change-event</h2>
-        <gs-radio-group id="theme" name="theme" label="Theme" orientation="horizontal">
-          <gs-radio value="light" checked>Light</gs-radio>
-          <gs-radio value="dark">Dark</gs-radio>
-          <gs-radio value="system">Match my device</gs-radio>
-        </gs-radio-group>
+        <sta-radio-group id="theme" name="theme" label="Theme" orientation="horizontal">
+          <sta-radio value="light" checked>Light</sta-radio>
+          <sta-radio value="dark">Dark</sta-radio>
+          <sta-radio value="system">Match my device</sta-radio>
+        </sta-radio-group>
         <p id="theme-status">Theme: light.</p>
         <script>
           {
@@ -173,103 +173,113 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <gs-radio-group name="size-ar" label="المقاس">
-            <gs-radio value="s">صغير</gs-radio>
-            <gs-radio value="m" checked>متوسط</gs-radio>
-            <gs-radio value="l">كبير</gs-radio>
-          </gs-radio-group>
+          <sta-radio-group name="size-ar" label="المقاس">
+            <sta-radio value="s">صغير</sta-radio>
+            <sta-radio value="m" checked>متوسط</sta-radio>
+            <sta-radio value="l">كبير</sta-radio>
+          </sta-radio-group>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .eco {
-            --gs-radio-group-bg-checked: #15803d;
-            --gs-radio-group-bg-checked-hover: #166534;
-            --gs-radio-group-control-size: 1.25rem;
-            --gs-radio-group-row-gap: 0.75rem;
+            --sta-radio-group-bg-checked: #15803d;
+            --sta-radio-group-bg-checked-hover: #166534;
+            --sta-radio-group-control-size: 1.25rem;
+            --sta-radio-group-row-gap: 0.75rem;
           }
         </style>
-        <gs-radio-group class="eco" name="shipping" label="Shipping">
-          <gs-radio value="ground" checked>Ground, lowest emissions</gs-radio>
-          <gs-radio value="air">Air</gs-radio>
-        </gs-radio-group>
+        <sta-radio-group class="eco" name="shipping" label="Shipping">
+          <sta-radio value="ground" checked>Ground, lowest emissions</sta-radio>
+          <sta-radio value="air">Air</sta-radio>
+        </sta-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-parts</h2>
         <style>
-          gs-radio-group.cards::part(radio) {
+          sta-radio-group.cards::part(radio) {
             padding: 0.5rem 0.75rem;
-            border: 1px solid var(--gs-color-border);
-            border-radius: var(--gs-radius-box);
+            border: 1px solid var(--sta-color-border);
+            border-radius: var(--sta-radius-box);
           }
-          gs-radio-group.cards::part(label) {
-            font-weight: var(--gs-font-weight-strong);
+          sta-radio-group.cards::part(label) {
+            font-weight: var(--sta-font-weight-strong);
           }
         </style>
-        <gs-radio-group class="cards" name="speed" label="Speed" orientation="horizontal">
-          <gs-radio value="std" checked>Standard</gs-radio>
-          <gs-radio value="fast">Fast</gs-radio>
-        </gs-radio-group>
+        <sta-radio-group class="cards" name="speed" label="Speed" orientation="horizontal">
+          <sta-radio value="std" checked>Standard</sta-radio>
+          <sta-radio value="fast">Fast</sta-radio>
+        </sta-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: segmented</h2>
-        <gs-radio-group
+        <sta-radio-group
           variant="segmented"
           orientation="horizontal"
           name="shipping-seg"
           label="Shipping method"
           hint="Delivery times are in business days."
         >
-          <gs-radio value="standard">Standard</gs-radio>
-          <gs-radio value="express" checked>Express</gs-radio>
-          <gs-radio value="overnight">Overnight</gs-radio>
-        </gs-radio-group>
+          <sta-radio value="standard">Standard</sta-radio>
+          <sta-radio value="express" checked>Express</sta-radio>
+          <sta-radio value="overnight">Overnight</sta-radio>
+        </sta-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: segmented-column</h2>
-        <gs-radio-group variant="segmented" name="delivery-seg" label="Delivery">
-          <gs-radio value="standard" hint="5–7 days, free">Standard</gs-radio>
-          <gs-radio value="express" hint="2–3 days, $9.99" checked>Express</gs-radio>
-          <gs-radio value="overnight" hint="Next day, $24.99">Overnight</gs-radio>
-        </gs-radio-group>
+        <sta-radio-group variant="segmented" name="delivery-seg" label="Delivery">
+          <sta-radio value="standard" hint="5–7 days, free">Standard</sta-radio>
+          <sta-radio value="express" hint="2–3 days, $9.99" checked>Express</sta-radio>
+          <sta-radio value="overnight" hint="Next day, $24.99">Overnight</sta-radio>
+        </sta-radio-group>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: segmented-toolbar</h2>
-        <gs-toolbar label="Text formatting">
-          <gs-radio-group variant="segmented" orientation="horizontal" label="Alignment" hide-label>
-            <gs-radio value="start" checked>Start</gs-radio>
-            <gs-radio value="center">Center</gs-radio>
-            <gs-radio value="end">End</gs-radio>
-          </gs-radio-group>
-        </gs-toolbar>
+        <sta-toolbar label="Text formatting">
+          <sta-radio-group
+            variant="segmented"
+            orientation="horizontal"
+            label="Alignment"
+            hide-label
+          >
+            <sta-radio value="start" checked>Start</sta-radio>
+            <sta-radio value="center">Center</sta-radio>
+            <sta-radio value="end">End</sta-radio>
+          </sta-radio-group>
+        </sta-toolbar>
       </div>
       <!-- Not docs examples: test-page cases for the segmented look (stacked, states, form). -->
       <div class="stage9-example">
         <h2 class="stage9-label">Test: segmented-narrow</h2>
         <p>A 16rem box: the row doesn't fit, so it is drawn as a column.</p>
         <div style="inline-size: 16rem; max-inline-size: 100%">
-          <gs-radio-group
+          <sta-radio-group
             variant="segmented"
             orientation="horizontal"
             name="speed-seg"
             label="Speed"
           >
-            <gs-radio value="economy">Economy (5–7 business days)</gs-radio>
-            <gs-radio value="priority" checked>Priority (2–3 business days)</gs-radio>
-            <gs-radio value="next">Next day</gs-radio>
-          </gs-radio-group>
+            <sta-radio value="economy">Economy (5–7 business days)</sta-radio>
+            <sta-radio value="priority" checked>Priority (2–3 business days)</sta-radio>
+            <sta-radio value="next">Next day</sta-radio>
+          </sta-radio-group>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Test: segmented-states</h2>
-        <div class="gs-stack">
-          <gs-radio-group variant="segmented" orientation="horizontal" name="seat-seg" label="Seat">
-            <gs-radio value="aisle" checked>Aisle</gs-radio>
-            <gs-radio value="middle">Middle</gs-radio>
-            <gs-radio value="window" disabled>Window</gs-radio>
-          </gs-radio-group>
-          <gs-radio-group
+        <div class="sta-stack">
+          <sta-radio-group
+            variant="segmented"
+            orientation="horizontal"
+            name="seat-seg"
+            label="Seat"
+          >
+            <sta-radio value="aisle" checked>Aisle</sta-radio>
+            <sta-radio value="middle">Middle</sta-radio>
+            <sta-radio value="window" disabled>Window</sta-radio>
+          </sta-radio-group>
+          <sta-radio-group
             variant="segmented"
             orientation="horizontal"
             name="plan-seg"
@@ -277,38 +287,38 @@
             hint="Your plan renews on 1 March."
             readonly
           >
-            <gs-radio value="monthly" checked>Monthly</gs-radio>
-            <gs-radio value="annual">Annual</gs-radio>
-          </gs-radio-group>
-          <gs-radio-group
+            <sta-radio value="monthly" checked>Monthly</sta-radio>
+            <sta-radio value="annual">Annual</sta-radio>
+          </sta-radio-group>
+          <sta-radio-group
             variant="segmented"
             orientation="horizontal"
             name="meal-seg"
             label="Meal"
             disabled
           >
-            <gs-radio value="standard" checked>Standard</gs-radio>
-            <gs-radio value="vegetarian">Vegetarian</gs-radio>
-          </gs-radio-group>
+            <sta-radio value="standard" checked>Standard</sta-radio>
+            <sta-radio value="vegetarian">Vegetarian</sta-radio>
+          </sta-radio-group>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Test: segmented-form</h2>
-        <form id="order-seg" class="gs-stack">
-          <gs-radio-group
+        <form id="order-seg" class="sta-stack">
+          <sta-radio-group
             variant="segmented"
             orientation="horizontal"
             name="size"
             label="Size"
             required
           >
-            <gs-radio value="s">Small</gs-radio>
-            <gs-radio value="m">Medium</gs-radio>
-            <gs-radio value="l">Large</gs-radio>
-          </gs-radio-group>
-          <div class="gs-cluster">
-            <gs-button type="submit">Order</gs-button>
-            <gs-button type="reset">Reset</gs-button>
+            <sta-radio value="s">Small</sta-radio>
+            <sta-radio value="m">Medium</sta-radio>
+            <sta-radio value="l">Large</sta-radio>
+          </sta-radio-group>
+          <div class="sta-cluster">
+            <sta-button type="submit">Order</sta-button>
+            <sta-button type="reset">Reset</sta-button>
           </div>
         </form>
         <output id="order-seg-result"></output>

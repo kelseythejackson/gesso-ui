@@ -1,11 +1,11 @@
-# `gs-combobox` specification
+# `sta-combobox` specification
 
 **Status:** Stage 8 done 2026-11-30 (documentation); Stage 9 plan and test page written 2026-11-30, manual pass pending (human tester)
 **Approval:** Kelsey Jackson, 2026-11-30, in chat: "Approve as drafted" (decisions A–R, each the
 recommended option). **Requested:** the same day ("build the combobox"). Backlog row 30, after
 Listbox (29): an editable combobox, a text field with a popup list of suggestions. It builds on
 Input (the text field, label, hint, error, and Enter), Select (the anchored popup, the open
-contract, and mirrored `gs-option`s with `aria-activedescendant`), and Listbox (groups and the
+contract, and mirrored `sta-option`s with `aria-activedescendant`), and Listbox (groups and the
 shared `src/internal/listbox-model.ts`). The select-only combobox already exists as Select.
 
 Items marked **verify** were not confirmed for this draft. Items marked **measured** were tested on
@@ -20,7 +20,7 @@ own keys and look are **verify** (Stage 9). Script: the session scratchpad (`com
 - Pattern: [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) (read 2026-11-30). A
   combobox is an input with a popup that helps the user set its value. The popup may be a listbox,
   grid, tree, or dialog; this component uses a listbox (grid, tree, and dialog popups are out of
-  scope). It is either select-only (Gesso's Select) or editable (this component). An editable
+  scope). It is either select-only (Staple's Select) or editable (this component). An editable
   combobox may accept any text or only the listed values.
 - Four autocomplete behaviors:
   1. **None:** the suggestions don't depend on the typed text, for example recent searches.
@@ -84,7 +84,7 @@ What native can't do, which is the gap Combobox fills (CLAUDE.md section 1):
 | Active option     | `aria-activedescendant` on the input; DOM focus stays on the input                           | Required                               |
 | Listbox           | role `listbox`, named (the examples use the label's text)                                    | Required                               |
 | Option            | role `option`; `aria-selected="true"` on the active option only                              | Required                               |
-| Group             | role `group`, named (Listbox's `gs-option-group`)                                            | Optional (Listbox pattern)             |
+| Group             | role `group`, named (Listbox's `sta-option-group`)                                           | Optional (Listbox pattern)             |
 | Required, invalid | `aria-required`, `aria-invalid`                                                              | Allowed on combobox                    |
 | Description       | the hint and the error (`aria-describedby`), as Input                                        | Input's rule                           |
 | Open button       | a button, `tabindex="-1"`, named like the list, `aria-controls`, `aria-expanded`             | Optional (all three examples have one) |
@@ -133,11 +133,11 @@ With an active option (DOM focus is still in the input):
 
 | Source (section 5 row or "new")            | Difficulty                                                                                                                                                                                      | Mitigation (Stage 2 decides)                                                                                                                                                                                                                                            |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Combobox                                   | `aria-activedescendant` from the input to the options; uneven screen reader support                                                                                                             | Input, listbox, and options in one shadow root (mirrored `gs-option`s, as Select and Listbox); `listbox-model.ts` for movement; an extra screen reader matrix in Stage 9, including mobile                                                                              |
+| Combobox                                   | `aria-activedescendant` from the input to the options; uneven screen reader support                                                                                                             | Input, listbox, and options in one shadow root (mirrored `sta-option`s, as Select and Listbox); `listbox-model.ts` for movement; an extra screen reader matrix in Stage 9, including mobile                                                                             |
 | Input                                      | A shadow `<input>` has no form owner, so Enter submits nothing; Escape on search fields; autofill reach                                                                                         | Reuse `TextFieldMixin` (`src/internal/text-field.ts`): label, hint, error, implicit submission, user-invalid. Enter accepts an active option and doesn't submit then; otherwise the implicit-submission rule                                                            |
 | Anchored popups                            | `anchor-name` scoping; Firefox mirrors a right-to-left popover in a left-to-right page; Firefox and Safari don't hide a list whose anchor is scrolled away; WebKit ignores `position-try-order` | `src/internal/anchored-popup.ts` with Select's list rules (start alignment, anchor width, scrolling); the three engine defects stay known and tested                                                                                                                    |
-| Open-state components (Select)             | The open contract's cancelable events vs focus leaving; values committed before `gs-close`; a disabled control opening                                                                          | `OpenContractMixin` and `requestOpen(next, cancelable, afterApply)` as Select (not cancelable when focus is leaving)                                                                                                                                                    |
-| Select (Escape)                            | Escape inside a modal `<dialog>`; a `<gs-tooltip>` on the combobox also listens for Escape                                                                                                      | Consume Escape only while it closes the list or clears text (so a dialog still closes on the next Escape); the tooltip's first-Escape rule as Select                                                                                                                    |
+| Open-state components (Select)             | The open contract's cancelable events vs focus leaving; values committed before `sta-close`; a disabled control opening                                                                         | `OpenContractMixin` and `requestOpen(next, cancelable, afterApply)` as Select (not cancelable when focus is leaving)                                                                                                                                                    |
+| Select (Escape)                            | Escape inside a modal `<dialog>`; a `<sta-tooltip>` on the combobox also listens for Escape                                                                                                     | Consume Escape only while it closes the list or clears text (so a dialog still closes on the next Escape); the tooltip's first-Escape rule as Select                                                                                                                    |
 | new: filtering                             | Prefix or substring; case and accents ("é" vs "e"); locale; long lists; options that come from a server as the user types                                                                       | A built-in filter (prefix, case- and accent-insensitive with `localeCompare` / `Intl.Collator` base sensitivity, **verify** support) and a way to turn it off so the page supplies options itself on `input` (`filter="none"` or a `filter` function property); Stage 2 |
 | new: autocomplete modes                    | Three behaviors (none, list, both) and manual vs automatic selection change Enter, blur, and Down Arrow                                                                                         | One `autocomplete` attribute (`none` / `list` / `both`) plus an automatic-selection flag, or fewer modes; Stage 2 decides which to ship                                                                                                                                 |
 | new: inline completion                     | Completion text is selected after the caret; it must never fire while an IME composes; Backspace must not re-complete; Delete removes it; it changes `input`'s value event by event             | Only in `both` mode; skip during `compositionstart`…`compositionend`; complete only when text was added at the end; `setSelectionRange()` after rendering; tested with real keys in three engines                                                                       |
@@ -146,11 +146,11 @@ With an active option (DOM focus is still in the input):
 | new: matched text highlighting             | Marking the typed part in each option (`<mark>`) could change or split the option's accessible name                                                                                             | No highlighting, or highlight with styling that leaves the text one string (CSS Custom Highlight API, **verify** support); Stage 2                                                                                                                                      |
 | new: touch and mobile                      | APG notes support gaps on mobile; `aria-activedescendant` isn't used by touch screen readers, which reach options by swiping                                                                    | The Open button for touch; options reachable by swiping inside the open list; Stage 9 records VoiceOver iOS                                                                                                                                                             |
 | Toolbar (`toolbarItem`)                    | A text field in a toolbar: the caret keys belong to the text away from its edges; the combobox also takes Up / Down                                                                             | Input and Spinbutton's hook (`caretAtEdge`), keeping Up / Down; Stage 2                                                                                                                                                                                                 |
-| Description controller                     | A `<gs-tooltip>` on the combobox                                                                                                                                                                | `[ariaTarget]()` returns the input, as Input                                                                                                                                                                                                                            |
+| Description controller                     | A `<sta-tooltip>` on the combobox                                                                                                                                                               | `[ariaTarget]()` returns the input, as Input                                                                                                                                                                                                                            |
 | Form-associated hosts                      | Chromium exposes a form-associated host as invalid before any interaction                                                                                                                       | `ariaInvalid = 'false'` until user-invalid, from the text field                                                                                                                                                                                                         |
 | All (child upgrade order, slotted content) | Options inserted with the combobox, or changed later (often on every keystroke, from a server)                                                                                                  | `customElements.upgrade(this)`; `OPTION_CHANGE_EVENT` and the group's notifications, as Listbox; rendering cost with many options measured in Stage 5                                                                                                                   |
 | Forced colors, target size                 | The active option and the Open button must show in forced colors; the Open button at least 24 × 24                                                                                              | Select's active-option styling (Highlight); Button-style focus for the Open button; target-size token                                                                                                                                                                   |
-| Naming (CLAUDE.md section 2)               | `gs-option` and `gs-option-group` are already shared with Combobox by name                                                                                                                      | No new exception                                                                                                                                                                                                                                                        |
+| Naming (CLAUDE.md section 2)               | `sta-option` and `sta-option-group` are already shared with Combobox by name                                                                                                                    | No new exception                                                                                                                                                                                                                                                        |
 
 ## Semantics placement (Stage 2 proposes decision A)
 
@@ -169,7 +169,7 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
   `TextFieldMixin`** (label, hint, error, placeholder, `readonly`, `required`, implicit
   submission, user-invalid; as Input and Spinbutton). The listbox and its mirrored options sit in
   the same shadow root, as a `popover="manual"` list placed by `anchored-popup.ts` with Select's
-  list rules. Options are text-only `gs-option`s, optionally in `gs-option-group`s, as
+  list rules. Options are text-only `sta-option`s, optionally in `sta-option-group`s, as
   Select and Listbox. Movement uses `listbox-model.ts`, and the open state uses
   `OpenContractMixin`. Alternative: slotted options with an internals role (decided against for
   Select and Listbox).
@@ -236,36 +236,36 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
 - **M. Events.**
   - `input` passes through from the inner input while typing.
   - Accepting an option (key, click, or blur) dispatches a native-shaped `input`, then `change`,
-    then **`gs-select`** (`{ option }`, bubbles, composed, not cancelable).
+    then **`sta-select`** (`{ option }`, bubbles, composed, not cancelable).
   - `change` also fires when focus leaves after an edit, as Input.
-  - The open contract's `gs-before-open` / `gs-open` / `gs-before-close` /
-    `gs-close` fire for user opening and closing. They aren't cancelable when focus is
+  - The open contract's `sta-before-open` / `sta-open` / `sta-before-close` /
+    `sta-close` fire for user opening and closing. They aren't cancelable when focus is
     leaving, as Select (decision O there).
-  - `gs-select` shares its name with Tabs, Menu Button, and Carousel. Combobox exports its own
+  - `sta-select` shares its name with Tabs, Menu Button, and Carousel. Combobox exports its own
     detail type (CLAUDE.md section 5, event typing).
 - **N. Disabled options.** **Shown, skipped by the arrows, never accepted, and not completed
   inline** (Select, Listbox).
-- **O. Groups.** **Supported** (`gs-option-group`, as Listbox): a group with no matching option
+- **O. Groups.** **Supported** (`sta-option-group`, as Listbox): a group with no matching option
   is hidden with its heading.
 - **P. Browser autofill.** **The inner input sets `autocomplete="off"` unless the author sets
   `autocomplete`**, so the browser's own suggestion list doesn't cover the combobox's.
 - **Q. Toolbar.** **The `toolbarItem` hook, as Input** (the caret keys pass to the toolbar only at
   the text's edges), keeping Up and Down.
-- **R. Size.** **The list's height comes from `--gs-combobox-listbox-max-block-size`** (the
+- **R. Size.** **The list's height comes from `--sta-combobox-listbox-max-block-size`** (the
   popup token, 20rem, as Select), and its width matches the field. There's no virtualization: the
   docs say to supply up to a few hundred options and filter on the server beyond that.
 
 ## API (approved 2026-11-30)
 
-`<gs-combobox>` (class `GsCombobox`) holding `<gs-option>` children, optionally in
-`<gs-option-group>`s.
+`<sta-combobox>` (class `StaCombobox`) holding `<sta-option>` children, optionally in
+`<sta-option-group>`s.
 
 ```html
-<gs-combobox label="State" name="state" auto-select>
-  <gs-option value="AL">Alabama</gs-option>
-  <gs-option value="AK">Alaska</gs-option>
-  <gs-option value="AZ">Arizona</gs-option>
-</gs-combobox>
+<sta-combobox label="State" name="state" auto-select>
+  <sta-option value="AL">Alabama</sta-option>
+  <sta-option value="AK">Alaska</sta-option>
+  <sta-option value="AZ">Arizona</sta-option>
+</sta-combobox>
 ```
 
 ### Properties and attributes
@@ -285,26 +285,26 @@ default here, decision P), `label`, `hide-label`, `hint`, `error`, `form`, `labe
 | `buttonLabel`      | `button-label`     | `string`                                             | none (the label's text)             | No       | The Open button's name, when it should differ from the label (I)                      |
 | `filter`           | none               | `((text: string, typed: string) => boolean) \| null` | the built-in rule (C)               | n/a      | Replaces the filter; `null` shows the options as given                                |
 | `resultsFormatter` | none               | `(count: number) => string`                          | "n suggestions" / "No suggestions"  | n/a      | The status words (J)                                                                  |
-| `options`          | none               | `GsOption[]`                                         | n/a                                 | n/a      | Read-only: every option, in order                                                     |
-| `selectedOption`   | none               | `GsOption \| null`                                   | `null`                              | n/a      | Read-only: the option whose text is in the field after it was accepted (D)            |
+| `options`          | none               | `StaOption[]`                                        | n/a                                 | n/a      | Read-only: every option, in order                                                     |
+| `selectedOption`   | none               | `StaOption \| null`                                  | `null`                              | n/a      | Read-only: the option whose text is in the field after it was accepted (D)            |
 
 Methods: `checkValidity()`, `reportValidity()`, `setCustomValidity()`, `show()`, `hide()`,
 `toggle(force?)` (no events), `select()` (selects the field's text, as native).
 
 ### Events
 
-| Event                                                         | Detail                 | Fired when                                                            |
-| ------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------- |
-| `input`                                                       | none (`Event`)         | Typing (from the inner input), or an option accepted (M)              |
-| `change`                                                      | none (`Event`)         | An option accepted, or focus leaving after an edit (M)                |
-| `gs-select`                                                   | `{ option: GsOption }` | An option accepted by key, click, or blur, after `input` and `change` |
-| `gs-before-open` / `gs-open` / `gs-before-close` / `gs-close` | `{ open }`             | User opening and closing (open contract)                              |
-| `invalid` (native)                                            | n/a                    | Validation failed                                                     |
+| Event                                                             | Detail                  | Fired when                                                            |
+| ----------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------- |
+| `input`                                                           | none (`Event`)          | Typing (from the inner input), or an option accepted (M)              |
+| `change`                                                          | none (`Event`)          | An option accepted, or focus leaving after an edit (M)                |
+| `sta-select`                                                      | `{ option: StaOption }` | An option accepted by key, click, or blur, after `input` and `change` |
+| `sta-before-open` / `sta-open` / `sta-before-close` / `sta-close` | `{ open }`              | User opening and closing (open contract)                              |
+| `invalid` (native)                                                | n/a                     | Validation failed                                                     |
 
 ### Slots
 
 `label`, `hint`, and `start` (a leading adornment such as a search icon), as Input. The default
-slot takes `gs-option` and `gs-option-group` (data only). No `end` slot: the Open button
+slot takes `sta-option` and `sta-option-group` (data only). No `end` slot: the Open button
 takes that place.
 
 ### Parts
@@ -316,12 +316,12 @@ As Input: `base`, `label`, `field`, `input`, `start`, `hint`, `error`, `error-ic
 ### Tokens
 
 Field tokens as Spinbutton, each falling back to Input's, then the semantic token:
-`--gs-combobox-bg`, `-fg`, `-placeholder-fg`, `-border-color`, `-border-color-hover`,
+`--sta-combobox-bg`, `-fg`, `-placeholder-fg`, `-border-color`, `-border-color-hover`,
 `-border-color-invalid`, `-radius`, `-padding-inline`, `-padding-block`, `-min-size`.
 
 List tokens as Select's, falling back to the semantic tokens:
-`--gs-combobox-listbox-bg`, `-listbox-border-color`, `-listbox-radius`, `-listbox-padding`,
-`-listbox-shadow`, `-listbox-max-block-size` (`--gs-popup-max-block-size`),
+`--sta-combobox-listbox-bg`, `-listbox-border-color`, `-listbox-radius`, `-listbox-padding`,
+`-listbox-shadow`, `-listbox-max-block-size` (`--sta-popup-max-block-size`),
 `-listbox-offset`, `-option-bg-active`, `-option-fg-active`, `-option-indicator-color`,
 `-option-indicator-width`, `-group-label-fg`, `-focus-ring-*`.
 
@@ -354,13 +354,13 @@ aria-activedescendant aria-describedby="hint error" aria-required aria-invalid>`
 ## Stage 3 results (2026-11-30)
 
 - **Files:**
-  - `combobox.ts`: `GsCombobox`, registered as `gs-combobox`. It builds on
+  - `combobox.ts`: `StaCombobox`, registered as `sta-combobox`. It builds on
     `OpenContractMixin(TextFieldMixin(FormControlMixin(LitElement)))` and re-exports
-    `GsOption` and `GsOptionGroup`.
+    `StaOption` and `StaOptionGroup`.
   - `combobox.styles.ts`: host display and `[hidden]`.
   - `combobox.test.ts`: one smoke test.
-  - Exports: from `src/index.ts` (the class, `GsComboboxCompletion`,
-    `GsComboboxFilter`, and `GsComboboxSelectEventDetail`), and as `gesso-ui/combobox` in
+  - Exports: from `src/index.ts` (the class, `StaComboboxCompletion`,
+    `StaComboboxFilter`, and `StaComboboxSelectEventDetail`), and as `staple-ui/combobox` in
     `package.json`.
 - **Class:**
   - Every property in the API is typed, with JSDoc for the manifest.
@@ -387,7 +387,7 @@ aria-activedescendant aria-describedby="hint error" aria-required aria-invalid>`
 - **Checks:**
   - Typecheck and ESLint are clean.
   - `npm run build` emits `dist/components/combobox/`.
-  - The manifest lists `gs-combobox` with its attributes, the 7 events, the parts, and 4
+  - The manifest lists `sta-combobox` with its attributes, the 7 events, the parts, and 4
     slots.
   - The smoke test passes in Chromium, Firefox, and WebKit. It covers registration, the
     combobox and listbox roles, options in groups, every default, the `completion` fallback,
@@ -403,7 +403,7 @@ aria-activedescendant aria-describedby="hint error" aria-required aria-invalid>`
   - It is `required` natively, with `aria-invalid` once user-invalid. The host's
     `internals.ariaInvalid` stays `'false'` until then, from the text field.
   - Its description comes from the text field, in order: hint, error, then a
-    `<gs-tooltip>` through `[ariaTarget]()`.
+    `<sta-tooltip>` through `[ariaTarget]()`.
 - **Open button:** `<button tabindex="-1">`, named by the label (`aria-labelledby`) or by
   `button-label`, with `aria-controls` and `aria-expanded`. Its chevron is `aria-hidden`, and a
   press keeps focus in the field.
@@ -457,7 +457,7 @@ aria-activedescendant aria-describedby="hint error" aria-required aria-invalid>`
 
 - **Typing (B, C, H):**
   - The typed text filters the list.
-  - With matches the list opens: a cancelable `gs-before-open`, then `gs-open`. A
+  - With matches the list opens: a cancelable `sta-before-open`, then `sta-open`. A
     canceled open keeps it closed.
   - With no matches, or once the field is emptied, it closes.
   - In `list` mode nothing is active. With `auto-select` (and always in `both`) the first
@@ -487,14 +487,14 @@ aria-activedescendant aria-describedby="hint error" aria-required aria-invalid>`
 - **Accepting an option** (key, click, or leaving with an automatic highlight):
   - The field gets the option's text, the list closes, and the caret goes to the end.
   - Then `input` (if the text changed), `change` (if it differs from the last commit), and
-    `gs-select` (`{ option }`), then `gs-close`.
-  - The open contract's `afterApply` runs before the after-event, so `gs-close` comes last,
-    as Select (decision O there). Decision M didn't fix where `gs-close` falls.
+    `sta-select` (`{ option }`), then `sta-close`.
+  - The open contract's `afterApply` runs before the after-event, so `sta-close` comes last,
+    as Select (decision O there). Decision M didn't fix where `sta-close` falls.
 - **Leaving the field (L):**
   - An automatic highlight is accepted.
   - Otherwise the list closes and the text stays.
   - With `restrict`, text that matches an option in another case becomes that option
-    (accepted, with `gs-select`).
+    (accepted, with `sta-select`).
   - `change` fires when the text differs from what it was on entering, as a native field. So
     Escape clearing back to the starting text fires `input` only.
   - The close isn't cancelable when focus is leaving.
@@ -522,15 +522,15 @@ aria-activedescendant aria-describedby="hint error" aria-required aria-invalid>`
 ## Stage 6 results (2026-11-30)
 
 - **Field:** the shared text field's styles (`text-field.styles.ts`), as Input and Spinbutton.
-  - Every field token is `--gs-combobox-*`, falling back to Input's `--gs-input-*`, then
+  - Every field token is `--sta-combobox-*`, falling back to Input's `--sta-input-*`, then
     the semantic token (Spinbutton's chain), so a theme for Input covers the combobox too.
   - That gives the label, bordered box, focus ring on the field while the input has focus,
     hint, error with its icon, hover edge, disabled, read-only, user-invalid edge, typed text
     never below 16px, forced colors, and the edge easing (0s under reduced motion).
   - Combobox adds: the field's edge in the hover color while the list is open, and the Open
-    button as a `.field-button` with the chevron in the text color (`--gs-combobox-button-fg`),
+    button as a `.field-button` with the chevron in the text color (`--sta-combobox-button-fg`),
     at least 24 × 24, at the inline end.
-- **List:** Select's look, with `--gs-combobox-*` tokens and the same semantic fallbacks.
+- **List:** Select's look, with `--sta-combobox-*` tokens and the same semantic fallbacks.
   - It's a raised popup under the field, start-aligned, as wide as the field, and capped at the
     popup height (20rem) before it scrolls.
   - Options are at least 24px tall and wrap long text.
@@ -571,8 +571,8 @@ forced,rtl}.png`. Each shows an open, filtered list with groups, an active optio
     `invalid`, `setCustomValidity()`, `error`);
   - a `<label for>` and `select()`;
   - the event shapes (`input` and `change` plain `Event`s, `input` composed and `change` not;
-    `gs-select` a composed, non-cancelable `CustomEvent`);
-  - accepting the option already in the field (only `gs-select`);
+    `sta-select` a composed, non-cancelable `CustomEvent`);
+  - accepting the option already in the field (only `sta-select`);
   - inline completion skipping disabled options, and Delete removing it;
   - keys and filtering across groups;
   - `filter = null` with options supplied on `input` (server results);
@@ -592,10 +592,10 @@ forced,rtl}.png`. Each shows an open, filtered list with groups, an active optio
 | Autocomplete      | "Autocomplete: aria-autocomplete follows completion…"                                                             |
 | Active option     | "Active option: aria-activedescendant…"; the keyboard tests (they read it after each key)                         |
 | Listbox           | "Listbox: role listbox, labeled by the same label"                                                                |
-| Option            | "Option: one shadow option per matching gs-option…"; "Selected: aria-selected true on the active option only"     |
+| Option            | "Option: one shadow option per matching sta-option…"; "Selected: aria-selected true on the active option only"    |
 | Group             | "Group: role group named by its heading…"; "Down and Up cross group boundaries…"                                  |
 | Required, invalid | "Required and invalid…"; the `restrict` and form tests                                                            |
-| Description       | "Description: the hint, then the error, then a gs-tooltip"                                                        |
+| Description       | "Description: the hint, then the error, then a sta-tooltip"                                                       |
 | Open button       | "Open button: a button out of the Tab order…"; "the Open button toggles the list…"; the styling test for its size |
 
 - **Keyboard summary → tests:** every cell has a test with real key events.
@@ -610,7 +610,7 @@ forced,rtl}.png`. Each shows an open, filtered list with groups, an active optio
 ## Stage 8 results (2026-11-30)
 
 - **JSDoc:** every attribute, property, slot, event, part, and token (`@attr`, `@prop`, `@slot`,
-  `@fires`, `@csspart`, 36 `@cssprop`s). The manifest lists `gs-combobox` with 17 attributes,
+  `@fires`, `@csspart`, 36 `@cssprop`s). The manifest lists `sta-combobox` with 17 attributes,
   7 events, 15 parts, and 4 slots. The hooks (`statusTick`, `[ariaTarget]`,
   `[toolbarItem]`) are `@internal`.
 - **`combobox.docs.md`:**
@@ -622,7 +622,7 @@ forced,rtl}.png`. Each shows an open, filtered list with groups, an active optio
     - groups with a hint and a disabled option;
     - `restrict` in a form, submitting option values;
     - options from a server (`filter = null`, with stale replies dropped) and a custom filter;
-    - `gs-select`;
+    - `sta-select`;
     - read-only, disabled, and `error`;
     - another language in right-to-left (`restrict-message`, `resultsFormatter`);
     - themed through Input's tokens.
@@ -662,19 +662,19 @@ Checks run:
 - `npm run docs:manifest`: gives the same file twice, and lists the seven public events (not the
   internal option and group events).
 
-| Checklist item (CLAUDE.md section 8)                                                | Status      | Evidence or gap                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ----------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spec links the APG pattern; deviations listed with reasons                          | Partly      | APG Combobox pattern and its three editable examples; the native datalist measurements; decisions A–R. Four refinements made during the build aren't in the approved text, and are recorded with reasons for the reviewer: `selectedOption` also matches an option with exactly the field's text that wasn't accepted (Stage 4); `gs-close` comes after a choice's `input`, `change`, and `gs-select` (Stage 5, as Select); Escape on an open list stops propagation, while clearing only prevents the default (Stage 5); options arriving after typing open the list (Stage 8). The results status (decision J) goes beyond APG's examples, as approved |
-| Semantics follow the placement rule; no unnecessary ARIA                            | Met         | A native `<input>` with the combobox role, the Open button, the listbox, groups, options, and the status, all in one shadow root (composite branch of 3.3), with same-tree IDs and `aria-activedescendant`; nothing on the host (tested). Chromium's tree via CDP matches APG                                                                                                                                                                                                                                                                                                                                                                            |
-| Every APG key is implemented and tested                                             | Met         | Every cell of the keyboard summary (Down / Up, Alt + Down / Up, Enter, Escape, typing and editing, the caret keys, Tab) with real key events in three engines, including inside a modal `<dialog>` and a toolbar                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| Focus is visible, never lost, and restored where required                           | Met         | The field's focus ring (shared text field); focus stays in the field through every key and click (the list's and the button's presses are canceled); disabling a focused field drops focus as native (CLAUDE.md 3.5 exception)                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met         | 9 axe runs in three engines: closed, open with an active option, groups open, `both`, disabled, required and user-invalid, `restrict` invalid, hide-label, a label attribute with a hint                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Screen reader results recorded for the full matrix                                  | **Open**    | Stage 9: the plan and `demos/combobox-example.html` are ready, and every result cell is empty. The pass settles `aria-activedescendant` from the shadow input, the shadow status, inline completion, group names, and touch                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | 36 `--gs-combobox-*` tokens (the field's falling back to Input's), all documented and matching the styles; 15 parts; forced colors, RTL, and reduced motion tested                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| Works in plain HTML with no framework; form behavior tested                         | Partly      | Form behavior is tested: the text or an option's value, `restrict`, `required`, `error`, reset, restore, implicit submission, and the form-associated API. The plain-HTML test page is run in Stage 9                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| JSDoc complete; manifest regenerated; docs page has examples for all states         | Met         | `custom-elements.json` lists every attribute, event, slot, part, and token. 12 examples cover the three completion modes, `auto-select`, groups, disabled options, `restrict` in a form, server options, a custom filter, events, read-only / disabled / error, localization in RTL, and tokens                                                                                                                                                                                                                                                                                                                                                          |
-| No breaking change without a changelog entry                                        | Met         | A new component; `.changeset/combobox.md` (minor). Select, Input, and Listbox are unchanged (their tests pass)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Section 5 updated with any new difficulty                                           | Met (fixed) | Applied 2026-11-30 after the diff was approved: the Combobox row, Combobox in the anchored popups row, and the `gs-select` sharers in the event typing row (section 5); Combobox in the Labels and Hints lists (section 6)                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Checklist item (CLAUDE.md section 8)                                                | Status      | Evidence or gap                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ----------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spec links the APG pattern; deviations listed with reasons                          | Partly      | APG Combobox pattern and its three editable examples; the native datalist measurements; decisions A–R. Four refinements made during the build aren't in the approved text, and are recorded with reasons for the reviewer: `selectedOption` also matches an option with exactly the field's text that wasn't accepted (Stage 4); `sta-close` comes after a choice's `input`, `change`, and `sta-select` (Stage 5, as Select); Escape on an open list stops propagation, while clearing only prevents the default (Stage 5); options arriving after typing open the list (Stage 8). The results status (decision J) goes beyond APG's examples, as approved |
+| Semantics follow the placement rule; no unnecessary ARIA                            | Met         | A native `<input>` with the combobox role, the Open button, the listbox, groups, options, and the status, all in one shadow root (composite branch of 3.3), with same-tree IDs and `aria-activedescendant`; nothing on the host (tested). Chromium's tree via CDP matches APG                                                                                                                                                                                                                                                                                                                                                                              |
+| Every APG key is implemented and tested                                             | Met         | Every cell of the keyboard summary (Down / Up, Alt + Down / Up, Enter, Escape, typing and editing, the caret keys, Tab) with real key events in three engines, including inside a modal `<dialog>` and a toolbar                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Focus is visible, never lost, and restored where required                           | Met         | The field's focus ring (shared text field); focus stays in the field through every key and click (the list's and the button's presses are canceled); disabling a focused field drops focus as native (CLAUDE.md 3.5 exception)                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met         | 9 axe runs in three engines: closed, open with an active option, groups open, `both`, disabled, required and user-invalid, `restrict` invalid, hide-label, a label attribute with a hint                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Screen reader results recorded for the full matrix                                  | **Open**    | Stage 9: the plan and `demos/combobox-example.html` are ready, and every result cell is empty. The pass settles `aria-activedescendant` from the shadow input, the shadow status, inline completion, group names, and touch                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | 36 `--sta-combobox-*` tokens (the field's falling back to Input's), all documented and matching the styles; 15 parts; forced colors, RTL, and reduced motion tested                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Works in plain HTML with no framework; form behavior tested                         | Partly      | Form behavior is tested: the text or an option's value, `restrict`, `required`, `error`, reset, restore, implicit submission, and the form-associated API. The plain-HTML test page is run in Stage 9                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| JSDoc complete; manifest regenerated; docs page has examples for all states         | Met         | `custom-elements.json` lists every attribute, event, slot, part, and token. 12 examples cover the three completion modes, `auto-select`, groups, disabled options, `restrict` in a form, server options, a custom filter, events, read-only / disabled / error, localization in RTL, and tokens                                                                                                                                                                                                                                                                                                                                                            |
+| No breaking change without a changelog entry                                        | Met         | A new component; `.changeset/combobox.md` (minor). Select, Input, and Listbox are unchanged (their tests pass)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Section 5 updated with any new difficulty                                           | Met (fixed) | Applied 2026-11-30 after the diff was approved: the Combobox row, Combobox in the anchored popups row, and the `sta-select` sharers in the event typing row (section 5); Combobox in the Labels and Hints lists (section 6)                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 **CLAUDE.md changes** (applied 2026-11-30 after approval; diff in the session scratchpad,
 `combobox-claude.diff`):
@@ -689,7 +689,7 @@ Checks run:
      - the Escape rules;
      - the status.
    - The anchored popups row names Combobox as a user, no longer "later".
-   - The event typing row adds Carousel and Combobox to the `gs-select` sharers.
+   - The event typing row adds Carousel and Combobox to the `sta-select` sharers.
 2. **Section 6:** Combobox joins the Labels and Hints lists. It isn't added to the native-shaped
    form events rule, which covers controls with no inner native control; Combobox, like Input,
    has one.
@@ -698,8 +698,8 @@ Checks run:
 
 - the four refinements above;
 - the package-internal `statusTick` test hook (as Carousel's `rotationTick`);
-- the `startsWithMatch()` helper: it is exported from `gesso-ui/combobox` (the tests use it), but not
-  from `gesso-ui`, and it isn't documented, so it counts as private (CLAUDE.md section 6). The
+- the `startsWithMatch()` helper: it is exported from `staple-ui/combobox` (the tests use it), but not
+  from `staple-ui`, and it isn't documented, so it counts as private (CLAUDE.md section 6). The
   reviewer decides whether to document it for pages that reuse the rule in their own `filter`;
 - the results status being on by default.
 
@@ -882,8 +882,8 @@ Defects and workarounds: <list, or "none">
 
 ## Amendment (2026-12-08): solid highlight, no bar
 
-The active option is now a solid highlight in the action colors (`--gs-combobox-option-bg-active` / `-fg-active` fall back to
-`--gs-color-action-bg` / `-fg`): 5.5:1 against the surface in the light theme and 7.7:1 in
+The active option is now a solid highlight in the action colors (`--sta-combobox-option-bg-active` / `-fg-active` fall back to
+`--sta-color-action-bg` / `-fg`): 5.5:1 against the surface in the light theme and 7.7:1 in
 dark, so it meets 3:1 and isn't shown by color alone. The bar at the inline-start edge is removed
-(requested by the maintainer), with `--gs-combobox-option-indicator-color` and `-width`, which were public tokens: a breaking change,
+(requested by the maintainer), with `--sta-combobox-option-indicator-color` and `-width`, which were public tokens: a breaking change,
 recorded in the changelog. Forced colors are unchanged (Highlight / HighlightText).

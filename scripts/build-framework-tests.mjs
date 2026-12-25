@@ -1,6 +1,6 @@
 // Bundles each framework app in framework-tests/apps/ into framework-tests/.build/<name>.js, which
 // the framework suite imports (web-test-runner.frameworks.config.js). Run after `npm run build`:
-// the apps import Gesso as `gesso-ui/<component>`, which resolves through the package's own
+// the apps import Staple as `staple-ui/<component>`, which resolves through the package's own
 // exports to dist/, as it would in a user's project. `npm run build:framework-tests` type-checks
 // the apps first (framework-tests/tsconfig.json), which needs `npm run build:types` too.
 //
@@ -190,7 +190,7 @@ for (const name of names) {
     // Development builds, which warn the most (React and Vue's warnings go to console.error,
     // which the suite fails on).
     define: { 'process.env.NODE_ENV': '"development"', ...options.define },
-    // Angular's decorators, and Gesso's own TS settings (CLAUDE.md section 2).
+    // Angular's decorators, and Staple's own TS settings (CLAUDE.md section 2).
     tsconfigRaw: {
       compilerOptions: { experimentalDecorators: true, useDefineForClassFields: false },
     },
@@ -225,7 +225,7 @@ for (const name of names) {
     },
     define: { 'process.env.NODE_ENV': '"development"', ...hydration.shared?.define },
   });
-  // In a process of its own: each bundle has its own copy of Gesso, and a second copy in one
+  // In a process of its own: each bundle has its own copy of Staple, and a second copy in one
   // process would be told the elements are already defined.
   const html = execFileSync(process.execPath, [
     '--input-type=module',

@@ -2,18 +2,18 @@ import { html } from 'lit';
 import { lookup } from '../../internal/localize.js';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { GsTable } from './table.js';
+import { StaTable } from './table.js';
 
 /** Renders markup in a wrapper and returns its first table component, rendered. */
-async function table(markup: string): Promise<GsTable> {
+async function table(markup: string): Promise<StaTable> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('gs-table')!;
+  const el = wrapper.querySelector('sta-table')!;
   await el.updateComplete;
   return el;
 }
 
-const TEAM = `<gs-table>
+const TEAM = `<sta-table>
   <table>
     <caption>Team</caption>
     <thead><tr><th data-sort>Name</th><th>Role</th><th data-sort="number">Age</th></tr></thead>
@@ -22,7 +22,7 @@ const TEAM = `<gs-table>
       <tr><th scope="row">Grace</th><td>Admiral</td><td>85</td></tr>
     </tbody>
   </table>
-</gs-table>`;
+</sta-table>`;
 
 // Sizes and colors come from tokens: load them for the whole file (CLAUDE.md 5, testing row).
 before(async () => {
@@ -34,10 +34,10 @@ before(async () => {
   await loaded;
 });
 
-describe('gs-table', () => {
+describe('sta-table', () => {
   it('registers, renders the scroller and status around the slot, finds the table, and has the approved defaults', async () => {
     const el = await table(TEAM);
-    await expect(customElements.get('gs-table') === GsTable).to.equal(true);
+    await expect(customElements.get('sta-table') === StaTable).to.equal(true);
     const scroller = el.shadowRoot!.querySelector('[part="scroller"]')!;
     await expect(scroller.querySelector('slot') !== null).to.equal(true);
     await expect(el.shadowRoot!.querySelector('[part="status"]')!.getAttribute('role')).to.equal(
@@ -62,14 +62,14 @@ describe('gs-table', () => {
   });
 });
 
-const shadow = (el: GsTable, name: string) =>
+const shadow = (el: StaTable, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
-const headers = (el: GsTable) => [...el.table!.tHead!.rows[0].cells];
+const headers = (el: StaTable) => [...el.table!.tHead!.rows[0].cells];
 /** "text:aria-sort:icon state" for each header cell. */
-const headerState = (el: GsTable) =>
+const headerState = (el: StaTable) =>
   headers(el)
     .map((th) => {
-      const icon = th.querySelector<HTMLElement>('.gs-table-sort-icon');
+      const icon = th.querySelector<HTMLElement>('.sta-table-sort-icon');
       return `${th.textContent.trim()}:${th.getAttribute('aria-sort') ?? '-'}:${icon?.dataset.state ?? '-'}`;
     })
     .join(' ');
@@ -78,17 +78,17 @@ const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnima
 /** A table wider than its 200px container, with or without sortable headers. */
 const WIDE = (sortable: boolean, tableAttrs = '', caption = '<caption>Wide</caption>') => `
   <div style="inline-size: 200px">
-    <gs-table>
+    <sta-table>
       <table ${tableAttrs} style="inline-size: 800px">${caption}
         <thead><tr><th ${sortable ? 'data-sort' : ''}>A</th><th>B</th></tr></thead>
         <tbody><tr><td>1</td><td>2</td></tr></tbody>
       </table>
-    </gs-table>
+    </sta-table>
   </div>`;
 
-describe('gs-table axe', () => {
+describe('sta-table axe', () => {
   it('passes axe: sortable, sorted, a scrolling region, a name from aria-label, no sortable columns', async () => {
-    const cases: [string, string, (el: GsTable) => void][] = [
+    const cases: [string, string, (el: StaTable) => void][] = [
       ['sortable, unsorted', TEAM, () => {}],
       ['sorted descending', TEAM, (el) => el.sort(2, 'descending')],
       ['scrolling region', WIDE(false), () => {}],
@@ -105,7 +105,7 @@ describe('gs-table axe', () => {
 });
 
 // One test per row of the spec's "Roles, states, and properties" table.
-describe('gs-table roles, states, and properties table', () => {
+describe('sta-table roles, states, and properties table', () => {
   it('Table, name, rows, cells: the author’s native table stays as written in the light DOM', async () => {
     const el = await table(TEAM);
     const t = el.table!;
@@ -118,15 +118,15 @@ describe('gs-table roles, states, and properties table', () => {
   it('Sort control: a native button inside each th[data-sort] with the header’s content; the icon aria-hidden', async () => {
     const el = await table(TEAM);
     const [name, role, age] = headers(el);
-    const button = name.querySelector('button.gs-table-sort')!;
+    const button = name.querySelector('button.sta-table-sort')!;
     await expect(
       `${button.getAttribute('type')} ${button.textContent.trim()} ${name.childNodes.length}`,
     ).to.equal('button Name 1');
-    await expect(button.querySelector('.gs-table-sort-icon')!.getAttribute('aria-hidden')).to.equal(
-      'true',
-    );
     await expect(
-      `${role.querySelector('button') === null} ${age.querySelector('button.gs-table-sort') !== null}`,
+      button.querySelector('.sta-table-sort-icon')!.getAttribute('aria-hidden'),
+    ).to.equal('true');
+    await expect(
+      `${role.querySelector('button') === null} ${age.querySelector('button.sta-table-sort') !== null}`,
     ).to.equal('true true');
   });
 
@@ -156,7 +156,7 @@ describe('gs-table roles, states, and properties table', () => {
     const el = await table(TEAM);
     headers(el)[1].setAttribute('data-sort', '');
     await new Promise((r) => setTimeout(r));
-    await expect(headers(el)[1].querySelector('button.gs-table-sort') !== null).to.equal(true);
+    await expect(headers(el)[1].querySelector('button.sta-table-sort') !== null).to.equal(true);
     el.sort(1);
     const row = el.table!.tBodies[0].insertRow();
     row.insertCell().textContent = 'x';
@@ -167,7 +167,7 @@ describe('gs-table roles, states, and properties table', () => {
   it('Scroll container: a named region and Tab stop only while it overflows with nothing focusable inside', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = WIDE(false);
-    const el = wrapper.querySelector('gs-table')!;
+    const el = wrapper.querySelector('sta-table')!;
     await el.updateComplete;
     await frames();
     const s = shadow(el, 'scroller');
@@ -185,7 +185,7 @@ describe('gs-table roles, states, and properties table', () => {
   it('Scroll container: sort buttons inside make it no extra stop', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = WIDE(true);
-    const el = wrapper.querySelector('gs-table')!;
+    const el = wrapper.querySelector('sta-table')!;
     await el.updateComplete;
     await frames();
     await expect(shadow(el, 'scroller').hasAttribute('tabindex')).to.equal(false);
@@ -194,7 +194,7 @@ describe('gs-table roles, states, and properties table', () => {
   it('Scroll container: named by aria-label, else by aria-labelledby, when there is no caption', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<h3 id="t-head">Totals</h3>${WIDE(false, 'aria-labelledby="t-head"', '')}`;
-    const el = wrapper.querySelector('gs-table')!;
+    const el = wrapper.querySelector('sta-table')!;
     await el.updateComplete;
     await frames();
     const s = shadow(el, 'scroller');
@@ -205,7 +205,9 @@ describe('gs-table roles, states, and properties table', () => {
   });
 
   it('Host semantics: never sprouts role or aria-* attributes on the host', async () => {
-    const el = await table(TEAM.replace('<gs-table>', '<gs-table striped compact sticky-header>'));
+    const el = await table(
+      TEAM.replace('<sta-table>', '<sta-table striped compact sticky-header>'),
+    );
     el.sort(0);
     const sprouted = el.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-'));
     await expect(sprouted.join()).to.equal('');
@@ -216,25 +218,25 @@ describe('gs-table roles, states, and properties table', () => {
     const messages: string[] = [];
     console.warn = (m: string) => messages.push(m);
     try {
-      await table('<gs-table></gs-table>');
-      await table('<gs-table></gs-table>');
-      await table('<gs-table><table><tr><td>1</td></tr></table></gs-table>');
-      await table('<gs-table><table><tr><td>2</td></tr></table></gs-table>');
+      await table('<sta-table></sta-table>');
+      await table('<sta-table></sta-table>');
+      await table('<sta-table><table><tr><td>1</td></tr></table></sta-table>');
+      await table('<sta-table><table><tr><td>2</td></tr></table></sta-table>');
     } finally {
       console.warn = original;
     }
     await expect(messages.length).to.equal(2);
-    await expect(messages.every((m) => m.startsWith('gs-table:'))).to.equal(true);
+    await expect(messages.every((m) => m.startsWith('sta-table:'))).to.equal(true);
   });
 });
 
 /** The first cell of each body row, in order. */
-const order = (el: GsTable, body = 0) =>
+const order = (el: StaTable, body = 0) =>
   [...el.table!.tBodies[body].rows].map((r) => r.cells[0].textContent.trim()).join(',');
-const button = (el: GsTable, column: number) =>
-  el.table!.tHead!.rows[0].cells[column].querySelector<HTMLButtonElement>('button.gs-table-sort')!;
+const button = (el: StaTable, column: number) =>
+  el.table!.tHead!.rows[0].cells[column].querySelector<HTMLButtonElement>('button.sta-table-sort')!;
 
-const PEOPLE = (attrs = '') => `<gs-table ${attrs}>
+const PEOPLE = (attrs = '') => `<sta-table ${attrs}>
   <table>
     <caption>People</caption>
     <thead><tr><th data-sort>Name</th><th data-sort="number">Score</th><th>Note</th><th data-sort>City</th></tr></thead>
@@ -247,9 +249,9 @@ const PEOPLE = (attrs = '') => `<gs-table ${attrs}>
     </tbody>
     <tfoot><tr><td>Total</td><td>—</td><td></td><td></td></tr></tfoot>
   </table>
-</gs-table>`;
+</sta-table>`;
 
-describe('gs-table sorting (decisions D, E)', () => {
+describe('sta-table sorting (decisions D, E)', () => {
   afterEach(async () => {
     await resetMouse();
   });
@@ -283,11 +285,11 @@ describe('gs-table sorting (decisions D, E)', () => {
   });
 
   it('header and footer rows never move; each tbody sorts on its own; equal values keep their order', async () => {
-    const el = await table(`<gs-table><table><caption>T</caption>
+    const el = await table(`<sta-table><table><caption>T</caption>
       <thead><tr><th data-sort>K</th><th>V</th></tr></thead>
       <tbody><tr><td>b</td><td>1</td></tr><tr><td>a</td><td>2</td></tr><tr><td>a</td><td>3</td></tr></tbody>
       <tbody><tr><td>d</td><td>4</td></tr><tr><td>c</td><td>5</td></tr></tbody>
-      <tfoot><tr><td>f</td><td></td></tr></tfoot></table></gs-table>`);
+      <tfoot><tr><td>f</td><td></td></tr></tfoot></table></sta-table>`);
     button(el, 0).click();
     const t = el.table!;
     await expect(
@@ -300,9 +302,9 @@ describe('gs-table sorting (decisions D, E)', () => {
     const messages: string[] = [];
     console.warn = (m: string) => messages.push(m);
     try {
-      const el = await table(`<gs-table><table><caption>T</caption>
+      const el = await table(`<sta-table><table><caption>T</caption>
         <thead><tr><th data-sort>K</th></tr></thead>
-        <tbody><tr><td rowspan="2">b</td></tr><tr></tr><tr><td>a</td></tr></tbody></table></gs-table>`);
+        <tbody><tr><td rowspan="2">b</td></tr><tr></tr><tr><td>a</td></tr></tbody></table></sta-table>`);
       button(el, 0).click();
       await expect(el.table!.tBodies[0].rows[0].cells[0].textContent).to.equal('b');
     } finally {
@@ -311,10 +313,10 @@ describe('gs-table sorting (decisions D, E)', () => {
     await expect(messages.filter((m) => m.includes('rowspan')).length).to.equal(1);
   });
 
-  it('events: gs-before-sort (cancelable) then gs-sort, with column, header, and direction', async () => {
+  it('events: sta-before-sort (cancelable) then sta-sort, with column, header, and direction', async () => {
     const el = await table(PEOPLE());
     const log: string[] = [];
-    for (const type of ['gs-before-sort', 'gs-sort'] as const) {
+    for (const type of ['sta-before-sort', 'sta-sort'] as const) {
       el.addEventListener(type, (e) =>
         log.push(
           `${e.type}:${e.detail.column}:${e.detail.header.textContent.trim()}:${e.detail.direction}:${e.cancelable}:${e.composed}`,
@@ -323,16 +325,16 @@ describe('gs-table sorting (decisions D, E)', () => {
     }
     button(el, 1).click();
     await expect(log.join(' ')).to.equal(
-      'gs-before-sort:1:Score:ascending:true:true gs-sort:1:Score:ascending:false:true',
+      'sta-before-sort:1:Score:ascending:true:true sta-sort:1:Score:ascending:false:true',
     );
   });
 
-  it('canceling gs-before-sort changes nothing; the page sorts and calls sort() so the headers follow', async () => {
+  it('canceling sta-before-sort changes nothing; the page sorts and calls sort() so the headers follow', async () => {
     const el = await table(PEOPLE());
     const before = order(el);
-    el.addEventListener('gs-before-sort', (e) => e.preventDefault(), { once: true });
+    el.addEventListener('sta-before-sort', (e) => e.preventDefault(), { once: true });
     let sorted = 0;
-    el.addEventListener('gs-sort', () => sorted++);
+    el.addEventListener('sta-sort', () => sorted++);
     button(el, 0).click();
     await expect(`${order(el) === before} ${el.sortColumn} ${sorted}`).to.equal('true -1 0');
     el.sort(0, 'descending');
@@ -361,7 +363,7 @@ describe('gs-table sorting (decisions D, E)', () => {
   });
 });
 
-describe('gs-table keyboard and focus', () => {
+describe('sta-table keyboard and focus', () => {
   it('Enter and Space on a sort button sort; focus stays on the button', async () => {
     const el = await table(PEOPLE());
     const b = button(el, 0);
@@ -375,7 +377,7 @@ describe('gs-table keyboard and focus', () => {
   it('Tab: the sort buttons are stops in DOM order, as native buttons in this engine', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="before" /><button id="native">n</button>${PEOPLE()}`;
-    const el = wrapper.querySelector('gs-table')!;
+    const el = wrapper.querySelector('sta-table')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -390,9 +392,9 @@ describe('gs-table keyboard and focus', () => {
   });
 
   it('focus inside a moved row stays on the same element (moveBefore, or put back)', async () => {
-    const el = await table(`<gs-table><table><caption>T</caption>
+    const el = await table(`<sta-table><table><caption>T</caption>
       <thead><tr><th data-sort>K</th><th>Act</th></tr></thead>
-      <tbody><tr><td>b</td><td><button id="act-b">Edit b</button></td></tr><tr><td>a</td><td><button>Edit a</button></td></tr></tbody></table></gs-table>`);
+      <tbody><tr><td>b</td><td><button id="act-b">Edit b</button></td></tr><tr><td>a</td><td><button>Edit a</button></td></tr></tbody></table></sta-table>`);
     const target = el.querySelector<HTMLButtonElement>('#act-b')!;
     target.focus();
     el.sort(0);
@@ -411,7 +413,7 @@ describe('gs-table keyboard and focus', () => {
   });
 });
 
-describe('gs-table styling', () => {
+describe('sta-table styling', () => {
   afterEach(async () => {
     await emulateMedia({ forcedColors: 'none', colorScheme: 'light' }).catch(() => undefined);
   });
@@ -446,13 +448,13 @@ describe('gs-table styling', () => {
     await table(PEOPLE());
     const count = () =>
       document.adoptedStyleSheets.filter((sh) =>
-        [...sh.cssRules].some((r) => r.cssText.includes('gs-table-sort')),
+        [...sh.cssRules].some((r) => r.cssText.includes('sta-table-sort')),
       ).length;
     await expect(count()).to.equal(1);
     const host = await fixture<HTMLDivElement>(html`<div></div>`);
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = PEOPLE();
-    await root.querySelector('gs-table')!.updateComplete;
+    await root.querySelector('sta-table')!.updateComplete;
     await expect(root.adoptedStyleSheets.length).to.equal(1);
     const td = root.querySelector('td')!;
     await expect(getComputedStyle(td).paddingInlineStart).to.equal('12px');
@@ -461,7 +463,7 @@ describe('gs-table styling', () => {
   it('zero specificity: an author rule on the cells wins', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<style>.mine td { padding-inline-start: 3px; } th { color: rgb(1, 2, 3); }</style><div class="mine">${PEOPLE()}</div>`;
-    const el = wrapper.querySelector('gs-table')!;
+    const el = wrapper.querySelector('sta-table')!;
     await el.updateComplete;
     await expect(getComputedStyle(el.querySelector('td')!).paddingInlineStart).to.equal('3px');
     await expect(getComputedStyle(el.querySelector('th')!).color).to.equal('rgb(1, 2, 3)');
@@ -475,9 +477,9 @@ describe('gs-table styling', () => {
       `${td.paddingBlockStart} ${td.paddingInlineStart} ${td.borderBottomStyle} ${td.textAlign}`,
     ).to.equal('8px 12px solid start');
     await expect(`${th.backgroundColor} ${th.fontWeight}`).to.equal(
-      `${resolveColor('var(--gs-color-surface-raised)')} 600`,
+      `${resolveColor('var(--sta-color-surface-raised)')} 600`,
     );
-    el.style.setProperty('--gs-table-cell-padding-inline', '20px');
+    el.style.setProperty('--sta-table-cell-padding-inline', '20px');
     await expect(getComputedStyle(el.querySelector('tbody td')!).paddingInlineStart).to.equal(
       '20px',
     );
@@ -486,7 +488,7 @@ describe('gs-table styling', () => {
   it('compact: less padding; striped: every other body row tinted', async () => {
     const el = await table(PEOPLE('compact striped'));
     const rows = [...el.table!.tBodies[0].rows].map((r) => getComputedStyle(r).backgroundColor);
-    const raised = resolveColor('var(--gs-color-surface-raised)');
+    const raised = resolveColor('var(--sta-color-surface-raised)');
     await expect(
       `${getComputedStyle(el.querySelector('tbody td')!).paddingBlockStart} ${rows[0] !== raised} ${rows[1] === raised}`,
     ).to.equal('4px true true');
@@ -512,14 +514,14 @@ describe('gs-table styling', () => {
   it('sort buttons fill the header cell, at least 24px tall, with the icon at the end and a keyboard focus ring', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="before" />${PEOPLE()}`;
-    const el = wrapper.querySelector('gs-table')!;
+    const el = wrapper.querySelector('sta-table')!;
     await el.updateComplete;
     const th = el.querySelector('thead th')!;
     const b = button(el, 0);
     const tb = th.getBoundingClientRect();
     const bb = b.getBoundingClientRect();
     await expect(`${Math.abs(bb.width - tb.width) <= 1} ${bb.height >= 24}`).to.equal('true true');
-    const icon = b.querySelector('.gs-table-sort-icon')!.getBoundingClientRect();
+    const icon = b.querySelector('.sta-table-sort-icon')!.getBoundingClientRect();
     await expect(icon.right <= bb.right && icon.left > bb.left + bb.width / 2).to.equal(true);
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -532,7 +534,7 @@ describe('gs-table styling', () => {
       '',
     );
     const el = await table(
-      `<gs-table sticky-header><table><caption>Long</caption><thead><tr><th data-sort>A</th><th>B</th></tr></thead><tbody>${rows}</tbody></table></gs-table>`,
+      `<sta-table sticky-header><table><caption>Long</caption><thead><tr><th data-sort>A</th><th>B</th></tr></thead><tbody>${rows}</tbody></table></sta-table>`,
     );
     const s = shadow(el, 'scroller');
     await expect(getComputedStyle(s).maxHeight).to.equal('384px');
@@ -545,7 +547,7 @@ describe('gs-table styling', () => {
   it('the scroll container shows a focus ring when it is a Tab stop', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="before" />${WIDE(false)}`;
-    const el = wrapper.querySelector('gs-table')!;
+    const el = wrapper.querySelector('sta-table')!;
     await el.updateComplete;
     await frames();
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
@@ -562,7 +564,7 @@ describe('gs-table styling', () => {
     const td = el.querySelector('tbody td')!;
     await expect(getComputedStyle(td).textAlign).to.equal('start');
     const b = button(el, 0).getBoundingClientRect();
-    const icon = button(el, 0).querySelector('.gs-table-sort-icon')!.getBoundingClientRect();
+    const icon = button(el, 0).querySelector('.sta-table-sort-icon')!.getBoundingClientRect();
     await expect(icon.left - b.left < b.width / 2).to.equal(true);
   });
 
@@ -578,7 +580,7 @@ describe('gs-table styling', () => {
     const el = await table(PEOPLE());
     const td = getComputedStyle(el.querySelector('tbody td')!);
     const th = getComputedStyle(el.querySelector('thead th')!);
-    const icon = getComputedStyle(el.querySelector('.gs-table-sort-icon[data-state="none"]')!);
+    const icon = getComputedStyle(el.querySelector('.sta-table-sort-icon[data-state="none"]')!);
     await expect([td.borderBottomColor, th.backgroundColor].join('|')).to.equal(
       [resolveColor('CanvasText'), resolveColor('Canvas')].join('|'),
     );
@@ -586,7 +588,7 @@ describe('gs-table styling', () => {
   });
 });
 
-describe('gs-table properties, variants, and edges (Stage 7)', () => {
+describe('sta-table properties, variants, and edges (Stage 7)', () => {
   it('striped, compact, and sticky-header reflect; attributes set them', async () => {
     const el = await table(PEOPLE('striped compact sticky-header'));
     await expect(`${el.striped} ${el.compact} ${el.stickyHeader}`).to.equal('true true true');
@@ -600,7 +602,7 @@ describe('gs-table properties, variants, and edges (Stage 7)', () => {
   });
 
   it('axe in use: striped, compact, sticky, sorted with a focused button, right-to-left, scrolled', async () => {
-    const cases: [string, string, (el: GsTable) => void][] = [
+    const cases: [string, string, (el: StaTable) => void][] = [
       ['striped compact sticky', PEOPLE('striped compact sticky-header'), () => {}],
       [
         'sorted, button focused',
@@ -610,7 +612,7 @@ describe('gs-table properties, variants, and edges (Stage 7)', () => {
           button(el, 1).focus();
         },
       ],
-      ['right-to-left', PEOPLE().replace('<gs-table ', '<gs-table dir="rtl" '), () => {}],
+      ['right-to-left', PEOPLE().replace('<sta-table ', '<sta-table dir="rtl" '), () => {}],
       [
         'scrolled sideways',
         WIDE(false),
@@ -638,9 +640,9 @@ describe('gs-table properties, variants, and edges (Stage 7)', () => {
     await new Promise((r) => setTimeout(r));
     await el.updateComplete;
     await expect(
-      el.table === fresh && fresh.querySelector('button.gs-table-sort') !== null,
+      el.table === fresh && fresh.querySelector('button.sta-table-sort') !== null,
     ).to.equal(true);
-    fresh.querySelector<HTMLButtonElement>('button.gs-table-sort')!.click();
+    fresh.querySelector<HTMLButtonElement>('button.sta-table-sort')!.click();
     await expect(order(el)).to.equal('1,2');
   });
 
@@ -666,8 +668,8 @@ describe('gs-table properties, variants, and edges (Stage 7)', () => {
   it('sort() on a column with no sortable header still orders the rows, and fires nothing', async () => {
     const el = await table(PEOPLE());
     let events = 0;
-    el.addEventListener('gs-before-sort', () => events++);
-    el.addEventListener('gs-sort', () => events++);
+    el.addEventListener('sta-before-sort', () => events++);
+    el.addEventListener('sta-sort', () => events++);
     el.sort(2, 'descending');
     await expect(
       `${[...el.table!.tBodies[0].rows].map((r) => r.cells[2].textContent).join('')} ${events}`,
@@ -677,7 +679,7 @@ describe('gs-table properties, variants, and edges (Stage 7)', () => {
   it('the arrow keys scroll a focused scroll container, as a focused native scroller in this engine', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<div id="native" tabindex="0" style="overflow: auto; inline-size: 200px"><table style="inline-size: 800px"><tr><td>n</td></tr></table></div>${WIDE(false)}`;
-    const el = wrapper.querySelector('gs-table')!;
+    const el = wrapper.querySelector('sta-table')!;
     await el.updateComplete;
     await frames();
     const native = wrapper.querySelector<HTMLElement>('#native')!;
@@ -700,7 +702,7 @@ describe('gs-table properties, variants, and edges (Stage 7)', () => {
   it('several tables on a page share one adopted sheet and sort independently', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = PEOPLE() + PEOPLE();
-    const [a, b] = [...wrapper.querySelectorAll('gs-table')];
+    const [a, b] = [...wrapper.querySelectorAll('sta-table')];
     await a.updateComplete;
     await b.updateComplete;
     button(a, 0).click();

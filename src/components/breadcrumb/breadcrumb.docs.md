@@ -1,6 +1,6 @@
 # Breadcrumb
 
-`<gs-breadcrumb>` shows the trail of pages above the current one: Home › Docs › Breadcrumb.
+`<sta-breadcrumb>` shows the trail of pages above the current one: Home › Docs › Breadcrumb.
 It implements the
 [WAI-ARIA APG Breadcrumb pattern](https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/) with
 native elements: a `<nav>` landmark named "Breadcrumb" around an ordered list, one item per
@@ -12,32 +12,32 @@ Specification and design decisions: [`breadcrumb.spec.md`](./breadcrumb.spec.md)
 ```html
 <!-- example: hero -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <div
-    class="gs-split gs-align--center"
-    style="padding-block-end: 0.75rem; border-block-end: 1px solid var(--gs-color-border-subtle)"
+    class="sta-split sta-align--center"
+    style="padding-block-end: 0.75rem; border-block-end: 1px solid var(--sta-color-border-subtle)"
   >
     <strong>Harbourline</strong>
-    <ul class="gs-cluster gs-gap--4 gs-reset-list gs-text--sm" role="list">
+    <ul class="sta-cluster sta-gap--4 sta-reset-list sta-text--sm" role="list">
       <li><a href="#">Berths</a></li>
       <li><a href="#">Services</a></li>
       <li><a href="#">Account</a></li>
     </ul>
   </div>
-  <gs-breadcrumb>
-    <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
-    <gs-breadcrumb-item href="#">Pontoon C</gs-breadcrumb-item>
-    <gs-breadcrumb-item>Berth C12</gs-breadcrumb-item>
-  </gs-breadcrumb>
-  <div class="gs-stack gs-gap--1">
+  <sta-breadcrumb>
+    <sta-breadcrumb-item href="/">Home</sta-breadcrumb-item>
+    <sta-breadcrumb-item href="#">Pontoon C</sta-breadcrumb-item>
+    <sta-breadcrumb-item>Berth C12</sta-breadcrumb-item>
+  </sta-breadcrumb>
+  <div class="sta-stack sta-gap--1">
     <strong>Berth C12</strong>
-    <span class="gs-fg--subtle gs-text--sm">12 m · shore power · near the showers</span>
+    <span class="sta-fg--subtle sta-text--sm">12 m · shore power · near the showers</span>
   </div>
-  <div class="gs-split gs-align--center">
+  <div class="sta-split sta-align--center">
     <strong>$120 a night</strong>
-    <gs-button variant="primary">Book this berth</gs-button>
+    <sta-button variant="primary">Book this berth</sta-button>
   </div>
 </div>
 ```
@@ -47,18 +47,18 @@ Specification and design decisions: [`breadcrumb.spec.md`](./breadcrumb.spec.md)
 With a bundler:
 
 ```js
-import 'gesso-ui/breadcrumb'; // registers <gs-breadcrumb> and <gs-breadcrumb-item>
+import 'staple-ui/breadcrumb'; // registers <sta-breadcrumb> and <sta-breadcrumb-item>
 ```
 
 ```html
-<gs-breadcrumb>
-  <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
-  <gs-breadcrumb-item href="/docs/">Docs</gs-breadcrumb-item>
-  <gs-breadcrumb-item href="/docs/breadcrumb/">Breadcrumb</gs-breadcrumb-item>
-</gs-breadcrumb>
+<sta-breadcrumb>
+  <sta-breadcrumb-item href="/">Home</sta-breadcrumb-item>
+  <sta-breadcrumb-item href="/docs/">Docs</sta-breadcrumb-item>
+  <sta-breadcrumb-item href="/docs/breadcrumb/">Breadcrumb</sta-breadcrumb-item>
+</sta-breadcrumb>
 ```
 
-Put one `<gs-breadcrumb-item>` per page in the trail, in order, ending with the current
+Put one `<sta-breadcrumb-item>` per page in the trail, in order, ending with the current
 page. An item with `href` renders a link; one without is plain text. The component puts each item
 in its own list item. The current page is the item marked `current`, or else the last one: it
 gets `aria-current="page"`.
@@ -77,27 +77,27 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: default -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <div
-    class="gs-split gs-align--center"
-    style="padding-block-end: 0.75rem; border-block-end: 1px solid var(--gs-color-border-subtle)"
+    class="sta-split sta-align--center"
+    style="padding-block-end: 0.75rem; border-block-end: 1px solid var(--sta-color-border-subtle)"
   >
     <strong>Harbourline</strong>
-    <ul class="gs-cluster gs-gap--4 gs-reset-list gs-text--sm" role="list">
+    <ul class="sta-cluster sta-gap--4 sta-reset-list sta-text--sm" role="list">
       <li><a href="#">Berths</a></li>
       <li><a href="#">Services</a></li>
       <li><a href="#">Account</a></li>
     </ul>
   </div>
-  <gs-breadcrumb>
-    <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
-    <gs-breadcrumb-item href="/components/breadcrumb/">Fuel dock</gs-breadcrumb-item>
-  </gs-breadcrumb>
-  <div class="gs-stack gs-gap--1">
+  <sta-breadcrumb>
+    <sta-breadcrumb-item href="/">Home</sta-breadcrumb-item>
+    <sta-breadcrumb-item href="/components/breadcrumb/">Fuel dock</sta-breadcrumb-item>
+  </sta-breadcrumb>
+  <div class="sta-stack sta-gap--1">
     <strong>Fuel dock</strong>
-    <span class="gs-fg--subtle gs-text--sm">Open 07:00–19:00 · diesel and petrol</span>
+    <span class="sta-fg--subtle sta-text--sm">Open 07:00–19:00 · diesel and petrol</span>
   </div>
 </div>
 ```
@@ -113,29 +113,29 @@ page.
 ```html
 <!-- example: text -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <div
-    class="gs-split gs-align--center"
-    style="padding-block-end: 0.75rem; border-block-end: 1px solid var(--gs-color-border-subtle)"
+    class="sta-split sta-align--center"
+    style="padding-block-end: 0.75rem; border-block-end: 1px solid var(--sta-color-border-subtle)"
   >
     <strong>Harbourline</strong>
-    <ul class="gs-cluster gs-gap--4 gs-reset-list gs-text--sm" role="list">
+    <ul class="sta-cluster sta-gap--4 sta-reset-list sta-text--sm" role="list">
       <li><a href="#">Shop</a></li>
       <li><a href="#">Account</a></li>
     </ul>
   </div>
-  <gs-breadcrumb>
-    <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
-    <gs-breadcrumb-item>Rain jackets</gs-breadcrumb-item>
-  </gs-breadcrumb>
+  <sta-breadcrumb>
+    <sta-breadcrumb-item href="/">Home</sta-breadcrumb-item>
+    <sta-breadcrumb-item>Rain jackets</sta-breadcrumb-item>
+  </sta-breadcrumb>
   <strong>Rain jackets</strong>
-  <ul class="gs-grid gs-grid--cols-2 gs-gap--2 gs-reset-list" role="list">
-    <li class="gs-border gs-rounded--md" style="padding: 0.5rem 0.75rem">Coastal shell</li>
-    <li class="gs-border gs-rounded--md" style="padding: 0.5rem 0.75rem">Harbour parka</li>
-    <li class="gs-border gs-rounded--md" style="padding: 0.5rem 0.75rem">Deck smock</li>
-    <li class="gs-border gs-rounded--md" style="padding: 0.5rem 0.75rem">Light shell</li>
+  <ul class="sta-grid sta-grid--cols-2 sta-gap--2 sta-reset-list" role="list">
+    <li class="sta-border sta-rounded--md" style="padding: 0.5rem 0.75rem">Coastal shell</li>
+    <li class="sta-border sta-rounded--md" style="padding: 0.5rem 0.75rem">Harbour parka</li>
+    <li class="sta-border sta-rounded--md" style="padding: 0.5rem 0.75rem">Deck smock</li>
+    <li class="sta-border sta-rounded--md" style="padding: 0.5rem 0.75rem">Light shell</li>
   </ul>
 </div>
 ```
@@ -148,25 +148,25 @@ search result is in, add `current` to it. Then the last item isn't marked.
 ```html
 <!-- example: authored-current -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <div
-    class="gs-split gs-align--center"
-    style="padding-block-end: 0.75rem; border-block-end: 1px solid var(--gs-color-border-subtle)"
+    class="sta-split sta-align--center"
+    style="padding-block-end: 0.75rem; border-block-end: 1px solid var(--sta-color-border-subtle)"
   >
     <strong>Harbourline</strong>
-    <ul class="gs-cluster gs-gap--4 gs-reset-list gs-text--sm" role="list">
+    <ul class="sta-cluster sta-gap--4 sta-reset-list sta-text--sm" role="list">
       <li><a href="#">Guides</a></li>
       <li><a href="#">Support</a></li>
     </ul>
   </div>
-  <gs-breadcrumb>
-    <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
-    <gs-breadcrumb-item href="/guides/" current>Guides</gs-breadcrumb-item>
-    <gs-breadcrumb-item href="/guides/#theming">Theming</gs-breadcrumb-item>
-  </gs-breadcrumb>
-  <p class="gs-fg--subtle gs-text--sm">
+  <sta-breadcrumb>
+    <sta-breadcrumb-item href="/">Home</sta-breadcrumb-item>
+    <sta-breadcrumb-item href="/guides/" current>Guides</sta-breadcrumb-item>
+    <sta-breadcrumb-item href="/guides/#theming">Theming</sta-breadcrumb-item>
+  </sta-breadcrumb>
+  <p class="sta-fg--subtle sta-text--sm">
     Theming is a section of this page; Guides is the page you are on.
   </p>
 </div>
@@ -175,15 +175,15 @@ search result is in, add `current` to it. Then the last item isn't marked.
 ### Translating the name
 
 The landmark is named "Breadcrumb" in English. Set `label` to tell two breadcrumbs apart on one
-page, or to translate one. To translate every Gesso component at once, register a translation (see [Translating Gesso](/localization/)); `label` changes one element.
+page, or to translate one. To translate every Staple component at once, register a translation (see [Translating Staple](/localization/)); `label` changes one element.
 
 ```html
 <!-- example: label -->
-<gs-breadcrumb label="Fil d’Ariane">
-  <gs-breadcrumb-item href="/fr/">Accueil</gs-breadcrumb-item>
-  <gs-breadcrumb-item href="/fr/docs/">Documentation</gs-breadcrumb-item>
-  <gs-breadcrumb-item href="/fr/docs/breadcrumb/">Fil d’Ariane</gs-breadcrumb-item>
-</gs-breadcrumb>
+<sta-breadcrumb label="Fil d’Ariane">
+  <sta-breadcrumb-item href="/fr/">Accueil</sta-breadcrumb-item>
+  <sta-breadcrumb-item href="/fr/docs/">Documentation</sta-breadcrumb-item>
+  <sta-breadcrumb-item href="/fr/docs/breadcrumb/">Fil d’Ariane</sta-breadcrumb-item>
+</sta-breadcrumb>
 ```
 
 ### Long trails
@@ -194,17 +194,17 @@ it.
 ```html
 <!-- example: wrap -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md"
   style="inline-size: 20rem; max-inline-size: 100%; padding: 1rem"
 >
   <strong>Harbourline</strong>
-  <gs-breadcrumb>
-    <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
-    <gs-breadcrumb-item href="/accessibility/">Accessibility</gs-breadcrumb-item>
-    <gs-breadcrumb-item href="/accessibility/keyboard/">Keyboard map</gs-breadcrumb-item>
-    <gs-breadcrumb-item href="/accessibility/keyboard/exceptions/">Exceptions</gs-breadcrumb-item>
-  </gs-breadcrumb>
-  <p class="gs-fg--subtle gs-text--sm">Keys that work differently on this site.</p>
+  <sta-breadcrumb>
+    <sta-breadcrumb-item href="/">Home</sta-breadcrumb-item>
+    <sta-breadcrumb-item href="/accessibility/">Accessibility</sta-breadcrumb-item>
+    <sta-breadcrumb-item href="/accessibility/keyboard/">Keyboard map</sta-breadcrumb-item>
+    <sta-breadcrumb-item href="/accessibility/keyboard/exceptions/">Exceptions</sta-breadcrumb-item>
+  </sta-breadcrumb>
+  <p class="sta-fg--subtle sta-text--sm">Keys that work differently on this site.</p>
 </div>
 ```
 
@@ -214,19 +214,19 @@ it.
 <!-- example: theming -->
 <style>
   .roomy-breadcrumb {
-    --gs-breadcrumb-gap: 0.75rem;
-    --gs-breadcrumb-separator-color: var(--gs-color-border);
+    --sta-breadcrumb-gap: 0.75rem;
+    --sta-breadcrumb-separator-color: var(--sta-color-border);
   }
 </style>
-<gs-breadcrumb class="roomy-breadcrumb">
-  <gs-breadcrumb-item href="/">Home</gs-breadcrumb-item>
-  <gs-breadcrumb-item href="/blog/">Blog</gs-breadcrumb-item>
-  <gs-breadcrumb-item>Release notes</gs-breadcrumb-item>
-</gs-breadcrumb>
+<sta-breadcrumb class="roomy-breadcrumb">
+  <sta-breadcrumb-item href="/">Home</sta-breadcrumb-item>
+  <sta-breadcrumb-item href="/blog/">Blog</sta-breadcrumb-item>
+  <sta-breadcrumb-item>Release notes</sta-breadcrumb-item>
+</sta-breadcrumb>
 ```
 
 Links use the text color, an underline on hover, and a focus ring. Restyle them with the tokens
-above, set on `gs-breadcrumb`, or with `::part(link)` and `::part(text)` on the items. Keep
+above, set on `sta-breadcrumb`, or with `::part(link)` and `::part(text)` on the items. Keep
 links and the current page at 4.5:1 against the background.
 
 ## API
@@ -238,11 +238,11 @@ complete reference. Summary:
 | -------- | --------- | -------- | -------------------- | ------------------------------------------------------------------- |
 | `label`  | `label`   | `string` | locale: `breadcrumb` | The landmark's name, to translate it or tell two breadcrumbs apart. |
 
-No methods and no events. Children: `<gs-breadcrumb-item>` elements, in order; other
+No methods and no events. Children: `<sta-breadcrumb-item>` elements, in order; other
 children aren't shown. The component sets `slot="crumb-<n>"` on each item to place it in its list
 item.
 
-## API: gs-breadcrumb-item
+## API: sta-breadcrumb-item
 
 | Property  | Attribute | Type      | Default | Description                                                                   |
 | --------- | --------- | --------- | ------- | ----------------------------------------------------------------------------- |
@@ -268,7 +268,7 @@ The item's text is its default slot, and names the link.
 - **The link is rendered by the item**, inside its shadow root, so link features an `<a>` of your
   own would have aren't available: `target`, `download`, `rel`, and framework router links (a
   router's own link element). Navigation is an ordinary page load.
-- **Only `<gs-breadcrumb-item>` children are crumbs**; anything else inside isn't shown.
+- **Only `<sta-breadcrumb-item>` children are crumbs**; anything else inside isn't shown.
 - **No collapsing** of long trails into a "…" menu; they wrap instead.
 
 ## Do and don't

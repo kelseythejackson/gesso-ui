@@ -1,6 +1,6 @@
 # Changesets
 
-Gesso versions with [Changesets](https://github.com/changesets/changesets)
+Staple versions with [Changesets](https://github.com/changesets/changesets)
 (`docs/decisions.md`, decision 5). Every PR that changes published behavior adds a changeset:
 
 ```sh
@@ -13,7 +13,7 @@ is 0.x, bump `minor` and start the text `**Breaking:**`; from 1.0, bump `major`.
 the break affects. CI checks this against the version on npm (`npm run check:api`,
 `docs/releasing.md`, "Breaking changes").
 
-Name each element the change affects as `<gs-name>` (or `gs-name` in code): the docs
+Name each element the change affects as `<sta-name>` (or `sta-name` in code): the docs
 site files the change under every component it names, in that component's History and with links
 on the docs site's Changelog page (`site/scripts/changelog.mjs`). A change that names no element
 appears only on the changelog page. When a release note covers several components, give each its

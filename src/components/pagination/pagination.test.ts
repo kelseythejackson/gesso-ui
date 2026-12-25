@@ -2,7 +2,7 @@ import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
 import { registerTranslation } from '../../internal/localize.js';
-import { GsPagination, type GsPaginationSelectEventDetail } from './pagination.js';
+import { StaPagination, type StaPaginationSelectEventDetail } from './pagination.js';
 
 /** Role and aria-* attributes on a host (CLAUDE.md 3.3). */
 const hostAria = (el: Element) =>
@@ -11,11 +11,11 @@ const hostAria = (el: Element) =>
     .filter((n) => n === 'role' || n.startsWith('aria-'))
     .join();
 
-describe('gs-pagination (scaffold)', () => {
+describe('sta-pagination (scaffold)', () => {
   it('registers, renders, and has the approved defaults', async () => {
-    const el = await fixture<GsPagination>(html`<gs-pagination></gs-pagination>`);
-    await expect(customElements.get('gs-pagination')).to.equal(GsPagination);
-    await expect(el instanceof GsPagination).to.equal(true);
+    const el = await fixture<StaPagination>(html`<sta-pagination></sta-pagination>`);
+    await expect(customElements.get('sta-pagination')).to.equal(StaPagination);
+    await expect(el instanceof StaPagination).to.equal(true);
     await expect(el.shadowRoot).to.not.equal(null);
     await expect(el.page).to.equal(1);
     await expect(el.totalPages).to.equal(0);
@@ -36,8 +36,8 @@ describe('gs-pagination (scaffold)', () => {
   });
 
   it('reads its attributes and keeps the author’s text', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination
         page="03"
         total-pages="20"
         sibling-count="2"
@@ -48,7 +48,7 @@ describe('gs-pagination (scaffold)', () => {
         previous-label="Back"
         next-label="Forward"
         quiet
-      ></gs-pagination>`,
+      ></sta-pagination>`,
     );
     await expect(el.page).to.equal(3);
     await expect(el.totalPages).to.equal(20);
@@ -65,8 +65,8 @@ describe('gs-pagination (scaffold)', () => {
   });
 
   it('reads a removed string attribute as undefined, not null', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination href="?page={page}" label="Results"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination href="?page={page}" label="Results"></sta-pagination>`,
     );
     el.removeAttribute('href');
     el.removeAttribute('label');
@@ -76,7 +76,7 @@ describe('gs-pagination (scaffold)', () => {
   });
 
   it('reflects compact only', async () => {
-    const el = await fixture<GsPagination>(html`<gs-pagination></gs-pagination>`);
+    const el = await fixture<StaPagination>(html`<sta-pagination></sta-pagination>`);
     el.compact = true;
     el.page = 4;
     el.totalPages = 9;
@@ -91,7 +91,7 @@ const nameOf = (control: Element | null | undefined) =>
   control?.querySelector('.read')?.textContent?.trim() ?? '';
 
 /** The page items in order: numbers as strings, gaps as '…'. */
-const shownItems = (el: GsPagination) =>
+const shownItems = (el: StaPagination) =>
   [...el.shadowRoot!.querySelectorAll('[part~="item"]')]
     .map((li) =>
       li.matches('[part~="ellipsis"]')
@@ -100,21 +100,21 @@ const shownItems = (el: GsPagination) =>
     )
     .join(' ');
 
-const part = (el: GsPagination, name: string) => el.shadowRoot!.querySelector(`[part~="${name}"]`);
+const part = (el: StaPagination, name: string) => el.shadowRoot!.querySelector(`[part~="${name}"]`);
 
-describe('gs-pagination (semantics)', () => {
+describe('sta-pagination (semantics)', () => {
   it('renders nothing below two pages', async () => {
     for (const total of [0, 1, NaN]) {
-      const el = await fixture<GsPagination>(
-        html`<gs-pagination .totalPages=${total}></gs-pagination>`,
+      const el = await fixture<StaPagination>(
+        html`<sta-pagination .totalPages=${total}></sta-pagination>`,
       );
       await expect(el.shadowRoot!.querySelector('nav')).to.equal(null);
     }
   });
 
   it('is a named navigation landmark around Previous, a list of pages, and Next', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="3" total-pages="5"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="3" total-pages="5"></sta-pagination>`,
     );
     const nav = el.shadowRoot!.querySelector('nav')!;
     await expect(nav.getAttribute('part')).to.equal('base');
@@ -131,8 +131,8 @@ describe('gs-pagination (semantics)', () => {
   });
 
   it('names pages "Page n" and shows only the number', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="2" total-pages="5"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="2" total-pages="5"></sta-pagination>`,
     );
     const pages = [...el.shadowRoot!.querySelectorAll('[part~="page"]')];
     await expect(pages.map((p) => nameOf(p)).join()).to.equal('Page 1,Page 2,Page 3,Page 4,Page 5');
@@ -149,8 +149,8 @@ describe('gs-pagination (semantics)', () => {
   });
 
   it('marks the current page with aria-current and the current part', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="4" total-pages="9"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="4" total-pages="9"></sta-pagination>`,
     );
     const current = el.shadowRoot!.querySelectorAll('[aria-current]');
     await expect(current.length).to.equal(1);
@@ -167,8 +167,8 @@ describe('gs-pagination (semantics)', () => {
   });
 
   it('uses buttons without href, and links with href or hrefFormatter', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="2" total-pages="3"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="2" total-pages="3"></sta-pagination>`,
     );
     const controls = () => [
       ...el.shadowRoot!.querySelectorAll(
@@ -211,8 +211,8 @@ describe('gs-pagination (semantics)', () => {
   });
 
   it('names Previous and Next, and shows "Previous" and "Next"', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="2" total-pages="3"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="2" total-pages="3"></sta-pagination>`,
     );
     const previous = part(el, 'previous')!;
     const next = part(el, 'next')!;
@@ -234,8 +234,8 @@ describe('gs-pagination (semantics)', () => {
   });
 
   it('keeps Previous on page 1 and Next on the last page as hidden placeholders', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="1" total-pages="3" href="?p={page}"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="1" total-pages="3" href="?p={page}"></sta-pagination>`,
     );
     let previous = part(el, 'previous')!;
     await expect(previous.localName).to.equal('span');
@@ -260,8 +260,8 @@ describe('gs-pagination (semantics)', () => {
   });
 
   it('hides each gap from screen readers', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="10" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="10" total-pages="20"></sta-pagination>`,
     );
     await expect(shownItems(el)).to.equal('1 … 9 10 11 … 20');
     const gaps = el.shadowRoot!.querySelectorAll('[part~="ellipsis"]');
@@ -275,7 +275,7 @@ describe('gs-pagination (semantics)', () => {
 
   it('shows the pages decision C names', async () => {
     const at = async (attrs: Record<string, number>) => {
-      const el = await fixture<GsPagination>(html`<gs-pagination></gs-pagination>`);
+      const el = await fixture<StaPagination>(html`<sta-pagination></sta-pagination>`);
       Object.assign(el, attrs);
       await el.updateComplete;
       return shownItems(el);
@@ -295,7 +295,7 @@ describe('gs-pagination (semantics)', () => {
 
   it('clamps the page, counts, and odd values', async () => {
     const at = async (attrs: Record<string, number>) => {
-      const el = await fixture<GsPagination>(html`<gs-pagination></gs-pagination>`);
+      const el = await fixture<StaPagination>(html`<sta-pagination></sta-pagination>`);
       Object.assign(el, attrs);
       await el.updateComplete;
       return [shownItems(el), nameOf(el.shadowRoot!.querySelector('[aria-current]'))].join(' | ');
@@ -309,14 +309,14 @@ describe('gs-pagination (semantics)', () => {
       await at({ page: 30, totalPages: 60, siblingCount: 9, boundaryCount: 0 }),
     ).to.equal('1 … 25 26 27 28 29 30 31 32 33 34 35 … 60 | Page 30');
     // The property keeps what was set.
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="99" total-pages="5"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="99" total-pages="5"></sta-pagination>`,
     );
     await expect(el.page).to.equal(99);
   });
 
   it('every range has the fixed count, no duplicates, and its required pages', async () => {
-    const el = await fixture<GsPagination>(html`<gs-pagination></gs-pagination>`);
+    const el = await fixture<StaPagination>(html`<sta-pagination></sta-pagination>`);
     let failures = 0;
     for (const [boundaryCount, siblingCount] of [
       [1, 1],
@@ -352,8 +352,8 @@ describe('gs-pagination (semantics)', () => {
   });
 
   it('formats numbers in the language of the page', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination lang="ar-EG" page="3" total-pages="12"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination lang="ar-EG" page="3" total-pages="12"></sta-pagination>`,
     );
     const arabic = new Intl.NumberFormat('ar-EG').format(12);
     await expect(shownItems(el).endsWith(arabic)).to.equal(true);
@@ -362,10 +362,10 @@ describe('gs-pagination (semantics)', () => {
   it('shows the summary only in the compact layout', async () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div style="inline-size: 40rem">
-        <gs-pagination page="3" total-pages="20"></gs-pagination>
+        <sta-pagination page="3" total-pages="20"></sta-pagination>
       </div>`,
     );
-    const el = wrapper.querySelector('gs-pagination')!;
+    const el = wrapper.querySelector('sta-pagination')!;
     await el.updateComplete;
     const summary = part(el, 'summary')!;
     await expect(summary.textContent).to.equal('Page 3 of 20');
@@ -392,8 +392,8 @@ describe('gs-pagination (semantics)', () => {
   });
 
   it('renders an empty polite status in button mode only', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="3" total-pages="20"></sta-pagination>`,
     );
     const status = part(el, 'status')!;
     await expect(status.getAttribute('role')).to.equal('status');
@@ -408,8 +408,8 @@ describe('gs-pagination (semantics)', () => {
     const messages: string[] = [];
     console.warn = (m: string) => messages.push(m);
     try {
-      await fixture(html`<gs-pagination total-pages="3" href="/results"></gs-pagination>`);
-      await fixture(html`<gs-pagination total-pages="3" href="/other"></gs-pagination>`);
+      await fixture(html`<sta-pagination total-pages="3" href="/results"></sta-pagination>`);
+      await fixture(html`<sta-pagination total-pages="3" href="/other"></sta-pagination>`);
     } finally {
       console.warn = warn;
     }
@@ -419,20 +419,20 @@ describe('gs-pagination (semantics)', () => {
   it('passes axe in each state', async () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
-        <gs-pagination page="1" total-pages="20"></gs-pagination>
-        <gs-pagination label="Middle" page="10" total-pages="20" href="?p={page}"></gs-pagination>
-        <gs-pagination label="End" page="20" total-pages="20"></gs-pagination>
-        <gs-pagination label="Short" page="2" total-pages="3"></gs-pagination>
-        <gs-pagination label="Compact" compact page="4" total-pages="9"></gs-pagination>
+        <sta-pagination page="1" total-pages="20"></sta-pagination>
+        <sta-pagination label="Middle" page="10" total-pages="20" href="?p={page}"></sta-pagination>
+        <sta-pagination label="End" page="20" total-pages="20"></sta-pagination>
+        <sta-pagination label="Short" page="2" total-pages="3"></sta-pagination>
+        <sta-pagination label="Compact" compact page="4" total-pages="9"></sta-pagination>
         <div style="inline-size: 18rem">
-          <gs-pagination label="Narrow" page="4" total-pages="9" href="?p={page}"></gs-pagination>
+          <sta-pagination label="Narrow" page="4" total-pages="9" href="?p={page}"></sta-pagination>
         </div>
         <div dir="rtl" lang="ar">
-          <gs-pagination label="ترقيم الصفحات" page="4" total-pages="9"></gs-pagination>
+          <sta-pagination label="ترقيم الصفحات" page="4" total-pages="9"></sta-pagination>
         </div>
       </div>`,
     );
-    for (const p of wrapper.querySelectorAll('gs-pagination')) await p.updateComplete;
+    for (const p of wrapper.querySelectorAll('sta-pagination')) await p.updateComplete;
     await expect(wrapper).to.be.accessible();
   });
 });
@@ -441,18 +441,18 @@ const frames = () =>
   new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 
 /** The name of a pagination's control by its visible text or name. */
-const control = (el: GsPagination, name: string) =>
+const control = (el: StaPagination, name: string) =>
   [...el.shadowRoot!.querySelectorAll<HTMLElement>('a, button')].find((c) => nameOf(c) === name);
 
-/** Records `gs-before-select` and `gs-select` as "type:page:previousPage:href". */
-function record(el: GsPagination) {
+/** Records `sta-before-select` and `sta-select` as "type:page:previousPage:href". */
+function record(el: StaPagination) {
   const log: string[] = [];
-  for (const type of ['gs-before-select', 'gs-select']) {
+  for (const type of ['sta-before-select', 'sta-select']) {
     el.addEventListener(type, (e) => {
       const { page, previousPage, href } = (
-        e as unknown as CustomEvent<GsPaginationSelectEventDetail>
+        e as unknown as CustomEvent<StaPaginationSelectEventDetail>
       ).detail;
-      log.push(`${type.replace('gs-', '')}:${page}:${previousPage}:${href ?? '-'}`);
+      log.push(`${type.replace('sta-', '')}:${page}:${previousPage}:${href ?? '-'}`);
     });
   }
   return log;
@@ -462,17 +462,17 @@ function record(el: GsPagination) {
 const focusedName = () => {
   const active = document.activeElement;
   if (!active || active === document.body) return 'body';
-  if (active instanceof GsPagination) return nameOf(active.shadowRoot!.activeElement);
+  if (active instanceof StaPagination) return nameOf(active.shadowRoot!.activeElement);
   return active?.id || active?.textContent?.trim() || active?.localName || '';
 };
 
-describe('gs-pagination (keyboard and focus)', () => {
+describe('sta-pagination (keyboard and focus)', () => {
   it('Tab and Shift + Tab move as through the same native controls', async () => {
     for (const href of [undefined, '#p{page}']) {
       const wrapper = await fixture<HTMLDivElement>(
         html`<div>
           <button id="a">a</button>
-          <gs-pagination page="2" total-pages="3" href=${href ?? ''}></gs-pagination>
+          <sta-pagination page="2" total-pages="3" href=${href ?? ''}></sta-pagination>
           <button id="b">b</button>
           <nav>
             ${
@@ -496,7 +496,7 @@ describe('gs-pagination (keyboard and focus)', () => {
           <button id="c">c</button>
         </div>`,
       );
-      const el = wrapper.querySelector('gs-pagination')!;
+      const el = wrapper.querySelector('sta-pagination')!;
       if (!href) el.href = undefined;
       await el.updateComplete;
       // Each run starts on the element before the controls and ends on the one after; the names
@@ -517,11 +517,11 @@ describe('gs-pagination (keyboard and focus)', () => {
   });
 
   it('Enter on a page button chooses it: before-select, the change, then select', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="3" total-pages="20"></sta-pagination>`,
     );
     const log = record(el);
-    el.addEventListener('gs-select', () =>
+    el.addEventListener('sta-select', () =>
       log.push(`rendered:${nameOf(el.shadowRoot!.querySelector('[aria-current]'))}`),
     );
     const page4 = control(el, 'Page 4')!;
@@ -535,8 +535,8 @@ describe('gs-pagination (keyboard and focus)', () => {
   });
 
   it('Space on a page button chooses it', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="3" total-pages="20"></sta-pagination>`,
     );
     const log = record(el);
     control(el, 'Next page')!.focus();
@@ -548,8 +548,8 @@ describe('gs-pagination (keyboard and focus)', () => {
 
   it('Enter on a link: select, then the browser follows it; canceling stops it', async () => {
     const start = location.hash;
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="3" total-pages="20" href="#pagination-{page}"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="3" total-pages="20" href="#pagination-{page}"></sta-pagination>`,
     );
     const log = record(el);
     try {
@@ -562,7 +562,7 @@ describe('gs-pagination (keyboard and focus)', () => {
       await expect(el.page).to.equal(3);
 
       log.length = 0;
-      el.addEventListener('gs-before-select', (e) => e.preventDefault(), { once: true });
+      el.addEventListener('sta-before-select', (e) => e.preventDefault(), { once: true });
       control(el, 'Next page')!.focus();
       await sendKeys({ press: 'Enter' });
       await frames();
@@ -574,11 +574,11 @@ describe('gs-pagination (keyboard and focus)', () => {
   });
 
   it('canceling before-select in button mode keeps the page', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="3" total-pages="20"></sta-pagination>`,
     );
     const log = record(el);
-    el.addEventListener('gs-before-select', (e) => e.preventDefault());
+    el.addEventListener('sta-before-select', (e) => e.preventDefault());
     control(el, 'Previous page')!.click();
     await el.updateComplete;
     await expect(el.page).to.equal(3);
@@ -586,8 +586,8 @@ describe('gs-pagination (keyboard and focus)', () => {
   });
 
   it('chooses nothing for the current page, a canceled click, or a modified click', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="3" total-pages="20"></sta-pagination>`,
     );
     const log = record(el);
     control(el, 'Page 3')!.click();
@@ -614,8 +614,8 @@ describe('gs-pagination (keyboard and focus)', () => {
   });
 
   it('a click whose propagation a page stopped still chooses, after dispatch', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="3" total-pages="20"></sta-pagination>`,
     );
     const log = record(el);
     el.addEventListener('click', (e) => e.stopPropagation());
@@ -626,8 +626,8 @@ describe('gs-pagination (keyboard and focus)', () => {
   });
 
   it('page listeners see the click before anything changes', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="3" total-pages="20"></sta-pagination>`,
     );
     const log = record(el);
     el.addEventListener('click', () => log.push(`click:${el.page}`));
@@ -636,8 +636,8 @@ describe('gs-pagination (keyboard and focus)', () => {
   });
 
   it('fires nothing when page is set in code', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="3" total-pages="20"></sta-pagination>`,
     );
     const log = record(el);
     el.page = 7;
@@ -646,8 +646,8 @@ describe('gs-pagination (keyboard and focus)', () => {
   });
 
   it('announces "Page n of total" a frame after a user change, not after code', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="3" total-pages="20"></sta-pagination>`,
     );
     const status = () => part(el, 'status')!.textContent;
     control(el, 'Page 4')!.click();
@@ -657,7 +657,7 @@ describe('gs-pagination (keyboard and focus)', () => {
     await expect(status()).to.equal('Page 4 of 20');
 
     // The same text again: emptied, then filled.
-    el.addEventListener('gs-select', () => (el.page = 4), { once: true });
+    el.addEventListener('sta-select', () => (el.page = 4), { once: true });
     control(el, 'Page 5')!.click();
     await el.updateComplete;
     await expect(status()).to.equal('');
@@ -677,8 +677,8 @@ describe('gs-pagination (keyboard and focus)', () => {
   });
 
   it('quiet announces nothing', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination quiet page="3" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination quiet page="3" total-pages="20"></sta-pagination>`,
     );
     const log = record(el);
     control(el, 'Next page')!.click();
@@ -688,8 +688,8 @@ describe('gs-pagination (keyboard and focus)', () => {
   });
 
   it('moves focus to the current page when Next or Previous stops being a control', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="19" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="19" total-pages="20"></sta-pagination>`,
     );
     control(el, 'Next page')!.focus();
     await sendKeys({ press: 'Enter' });
@@ -707,8 +707,8 @@ describe('gs-pagination (keyboard and focus)', () => {
   });
 
   it('moves focus to the current page when the focused page leaves the range', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="1" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="1" total-pages="20"></sta-pagination>`,
     );
     control(el, 'Page 5')!.focus();
     el.page = 12; // code, as a router would after canceling the link
@@ -718,12 +718,12 @@ describe('gs-pagination (keyboard and focus)', () => {
   });
 
   it('keeps focus on a page that stays in the range, and takes none when it had none', async () => {
-    const el = await fixture<GsPagination>(
+    const el = await fixture<StaPagination>(
       html`<div>
         <button id="outside">outside</button
-        ><gs-pagination page="4" total-pages="20"></gs-pagination>
+        ><sta-pagination page="4" total-pages="20"></sta-pagination>
       </div>`,
-    ).then((w) => w.querySelector('gs-pagination')!);
+    ).then((w) => w.querySelector('sta-pagination')!);
     const page5 = control(el, 'Page 5')!;
     page5.focus();
     page5.click();
@@ -738,15 +738,15 @@ describe('gs-pagination (keyboard and focus)', () => {
   });
 
   it("isn't focusable itself", async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="4" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="4" total-pages="20"></sta-pagination>`,
     );
     el.focus();
     await expect(document.activeElement === el).to.equal(false);
   });
 });
 
-describe('gs-pagination (styling)', () => {
+describe('sta-pagination (styling)', () => {
   // Keeps one instance connected for the whole block, so WebKit re-evaluates the component's
   // media queries when they're emulated (CLAUDE.md section 5, shadow stylesheet media).
   let keeper: HTMLElement;
@@ -758,7 +758,7 @@ describe('gs-pagination (styling)', () => {
     const loaded = new Promise((resolve) => link.addEventListener('load', resolve));
     document.head.append(link);
     await loaded;
-    keeper = document.createElement('gs-pagination');
+    keeper = document.createElement('sta-pagination');
     keeper.setAttribute('total-pages', '3');
     document.body.append(keeper);
   });
@@ -766,7 +766,7 @@ describe('gs-pagination (styling)', () => {
   after(() => keeper.remove());
 
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-gs-theme');
+    document.documentElement.removeAttribute('data-sta-theme');
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
       () => undefined,
     );
@@ -790,17 +790,19 @@ describe('gs-pagination (styling)', () => {
 
   const styled = async (markup: ReturnType<typeof html>) => {
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div style="line-height: 2; font-family: system-ui; --gs-pagination-motion-duration: 0s">
+      html`<div
+        style="line-height: 2; font-family: system-ui; --sta-pagination-motion-duration: 0s"
+      >
         ${markup}
       </div>`,
     );
-    const el = wrapper.querySelector('gs-pagination')!;
+    const el = wrapper.querySelector('sta-pagination')!;
     await el.updateComplete;
     return { wrapper, el };
   };
 
   it('draws every item at least 40px square under a tall page line height', async () => {
-    const { el } = await styled(html`<gs-pagination page="10" total-pages="20"></gs-pagination>`);
+    const { el } = await styled(html`<sta-pagination page="10" total-pages="20"></sta-pagination>`);
     const items = el.shadowRoot!.querySelectorAll(
       '[part~="page"], [part~="ellipsis"], [part="previous"], [part="next"]',
     );
@@ -815,7 +817,7 @@ describe('gs-pagination (styling)', () => {
   });
 
   it('keeps a placeholder the same size as the control it stands for', async () => {
-    const { el } = await styled(html`<gs-pagination page="1" total-pages="3"></gs-pagination>`);
+    const { el } = await styled(html`<sta-pagination page="1" total-pages="3"></sta-pagination>`);
     const placeholder = part(el, 'previous')!.getBoundingClientRect();
     el.page = 2;
     await el.updateComplete;
@@ -826,9 +828,11 @@ describe('gs-pagination (styling)', () => {
 
   it('meets contrast for pages, the current page, the ellipsis, and the summary', async () => {
     for (const theme of ['light', 'dark']) {
-      document.documentElement.dataset.gsTheme = theme;
-      document.body.style.backgroundColor = 'var(--gs-color-surface)';
-      const { el } = await styled(html`<gs-pagination page="10" total-pages="20"></gs-pagination>`);
+      document.documentElement.dataset.staTheme = theme;
+      document.body.style.backgroundColor = 'var(--sta-color-surface)';
+      const { el } = await styled(
+        html`<sta-pagination page="10" total-pages="20"></sta-pagination>`,
+      );
       const page = getComputedStyle(part(el, 'page')!);
       const current = getComputedStyle(part(el, 'current')!);
       const ellipsis = getComputedStyle(part(el, 'ellipsis')!);
@@ -849,9 +853,9 @@ describe('gs-pagination (styling)', () => {
   it('draws a 3:1 focus ring outside the item on keyboard focus only', async () => {
     const { wrapper, el } = await styled(
       html`<button id="before">before</button
-        ><gs-pagination page="10" total-pages="20"></gs-pagination>`,
+        ><sta-pagination page="10" total-pages="20"></sta-pagination>`,
     );
-    document.documentElement.dataset.gsTheme = 'light';
+    document.documentElement.dataset.staTheme = 'light';
     // Keyboard: a real Tab from a temporary element onto a page.
     const page = control(el, 'Page 9')!;
     page.tabIndex = 0;
@@ -883,7 +887,7 @@ describe('gs-pagination (styling)', () => {
   });
 
   it('fills a hovered page and the hovered current page', async () => {
-    const { el } = await styled(html`<gs-pagination page="10" total-pages="20"></gs-pagination>`);
+    const { el } = await styled(html`<sta-pagination page="10" total-pages="20"></sta-pagination>`);
     const hover = async (target: Element) => {
       const box = target.getBoundingClientRect();
       await sendMouse({
@@ -906,7 +910,7 @@ describe('gs-pagination (styling)', () => {
 
   it('mirrors the chevrons in right-to-left', async () => {
     const { el } = await styled(
-      html`<div dir="rtl"><gs-pagination page="2" total-pages="3"></gs-pagination></div>`,
+      html`<div dir="rtl"><sta-pagination page="2" total-pages="3"></sta-pagination></div>`,
     );
     for (const icon of el.shadowRoot!.querySelectorAll('[part="icon"]')) {
       await expect(getComputedStyle(icon).transform).to.equal('matrix(-1, 0, 0, 1, 0, 0)');
@@ -919,9 +923,9 @@ describe('gs-pagination (styling)', () => {
 
   it('eases colors over the motion token, and not at all under reduced motion', async () => {
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div><gs-pagination page="2" total-pages="3"></gs-pagination></div>`,
+      html`<div><sta-pagination page="2" total-pages="3"></sta-pagination></div>`,
     );
-    const el = wrapper.querySelector('gs-pagination')!;
+    const el = wrapper.querySelector('sta-pagination')!;
     await el.updateComplete;
     const duration = () => getComputedStyle(part(el, 'page')!).transitionDuration;
     await expect(duration()).to.equal('0.12s');
@@ -931,7 +935,7 @@ describe('gs-pagination (styling)', () => {
   });
 
   it('uses system colors in forced colors', async () => {
-    const { el } = await styled(html`<gs-pagination page="2" total-pages="3"></gs-pagination>`);
+    const { el } = await styled(html`<sta-pagination page="2" total-pages="3"></sta-pagination>`);
     const support = await emulateMedia({ forcedColors: 'active' }).then(
       () => true,
       () => false,
@@ -939,13 +943,13 @@ describe('gs-pagination (styling)', () => {
     if (!support || !matchMedia('(forced-colors: active)').matches) return;
     await frames();
     const tokens = getComputedStyle(el);
-    await expect(tokens.getPropertyValue('--gs-pagination-current-bg').trim()).to.equal(
+    await expect(tokens.getPropertyValue('--sta-pagination-current-bg').trim()).to.equal(
       'Highlight',
     );
-    await expect(tokens.getPropertyValue('--gs-pagination-item-color').trim()).to.equal(
+    await expect(tokens.getPropertyValue('--sta-pagination-item-color').trim()).to.equal(
       'ButtonText',
     );
-    await expect(tokens.getPropertyValue('--gs-pagination-focus-ring-color').trim()).to.equal(
+    await expect(tokens.getPropertyValue('--sta-pagination-focus-ring-color').trim()).to.equal(
       'CanvasText',
     );
     if (CSS.supports('forced-color-adjust', 'none')) {
@@ -954,14 +958,14 @@ describe('gs-pagination (styling)', () => {
     el.href = '?p={page}';
     await el.updateComplete;
     await expect(
-      getComputedStyle(el).getPropertyValue('--gs-pagination-item-color').trim(),
+      getComputedStyle(el).getPropertyValue('--sta-pagination-item-color').trim(),
     ).to.equal('LinkText');
   });
 
   it('switches to the compact layout below 33rem, and keeps a minimum width', async () => {
     const { wrapper, el } = await styled(
       html`<div style="inline-size: 33rem">
-        <gs-pagination page="3" total-pages="9"></gs-pagination>
+        <sta-pagination page="3" total-pages="9"></sta-pagination>
       </div>`,
     );
     const compact = () => getComputedStyle(part(el, 'list')!).display === 'none';
@@ -977,27 +981,27 @@ describe('gs-pagination (styling)', () => {
     (wrapper.firstElementChild as HTMLElement).style.inlineSize = 'calc(33rem - 1px)';
     await frames();
     await expect(compact()).to.equal(true);
-    // In a shrink-to-fit parent the host keeps --gs-size-pagination (20rem, amendment S2),
+    // In a shrink-to-fit parent the host keeps --sta-size-pagination (20rem, amendment S2),
     // wide enough for the compact row on one line.
     const column = await fixture<HTMLDivElement>(
       html`<div style="display: flex; flex-direction: column; align-items: center">
-        <gs-pagination page="3" total-pages="9"></gs-pagination>
+        <sta-pagination page="3" total-pages="9"></sta-pagination>
       </div>`,
     );
-    const centered = column.querySelector('gs-pagination')!;
+    const centered = column.querySelector('sta-pagination')!;
     await centered.updateComplete;
     await expect(Math.round(centered.getBoundingClientRect().width)).to.equal(320);
     await expect(Math.round(part(centered, 'base')!.getBoundingClientRect().height)).to.equal(40);
     // The summary's color token (amendment S3).
-    centered.style.setProperty('--gs-pagination-summary-color', 'rgb(1, 2, 3)');
+    centered.style.setProperty('--sta-pagination-summary-color', 'rgb(1, 2, 3)');
     await expect(getComputedStyle(part(centered, 'summary')!).color).to.equal('rgb(1, 2, 3)');
     // No horizontal overflow at 320px.
     const phone = await fixture<HTMLDivElement>(
       html`<div style="inline-size: 320px">
-        <gs-pagination page="1500" total-pages="3000"></gs-pagination>
+        <sta-pagination page="1500" total-pages="3000"></sta-pagination>
       </div>`,
     );
-    const small = phone.querySelector('gs-pagination')!;
+    const small = phone.querySelector('sta-pagination')!;
     await small.updateComplete;
     await expect(Math.ceil(small.scrollWidth) <= Math.ceil(small.clientWidth)).to.equal(true);
   });
@@ -1005,12 +1009,12 @@ describe('gs-pagination (styling)', () => {
   it('passes axe in both themes', async function () {
     this.timeout(8000);
     for (const theme of ['light', 'dark']) {
-      document.documentElement.dataset.gsTheme = theme;
+      document.documentElement.dataset.staTheme = theme;
       const { wrapper } = await styled(
-        html`<div style="background: var(--gs-color-surface)">
-          <gs-pagination page="10" total-pages="20"></gs-pagination>
-          <gs-pagination label="Links" page="1" total-pages="20" href="?p={page}"></gs-pagination>
-          <gs-pagination label="Compact" compact page="4" total-pages="9"></gs-pagination>
+        html`<div style="background: var(--sta-color-surface)">
+          <sta-pagination page="10" total-pages="20"></sta-pagination>
+          <sta-pagination label="Links" page="1" total-pages="20" href="?p={page}"></sta-pagination>
+          <sta-pagination label="Compact" compact page="4" total-pages="9"></sta-pagination>
         </div>`,
       );
       await expect(wrapper).to.be.accessible();
@@ -1018,12 +1022,12 @@ describe('gs-pagination (styling)', () => {
   });
 });
 
-describe('gs-pagination (API coverage)', () => {
+describe('sta-pagination (API coverage)', () => {
   it('exposes every documented part', async () => {
-    const button = await fixture<GsPagination>(
-      html`<gs-pagination page="10" total-pages="20"></gs-pagination>`,
+    const button = await fixture<StaPagination>(
+      html`<sta-pagination page="10" total-pages="20"></sta-pagination>`,
     );
-    const names = (el: GsPagination) =>
+    const names = (el: StaPagination) =>
       new Set(
         [...el.shadowRoot!.querySelectorAll('[part]')].flatMap((e) =>
           e.getAttribute('part')!.split(' '),
@@ -1063,10 +1067,10 @@ describe('gs-pagination (API coverage)', () => {
             letter-spacing: 3px;
           }
         </style>
-        <gs-pagination class="themed" page="10" total-pages="20"></gs-pagination>
+        <sta-pagination class="themed" page="10" total-pages="20"></sta-pagination>
       </div>`,
     );
-    const el = wrapper.querySelector('gs-pagination')!;
+    const el = wrapper.querySelector('sta-pagination')!;
     await el.updateComplete;
     await expect(getComputedStyle(control(el, 'Page 9')!).textDecorationLine).to.equal('underline');
     await expect(getComputedStyle(part(el, 'current')!).outlineColor).to.equal('rgb(9, 8, 7)');
@@ -1077,31 +1081,31 @@ describe('gs-pagination (API coverage)', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div
         style="
-        --gs-pagination-gap: 7px;
-        --gs-pagination-item-size: 44px;
-        --gs-pagination-item-padding-inline: 11px;
-        --gs-pagination-item-radius: 3px;
-        --gs-pagination-item-color: rgb(1, 1, 1);
-        --gs-pagination-item-bg: rgb(2, 2, 2);
-        --gs-pagination-current-bg: rgb(3, 3, 3);
-        --gs-pagination-current-color: rgb(4, 4, 4);
-        --gs-pagination-current-border-color: rgb(5, 5, 5);
-        --gs-pagination-current-font-weight: 800;
-        --gs-pagination-ellipsis-color: rgb(6, 6, 6);
-        --gs-pagination-summary-font-size: 19px;
-        --gs-pagination-line-height: 23px;
-        --gs-pagination-font-weight: 300;
-        --gs-pagination-motion-duration: 0.3s;
-        --gs-pagination-focus-ring-color: rgb(7, 7, 7);
-        --gs-pagination-focus-ring-width: 5px;
-        --gs-pagination-focus-ring-offset: 6px;
+        --sta-pagination-gap: 7px;
+        --sta-pagination-item-size: 44px;
+        --sta-pagination-item-padding-inline: 11px;
+        --sta-pagination-item-radius: 3px;
+        --sta-pagination-item-color: rgb(1, 1, 1);
+        --sta-pagination-item-bg: rgb(2, 2, 2);
+        --sta-pagination-current-bg: rgb(3, 3, 3);
+        --sta-pagination-current-color: rgb(4, 4, 4);
+        --sta-pagination-current-border-color: rgb(5, 5, 5);
+        --sta-pagination-current-font-weight: 800;
+        --sta-pagination-ellipsis-color: rgb(6, 6, 6);
+        --sta-pagination-summary-font-size: 19px;
+        --sta-pagination-line-height: 23px;
+        --sta-pagination-font-weight: 300;
+        --sta-pagination-motion-duration: 0.3s;
+        --sta-pagination-focus-ring-color: rgb(7, 7, 7);
+        --sta-pagination-focus-ring-width: 5px;
+        --sta-pagination-focus-ring-offset: 6px;
       "
       >
-        <gs-pagination page="10" total-pages="20"></gs-pagination>
-        <gs-pagination compact page="10" total-pages="20"></gs-pagination>
+        <sta-pagination page="10" total-pages="20"></sta-pagination>
+        <sta-pagination compact page="10" total-pages="20"></sta-pagination>
       </div>`,
     );
-    const [el, compact] = [...wrapper.querySelectorAll('gs-pagination')];
+    const [el, compact] = [...wrapper.querySelectorAll('sta-pagination')];
     await el.updateComplete;
     await compact.updateComplete;
     const page = getComputedStyle(control(el, 'Page 9')!);
@@ -1144,17 +1148,17 @@ describe('gs-pagination (API coverage)', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div
         style="
-        --gs-pagination-item-bg-hover: rgb(11, 11, 11);
-        --gs-pagination-current-bg-hover: rgb(12, 12, 12);
-        --gs-pagination-current-bg-pressed: rgb(13, 13, 13);
-        --gs-pagination-motion-duration: 0s;
-        --gs-pagination-item-size: 40px;
+        --sta-pagination-item-bg-hover: rgb(11, 11, 11);
+        --sta-pagination-current-bg-hover: rgb(12, 12, 12);
+        --sta-pagination-current-bg-pressed: rgb(13, 13, 13);
+        --sta-pagination-motion-duration: 0s;
+        --sta-pagination-item-size: 40px;
       "
       >
-        <gs-pagination page="10" total-pages="20"></gs-pagination>
+        <sta-pagination page="10" total-pages="20"></sta-pagination>
       </div>`,
     );
-    const el = wrapper.querySelector('gs-pagination')!;
+    const el = wrapper.querySelector('sta-pagination')!;
     await el.updateComplete;
     const center = (e: Element): [number, number] => {
       const box = e.getBoundingClientRect();
@@ -1183,24 +1187,24 @@ describe('gs-pagination (API coverage)', () => {
     await expect(el.page).to.equal(10);
   });
 
-  it('keeps --gs-pagination-min-inline-size in a shrink-to-fit parent', async () => {
+  it('keeps --sta-pagination-min-inline-size in a shrink-to-fit parent', async () => {
     const column = await fixture<HTMLDivElement>(
       html`<div
         style="display: flex; flex-direction: column; align-items: center; inline-size: 600px"
       >
-        <gs-pagination
-          style="--gs-pagination-min-inline-size: 300px"
+        <sta-pagination
+          style="--sta-pagination-min-inline-size: 300px"
           page="3"
           total-pages="9"
-        ></gs-pagination>
-        <gs-pagination
-          style="--gs-pagination-min-inline-size: 900px"
+        ></sta-pagination>
+        <sta-pagination
+          style="--sta-pagination-min-inline-size: 900px"
           page="3"
           total-pages="9"
-        ></gs-pagination>
+        ></sta-pagination>
       </div>`,
     );
-    const [narrow, wide] = [...column.querySelectorAll('gs-pagination')];
+    const [narrow, wide] = [...column.querySelectorAll('sta-pagination')];
     await narrow.updateComplete;
     await expect(Math.round(narrow.getBoundingClientRect().width)).to.equal(300);
     // Never wider than its container.
@@ -1208,11 +1212,11 @@ describe('gs-pagination (API coverage)', () => {
   });
 
   it('fires both events bubbling and composed; only before-select is cancelable', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="3" total-pages="20"></sta-pagination>`,
     );
     const seen: string[] = [];
-    for (const type of ['gs-before-select', 'gs-select']) {
+    for (const type of ['sta-before-select', 'sta-select']) {
       document.addEventListener(
         type,
         (e) =>
@@ -1224,16 +1228,16 @@ describe('gs-pagination (API coverage)', () => {
     }
     control(el, 'Page 4')!.click();
     await expect(seen.join()).to.equal(
-      'gs-before-select:true:true:true:true,gs-select:true:true:false:true',
+      'sta-before-select:true:true:true:true,sta-select:true:true:false:true',
     );
   });
 
   it('hides the author’s fallback children once defined', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="3" total-pages="20">
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="3" total-pages="20">
         <a href="?p=2">Previous</a>
         <a href="?p=4">Next</a>
-      </gs-pagination>`,
+      </sta-pagination>`,
     );
     for (const a of el.querySelectorAll('a')) {
       await expect(a.getClientRects().length).to.equal(0);
@@ -1242,27 +1246,27 @@ describe('gs-pagination (API coverage)', () => {
   });
 
   it('leaves the landmark unnamed when label is empty', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination label="" page="3" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination label="" page="3" total-pages="20"></sta-pagination>`,
     );
     await expect(part(el, 'base')!.hasAttribute('aria-label')).to.equal(false);
   });
 
   it('lets hrefFormatter win over href', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination
         href="?p={page}"
         .hrefFormatter=${(page: number) => `/archive/${page}/`}
         page="3"
         total-pages="20"
-      ></gs-pagination>`,
+      ></sta-pagination>`,
     );
     await expect(control(el, 'Page 4')!.getAttribute('href')).to.equal('/archive/4/');
   });
 
   it('Space on a link chooses nothing (links don’t take Space)', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="3" total-pages="20" href="#space-{page}"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="3" total-pages="20" href="#space-{page}"></sta-pagination>`,
     );
     const log = record(el);
     const before = location.hash;
@@ -1274,8 +1278,8 @@ describe('gs-pagination (API coverage)', () => {
   });
 
   it('moves focus to the current page when the mode changes under it', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="3" total-pages="20"></sta-pagination>`,
     );
     control(el, 'Page 4')!.focus();
     el.href = '?p={page}';
@@ -1285,8 +1289,8 @@ describe('gs-pagination (API coverage)', () => {
   });
 
   it('drops a pending status when disconnected', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="3" total-pages="20"></sta-pagination>`,
     );
     control(el, 'Page 4')!.click();
     const parent = el.parentElement!;
@@ -1299,8 +1303,8 @@ describe('gs-pagination (API coverage)', () => {
   });
 
   it('keeps the host free of role and aria-* through user changes', async () => {
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination page="3" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination page="3" total-pages="20"></sta-pagination>`,
     );
     control(el, 'Next page')!.click();
     el.compact = true;
@@ -1321,8 +1325,8 @@ describe('gs-pagination (API coverage)', () => {
       nextPage: 'Página siguiente',
       pageOf: (page, total) => `Página ${page} de ${total}`,
     });
-    const el = await fixture<GsPagination>(
-      html`<gs-pagination lang="x-pg" page="3" total-pages="20"></gs-pagination>`,
+    const el = await fixture<StaPagination>(
+      html`<sta-pagination lang="x-pg" page="3" total-pages="20"></sta-pagination>`,
     );
     await expect(part(el, 'base')!.getAttribute('aria-label')).to.equal('Paginación');
     await expect(nameOf(control(el, 'Página 4'))).to.equal('Página 4');
@@ -1335,8 +1339,8 @@ describe('gs-pagination (API coverage)', () => {
 
     // A right-to-left translation's summary keeps its own order on any page.
     registerTranslation({ $code: 'ar', $name: 'العربية', pageOf: (p, t) => `الصفحة ${p} من ${t}` });
-    const ar = await fixture<GsPagination>(
-      html`<gs-pagination lang="ar" page="3" total-pages="20"></gs-pagination>`,
+    const ar = await fixture<StaPagination>(
+      html`<sta-pagination lang="ar" page="3" total-pages="20"></sta-pagination>`,
     );
     await expect(part(ar, 'summary')!.getAttribute('dir')).to.equal('rtl');
   });
@@ -1344,20 +1348,20 @@ describe('gs-pagination (API coverage)', () => {
   it('passes axe after a user change, with focus on the current page, and with the status filled', async () => {
     // Motion at 0s: axe measures a color mid-fade otherwise (CLAUDE.md section 5, All (testing)).
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div style="--gs-pagination-motion-duration: 0s">
-        <gs-pagination page="19" total-pages="20"></gs-pagination>
-        <gs-pagination
+      html`<div style="--sta-pagination-motion-duration: 0s">
+        <sta-pagination page="19" total-pages="20"></sta-pagination>
+        <sta-pagination
           label="Siblings"
           sibling-count="2"
           boundary-count="2"
           page="12"
           total-pages="40"
-        ></gs-pagination>
-        <gs-pagination label="Two" page="1" total-pages="2"></gs-pagination>
-        <gs-pagination label="Large" page="1500" total-pages="3000"></gs-pagination>
+        ></sta-pagination>
+        <sta-pagination label="Two" page="1" total-pages="2"></sta-pagination>
+        <sta-pagination label="Large" page="1500" total-pages="3000"></sta-pagination>
       </div>`,
     );
-    const el = wrapper.querySelector('gs-pagination')!;
+    const el = wrapper.querySelector('sta-pagination')!;
     control(el, 'Next page')!.focus();
     await sendKeys({ press: 'Enter' });
     await frames();

@@ -24,7 +24,7 @@ const { types, components, total } = Astro.props;
       {
         types.map((t) => (
           <li>
-            <gs-icon name={t.icon} />
+            <sta-icon name={t.icon} />
             {t.label}
           </li>
         ))
@@ -34,7 +34,7 @@ const { types, components, total } = Astro.props;
 
   <div class="docs-cl-filters" data-cl-filters hidden>
     <fieldset class="docs-cl-segmented">
-      <legend class="gs-visually-hidden">Change type</legend>
+      <legend class="sta-visually-hidden">Change type</legend>
       <label>
         <input type="radio" name="docs-cl-type" value="" checked />
         <span>All <span class="docs-cl-segmented__count">{total}</span></span>
@@ -50,11 +50,11 @@ const { types, components, total } = Astro.props;
         ))
       }
     </fieldset>
-    <gs-select class="docs-cl-component" label="Component" data-cl-component>
-      <gs-option value="">Any</gs-option>
-      {components.map((c) => <gs-option value={c.name}>{c.title}</gs-option>)}
-    </gs-select>
-    <p class="gs-visually-hidden" role="status" data-cl-status></p>
+    <sta-select class="docs-cl-component" label="Component" data-cl-component>
+      <sta-option value="">Any</sta-option>
+      {components.map((c) => <sta-option value={c.name}>{c.title}</sta-option>)}
+    </sta-select>
+    <p class="sta-visually-hidden" role="status" data-cl-status></p>
   </div>
   <p class="docs-cl-empty" data-cl-empty hidden>No change matches these filters.</p>
 </div>
@@ -153,7 +153,7 @@ const { types, components, total } = Astro.props;
       if (radio) radio.checked = true;
     }
     if (wantedType || wantedComponent) {
-      customElements.whenDefined('gs-select').then(async () => {
+      customElements.whenDefined('sta-select').then(async () => {
         if (wantedComponent && select.querySelector(`[value="${CSS.escape(wantedComponent)}"]`)) {
           select.value = wantedComponent;
           await (select as HTMLElement & { updateComplete?: Promise<unknown> }).updateComplete;

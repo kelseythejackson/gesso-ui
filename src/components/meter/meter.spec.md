@@ -1,4 +1,4 @@
-# `gs-meter` specification
+# `sta-meter` specification
 
 **Status:** Stage 8 done (docs page with seven runnable examples; on the docs site; two layout fixes); Stage 9 next
 **Approval:** Kelsey Jackson, 2026-11-29, in chat ("Approve as drafted"): all nine Reviewer
@@ -28,7 +28,7 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 
 `<meter>` doesn't render consistently and can't be themed with tokens: each engine draws it
 differently, and styling it needs engine-specific pseudo-elements (`::-webkit-meter-*`,
-`::-moz-meter-bar`) with `appearance: none`. Gesso's meter keeps a native `<meter>` for the
+`::-moz-meter-bar`) with `appearance: none`. Staple's meter keeps a native `<meter>` for the
 semantics (decision B) and draws its own bar from tokens, with a visible label and an optional
 value text, consistently in every engine and in forced colors.
 
@@ -56,7 +56,7 @@ value text, consistently in every engine and in forced colors.
 | Decision                                                             | Reason                                                                                                              | Source             |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | A native `<meter>` for semantics, visually hidden; a drawn bar shown | Decision B. Native semantics (MDN's advice) with consistent, themeable visuals                                      | MDN; CLAUDE.md 3.2 |
-| The value's region (good, fair, poor) is shown by color **and** text | Decision E. Native meters show it by color only; Gesso's value text carries it too, so color isn't the only cue     | WCAG 1.4.1         |
+| The value's region (good, fair, poor) is shown by color **and** text | Decision E. Native meters show it by color only; Staple's value text carries it too, so color isn't the only cue    | WCAG 1.4.1         |
 | No live announcements when the value changes                         | Decision G. A meter that updates often would talk over the user; authors announce changes that matter with an Alert | APG example        |
 
 ## Roles, states, and properties
@@ -134,17 +134,17 @@ No methods, no events. Read-only: none (the value is set by the author).
 
 ### Tokens
 
-| Component token           | Semantic fallback           | Used for                          |
-| ------------------------- | --------------------------- | --------------------------------- |
-| `--gs-meter-track-bg`     | `--gs-color-surface-hover`  | Track                             |
-| `--gs-meter-track-border` | `--gs-color-border`         | Track edge (3:1 against the page) |
-| `--gs-meter-fill`         | `--gs-color-text`           | Fill when no region applies       |
-| `--gs-meter-fill-good`    | `--gs-color-success-border` | Fill in the optimum region        |
-| `--gs-meter-fill-fair`    | `--gs-color-warning-border` | Fill in the suboptimum region     |
-| `--gs-meter-fill-poor`    | `--gs-color-danger-border`  | Fill in the even-less-good region |
-| `--gs-meter-block-size`   | `--gs-space-2`              | Bar thickness                     |
-| `--gs-meter-radius`       | `--gs-radius-full`          | Bar corners                       |
-| `--gs-meter-gap`          | `--gs-space-1`              | Label to bar, bar to value text   |
+| Component token            | Semantic fallback            | Used for                          |
+| -------------------------- | ---------------------------- | --------------------------------- |
+| `--sta-meter-track-bg`     | `--sta-color-surface-hover`  | Track                             |
+| `--sta-meter-track-border` | `--sta-color-border`         | Track edge (3:1 against the page) |
+| `--sta-meter-fill`         | `--sta-color-text`           | Fill when no region applies       |
+| `--sta-meter-fill-good`    | `--sta-color-success-border` | Fill in the optimum region        |
+| `--sta-meter-fill-fair`    | `--sta-color-warning-border` | Fill in the suboptimum region     |
+| `--sta-meter-fill-poor`    | `--sta-color-danger-border`  | Fill in the even-less-good region |
+| `--sta-meter-block-size`   | `--sta-space-2`              | Bar thickness                     |
+| `--sta-meter-radius`       | `--sta-radius-full`          | Bar corners                       |
+| `--sta-meter-gap`          | `--sta-space-1`              | Label to bar, bar to value text   |
 
 - The fill uses the tone tokens from Alert, at 3:1 against the track (non-text contrast).
 - **Forced colors:** a `CanvasText` track border and fill.
@@ -158,7 +158,7 @@ No methods, no events. Read-only: none (the value is set by the author).
 ## Stage 3 results (2026-11-29)
 
 - **Files:** `meter.ts`, `meter.styles.ts` (host display and `[hidden]`), and `meter.test.ts`.
-- **Exports:** `src/index.ts` exports `GsMeter`; `package.json` has a `./meter` export.
+- **Exports:** `src/index.ts` exports `StaMeter`; `package.json` has a `./meter` export.
 - **Class:** `value` (0), `min` (0), `max` (1), `low`, `high`, `optimum`, `label`, and
   `valueText` (attribute `value-text`); numbers converted from attributes; none reflect. An empty
   render; JSDoc stubs list the slot and five parts.
@@ -223,7 +223,7 @@ tests the focus rules.
 ## Stage 6 results (2026-11-29)
 
 **Regions (decision E):** a read-only `region` getter (`'none' | 'good' | 'fair' | 'poor'`,
-type `GsMeterRegion`) follows the HTML meter rules: `low` and `high` clamped into the range,
+type `StaMeterRegion`) follows the HTML meter rules: `low` and `high` clamped into the range,
 `optimum` defaulting to the middle; the region holding `optimum` is good, the next fair, the far
 one poor; with `optimum` between `low` and `high`, either end is fair. With none of `low`,
 `high`, or `optimum`, the region is `none` and the fill is neutral, where a native meter would
@@ -236,7 +236,7 @@ draw it as good. The fill's part names add `fill-good`, `fill-fair`, or `fill-po
 
 - A grid: the label on its own row; the track and the value text side by side below it.
 - **Track:** the surface-hover background, a border in the border color (3:1 against the page),
-  full radius, `--gs-meter-block-size` thick.
+  full radius, `--sta-meter-block-size` thick.
 - **Fill:** the text color with no region; Alert's tone border tokens for good, fair, and poor.
   Its inline size eases with the motion tokens.
 - **Forced colors:** the track edge and the fill in `CanvasText`; the fill opts out of the
@@ -303,12 +303,12 @@ All pass three times in Chromium, Firefox, and WebKit.
    text's column is now `fit-content(40%)`, so it wraps instead.
 2. **A meter in a shrink-to-fit container collapsed to its label's width:** a drawn bar has no
    width of its own (a native `<meter>` has one built in). The track now has a minimum width,
-   `--gs-meter-min-inline-size`, falling back to a new semantic `--gs-size-meter`
-   (`--gs-scale-size-160`, 10rem, also new). Tests: a long value text keeps the bar at 55% or
-   more of the width; in a flex row, the bar is at least `--gs-size-meter` wide.
+   `--sta-meter-min-inline-size`, falling back to a new semantic `--sta-size-meter`
+   (`--sta-scale-size-160`, 10rem, also new). Tests: a long value text keeps the bar at 55% or
+   more of the width; in a flex row, the bar is at least `--sta-size-meter` wide.
 
 **Departures from the approved spec (for the reviewer):** decision H said no new semantic tokens;
-`--gs-size-meter` and the global `--gs-scale-size-160` were added for fix 2 (recorded in
+`--sta-size-meter` and the global `--sta-scale-size-160` were added for fix 2 (recorded in
 `docs/guides/theming.md`). `fit-content(40%)` is a layout proportion, not a theme value.
 
 **Checked in the browser pane:** every example renders with the expected value, range, region,
@@ -334,7 +334,7 @@ section 7). It runs the section 8 checklist early, to find gaps before the revie
 | Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | Tokens throughout, except the visually-hidden 1px box (Copy Button's technique) and the value column's `fit-content(40%)` (a layout proportion), both recorded. Eight parts documented. Forced colors, RTL, and reduced motion tested                       |
 | Works in plain HTML with no framework; form behavior tested                         | Partly      | Not a form control. The plain-HTML test page is run in Stage 9                                                                                                                                                                                              |
 | JSDoc complete; manifest regenerated; docs page has examples for all states         | Met         | Every public item described; the manifest regenerates byte for byte; seven examples cover no region, all three regions, value text, `label`, an update, RTL, and tokens                                                                                     |
-| No breaking change without a changelog entry                                        | Met         | `.changeset/meter.md` (minor), including the new `--gs-size-meter` token; `docs/guides/theming.md` lists it                                                                                                                                                 |
+| No breaking change without a changelog entry                                        | Met         | `.changeset/meter.md` (minor), including the new `--sta-size-meter` token; `docs/guides/theming.md` lists it                                                                                                                                                |
 | Section 5 updated with any new difficulty                                           | Met (fixed) | Applied 2026-11-29 after the diff was approved: the All (testing) row (CDP doesn't report `aria-valuetext`), a new All (visually hidden native controls) row, and a new Meter row                                                                           |
 
 **Also open for the reviewer to accept:** the departures from the approved spec: the naming
@@ -496,7 +496,7 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
     to put the region in `value-text` ("92% used, almost full").
   - Alternative: one fill color always; no regions.
 - **F. Defaults.**
-  - **Recommended:** mirror the native defaults (`min` 0, `max` 1), so `<gs-meter value="0.6">`
+  - **Recommended:** mirror the native defaults (`min` 0, `max` 1), so `<sta-meter value="0.6">`
     behaves like `<meter value="0.6">`; the docs show `max="100"` for percentages.
   - Alternative: `max` defaults to 100.
 - **G. Updates.**
@@ -507,4 +507,4 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
   - **Recommended:** the component tokens above, falling back to existing semantic tokens
     (including Alert's tone tokens); no new semantic tokens.
 - **I. Name and files.**
-  - **Recommended:** `gs-meter` in `src/components/meter/`; one element.
+  - **Recommended:** `sta-meter` in `src/components/meter/`; one element.

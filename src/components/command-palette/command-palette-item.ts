@@ -35,7 +35,7 @@ function setOptionRole(internals: ElementInternals): void {
  * @internal Package-internal hook: the palette tells each item whether it is the active item,
  * hidden by the filter, or disabled by its group. Not public API.
  */
-export const paletteItemState = Symbol('gesso.commandPaletteItemState');
+export const paletteItemState = Symbol('staple.commandPaletteItemState');
 
 /** What a palette tells its item (see `paletteItemState`). */
 export interface PaletteItemState {
@@ -59,7 +59,7 @@ function toggleState(internals: ElementInternals, name: string, on: boolean): vo
 }
 
 /**
- * One command in a `<gs-command-palette>` (command-palette.spec.md decision C). The item stays
+ * One command in a `<sta-command-palette>` (command-palette.spec.md decision C). The item stays
  * in the light DOM with the `option` role in its own `ElementInternals`, so it can hold an icon, a
  * description, and a shortcut hint; the palette's field points at the active item by element
  * reflection (`ariaActiveDescendantElement`).
@@ -78,7 +78,7 @@ function toggleState(internals: ElementInternals, name: string, on: boolean): vo
  * @slot description - Secondary text under the name; part of the item's accessible name, after the name.
  * @slot end - A visible shortcut hint, usually a `<kbd>`; the last part of the item's accessible name. Set `keyshortcuts` too, so assistive technology knows it is a shortcut.
  *
- * @attr {string} value - Identifies the command in `gs-select` and becomes the palette's `returnValue`. Without it, the name (whitespace collapsed) is the value.
+ * @attr {string} value - Identifies the command in `sta-select` and becomes the palette's `returnValue`. Without it, the name (whitespace collapsed) is the value.
  * @attr {string} keywords - Space-separated extra words the filter matches (aliases); never shown or announced.
  * @attr {string} keyshortcuts - The command's own shortcut in `aria-keyshortcuts` syntax (`Control+O`); exposed to assistive technology, not bound (decision K).
  * @attr {boolean} disabled - Shown, skipped by the arrow keys, never chosen. Reflects.
@@ -91,8 +91,8 @@ function toggleState(internals: ElementInternals, name: string, on: boolean): vo
  * @csspart description - Wraps the `description` slot.
  * @csspart end - Wraps the `end` slot.
  */
-@customElement('gs-command-palette-item')
-export class GsCommandPaletteItem extends LitElement {
+@customElement('sta-command-palette-item')
+export class StaCommandPaletteItem extends LitElement {
   static override styles = itemStyles;
 
   /** Space-separated extra words the filter matches; never shown or announced. */
@@ -200,6 +200,6 @@ export class GsCommandPaletteItem extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-command-palette-item': GsCommandPaletteItem;
+    'sta-command-palette-item': StaCommandPaletteItem;
   }
 }

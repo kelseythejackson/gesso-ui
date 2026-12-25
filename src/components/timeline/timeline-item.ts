@@ -9,23 +9,23 @@ import { itemStyles } from './timeline.styles.js';
 export const TIMELINE_ITEM_VARIANTS = ['info', 'success', 'warning', 'danger'] as const;
 
 /** `info`, `success`, `warning`, or `danger`; `undefined` (no attribute) is neutral. */
-export type GsTimelineItemVariant = (typeof TIMELINE_ITEM_VARIANTS)[number];
+export type StaTimelineItemVariant = (typeof TIMELINE_ITEM_VARIANTS)[number];
 
 /**
  * The `variant` converter: a missing attribute is the neutral default (`undefined`, so nothing is
  * reflected); an unknown value reads as neutral and warns once per page (CLAUDE.md section 6,
  * Variants). `variantConverter()` needs a named fallback value, and neutral has none (Tag's rule).
  */
-const variantAttribute: ComplexAttributeConverter<GsTimelineItemVariant | undefined> = {
-  fromAttribute(value: string | null): GsTimelineItemVariant | undefined {
+const variantAttribute: ComplexAttributeConverter<StaTimelineItemVariant | undefined> = {
+  fromAttribute(value: string | null): StaTimelineItemVariant | undefined {
     if (value === null) return undefined;
     if ((TIMELINE_ITEM_VARIANTS as readonly string[]).includes(value)) {
-      return value as GsTimelineItemVariant;
+      return value as StaTimelineItemVariant;
     }
-    warnUnknownVariant('gs-timeline-item', value, TIMELINE_ITEM_VARIANTS, 'neutral');
+    warnUnknownVariant('sta-timeline-item', value, TIMELINE_ITEM_VARIANTS, 'neutral');
     return undefined;
   },
-  toAttribute(value: GsTimelineItemVariant | undefined): string | null {
+  toAttribute(value: StaTimelineItemVariant | undefined): string | null {
     return value ?? null;
   },
 };
@@ -61,13 +61,13 @@ const STANDALONE: TimelineItemState = {
 
 /**
  * @internal
- * Package-internal hook (not public API) for `<gs-timeline>`, as Tree view's `treeItemState`: the
+ * Package-internal hook (not public API) for `<sta-timeline>`, as Tree view's `treeItemState`: the
  * timeline tells each item its position and side, and the item sets its own custom states.
  */
-export const timelineItemState = Symbol('gesso.timelineItemState');
+export const timelineItemState = Symbol('staple.timelineItemState');
 
 /**
- * One event in a `<gs-timeline>`: a marker on the axis, an optional status word, and the author's
+ * One event in a `<sta-timeline>`: a marker on the axis, an optional status word, and the author's
  * content, with optional content across the axis (usually its date). The marker and connector are
  * decorative; the status text carries the item's meaning, so a tone is never shown by color alone.
  *
@@ -75,7 +75,7 @@ export const timelineItemState = Symbol('gesso.timelineItemState');
  *
  * @slot - The event: a heading, a `<time>`, text, links.
  * @slot opposite - Content across the axis from the event, usually its `<time>`.
- * @slot marker - An icon (a `<gs-icon>`, an `<svg>`) drawn in a larger marker. Decorative: never read.
+ * @slot marker - An icon (a `<sta-icon>`, an `<svg>`) drawn in a larger marker. Decorative: never read.
  * @slot status - Status markup, when plain text isn't enough. Wins over the `status` attribute.
  *
  * @attr {'info' | 'success' | 'warning' | 'danger'} variant - Tone of the marker and the status text, appearance only. No attribute is neutral. An unknown value reads as neutral and logs one warning per page. Reflects.
@@ -94,8 +94,8 @@ export const timelineItemState = Symbol('gesso.timelineItemState');
  * @cssstate last - The last item in its timeline; it draws no connector.
  * @cssstate opposite-side - Drawn on the other side of the axis, in an `alternate` timeline.
  */
-@customElement('gs-timeline-item')
-export class GsTimelineItem extends LitElement {
+@customElement('sta-timeline-item')
+export class StaTimelineItem extends LitElement {
   static override styles = itemStyles;
 
   private readonly internals = this.attachInternals();
@@ -105,7 +105,7 @@ export class GsTimelineItem extends LitElement {
    * `undefined` (no attribute) is neutral. Appearance only; meaning goes in `status`.
    */
   @property({ reflect: true, converter: variantAttribute })
-  variant: GsTimelineItemVariant | undefined;
+  variant: StaTimelineItemVariant | undefined;
 
   /** Status text, read before the content. The `status` slot wins when both are set. */
   @property() status: string | undefined;
@@ -200,6 +200,6 @@ export class GsTimelineItem extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-timeline-item': GsTimelineItem;
+    'sta-timeline-item': StaTimelineItem;
   }
 }

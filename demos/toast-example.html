@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -55,7 +55,7 @@
         its own region; close every toast (or reload) before the next scenario, so F8 goes to the
         example you're testing.
       </p>
-      <p class="gs-cluster gs-gap--2">
+      <p class="sta-cluster sta-gap--2">
         <label
           >Theme
           <select id="stage9-theme">
@@ -69,17 +69,17 @@
         document
           .querySelector('#stage9-theme')
           .addEventListener('change', (e) =>
-            document.documentElement.setAttribute('data-gs-theme', e.target.value),
+            document.documentElement.setAttribute('data-sta-theme', e.target.value),
           );
         document.querySelector('#stage9-clear').addEventListener('click', () => {
-          for (const toast of document.querySelectorAll('gs-toast')) toast.hide();
+          for (const toast of document.querySelectorAll('sta-toast')) toast.hide();
         });
       </script>
       <p><input aria-label="Start here" /></p>
       <section class="stage9-example" aria-labelledby="ex-default">
         <h2 class="stage9-label" id="ex-default">Example: default</h2>
-        <gs-button id="save-draft">Save draft</gs-button>
-        <gs-toast-region id="draft-toasts"></gs-toast-region>
+        <sta-button id="save-draft">Save draft</sta-button>
+        <sta-toast-region id="draft-toasts"></sta-toast-region>
         <script>
           document.querySelector('#save-draft').addEventListener('click', () => {
             document.querySelector('#draft-toasts').toast('Draft saved.');
@@ -88,14 +88,14 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-tones">
         <h2 class="stage9-label" id="ex-tones">Example: tones</h2>
-        <div class="gs-cluster gs-gap--2">
-          <gs-button data-tone="">Neutral</gs-button>
-          <gs-button data-tone="info">Info</gs-button>
-          <gs-button data-tone="success">Success</gs-button>
-          <gs-button data-tone="warning">Warning</gs-button>
-          <gs-button data-tone="danger">Danger</gs-button>
+        <div class="sta-cluster sta-gap--2">
+          <sta-button data-tone="">Neutral</sta-button>
+          <sta-button data-tone="info">Info</sta-button>
+          <sta-button data-tone="success">Success</sta-button>
+          <sta-button data-tone="warning">Warning</sta-button>
+          <sta-button data-tone="danger">Danger</sta-button>
         </div>
-        <gs-toast-region id="tone-toasts" max="5"></gs-toast-region>
+        <sta-toast-region id="tone-toasts" max="5"></sta-toast-region>
         <script>
           {
             const region = document.querySelector('#tone-toasts');
@@ -117,14 +117,14 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-actions">
         <h2 class="stage9-label" id="ex-actions">Example: actions</h2>
-        <gs-button id="archive">Archive message</gs-button>
-        <gs-toast-region id="undo-toasts"></gs-toast-region>
+        <sta-button id="archive">Archive message</sta-button>
+        <sta-toast-region id="undo-toasts"></sta-toast-region>
         <script>
           document.querySelector('#archive').addEventListener('click', () => {
-            const toast = document.createElement('gs-toast');
+            const toast = document.createElement('sta-toast');
             toast.innerHTML =
-              'Message archived.<gs-button slot="actions" size="s">Undo</gs-button>';
-            toast.querySelector('gs-button').addEventListener('click', async () => {
+              'Message archived.<sta-button slot="actions" size="s">Undo</sta-button>';
+            toast.querySelector('sta-button').addEventListener('click', async () => {
               // hide() moves focus on first (to the next toast, else back where it came from).
               toast.hide();
               await toast.updateComplete;
@@ -132,7 +132,7 @@
               document.querySelector('#undo-toasts').toast('Message restored.');
             });
             // A toast you append stays on the page after it closes: remove it yourself.
-            toast.addEventListener('gs-close', () => toast.remove());
+            toast.addEventListener('sta-close', () => toast.remove());
             document.querySelector('#undo-toasts').append(toast);
             toast.show();
           });
@@ -140,8 +140,8 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-assertive">
         <h2 class="stage9-label" id="ex-assertive">Example: assertive</h2>
-        <gs-button id="sync">Sync now</gs-button>
-        <gs-toast-region id="sync-toasts"></gs-toast-region>
+        <sta-button id="sync">Sync now</sta-button>
+        <sta-toast-region id="sync-toasts"></sta-toast-region>
         <script>
           document.querySelector('#sync').addEventListener('click', () => {
             document.querySelector('#sync-toasts').toast("Couldn't sync. Check your connection.", {
@@ -153,7 +153,7 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-placement">
         <h2 class="stage9-label" id="ex-placement">Example: placement</h2>
-        <div class="gs-cluster gs-gap--2">
+        <div class="sta-cluster sta-gap--2">
           <label for="where">Placement</label>
           <select id="where">
             <option>top-start</option>
@@ -163,9 +163,9 @@
             <option>bottom-center</option>
             <option selected>bottom-end</option>
           </select>
-          <gs-button id="show-placed">Show a toast</gs-button>
+          <sta-button id="show-placed">Show a toast</sta-button>
         </div>
-        <gs-toast-region id="placed-toasts"></gs-toast-region>
+        <sta-toast-region id="placed-toasts"></sta-toast-region>
         <script>
           {
             const region = document.querySelector('#placed-toasts');
@@ -180,11 +180,11 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-timing">
         <h2 class="stage9-label" id="ex-timing">Example: timing</h2>
-        <div class="gs-cluster gs-gap--2">
-          <gs-button id="many">Show five toasts</gs-button>
-          <gs-button id="stays">Show one that stays</gs-button>
+        <div class="sta-cluster sta-gap--2">
+          <sta-button id="many">Show five toasts</sta-button>
+          <sta-button id="stays">Show one that stays</sta-button>
         </div>
-        <gs-toast-region id="timed-toasts" max="2"></gs-toast-region>
+        <sta-toast-region id="timed-toasts" max="2"></sta-toast-region>
         <script>
           {
             const region = document.querySelector('#timed-toasts');
@@ -202,12 +202,12 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-dialog">
         <h2 class="stage9-label" id="ex-dialog">Example: dialog</h2>
-        <gs-button id="open-settings">Open settings</gs-button>
-        <gs-dialog id="settings" label="Settings">
+        <sta-button id="open-settings">Open settings</sta-button>
+        <sta-dialog id="settings" label="Settings">
           <p>Changes are saved as you make them.</p>
-          <gs-button id="save-setting">Save a setting</gs-button>
-        </gs-dialog>
-        <gs-toast-region id="dialog-toasts"></gs-toast-region>
+          <sta-button id="save-setting">Save a setting</sta-button>
+        </sta-dialog>
+        <sta-toast-region id="dialog-toasts"></sta-toast-region>
         <script>
           document.querySelector('#open-settings').addEventListener('click', () => {
             document.querySelector('#settings').show();
@@ -221,13 +221,13 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-events">
         <h2 class="stage9-label" id="ex-events">Example: events</h2>
-        <gs-button id="show-logged">Show a toast</gs-button>
+        <sta-button id="show-logged">Show a toast</sta-button>
         <p id="close-log">No toast closed yet.</p>
-        <gs-toast-region id="logged-toasts"></gs-toast-region>
+        <sta-toast-region id="logged-toasts"></sta-toast-region>
         <script>
           {
             const region = document.querySelector('#logged-toasts');
-            region.addEventListener('gs-close', (event) => {
+            region.addEventListener('sta-close', (event) => {
               document.querySelector('#close-log').textContent =
                 `Closed by: ${event.detail.cause}.`;
             });
@@ -239,9 +239,9 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-words">
         <h2 class="stage9-label" id="ex-words">Example: words</h2>
-        <gs-button id="show-worded">Show a toast</gs-button>
-        <gs-toast-region id="worded-toasts" label="Order updates (F9)" hotkey="F9">
-        </gs-toast-region>
+        <sta-button id="show-worded">Show a toast</sta-button>
+        <sta-toast-region id="worded-toasts" label="Order updates (F9)" hotkey="F9">
+        </sta-toast-region>
         <script>
           document.querySelector('#show-worded').addEventListener('click', () => {
             const toast = document.querySelector('#worded-toasts').toast('Order 1042 has shipped.');
@@ -252,8 +252,8 @@
       <section class="stage9-example" aria-labelledby="ex-rtl">
         <h2 class="stage9-label" id="ex-rtl">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <gs-button id="show-rtl">إظهار إشعار</gs-button>
-          <gs-toast-region id="rtl-toasts" placement="bottom-start"></gs-toast-region>
+          <sta-button id="show-rtl">إظهار إشعار</sta-button>
+          <sta-toast-region id="rtl-toasts" placement="bottom-start"></sta-toast-region>
         </div>
         <script>
           document.querySelector('#show-rtl').addEventListener('click', () => {
@@ -265,19 +265,19 @@
         <h2 class="stage9-label" id="ex-theming-tokens">Example: theming-tokens</h2>
         <style>
           .compact-toasts {
-            --gs-toast-inline-size: 20rem;
-            --gs-toast-padding: var(--gs-space-3);
-            --gs-toast-region-gap: var(--gs-space-1);
-            --gs-toast-radius: var(--gs-radius-box);
+            --sta-toast-inline-size: 20rem;
+            --sta-toast-padding: var(--sta-space-3);
+            --sta-toast-region-gap: var(--sta-space-1);
+            --sta-toast-radius: var(--sta-radius-box);
           }
           .brand-toast {
-            --gs-toast-bg: var(--gs-color-action-bg);
-            --gs-toast-fg: var(--gs-color-action-fg);
-            --gs-toast-border-color: var(--gs-color-action-bg);
+            --sta-toast-bg: var(--sta-color-action-bg);
+            --sta-toast-fg: var(--sta-color-action-fg);
+            --sta-toast-border-color: var(--sta-color-action-bg);
           }
         </style>
-        <gs-button id="show-themed">Show themed toasts</gs-button>
-        <gs-toast-region id="themed-toasts" class="compact-toasts"></gs-toast-region>
+        <sta-button id="show-themed">Show themed toasts</sta-button>
+        <sta-toast-region id="themed-toasts" class="compact-toasts"></sta-toast-region>
         <script>
           document.querySelector('#show-themed').addEventListener('click', () => {
             const region = document.querySelector('#themed-toasts');
@@ -288,8 +288,8 @@
       </section>
       <section class="stage9-example" aria-labelledby="ex-twice">
         <h2 class="stage9-label" id="ex-twice">Extra: the same message twice</h2>
-        <gs-button id="copy-twice">Copy link</gs-button>
-        <gs-toast-region id="twice-toasts"></gs-toast-region>
+        <sta-button id="copy-twice">Copy link</sta-button>
+        <sta-toast-region id="twice-toasts"></sta-toast-region>
         <script>
           document.querySelector('#copy-twice').addEventListener('click', () => {
             document.querySelector('#twice-toasts').toast('Link copied.');
@@ -304,7 +304,7 @@
           <button type="button" id="native-save">Save profile</button>
           <button type="button" id="native-close">Close</button>
         </dialog>
-        <gs-toast-region id="native-toasts"></gs-toast-region>
+        <sta-toast-region id="native-toasts"></sta-toast-region>
         <script>
           {
             const dialog = document.querySelector('#native-dialog');
@@ -326,16 +326,16 @@
           At 320px wide (or on a phone), scroll so the field sits at the bottom of the screen, focus
           it, then press the button with the keyboard (Tab back, Enter) or tap it.
         </p>
-        <gs-button id="phone-show">Show a toast with Undo</gs-button>
+        <sta-button id="phone-show">Show a toast with Undo</sta-button>
         <p>
           <label>Message <input id="phone-field" /></label>
         </p>
-        <gs-toast-region id="phone-toasts" placement="bottom-center"></gs-toast-region>
+        <sta-toast-region id="phone-toasts" placement="bottom-center"></sta-toast-region>
         <script>
           document.querySelector('#phone-show').addEventListener('click', () => {
-            const toast = document.createElement('gs-toast');
+            const toast = document.createElement('sta-toast');
             toast.innerHTML = 'Message sent.<button slot="actions" type="button">Undo</button>';
-            toast.addEventListener('gs-close', () => toast.remove());
+            toast.addEventListener('sta-close', () => toast.remove());
             document.querySelector('#phone-toasts').append(toast);
             toast.show();
             document.querySelector('#phone-field').focus();
@@ -348,9 +348,9 @@
           This region's toast is open in the markup, so it shows as the page loads. It closes after
           6 seconds unless the pointer or focus is on it.
         </p>
-        <gs-toast-region id="load-toasts" placement="top-end">
-          <gs-toast open variant="info">Welcome back. You have 2 unread messages.</gs-toast>
-        </gs-toast-region>
+        <sta-toast-region id="load-toasts" placement="top-end">
+          <sta-toast open variant="info">Welcome back. You have 2 unread messages.</sta-toast>
+        </sta-toast-region>
       </section>
       <section class="stage9-example" aria-labelledby="ex-baseline">
         <h2 class="stage9-label" id="ex-baseline">Baseline: a native status region</h2>

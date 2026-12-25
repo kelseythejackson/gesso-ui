@@ -5,9 +5,9 @@ Status: proposal, 2026-12-08. Phases 1, 2, and 3 were built on request on 2026-1
 a recommendation would change a rule in CLAUDE.md, it says so; CLAUDE.md wins until it is
 amended.
 
-## 0. Where Gesso is today
+## 0. Where Staple is today
 
-Gesso already has most of an information architecture. This plan fills the gaps; it does not
+Staple already has most of an information architecture. This plan fills the gaps; it does not
 start over.
 
 | Piece         | Today                                                                                                                                              | Gap                                                                                           |
@@ -32,12 +32,12 @@ user something), not by atomic level or domain.
 
 - **Why not atomic (atoms, molecules, organisms)?** The levels describe how a component is built,
   not what someone is looking for. Nobody searches for "molecules", and the line moves: Copy
-  Button is a Button plus a live region, Command Palette is a Combobox inside a Dialog. Gesso's
+  Button is a Button plus a live region, Command Palette is a Combobox inside a Dialog. Staple's
   composition is already recorded in specs; it shouldn't also be the navigation.
 - **Why not domain (commerce, admin)?** Non-goal in CLAUDE.md section 1: no product-specific
   components.
 - **Why job-based?** It matches how APG itself is organized and how developers arrive ("I need a
-  dropdown", "I need to show an error"). Gesso's current groups are already this; they need one
+  dropdown", "I need to show an error"). Staple's current groups are already this; they need one
   split and a few moves.
 
 Each component has exactly **one** group (one place in the sidebar) and any number of **facets**
@@ -77,11 +77,11 @@ CLAUDE.md section 2 is right and stays. Three changes, two of which need a CLAUD
 (marked ⚑).
 
 ```
-gesso-ui/
+staple-ui/
   src/
     components/<name>/
       <name>.ts               # class, registration, JSDoc (now with @status / @since)
-      <sub-element>.ts        # gs-<parent>-<child>, or a shared name per section 2's exceptions
+      <sub-element>.ts        # sta-<parent>-<child>, or a shared name per section 2's exceptions
       <name>.styles.ts
       <name>.test.ts
       <name>.spec.md          # stages 1–2, plus Stage 9 results (source of keys and semantics)
@@ -124,17 +124,17 @@ both.
 
 ### 3a. In JSDoc → `custom-elements.json` (existing, plus three tags)
 
-| Field                   | Tag                                      | Example                                           | Notes                                                                                                                              |
-| ----------------------- | ---------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Attributes / properties | `@attr`, `@prop`, typed fields           | `@attr {boolean} open`                            | existing                                                                                                                           |
-| Events                  | `@fires {Type} name - …`                 | `@fires {CustomEvent<GsOpenEventDetail>} gs-open` | existing                                                                                                                           |
-| Slots                   | `@slot name - …`                         | `@slot hint - …`                                  | existing                                                                                                                           |
-| CSS parts               | `@csspart name - …`                      | `@csspart base`                                   | existing; public API                                                                                                               |
-| CSS custom properties   | `@cssprop --gs-… - …`                    |                                                   | existing                                                                                                                           |
-| Methods                 | JSDoc on public methods                  | `show()`, `hide()`, `toggle()`                    | existing                                                                                                                           |
-| **Status**              | `@status stable \| beta \| experimental` | `@status beta`                                    | new; custom tag, an analyzer plugin copies it to the declaration                                                                   |
-| **Version added**       | `@since 0.4.0`                           | on the class, and on members added later          | new; the manifest keeps it per member                                                                                              |
-| **Deprecation**         | `@deprecated Use <gs-x> instead.`        | on a class or a member                            | the manifest schema has a `deprecated` field; the analyzer reads the tag. Flows to framework typings, so editors strike it through |
+| Field                   | Tag                                      | Example                                             | Notes                                                                                                                              |
+| ----------------------- | ---------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Attributes / properties | `@attr`, `@prop`, typed fields           | `@attr {boolean} open`                              | existing                                                                                                                           |
+| Events                  | `@fires {Type} name - …`                 | `@fires {CustomEvent<StaOpenEventDetail>} sta-open` | existing                                                                                                                           |
+| Slots                   | `@slot name - …`                         | `@slot hint - …`                                    | existing                                                                                                                           |
+| CSS parts               | `@csspart name - …`                      | `@csspart base`                                     | existing; public API                                                                                                               |
+| CSS custom properties   | `@cssprop --sta-… - …`                   |                                                     | existing                                                                                                                           |
+| Methods                 | JSDoc on public methods                  | `show()`, `hide()`, `toggle()`                      | existing                                                                                                                           |
+| **Status**              | `@status stable \| beta \| experimental` | `@status beta`                                      | new; custom tag, an analyzer plugin copies it to the declaration                                                                   |
+| **Version added**       | `@since 0.4.0`                           | on the class, and on members added later            | new; the manifest keeps it per member                                                                                              |
+| **Deprecation**         | `@deprecated Use <sta-x> instead.`       | on a class or a member                              | the manifest schema has a `deprecated` field; the analyzer reads the tag. Flows to framework typings, so editors strike it through |
 
 `@status` and `@since` on members let the API table show "added in 0.4" next to an attribute.
 
@@ -144,7 +144,7 @@ both.
 | ---------------- | -------------------------------------------------------------------- | ---------------------- | -------------------------- | ------------------------------------------------------- |
 | `name`           | string                                                               | yes                    | `'select'`                 | folder name; existing                                   |
 | `title`          | string                                                               | yes                    | `'Select'`                 | existing                                                |
-| `tag`            | string                                                               | when not `gs-<name>`   | `'gs-tree'`                | existing                                                |
+| `tag`            | string                                                               | when not `sta-<name>`  | `'sta-tree'`               | existing                                                |
 | `group`          | one of the groups in section 1                                       | yes                    | `'Form controls'`          | existing                                                |
 | `subgroup`       | string                                                               | no                     | `'Choice'`                 | new; sidebar sub-heading                                |
 | `summary`        | string, one sentence                                                 | yes                    |                            | existing                                                |
@@ -227,7 +227,7 @@ above are where developers pick wrong, and each spec already records why the com
 | ------------- | --------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------- |
 | `composes`    | uses the other component inside it            | Copy Button → Button; Accordion → Disclosure                                      | "Built from" (and "Used by" on the other page) |
 | `extends`     | shares a base class or internal contract      | Drawer, Alert Dialog, Command Palette → Dialog                                    | "Built from"                                   |
-| `contains`    | its sub-elements, including shared ones       | Select → `gs-option`; Listbox → `gs-option-group`                                 | "Parts" with links to each API section         |
+| `contains`    | its sub-elements, including shared ones       | Select → `sta-option`; Listbox → `sta-option-group`                               | "Parts" with links to each API section         |
 | `alternative` | does a similar job; `when` says how to choose | Select ↔ Combobox: "Combobox when people type to filter or enter their own value" | "Consider instead"                             |
 | `pairs-with`  | commonly used together                        | Toolbar ↔ Menu Button; Form controls ↔ Tooltip                                    | "Works well with"                              |
 | `replaced-by` | deprecation target                            | (none yet)                                                                        | a deprecation notice at the top                |
@@ -262,24 +262,24 @@ symmetric alternatives).
 
 Most misses come from other libraries' names. Seed list:
 
-| Search term                  | Gesso component                         |
-| ---------------------------- | --------------------------------------- |
-| dropdown                     | Select, Menu Button                     |
-| autocomplete, typeahead      | Combobox                                |
-| modal                        | Dialog                                  |
-| sheet, side panel, offcanvas | Drawer                                  |
-| snackbar, notification       | Toast                                   |
-| toggle                       | Switch                                  |
-| chip, pill                   | Tag                                     |
-| spinner, loader              | Progress                                |
-| collapse, expander           | Disclosure                              |
-| range                        | Slider                                  |
-| number input, stepper        | Spinbutton (and Steps, once built)      |
-| splitter, resizable panes    | Window Splitter                         |
-| before/after, image compare  | Comparison                              |
-| context menu                 | Menu Button (later Menubar's `gs-menu`) |
-| dropzone                     | File Upload                             |
-| tree                         | Tree view                               |
+| Search term                  | Staple component                         |
+| ---------------------------- | ---------------------------------------- |
+| dropdown                     | Select, Menu Button                      |
+| autocomplete, typeahead      | Combobox                                 |
+| modal                        | Dialog                                   |
+| sheet, side panel, offcanvas | Drawer                                   |
+| snackbar, notification       | Toast                                    |
+| toggle                       | Switch                                   |
+| chip, pill                   | Tag                                      |
+| spinner, loader              | Progress                                 |
+| collapse, expander           | Disclosure                               |
+| range                        | Slider                                   |
+| number input, stepper        | Spinbutton (and Steps, once built)       |
+| splitter, resizable panes    | Window Splitter                          |
+| before/after, image compare  | Comparison                               |
+| context menu                 | Menu Button (later Menubar's `sta-menu`) |
+| dropzone                     | File Upload                              |
+| tree                         | Tree view                                |
 
 Rendered as visible "Also called" text, Pagefind indexes them with no configuration.
 
@@ -323,7 +323,7 @@ Built as above, with these differences:
 - **`planned` stays a separate list.** Folding it into `components` would have changed six
   consumers that assume every entry is built; the list's comment now names its status instead.
 - **`contains` was left out.** Sub-elements already have their own API sections; shared ones
-  (`gs-option`) are covered by the alternatives between Select, Listbox, and Combobox.
+  (`sta-option`) are covered by the alternatives between Select, Listbox, and Combobox.
 - **`alternative` texts start with the other component's title** ("Combobox when people type…"),
   which the sync checks and turns into the link, so each line reads as one sentence.
 - **File Upload has no relation.** No other component does its job or is built from it; the
@@ -364,10 +364,10 @@ Built as above, with these differences:
   then reverted. The sync fails when a class's `@deprecated` and its `status: 'deprecated'` in
   `components.mjs` disagree, and API tables lead deprecated rows with "Deprecated.".
 - **No `[name]` prefix in changeset summaries.** A change belongs to every component whose
-  element it names (`<gs-accordion>`, or `gs-option` for Select), read in
+  element it names (`<sta-accordion>`, or `sta-option` for Select), read in
   `site/scripts/changelog.mjs`, so the 51 existing changesets work without edits. The rule is in
   `.changeset/README.md`. A passing mention files a change under that component too, which is
-  why History is headed "Changes that name `<gs-x>`".
+  why History is headed "Changes that name `<sta-x>`".
 - **Ten components had no changeset** (Avatar, Badge, Command Palette, Drawer, File Upload, Icon,
   Pagination, Popover, Tag, Toast); one each was added from their docs and JSDoc, so every
   component page now has History.
@@ -426,8 +426,8 @@ CLAUDE.md section 2 is amended to match.
     are also roles (`group`, `list`, `link`, `tree`, …) count only in Role rows.
 - **Relations from imports** (same file). A component that imports another component's module at
   run time (not `import type`, not tests) must declare it as `composes` or `extends`; shared
-  sub-elements (`gs-option`, `gs-option-group`, `gs-menu-item`, `gs-menu-group`,
-  `gs-menu`) don't count. A declared `composes` / `extends` needs code behind it: a direct
+  sub-elements (`sta-option`, `sta-option-group`, `sta-menu-item`, `sta-menu-group`,
+  `sta-menu`) don't count. A declared `composes` / `extends` needs code behind it: a direct
   import, or an internal module the two share that fewer than eight components use (Copy Button and
   Button share `form-associated`, the text fields share `text-field`, the sliders `range`). Every
   current entry passes; injected mistakes (an extra key, an unlisted role, a dropped or invented

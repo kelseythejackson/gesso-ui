@@ -8,9 +8,9 @@ import { LiveRevealController } from '../../internal/live-reveal.js';
 import { toneIcon } from '../../internal/tone-icons.js';
 
 /** The alert's tone: color, border, and icon. Visual only (alert.spec.md decision F). */
-export type GsAlertVariant = 'info' | 'success' | 'warning' | 'danger';
+export type StaAlertVariant = 'info' | 'success' | 'warning' | 'danger';
 
-const VARIANTS: readonly GsAlertVariant[] = ['info', 'success', 'warning', 'danger'];
+const VARIANTS: readonly StaAlertVariant[] = ['info', 'success', 'warning', 'danger'];
 
 /**
  * Sets the host's role: `alert`, or `status` with `polite` (decisions B and C). A module
@@ -39,16 +39,16 @@ function applyRole(internals: ElementInternals, polite: boolean): void {
  * @csspart heading - Wraps the `heading` slot; hidden when empty.
  * @csspart message - Wraps the default slot.
  *
- * @cssprop --gs-alert-bg - Background. Falls back to the variant's `--gs-color-<tone>-bg`.
- * @cssprop --gs-alert-fg - Text. Falls back to the variant's `--gs-color-<tone>-fg`.
- * @cssprop --gs-alert-border-color - Edge. Falls back to the variant's `--gs-color-<tone>-border`; `CanvasText` in forced colors.
- * @cssprop --gs-alert-icon-color - Icon. Falls back to the variant's `--gs-color-<tone>-icon`; `CanvasText` in forced colors.
- * @cssprop --gs-alert-radius - Corners. Falls back to `--gs-radius-panel`.
- * @cssprop --gs-alert-padding - Inner spacing. Falls back to `--gs-space-4`.
- * @cssprop --gs-alert-gap - Space between the icon and the text. Falls back to `--gs-space-3`.
+ * @cssprop --sta-alert-bg - Background. Falls back to the variant's `--sta-color-<tone>-bg`.
+ * @cssprop --sta-alert-fg - Text. Falls back to the variant's `--sta-color-<tone>-fg`.
+ * @cssprop --sta-alert-border-color - Edge. Falls back to the variant's `--sta-color-<tone>-border`; `CanvasText` in forced colors.
+ * @cssprop --sta-alert-icon-color - Icon. Falls back to the variant's `--sta-color-<tone>-icon`; `CanvasText` in forced colors.
+ * @cssprop --sta-alert-radius - Corners. Falls back to `--sta-radius-panel`.
+ * @cssprop --sta-alert-padding - Inner spacing. Falls back to `--sta-space-4`.
+ * @cssprop --sta-alert-gap - Space between the icon and the text. Falls back to `--sta-space-3`.
  */
-@customElement('gs-alert')
-export class GsAlert extends LitElement {
+@customElement('sta-alert')
+export class StaAlert extends LitElement {
   static override styles = styles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -61,9 +61,9 @@ export class GsAlert extends LitElement {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('gs-alert', VARIANTS, 'info'),
+    converter: variantConverter('sta-alert', VARIANTS, 'info'),
   })
-  variant: GsAlertVariant = 'info';
+  variant: StaAlertVariant = 'info';
 
   /** Uses `role="status"`, which waits for the screen reader to finish, instead of `alert`. Reflects. */
   @property({ type: Boolean, reflect: true }) polite = false;
@@ -136,6 +136,6 @@ export class GsAlert extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-alert': GsAlert;
+    'sta-alert': StaAlert;
   }
 }

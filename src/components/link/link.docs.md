@@ -1,6 +1,6 @@
 # Link
 
-`<gs-link>` wraps your own `<a href>` and adds what a plain link doesn't do: it tells people
+`<sta-link>` wraps your own `<a href>` and adds what a plain link doesn't do: it tells people
 when a link opens a new tab, goes to another site, or downloads a file, and it marks the current
 page. It follows the [WAI-ARIA APG Link pattern](https://www.w3.org/WAI/ARIA/apg/patterns/link/),
 which recommends a native link. Your `<a>` stays a real link, in the page's own markup, so it works
@@ -12,24 +12,24 @@ Specification and design decisions: [`link.spec.md`](./link.spec.md).
 ```html
 <!-- example: hero -->
 <article
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-stack gs-gap--1">
+  <div class="sta-stack sta-gap--1">
     <strong>Getting started with Harbourline</strong>
-    <span class="gs-fg--subtle gs-text--sm">Help center · 4 min read</span>
+    <span class="sta-fg--subtle sta-text--sm">Help center · 4 min read</span>
   </div>
   <p>
-    Read the <gs-link><a href="/get-started/">Get started guide</a></gs-link
+    Read the <sta-link><a href="/get-started/">Get started guide</a></sta-link
     >, the
-    <gs-link external><a href="https://example.org/harbour-bylaws">harbour bylaws</a></gs-link
-    >, and the <gs-link><a href="https://github.com/" target="_blank">release notes</a></gs-link
+    <sta-link external><a href="https://example.org/harbour-bylaws">harbour bylaws</a></sta-link
+    >, and the <sta-link><a href="https://github.com/" target="_blank">release notes</a></sta-link
     >, or get the
-    <gs-link file-info="PDF, 2 MB"><a href="/price-list.pdf" download>price list</a></gs-link>
+    <sta-link file-info="PDF, 2 MB"><a href="/price-list.pdf" download>price list</a></sta-link>
     before you book your first berth.
   </p>
-  <p class="gs-fg--subtle gs-text--sm">
-    Questions? <gs-link><a href="#">Contact the harbour office</a></gs-link
+  <p class="sta-fg--subtle sta-text--sm">
+    Questions? <sta-link><a href="#">Contact the harbour office</a></sta-link
     >.
   </p>
 </article>
@@ -40,28 +40,28 @@ Specification and design decisions: [`link.spec.md`](./link.spec.md).
 With a bundler:
 
 ```js
-import 'gesso-ui/link'; // registers <gs-link>
+import 'staple-ui/link'; // registers <sta-link>
 ```
 
 ```html
 <p>
-  Read the <gs-link><a href="/docs/">documentation</a></gs-link
+  Read the <sta-link><a href="/docs/">documentation</a></sta-link
   >.
 </p>
 ```
 
 - Put exactly one `<a href>` inside. Anything else (no link, or two) gets nothing added, and a
   console warning is logged once per page.
-- Write the link as usual: `href`, `target`, `download`, and `rel` are yours. Gesso writes only
+- Write the link as usual: `href`, `target`, `download`, and `rel` are yours. Staple writes only
   `aria-current` (when you set `current`) and a hint at the end of the link (when one applies).
 
 ### Link or a plain `<a>`?
 
-- **Links in running text that only need to look like Gesso:** the
-  [prose utility](/utilities/) (`gs-prose`) already styles plain links with the same colors,
+- **Links in running text that only need to look like Staple:** the
+  [prose utility](/utilities/) (`sta-prose`) already styles plain links with the same colors,
   underline, and focus ring.
 - **Links that open a new tab, go to another site, or download a file, or that mark the current
-  page:** `<gs-link>`.
+  page:** `<sta-link>`.
 - **Something that does an action on this page:** a [Button](/components/button/), not a link.
 
 ### Plain HTML setup
@@ -79,19 +79,19 @@ Visited links change color.
 ```html
 <!-- example: default -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-stack gs-gap--1">
+  <div class="sta-stack sta-gap--1">
     <strong>Welcome aboard, Ada</strong>
-    <span class="gs-fg--subtle gs-text--sm">Your account is ready</span>
+    <span class="sta-fg--subtle sta-text--sm">Your account is ready</span>
   </div>
   <p>
     Start with the
-    <gs-link><a href="/get-started/">Get started guide</a></gs-link
-    >, then <gs-link><a href="#">set up berth alerts</a></gs-link> so you hear when a space opens.
+    <sta-link><a href="/get-started/">Get started guide</a></sta-link
+    >, then <sta-link><a href="#">set up berth alerts</a></sta-link> so you hear when a space opens.
   </p>
-  <div><gs-button variant="primary">Book a berth</gs-button></div>
+  <div><sta-button variant="primary">Book a berth</sta-button></div>
 </section>
 ```
 
@@ -104,16 +104,16 @@ G201).
 ```html
 <!-- example: new-tab -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-stack gs-gap--1">
+  <div class="sta-stack sta-gap--1">
     <strong>What’s new</strong>
-    <span class="gs-fg--subtle gs-text--sm">Version 2.4 · 2 December</span>
+    <span class="sta-fg--subtle sta-text--sm">Version 2.4 · 2 December</span>
   </div>
   <p>
     Bookings can now be shared with your crew. See the
-    <gs-link><a href="https://github.com/" target="_blank">release notes</a></gs-link> for what
+    <sta-link><a href="https://github.com/" target="_blank">release notes</a></sta-link> for what
     changed.
   </p>
 </section>
@@ -127,25 +127,25 @@ automatic, since what counts as "another site" is yours to decide.
 ```html
 <!-- example: external -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Tide times, Penzance</strong>
-  <ul class="gs-reset-list gs-stack gs-gap--2">
-    <li class="gs-split gs-align--center">
+  <ul class="sta-reset-list sta-stack sta-gap--2">
+    <li class="sta-split sta-align--center">
       <span>Today</span>
-      <span class="gs-fg--subtle gs-text--sm">High 06:12 · 4.8 m</span>
+      <span class="sta-fg--subtle sta-text--sm">High 06:12 · 4.8 m</span>
       <span>Low 12:31 · 0.9 m</span>
     </li>
-    <li class="gs-split gs-align--center">
+    <li class="sta-split sta-align--center">
       <span>Tomorrow</span>
-      <span class="gs-fg--subtle gs-text--sm">High 06:58 · 4.7 m</span>
+      <span class="sta-fg--subtle sta-text--sm">High 06:58 · 4.7 m</span>
       <span>Low 13:15 · 1.0 m</span>
     </li>
   </ul>
-  <p class="gs-fg--subtle gs-text--sm">
+  <p class="sta-fg--subtle sta-text--sm">
     Tide data from the
-    <gs-link external><a href="https://www.admiralty.co.uk/">UK Hydrographic Office</a></gs-link
+    <sta-link external><a href="https://www.admiralty.co.uk/">UK Hydrographic Office</a></sta-link
     >.
   </p>
 </section>
@@ -159,27 +159,27 @@ format and size, which is read after it: "Price list (download) (PDF, 2 MB)".
 ```html
 <!-- example: download -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Harbour fees</strong>
-  <ul class="gs-reset-list gs-stack gs-gap--2">
-    <li class="gs-split gs-align--center">
+  <ul class="sta-reset-list sta-stack sta-gap--2">
+    <li class="sta-split sta-align--center">
       <span>Overnight berth, up to 12 m</span>
-      <span class="gs-fg--subtle gs-text--sm">$120</span>
+      <span class="sta-fg--subtle sta-text--sm">$120</span>
     </li>
-    <li class="gs-split gs-align--center">
+    <li class="sta-split sta-align--center">
       <span>Shore power, per night</span>
-      <span class="gs-fg--subtle gs-text--sm">$8</span>
+      <span class="sta-fg--subtle sta-text--sm">$8</span>
     </li>
-    <li class="gs-split gs-align--center">
+    <li class="sta-split sta-align--center">
       <span>Fuel dock</span>
-      <span class="gs-fg--subtle gs-text--sm">Market rate</span>
+      <span class="sta-fg--subtle sta-text--sm">Market rate</span>
     </li>
   </ul>
   <p>
     Get the full
-    <gs-link file-info="PDF, 2 MB"><a href="/price-list.pdf" download>price list</a></gs-link
+    <sta-link file-info="PDF, 2 MB"><a href="/price-list.pdf" download>price list</a></sta-link
     >.
   </p>
 </section>
@@ -196,24 +196,24 @@ trailing slash, the query, and the hash), and checks again on Back, Forward, and
 ```html
 <!-- example: current -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-split gs-align--center">
+  <div class="sta-split sta-align--center">
     <strong>Harbourline</strong>
     <nav aria-label="Harbourline">
-      <ul class="gs-cluster gs-gap--4 gs-reset-list" role="list">
+      <ul class="sta-cluster sta-gap--4 sta-reset-list" role="list">
         <li>
-          <gs-link current="auto"><a href="/components/link/">Berths</a></gs-link>
+          <sta-link current="auto"><a href="/components/link/">Berths</a></sta-link>
         </li>
         <li>
-          <gs-link current="auto"><a href="/components/button/">Services</a></gs-link>
+          <sta-link current="auto"><a href="/components/button/">Services</a></sta-link>
         </li>
         <li>
-          <gs-link current="auto"><a href="/components/breadcrumb/">Weather</a></gs-link>
+          <sta-link current="auto"><a href="/components/breadcrumb/">Weather</a></sta-link>
         </li>
         <li>
-          <gs-link current="auto"><a href="/components/pagination/">Account</a></gs-link>
+          <sta-link current="auto"><a href="/components/pagination/">Account</a></sta-link>
         </li>
       </ul>
     </nav>
@@ -233,8 +233,8 @@ it would change this page's address):
 
 ```js
 router.afterEach(async () => {
-  await customElements.whenDefined('gs-link');
-  for (const link of document.querySelectorAll('nav gs-link[current="auto"]')) {
+  await customElements.whenDefined('sta-link');
+  for (const link of document.querySelectorAll('nav sta-link[current="auto"]')) {
     link.checkCurrent();
   }
 });
@@ -245,52 +245,52 @@ page; mark those with `current` yourself.
 
 ### Translated hints
 
-The hints follow the page's language: register a translation once ([Translating Gesso](/localization/)),
+The hints follow the page's language: register a translation once ([Translating Staple](/localization/)),
 or set `new-tab-label`, `external-label`, or `download-label` on one link.
 
 ```html
 <!-- example: labels -->
 <p lang="fr">
   Lisez les
-  <gs-link new-tab-label="(s’ouvre dans un nouvel onglet)"
-    ><a href="https://github.com/" target="_blank">notes de version</a></gs-link
+  <sta-link new-tab-label="(s’ouvre dans un nouvel onglet)"
+    ><a href="https://github.com/" target="_blank">notes de version</a></sta-link
   >
   ou téléchargez le
-  <gs-link download-label="(téléchargement)" file-info="PDF, 2 Mo"
-    ><a href="/guide.pdf" download>guide</a></gs-link
+  <sta-link download-label="(téléchargement)" file-info="PDF, 2 Mo"
+    ><a href="/guide.pdf" download>guide</a></sta-link
   >.
 </p>
 ```
 
 ### Server-rendered pages
 
-`<gs-link>` adds its hint inside your `<a>` when it starts. A framework that renders the page on
+`<sta-link>` adds its hint inside your `<a>` when it starts. A framework that renders the page on
 the server and then hydrates it (React, Vue, Svelte) sees text it didn't render; React then
 replaces the server's HTML. Write the hint yourself instead: a last child of the `<a>` marked
-`data-gs-link-hint`, which Link uses in place of its own. The `gs-link-hint` utility class gives
-it Link's look; put the words in `gs-visually-hidden` so they're read, as part of the link's name,
+`data-sta-link-hint`, which Link uses in place of its own. The `sta-link-hint` utility class gives
+it Link's look; put the words in `sta-visually-hidden` so they're read, as part of the link's name,
 but not shown.
 
 ```html
 <!-- example: server-rendered -->
 <p>
   Read the
-  <gs-link
+  <sta-link
     ><a href="https://github.com/" target="_blank"
-      >release notes<span data-gs-link-hint class="gs-link-hint"
-        ><gs-icon name="new-tab"></gs-icon
-        ><span class="gs-visually-hidden"> (opens in a new tab)</span></span
+      >release notes<span data-sta-link-hint class="sta-link-hint"
+        ><sta-icon name="new-tab"></sta-icon
+        ><span class="sta-visually-hidden"> (opens in a new tab)</span></span
       ></a
-    ></gs-link
+    ></sta-link
   >
   or get the
-  <gs-link
+  <sta-link
     ><a href="/price-list.pdf" download
-      >price list<span data-gs-link-hint class="gs-link-hint"
-        ><gs-icon name="download"></gs-icon
-        ><span class="gs-visually-hidden"> (download) (PDF, 2 MB)</span></span
+      >price list<span data-sta-link-hint class="sta-link-hint"
+        ><sta-icon name="download"></sta-icon
+        ><span class="sta-visually-hidden"> (download) (PDF, 2 MB)</span></span
       ></a
-    ></gs-link
+    ></sta-link
   >.
 </p>
 ```
@@ -306,15 +306,15 @@ Set component tokens on the link or any ancestor.
 <!-- example: themed -->
 <style>
   .link-themed {
-    --gs-link-color: #1c43b3;
-    --gs-link-color-hover: #111d45;
-    --gs-link-underline-thickness: 2px;
-    --gs-link-underline-offset: 0.3em;
+    --sta-link-color: #1c43b3;
+    --sta-link-color-hover: #111d45;
+    --sta-link-underline-thickness: 2px;
+    --sta-link-underline-offset: 0.3em;
   }
 </style>
 <p class="link-themed">
-  A <gs-link><a href="/theming/guide/">themed link</a></gs-link> and one that
-  <gs-link><a href="https://github.com/" target="_blank">opens a new tab</a></gs-link
+  A <sta-link><a href="/theming/guide/">themed link</a></sta-link> and one that
+  <sta-link><a href="https://github.com/" target="_blank">opens a new tab</a></sta-link
   >.
 </p>
 ```
@@ -323,7 +323,7 @@ When you change colors, check that links meet 4.5:1 against the background and t
 
 ## Keyboard
 
-A `<gs-link>` adds no keys: its link is an ordinary link.
+A `<sta-link>` adds no keys: its link is an ordinary link.
 
 | Key                                  | Action                                                           |
 | ------------------------------------ | ---------------------------------------------------------------- |
@@ -354,20 +354,20 @@ Slot: the default slot holds your `<a href>`. Part: `base` (the inline wrapper).
 
 ### CSS custom properties
 
-| Token                                 | Falls back to                     |
-| ------------------------------------- | --------------------------------- |
-| `--gs-link-color`                     | `--gs-color-link`                 |
-| `--gs-link-color-visited`             | `--gs-color-link-visited`         |
-| `--gs-link-color-hover`               | `--gs-color-link`                 |
-| `--gs-link-color-current`             | `--gs-color-text`                 |
-| `--gs-link-underline-thickness`       | `--gs-border-width`               |
-| `--gs-link-underline-thickness-hover` | `--gs-focus-ring-width`           |
-| `--gs-link-underline-offset`          | `--gs-space-1`                    |
-| `--gs-link-icon-size`                 | `--gs-size-icon-inline` (0.875em) |
-| `--gs-link-icon-gap`                  | `--gs-space-icon-inline` (0.25em) |
-| `--gs-link-focus-ring-color`          | `--gs-focus-ring-color`           |
-| `--gs-link-focus-ring-width`          | `--gs-focus-ring-width`           |
-| `--gs-link-focus-ring-offset`         | `--gs-focus-ring-offset`          |
+| Token                                  | Falls back to                      |
+| -------------------------------------- | ---------------------------------- |
+| `--sta-link-color`                     | `--sta-color-link`                 |
+| `--sta-link-color-visited`             | `--sta-color-link-visited`         |
+| `--sta-link-color-hover`               | `--sta-color-link`                 |
+| `--sta-link-color-current`             | `--sta-color-text`                 |
+| `--sta-link-underline-thickness`       | `--sta-border-width`               |
+| `--sta-link-underline-thickness-hover` | `--sta-focus-ring-width`           |
+| `--sta-link-underline-offset`          | `--sta-space-1`                    |
+| `--sta-link-icon-size`                 | `--sta-size-icon-inline` (0.875em) |
+| `--sta-link-icon-gap`                  | `--sta-space-icon-inline` (0.25em) |
+| `--sta-link-focus-ring-color`          | `--sta-focus-ring-color`           |
+| `--sta-link-focus-ring-width`          | `--sta-focus-ring-width`           |
+| `--sta-link-focus-ring-offset`         | `--sta-focus-ring-offset`          |
 
 Your page's own CSS for the `<a>` wins over these styles.
 
@@ -386,8 +386,8 @@ Your page's own CSS for the `<a>` wins over these styles.
 
 ## Known limits
 
-- One `<a href>` per `<gs-link>`.
-- A hint you write yourself (`data-gs-link-hint`) is used as written: Link doesn't update it when
+- One `<a href>` per `<sta-link>`.
+- A hint you write yourself (`data-sta-link-hint`) is used as written: Link doesn't update it when
   `target`, `external`, `download`, or the page's language changes.
 - The underline stops before the icon.
 - `current="auto"` compares the address only; for "this section" matching (a parent page of the

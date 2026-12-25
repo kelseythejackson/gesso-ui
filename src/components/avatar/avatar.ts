@@ -12,19 +12,19 @@ import { styles } from './avatar.styles.js';
 export const AVATAR_SHAPES = ['circle', 'square'] as const;
 
 /** `circle` (default) or `square`. */
-export type GsAvatarShape = (typeof AVATAR_SHAPES)[number];
+export type StaAvatarShape = (typeof AVATAR_SHAPES)[number];
 
 /** The image's loading values, as native `img.loading` (avatar.spec.md, decision D). */
 export const AVATAR_LOADINGS = ['eager', 'lazy'] as const;
 
 /** `eager` (default, as native) or `lazy`. */
-export type GsAvatarLoading = (typeof AVATAR_LOADINGS)[number];
+export type StaAvatarLoading = (typeof AVATAR_LOADINGS)[number];
 
 /**
  * What the avatar shows (avatar.spec.md, Custom states): no `src`, waiting for the image, the
  * image shown, or the image failed (the fallback stays).
  */
-export type GsAvatarStatus = 'empty' | 'loading' | 'loaded' | 'error';
+export type StaAvatarStatus = 'empty' | 'loading' | 'loaded' | 'error';
 
 /**
  * Initials from a name (avatar.spec.md, decision C): the first grapheme of the first word and of
@@ -58,7 +58,7 @@ function fireError(host: HTMLElement): void {
   host.dispatchEvent(new Event('error'));
 }
 
-const STATUSES: readonly GsAvatarStatus[] = ['empty', 'loading', 'loaded', 'error'];
+const STATUSES: readonly StaAvatarStatus[] = ['empty', 'loading', 'loaded', 'error'];
 
 /**
  * A small round or rounded-square picture of a person, team, or account. It shows the image from
@@ -81,7 +81,7 @@ const STATUSES: readonly GsAvatarStatus[] = ['empty', 'loading', 'loaded', 'erro
  * @fires {Event} error - The image for the current `src` failed; the fallback stays. Doesn't bubble, as native.
  *
  * @slot icon - An icon shown in place of initials taken from `label`, or of the built-in person icon (`initials`, when set, still wins); give it `aria-hidden="true"`.
- * @slot badge - One `gs-badge` (a dot or a count), without `corner`. The avatar places it on the shape's edge.
+ * @slot badge - One `sta-badge` (a dot or a count), without `corner`. The avatar places it on the shape's edge.
  *
  * @csspart base - The shape: size, fill, radius, and clipping. Has `role="img"` when named.
  * @csspart image - The photo.
@@ -89,21 +89,21 @@ const STATUSES: readonly GsAvatarStatus[] = ['empty', 'loading', 'loaded', 'erro
  * @csspart icon - Wraps the `icon` slot and the built-in icon.
  * @csspart badge - Wraps the `badge` slot, placed on the shape's edge, with an outline in the page color.
  *
- * @cssprop --gs-avatar-size - Inline and block size. Falls back to `--gs-size-avatar` (2.5rem).
- * @cssprop --gs-avatar-bg - Fill behind the initials and icon. Falls back to `--gs-color-surface-hover`; `Canvas` in forced colors.
- * @cssprop --gs-avatar-fg - Initials and icon. Falls back to `--gs-color-text`; `CanvasText` in forced colors.
- * @cssprop --gs-avatar-border-color - Edge. Falls back to `transparent`; `CanvasText` in forced colors.
- * @cssprop --gs-avatar-border-width - Edge width. Falls back to `--gs-border-width`.
- * @cssprop --gs-avatar-radius - Corners. Falls back to `--gs-radius-full`, or `--gs-radius-box` with `shape="square"`.
- * @cssprop --gs-avatar-font-size - Initials. Falls back to 0.4 × the size, never below `--gs-type-caption-font-size`.
- * @cssprop --gs-avatar-font-weight - Initials. Falls back to `--gs-type-label-md-font-weight`.
- * @cssprop --gs-avatar-icon-size - Icon. Falls back to 0.6 × the size.
- * @cssprop --gs-avatar-motion-duration - The image's fade-in. Falls back to `--gs-motion-duration-short` (zero under reduced motion).
- * @cssprop --gs-avatar-badge-outline-color - Outline around the slotted badge. Falls back to `--gs-color-surface`; `Canvas` in forced colors.
- * @cssprop --gs-avatar-badge-outline-width - Its width. Falls back to twice `--gs-border-width`.
+ * @cssprop --sta-avatar-size - Inline and block size. Falls back to `--sta-size-avatar` (2.5rem).
+ * @cssprop --sta-avatar-bg - Fill behind the initials and icon. Falls back to `--sta-color-surface-hover`; `Canvas` in forced colors.
+ * @cssprop --sta-avatar-fg - Initials and icon. Falls back to `--sta-color-text`; `CanvasText` in forced colors.
+ * @cssprop --sta-avatar-border-color - Edge. Falls back to `transparent`; `CanvasText` in forced colors.
+ * @cssprop --sta-avatar-border-width - Edge width. Falls back to `--sta-border-width`.
+ * @cssprop --sta-avatar-radius - Corners. Falls back to `--sta-radius-full`, or `--sta-radius-box` with `shape="square"`.
+ * @cssprop --sta-avatar-font-size - Initials. Falls back to 0.4 × the size, never below `--sta-type-caption-font-size`.
+ * @cssprop --sta-avatar-font-weight - Initials. Falls back to `--sta-type-label-md-font-weight`.
+ * @cssprop --sta-avatar-icon-size - Icon. Falls back to 0.6 × the size.
+ * @cssprop --sta-avatar-motion-duration - The image's fade-in. Falls back to `--sta-motion-duration-short` (zero under reduced motion).
+ * @cssprop --sta-avatar-badge-outline-color - Outline around the slotted badge. Falls back to `--sta-color-surface`; `Canvas` in forced colors.
+ * @cssprop --sta-avatar-badge-outline-width - Its width. Falls back to twice `--sta-border-width`.
  */
-@customElement('gs-avatar')
-export class GsAvatar extends LitElement {
+@customElement('sta-avatar')
+export class StaAvatar extends LitElement {
   static override styles = styles;
 
   /** Custom states: `:state(empty | loading | loaded | error)`. */
@@ -144,9 +144,9 @@ export class GsAvatar extends LitElement {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('gs-avatar', AVATAR_LOADINGS, 'eager', 'loading'),
+    converter: variantConverter('sta-avatar', AVATAR_LOADINGS, 'eager', 'loading'),
   })
-  loading: GsAvatarLoading = 'eager';
+  loading: StaAvatarLoading = 'eager';
 
   /** As native `img.referrerPolicy`. */
   @property({ attribute: 'referrerpolicy', reflect: true }) referrerPolicy:
@@ -159,15 +159,15 @@ export class GsAvatar extends LitElement {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('gs-avatar', AVATAR_SHAPES, 'circle', 'shape'),
+    converter: variantConverter('sta-avatar', AVATAR_SHAPES, 'circle', 'shape'),
   })
-  shape: GsAvatarShape = 'circle';
+  shape: StaAvatarShape = 'circle';
 
   /**
    * What the avatar shows now: `empty` (no `src`), `loading`, `loaded`, or `error`, the same as
    * its custom states (`:state(loaded)`). Read it after `updateComplete`.
    */
-  get status(): GsAvatarStatus {
+  get status(): StaAvatarStatus {
     return this.hasImage ? this.loadState : 'empty';
   }
 
@@ -279,6 +279,6 @@ export class GsAvatar extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-avatar': GsAvatar;
+    'sta-avatar': StaAvatar;
   }
 }

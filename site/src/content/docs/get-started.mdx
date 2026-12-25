@@ -1,27 +1,27 @@
 ---
 title: Get started
-description: Install Gesso from npm or load it from a CDN, load the tokens, and use the components in plain HTML or with a bundler.
+description: Install Staple from npm or load it from a CDN, load the tokens, and use the components in plain HTML or with a bundler.
 ---
 
-Gesso is a library of web components built with [Lit](https://lit.dev). They are standard
+Staple is a library of web components built with [Lit](https://lit.dev). They are standard
 custom elements, so they work in plain HTML and in any framework, with no wrapper.
 
 ## Install
 
 ```sh
-npm install gesso-ui
+npm install staple-ui
 ```
 
-Gesso's only runtime dependency is Lit, which npm installs with it. To try Gesso without
+Staple's only runtime dependency is Lit, which npm installs with it. To try Staple without
 installing anything, load it from a CDN instead ([Use in plain HTML](#use-in-plain-html)).
 
 ## Load the tokens
 
 Every component reads its colors, spacing, corners, focus ring, and motion from CSS custom
-properties defined in `gesso-ui/tokens.css`. Load that file on every page, or define the same
+properties defined in `staple-ui/tokens.css`. Load that file on every page, or define the same
 tokens yourself. Without it the components still work, but have no colors, borders, or spacing.
 
-Gesso is light by default. For the dark theme, set `data-gs-theme="dark"` on `<html>` or on
+Staple is light by default. For the dark theme, set `data-sta-theme="dark"` on `<html>` or on
 any element, or `"system"` to follow the visitor's setting. See the
 [theming guide](/theming/guide/#dark-theme).
 
@@ -37,21 +37,27 @@ these docs can be pasted where the comment says.
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Gesso in plain HTML</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gesso-ui@0.1.0/dist/cdn/tokens.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gesso-ui@0.1.0/dist/cdn/layout.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gesso-ui@0.1.0/dist/cdn/style.css" />
+    <title>Staple in plain HTML</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/staple-ui@0.5.0/dist/cdn/tokens.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/staple-ui@0.5.0/dist/cdn/layout.css"
+    />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/staple-ui@0.5.0/dist/cdn/style.css" />
     <!-- Loads each element the first time it appears on the page: -->
     <script
       type="module"
-      src="https://cdn.jsdelivr.net/npm/gesso-ui@0.1.0/dist/cdn/autoloader.js"
+      src="https://cdn.jsdelivr.net/npm/staple-ui@0.5.0/dist/cdn/autoloader.js"
     ></script>
   </head>
   <body>
     <main>
-      <h1>Gesso in plain HTML</h1>
+      <h1>Staple in plain HTML</h1>
       <!-- Paste an example here. -->
-      <gs-button>Save</gs-button>
+      <sta-button>Save</sta-button>
     </main>
   </body>
 </html>
@@ -59,22 +65,22 @@ these docs can be pasted where the comment says.
 
 - **Pin the version** in every URL, as above, so a new release can't change your page. Each
   release is listed in the [changelog](/changelog/). Any npm CDN serves the same files
-  (`https://unpkg.com/gesso-ui@0.1.0/dist/cdn/autoloader.js`).
+  (`https://unpkg.com/staple-ui@0.5.0/dist/cdn/autoloader.js`).
 - **`autoloader.js`** loads only the elements the page uses, including ones added later. It
   exports `ready`, a promise for the elements on the page when it loaded, and `discover(root)`,
   for elements in a shadow root you create.
-- **`gesso.js`** registers every element in one file (about 83 KB gzipped), when you'd rather
+- **`staple.js`** registers every element in one file (about 83 KB gzipped), when you'd rather
   load everything at once.
 - `layout.css` and `style.css` are the [utility classes](/utilities/); the examples use them.
 
 ### Host the files yourself
 
-To serve Gesso from your own site instead of a CDN, install it and copy
-`node_modules/gesso-ui/dist/cdn/` to your site, or point the same tags at it:
+To serve Staple from your own site instead of a CDN, install it and copy
+`node_modules/staple-ui/dist/cdn/` to your site, or point the same tags at it:
 
 ```html
-<link rel="stylesheet" href="/node_modules/gesso-ui/dist/cdn/tokens.css" />
-<script type="module" src="/node_modules/gesso-ui/dist/cdn/autoloader.js"></script>
+<link rel="stylesheet" href="/node_modules/staple-ui/dist/cdn/tokens.css" />
+<script type="module" src="/node_modules/staple-ui/dist/cdn/autoloader.js"></script>
 ```
 
 Serve the folder with any static server (`npx http-server`, `python3 -m http.server`); browsers
@@ -82,37 +88,37 @@ don't load module scripts from your own disk.
 
 ## Use with a bundler
 
-With Vite, Rollup, webpack, esbuild, or any bundler that resolves npm packages, import Gesso once. The
+With Vite, Rollup, webpack, esbuild, or any bundler that resolves npm packages, import Staple once. The
 bundler resolves Lit, so no import map is needed:
 
 ```js
-import 'gesso-ui'; // registers every element
+import 'staple-ui'; // registers every element
 ```
 
 Or import only what you use; each component has its own entry point:
 
 ```js
-import 'gesso-ui/select'; // registers <gs-select> and <gs-option>
+import 'staple-ui/select'; // registers <sta-select> and <sta-option>
 ```
 
 Include the tokens once in your CSS (or set your own values for the same tokens), and the utility
 classes if you use them:
 
 ```css
-@import 'gesso-ui/tokens.css';
-@import 'gesso-ui/utilities/layout.css';
-@import 'gesso-ui/utilities/style.css';
+@import 'staple-ui/tokens.css';
+@import 'staple-ui/utilities/layout.css';
+@import 'staple-ui/utilities/style.css';
 ```
 
-Types are included: `import type { GsButton } from 'gesso-ui';`.
+Types are included: `import type { StaButton } from 'staple-ui';`.
 
-Load Gesso once per page. If two copies load (the CDN files and a bundled copy, say), the first one
+Load Staple once per page. If two copies load (the CDN files and a bundled copy, say), the first one
 defines the elements and the second logs a warning and defines nothing.
 
 ## Use with a framework
 
 React, Preact, Solid, Vue, Svelte, and Angular each have their own syntax for properties and events, and
-Gesso has optional TypeScript types that check them in templates. See
+Staple has optional TypeScript types that check them in templates. See
 [Use with a framework](/frameworks/).
 
 ## Component status
@@ -138,5 +144,5 @@ See [Screen reader support](/accessibility/screen-readers/) for where each one s
 - [Theming guide](/theming/guide/): change colors, corners, and spacing with tokens and
   `::part`.
 - [Our accessibility standard](/accessibility/): what every component promises.
-- [Build a design system on Gesso](/design-system/guide/): use Gesso as the foundation of
+- [Build a design system on Staple](/design-system/guide/): use Staple as the foundation of
   your own design system, with brand tokens, patterns, docs, and governance.

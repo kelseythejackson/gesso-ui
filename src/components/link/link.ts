@@ -4,8 +4,8 @@ import { customElement } from '../../internal/define.js';
 import { LocalizeController } from '../../internal/localize.js';
 import { styles } from './link.styles.js';
 
-/** Values accepted by `GsLink.current` (decision C): `aria-current`'s tokens, plus `auto`. */
-export type GsLinkCurrent = 'page' | 'step' | 'location' | 'date' | 'time' | 'true' | 'auto';
+/** Values accepted by `StaLink.current` (decision C): `aria-current`'s tokens, plus `auto`. */
+export type StaLinkCurrent = 'page' | 'step' | 'location' | 'date' | 'time' | 'true' | 'auto';
 
 /** `aria-current`'s tokens that `current` passes on as they are. */
 const CURRENT_TOKENS = new Set(['page', 'step', 'location', 'date', 'time', 'true']);
@@ -62,13 +62,13 @@ function iconPaths(icon: HintKind): SVGPathElement[] {
 /**
  * The hint span appended to the `<a>` (decision D). Styled through CSSOM properties, not a
  * stylesheet: the visually hidden text must win over any author rule (as the
- * `gs-visually-hidden` utility does with `!important`), inline styles do, and writing them
+ * `sta-visually-hidden` utility does with `!important`), inline styles do, and writing them
  * through `element.style` is allowed under a Content Security Policy that blocks `style`
- * attributes. The icon reads its size from `--gs-link-icon-size`.
+ * attributes. The icon reads its size from `--sta-link-icon-size`.
  */
 function createHint(): HTMLElement {
   const hint = document.createElement('span');
-  hint.dataset.gsLinkHint = '';
+  hint.dataset.staLinkHint = '';
   hint.style.whiteSpace = 'nowrap';
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('aria-hidden', 'true');
@@ -81,13 +81,13 @@ function createHint(): HTMLElement {
   svg.setAttribute('stroke-linejoin', 'round');
   Object.assign(svg.style, {
     display: 'inline-block',
-    inlineSize: 'var(--gs-link-icon-size, var(--gs-size-icon-inline))',
-    blockSize: 'var(--gs-link-icon-size, var(--gs-size-icon-inline))',
-    marginInlineStart: 'var(--gs-link-icon-gap, var(--gs-space-icon-inline))',
+    inlineSize: 'var(--sta-link-icon-size, var(--sta-size-icon-inline))',
+    blockSize: 'var(--sta-link-icon-size, var(--sta-size-icon-inline))',
+    marginInlineStart: 'var(--sta-link-icon-gap, var(--sta-space-icon-inline))',
   });
   const text = document.createElement('span');
-  text.dataset.gsLinkHintText = '';
-  // The visually hidden technique (1px box, clipped), as the gs-visually-hidden utility.
+  text.dataset.staLinkHintText = '';
+  // The visually hidden technique (1px box, clipped), as the sta-visually-hidden utility.
   Object.assign(text.style, {
     position: 'absolute',
     inlineSize: '1px',
@@ -109,7 +109,10 @@ const warned = { noLink: false };
 function warnNoLink(el: HTMLElement): void {
   if (warned.noLink) return;
   warned.noLink = true;
-  console.warn('<gs-link> needs exactly one <a href> child; it adds nothing to anything else.', el);
+  console.warn(
+    '<sta-link> needs exactly one <a href> child; it adds nothing to anything else.',
+    el,
+  );
 }
 
 /**
@@ -132,25 +135,25 @@ function warnNoLink(el: HTMLElement): void {
  *
  * @csspart base - The inline wrapper around the link.
  *
- * @cssprop --gs-link-color - Link text and underline; LinkText in forced colors. Falls back to `--gs-color-link`.
- * @cssprop --gs-link-color-visited - Visited links (color only); VisitedText in forced colors. Falls back to `--gs-color-link-visited`.
- * @cssprop --gs-link-color-hover - Hovered links. Falls back to `--gs-color-link`.
- * @cssprop --gs-link-color-current - The current page's link; LinkText in forced colors. Falls back to `--gs-color-text`.
- * @cssprop --gs-link-underline-thickness - The underline. Falls back to `--gs-border-width`.
- * @cssprop --gs-link-underline-thickness-hover - The underline on hover. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-link-underline-offset - The underline's distance from the text. Falls back to `--gs-space-1`.
- * @cssprop --gs-link-icon-size - The new-tab, external, and download icons. Falls back to `--gs-size-icon-inline` (0.875em).
- * @cssprop --gs-link-icon-gap - The space before the icon. Falls back to `--gs-space-icon-inline` (0.25em).
- * @cssprop --gs-link-focus-ring-color - Keyboard focus; CanvasText in forced colors. Falls back to `--gs-focus-ring-color`.
- * @cssprop --gs-link-focus-ring-width - Its width. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-link-focus-ring-offset - Its offset. Falls back to `--gs-focus-ring-offset`.
+ * @cssprop --sta-link-color - Link text and underline; LinkText in forced colors. Falls back to `--sta-color-link`.
+ * @cssprop --sta-link-color-visited - Visited links (color only); VisitedText in forced colors. Falls back to `--sta-color-link-visited`.
+ * @cssprop --sta-link-color-hover - Hovered links. Falls back to `--sta-color-link`.
+ * @cssprop --sta-link-color-current - The current page's link; LinkText in forced colors. Falls back to `--sta-color-text`.
+ * @cssprop --sta-link-underline-thickness - The underline. Falls back to `--sta-border-width`.
+ * @cssprop --sta-link-underline-thickness-hover - The underline on hover. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-link-underline-offset - The underline's distance from the text. Falls back to `--sta-space-1`.
+ * @cssprop --sta-link-icon-size - The new-tab, external, and download icons. Falls back to `--sta-size-icon-inline` (0.875em).
+ * @cssprop --sta-link-icon-gap - The space before the icon. Falls back to `--sta-space-icon-inline` (0.25em).
+ * @cssprop --sta-link-focus-ring-color - Keyboard focus; CanvasText in forced colors. Falls back to `--sta-focus-ring-color`.
+ * @cssprop --sta-link-focus-ring-width - Its width. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-link-focus-ring-offset - Its offset. Falls back to `--sta-focus-ring-offset`.
  */
-@customElement('gs-link')
-export class GsLink extends LitElement {
+@customElement('sta-link')
+export class StaLink extends LitElement {
   static override styles = styles;
 
   /** Sets `aria-current` on the link; `auto` sets `page` when the URL matches (decision C). */
-  @property({ reflect: true }) current?: GsLinkCurrent;
+  @property({ reflect: true }) current?: StaLinkCurrent;
 
   /** The link goes to another site (decision C). */
   @property({ type: Boolean, reflect: true }) external = false;
@@ -183,14 +186,14 @@ export class GsLink extends LitElement {
     this.sync();
   }
 
-  /** The `<a>` Gesso last wrote to, so its writes can be taken back when it changes. */
+  /** The `<a>` Staple last wrote to, so its writes can be taken back when it changes. */
   private written: HTMLAnchorElement | null = null;
 
-  /** Whether `aria-current` on `written` is Gesso's (an author's own value is left alone). */
+  /** Whether `aria-current` on `written` is Staple's (an author's own value is left alone). */
   private wroteCurrent = false;
 
   /**
-   * The hint span this link created. Any other `[data-gs-link-hint]` child of the `<a>` is the
+   * The hint span this link created. Any other `[data-sta-link-hint]` child of the `<a>` is the
    * author's own hint (amendment H1), which is left exactly as written.
    */
   private ownHint: HTMLElement | null = null;
@@ -266,13 +269,13 @@ export class GsLink extends LitElement {
 
   /**
    * The hint span: an icon and hidden text, inside the `<a>` as its last child (decision D).
-   * When the author wrote their own hint (an element with `data-gs-link-hint`, amendment H1),
+   * When the author wrote their own hint (an element with `data-sta-link-hint`, amendment H1),
    * nothing is written: server-rendered markup that already holds the hint then matches what the
-   * browser has once Gesso loads, so a framework hydrating it finds no difference.
+   * browser has once Staple loads, so a framework hydrating it finds no difference.
    */
   private syncHint(a: HTMLAnchorElement): void {
     const authored = [...a.children].some(
-      (c) => c !== this.ownHint && c.hasAttribute('data-gs-link-hint'),
+      (c) => c !== this.ownHint && c.hasAttribute('data-sta-link-hint'),
     );
     if (authored) {
       this.removeOwnHint();
@@ -310,7 +313,7 @@ export class GsLink extends LitElement {
     const mirror = icon !== 'download' && getComputedStyle(a).direction === 'rtl';
     const transform = mirror ? 'scaleX(-1)' : '';
     if (svg.style.transform !== transform) svg.style.transform = transform;
-    const text = hint.querySelector<HTMLElement>('[data-gs-link-hint-text]')!;
+    const text = hint.querySelector<HTMLElement>('[data-sta-link-hint-text]')!;
     const words = ` ${texts.join(' ')}`;
     if (text.textContent !== words) text.textContent = words;
   }
@@ -320,7 +323,7 @@ export class GsLink extends LitElement {
     this.ownHint = null;
   }
 
-  /** Takes back Gesso's writes from the `<a>` it last wrote to (never an author's hint). */
+  /** Takes back Staple's writes from the `<a>` it last wrote to (never an author's hint). */
   private release(): void {
     const a = this.written;
     if (!a) return;
@@ -337,6 +340,6 @@ export class GsLink extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-link': GsLink;
+    'sta-link': StaLink;
   }
 }

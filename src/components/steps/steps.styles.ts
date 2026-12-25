@@ -1,22 +1,22 @@
 import { css } from 'lit';
 
 /**
- * Styles for `<gs-steps>` and `<gs-step>`. Every value is a component token with a semantic
+ * Styles for `<sta-steps>` and `<sta-step>`. Every value is a component token with a semantic
  * fallback from src/tokens/tokens.css (CLAUDE.md section 4); system colors appear only as token
  * values inside the forced-colors blocks. Logical properties only. Values and states:
  * `steps.visual.md`; tokens: steps.spec.md, Tokens.
  *
- * - Horizontal: steps share the row equally, each at least `--gs-steps-item-min-inline-size`;
+ * - Horizontal: steps share the row equally, each at least `--sta-steps-item-min-inline-size`;
  *   the label sits under its marker, centered, and the connector runs between markers on their
  *   center line. Vertical: the label beside the marker, the hint under the label, the connector
  *   down to the next marker (assumption 5).
  * - The compact form hides the list (`display: none`, so it leaves the accessibility tree) and
- *   shows the summary; `gs-steps` decides when (decision I).
+ *   shows the summary; `sta-steps` decides when (decision I).
  * - Status by shape as well as color (WCAG 1.4.1): check (complete), cross (error), a 2px ring
  *   and colored number (current, also a strong label), an open circle (incomplete).
  * - Links and buttons look the same; hover underlines the label and fills the control. Text
  *   steps have no hover or focus.
- * - Motion: colors ease over `--gs-steps-motion-duration` → `--gs-motion-duration-short`, which
+ * - Motion: colors ease over `--sta-steps-motion-duration` → `--sta-motion-duration-short`, which
  *   is 0s under prefers-reduced-motion. Nothing moves.
  */
 export const styles = css`
@@ -31,8 +31,8 @@ export const styles = css`
     /* With no width given (an inline-block, an auto grid track), it is this wide, never wider than
        its container (CLAUDE.md section 5, All (inline-size containers), Meter's rule). Contained,
        its own width counts as this, not 0. */
-    contain-intrinsic-inline-size: var(--gs-steps-min-inline-size, var(--gs-size-steps));
-    min-inline-size: min(var(--gs-steps-min-inline-size, var(--gs-size-steps)), 100%);
+    contain-intrinsic-inline-size: var(--sta-steps-min-inline-size, var(--sta-size-steps));
+    min-inline-size: min(var(--sta-steps-min-inline-size, var(--sta-size-steps)), 100%);
   }
 
   :host([hidden]) {
@@ -41,15 +41,15 @@ export const styles = css`
 
   [part='list'] {
     display: flex;
-    gap: var(--gs-steps-gap, var(--gs-space-2));
-    margin: var(--gs-space-0);
-    padding: var(--gs-space-0);
+    gap: var(--sta-steps-gap, var(--sta-space-2));
+    margin: var(--sta-space-0);
+    padding: var(--sta-space-0);
     list-style: none;
   }
 
   [part='item'] {
     flex: 1 1 0;
-    min-inline-size: var(--gs-steps-item-min-inline-size, var(--gs-size-steps-item));
+    min-inline-size: var(--sta-steps-item-min-inline-size, var(--sta-size-steps-item));
   }
 
   :host([orientation='vertical']) [part='list'] {
@@ -58,23 +58,23 @@ export const styles = css`
 
   :host([orientation='vertical']) [part='item'] {
     flex: none;
-    min-inline-size: var(--gs-space-0);
+    min-inline-size: var(--sta-space-0);
   }
 
   [part='summary'] {
-    margin: var(--gs-space-0);
-    color: var(--gs-steps-summary-color, var(--gs-color-text-subtle));
-    font-size: var(--gs-steps-summary-font-size, var(--gs-type-label-md-font-size));
-    line-height: var(--gs-steps-summary-line-height, var(--gs-type-label-md-line-height));
-    font-weight: var(--gs-type-label-md-font-weight);
+    margin: var(--sta-space-0);
+    color: var(--sta-steps-summary-color, var(--sta-color-text-subtle));
+    font-size: var(--sta-steps-summary-font-size, var(--sta-type-label-md-font-size));
+    line-height: var(--sta-steps-summary-line-height, var(--sta-type-label-md-line-height));
+    font-weight: var(--sta-type-label-md-font-weight);
     font-variant-numeric: tabular-nums;
   }
 
   /* Focused only when a step's control was hidden under focus by the compact attribute (focus rules). */
   [part='summary']:focus-visible {
-    outline: var(--gs-steps-focus-ring-width, var(--gs-focus-ring-width)) solid
-      var(--gs-steps-focus-ring-color, var(--gs-focus-ring-color));
-    outline-offset: var(--gs-steps-focus-ring-offset, var(--gs-focus-ring-offset));
+    outline: var(--sta-steps-focus-ring-width, var(--sta-focus-ring-width)) solid
+      var(--sta-steps-focus-ring-color, var(--sta-focus-ring-color));
+    outline-offset: var(--sta-steps-focus-ring-offset, var(--sta-focus-ring-offset));
   }
 
   [hidden] {
@@ -97,7 +97,7 @@ export const styles = css`
 
   @media (forced-colors: active) {
     :host {
-      --gs-steps-summary-color: CanvasText;
+      --sta-steps-summary-color: CanvasText;
     }
   }
 `;
@@ -106,12 +106,12 @@ export const stepStyles = css`
   :host {
     display: block;
     /* Private shorthands for the geometry below; each reads its public token. */
-    --_gs-steps-marker: var(--gs-steps-marker-size, var(--gs-size-control-sm));
-    --_gs-steps-padding: var(--gs-steps-control-padding, var(--gs-space-2));
-    --_gs-steps-line: var(--gs-steps-connector-width, var(--gs-border-width-strong));
-    --_gs-steps-line-gap: var(--gs-steps-connector-gap, var(--gs-space-2));
-    --_gs-steps-gap: var(--gs-steps-gap, var(--gs-space-2));
-    --_gs-steps-duration: var(--gs-steps-motion-duration, var(--gs-motion-duration-short));
+    --_sta-steps-marker: var(--sta-steps-marker-size, var(--sta-size-control-sm));
+    --_sta-steps-padding: var(--sta-steps-control-padding, var(--sta-space-2));
+    --_sta-steps-line: var(--sta-steps-connector-width, var(--sta-border-width-strong));
+    --_sta-steps-line-gap: var(--sta-steps-connector-gap, var(--sta-space-2));
+    --_sta-steps-gap: var(--sta-steps-gap, var(--sta-space-2));
+    --_sta-steps-duration: var(--sta-steps-motion-duration, var(--sta-motion-duration-short));
   }
 
   :host([hidden]) {
@@ -142,24 +142,24 @@ export const stepStyles = css`
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
-    gap: var(--gs-space-2);
+    gap: var(--sta-space-2);
     max-inline-size: 100%;
-    margin: var(--gs-space-0);
-    padding: var(--_gs-steps-padding);
-    border: var(--gs-space-0);
-    border-radius: var(--gs-steps-control-radius, var(--gs-radius-control));
+    margin: var(--sta-space-0);
+    padding: var(--_sta-steps-padding);
+    border: var(--sta-space-0);
+    border-radius: var(--sta-steps-control-radius, var(--sta-radius-control));
     background-color: transparent;
-    color: var(--gs-steps-label-color, var(--gs-color-text));
+    color: var(--sta-steps-label-color, var(--sta-color-text));
     font-family: inherit;
     font-size: inherit;
-    font-weight: var(--gs-steps-font-weight, var(--gs-type-label-md-font-weight));
-    line-height: var(--gs-steps-line-height, var(--gs-type-label-md-line-height));
+    font-weight: var(--sta-steps-font-weight, var(--sta-type-label-md-font-weight));
+    line-height: var(--sta-steps-line-height, var(--sta-type-label-md-line-height));
     text-align: inherit;
     text-decoration-line: none;
     cursor: default;
     transition-property: background-color, color;
-    transition-duration: var(--_gs-steps-duration);
-    transition-timing-function: var(--gs-motion-easing);
+    transition-duration: var(--_sta-steps-duration);
+    transition-timing-function: var(--sta-motion-easing);
   }
 
   .horizontal [part='control'] {
@@ -173,7 +173,7 @@ export const stepStyles = css`
   }
 
   .vertical [part='label'] {
-    padding-block-start: max(var(--gs-space-0), (var(--_gs-steps-marker) - 1lh) / 2);
+    padding-block-start: max(var(--sta-space-0), (var(--_sta-steps-marker) - 1lh) / 2);
   }
 
   a[part='control'],
@@ -184,7 +184,7 @@ export const stepStyles = css`
   @media (hover: hover) {
     a[part='control']:hover,
     button[part='control']:hover {
-      background-color: var(--gs-steps-control-bg-hover, var(--gs-color-surface-hover));
+      background-color: var(--sta-steps-control-bg-hover, var(--sta-color-surface-hover));
     }
 
     a[part='control']:hover [part='label'],
@@ -195,7 +195,7 @@ export const stepStyles = css`
 
   a[part='control']:active,
   button[part='control']:active {
-    background-color: var(--gs-steps-control-bg-hover, var(--gs-color-surface-hover));
+    background-color: var(--sta-steps-control-bg-hover, var(--sta-color-surface-hover));
   }
 
   a[part='control']:active [part='label'],
@@ -208,21 +208,21 @@ export const stepStyles = css`
   }
 
   [part='control']:focus-visible {
-    outline: var(--gs-steps-focus-ring-width, var(--gs-focus-ring-width)) solid
-      var(--gs-steps-focus-ring-color, var(--gs-focus-ring-color));
-    outline-offset: var(--gs-steps-focus-ring-offset, var(--gs-focus-ring-offset));
+    outline: var(--sta-steps-focus-ring-width, var(--sta-focus-ring-width)) solid
+      var(--sta-steps-focus-ring-color, var(--sta-focus-ring-color));
+    outline-offset: var(--sta-steps-focus-ring-offset, var(--sta-focus-ring-offset));
   }
 
   :host(:state(current)) [part='control'] {
-    font-weight: var(--gs-steps-current-font-weight, var(--gs-font-weight-strong));
+    font-weight: var(--sta-steps-current-font-weight, var(--sta-font-weight-strong));
   }
 
   :host(:state(error)) [part='control'] {
-    color: var(--gs-steps-error-color, var(--gs-color-danger-fg));
+    color: var(--sta-steps-error-color, var(--sta-color-danger-fg));
   }
 
   [part='label'] {
-    min-inline-size: var(--gs-space-0);
+    min-inline-size: var(--sta-space-0);
     overflow-wrap: break-word;
   }
 
@@ -232,112 +232,113 @@ export const stepStyles = css`
     display: inline-grid;
     flex: none;
     place-items: center;
-    inline-size: var(--_gs-steps-marker);
-    block-size: var(--_gs-steps-marker);
-    border: var(--gs-border-width) solid var(--gs-steps-marker-border-color, var(--gs-color-border));
-    border-radius: var(--gs-radius-full);
-    background-color: var(--gs-steps-marker-bg, var(--gs-color-surface));
-    color: var(--gs-steps-marker-fg, var(--gs-color-text));
-    font-size: var(--gs-steps-marker-font-size, var(--gs-type-label-sm-font-size));
-    line-height: var(--gs-steps-marker-line-height, var(--gs-type-label-sm-line-height));
-    font-weight: var(--gs-steps-marker-font-weight, var(--gs-font-weight-strong));
+    inline-size: var(--_sta-steps-marker);
+    block-size: var(--_sta-steps-marker);
+    border: var(--sta-border-width) solid
+      var(--sta-steps-marker-border-color, var(--sta-color-border));
+    border-radius: var(--sta-radius-full);
+    background-color: var(--sta-steps-marker-bg, var(--sta-color-surface));
+    color: var(--sta-steps-marker-fg, var(--sta-color-text));
+    font-size: var(--sta-steps-marker-font-size, var(--sta-type-label-sm-font-size));
+    line-height: var(--sta-steps-marker-line-height, var(--sta-type-label-sm-line-height));
+    font-weight: var(--sta-steps-marker-font-weight, var(--sta-font-weight-strong));
     font-variant-numeric: tabular-nums;
     transition-property: background-color, border-color, color;
-    transition-duration: var(--_gs-steps-duration);
-    transition-timing-function: var(--gs-motion-easing);
+    transition-duration: var(--_sta-steps-duration);
+    transition-timing-function: var(--sta-motion-easing);
   }
 
   [part='marker'] svg,
   [part='marker'] ::slotted(svg) {
-    inline-size: var(--gs-size-icon);
-    block-size: var(--gs-size-icon);
+    inline-size: var(--sta-size-icon);
+    block-size: var(--sta-size-icon);
   }
 
   /* Current: a 2px ring and a colored number. */
   :host(:state(current)) [part='marker'] {
-    border-width: var(--gs-border-width-strong);
-    border-color: var(--gs-steps-current-marker-border-color, var(--gs-color-action-bg));
-    background-color: var(--gs-steps-current-marker-bg, var(--gs-color-surface));
-    color: var(--gs-steps-current-marker-fg, var(--gs-color-action-bg));
+    border-width: var(--sta-border-width-strong);
+    border-color: var(--sta-steps-current-marker-border-color, var(--sta-color-action-bg));
+    background-color: var(--sta-steps-current-marker-bg, var(--sta-color-surface));
+    color: var(--sta-steps-current-marker-fg, var(--sta-color-action-bg));
   }
 
   /* Complete: filled, with the check. */
   :host(:state(complete)) [part='marker'] {
-    border-color: var(--gs-steps-complete-marker-bg, var(--gs-color-action-bg));
-    background-color: var(--gs-steps-complete-marker-bg, var(--gs-color-action-bg));
-    color: var(--gs-steps-complete-marker-fg, var(--gs-color-action-fg));
+    border-color: var(--sta-steps-complete-marker-bg, var(--sta-color-action-bg));
+    background-color: var(--sta-steps-complete-marker-bg, var(--sta-color-action-bg));
+    color: var(--sta-steps-complete-marker-fg, var(--sta-color-action-fg));
   }
 
   /* Error: filled in danger, with the cross. Current with an error keeps a ring, drawn outside
      the fill so it shows (visual spec, states). */
   :host(:state(error)) [part='marker'] {
-    border-width: var(--gs-border-width);
-    border-color: var(--gs-steps-error-marker-bg, var(--gs-color-danger-solid-bg));
-    background-color: var(--gs-steps-error-marker-bg, var(--gs-color-danger-solid-bg));
-    color: var(--gs-steps-error-marker-fg, var(--gs-color-danger-solid-fg));
+    border-width: var(--sta-border-width);
+    border-color: var(--sta-steps-error-marker-bg, var(--sta-color-danger-solid-bg));
+    background-color: var(--sta-steps-error-marker-bg, var(--sta-color-danger-solid-bg));
+    color: var(--sta-steps-error-marker-fg, var(--sta-color-danger-solid-fg));
   }
 
   :host(:state(error):state(current)) [part='marker'] {
-    outline: var(--gs-border-width-strong) solid
-      var(--gs-steps-error-marker-bg, var(--gs-color-danger-solid-bg));
-    outline-offset: var(--gs-border-width-strong);
+    outline: var(--sta-border-width-strong) solid
+      var(--sta-steps-error-marker-bg, var(--sta-color-danger-solid-bg));
+    outline-offset: var(--sta-border-width-strong);
   }
 
   [part='hint'] {
     display: block;
-    color: var(--gs-steps-hint-color, var(--gs-color-text-subtle));
-    font-size: var(--gs-steps-hint-font-size, var(--gs-type-label-sm-font-size));
-    line-height: var(--gs-steps-hint-line-height, var(--gs-type-label-sm-line-height));
-    font-weight: var(--gs-steps-hint-font-weight, var(--gs-type-label-sm-font-weight));
-    letter-spacing: var(--gs-steps-hint-letter-spacing, var(--gs-type-label-sm-letter-spacing));
-    padding-inline: var(--_gs-steps-padding);
+    color: var(--sta-steps-hint-color, var(--sta-color-text-subtle));
+    font-size: var(--sta-steps-hint-font-size, var(--sta-type-label-sm-font-size));
+    line-height: var(--sta-steps-hint-line-height, var(--sta-type-label-sm-line-height));
+    font-weight: var(--sta-steps-hint-font-weight, var(--sta-type-label-sm-font-weight));
+    letter-spacing: var(--sta-steps-hint-letter-spacing, var(--sta-type-label-sm-letter-spacing));
+    padding-inline: var(--_sta-steps-padding);
     overflow-wrap: break-word;
   }
 
   /* Vertical: the hint lines up with the label, past the marker. */
   .vertical [part='hint'] {
     padding-inline-start: calc(
-      var(--_gs-steps-padding) + var(--_gs-steps-marker) + var(--gs-space-2)
+      var(--_sta-steps-padding) + var(--_sta-steps-marker) + var(--sta-space-2)
     );
-    padding-block-end: var(--_gs-steps-padding);
+    padding-block-end: var(--_sta-steps-padding);
   }
 
   /* The line to the next marker, a connector-gap clear of each. Horizontal: steps have equal
      widths, so the next marker's center is one step and one gap further along. */
   [part='connector'] {
     position: absolute;
-    background-color: var(--gs-steps-connector-color, var(--gs-color-border));
+    background-color: var(--sta-steps-connector-color, var(--sta-color-border));
     transition-property: background-color;
-    transition-duration: var(--_gs-steps-duration);
-    transition-timing-function: var(--gs-motion-easing);
+    transition-duration: var(--_sta-steps-duration);
+    transition-timing-function: var(--sta-motion-easing);
   }
 
   [part='connector'].done {
-    background-color: var(--gs-steps-connector-complete-color, var(--gs-color-action-bg));
+    background-color: var(--sta-steps-connector-complete-color, var(--sta-color-action-bg));
   }
 
   .horizontal [part='connector'] {
     inset-block-start: calc(
-      var(--_gs-steps-padding) + (var(--_gs-steps-marker) - var(--_gs-steps-line)) / 2
+      var(--_sta-steps-padding) + (var(--_sta-steps-marker) - var(--_sta-steps-line)) / 2
     );
-    inset-inline-start: calc(50% + var(--_gs-steps-marker) / 2 + var(--_gs-steps-line-gap));
+    inset-inline-start: calc(50% + var(--_sta-steps-marker) / 2 + var(--_sta-steps-line-gap));
     inset-inline-end: calc(
-      -50% - var(--_gs-steps-gap) + var(--_gs-steps-marker) / 2 + var(--_gs-steps-line-gap)
+      -50% - var(--_sta-steps-gap) + var(--_sta-steps-marker) / 2 + var(--_sta-steps-line-gap)
     );
-    block-size: var(--_gs-steps-line);
+    block-size: var(--_sta-steps-line);
   }
 
   .vertical [part='connector'] {
     inset-inline-start: calc(
-      var(--_gs-steps-padding) + (var(--_gs-steps-marker) - var(--_gs-steps-line)) / 2
+      var(--_sta-steps-padding) + (var(--_sta-steps-marker) - var(--_sta-steps-line)) / 2
     );
     inset-block-start: calc(
-      var(--_gs-steps-padding) + var(--_gs-steps-marker) + var(--_gs-steps-line-gap)
+      var(--_sta-steps-padding) + var(--_sta-steps-marker) + var(--_sta-steps-line-gap)
     );
     inset-block-end: calc(
-      var(--_gs-steps-line-gap) - var(--_gs-steps-gap) - var(--_gs-steps-padding)
+      var(--_sta-steps-line-gap) - var(--_sta-steps-gap) - var(--_sta-steps-padding)
     );
-    inline-size: var(--_gs-steps-line);
+    inline-size: var(--_sta-steps-line);
   }
 
   /* Visually hidden, still read: the status word (as Pagination's). The 1px is part of the
@@ -363,33 +364,33 @@ export const stepStyles = css`
    */
   @media (forced-colors: active) {
     :host {
-      --gs-steps-label-color: CanvasText;
-      --gs-steps-error-color: CanvasText;
-      --gs-steps-hint-color: CanvasText;
-      --gs-steps-marker-bg: Canvas;
-      --gs-steps-marker-fg: CanvasText;
-      --gs-steps-marker-border-color: CanvasText;
-      --gs-steps-current-marker-bg: Canvas;
-      --gs-steps-current-marker-fg: CanvasText;
-      --gs-steps-current-marker-border-color: Highlight;
-      --gs-steps-complete-marker-bg: CanvasText;
-      --gs-steps-complete-marker-fg: Canvas;
-      --gs-steps-error-marker-bg: CanvasText;
-      --gs-steps-error-marker-fg: Canvas;
-      --gs-steps-connector-color: CanvasText;
-      --gs-steps-connector-complete-color: CanvasText;
-      --gs-steps-control-bg-hover: Canvas;
-      --gs-steps-focus-ring-color: CanvasText;
+      --sta-steps-label-color: CanvasText;
+      --sta-steps-error-color: CanvasText;
+      --sta-steps-hint-color: CanvasText;
+      --sta-steps-marker-bg: Canvas;
+      --sta-steps-marker-fg: CanvasText;
+      --sta-steps-marker-border-color: CanvasText;
+      --sta-steps-current-marker-bg: Canvas;
+      --sta-steps-current-marker-fg: CanvasText;
+      --sta-steps-current-marker-border-color: Highlight;
+      --sta-steps-complete-marker-bg: CanvasText;
+      --sta-steps-complete-marker-fg: Canvas;
+      --sta-steps-error-marker-bg: CanvasText;
+      --sta-steps-error-marker-fg: Canvas;
+      --sta-steps-connector-color: CanvasText;
+      --sta-steps-connector-complete-color: CanvasText;
+      --sta-steps-control-bg-hover: Canvas;
+      --sta-steps-focus-ring-color: CanvasText;
     }
 
     :host(:state(link)) {
-      --gs-steps-label-color: LinkText;
-      --gs-steps-error-color: LinkText;
+      --sta-steps-label-color: LinkText;
+      --sta-steps-error-color: LinkText;
     }
 
     :host(:state(choosable):not(:state(link))) {
-      --gs-steps-label-color: ButtonText;
-      --gs-steps-error-color: ButtonText;
+      --sta-steps-label-color: ButtonText;
+      --sta-steps-error-color: ButtonText;
     }
 
     [part='marker'],

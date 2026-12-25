@@ -1,7 +1,7 @@
-# `gs-toolbar` visual specification
+# `sta-toolbar` visual specification
 
 **Status:** Draft 2026-12-08, for the proposed amendment in `toolbar.spec.md` (decisions L–S). The
-toolbar itself is built; this covers only what the amendment changes. Mockup in Figma: Gesso,
+toolbar itself is built; this covers only what the amendment changes. Mockup in Figma: Staple,
 page "Toolbar – spec mockup" (iteration A, chosen 2026-12-08; B–D kept, marked not chosen).
 **Inputs:** the amendment in `toolbar.spec.md`; `src/tokens/tokens.css` (values read from the file
 on 2026-12-08); the reference screenshot supplied in chat.
@@ -9,14 +9,14 @@ on 2026-12-08); the reference screenshot supplied in chat.
 
 ## Assumptions (confirm)
 
-| #   | Assumption                                                                                                                                                                                                                                                                                                   | Why                                    |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
-| 1   | Brand colors are the Loft palette as built in `tokens.css`.                                                                                                                                                                                                                                                  | `docs/decisions.md`                    |
-| 2   | Font: the page's own; the mockup uses SF Pro.                                                                                                                                                                                                                                                                | Components inherit it (CLAUDE.md 4)    |
-| 3   | Target devices: desktop and tablet with a pointer, and touch phones (where the overflow matters most).                                                                                                                                                                                                       | CLAUDE.md section 2 browser list       |
-| 4   | `tokens.css` wins over Figma Loft where they differ. Here: Figma's `color/surface` (#f3f4f4) is `tokens.css`'s `--gs-color-surface-raised`; Figma's `color/selected-bg` is solid green, `tokens.css`'s is the pale tint; Figma draws corners from `radius/tab` (8px), the spec uses `--gs-radius-box` (6px). | `docs/decisions.md`                    |
-| 5   | Toolbar buttons put their icon in Button's `end` slot (label, then icon), as the reference. Gesso's icon set has no editor icons; authors bring their own SVG or `<gs-icon src>`.                                                                                                                            | The reference; `src/internal/icons.ts` |
-| 6   | The quiet look, pressed color, separators, and overflow are new, needing approval (spec decisions L–S).                                                                                                                                                                                                      | New, needs approval                    |
+| #   | Assumption                                                                                                                                                                                                                                                                                                     | Why                                    |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| 1   | Brand colors are the Loft palette as built in `tokens.css`.                                                                                                                                                                                                                                                    | `docs/decisions.md`                    |
+| 2   | Font: the page's own; the mockup uses SF Pro.                                                                                                                                                                                                                                                                  | Components inherit it (CLAUDE.md 4)    |
+| 3   | Target devices: desktop and tablet with a pointer, and touch phones (where the overflow matters most).                                                                                                                                                                                                         | CLAUDE.md section 2 browser list       |
+| 4   | `tokens.css` wins over Figma Loft where they differ. Here: Figma's `color/surface` (#f3f4f4) is `tokens.css`'s `--sta-color-surface-raised`; Figma's `color/selected-bg` is solid green, `tokens.css`'s is the pale tint; Figma draws corners from `radius/tab` (8px), the spec uses `--sta-radius-box` (6px). | `docs/decisions.md`                    |
+| 5   | Toolbar buttons put their icon in Button's `end` slot (label, then icon), as the reference. Staple's icon set has no editor icons; authors bring their own SVG or `<sta-icon src>`.                                                                                                                            | The reference; `src/internal/icons.ts` |
+| 6   | The quiet look, pressed color, separators, and overflow are new, needing approval (spec decisions L–S).                                                                                                                                                                                                        | New, needs approval                    |
 
 ## 1. Component overview
 
@@ -31,44 +31,44 @@ on 2026-12-08); the reference screenshot supplied in chat.
 
 ### 2.1 Color (semantic tokens, light / dark)
 
-| Role                                       | Token                       | Light     | Dark      | Used for                                                         |
-| ------------------------------------------ | --------------------------- | --------- | --------- | ---------------------------------------------------------------- |
-| Neutral                                    | `--gs-color-surface-raised` | `#f3f4f4` | `#1d2120` | The band                                                         |
-| Neutral                                    | `--gs-color-surface-hover`  | `#e9ebeb` | `#262b29` | A quiet button on hover                                          |
-| Neutral                                    | `--gs-color-border-subtle`  | `#daddde` | `#2e3331` | Separators; the toggle while open                                |
-| Neutral                                    | `--gs-color-text`           | `#18201c` | `#e9ebeb` | Labels                                                           |
-| Neutral                                    | `--gs-color-text-subtle`    | `#535c58` | `#a3aca8` | Icons                                                            |
-| Primary                                    | `--gs-color-action-bg`      | `#047857` | `#4cc79a` | A pressed toggle (Bold on)                                       |
-| Primary                                    | `--gs-color-action-fg`      | `#ffffff` | `#141716` | A pressed toggle's label and icon                                |
-| Primary                                    | `--gs-focus-ring-color`     | `#047857` | `#4cc79a` | Keyboard focus (each control's own ring)                         |
-| Neutral                                    | `--gs-color-disabled-fg`    | `#5f6764` | `#848b8e` | A disabled button's label and icon (Paste with nothing to paste) |
-| Secondary, accent, success, warning, error | —                           | —         | —         | Not used                                                         |
+| Role                                       | Token                        | Light     | Dark      | Used for                                                         |
+| ------------------------------------------ | ---------------------------- | --------- | --------- | ---------------------------------------------------------------- |
+| Neutral                                    | `--sta-color-surface-raised` | `#f3f4f4` | `#1d2120` | The band                                                         |
+| Neutral                                    | `--sta-color-surface-hover`  | `#e9ebeb` | `#262b29` | A quiet button on hover                                          |
+| Neutral                                    | `--sta-color-border-subtle`  | `#daddde` | `#2e3331` | Separators; the toggle while open                                |
+| Neutral                                    | `--sta-color-text`           | `#18201c` | `#e9ebeb` | Labels                                                           |
+| Neutral                                    | `--sta-color-text-subtle`    | `#535c58` | `#a3aca8` | Icons                                                            |
+| Primary                                    | `--sta-color-action-bg`      | `#047857` | `#4cc79a` | A pressed toggle (Bold on)                                       |
+| Primary                                    | `--sta-color-action-fg`      | `#ffffff` | `#141716` | A pressed toggle's label and icon                                |
+| Primary                                    | `--sta-focus-ring-color`     | `#047857` | `#4cc79a` | Keyboard focus (each control's own ring)                         |
+| Neutral                                    | `--sta-color-disabled-fg`    | `#5f6764` | `#848b8e` | A disabled button's label and icon (Paste with nothing to paste) |
+| Secondary, accent, success, warning, error | —                            | —         | —         | Not used                                                         |
 
 ### 2.2 Typography
 
-| Role  | Used for      | Token prefix                   | Size                                                  | Weight       | Line height                             | Letter spacing |
-| ----- | ------------- | ------------------------------ | ----------------------------------------------------- | ------------ | --------------------------------------- | -------------- |
-| Label | Button labels | Button's own (`--gs-button-*`) | The page's (Button `size="m"`; the mockup draws 14px) | Button's own | 1.25 (`--gs-type-label-md-line-height`) | 0              |
-| Field | Field values  | The field's own                | 16px (1rem)                                           | Regular      | Field's                                 | 0              |
+| Role  | Used for      | Token prefix                    | Size                                                  | Weight       | Line height                              | Letter spacing |
+| ----- | ------------- | ------------------------------- | ----------------------------------------------------- | ------------ | ---------------------------------------- | -------------- |
+| Label | Button labels | Button's own (`--sta-button-*`) | The page's (Button `size="m"`; the mockup draws 14px) | Button's own | 1.25 (`--sta-type-label-md-line-height`) | 0              |
+| Field | Field values  | The field's own                 | 16px (1rem)                                           | Regular      | Field's                                  | 0              |
 
 The toolbar has no text of its own except the toggle's name, which isn't shown.
 
 ### 2.3 Spacing
 
-| Token          | Value | Where                                                    |
-| -------------- | ----- | -------------------------------------------------------- |
-| `--gs-space-1` | 4px   | Band block padding; gap between controls; between rows   |
-| `--gs-space-2` | 8px   | Band inline padding; separator inset from the band edges |
-| `--gs-space-3` | 12px  | A quiet button's inline padding (Button's own)           |
+| Token           | Value | Where                                                    |
+| --------------- | ----- | -------------------------------------------------------- |
+| `--sta-space-1` | 4px   | Band block padding; gap between controls; between rows   |
+| `--sta-space-2` | 8px   | Band inline padding; separator inset from the band edges |
+| `--sta-space-3` | 12px  | A quiet button's inline padding (Button's own)           |
 
 ### 2.4 Radius, borders, shadows, elevation
 
-| Item      | Token                       | Value       | Where                                         |
-| --------- | --------------------------- | ----------- | --------------------------------------------- |
-| Band      | `--gs-radius-box`           | 6px         | The band's corners                            |
-| Buttons   | `--gs-radius-control`       | 10px        | Hover, pressed, and open fills (Button's own) |
-| Border    | `--gs-toolbar-border-width` | 0 (was 1px) | The band has no border                        |
-| Separator | `--gs-border-width`         | 1px         | The line                                      |
+| Item      | Token                        | Value       | Where                                         |
+| --------- | ---------------------------- | ----------- | --------------------------------------------- |
+| Band      | `--sta-radius-box`           | 6px         | The band's corners                            |
+| Buttons   | `--sta-radius-control`       | 10px        | Hover, pressed, and open fills (Button's own) |
+| Border    | `--sta-toolbar-border-width` | 0 (was 1px) | The band has no border                        |
+| Separator | `--sta-border-width`         | 1px         | The line                                      |
 
 Elevation: none. The band sits in the page's flow; it isn't raised.
 
@@ -76,7 +76,7 @@ Elevation: none. The band sits in the page's flow; it isn't raised.
 
 | Icon                          | Where                      | Size    | Color                                                      |
 | ----------------------------- | -------------------------- | ------- | ---------------------------------------------------------- |
-| `chevron-down` / `chevron-up` | The toggle (closed / open) | 16px    | `--gs-color-text-subtle`                                   |
+| `chevron-down` / `chevron-up` | The toggle (closed / open) | 16px    | `--sta-color-text-subtle`                                  |
 | Author's icons                | Buttons' `end` slot        | 16–18px | `currentColor`, which the quiet look sets to `text-subtle` |
 
 House style: outline, 16×16 viewBox, 1.5 stroke, round caps and joins, `aria-hidden`.
@@ -159,7 +159,7 @@ Open
 
 ### 6.2 Focus indicator
 
-Each control draws its own ring: Button's 2px `--gs-focus-ring-color` at a 2px offset, outside
+Each control draws its own ring: Button's 2px `--sta-focus-ring-color` at a 2px offset, outside
 the button, so it sits on the band or a hover fill (4.58:1 at worst). The toggle draws the same
 ring. Forced colors: Highlight. The band has no focus style (decision K).
 
@@ -182,17 +182,17 @@ ring. Forced colors: Highlight. The band has no focus style (decision K).
 
 ## 7. Theming hooks
 
-| Custom property                        | Fallback                                    | Controls                  |
-| -------------------------------------- | ------------------------------------------- | ------------------------- |
-| `--gs-toolbar-gap`                     | `--gs-space-1` (was `-2`)                   | Between controls and rows |
-| `--gs-toolbar-padding`                 | `--gs-space-1` `--gs-space-2` (was `-1`)    | Inside the band           |
-| `--gs-toolbar-bg`                      | `--gs-color-surface-raised` (was `surface`) | The band                  |
-| `--gs-toolbar-border-color`            | `--gs-color-border`                         | The band's edge, when set |
-| `--gs-toolbar-border-width`            | `0` (was `--gs-border-width`)               | The band's edge           |
-| `--gs-toolbar-radius`                  | `--gs-radius-box`                           | The band's corners        |
-| `--gs-toolbar-separator-color`         | `--gs-color-border-subtle` (was `border`)   | Separators                |
-| `--gs-toolbar-toggle-bg-open` (new)    | `--gs-color-border-subtle`                  | The toggle while open     |
-| `--gs-button-fg-pressed` (new, Button) | The tone's text color                       | A pressed toggle's text   |
+| Custom property                         | Fallback                                     | Controls                  |
+| --------------------------------------- | -------------------------------------------- | ------------------------- |
+| `--sta-toolbar-gap`                     | `--sta-space-1` (was `-2`)                   | Between controls and rows |
+| `--sta-toolbar-padding`                 | `--sta-space-1` `--sta-space-2` (was `-1`)   | Inside the band           |
+| `--sta-toolbar-bg`                      | `--sta-color-surface-raised` (was `surface`) | The band                  |
+| `--sta-toolbar-border-color`            | `--sta-color-border`                         | The band's edge, when set |
+| `--sta-toolbar-border-width`            | `0` (was `--sta-border-width`)               | The band's edge           |
+| `--sta-toolbar-radius`                  | `--sta-radius-box`                           | The band's corners        |
+| `--sta-toolbar-separator-color`         | `--sta-color-border-subtle` (was `border`)   | Separators                |
+| `--sta-toolbar-toggle-bg-open` (new)    | `--sta-color-border-subtle`                  | The toggle while open     |
+| `--sta-button-fg-pressed` (new, Button) | The tone's text color                        | A pressed toggle's text   |
 
 Parts for `::part()`: `base`, `row` (new), `toggle` (new), `overflow` (new). States for `:state()`:
 `overflowing` (new; something is in the overflow).
@@ -204,7 +204,7 @@ Parts for `::part()`: `base`, `row` (new), `toggle` (new), `overflow` (new). Sta
    changelog.
 2. **Quiet buttons through the `toolbarItem` hook (decision M).** Recommend the hook: the default
    toolbar then matches the reference with no extra markup, and an explicit `variant` still wins.
-3. **`--gs-button-fg-pressed` (decision N).** Recommend adding it: without it a pressed quiet
+3. **`--sta-button-fg-pressed` (decision N).** Recommend adding it: without it a pressed quiet
    button can't take the action color's text.
 4. **Overflow opt-in (decision P).** Recommend `overflow="expand"` opt-in.
 5. **Follow-up: Figma Loft drift.** Figma's `color/selected-bg` is solid green and `color/surface`

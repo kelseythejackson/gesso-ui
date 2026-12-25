@@ -14,31 +14,31 @@ they ship (decision F).
 ## What exists
 
 - **TypeScript:** `.d.ts` files for every class, and `HTMLElementTagNameMap`, so
-  `document.querySelector('gs-select')` is typed. Nothing for templates: React, Vue, Svelte,
-  Solid, and Preact authors get no checking of Gesso's attributes, properties, or events, and an
+  `document.querySelector('sta-select')` is typed. Nothing for templates: React, Vue, Svelte,
+  Solid, and Preact authors get no checking of Staple's attributes, properties, or events, and an
   editor offers no completion for them.
 - **The manifest** (`custom-elements.json`) has, for 46 elements: attributes (name, type, default,
   description), public properties, slots, parts, CSS properties, and events. **Only 4 of the 77
   events say their type**: the rest have a name and a description, so a generator can't tell
-  `gs-open`'s `detail: { open }` from `gs-select`'s.
+  `sta-open`'s `detail: { open }` from `sta-select`'s.
 - **What others ship:** Burton Smith's `custom-element-*-integration` packages generate JSX, Vue,
   Svelte, Solid, VS Code, and JetBrains data from any manifest.
 
 ## How each framework types a custom element
 
-| Framework | Where the types go                                                                                                                       | Events in templates                                                      |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| React 19  | `declare module 'react' { namespace JSX { interface IntrinsicElements { 'gs-select': … } } }`                                            | `on` + the event name as written, as a prop (**verify** the casing rule) |
-| Preact    | `declare module 'preact' { namespace JSX { interface IntrinsicElements … } }`                                                            | `on` + the event name (**verify**)                                       |
-| Vue 3     | `declare module 'vue' { interface GlobalComponents { 'gs-select': DefineCustomElement<…> } }` (**verify** the helper's name and version) | `@gs-open`                                                               |
-| Svelte 5  | `declare module 'svelte/elements' { interface SvelteHTMLElements { 'gs-select': … } }`                                                   | `ongs-open` (**verify**)                                                 |
-| Solid     | `declare module 'solid-js' { namespace JSX { interface IntrinsicElements … } }`                                                          | `on:gs-open`                                                             |
-| Angular   | `CUSTOM_ELEMENTS_SCHEMA`; templates aren't type-checked against custom elements                                                          | `(gs-open)`; documentation only                                          |
+| Framework | Where the types go                                                                                                                        | Events in templates                                                      |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| React 19  | `declare module 'react' { namespace JSX { interface IntrinsicElements { 'sta-select': … } } }`                                            | `on` + the event name as written, as a prop (**verify** the casing rule) |
+| Preact    | `declare module 'preact' { namespace JSX { interface IntrinsicElements … } }`                                                             | `on` + the event name (**verify**)                                       |
+| Vue 3     | `declare module 'vue' { interface GlobalComponents { 'sta-select': DefineCustomElement<…> } }` (**verify** the helper's name and version) | `@sta-open`                                                              |
+| Svelte 5  | `declare module 'svelte/elements' { interface SvelteHTMLElements { 'sta-select': … } }`                                                   | `onsta-open` (**verify**)                                                |
+| Solid     | `declare module 'solid-js' { namespace JSX { interface IntrinsicElements … } }`                                                           | `on:sta-open`                                                            |
+| Angular   | `CUSTOM_ELEMENTS_SCHEMA`; templates aren't type-checked against custom elements                                                           | `(sta-open)`; documentation only                                         |
 
 Editors:
 
 - **VS Code:** HTML custom data (`html.customData` setting) gives tag, attribute, and value
-  completion with descriptions; CSS custom data (`css.customData`) gives the `--gs-*` tokens
+  completion with descriptions; CSS custom data (`css.customData`) gives the `--sta-*` tokens
   and parts.
 - **JetBrains (WebStorm and others):** `web-types.json`, found through a `web-types` field in
   `package.json` with no setup.
@@ -49,7 +49,7 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
 
 - **A. Generate them ourselves.** **A script, `scripts/build-types.mjs`, generates every file from
   `custom-elements.json` after `docs:manifest`, with no new runtime or build dependency.** The data
-  is simple, the output stays under Gesso's control (descriptions, deprecations, which members are
+  is simple, the output stays under Staple's control (descriptions, deprecations, which members are
   internal), and it's checked by our own tests (decision F).
   - Alternative: Burton Smith's `custom-element-*-integration` packages (five dev dependencies,
     configured as manifest analyzer plugins).
@@ -59,14 +59,14 @@ Approved as drafted on 2026-12-01: each decision below is the recommended option
   attributes and can't listen for custom events from JSX, and the guide points to `@lit/react` or a
   `ref` for it.
 - **C. Event types first.** **Every `@fires` tag gains its type (`@fires {CustomEvent<{ open:
-boolean }>} gs-open - …`), and the shared detail types that are missing get exported (the
-  open contract's `{ open }` as `GsOpenEventDetail`).** That touches the JSDoc of every
+boolean }>} sta-open - …`), and the shared detail types that are missing get exported (the
+  open contract's `{ open }` as `StaOpenEventDetail`).** That touches the JSDoc of every
   component with events (77 events), with no runtime change, and makes the manifest's events typed
   for every tool, not only ours. Native-shaped `input` and `change` are typed `Event`.
 - **D. Opting in.** **Type-only entries, so a project opts into the framework it uses and other
-  frameworks' types never load: `import type {} from 'gesso-ui/react'` once (or `"types":
-["gesso-ui/react"]` in `tsconfig.json`), and the same for `gesso-ui/vue`, `gesso-ui/svelte`,
-  `gesso-ui/solid`, and `gesso-ui/preact`.** Each is a `.d.ts` in `dist/types/` with a `package.json`
+  frameworks' types never load: `import type {} from 'staple-ui/react'` once (or `"types":
+["staple-ui/react"]` in `tsconfig.json`), and the same for `staple-ui/vue`, `staple-ui/svelte`,
+  `staple-ui/solid`, and `staple-ui/preact`.** Each is a `.d.ts` in `dist/types/` with a `package.json`
   export holding only `types`.
   - What each element accepts: its attributes (with their types: `selection?: 'none' | 'single' |
 'multiple'`), its public writable properties where the framework sets properties, the standard
@@ -85,7 +85,7 @@ boolean }>} gs-open - …`), and the shared detail types that are missing get ex
   the generated files list every tag, attribute, event, slot, part, and token in the manifest.
   - Alternative: no framework packages; check only the generated text (cheaper, but it can't catch
     a declaration a framework would reject, the most likely bug).
-- **G. Docs.** **A "Use with a framework" page, after "Translating Gesso" in the sidebar: one
+- **G. Docs.** **A "Use with a framework" page, after "Translating Staple" in the sidebar: one
   section per framework (setup, the opt-in, properties versus attributes, events, forms and
   `v-model` limits), Angular's schema, React 18's options, and the editor setup.** Get started links
   to it.
@@ -93,18 +93,18 @@ boolean }>} gs-open - …`), and the shared detail types that are missing get ex
   section 6's Docs rule says `@fires` includes the event's type, and section 2's commands list
   `npm run build:types`.**
 
-### Example (React, after `import type {} from 'gesso-ui/react'`)
+### Example (React, after `import type {} from 'staple-ui/react'`)
 
 ```tsx
-<gs-select
+<sta-select
   label="Size"
   required
-  ongs-open={(e) => console.log(e.detail.open)} // e: CustomEvent<GsOpenEventDetail>
+  onsta-open={(e) => console.log(e.detail.open)} // e: CustomEvent<StaOpenEventDetail>
 >
-  <gs-option value="s">Small</gs-option>
-</gs-select>
+  <sta-option value="s">Small</sta-option>
+</sta-select>
 
-<gs-tree selection="several" /> // error: not 'none' | 'single' | 'multiple'
+<sta-tree selection="several" /> // error: not 'none' | 'single' | 'multiple'
 ```
 
 (React 19's event prop naming is **verify**; the example follows decision F's result.)
@@ -113,23 +113,23 @@ boolean }>} gs-open - …`), and the shared detail types that are missing get ex
 
 - **Event types (C):** every `@fires` tag now names its type: `Event` for the native-shaped `input`
   and `change`, and `CustomEvent<…Detail>` for the rest, with the existing exported detail types
-  (the open contract's `GsOpenEventDetail`, Dialog's `GsDialogCloseEventDetail`, …). All 77
+  (the open contract's `StaOpenEventDetail`, Dialog's `StaDialogCloseEventDetail`, …). All 77
   events in `custom-elements.json` are typed (4 were before). JSDoc only; no runtime change.
 - **The generator (A, D, E):** `scripts/build-types.mjs` (`npm run build:types`) writes
   `dist/types/elements.d.ts` (each element's class, writable properties, attributes that differ
   from their property, and events, imported from the package's own declarations), one file per
-  framework, and the three editor data files. Package exports `gesso-ui/react`, `gesso-ui/preact`,
-  `gesso-ui/vue`, and `gesso-ui/svelte` hold only `types`; `package.json` gains `web-types`, and
+  framework, and the three editor data files. Package exports `staple-ui/react`, `staple-ui/preact`,
+  `staple-ui/vue`, and `staple-ui/svelte` hold only `types`; `package.json` gains `web-types`, and
   `prepack` runs the generator.
 - **How each framework was confirmed (the **verify** items):**
   - **React 19:** React DOM's source (`setValueForPropertyOnCustomComponent`, read from the main
     branch): a prop starting with `on` whose value is a function becomes `addEventListener` with
-    the rest of the name as written (`ongs-open` → `gs-open`); other props are set as
+    the rest of the name as written (`onsta-open` → `sta-open`); other props are set as
     properties when `name in element`, else as attributes. React's own camelCase event props
     (`onChange`) are its synthetic events and don't reach custom elements, so the guide uses
     `onchange` and `oninput`. Not run against React's runtime (only its types are installed).
-  - **Svelte 5:** compiling `ongs-open={…}` gave `$.event('gs-open', …)`.
-  - **Vue 3:** compiling `@gs-open` gave an `onGsOpen` prop, so the types use that name.
+  - **Svelte 5:** compiling `onsta-open={…}` gave `$.event('sta-open', …)`.
+  - **Vue 3:** compiling `@sta-open` gave an `onStaOpen` prop, so the types use that name.
   - **Preact 11:** `HTMLAttributes` is exported from `preact` (Preact 11 has no `JSX.HTMLAttributes`).
 - **Checks (F):** `scripts/check-types.mjs` (`npm run check:types`) compiles `type-tests/`:
   - React and Preact with `tsc`, Vue with `vue-tsc`: a good usage that must compile, and lines
@@ -144,13 +144,13 @@ boolean }>} gs-open - …`), and the shared detail types that are missing get ex
   namespace to `@solidjs/web`, augmented through its `jsx-runtime` entry (which points at the file
   declaring `JSX`). From `@solidjs/web`'s runtime (`assignProp`, `dist/web.dev.js`): a prop
   starting with `on` and an upper-case letter becomes a listener for the rest of the name,
-  lower-cased (`onGs-open` → `gs-open`); `prop:name` sets a property; anything else is an
+  lower-cased (`onSta-open` → `sta-open`); `prop:name` sets a property; anything else is an
   attribute. So the Solid types list every attribute by attribute name (a new
-  `GsElementAllAttributes` table), writable properties as `prop:name`, and events as
+  `StaElementAllAttributes` table), writable properties as `prop:name`, and events as
   `on` + the name with its first letter upper-case, leaving `input` and `change` to Solid's own
   `onInput` and `onChange`. The fixture compiles with `tsc`, and its four expected errors fail.
   Solid's compiler wasn't run (only the runtime's rule was read).
-- **Docs (G):** "Use with a framework" (`/frameworks/`, after Translating Gesso): React 19
+- **Docs (G):** "Use with a framework" (`/frameworks/`, after Translating Staple): React 19
   (properties, events, `oninput` / `onchange`, React 18's options), Preact, Vue (`isCustomElement`,
   `v-model`), Svelte, Angular (`CUSTOM_ELEMENTS_SCHEMA`), and VS Code and JetBrains setup. Get
   started links to it.
@@ -160,11 +160,11 @@ boolean }>} gs-open - …`), and the shared detail types that are missing get ex
 
 ## Later changes (2026-12-01): aliased unions in editor data
 
-The manifest records an attribute's type by its alias name (`GsAlertVariant`,
-`GsInputType`), so the VS Code data listed no values and the web-types file named a type
+The manifest records an attribute's type by its alias name (`StaAlertVariant`,
+`StaInputType`), so the VS Code data listed no values and the web-types file named a type
 JetBrains can't read. `scripts/build-types.mjs` now reads the exported type aliases from
 `src/index.ts` with the TypeScript checker and, for each union of string literals (including
-derived ones such as `GsFieldVariant`), writes the values into the VS Code data and the union
+derived ones such as `StaFieldVariant`), writes the values into the VS Code data and the union
 into web-types. Found while building field variants (docs/text-field-type-variant.plan.md).
 
 ## Later changes (2026-12-08): global types in the imports
@@ -179,7 +179,7 @@ type, so a type the package forgets to export is caught there and not in a frame
 
 ## Later changes (2026-12-14): run-time framework tests
 
-`framework-tests/` now runs Gesso inside each framework, in Chromium, Firefox, and WebKit
+`framework-tests/` now runs Staple inside each framework, in Chromium, Firefox, and WebKit
 (`npm run test:frameworks`, in CI after the typings check): plain HTML, React 19, React 18, Preact,
 Vue 3, Svelte 5, Solid 2, and Angular 22. It confirmed two of this spec's rules and corrected two:
 
@@ -195,5 +195,5 @@ Vue 3, Svelte 5, Solid 2, and Angular 22. It confirmed two of this spec's rules 
   which still hides the label. The docs now say to write properties in camelCase
   (`:hideLabel`), or add `.camel` in an in-DOM template (`.prop` alone would set a property named
   `value-formatter`). The Vue types already accepted the camelCase names.
-- **Confirmed:** React 19's `on` + the event's name (`ongs-open`), Solid's `onGs-open` and `prop:`,
-  Svelte's `ongs-open`, Angular's `(gs-open)` and `[prop]` bindings, and React 18's `ref` route.
+- **Confirmed:** React 19's `on` + the event's name (`onsta-open`), Solid's `onSta-open` and `prop:`,
+  Svelte's `onsta-open`, Angular's `(sta-open)` and `[prop]` bindings, and React 18's `ref` route.

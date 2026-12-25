@@ -1,56 +1,56 @@
 import { html, type TemplateResult } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { GsListbox, GsOption, GsOptionGroup } from './listbox.js';
+import { StaListbox, StaOption, StaOptionGroup } from './listbox.js';
 import '../tooltip/tooltip.js';
 import '../toolbar/toolbar.js';
 import '../button/button.js';
 
 /** Renders markup in a wrapper and returns its first listbox, rendered. */
-async function listbox(markup: string): Promise<GsListbox> {
+async function listbox(markup: string): Promise<StaListbox> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('gs-listbox')!;
+  const el = wrapper.querySelector('sta-listbox')!;
   await el.updateComplete;
   return el;
 }
 
-const part = (el: GsListbox, name: string) =>
+const part = (el: StaListbox, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part~="${name}"]`)!;
-const parts = (el: GsListbox, name: string) => [
+const parts = (el: StaListbox, name: string) => [
   ...el.shadowRoot!.querySelectorAll<HTMLElement>(`[part~="${name}"]`),
 ];
-const values = (options: readonly GsOption[]) => options.map((o) => o.value).join();
+const values = (options: readonly StaOption[]) => options.map((o) => o.value).join();
 const internalsOf = (el: Element) => (el as unknown as { internals: ElementInternals }).internals;
 /** The text of the elements an IDREF list names, in the same shadow root. */
-const idrefText = (el: GsListbox, ids: string | null) =>
+const idrefText = (el: StaListbox, ids: string | null) =>
   (ids ?? '')
     .split(' ')
     .filter(Boolean)
     .map((id) => el.shadowRoot!.getElementById(id)?.textContent?.trim() ?? '')
     .join(' ');
 
-const GROUPED = `<gs-listbox label="Toppings" name="toppings" multiple>
-  <gs-option value="ch">Cheese</gs-option>
-  <gs-option-group label="Vegetables">
-    <gs-option value="pep" selected>Peppers</gs-option>
-    <gs-option value="oni">Onions</gs-option>
-  </gs-option-group>
-  <gs-option-group label="Meat">
-    <gs-option value="ham" selected>Ham</gs-option>
-    <gs-option value="sal" disabled>Salami</gs-option>
-  </gs-option-group>
-</gs-listbox>`;
+const GROUPED = `<sta-listbox label="Toppings" name="toppings" multiple>
+  <sta-option value="ch">Cheese</sta-option>
+  <sta-option-group label="Vegetables">
+    <sta-option value="pep" selected>Peppers</sta-option>
+    <sta-option value="oni">Onions</sta-option>
+  </sta-option-group>
+  <sta-option-group label="Meat">
+    <sta-option value="ham" selected>Ham</sta-option>
+    <sta-option value="sal" disabled>Salami</sta-option>
+  </sta-option-group>
+</sta-listbox>`;
 
 /** A single-selection listbox with a label slot and a disabled option. */
 const fruits = (attrs = '') =>
-  listbox(`<gs-listbox name="fruit" ${attrs}>
+  listbox(`<sta-listbox name="fruit" ${attrs}>
   <span slot="label">Fruit</span>
-  <gs-option value="apple">Apple</gs-option>
-  <gs-option value="banana" selected>Banana</gs-option>
-  <gs-option value="cherry" disabled>Cherry</gs-option>
-  <gs-option value="date">Date</gs-option>
-</gs-listbox>`);
+  <sta-option value="apple">Apple</sta-option>
+  <sta-option value="banana" selected>Banana</sta-option>
+  <sta-option value="cherry" disabled>Cherry</sta-option>
+  <sta-option value="date">Date</sta-option>
+</sta-listbox>`);
 
 // Sizes come from tokens (the check mark, and later the options): load them for the whole file
 // (CLAUDE.md section 5, testing row).
@@ -63,12 +63,12 @@ before(async () => {
   await loaded;
 });
 
-describe('gs-listbox', () => {
+describe('sta-listbox', () => {
   it('registers, renders its base, finds options in groups, and reads the selection', async () => {
     const el = await listbox(GROUPED);
-    await expect(customElements.get('gs-listbox') === GsListbox).to.equal(true);
-    await expect(customElements.get('gs-option-group') === GsOptionGroup).to.equal(true);
-    await expect(customElements.get('gs-option') === GsOption).to.equal(true);
+    await expect(customElements.get('sta-listbox') === StaListbox).to.equal(true);
+    await expect(customElements.get('sta-option-group') === StaOptionGroup).to.equal(true);
+    await expect(customElements.get('sta-option') === StaOption).to.equal(true);
     await expect(el.shadowRoot!.querySelector('[part="base"]') !== null).to.equal(true);
     await expect(values(el.options)).to.equal('ch,pep,oni,ham,sal');
     await expect(values(el.selectedOptions)).to.equal('pep,ham');
@@ -88,14 +88,14 @@ describe('gs-listbox', () => {
 
   describe('axe', () => {
     it('passes axe: single, multiple with groups, disabled, required and user-invalid, hide-label, label attribute, empty', async () => {
-      const cases: [string, () => Promise<GsListbox>][] = [
+      const cases: [string, () => Promise<StaListbox>][] = [
         ['single, label slot, a disabled option', () => fruits()],
         ['multiple with groups', () => listbox(GROUPED)],
         ['disabled', () => fruits('disabled')],
         ['required, nothing selected', () => fruits('required')],
         ['hide-label', () => fruits('hide-label')],
         ['label attribute', () => listbox(GROUPED.replace(' multiple', ''))],
-        ['no options', () => listbox('<gs-listbox label="Empty"></gs-listbox>')],
+        ['no options', () => listbox('<sta-listbox label="Empty"></sta-listbox>')],
       ];
       for (const [name, make] of cases) {
         const el = await make();
@@ -144,7 +144,7 @@ describe('gs-listbox', () => {
     it('Name: hide-label keeps the label as the name; no label leaves the label hidden and unreferenced', async () => {
       const hidden = await fruits('hide-label');
       await expect(part(hidden, 'listbox').getAttribute('aria-labelledby')).to.equal('label');
-      const none = await listbox('<gs-listbox><gs-option>A</gs-option></gs-listbox>');
+      const none = await listbox('<sta-listbox><sta-option>A</sta-option></sta-listbox>');
       await expect(part(none, 'listbox').hasAttribute('aria-labelledby')).to.equal(false);
       await expect(part(none, 'label').hidden).to.equal(true);
     });
@@ -157,7 +157,7 @@ describe('gs-listbox', () => {
       await expect(part(el, 'listbox').hasAttribute('aria-multiselectable')).to.equal(false);
     });
 
-    it('Option: one shadow option per gs-option, in order, named by its text, with same-tree ids', async () => {
+    it('Option: one shadow option per sta-option, in order, named by its text, with same-tree ids', async () => {
       const el = await listbox(GROUPED);
       const options = parts(el, 'option');
       await expect(options.map((o) => o.getAttribute('role')).join()).to.equal(
@@ -216,8 +216,8 @@ describe('gs-listbox', () => {
       const el = await listbox(GROUPED);
       const disabledOf = () => parts(el, 'option').map((o) => o.getAttribute('aria-disabled'));
       await expect(disabledOf().join()).to.equal(',,,,true');
-      el.querySelector<GsOptionGroup>('gs-option-group')!.disabled = true;
-      await el.querySelector<GsOptionGroup>('gs-option-group')!.updateComplete;
+      el.querySelector<StaOptionGroup>('sta-option-group')!.disabled = true;
+      await el.querySelector<StaOptionGroup>('sta-option-group')!.updateComplete;
       await el.updateComplete;
       await expect(disabledOf().join()).to.equal(',true,true,,true');
       await expect(parts(el, 'option-disabled').length).to.equal(3);
@@ -251,10 +251,10 @@ describe('gs-listbox', () => {
 
       const wrapper = await fixture<HTMLFieldSetElement>(html`
         <fieldset disabled>
-          <gs-listbox label="L"><gs-option>A</gs-option></gs-listbox>
+          <sta-listbox label="L"><sta-option>A</sta-option></sta-listbox>
         </fieldset>
       `);
-      const inner = wrapper.querySelector('gs-listbox')!;
+      const inner = wrapper.querySelector('sta-listbox')!;
       await inner.updateComplete;
       await expect(part(inner, 'listbox').getAttribute('aria-disabled')).to.equal('true');
       wrapper.disabled = false;
@@ -262,16 +262,16 @@ describe('gs-listbox', () => {
       await expect(part(inner, 'listbox').getAttribute('tabindex')).to.equal('0');
     });
 
-    it('Description: a gs-tooltip describes the listbox', async () => {
+    it('Description: a sta-tooltip describes the listbox', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <gs-listbox id="l" label="L"><gs-option>A</gs-option></gs-listbox>
-          <gs-tooltip id="tip" for="l">Pick any</gs-tooltip>
+          <sta-listbox id="l" label="L"><sta-option>A</sta-option></sta-listbox>
+          <sta-tooltip id="tip" for="l">Pick any</sta-tooltip>
         </div>
       `);
-      const el = wrapper.querySelector('gs-listbox')!;
+      const el = wrapper.querySelector('sta-listbox')!;
       await el.updateComplete;
-      await wrapper.querySelector('gs-tooltip')!.updateComplete;
+      await wrapper.querySelector('sta-tooltip')!.updateComplete;
       const target = part(el, 'listbox');
       await expect((target.ariaDescribedByElements ?? []).map((e) => e.id).join()).to.equal('tip');
     });
@@ -286,7 +286,7 @@ describe('gs-listbox', () => {
   describe('selection (decisions E, I)', () => {
     it('single: with no selected attribute nothing is selected (native size > 1)', async () => {
       const el = await listbox(
-        '<gs-listbox><gs-option>A</gs-option><gs-option>B</gs-option></gs-listbox>',
+        '<sta-listbox><sta-option>A</sta-option><sta-option>B</sta-option></sta-listbox>',
       );
       await expect(el.value).to.equal('');
       await expect(el.selectedOptions.length).to.equal(0);
@@ -319,7 +319,7 @@ describe('gs-listbox', () => {
 
     it('selectAll() skips disabled options and does nothing in single mode', async () => {
       const el = await listbox(GROUPED);
-      el.querySelectorAll<GsOptionGroup>('gs-option-group')[0].disabled = true;
+      el.querySelectorAll<StaOptionGroup>('sta-option-group')[0].disabled = true;
       el.deselectAll();
       el.selectAll();
       await expect(values(el.selectedOptions)).to.equal('ch,ham');
@@ -334,8 +334,8 @@ describe('gs-listbox', () => {
         parts(el, 'option')
           .map((o) => o.textContent.trim())
           .join();
-      const group = el.querySelector<GsOptionGroup>('gs-option-group')!;
-      const added = document.createElement('gs-option');
+      const group = el.querySelector<StaOptionGroup>('sta-option-group')!;
+      const added = document.createElement('sta-option');
       added.textContent = 'Olives';
       group.append(added);
       await new Promise((r) => setTimeout(r));
@@ -361,19 +361,19 @@ describe('gs-listbox', () => {
   describe('a value set before its option exists (amendment V1)', () => {
     function addOptions(parent: Element, ...items: string[]) {
       for (const value of items) {
-        const option = document.createElement('gs-option');
+        const option = document.createElement('sta-option');
         option.value = value;
         option.textContent = value.toUpperCase();
         parent.append(option);
       }
     }
-    const settle = async (el: GsListbox) => {
+    const settle = async (el: StaListbox) => {
       await new Promise((r) => setTimeout(r));
       await el.updateComplete;
     };
 
     it('selects the option when it arrives, with no events', async () => {
-      const el = await listbox('<gs-listbox label="Size" name="size"></gs-listbox>');
+      const el = await listbox('<sta-listbox label="Size" name="size"></sta-listbox>');
       let events = 0;
       el.addEventListener('input', () => events++);
       el.addEventListener('change', () => events++);
@@ -387,16 +387,16 @@ describe('gs-listbox', () => {
 
     it('selects it when it arrives inside a group', async () => {
       const el = await listbox(
-        '<gs-listbox label="Size"><gs-option-group label="Sizes"></gs-option-group></gs-listbox>',
+        '<sta-listbox label="Size"><sta-option-group label="Sizes"></sta-option-group></sta-listbox>',
       );
       el.value = 'l';
-      addOptions(el.querySelector('gs-option-group')!, 's', 'l');
+      addOptions(el.querySelector('sta-option-group')!, 's', 'l');
       await settle(el);
       await expect(values(el.selectedOptions)).to.equal('l');
     });
 
     it('is forgotten when the user, code, or a form reset chooses', async () => {
-      const choices: ((el: GsListbox) => void | Promise<void>)[] = [
+      const choices: ((el: StaListbox) => void | Promise<void>)[] = [
         async (el) => {
           // The user: focus the listbox, go to the first option, select it.
           el.focus();
@@ -408,7 +408,7 @@ describe('gs-listbox', () => {
         (el) => void (el.options[1].selected = true),
       ];
       for (const replace of choices) {
-        const el = await listbox('<gs-listbox label="Size"></gs-listbox>');
+        const el = await listbox('<sta-listbox label="Size"></sta-listbox>');
         el.value = 'xl';
         addOptions(el, 's', 'm');
         await settle(el);
@@ -420,8 +420,8 @@ describe('gs-listbox', () => {
         await expect(values(el.selectedOptions), replace.toString()).to.equal(before);
       }
       const form = await fixture<HTMLFormElement>(html`<form></form>`);
-      form.innerHTML = '<gs-listbox label="Size" name="size"></gs-listbox>';
-      const el = form.querySelector('gs-listbox')!;
+      form.innerHTML = '<sta-listbox label="Size" name="size"></sta-listbox>';
+      const el = form.querySelector('sta-listbox')!;
       await el.updateComplete;
       el.value = 'xl';
       addOptions(el, 's');
@@ -437,14 +437,14 @@ describe('gs-listbox', () => {
     async function inForm(markup: string) {
       const form = await fixture<HTMLFormElement>(html`<form></form>`);
       form.innerHTML = markup;
-      const el = form.querySelector('gs-listbox')!;
+      const el = form.querySelector('sta-listbox')!;
       await el.updateComplete;
       return { form, el };
     }
 
     it('single: submits the selected value; nothing when none is selected', async () => {
       const { form, el } = await inForm(
-        '<gs-listbox name="f"><gs-option>A</gs-option><gs-option selected>B</gs-option></gs-listbox>',
+        '<sta-listbox name="f"><sta-option>A</sta-option><sta-option selected>B</sta-option></sta-listbox>',
       );
       await expect(new FormData(form).getAll('f').map(String).join()).to.equal('B');
       el.value = '';
@@ -508,21 +508,22 @@ describe('gs-listbox', () => {
 });
 
 /** Labels of the selected options, or ∅. */
-const sel = (el: GsListbox) => el.selectedOptions.map((o) => o.textContent.trim()).join('+') || '∅';
+const sel = (el: StaListbox) =>
+  el.selectedOptions.map((o) => o.textContent.trim()).join('+') || '∅';
 /** The active option's text, or ∅. */
-const act = (el: GsListbox) => {
+const act = (el: StaListbox) => {
   const id = part(el, 'listbox').getAttribute('aria-activedescendant');
   return id ? el.shadowRoot!.getElementById(id)!.textContent.trim() : '∅';
 };
 /** Records input / change on the host, as "i" and "c". */
-function events(el: GsListbox): string[] {
+function events(el: StaListbox): string[] {
   const log: string[] = [];
   el.addEventListener('input', (e) => log.push(e.composed ? 'i' : 'i!'));
   el.addEventListener('change', (e) => log.push(e.composed ? 'c!' : 'c'));
   return log;
 }
 /** Focuses the listbox from script, then presses each key; returns "active/selected" after each. */
-async function press(el: GsListbox, keys: string[]): Promise<string> {
+async function press(el: StaListbox, keys: string[]): Promise<string> {
   if (el.shadowRoot!.activeElement !== part(el, 'listbox')) el.focus();
   await el.updateComplete;
   const out: string[] = [];
@@ -534,31 +535,31 @@ async function press(el: GsListbox, keys: string[]): Promise<string> {
   return out.join(' ');
 }
 
-const FIVE = (attrs = '') => `<gs-listbox label="Fruit" name="f" ${attrs}>
-  <gs-option>Apple</gs-option>
-  <gs-option>Banana</gs-option>
-  <gs-option disabled>Cherry</gs-option>
-  <gs-option>Date</gs-option>
-  <gs-option>Elderberry</gs-option>
-</gs-listbox>`;
+const FIVE = (attrs = '') => `<sta-listbox label="Fruit" name="f" ${attrs}>
+  <sta-option>Apple</sta-option>
+  <sta-option>Banana</sta-option>
+  <sta-option disabled>Cherry</sta-option>
+  <sta-option>Date</sta-option>
+  <sta-option>Elderberry</sta-option>
+</sta-listbox>`;
 
 /** 25 options named "Item 1" … "Item 25", in a listbox 100px tall that scrolls. */
 const MANY = (
   attrs = '',
-) => `<style>gs-listbox::part(listbox) { max-block-size: 100px; overflow: auto; }</style>
-<gs-listbox label="Items" ${attrs}>${Array.from(
+) => `<style>sta-listbox::part(listbox) { max-block-size: 100px; overflow: auto; }</style>
+<sta-listbox label="Items" ${attrs}>${Array.from(
   { length: 25 },
-  (_, i) => `<gs-option>Item ${i + 1}</gs-option>`,
-).join('')}</gs-listbox>`;
+  (_, i) => `<sta-option>Item ${i + 1}</sta-option>`,
+).join('')}</sta-listbox>`;
 
-describe('gs-listbox keyboard', () => {
+describe('sta-listbox keyboard', () => {
   it('Tab: one stop; enters on the selected option (single) without changing the selection', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="before" />${FIVE().replace(
-      '<gs-option>Date',
-      '<gs-option selected>Date',
+      '<sta-option>Date',
+      '<sta-option selected>Date',
     )}<input id="after" aria-label="after" />`;
-    const el = wrapper.querySelector('gs-listbox')!;
+    const el = wrapper.querySelector('sta-listbox')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -575,10 +576,10 @@ describe('gs-listbox keyboard', () => {
   it('Tab: enters on the first enabled option when none is selected, without selecting it (E)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="before" />${FIVE().replace(
-      '<gs-option>Apple',
-      '<gs-option disabled>Apple',
+      '<sta-option>Apple',
+      '<sta-option disabled>Apple',
     )}`;
-    const el = wrapper.querySelector('gs-listbox')!;
+    const el = wrapper.querySelector('sta-listbox')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -628,7 +629,7 @@ describe('gs-listbox keyboard', () => {
 
   it('Home / End: first and last enabled options (selecting them in automatic single mode)', async () => {
     const el = await listbox(
-      FIVE().replace('<gs-option>Elderberry', '<gs-option disabled>Elderberry'),
+      FIVE().replace('<sta-option>Elderberry', '<sta-option disabled>Elderberry'),
     );
     await expect(await press(el, ['End', 'Home'])).to.equal('Date/Date Apple/Apple');
     const multi = await listbox(FIVE('multiple'));
@@ -731,7 +732,7 @@ describe('gs-listbox keyboard', () => {
   it('Enter: clicks the form default button (native in Chromium and WebKit), unless the page cancels it', async () => {
     const form = await fixture<HTMLFormElement>(html`<form></form>`);
     form.innerHTML = `${FIVE('multiple')}<button>Go</button>`;
-    const el = form.querySelector('gs-listbox')!;
+    const el = form.querySelector('sta-listbox')!;
     await el.updateComplete;
     let submits = 0;
     form.addEventListener('submit', (e) => {
@@ -751,7 +752,7 @@ describe('gs-listbox keyboard', () => {
   it('a disabled listbox ignores keys and is not a Tab stop', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="before" />${FIVE('disabled')}<input id="after" aria-label="after" />`;
-    const el = wrapper.querySelector('gs-listbox')!;
+    const el = wrapper.querySelector('sta-listbox')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -759,9 +760,9 @@ describe('gs-listbox keyboard', () => {
   });
 });
 
-describe('gs-listbox pointer and focus', () => {
+describe('sta-listbox pointer and focus', () => {
   /** Clicks the option with this text, holding the modifiers. */
-  async function click(el: GsListbox, text: string, modifiers: string[] = []) {
+  async function click(el: StaListbox, text: string, modifiers: string[] = []) {
     const option = parts(el, 'option').find((o) => o.textContent.trim() === text)!;
     option.scrollIntoView({ block: 'nearest' });
     const box = option.getBoundingClientRect();
@@ -813,7 +814,7 @@ describe('gs-listbox pointer and focus', () => {
   });
 
   it('a click far down a scrolling list keeps the list where it was (no jump to the selected option)', async () => {
-    const el = await listbox(MANY().replace('<gs-option>Item 1<', '<gs-option selected>Item 1<'));
+    const el = await listbox(MANY().replace('<sta-option>Item 1<', '<sta-option selected>Item 1<'));
     const lb = part(el, 'listbox');
     lb.scrollTop = lb.scrollHeight;
     await new Promise((r) => requestAnimationFrame(r));
@@ -850,8 +851,8 @@ describe('gs-listbox pointer and focus', () => {
 
   it('a <label for> and focus() reach the listbox', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<label for="l">Outside</label>${FIVE().replace('<gs-listbox', '<gs-listbox id="l"')}`;
-    const el = wrapper.querySelector('gs-listbox')!;
+    wrapper.innerHTML = `<label for="l">Outside</label>${FIVE().replace('<sta-listbox', '<sta-listbox id="l"')}`;
+    const el = wrapper.querySelector('sta-listbox')!;
     await el.updateComplete;
     wrapper.querySelector('label')!.click();
     await expect(el.shadowRoot!.activeElement === part(el, 'listbox')).to.equal(true);
@@ -868,7 +869,7 @@ describe('gs-listbox pointer and focus', () => {
   });
 });
 
-describe('gs-listbox styling', () => {
+describe('sta-listbox styling', () => {
   afterEach(async () => {
     await emulateMedia({ forcedColors: 'none', colorScheme: 'light' }).catch(() => undefined);
     await resetMouse();
@@ -920,7 +921,7 @@ describe('gs-listbox styling', () => {
     const lb = part(el, 'listbox');
     await expect(getComputedStyle(lb).maxHeight).to.equal('256px');
     await expect(lb.scrollHeight > lb.clientHeight).to.equal(true);
-    el.style.setProperty('--gs-listbox-max-block-size', '120px');
+    el.style.setProperty('--sta-listbox-max-block-size', '120px');
     await expect(getComputedStyle(lb).maxHeight).to.equal('120px');
   });
 
@@ -931,15 +932,15 @@ describe('gs-listbox styling', () => {
       const option = parts(el, 'option-selected')[0];
       const cs = getComputedStyle(option);
       await expect(cs.backgroundColor, scheme).to.equal(
-        resolveColor('var(--gs-color-selected-bg)'),
+        resolveColor('var(--sta-color-selected-bg)'),
       );
       await expect(contrast(cs.color, cs.backgroundColor) >= 4.5, scheme).to.equal(true);
       const border = getComputedStyle(part(el, 'listbox')).borderTopColor;
-      const surface = resolveColor('var(--gs-color-surface)');
+      const surface = resolveColor('var(--sta-color-surface)');
       await expect(contrast(border, surface) >= 3, `${scheme} border`).to.equal(true);
     }
     const el = await listbox(GROUPED);
-    el.style.setProperty('--gs-listbox-option-bg-selected', 'rgb(1, 2, 3)');
+    el.style.setProperty('--sta-listbox-option-bg-selected', 'rgb(1, 2, 3)');
     await expect(getComputedStyle(parts(el, 'option-selected')[0]).backgroundColor).to.equal(
       'rgb(1, 2, 3)',
     );
@@ -963,14 +964,14 @@ describe('gs-listbox styling', () => {
   it('focus ring on the listbox for keyboard focus only', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="before" />${FIVE()}`;
-    const el = wrapper.querySelector('gs-listbox')!;
+    const el = wrapper.querySelector('sta-listbox')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
     const lb = part(el, 'listbox');
     await expect(getComputedStyle(lb).outlineStyle).to.equal('solid');
     await expect(getComputedStyle(lb).outlineColor).to.equal(
-      resolveColor('var(--gs-focus-ring-color)'),
+      resolveColor('var(--sta-focus-ring-color)'),
     );
     lb.blur();
     const box = lb.getBoundingClientRect();
@@ -1004,7 +1005,7 @@ describe('gs-listbox styling', () => {
 
   it('disabled options and a disabled listbox use the disabled color and the default cursor', async () => {
     const el = await listbox(FIVE());
-    const disabledFg = resolveColor('var(--gs-color-disabled-fg)');
+    const disabledFg = resolveColor('var(--sta-color-disabled-fg)');
     const cherry = parts(el, 'option')[2];
     await expect(`${getComputedStyle(cherry).color} ${getComputedStyle(cherry).cursor}`).to.equal(
       `${disabledFg} default`,
@@ -1013,7 +1014,7 @@ describe('gs-listbox styling', () => {
     await el.updateComplete;
     const lb = part(el, 'listbox');
     await expect(getComputedStyle(lb).backgroundColor).to.equal(
-      resolveColor('var(--gs-color-disabled-bg)'),
+      resolveColor('var(--sta-color-disabled-bg)'),
     );
     await expect(getComputedStyle(parts(el, 'option')[0]).color).to.equal(disabledFg);
   });
@@ -1069,9 +1070,9 @@ describe('gs-listbox styling', () => {
   });
 });
 
-describe('gs-listbox properties, variants, and edges (Stage 7)', () => {
+describe('sta-listbox properties, variants, and edges (Stage 7)', () => {
   it('defaults, and which properties reflect (multiple, activation, disabled, required, name, hide-label; not label)', async () => {
-    const el = await listbox('<gs-listbox><gs-option>A</gs-option></gs-listbox>');
+    const el = await listbox('<sta-listbox><sta-option>A</sta-option></sta-listbox>');
     await expect(
       [
         el.multiple,
@@ -1098,9 +1099,9 @@ describe('gs-listbox properties, variants, and edges (Stage 7)', () => {
     ).to.equal('multiple= activation=manual disabled= required= name=n hide-label= label=null');
   });
 
-  it('gs-option-group: label (not reflected) and disabled (reflected)', async () => {
+  it('sta-option-group: label (not reflected) and disabled (reflected)', async () => {
     const el = await listbox(GROUPED);
-    const group = el.querySelector<GsOptionGroup>('gs-option-group')!;
+    const group = el.querySelector<StaOptionGroup>('sta-option-group')!;
     await expect(`${group.label} ${group.disabled}`).to.equal('Vegetables false');
     group.disabled = true;
     group.label = 'Veg';
@@ -1113,10 +1114,10 @@ describe('gs-listbox properties, variants, and edges (Stage 7)', () => {
   it('form-associated API: form, labels, willValidate, checkValidity firing invalid', async () => {
     const form = await fixture<HTMLFormElement>(html`<form id="f"></form>`);
     form.innerHTML = `<label for="l">Outside</label>${FIVE('required').replace(
-      '<gs-listbox',
-      '<gs-listbox id="l"',
+      '<sta-listbox',
+      '<sta-listbox id="l"',
     )}`;
-    const el = form.querySelector('gs-listbox')!;
+    const el = form.querySelector('sta-listbox')!;
     await el.updateComplete;
     await expect(el.form === form).to.equal(true);
     await expect(
@@ -1167,7 +1168,7 @@ describe('gs-listbox properties, variants, and edges (Stage 7)', () => {
   });
 
   it('axe while in use: focused with an active option (single, manual, multiple), a disabled group, scrolled', async () => {
-    const cases: [string, () => Promise<GsListbox>, string[]][] = [
+    const cases: [string, () => Promise<StaListbox>, string[]][] = [
       ['single, focused', () => fruits(), ['ArrowDown']],
       ['manual, focused', () => fruits('activation="manual"'), ['ArrowDown']],
       ['multiple with groups, focused', () => listbox(GROUPED), ['ArrowDown', ' ']],
@@ -1176,8 +1177,8 @@ describe('gs-listbox properties, variants, and edges (Stage 7)', () => {
         () =>
           listbox(
             GROUPED.replace(
-              '<gs-option-group label="Meat"',
-              '<gs-option-group label="Meat" disabled',
+              '<sta-option-group label="Meat"',
+              '<sta-option-group label="Meat" disabled',
             ),
           ),
         ['End'],
@@ -1209,14 +1210,14 @@ describe('gs-listbox properties, variants, and edges (Stage 7)', () => {
 
   it('in a horizontal toolbar: Up / Down stay in the listbox; Left / Right move between the controls (M)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-toolbar label="Tools">
-      <gs-button id="b1">One</gs-button>
+    wrapper.innerHTML = `<sta-toolbar label="Tools">
+      <sta-button id="b1">One</sta-button>
       ${FIVE()}
-      <gs-button id="b2">Two</gs-button>
-    </gs-toolbar>`;
-    const el = wrapper.querySelector('gs-listbox')!;
+      <sta-button id="b2">Two</sta-button>
+    </sta-toolbar>`;
+    const el = wrapper.querySelector('sta-listbox')!;
     await el.updateComplete;
-    await wrapper.querySelector('gs-toolbar')!.updateComplete;
+    await wrapper.querySelector('sta-toolbar')!.updateComplete;
     el.focus();
     await el.updateComplete;
     await sendKeys({ press: 'ArrowDown' });
@@ -1240,22 +1241,22 @@ describe('gs-listbox properties, variants, and edges (Stage 7)', () => {
   it('options added while focused keep the active option; an empty listbox has none', async () => {
     const el = await listbox(FIVE('multiple'));
     await press(el, ['ArrowDown']);
-    const added = document.createElement('gs-option');
+    const added = document.createElement('sta-option');
     added.textContent = 'Avocado';
     el.prepend(added);
     await new Promise((r) => setTimeout(r));
     await el.updateComplete;
     await expect(act(el)).to.equal('Banana');
-    const empty = await listbox('<gs-listbox label="E"></gs-listbox>');
+    const empty = await listbox('<sta-listbox label="E"></sta-listbox>');
     await expect(await press(empty, ['ArrowDown', 'Home', ' '])).to.equal('∅/∅ ∅/∅ ∅/∅');
   });
 });
 
 // Field parity (field-parity.spec.md), Stage 3: the shared field API is present. Behavior is
 // tested from Stage 4 on.
-describe('gs-listbox field parity: API', () => {
+describe('sta-listbox field parity: API', () => {
   it('has hint, error, and readonly, with their defaults', async () => {
-    const el = await fixture<GsListbox>(html`<gs-listbox></gs-listbox>`);
+    const el = await fixture<StaListbox>(html`<sta-listbox></sta-listbox>`);
     await expect(el.hint === undefined).to.equal(true);
     await expect(el.error).to.equal('');
     await expect(el.readOnly).to.equal(false);
@@ -1263,8 +1264,8 @@ describe('gs-listbox field parity: API', () => {
   });
 
   it('reads them from attributes; error and readonly reflect, hint does not', async () => {
-    const el = await fixture<GsListbox>(
-      html`<gs-listbox hint="Help" error="Wrong" readonly></gs-listbox>`,
+    const el = await fixture<StaListbox>(
+      html`<sta-listbox hint="Help" error="Wrong" readonly></sta-listbox>`,
     );
     await expect(el.hint).to.equal('Help');
     await expect(el.error).to.equal('Wrong');
@@ -1291,10 +1292,10 @@ const fpFlat = (node: Node): string => {
 const fpTexts = (els: readonly Element[] | null | undefined): string =>
   (els ?? []).map((e) => fpFlat(e).replace(/\s+/g, ' ').trim()).join(' | ');
 
-describe('gs-listbox field parity: semantics', () => {
+describe('sta-listbox field parity: semantics', () => {
   it('Description: the hint, then the error; nothing without them', async () => {
-    const el = await fixture<GsListbox>(
-      html`<gs-listbox label="Fruit"><gs-option>Apple</gs-option></gs-listbox>`,
+    const el = await fixture<StaListbox>(
+      html`<sta-listbox label="Fruit"><sta-option>Apple</sta-option></sta-listbox>`,
     );
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="listbox"]')!;
     await expect(fpTexts(t.ariaDescribedByElements)).to.equal('');
@@ -1307,9 +1308,10 @@ describe('gs-listbox field parity: semantics', () => {
   });
 
   it('The hint slot wins over the attribute and describes the control', async () => {
-    const el = await fixture<GsListbox>(
-      html`<gs-listbox label="Fruit" hint="Plain"
-        ><gs-option>Apple</gs-option><span slot="hint">Rich <a href="#x">hint</a></span></gs-listbox
+    const el = await fixture<StaListbox>(
+      html`<sta-listbox label="Fruit" hint="Plain"
+        ><sta-option>Apple</sta-option
+        ><span slot="hint">Rich <a href="#x">hint</a></span></sta-listbox
       >`,
     );
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="listbox"]')!;
@@ -1317,8 +1319,8 @@ describe('gs-listbox field parity: semantics', () => {
   });
 
   it('Invalid: false until there is an error, then true; the user-invalid state follows', async () => {
-    const el = await fixture<GsListbox>(
-      html`<gs-listbox label="Fruit"><gs-option>Apple</gs-option></gs-listbox>`,
+    const el = await fixture<StaListbox>(
+      html`<sta-listbox label="Fruit"><sta-option>Apple</sta-option></sta-listbox>`,
     );
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="listbox"]')!;
     await expect(t.getAttribute('aria-invalid')).to.equal('false');
@@ -1330,8 +1332,8 @@ describe('gs-listbox field parity: semantics', () => {
   });
 
   it('The error is shown with its icon, and hidden without one', async () => {
-    const el = await fixture<GsListbox>(
-      html`<gs-listbox label="Fruit"><gs-option>Apple</gs-option></gs-listbox>`,
+    const el = await fixture<StaListbox>(
+      html`<sta-listbox label="Fruit"><sta-option>Apple</sta-option></sta-listbox>`,
     );
     const error = el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!;
     await expect(error.hidden).to.equal(true);
@@ -1347,17 +1349,17 @@ describe('gs-listbox field parity: semantics', () => {
   });
 
   it('axe: with a hint and an error', async () => {
-    const el = await fixture<GsListbox>(
-      html`<gs-listbox label="Fruit" hint="Help text" error="Something is wrong"
-        ><gs-option>Apple</gs-option></gs-listbox
+    const el = await fixture<StaListbox>(
+      html`<sta-listbox label="Fruit" hint="Help text" error="Something is wrong"
+        ><sta-option>Apple</sta-option></sta-listbox
       >`,
     );
     await expect(el).to.be.accessible();
   });
 
   it('Read-only: aria-readonly on the role element; none while disabled (decision G)', async () => {
-    const el = await fixture<GsListbox>(
-      html`<gs-listbox label="Fruit" readonly><gs-option>Apple</gs-option></gs-listbox>`,
+    const el = await fixture<StaListbox>(
+      html`<sta-listbox label="Fruit" readonly><sta-option>Apple</sta-option></sta-listbox>`,
     );
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="listbox"]')!;
     await expect(t.getAttribute('aria-readonly')).to.equal('true');
@@ -1371,9 +1373,9 @@ describe('gs-listbox field parity: semantics', () => {
   });
 
   it('axe: read-only, with a hint', async () => {
-    const el = await fixture<GsListbox>(
-      html`<gs-listbox label="Fruit" hint="Set by your plan." readonly
-        ><gs-option>Apple</gs-option></gs-listbox
+    const el = await fixture<StaListbox>(
+      html`<sta-listbox label="Fruit" hint="Set by your plan." readonly
+        ><sta-option>Apple</sta-option></sta-listbox
       >`,
     );
     await expect(el).to.be.accessible();
@@ -1401,21 +1403,21 @@ const fpTabParity = async (make: (readOnly: boolean) => TemplateResult): Promise
   return results;
 };
 
-describe('gs-listbox field parity: read-only keys and clicks', () => {
+describe('sta-listbox field parity: read-only keys and clicks', () => {
   const make = (multiple = false) =>
-    fixture<GsListbox>(
-      html`<gs-listbox label="Fruit" readonly ?multiple=${multiple}>
-        <gs-option value="apple">Apple</gs-option>
-        <gs-option value="banana" selected>Banana</gs-option>
-        <gs-option value="cherry">Cherry</gs-option>
-      </gs-listbox>`,
+    fixture<StaListbox>(
+      html`<sta-listbox label="Fruit" readonly ?multiple=${multiple}>
+        <sta-option value="apple">Apple</sta-option>
+        <sta-option value="banana" selected>Banana</sta-option>
+        <sta-option value="cherry">Cherry</sta-option>
+      </sta-listbox>`,
     );
-  const selected = (el: GsListbox) =>
-    [...el.querySelectorAll<GsOption>('gs-option')]
+  const selected = (el: StaListbox) =>
+    [...el.querySelectorAll<StaOption>('sta-option')]
       .filter((o) => o.selected)
       .map((o) => o.value)
       .join();
-  const active = (el: GsListbox) =>
+  const active = (el: StaListbox) =>
     el.shadowRoot!.querySelector('[part="listbox"]')!.getAttribute('aria-activedescendant');
 
   const moves: [string, string][] = [
@@ -1460,15 +1462,15 @@ describe('gs-listbox field parity: read-only keys and clicks', () => {
   it('Tab, Shift + Tab: a read-only listbox is a Tab stop exactly as an editable one', async () => {
     const [editable, ro] = await fpTabParity(
       (r) =>
-        html`<gs-listbox label="Fruit" ?readonly=${r}
-          ><gs-option value="a">A</gs-option></gs-listbox
+        html`<sta-listbox label="Fruit" ?readonly=${r}
+          ><sta-option value="a">A</sta-option></sta-listbox
         >`,
     );
     await expect(ro).to.equal(editable);
   });
 });
 
-describe('gs-listbox field parity: styling', () => {
+describe('sta-listbox field parity: styling', () => {
   before(async () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -1478,7 +1480,7 @@ describe('gs-listbox field parity: styling', () => {
     await loaded;
     const still = document.createElement('style');
     still.textContent =
-      ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+      ':root { --sta-motion-duration-short: 0s; --sta-motion-duration-medium: 0s; }';
     document.head.append(still);
   });
 
@@ -1487,13 +1489,13 @@ describe('gs-listbox field parity: styling', () => {
     await sendMouse({ type: 'move', position: [0, 0] });
   });
 
-  const INNER = '<gs-option value="a">Apple</gs-option><gs-option value="b">Banana</gs-option>';
+  const INNER = '<sta-option value="a">Apple</sta-option><sta-option value="b">Banana</sta-option>';
   /** Renders the control inside a box with the given theme and direction; returns the control. */
   const make = async (attrs: string, theme = 'light', dir = 'ltr', inner = INNER) => {
     const box = await fixture<HTMLElement>(
-      `<div data-gs-theme="${theme}" dir="${dir}" style="background: var(--gs-color-surface)"><gs-listbox label="Field" ${attrs}>${inner}</gs-listbox></div>`,
+      `<div data-sta-theme="${theme}" dir="${dir}" style="background: var(--sta-color-surface)"><sta-listbox label="Field" ${attrs}>${inner}</sta-listbox></div>`,
     );
-    const el = box.querySelector<GsListbox>('gs-listbox')!;
+    const el = box.querySelector<StaListbox>('sta-listbox')!;
     await el.updateComplete;
     return el;
   };
@@ -1521,7 +1523,7 @@ describe('gs-listbox field parity: styling', () => {
     return (hi + 0.05) / (lo + 0.05);
   };
   const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  const showError = async (el: GsListbox) => {
+  const showError = async (el: StaListbox) => {
     (el as unknown as { checkValidity(): boolean }).checkValidity();
     await el.updateComplete;
   };
@@ -1530,9 +1532,9 @@ describe('gs-listbox field parity: styling', () => {
     it(`hint: subtle text at 4.5:1 or more on the surface (${theme})`, async () => {
       const el = await make('hint="Help text"', theme);
       const hint = partOf(el, 'hint');
-      await expect(cs(hint).color).to.equal(resolve(el, 'var(--gs-color-text-subtle)'));
+      await expect(cs(hint).color).to.equal(resolve(el, 'var(--sta-color-text-subtle)'));
       await expect(
-        contrast(cs(hint).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+        contrast(cs(hint).color, resolve(el, 'var(--sta-color-surface)')) >= 4.5,
       ).to.equal(true);
     });
   }
@@ -1542,12 +1544,12 @@ describe('gs-listbox field parity: styling', () => {
     await expect(cs(partOf(el, 'hint')).fontSize).to.equal(cs(el.parentElement!).fontSize);
   });
 
-  it('hint: --gs-listbox-hint-fg themes it; disabled uses the disabled text color', async () => {
-    const el = await make('hint="Help text" style="--gs-listbox-hint-fg: rgb(1, 2, 3)"');
+  it('hint: --sta-listbox-hint-fg themes it; disabled uses the disabled text color', async () => {
+    const el = await make('hint="Help text" style="--sta-listbox-hint-fg: rgb(1, 2, 3)"');
     await expect(cs(partOf(el, 'hint')).color).to.equal('rgb(1, 2, 3)');
     const off = await make('hint="Help text" disabled');
     await expect(cs(partOf(off, 'hint')).color).to.equal(
-      resolve(off, 'var(--gs-color-disabled-fg)'),
+      resolve(off, 'var(--sta-color-disabled-fg)'),
     );
   });
 
@@ -1556,9 +1558,9 @@ describe('gs-listbox field parity: styling', () => {
       const el = await make('error="Wrong"', theme);
       const error = partOf(el, 'error');
       await expect(cs(error).display).to.equal('flex');
-      await expect(cs(error).color).to.equal(resolve(el, 'var(--gs-color-danger-icon)'));
+      await expect(cs(error).color).to.equal(resolve(el, 'var(--sta-color-danger-icon)'));
       await expect(
-        contrast(cs(error).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+        contrast(cs(error).color, resolve(el, 'var(--sta-color-surface)')) >= 4.5,
       ).to.equal(true);
       const icon = partOf(el, 'error-icon').querySelector('svg')!;
       await expect(Math.round(icon.getBoundingClientRect().width)).to.equal(16);
@@ -1568,10 +1570,10 @@ describe('gs-listbox field parity: styling', () => {
     });
   }
 
-  it('error: hidden while there is none; --gs-listbox-error-fg themes it', async () => {
+  it('error: hidden while there is none; --sta-listbox-error-fg themes it', async () => {
     const none = await make('');
     await expect(cs(partOf(none, 'error')).display).to.equal('none');
-    const el = await make('error="Wrong" style="--gs-listbox-error-fg: rgb(1, 2, 3)"');
+    const el = await make('error="Wrong" style="--sta-listbox-error-fg: rgb(1, 2, 3)"');
     await expect(cs(partOf(el, 'error')).color).to.equal('rgb(1, 2, 3)');
   });
 
@@ -1613,13 +1615,13 @@ describe('gs-listbox field parity: styling', () => {
         true,
         true,
       ]);
-      await expect(edge).to.equal(resolve(el, 'var(--gs-color-danger-border)'));
-      await expect(contrast(edge, resolve(el, 'var(--gs-color-surface)')) >= 3).to.equal(true);
+      await expect(edge).to.equal(resolve(el, 'var(--sta-color-danger-border)'));
+      await expect(contrast(edge, resolve(el, 'var(--sta-color-surface)')) >= 3).to.equal(true);
     });
   }
 
-  it('user-invalid: --gs-listbox-border-color-invalid themes the edge; CanvasText in forced colors', async () => {
-    const el = await make('error="Wrong" style="--gs-listbox-border-color-invalid: rgb(1, 2, 3)"');
+  it('user-invalid: --sta-listbox-border-color-invalid themes the edge; CanvasText in forced colors', async () => {
+    const el = await make('error="Wrong" style="--sta-listbox-border-color-invalid: rgb(1, 2, 3)"');
     await showError(el);
     await expect(cs(partOf(el, 'listbox')).borderTopColor).to.equal('rgb(1, 2, 3)');
     await emulateMedia({ forcedColors: 'active' });
@@ -1633,14 +1635,14 @@ describe('gs-listbox field parity: styling', () => {
       const el = await make('readonly', theme);
       const fill = partOf(el, 'listbox');
       await expect(cs(fill).backgroundColor).to.equal(
-        resolve(el, 'var(--gs-color-surface-raised)'),
+        resolve(el, 'var(--sta-color-surface-raised)'),
       );
       await expect(contrast(cs(fill).borderTopColor, cs(fill).backgroundColor) >= 3).to.equal(true);
     });
   }
 
-  it('read-only: --gs-listbox-bg-readonly themes it; Canvas in forced colors', async () => {
-    const el = await make('readonly style="--gs-listbox-bg-readonly: rgb(1, 2, 3)"');
+  it('read-only: --sta-listbox-bg-readonly themes it; Canvas in forced colors', async () => {
+    const el = await make('readonly style="--sta-listbox-bg-readonly: rgb(1, 2, 3)"');
     await expect(cs(partOf(el, 'listbox')).backgroundColor).to.equal('rgb(1, 2, 3)');
     await emulateMedia({ forcedColors: 'active' });
     const fc = await make('readonly');
@@ -1681,28 +1683,28 @@ describe('gs-listbox field parity: styling', () => {
       INNER.replace('value="a"', 'value="a" selected'),
     );
     const option = el.shadowRoot!.querySelector<HTMLElement>('[part~="option-selected"]')!;
-    await expect(cs(option).backgroundColor).to.equal(resolve(el, 'var(--gs-color-selected-bg)'));
-    await expect(cs(option).color).to.equal(resolve(el, 'var(--gs-color-selected-fg)'));
+    await expect(cs(option).backgroundColor).to.equal(resolve(el, 'var(--sta-color-selected-bg)'));
+    await expect(cs(option).color).to.equal(resolve(el, 'var(--sta-color-selected-fg)'));
   });
 });
 
 // Field parity (field-parity.spec.md), Stage 7: forms, events, the tooltip, and axe in every state.
-describe('gs-listbox field parity: forms, events, and every state', () => {
+describe('sta-listbox field parity: forms, events, and every state', () => {
   const internalsOf = (el: Element): ElementInternals =>
     (el as unknown as { internals: ElementInternals }).internals;
   const inForm = async (
     attrs: string,
-    inner = '<gs-option value="a">Apple</gs-option><gs-option value="b">Banana</gs-option>',
+    inner = '<sta-option value="a">Apple</sta-option><sta-option value="b">Banana</sta-option>',
     theme = 'light',
   ) => {
     const form = await fixture<HTMLFormElement>(
-      `<form data-gs-theme="${theme}" style="background: var(--gs-color-surface); color: var(--gs-color-text)"><gs-listbox label="Field" ${attrs}>${inner}</gs-listbox></form>`,
+      `<form data-sta-theme="${theme}" style="background: var(--sta-color-surface); color: var(--sta-color-text)"><sta-listbox label="Field" ${attrs}>${inner}</sta-listbox></form>`,
     );
-    const el = form.querySelector<GsListbox>('gs-listbox')!;
+    const el = form.querySelector<StaListbox>('sta-listbox')!;
     await el.updateComplete;
     return { form, el };
   };
-  const errorText = (el: GsListbox) =>
+  const errorText = (el: StaListbox) =>
     el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!.hidden
       ? ''
       : el.shadowRoot!.querySelector('[part="error"]')!.textContent.trim();
@@ -1770,7 +1772,7 @@ describe('gs-listbox field parity: forms, events, and every state', () => {
   it('read-only: the value is still submitted (decision G)', async () => {
     const { form } = await inForm(
       'name="n" readonly',
-      '<gs-option value="a" selected>Apple</gs-option><gs-option value="b">Banana</gs-option>',
+      '<sta-option value="a" selected>Apple</sta-option><sta-option value="b">Banana</sta-option>',
     );
     await expect(new FormData(form).get('n')).to.equal('a');
   });
@@ -1792,12 +1794,12 @@ describe('gs-listbox field parity: forms, events, and every state', () => {
   it('axe: read-only with a value, and read-only while disabled', async () => {
     const { form } = await inForm(
       'readonly hint="Set by admin." ',
-      '<gs-option value="a" selected>Apple</gs-option><gs-option value="b">Banana</gs-option>',
+      '<sta-option value="a" selected>Apple</sta-option><sta-option value="b">Banana</sta-option>',
     );
     await expect(form).to.be.accessible();
     const both = await inForm(
       'readonly disabled hint="Set by admin." ',
-      '<gs-option value="a" selected>Apple</gs-option><gs-option value="b">Banana</gs-option>',
+      '<sta-option value="a" selected>Apple</sta-option><sta-option value="b">Banana</sta-option>',
     );
     await expect(both.form).to.be.accessible();
   });
@@ -1817,11 +1819,11 @@ describe('gs-listbox field parity: forms, events, and every state', () => {
   it('Description with a tooltip: the hint, then the error, then the tooltip', async () => {
     await import('../tooltip/tooltip.js');
     const wrap = await fixture<HTMLElement>(
-      `<div><gs-listbox id="fp-t" label="Field" hint="Help text" error="Wrong"><gs-option value="a" selected>Apple</gs-option><gs-option value="b">Banana</gs-option></gs-listbox><gs-tooltip for="fp-t">Tip text</gs-tooltip></div>`,
+      `<div><sta-listbox id="fp-t" label="Field" hint="Help text" error="Wrong"><sta-option value="a" selected>Apple</sta-option><sta-option value="b">Banana</sta-option></sta-listbox><sta-tooltip for="fp-t">Tip text</sta-tooltip></div>`,
     );
-    const el = wrap.querySelector<GsListbox>('gs-listbox')!;
+    const el = wrap.querySelector<StaListbox>('sta-listbox')!;
     await el.updateComplete;
-    await wrap.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>('gs-tooltip')!
+    await wrap.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>('sta-tooltip')!
       .updateComplete;
     await expect(
       fpTexts(

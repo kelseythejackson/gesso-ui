@@ -1,26 +1,26 @@
 // The hydration contract: one page each framework renders on the server, then hydrates in the
-// browser after Gesso's elements have upgraded (the order a server-rendered page loads in; the docs
+// browser after Staple's elements have upgraded (the order a server-rendered page loads in; the docs
 // page "Use with a framework", "Server rendering"). Every app in apps/hydrate/ renders, in its own
 // idiom:
 //
 //   <main id="page">
-//     <gs-input name="email" label="Email" value="ada@example.com">
-//     <gs-textarea name="notes" label="Notes">
-//     <gs-slider name="volume" label="Volume" value="40">
-//     <gs-progress label="Upload" value="30">
-//     <gs-checkbox name="terms">Terms</gs-checkbox>
-//     <gs-timeline label="History"> two items, one with a tone, status, and an
-//       opposite <time> </gs-timeline>
-//     <gs-steps label="Checkout" current="1"> a completed step with href, then the current
-//       step with a hint </gs-steps>
-//     <gs-tabs label="Sections">
-//       <gs-tab slot="tab">One</gs-tab> <gs-tab slot="tab">Two</gs-tab>
-//       <gs-tab-panel>First</gs-tab-panel> <gs-tab-panel>Second</gs-tab-panel>
-//     </gs-tabs>
-//     <p>Read the <gs-link><a href="https://example.com/notes" target="_blank">release notes
-//       <span data-gs-link-hint class="gs-link-hint"><gs-icon name="new-tab"></gs-icon>
-//       <span class="gs-visually-hidden"> (opens in a new tab)</span></span></a></gs-link>.</p>
-//     <gs-button id="count" on click → count + 1>Clicked {count}</gs-button>
+//     <sta-input name="email" label="Email" value="ada@example.com">
+//     <sta-textarea name="notes" label="Notes">
+//     <sta-slider name="volume" label="Volume" value="40">
+//     <sta-progress label="Upload" value="30">
+//     <sta-checkbox name="terms">Terms</sta-checkbox>
+//     <sta-timeline label="History"> two items, one with a tone, status, and an
+//       opposite <time> </sta-timeline>
+//     <sta-steps label="Checkout" current="1"> a completed step with href, then the current
+//       step with a hint </sta-steps>
+//     <sta-tabs label="Sections">
+//       <sta-tab slot="tab">One</sta-tab> <sta-tab slot="tab">Two</sta-tab>
+//       <sta-tab-panel>First</sta-tab-panel> <sta-tab-panel>Second</sta-tab-panel>
+//     </sta-tabs>
+//     <p>Read the <sta-link><a href="https://example.com/notes" target="_blank">release notes
+//       <span data-sta-link-hint class="sta-link-hint"><sta-icon name="new-tab"></sta-icon>
+//       <span class="sta-visually-hidden"> (opens in a new tab)</span></span></a></sta-link>.</p>
+//     <sta-button id="count" on click → count + 1>Clicked {count}</sta-button>
 //   </main>
 //
 // The elements were chosen from the hydration measurement (docs/server-rendering.md): controls
@@ -47,7 +47,7 @@ export type Hydrate = (container: HTMLElement) => HydratedApp | Promise<Hydrated
 export const WRITTEN_BY_DESIGN: Record<string, readonly string[]> = {
   // Roving tabindex: the selected tab is the Tab stop. With none selected in the markup, Tabs
   // selects the first and reflects it.
-  'gs-tab': ['tabindex', 'selected'],
+  'sta-tab': ['tabindex', 'selected'],
   // The shown panel is a Tab stop when nothing inside it is focusable (APG Tabs).
-  'gs-tab-panel': ['tabindex'],
+  'sta-tab-panel': ['tabindex'],
 };

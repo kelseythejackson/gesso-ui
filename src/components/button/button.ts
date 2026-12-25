@@ -9,8 +9,8 @@ import { actAfterClick, forwardHostClick } from '../../internal/activation.js';
 import { toolbarItem, type ToolbarItemHandle } from '../../internal/toolbar-item.js';
 import { styles } from './button.styles.js';
 
-/** Values accepted by `GsButton.type`. */
-export type GsButtonType = 'submit' | 'reset' | 'button';
+/** Values accepted by `StaButton.type`. */
+export type StaButtonType = 'submit' | 'reset' | 'button';
 
 const BUTTON_TYPES: readonly string[] = ['submit', 'reset', 'button'];
 
@@ -18,27 +18,27 @@ const BUTTON_TYPES: readonly string[] = ['submit', 'reset', 'button'];
  * `type` as native HTML reads its enumerated attribute: case-insensitive, and an unknown or
  * missing value reads as the default (`'button'` here, decision 1).
  */
-function normalizeType(value: string | null | undefined): GsButtonType {
+function normalizeType(value: string | null | undefined): StaButtonType {
   const lower = value?.toLowerCase();
-  return lower !== undefined && BUTTON_TYPES.includes(lower) ? (lower as GsButtonType) : 'button';
+  return lower !== undefined && BUTTON_TYPES.includes(lower) ? (lower as StaButtonType) : 'button';
 }
 
-const typeConverter: ComplexAttributeConverter<GsButtonType> = {
-  fromAttribute: (value: string | null): GsButtonType => normalizeType(value),
-  toAttribute: (value: GsButtonType): string => value,
+const typeConverter: ComplexAttributeConverter<StaButtonType> = {
+  fromAttribute: (value: string | null): StaButtonType => normalizeType(value),
+  toAttribute: (value: StaButtonType): string => value,
 };
 
 import {
   BUTTON_SIZES,
   BUTTON_VARIANTS,
-  type GsButtonSize,
-  type GsButtonVariant,
+  type StaButtonSize,
+  type StaButtonVariant,
 } from './button-appearance.js';
 
-export { BUTTON_SIZES, BUTTON_VARIANTS, type GsButtonSize, type GsButtonVariant };
+export { BUTTON_SIZES, BUTTON_VARIANTS, type StaButtonSize, type StaButtonVariant };
 
-/** Detail of the `gs-toggle` event. */
-export interface GsToggleEventDetail {
+/** Detail of the `sta-toggle` event. */
+export interface StaToggleEventDetail {
   pressed: boolean;
 }
 
@@ -61,40 +61,40 @@ export interface GsToggleEventDetail {
  * @attr {'default' | 'primary' | 'success' | 'warning' | 'danger'} variant - Appearance. Default `default` (dark).
  * @attr {'xs' | 's' | 'm' | 'l' | 'xl' | 'small' | 'medium' | 'large'} size - Size. Default `m` (40px).
  *
- * @fires {CustomEvent<GsToggleEventDetail>} gs-toggle - The user toggled a `toggle` button. `detail: { pressed: boolean }`.
+ * @fires {CustomEvent<StaToggleEventDetail>} sta-toggle - The user toggled a `toggle` button. `detail: { pressed: boolean }`.
  *
  * @csspart base - The native `<button>`.
  * @csspart start - Container for the `start` slot.
  * @csspart label - Container for the default slot.
  * @csspart end - Container for the `end` slot.
  *
- * @cssprop --gs-button-bg - Background. Falls back to the variant's `-solid-bg` (`--gs-color-action-bg` for primary).
- * @cssprop --gs-button-bg-hover - Background on hover. Falls back to the variant's `-solid-bg-hover`.
- * @cssprop --gs-button-bg-active - Background while being pressed (`:active`). Falls back to the variant's `-solid-bg-pressed`.
- * @cssprop --gs-button-bg-pressed - Background of a pressed toggle. Falls back to the variant's `-solid-bg-pressed`.
- * @cssprop --gs-button-fg - Text and `currentColor` icon color. Falls back to the variant's `-solid-fg`.
- * @cssprop --gs-button-fg-pressed - Text of a pressed toggle. Falls back to `--gs-button-fg`, then the variant's text color (`--gs-color-action-fg` in a toolbar's quiet look).
- * @cssprop --gs-button-bg-disabled - Background when disabled. Falls back to `--gs-color-disabled-bg`.
- * @cssprop --gs-button-fg-disabled - Text color when disabled. Falls back to `--gs-color-disabled-fg`.
- * @cssprop --gs-button-padding-block - Block padding. Falls back to `--gs-space-1` (none at `xs`); the size sets the height.
- * @cssprop --gs-button-padding-inline - Inline padding. Falls back to the size's (`--gs-space-4` at `m`).
- * @cssprop --gs-button-gap - Space between `start`, label, and `end`. Falls back to the size's (`--gs-space-2` at `m`).
- * @cssprop --gs-button-font-size - Label size. Falls back to the size's (`--gs-font-size-xs` to `-xl`); inherits the page's at `m`.
- * @cssprop --gs-button-line-height - Label line height. Falls back to `--gs-type-label-md-line-height` (1.25), not the page's, so each size keeps its height.
- * @cssprop --gs-button-radius - Corner radius. Falls back to `--gs-radius-button`.
- * @cssprop --gs-button-font-weight - Label weight. Falls back to `--gs-font-weight-medium`.
- * @cssprop --gs-button-border-width - Border width; also the pressed ring width. Falls back to `--gs-border-width`.
- * @cssprop --gs-button-border-color - Border color. Transparent by default; `ButtonBorder` in forced colors.
- * @cssprop --gs-button-border-color-pressed - Inner ring color of a pressed toggle, drawn by the border. Falls back to the variant's text color.
- * @cssprop --gs-button-focus-ring-color - Focus outline color. Falls back to `--gs-focus-ring-color`.
- * @cssprop --gs-button-focus-ring-width - Focus outline width. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-button-focus-ring-offset - Focus outline offset. Falls back to `--gs-focus-ring-offset`.
- * @cssprop --gs-button-min-size - Minimum block and inline size. Falls back to the size's (`--gs-size-control-xs` to `-xl`; 40px at `m`). Never set it below the 24px target, `--gs-target-size-min`.
- * @cssprop --gs-button-shadow - An optional shadow. None by default, and always none in forced colors.
- * @cssprop --gs-button-shadow-active - An optional shadow while pressed, and on a pressed toggle. None by default.
+ * @cssprop --sta-button-bg - Background. Falls back to the variant's `-solid-bg` (`--sta-color-action-bg` for primary).
+ * @cssprop --sta-button-bg-hover - Background on hover. Falls back to the variant's `-solid-bg-hover`.
+ * @cssprop --sta-button-bg-active - Background while being pressed (`:active`). Falls back to the variant's `-solid-bg-pressed`.
+ * @cssprop --sta-button-bg-pressed - Background of a pressed toggle. Falls back to the variant's `-solid-bg-pressed`.
+ * @cssprop --sta-button-fg - Text and `currentColor` icon color. Falls back to the variant's `-solid-fg`.
+ * @cssprop --sta-button-fg-pressed - Text of a pressed toggle. Falls back to `--sta-button-fg`, then the variant's text color (`--sta-color-action-fg` in a toolbar's quiet look).
+ * @cssprop --sta-button-bg-disabled - Background when disabled. Falls back to `--sta-color-disabled-bg`.
+ * @cssprop --sta-button-fg-disabled - Text color when disabled. Falls back to `--sta-color-disabled-fg`.
+ * @cssprop --sta-button-padding-block - Block padding. Falls back to `--sta-space-1` (none at `xs`); the size sets the height.
+ * @cssprop --sta-button-padding-inline - Inline padding. Falls back to the size's (`--sta-space-4` at `m`).
+ * @cssprop --sta-button-gap - Space between `start`, label, and `end`. Falls back to the size's (`--sta-space-2` at `m`).
+ * @cssprop --sta-button-font-size - Label size. Falls back to the size's (`--sta-font-size-xs` to `-xl`); inherits the page's at `m`.
+ * @cssprop --sta-button-line-height - Label line height. Falls back to `--sta-type-label-md-line-height` (1.25), not the page's, so each size keeps its height.
+ * @cssprop --sta-button-radius - Corner radius. Falls back to `--sta-radius-button`.
+ * @cssprop --sta-button-font-weight - Label weight. Falls back to `--sta-font-weight-medium`.
+ * @cssprop --sta-button-border-width - Border width; also the pressed ring width. Falls back to `--sta-border-width`.
+ * @cssprop --sta-button-border-color - Border color. Transparent by default; `ButtonBorder` in forced colors.
+ * @cssprop --sta-button-border-color-pressed - Inner ring color of a pressed toggle, drawn by the border. Falls back to the variant's text color.
+ * @cssprop --sta-button-focus-ring-color - Focus outline color. Falls back to `--sta-focus-ring-color`.
+ * @cssprop --sta-button-focus-ring-width - Focus outline width. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-button-focus-ring-offset - Focus outline offset. Falls back to `--sta-focus-ring-offset`.
+ * @cssprop --sta-button-min-size - Minimum block and inline size. Falls back to the size's (`--sta-size-control-xs` to `-xl`; 40px at `m`). Never set it below the 24px target, `--sta-target-size-min`.
+ * @cssprop --sta-button-shadow - An optional shadow. None by default, and always none in forced colors.
+ * @cssprop --sta-button-shadow-active - An optional shadow while pressed, and on a pressed toggle. None by default.
  */
-@customElement('gs-button')
-export class GsButton extends FormAssociatedMixin(LitElement) {
+@customElement('sta-button')
+export class StaButton extends FormAssociatedMixin(LitElement) {
   static override styles = styles;
 
   /** Focus goes to the inner native `<button>`: one tab stop, no host `tabindex`. */
@@ -116,17 +116,17 @@ export class GsButton extends FormAssociatedMixin(LitElement) {
   // the host gets no attributes nobody wrote and an author's value is never rewritten (CLAUDE.md
   // section 5, reflected properties; section 6, variants: the default is unattributed). Removing
   // the attribute restores the default.
-  private typeValue: GsButtonType = 'button';
+  private typeValue: StaButtonType = 'button';
 
   /**
    * What a click does in a form. Defaults to `'button'`, unlike native `<button>`. As natively, the
    * value ignores case (`SUBMIT` is `submit`) and an unknown value reads as the default.
    */
   @property({ reflect: true, useDefault: true, converter: typeConverter })
-  get type(): GsButtonType {
+  get type(): StaButtonType {
     return this.typeValue;
   }
-  set type(value: GsButtonType) {
+  set type(value: StaButtonType) {
     this.typeValue = normalizeType(value);
   }
 
@@ -150,9 +150,9 @@ export class GsButton extends FormAssociatedMixin(LitElement) {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('gs-button', BUTTON_VARIANTS, 'default'),
+    converter: variantConverter('sta-button', BUTTON_VARIANTS, 'default'),
   })
-  variant: GsButtonVariant = 'default';
+  variant: StaButtonVariant = 'default';
 
   /**
    * Size: `xs` (24px), `s` / `small` (32px), `m` / `medium` (40px, the default), `l` / `large`
@@ -162,9 +162,9 @@ export class GsButton extends FormAssociatedMixin(LitElement) {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('gs-button', BUTTON_SIZES, 'm', 'size'),
+    converter: variantConverter('sta-button', BUTTON_SIZES, 'm', 'size'),
   })
-  size: GsButtonSize = 'm';
+  size: StaButtonSize = 'm';
 
   /** Fully rounds the ends (a pill). Appearance only. */
   @property({ type: Boolean, reflect: true }) pill = false;
@@ -197,7 +197,7 @@ export class GsButton extends FormAssociatedMixin(LitElement) {
     if (this.toggle) {
       this.pressed = !this.pressed;
       this.dispatchEvent(
-        new CustomEvent<GsToggleEventDetail>('gs-toggle', {
+        new CustomEvent<StaToggleEventDetail>('sta-toggle', {
           detail: { pressed: this.pressed },
           bubbles: true,
           composed: true,
@@ -211,7 +211,7 @@ export class GsButton extends FormAssociatedMixin(LitElement) {
 
   /**
    * @internal Package-internal hook for the description controller
-   * (src/internal/describedby-controller.ts): descriptions such as a `gs-tooltip` attach to
+   * (src/internal/describedby-controller.ts): descriptions such as a `sta-tooltip` attach to
    * the inner native button, which is the element with the button role.
    */
   [ariaTarget](): Element | null {
@@ -261,9 +261,9 @@ export class GsButton extends FormAssociatedMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-button': GsButton;
+    'sta-button': StaButton;
   }
   interface HTMLElementEventMap {
-    'gs-toggle': CustomEvent<GsToggleEventDetail>;
+    'sta-toggle': CustomEvent<StaToggleEventDetail>;
   }
 }

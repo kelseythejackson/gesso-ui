@@ -1,4 +1,4 @@
-# `gs-drawer` specification
+# `sta-drawer` specification
 
 **Status:** Stage 8 done 2026-12-07 (docs); Stage 7 done 2026-12-07 (tests); Stage 6 done 2026-12-07 (styling); Stage 5 done 2026-12-07 (keyboard and focus); Stage 4 done 2026-12-07 (semantics); Stage 3 done 2026-12-07 (scaffold); Stage 2 and 2b approved (`drawer.visual.md`; amendments V1 and V2)
 **Approval:** Kelsey Jackson, 2026-12-07, in chat: decision B as amended ("use start, end, top,
@@ -23,8 +23,8 @@ bottom. the default is end"), then "Approve all" for decisions A and C–J as re
 
 |                 |                                                                                        |
 | --------------- | -------------------------------------------------------------------------------------- |
-| Element         | `gs-drawer`                                                                            |
-| Class           | `GsDrawer`                                                                             |
+| Element         | `sta-drawer`                                                                           |
+| Class           | `StaDrawer`                                                                            |
 | APG pattern     | [Dialog (Modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)               |
 | Native element  | `<dialog>` with `showModal()`, wrapped in the shadow root (as Dialog)                  |
 | Gap it fills    | Edge placement that follows the writing direction, slide-in motion, full-height layout |
@@ -46,7 +46,7 @@ return); only its position, size, and motion differ.
 **Non-goals**
 
 - A persistent, non-modal side panel that is part of the page layout (a sidebar). That is
-  layout (CLAUDE.md section 1 non-goals): use the `gs-*` layout utilities and a native `<aside>`
+  layout (CLAUDE.md section 1 non-goals): use the `sta-*` layout utilities and a native `<aside>`
   or `<nav>`.
 - A drawer contained in an element rather than the viewport. It can't be modal there (nothing
   outside it becomes inert, Escape has no native close request), so it would be a different
@@ -107,7 +107,7 @@ return); only its position, size, and motion differ.
 | Key             | Action                                                                                                                  | Provided natively?                  | Test                                                                              |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------- |
 | Tab / Shift+Tab | Moves through the drawer's focusable elements (close button, slotted content, a scrolling body); never reaches the page | Yes (native modal)                  | Real Tab and Shift+Tab from the last and first element, at each `placement`       |
-| Escape          | Closes it: cancelable `gs-before-close`, then `gs-close`; focus returns to the invoker                                  | Native `cancel`, mapped by the base | Real Escape; canceling; a Select inside consumes its own Escape first (section 5) |
+| Escape          | Closes it: cancelable `sta-before-close`, then `sta-close`; focus returns to the invoker                                | Native `cancel`, mapped by the base | Real Escape; canceling; a Select inside consumes its own Escape first (section 5) |
 
 No extra keys. Arrow keys are not used to close a drawer (no APG basis).
 
@@ -135,10 +135,10 @@ No extra keys. Arrow keys are not used to close a drawer (no APG basis).
 | All (focusing slotted components)      | A slotted Lit component inserted in the same task hasn't rendered                                                          | The base's initial-focus retry                                                                                                                                                                   | Inherited                |
 | All (reflected properties)             | A non-null default reflects onto the host                                                                                  | `placement` uses `useDefault: true` with the variant converter, so `end` isn't written and an unknown value isn't rewritten                                                                      | Design                   |
 | All (scrolling regions)                | A scrolling body with nothing focusable                                                                                    | The base's body Tab stop (Dialog decision K)                                                                                                                                                     | Inherited                |
-| All (testing)                          | A color that eases reads as the old value; axe during a fade measures blended text                                         | Tests set `--gs-drawer-motion-duration: 0s` (and the motion tokens) before reading colors or running axe                                                                                         | Design                   |
+| All (testing)                          | A color that eases reads as the old value; axe during a fade measures blended text                                         | Tests set `--sta-drawer-motion-duration: 0s` (and the motion tokens) before reading colors or running axe                                                                                        | Design                   |
 | All (testing, shadow stylesheet media) | WebKit keeps an old media result for a shared sheet with no connected instance                                             | The reduced-motion test file keeps one drawer connected for the whole file                                                                                                                       | Design                   |
 | All (testing, Linux)                   | Dark-theme filler buttons fail axe in Linux WebKit                                                                         | `FILLER_BUTTONS` styling, as Dialog's tests                                                                                                                                                      | Design                   |
-| Dialog                                 | Naming, initial focus, inertness of slotted content, `method="dialog"` forms                                               | Inherited from the base; Drawer's tests repeat the core cases for `gs-drawer`                                                                                                                    | Inherited                |
+| Dialog                                 | Naming, initial focus, inertness of slotted content, `method="dialog"` forms                                               | Inherited from the base; Drawer's tests repeat the core cases for `sta-drawer`                                                                                                                   | Inherited                |
 | Open-state components (rule 4)         | Escape's `cancel` may be non-cancelable without user activation                                                            | `cancelable` follows the native event (base)                                                                                                                                                     | Inherited                |
 | Select, Tooltip                        | Escape inside a modal dialog                                                                                               | They consume Escape only while open                                                                                                                                                              | Inherited                |
 | Toast                                  | A toast region outside an open modal is inert                                                                              | The base's `toasts` slot and `modal-layer.ts` already cover any subclass                                                                                                                         | Inherited; test one case |
@@ -146,7 +146,7 @@ No extra keys. Arrow keys are not used to close a drawer (no APG basis).
 | new                                    | Closing motion: Firefox and WebKit hide a top-layer dialog at once after `close()` (measured)                              | Decision D: opening slides everywhere; closing slides where `overlay` is supported; no script fallback. A test asserts the engine difference so a fix is noticed. Add a section 5 row in Stage 6 | Measured                 |
 | new                                    | `placement` must follow the writing direction in the top layer                                                             | Logical insets follow the dialog's inherited direction in all three engines (measured); tests cover `dir="rtl"` on the host inside an LTR page and the reverse                                   | Measured                 |
 | new                                    | The slide offset: `translate` has no logical form, so the off-screen side depends on direction                             | `:host(:dir(rtl))` flips the sign for `start` and `end`; tested in both directions. **verify** `:host(:dir(rtl))` matches in all three engines (Stage 4)                                         | Design, **verify**       |
-| new                                    | Narrow screens: a full-width drawer leaves no backdrop to tap with `light-dismiss`, and hides that the page is still there | Decision E: the size is capped at the viewport minus `--gs-space-8` on the drawer's axis                                                                                                         | Design                   |
+| new                                    | Narrow screens: a full-width drawer leaves no backdrop to tap with `light-dismiss`, and hides that the page is still there | Decision E: the size is capped at the viewport minus `--sta-space-8` on the drawer's axis                                                                                                        | Design                   |
 | new                                    | iOS Safari's dynamic toolbar: `100vh` overshoots the visible area                                                          | Full-height placements use `block-size: 100dvh` (as Dialog's cap); Stage 9 checks iOS                                                                                                            | **verify** in Stage 9    |
 | new                                    | Content under the iOS home indicator or a notch at the `bottom` and `start` / `end` edges                                  | Padding adds `env(safe-area-inset-*)` on the edge the drawer touches (a platform value, not a raw value). **verify** that `viewport-fit=cover` pages need it; Stage 9 checks iOS                 | Design, **verify**       |
 
@@ -157,20 +157,20 @@ No extra keys. Arrow keys are not used to close a drawer (no APG basis).
 - **Why:** a drawer is a modal dialog. The native element gives every required behavior, and
   the base already solves naming, initial focus, forms, removal, and the toast layer.
 - **Accessible name:** the `heading` slot's wrapper (`aria-labelledby="heading"`, same tree), or
-  `label`. With neither, the base's once-per-page warning (it names `gs-drawer`).
+  `label`. With neither, the base's once-per-page warning (it names `sta-drawer`).
 - **Cross-tree relationships:** none cross a boundary (as Dialog).
 
 ## API
 
 ### Properties and attributes
 
-Inherited members behave exactly as in `gs-dialog`; each is re-documented in Drawer's
+Inherited members behave exactly as in `sta-dialog`; each is re-documented in Drawer's
 JSDoc so the manifest lists it.
 
 | Property        | Attribute         | Type                  | Default     | Reflects | Observed | Native equivalent    | Description                                                                                                                                                                                                        |
 | --------------- | ----------------- | --------------------- | ----------- | -------- | -------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `open`          | `open`            | `boolean`             | `false`     | Yes      | Yes      | `dialog.open`        | Inherited. `true` opens it modally; no events when set in code                                                                                                                                                     |
-| `placement`     | `placement`       | `GsDrawerPlacement`   | `'end'`     | Yes      | Yes      | none                 | **New.** The edge it slides from: `start`, `end`, `top`, `bottom`. `start` and `end` follow the writing direction; `top` and `bottom` are the block edges. Unknown values read as `end` and warn once (decision B) |
+| `placement`     | `placement`       | `StaDrawerPlacement`  | `'end'`     | Yes      | Yes      | none                 | **New.** The edge it slides from: `start`, `end`, `top`, `bottom`. `start` and `end` follow the writing direction; `top` and `bottom` are the block edges. Unknown values read as `end` and warn once (decision B) |
 | `label`         | `label`           | `string \| undefined` | `undefined` | No       | Yes      | none (`aria-label`)  | Inherited. The name when there is no visible heading                                                                                                                                                               |
 | `closeLabel`    | `close-label`     | `string \| undefined` | `undefined` | No       | Yes      | none                 | Inherited. The close button's name; default the locale's `close` term ("Close")                                                                                                                                    |
 | `noCloseButton` | `no-close-button` | `boolean`             | `false`     | Yes      | Yes      | none                 | Inherited. Hides the built-in close button                                                                                                                                                                         |
@@ -179,7 +179,7 @@ JSDoc so the manifest lists it.
 
 ```ts
 export const DRAWER_PLACEMENTS = ['start', 'end', 'top', 'bottom'] as const;
-export type GsDrawerPlacement = (typeof DRAWER_PLACEMENTS)[number];
+export type StaDrawerPlacement = (typeof DRAWER_PLACEMENTS)[number];
 ```
 
 `lightDismiss` is declared on Drawer, not moved into the base, so Alert Dialog keeps not having
@@ -188,25 +188,25 @@ through a mixin isn't worth a third file.
 
 ### Methods
 
-| Method                       | Signature                | Returns | Fires events?                      | Description                                      |
-| ---------------------------- | ------------------------ | ------- | ---------------------------------- | ------------------------------------------------ |
-| `show()`                     | `()`                     | `void`  | no                                 | Opens it modally (open contract rule 6)          |
-| `hide()`                     | `()`                     | `void`  | no                                 | Closes it                                        |
-| `toggle(force?)`             | `(force?: boolean)`      | `void`  | no                                 | Toggles, or sets to `force`                      |
-| `requestClose(returnValue?)` | `(returnValue?: string)` | `void`  | `gs-before-close`, then `gs-close` | Closes as if the user asked, for a Cancel button |
+| Method                       | Signature                | Returns | Fires events?                        | Description                                      |
+| ---------------------------- | ------------------------ | ------- | ------------------------------------ | ------------------------------------------------ |
+| `show()`                     | `()`                     | `void`  | no                                   | Opens it modally (open contract rule 6)          |
+| `hide()`                     | `()`                     | `void`  | no                                   | Closes it                                        |
+| `toggle(force?)`             | `(force?: boolean)`      | `void`  | no                                   | Toggles, or sets to `force`                      |
+| `requestClose(returnValue?)` | `(returnValue?: string)` | `void`  | `sta-before-close`, then `sta-close` | Closes as if the user asked, for a Cancel button |
 
 ### Events
 
 Native events that pass through: `click`, `focusin` / `focusout`, `keydown`, `submit` (a
 `method="dialog"` submit is canceled by the base, as natively).
 
-| Event             | Type / detail                                                          | Bubbles | Composed | Cancelable                                              | Fired when                                                                                                                                 |
-| ----------------- | ---------------------------------------------------------------------- | ------- | -------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `gs-before-close` | `CustomEvent<GsDialogCloseEventDetail>` `{ open: false, returnValue }` | Yes     | Yes      | Yes, except an Escape the browser won't let be canceled | The user is about to close it: Escape, the close button, a backdrop click with `light-dismiss`, a `method="dialog"` form, `requestClose()` |
-| `gs-close`        | `CustomEvent<GsDialogCloseEventDetail>` `{ open: false, returnValue }` | Yes     | Yes      | No                                                      | After it closed and focus was restored; doesn't wait for closing motion                                                                    |
+| Event              | Type / detail                                                           | Bubbles | Composed | Cancelable                                              | Fired when                                                                                                                                 |
+| ------------------ | ----------------------------------------------------------------------- | ------- | -------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `sta-before-close` | `CustomEvent<StaDialogCloseEventDetail>` `{ open: false, returnValue }` | Yes     | Yes      | Yes, except an Escape the browser won't let be canceled | The user is about to close it: Escape, the close button, a backdrop click with `light-dismiss`, a `method="dialog"` form, `requestClose()` |
+| `sta-close`        | `CustomEvent<StaDialogCloseEventDetail>` `{ open: false, returnValue }` | Yes     | Yes      | No                                                      | After it closed and focus was restored; doesn't wait for closing motion                                                                    |
 
-No `gs-before-open` / `gs-open`: opened from code only (Dialog decision G). The event
-names and detail type are Dialog's; Drawer re-exports `GsDialogCloseEventDetail` and declares
+No `sta-before-open` / `sta-open`: opened from code only (Dialog decision G). The event
+names and detail type are Dialog's; Drawer re-exports `StaDialogCloseEventDetail` and declares
 no `HTMLElementEventMap` entry (CLAUDE.md section 5, event typing).
 
 ### Slots
@@ -249,19 +249,19 @@ No custom states: every state is already a reflected attribute.
 
 ### Tokens
 
-| Component token                | Semantic fallback                                                 | Used for                                                                                                                                       | Forced-colors value |
-| ------------------------------ | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| `--gs-drawer-bg`               | `--gs-color-surface`                                              | Background                                                                                                                                     | (browser)           |
-| `--gs-drawer-fg`               | `--gs-color-text`                                                 | Text                                                                                                                                           | (browser)           |
-| `--gs-drawer-size`             | new `--gs-size-drawer` (`--gs-scale-size-320`, 20rem; decision E) | Width for `start` / `end`; for `top` / `bottom`, the most height, sized to content (amendment V2); capped at the viewport minus `--gs-space-8` | —                   |
-| `--gs-drawer-padding`          | `--gs-space-6`                                                    | Inner spacing at the edges (plus the safe-area inset on the touching edge)                                                                     | —                   |
-| `--gs-drawer-gap`              | `--gs-space-4`                                                    | Space between header, body, and footer                                                                                                         | —                   |
-| `--gs-drawer-radius`           | `--gs-radius-popup`                                               | The two corners away from the edge; the corners on the edge are square                                                                         | —                   |
-| `--gs-drawer-shadow`           | `--gs-shadow-raised`                                              | Elevation                                                                                                                                      | removed directly    |
-| `--gs-drawer-backdrop`         | `--gs-color-backdrop`                                             | `::backdrop` color                                                                                                                             | (browser)           |
-| `--gs-drawer-border-color`     | `--gs-color-border` (amendment V1)                                | The inner edge's border                                                                                                                        | `CanvasText`        |
-| `--gs-drawer-focus-ring-color` | `--gs-focus-ring-color`                                           | Close button and scrolling body rings                                                                                                          | (browser)           |
-| `--gs-drawer-motion-duration`  | `--gs-motion-duration-medium` (200ms; 0 under reduced motion)     | The slide, and the backdrop fade                                                                                                               | —                   |
+| Component token                 | Semantic fallback                                                   | Used for                                                                                                                                        | Forced-colors value |
+| ------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `--sta-drawer-bg`               | `--sta-color-surface`                                               | Background                                                                                                                                      | (browser)           |
+| `--sta-drawer-fg`               | `--sta-color-text`                                                  | Text                                                                                                                                            | (browser)           |
+| `--sta-drawer-size`             | new `--sta-size-drawer` (`--sta-scale-size-320`, 20rem; decision E) | Width for `start` / `end`; for `top` / `bottom`, the most height, sized to content (amendment V2); capped at the viewport minus `--sta-space-8` | —                   |
+| `--sta-drawer-padding`          | `--sta-space-6`                                                     | Inner spacing at the edges (plus the safe-area inset on the touching edge)                                                                      | —                   |
+| `--sta-drawer-gap`              | `--sta-space-4`                                                     | Space between header, body, and footer                                                                                                          | —                   |
+| `--sta-drawer-radius`           | `--sta-radius-popup`                                                | The two corners away from the edge; the corners on the edge are square                                                                          | —                   |
+| `--sta-drawer-shadow`           | `--sta-shadow-raised`                                               | Elevation                                                                                                                                       | removed directly    |
+| `--sta-drawer-backdrop`         | `--sta-color-backdrop`                                              | `::backdrop` color                                                                                                                              | (browser)           |
+| `--sta-drawer-border-color`     | `--sta-color-border` (amendment V1)                                 | The inner edge's border                                                                                                                         | `CanvasText`        |
+| `--sta-drawer-focus-ring-color` | `--sta-focus-ring-color`                                            | Close button and scrolling body rings                                                                                                           | (browser)           |
+| `--sta-drawer-motion-duration`  | `--sta-motion-duration-medium` (200ms; 0 under reduced motion)      | The slide, and the backdrop fade                                                                                                                | —                   |
 
 Drawer-prefixed tokens, not Dialog's: CLAUDE.md section 4 names component tokens by component,
 and a page may well want a narrow dialog and a wide drawer at once.
@@ -297,7 +297,7 @@ and a page may well want a narrow dialog and a wide drawer at once.
   in every horizontal writing mode. In a vertical writing mode they would be the block edges
   (the sides), which the names don't describe; not supported in this version, documented.
 - **Motion (decision D):** opening slides from the edge and fades the backdrop over
-  `--gs-drawer-motion-duration`, through `@starting-style`. Closing slides out where the
+  `--sta-drawer-motion-duration`, through `@starting-style`. Closing slides out where the
   engine supports `overlay` (Chromium, measured); elsewhere it disappears at once.
 - **Reduced motion:** the motion tokens are zeroed (tokens.css), so the drawer appears and
   disappears at once. No fade replacement: the backdrop and panel appearing is not motion.
@@ -310,7 +310,7 @@ and a page may well want a narrow dialog and a wide drawer at once.
   `@starting-style`, `transition-behavior: allow-discrete` (all measured in three engines);
   `overlay` (Chromium only, measured); `:host(:dir())` (**verify**); `dvh` units (Baseline).
 - Before definition: the author's light DOM (heading, body, footer) shows inline in the page.
-  The docs recommend the no-JS recipe `gs-drawer:not(:defined) { display: none; }`, as for
+  The docs recommend the no-JS recipe `sta-drawer:not(:defined) { display: none; }`, as for
   Dialog.
 - Without JavaScript: nothing opens it, so content placed only in a drawer is unreachable. The
   docs say to keep essential navigation reachable without it (a link to a page listing it).
@@ -328,35 +328,35 @@ and a page may well want a narrow dialog and a wide drawer at once.
 | `size` attribute (small / large)                    | CLAUDE.md section 6: no `size` attribute; the size token covers it                                                                                                      |
 | Push / reveal layouts (moving the page)             | Layout, and a modal dialog leaves the page in place                                                                                                                     |
 | Declarative opening (`commandfor`, data attributes) | Dialog decision G: invoker commands can come later for both; `commandfor` doesn't reach a shadow `<dialog>` today                                                       |
-| Built-in scroll lock                                | Dialog decision H: the docs give `:root:has(gs-drawer[open]) { overflow: hidden; }`                                                                                     |
+| Built-in scroll lock                                | Dialog decision H: the docs give `:root:has(sta-drawer[open]) { overflow: hidden; }`                                                                                    |
 
 ## Reviewer decisions
 
 Approved 2026-12-07: B as the reviewer amended it, every other decision as recommended.
 
-1. **A. One element on Dialog's base, modal only.** Recommendation: `<gs-drawer>` extends
-   `GsDialogBase` as Alert Dialog does, with no non-modal mode. Alternative: a `modal`
+1. **A. One element on Dialog's base, modal only.** Recommendation: `<sta-drawer>` extends
+   `StaDialogBase` as Alert Dialog does, with no non-modal mode. Alternative: a `modal`
    attribute now (measured to work with `show()` and `closedby`), which would make Drawer differ
-   from Dialog; or a `placement` attribute on `gs-dialog` instead of a new element, which
+   from Dialog; or a `placement` attribute on `sta-dialog` instead of a new element, which
    mixes edge layout and motion into Dialog's centered box.
 2. **B. `placement`.** **Decided by the reviewer (Kelsey Jackson, 2026-12-07, in chat):**
    `start | end | top | bottom`, default `end`, reflecting, through `variantConverter` with
    `useDefault: true`. `start` / `end` are the inline edges and follow the writing direction;
    `top` / `bottom` are the block edges (`inset-block-start` / `-end` in the styles). The
-   word set was then applied to Tooltip and Popover (their amendment P1, 2026-12-07), so all three use the same words (`GsPlacement` in `src/internal/anchored-popup.ts`). The proposed
+   word set was then applied to Tooltip and Popover (their amendment P1, 2026-12-07), so all three use the same words (`StaPlacement` in `src/internal/anchored-popup.ts`). The proposed
    `inline-start | inline-end | block-start | block-end` was not taken.
 3. **C. Dismissal.** Recommendation: as Dialog: Escape always closes; a backdrop click closes
    only with `light-dismiss`. Alternative: light dismiss on by default for Drawer, which many
    navigation drawers expect, at the cost of an inconsistent default and lost form input on a
    stray tap.
 4. **D. Motion.** Recommendation: slide in from the edge and fade the backdrop over
-   `--gs-drawer-motion-duration` (200ms), CSS only; closing slides only where `overlay` is
+   `--sta-drawer-motion-duration` (200ms), CSS only; closing slides only where `overlay` is
    supported, and the difference is documented and asserted. Alternative: script the close
    (keep the dialog open until a `transitionend`), which would leave the page inert during the
    slide and break tokens.css's "no component waits for transitionend" rule; or no motion, as
    Dialog.
-5. **E. Size and the new token.** Recommendation: add `--gs-size-drawer: var(--gs-scale-size-320)`
-   (20rem) to tokens.css; the panel is `min(100% − --gs-space-8, --gs-drawer-size)` on its
+5. **E. Size and the new token.** Recommendation: add `--sta-size-drawer: var(--sta-scale-size-320)`
+   (20rem) to tokens.css; the panel is `min(100% − --sta-space-8, --sta-drawer-size)` on its
    axis, so a strip of page stays visible and tappable. Alternative: full width below a
    breakpoint, which hides that the page is still there.
 6. **F. Inherited behavior.** Recommendation: naming, close button, forms, initial focus, scroll
@@ -379,28 +379,28 @@ Approved 2026-12-07: B as the reviewer amended it, every other decision as recom
 Approved by Kelsey Jackson, 2026-12-07, in chat ("Approve both"), from `drawer.visual.md` open
 items 1 and 2.
 
-- **V1 (2026-12-07): inner-edge line by default.** `--gs-drawer-border-color` falls back to
-  `--gs-color-border` (was transparent): a 1px line on the edge facing the page, in both
+- **V1 (2026-12-07): inner-edge line by default.** `--sta-drawer-border-color` falls back to
+  `--sta-color-border` (was transparent): a 1px line on the edge facing the page, in both
   themes. In the dark theme the backdrop is the page's own color, so the panel is 1.00:1 against
   it and had no visible edge; the line is 4.15:1 there. No new token; forced colors still use
   `CanvasText`.
 - **V2 (2026-12-07): `top` / `bottom` height (clarifies decision E).** A `top` or `bottom` drawer
-  sizes to its content, capped at `--gs-drawer-size` and at the viewport minus
-  `--gs-space-8`; its body scrolls past the cap. `start` / `end` drawers always run the full
+  sizes to its content, capped at `--sta-drawer-size` and at the viewport minus
+  `--sta-space-8`; its body scrolls past the cap. `start` / `end` drawers always run the full
   height, at exactly the size token (capped the same way).
 
 ## Stage 3 results (2026-12-07)
 
-- **Files:** `drawer.ts` (`GsDrawer` extends the internal `GsDialogBase`, decision A;
+- **Files:** `drawer.ts` (`StaDrawer` extends the internal `StaDialogBase`, decision A;
   adds `placement` through `variantConverter` with `useDefault: true`, and `light-dismiss`
   through `closedByValue()`, decision C), `drawer.styles.ts` (layered after Dialog's styles;
   placement, size, edge, and motion are Stage 6), `drawer.test.ts` (two smoke tests). Exported
-  from `src/index.ts` with `DRAWER_PLACEMENTS` and `GsDrawerPlacement`, and as
-  `gesso-ui/drawer` in `package.json`; `GsDialogCloseEventDetail` re-exported, no event map
+  from `src/index.ts` with `DRAWER_PLACEMENTS` and `StaDrawerPlacement`, and as
+  `staple-ui/drawer` in `package.json`; `StaDialogCloseEventDetail` re-exported, no event map
   entry.
-- **Token:** `--gs-size-drawer: var(--gs-scale-size-320)` added to `tokens.css`
+- **Token:** `--sta-size-drawer: var(--sta-scale-size-320)` added to `tokens.css`
   (decision E).
-- **One change in the base:** `GsDialogBase.styles` is typed `CSSResultGroup`, so a subclass
+- **One change in the base:** `StaDialogBase.styles` is typed `CSSResultGroup`, so a subclass
   can add its own sheet after Dialog's. No behavior change.
 - **Checks:** typecheck, ESLint, and Prettier pass; the smoke tests and Dialog's and Alert
   Dialog's suites pass in Chromium, Firefox, and WebKit (94 tests each); the manifest lists six
@@ -458,20 +458,20 @@ the base unchanged (decision A, decision F). No gaps were found.
 **Tests added** (`drawer.test.ts`; 27 tests in all, passing in Chromium, Firefox, and WebKit, two
 runs in a row, with Dialog's and Alert Dialog's suites unchanged: 119 per engine):
 
-| Keyboard table / focus rule  | Test                                                                                                                           |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Tab / Shift+Tab              | "Tab and Shift+Tab never reach the page behind, at every placement" (real keys)                                                |
-| Escape                       | "Escape closes as a user action, and focus returns to the opener, at every placement"; "after a click inside, canceling…"      |
-| Escape with a Select inside  | "a Select inside consumes the first Escape; the second closes the drawer"                                                      |
-| On open                      | "initial focus": body before footer, `autofocus` wins, footer, close button; each at every placement                           |
-| On close                     | close button, Escape, backdrop (`light-dismiss`), `method="dialog"` form: focus back on the opener; a Gesso button invoker too |
-| Light dismiss                | "a backdrop click closes it only with light-dismiss, at every placement" (the click point is found outside the panel)          |
-| Removal while open           | "closes without events when removed, and opens modally again when added back"                                                  |
-| Placement changed while open | "changing placement while open keeps it open, modal, and focus where it was"                                                   |
-| Scrolling body               | "a body taller than the panel is a Tab stop, but not the initial focus" (WebKit skips the close button, Button row)            |
+| Keyboard table / focus rule  | Test                                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Tab / Shift+Tab              | "Tab and Shift+Tab never reach the page behind, at every placement" (real keys)                                                 |
+| Escape                       | "Escape closes as a user action, and focus returns to the opener, at every placement"; "after a click inside, canceling…"       |
+| Escape with a Select inside  | "a Select inside consumes the first Escape; the second closes the drawer"                                                       |
+| On open                      | "initial focus": body before footer, `autofocus` wins, footer, close button; each at every placement                            |
+| On close                     | close button, Escape, backdrop (`light-dismiss`), `method="dialog"` form: focus back on the opener; a Staple button invoker too |
+| Light dismiss                | "a backdrop click closes it only with light-dismiss, at every placement" (the click point is found outside the panel)           |
+| Removal while open           | "closes without events when removed, and opens modally again when added back"                                                   |
+| Placement changed while open | "changing placement while open keeps it open, modal, and focus where it was"                                                    |
+| Scrolling body               | "a body taller than the panel is a Tab stop, but not the initial focus" (WebKit skips the close button, Button row)             |
 
 - **Found in the stage:** the scrolling-body test failed in all three engines until the file
-  loaded `tokens.css`: the base's height cap, `100dvh - 2 * var(--gs-space-6)`, is invalid
+  loaded `tokens.css`: the base's height cap, `100dvh - 2 * var(--sta-space-6)`, is invalid
   without the token, so nothing overflowed. Already a known rule (CLAUDE.md section 5, "All
   (testing)": load `tokens.css` for the whole file when sizes come from tokens); the file now
   does.
@@ -483,14 +483,14 @@ runs in a row, with Dialog's and Alert Dialog's suites unchanged: 119 per engine
 
 **Built:** `drawer.styles.ts`, layered after Dialog's sheet.
 
-- **Tokens:** every value is a `--gs-drawer-*` token with its semantic fallback, or a space
+- **Tokens:** every value is a `--sta-drawer-*` token with its semantic fallback, or a space
   token; system colors only in the forced-colors block. The panel styles its own box from
-  Drawer's tokens and sets Dialog's `--gs-dialog-padding`, `-gap`, and `-focus-ring-color`
-  from Drawer's, for the parts whose rules are Dialog's; so a page's `--gs-dialog-*` values
+  Drawer's tokens and sets Dialog's `--sta-dialog-padding`, `-gap`, and `-focus-ring-color`
+  from Drawer's, for the parts whose rules are Dialog's; so a page's `--sta-dialog-*` values
   don't reach a drawer (tested).
 - **Geometry (B, E, V2):** flush with its edge, full length; `start` / `end` the size token wide,
   `top` / `bottom` full width and sized to content up to the token; never more than the viewport
-  minus `--gs-space-8`. `end` is the base rule, so an unknown `placement` attribute draws at
+  minus `--sta-space-8`. `end` is the base rule, so an unknown `placement` attribute draws at
   the end, as the property reads (tested). Measured identical in Chromium, Firefox, and WebKit
   at every placement, right to left, dark, 320px, and forced colors (Playwright, `build:cdn`).
 - **Edge (V1):** a border only on the side facing the page, the corners away from the edge
@@ -509,11 +509,11 @@ runs in a row, with Dialog's and Alert Dialog's suites unchanged: 119 per engine
 
 **Tests added** (`drawer.test.ts`, "styling" and "motion"; 44 tests in all, passing in Chromium,
 Firefox, and WebKit, with Dialog's and Alert Dialog's suites unchanged: 136 per engine). The file
-sets `--gs-drawer-motion-duration: 0s` except in the motion tests, so boxes and colors are
+sets `--sta-drawer-motion-duration: 0s` except in the motion tests, so boxes and colors are
 read at rest (CLAUDE.md section 5, "All (testing)"). The Stage 5 tests now run against the real
 geometry and pass at every edge.
 
-**Differences from `drawer.visual.md`:** the slide starts from `100% + --gs-space-8` beyond
+**Differences from `drawer.visual.md`:** the slide starts from `100% + --sta-space-8` beyond
 the edge, not `100%`, so the shadow doesn't show at the edge before the slide starts.
 
 **Found:** `CSS.supports('transition-property', 'overlay')` is true in every engine (any name
@@ -541,7 +541,7 @@ removed, and a drawer over a dialog.
 | `label`, `close-label`, `no-close-button` | "reads and reflects…", "uses label…", "names the close button…", "hides an empty footer…"      |
 | `light-dismiss`                           | "a backdrop click closes it only with light-dismiss…", "light-dismiss set while open…"         |
 | `returnValue`, `requestClose()`           | "a slotted form method=dialog…", "requestClose(value)…", "requestClose() on a closed drawer…"  |
-| `gs-before-close`, `gs-close`             | Escape, close button, backdrop, form, "close events bubble and are composed…"                  |
+| `sta-before-close`, `sta-close`           | Escape, close button, backdrop, form, "close events bubble and are composed…"                  |
 | No open events                            | "show(), hide(), toggle()…", "fires no open events, even when opened from a user click…"       |
 | Slots (`heading`, default, `footer`)      | "is named by its slotted heading…", "hides an empty footer…", "a heading or footer added…"     |
 | Parts, tokens                             | Stage 6 styling tests                                                                          |
@@ -554,7 +554,7 @@ known foreground-drag skips, CLAUDE.md section 5), WebKit 2790 passed; none fail
 axe: every placement, `label`, `no-close-button`, `light-dismiss`, right to left, closed (Stage
 4); dark theme, right to left at the bottom, a form, tall scrolling content (Stage 6).
 
-- **Dropped:** a test that Escape closes even when `gs-before-close` is canceled, with no
+- **Dropped:** a test that Escape closes even when `sta-before-close` is canceled, with no
   prior interaction. Whether the browser lets that Escape be canceled depends on the page's
   user-activation history, so the result changed with the tests before it. It tests a browser
   rule, not Drawer; the cancel path after an interaction is tested.

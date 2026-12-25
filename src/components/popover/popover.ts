@@ -4,7 +4,7 @@ import { customElement } from '../../internal/define.js';
 import {
   OpenContractMixin,
   dispatchOpenEvent,
-  type GsOpenEventDetail,
+  type StaOpenEventDetail,
 } from '../../internal/open-contract.js';
 import {
   anchoredPopupStyles,
@@ -27,7 +27,7 @@ import { styles } from './popover.styles.js';
 export const POPOVER_PLACEMENTS = ['bottom', 'top', 'start', 'end'] as const;
 
 /** One of `POPOVER_PLACEMENTS`; the default is `bottom` (below the trigger). */
-export type GsPopoverPlacement = (typeof POPOVER_PLACEMENTS)[number];
+export type StaPopoverPlacement = (typeof POPOVER_PLACEMENTS)[number];
 
 /**
  * What caused an open or a close (popover.spec.md, decision F). Opening is always `trigger`.
@@ -36,15 +36,15 @@ export type GsPopoverPlacement = (typeof POPOVER_PLACEMENTS)[number];
 export const POPOVER_CLOSE_CAUSES = ['trigger', 'escape', 'outside', 'focus'] as const;
 
 /** One of `POPOVER_CLOSE_CAUSES`. */
-export type GsPopoverCloseCause = (typeof POPOVER_CLOSE_CAUSES)[number];
+export type StaPopoverCloseCause = (typeof POPOVER_CLOSE_CAUSES)[number];
 
 /**
  * Detail of the popover's open-contract events: the open-contract detail plus what caused it.
  * The event names are declared in `HTMLElementEventMap` by Disclosure (CLAUDE.md section 5,
  * event typing), so only the detail type is exported here.
  */
-export interface GsPopoverOpenEventDetail extends GsOpenEventDetail {
-  cause: GsPopoverCloseCause;
+export interface StaPopoverOpenEventDetail extends StaOpenEventDetail {
+  cause: StaPopoverCloseCause;
 }
 
 /** Warnings are logged once per page, not once per popover (Dialog and Card's rule). */
@@ -53,11 +53,11 @@ const warned = new Set<'name' | 'expanded' | 'modal'>();
 function warnOnce(kind: 'name' | 'expanded' | 'modal', message: string, element: Element): void {
   if (warned.has(kind)) return;
   warned.add(kind);
-  console.warn(`gs-popover: ${message}`, element);
+  console.warn(`sta-popover: ${message}`, element);
 }
 
 /** Open popovers, for one at a time (decision H). */
-const openPopovers = new Set<GsPopover>();
+const openPopovers = new Set<StaPopover>();
 
 /** The parent of `node` across shadow boundaries (a shadow root's parent is its host). */
 function composedParent(node: Node): Node | null {
@@ -96,31 +96,31 @@ function modalDialogAround(node: Node): Element | null {
  * @slot - The panel's content: text, links, and controls.
  * @slot heading - A heading that names the panel.
  *
- * @fires {CustomEvent<GsPopoverOpenEventDetail>} gs-before-open - The user activated the trigger while closed. Cancelable. `detail: { open: true, cause: 'trigger' }`.
- * @fires {CustomEvent<GsPopoverOpenEventDetail>} gs-open - It is shown, anchored, and focus has moved in. `detail: { open: true, cause: 'trigger' }`.
- * @fires {CustomEvent<GsPopoverOpenEventDetail>} gs-before-close - The trigger, Escape, a press outside, focus leaving, or another popover opening is about to close it. Cancelable. `detail: { open: false, cause }`.
- * @fires {CustomEvent<GsPopoverOpenEventDetail>} gs-close - It is hidden and focus has moved. `detail: { open: false, cause }`.
+ * @fires {CustomEvent<StaPopoverOpenEventDetail>} sta-before-open - The user activated the trigger while closed. Cancelable. `detail: { open: true, cause: 'trigger' }`.
+ * @fires {CustomEvent<StaPopoverOpenEventDetail>} sta-open - It is shown, anchored, and focus has moved in. `detail: { open: true, cause: 'trigger' }`.
+ * @fires {CustomEvent<StaPopoverOpenEventDetail>} sta-before-close - The trigger, Escape, a press outside, focus leaving, or another popover opening is about to close it. Cancelable. `detail: { open: false, cause }`.
+ * @fires {CustomEvent<StaPopoverOpenEventDetail>} sta-close - It is hidden and focus has moved. `detail: { open: false, cause }`.
  *
  * @csspart base - The panel: a `role="dialog"` element shown as a popover in the top layer.
  * @csspart header - Wraps the heading slot.
  * @csspart body - Wraps the default slot; scrolls when the panel is capped.
  *
- * @cssprop --gs-popover-bg - Background. Falls back to `--gs-color-surface-raised`.
- * @cssprop --gs-popover-fg - Text. Falls back to `--gs-color-text`.
- * @cssprop --gs-popover-border-width - Border width. Falls back to `--gs-border-width`.
- * @cssprop --gs-popover-border-color - Border color (3:1 against the page). Falls back to `--gs-color-border`.
- * @cssprop --gs-popover-radius - Corners. Falls back to `--gs-radius-popup`.
- * @cssprop --gs-popover-padding - Padding of the header and body. Falls back to `--gs-space-4`.
- * @cssprop --gs-popover-gap - Space between the header and the body. Falls back to `--gs-space-2`.
- * @cssprop --gs-popover-offset - Gap between the trigger and the panel. Falls back to `--gs-space-1`.
- * @cssprop --gs-popover-max-inline-size - Width cap; never wider than the viewport minus `--gs-space-4` on each side. Falls back to `--gs-popup-max-inline-size`.
- * @cssprop --gs-popover-max-block-size - Height cap; the body scrolls past it. Falls back to `--gs-popup-max-block-size`.
- * @cssprop --gs-popover-shadow - Elevation. Falls back to `--gs-shadow-raised`; none in forced colors.
- * @cssprop --gs-popover-motion-duration - Fade and scale as it appears and goes. Falls back to `--gs-motion-duration-short` (0s under reduced motion).
- * @cssprop --gs-popover-focus-ring-color - Focus ring on the panel or its scrolling body. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --sta-popover-bg - Background. Falls back to `--sta-color-surface-raised`.
+ * @cssprop --sta-popover-fg - Text. Falls back to `--sta-color-text`.
+ * @cssprop --sta-popover-border-width - Border width. Falls back to `--sta-border-width`.
+ * @cssprop --sta-popover-border-color - Border color (3:1 against the page). Falls back to `--sta-color-border`.
+ * @cssprop --sta-popover-radius - Corners. Falls back to `--sta-radius-popup`.
+ * @cssprop --sta-popover-padding - Padding of the header and body. Falls back to `--sta-space-4`.
+ * @cssprop --sta-popover-gap - Space between the header and the body. Falls back to `--sta-space-2`.
+ * @cssprop --sta-popover-offset - Gap between the trigger and the panel. Falls back to `--sta-space-1`.
+ * @cssprop --sta-popover-max-inline-size - Width cap; never wider than the viewport minus `--sta-space-4` on each side. Falls back to `--sta-popup-max-inline-size`.
+ * @cssprop --sta-popover-max-block-size - Height cap; the body scrolls past it. Falls back to `--sta-popup-max-block-size`.
+ * @cssprop --sta-popover-shadow - Elevation. Falls back to `--sta-shadow-raised`; none in forced colors.
+ * @cssprop --sta-popover-motion-duration - Fade and scale as it appears and goes. Falls back to `--sta-motion-duration-short` (0s under reduced motion).
+ * @cssprop --sta-popover-focus-ring-color - Focus ring on the panel or its scrolling body. Falls back to `--sta-focus-ring-color`.
  */
-@customElement('gs-popover')
-export class GsPopover extends OpenContractMixin(LitElement) {
+@customElement('sta-popover')
+export class StaPopover extends OpenContractMixin(LitElement) {
   static override styles = [anchoredPopupStyles, styles];
 
   /** The trigger set through the `trigger` property; wins over `for`. */
@@ -130,14 +130,14 @@ export class GsPopover extends OpenContractMixin(LitElement) {
   private linkedTrigger: HTMLElement | null = null;
   private linkedTarget: Element | null = null;
 
-  /** Whether Gesso wrote the target's `aria-expanded` (removed on unlink only if so; decision G). */
+  /** Whether Staple wrote the target's `aria-expanded` (removed on unlink only if so; decision G). */
   private wroteExpanded = false;
 
   /** Whether the `heading` slot has content, read from the light-DOM children before each render. */
   @state() private hasHeading = false;
 
   /** Set for the render a user action causes: why it opened or closed (decision F). */
-  private pendingCause: GsPopoverCloseCause | null = null;
+  private pendingCause: StaPopoverCloseCause | null = null;
 
   /** Whether focus was inside the panel when a close began (read in `willUpdate`). */
   private focusWasInside = false;
@@ -175,9 +175,9 @@ export class GsPopover extends OpenContractMixin(LitElement) {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('gs-popover', POPOVER_PLACEMENTS, 'bottom', 'placement'),
+    converter: variantConverter('sta-popover', POPOVER_PLACEMENTS, 'bottom', 'placement'),
   })
-  placement: GsPopoverPlacement = 'bottom';
+  placement: StaPopoverPlacement = 'bottom';
 
   constructor() {
     super();
@@ -200,7 +200,7 @@ export class GsPopover extends OpenContractMixin(LitElement) {
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    // Close without events, and take back the trigger states Gesso wrote (spec, Lifecycle).
+    // Close without events, and take back the trigger states Staple wrote (spec, Lifecycle).
     const base = this.base;
     if (base) hideAnchored(base);
     this.open = false;
@@ -273,14 +273,14 @@ export class GsPopover extends OpenContractMixin(LitElement) {
   }
 
   /**
-   * Opens or closes as the user asked (open contract): cancelable `gs-before-*`, the change
-   * rendered (focus moved), then `gs-open` / `gs-close`, with `cause` (decision F).
+   * Opens or closes as the user asked (open contract): cancelable `sta-before-*`, the change
+   * rendered (focus moved), then `sta-open` / `sta-close`, with `cause` (decision F).
    * Returns whether it changed.
    */
-  private userToggle(next: boolean, cause: GsPopoverCloseCause): boolean {
+  private userToggle(next: boolean, cause: StaPopoverCloseCause): boolean {
     if (next === this.open || (next && !this.trigger)) return false;
     const extra = { cause };
-    const before = next ? 'gs-before-open' : 'gs-before-close';
+    const before = next ? 'sta-before-open' : 'sta-before-close';
     if (!dispatchOpenEvent(this, before, next, true, extra)) return false;
     this.pendingCause = cause;
     this.open = next;
@@ -289,7 +289,7 @@ export class GsPopover extends OpenContractMixin(LitElement) {
     } finally {
       this.pendingCause = null;
     }
-    dispatchOpenEvent(this, next ? 'gs-open' : 'gs-close', next, false, extra);
+    dispatchOpenEvent(this, next ? 'sta-open' : 'sta-close', next, false, extra);
     return true;
   }
 
@@ -311,7 +311,7 @@ export class GsPopover extends OpenContractMixin(LitElement) {
    * Focus that already left (`focus`) stays. A press outside lets the press decide: a focusable
    * element pressed takes focus, as a click gives it; otherwise focus returns to the trigger.
    */
-  private returnFocus(cause: GsPopoverCloseCause | null): void {
+  private returnFocus(cause: StaPopoverCloseCause | null): void {
     const wasInside = this.focusWasInside;
     this.focusWasInside = false;
     if (!wasInside || cause === 'focus') return;
@@ -331,7 +331,7 @@ export class GsPopover extends OpenContractMixin(LitElement) {
   /**
    * Initial focus (decision E): a slotted `autofocus` element, else the first tabbable content
    * (heading slot, then the default slot, in DOM order), else the panel with a temporary
-   * `tabindex="-1"`. A Gesso control that hasn't rendered yet can't take focus: wait for it and
+   * `tabindex="-1"`. A Staple control that hasn't rendered yet can't take focus: wait for it and
    * try once more, unless focus has moved on (CLAUDE.md section 5, focusing slotted components).
    */
   private focusInitial(options?: FocusOptions, retry = false): void {
@@ -467,7 +467,7 @@ export class GsPopover extends OpenContractMixin(LitElement) {
 
   /**
    * Links the trigger's focusable element to this popover: `aria-controls` by element reflection,
-   * pointing outward, and `aria-expanded` (decision G). A Gesso trigger that hasn't rendered yet
+   * pointing outward, and `aria-expanded` (decision G). A Staple trigger that hasn't rendered yet
    * is linked once it has. The trigger's `click` and `keydown` (Escape) are listened to here.
    */
   private linkTrigger(): void {
@@ -503,7 +503,7 @@ export class GsPopover extends OpenContractMixin(LitElement) {
     this.writeExpanded();
   }
 
-  /** Writes the target's `aria-expanded` from `open`, only if Gesso owns it. */
+  /** Writes the target's `aria-expanded` from `open`, only if Staple owns it. */
   private writeExpanded(): void {
     if (this.wroteExpanded) this.linkedTarget?.setAttribute('aria-expanded', String(this.open));
   }
@@ -580,6 +580,6 @@ export class GsPopover extends OpenContractMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-popover': GsPopover;
+    'sta-popover': StaPopover;
   }
 }

@@ -1,4 +1,4 @@
-# `gs-steps` specification
+# `sta-steps` specification
 
 **Status:** Stage 2 approved 2026-12-17; Stage 2b approved 2026-12-17 (`steps.visual.md`, Figma "Steps – spec mockup", open items 1–5); Stages 3–8 (scaffold through documentation) done 2026-12-17; Stage 10 pre-review done 2026-12-17 (amendments P1–P3 approved 2026-12-17); Stage 9 (cross-browser and screen readers) next, then Stage 10
 **Approval:** Kelsey Jackson, 2026-12-17, in chat ("Approve open questions 1–10 and decisions A–J
@@ -14,7 +14,7 @@ Nothing here was measured in a browser yet; the flagged risks say what Stage 4 m
   with shadow DOM (CLAUDE.md section 2).
 - Backlog row 59 (CLAUDE.md section 9) and `docs/robustness-backlog.plan.md` C8 are the starting
   draft. This spec changes three of its choices, each recorded as a decision: the current step is
-  an index on `gs-steps` read 0-based (C8 left the base open), a step's `status` no longer has
+  an index on `sta-steps` read 0-based (C8 left the base open), a step's `status` no longer has
   `current` or `upcoming` values (decision D), and the narrow form is measured, not a fixed
   breakpoint (decision I).
 - Dependencies (all built): Pagination's selection model and `actAfterClick()`
@@ -27,8 +27,8 @@ Nothing here was measured in a browser yet; the flagged risks say what Stage 4 m
 
 |                 |                                                                                                                                                                                                                                          |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Element         | `gs-steps` (sub-element: `gs-step`)                                                                                                                                                                                                      |
-| Class           | `GsSteps`, `GsStep`                                                                                                                                                                                                                      |
+| Element         | `sta-steps` (sub-element: `sta-step`)                                                                                                                                                                                                    |
+| Class           | `StaSteps`, `StaStep`                                                                                                                                                                                                                    |
 | APG pattern     | None: parts follow [Link](https://www.w3.org/WAI/ARIA/apg/patterns/link/), [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/), the [Breadcrumb](https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/) list, and landmark regions |
 | Native element  | None for steps; it composes `<nav>`, `<ol>`, `<li>`, `<a href>` / `<button>`. The gap it fills is below                                                                                                                                  |
 | Form-associated | No                                                                                                                                                                                                                                       |
@@ -43,7 +43,7 @@ icon. It is an indicator and a way back, not a container: the page shows the ste
 
 - A checkout rendered on the server, one URL per step: completed steps are links back.
 - A single-page sign-up flow that swaps panels in script: completed steps are buttons; the page
-  listens for `gs-select` and shows that panel.
+  listens for `sta-select` and shows that panel.
 - A long form split over pages where any step can be visited in any order (`nonlinear`), with
   steps that failed validation marked `status="error"`.
 - A read-only "Step 2 of 4" indicator above a form, with nothing to choose.
@@ -51,7 +51,7 @@ icon. It is an indicator and a way back, not a container: the page shows the ste
 **Non-goals**
 
 - The steps' content. The page shows it; APG advises against tabs for a wizard's pages, and a
-  wizard's Next and Back buttons are the page's own (`gs-button`).
+  wizard's Next and Back buttons are the page's own (`sta-button`).
 - Order or delivery tracking, where the user isn't doing the steps: that is Timeline (row 60),
   with a status per event and no current step.
 - Progress within a step (a percentage): Progress (row 35) next to it.
@@ -104,20 +104,20 @@ There is no pattern to deviate from. Choices that differ from common hand-writte
 
 ## Roles, states, and properties
 
-| Item                 | Value(s)                                                                 | Set on                                                                                             | Driven by                                                     | Requirement                            |
-| -------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | -------------------------------------- |
-| Landmark             | `navigation` (native), or none                                           | `gs-steps`' shadow `<nav part="base">`, or `<div part="base">` (decision B)                        | `selectable`, or any step with `href`                         | Landmark regions                       |
-| Name                 | "Progress" (locale term `steps`)                                         | `aria-label` on the shadow `<nav>`, else on the `<ol>`                                             | `label`, else the term                                        | Needed when there are several          |
-| List                 | `list` / `listitem` (native; `role="list"` kept for WebKit, as Timeline) | Shadow `<ol part="list">`, one `<li part="item">` per step, each holding a manual slot             | The `gs-step` children                                        | Breadcrumb example                     |
-| Step control         | `link` / `button` (native), or text                                      | `gs-step`'s shadow `<a part="control" href>` / `<button part="control">` / `<span part="control">` | Decision E                                                    | Link / Button pattern                  |
-| Step name            | The label, then the status word: "Shipping, Completed"                   | Text inside the control: the label slot and a visually hidden status                               | Default slot or `label`; the step's status; `statusFormatter` | WCAG 1.4.1, 1.3.1                      |
-| Current step         | `aria-current="step"`                                                    | The current step's control (`<a>`, `<button>`, or `<span>`)                                        | `gs-steps` `current`                                          | ARIA 1.2; Breadcrumb pattern           |
-| Hint                 | Description of the control                                               | `aria-describedby` from the control to the step's shadow `<span part="hint">` (same tree)          | `hint` slot or attribute                                      | —                                      |
-| Marker               | Hidden (`aria-hidden="true"`)                                            | The step's shadow `<span part="marker">`: number, `marker` slot, or a status shape                 | Status and position                                           | Decorative; the status word carries it |
-| Connector            | Hidden (`aria-hidden="true"`)                                            | The step's shadow `<span part="connector">`; none after the last step                              | Position                                                      | Decorative                             |
-| Status (button mode) | `status`, polite: "Step 1 of 4: Contact" after a user change             | `gs-steps`' shadow `<div role="status" part="status">`                                             | Decision H                                                    | WCAG 4.1.3                             |
-| Summary (narrow)     | "Step 2 of 4: Shipping" (term `stepOf`)                                  | `gs-steps`' shadow `<p part="summary">`, shown only in the compact form                            | Decision I                                                    | WCAG 1.4.10                            |
-| Host semantics       | No role; no `role` / `aria-*` attributes on either host                  | Hosts                                                                                              | CLAUDE.md 3.3                                                 |                                        |
+| Item                 | Value(s)                                                                 | Set on                                                                                              | Driven by                                                     | Requirement                            |
+| -------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | -------------------------------------- |
+| Landmark             | `navigation` (native), or none                                           | `sta-steps`' shadow `<nav part="base">`, or `<div part="base">` (decision B)                        | `selectable`, or any step with `href`                         | Landmark regions                       |
+| Name                 | "Progress" (locale term `steps`)                                         | `aria-label` on the shadow `<nav>`, else on the `<ol>`                                              | `label`, else the term                                        | Needed when there are several          |
+| List                 | `list` / `listitem` (native; `role="list"` kept for WebKit, as Timeline) | Shadow `<ol part="list">`, one `<li part="item">` per step, each holding a manual slot              | The `sta-step` children                                       | Breadcrumb example                     |
+| Step control         | `link` / `button` (native), or text                                      | `sta-step`'s shadow `<a part="control" href>` / `<button part="control">` / `<span part="control">` | Decision E                                                    | Link / Button pattern                  |
+| Step name            | The label, then the status word: "Shipping, Completed"                   | Text inside the control: the label slot and a visually hidden status                                | Default slot or `label`; the step's status; `statusFormatter` | WCAG 1.4.1, 1.3.1                      |
+| Current step         | `aria-current="step"`                                                    | The current step's control (`<a>`, `<button>`, or `<span>`)                                         | `sta-steps` `current`                                         | ARIA 1.2; Breadcrumb pattern           |
+| Hint                 | Description of the control                                               | `aria-describedby` from the control to the step's shadow `<span part="hint">` (same tree)           | `hint` slot or attribute                                      | —                                      |
+| Marker               | Hidden (`aria-hidden="true"`)                                            | The step's shadow `<span part="marker">`: number, `marker` slot, or a status shape                  | Status and position                                           | Decorative; the status word carries it |
+| Connector            | Hidden (`aria-hidden="true"`)                                            | The step's shadow `<span part="connector">`; none after the last step                               | Position                                                      | Decorative                             |
+| Status (button mode) | `status`, polite: "Step 1 of 4: Contact" after a user change             | `sta-steps`' shadow `<div role="status" part="status">`                                             | Decision H                                                    | WCAG 4.1.3                             |
+| Summary (narrow)     | "Step 2 of 4: Shipping" (term `stepOf`)                                  | `sta-steps`' shadow `<p part="summary">`, shown only in the compact form                            | Decision I                                                    | WCAG 1.4.10                            |
+| Host semantics       | No role; no `role` / `aria-*` attributes on either host                  | Hosts                                                                                               | CLAUDE.md 3.3                                                 |                                        |
 
 ## Keyboard
 
@@ -126,7 +126,7 @@ The parts follow the Link and Button patterns; the component adds no keys.
 | Key               | Action                                                              | Provided natively? | Test                                                                           |
 | ----------------- | ------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------ |
 | Tab / Shift + Tab | Moves through the choosable steps in order; text steps take no stop | Yes                | Tab order matches the same links or buttons outside the component, same engine |
-| Enter             | Link mode: follows the link. Button mode: goes to that step         | Yes (activation)   | Enter on a completed step → `gs-before-select`, then navigation or `current`   |
+| Enter             | Link mode: follows the link. Button mode: goes to that step         | Yes (activation)   | Enter on a completed step → `sta-before-select`, then navigation or `current`  |
 | Space             | Button mode only: goes to that step (links don't take Space)        | Yes                | Space on a step button; Space on a step link does nothing                      |
 | Shift + F10       | Link mode: the browser's link menu                                  | Yes                | Stage 9 (can't be automated)                                                   |
 
@@ -144,7 +144,7 @@ The parts follow the Link and Button patterns; the component adds no keys.
   open-state components rule).
 - Moving focus to the new step's content after a change is the page's job, documented with an
   example (and `quiet`, decision H).
-- Indicator: `:focus-visible` ring from `--gs-steps-focus-ring-*` around the control (marker and
+- Indicator: `:focus-visible` ring from `--sta-steps-focus-ring-*` around the control (marker and
   label together), 3:1 against the page.
 - The measured compact form never hides a focused step (added in Stage 6, CLAUDE.md section 3.5):
   while a step's link or button has focus the row stays, and when focus leaves the set it is
@@ -158,31 +158,31 @@ The parts follow the Link and Button patterns; the component adds no keys.
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | All (IDREFs across shadow boundaries)            | The hint must describe the control                                                                     | Both are in the step's own shadow root: a same-tree `aria-describedby`, no reflection                                                                                 | Designed |
 | All (testing)                                    | CDP doesn't report `aria-current`; no tree outside Chromium                                            | Assert the attribute in the DOM; Chromium's tree via CDP for names and roles; "current step" heard in Stage 9                                                         | Known    |
-| All (slotted content), All (child upgrade order) | Steps read too late on insertion                                                                       | Read `gs-step` children in `willUpdate`; `customElements.upgrade(this)` in `connectedCallback`; a `childList` `MutationObserver` requests an update (Timeline)        | Designed |
+| All (slotted content), All (child upgrade order) | Steps read too late on insertion                                                                       | Read `sta-step` children in `willUpdate`; `customElements.upgrade(this)` in `connectedCallback`; a `childList` `MutationObserver` requests an update (Timeline)       | Designed |
 | Random Content (manual slots)                    | Writing `slot="…"` on the author's steps is a light-DOM write                                          | `slotAssignment: 'manual'` and `slot.assign()`, as Timeline and Tree view                                                                                             | Designed |
 | new (from Timeline): WebKit list role            | WebKit may drop list semantics from a list without markers                                             | `role="list"` on the shadow `<ol>`, Timeline's rule; kept; WebKit's tree is a Stage 9 check (Stage 4 results)                                                         | Kept     |
 | Link (shadow links)                              | Shadow `<a>`s aren't in `document.links` and need JavaScript                                           | Accepted, as Pagination and Breadcrumb; before definition the author's step text shows in order (Browser support)                                                     | Accepted |
 | Button (Safari defaults)                         | Safari's defaults leave links and buttons out of the Tab order                                         | Match native; tests compare with native links and buttons in the same engine; docs note the setting                                                                   | Known    |
 | Button, Copy Button, Menu Button (activation)    | An action in the button's own `click` listener can't be canceled by the page                           | `actAfterClick()`, as Pagination: page `click` listeners first; a canceled `click` chooses nothing; a stopped one still chooses (button mode)                         | Designed |
-| new (from Pagination): link-mode cancel          | A router must stop navigation and know the chosen step                                                 | `gs-before-select` from an unmodified primary click; canceling it cancels the click; modified and middle clicks fire nothing                                          | Designed |
+| new (from Pagination): link-mode cancel          | A router must stop navigation and know the chosen step                                                 | `sta-before-select` from an unmodified primary click; canceling it cancels the click; modified and middle clicks fire nothing                                         | Designed |
 | Copy Button (live regions)                       | A shadow status may not be announced everywhere; the same text twice may be read once                  | Render the empty status from the start; clear, then set a frame later; Stage 9                                                                                        | Known    |
 | Command Palette (axe 2.5.3)                      | Visible text inside a control that isn't in its name fails `label-content-name-mismatch`               | Hint outside the control; marker number `aria-hidden`; whether axe counts an `aria-hidden` number as visible label text passes in all three engines (Stage 4 results) | Measured |
 | Timeline (ResizeObserver loop)                   | Measuring whether the row fits, then switching to the compact form, resizes what is observed           | Measure in a frame after the observer reports, as Toolbar's `overflow="expand"`; a hysteresis so it can't flip back and forth (decision I)                            | Designed |
-| All (inline-size containers)                     | A host sized from its content collapses in a shrink-to-fit parent                                      | `min-inline-size: min(var(--gs-steps-min-inline-size, var(--gs-size-steps)), 100%)`; tested in a centered flex column                                                 | Designed |
+| All (inline-size containers)                     | A host sized from its content collapses in a shrink-to-fit parent                                      | `min-inline-size: min(var(--sta-steps-min-inline-size, var(--sta-size-steps)), 100%)`; tested in a centered flex column                                               | Designed |
 | Badge (RTL text direction)                       | "Step 2 of 4: Shipping" built from a term in one language on a page in another direction               | `LocalizeController.termDirection()` for built-in terms; a formatter's text takes the page's                                                                          | Designed |
 | new: numbers by locale                           | Marker numbers and the summary in Arabic or Persian pages                                              | The format module's number formatting in the element's language, as Pagination                                                                                        | Designed |
 | Forced colors                                    | Complete, current, and error must not differ by fill alone; WebKit keeps a token-supplied `box-shadow` | Shapes (check, danger shape, number) and the current step's border and weight; system colors; `box-shadow: none` set directly                                         | Designed |
 | Forced colors (Tree view row)                    | Chromium paints a Canvas backplate behind text on a `Highlight` fill                                   | If the current marker is drawn in `Highlight`, `forced-color-adjust: none` on it, tested where the property exists                                                    | Designed |
-| All (event typing)                               | `gs-before-select` / `gs-select` are declared by Tabs                                                  | Export `GsStepsSelectEventDetail` only; tests cast through `unknown`                                                                                                  | Designed |
+| All (event typing)                               | `sta-before-select` / `sta-select` are declared by Tabs                                                | Export `StaStepsSelectEventDetail` only; tests cast through `unknown`                                                                                                 | Designed |
 | All (reflected properties)                       | `current` has a numeric default; `orientation` an enum default                                         | `useDefault: true`; `current` not reflected; removed strings read as `undefined` (Icon's converter)                                                                   | Designed |
 | All (server rendering)                           | Manual slots, `MutationObserver`, and `ResizeObserver` need `document`                                 | Policy: imports in Node, renders in the browser; added to `host-attributes.test.ts` and the hydration suite (the hydration apps in the Stage 10 pre-review)           | Designed |
 
 ## Semantics placement decision
 
 - **Branch A, native elements in shadow roots** (CLAUDE.md 3.3, first branch), in Breadcrumb's
-  and Timeline's shape. `gs-steps` renders `<nav part="base" aria-label>` (or a `<div>`,
+  and Timeline's shape. `sta-steps` renders `<nav part="base" aria-label>` (or a `<div>`,
   decision B) → `<ol part="list" role="list">` → one `<li part="item">` per step, each holding a
-  manually assigned `<slot>`. Each `gs-step` renders its control (`<a>`, `<button>`, or `<span>`)
+  manually assigned `<slot>`. Each `sta-step` renders its control (`<a>`, `<button>`, or `<span>`)
   around the marker, the label slot, and a visually hidden status, followed by the hint and the
   connector. Flat tree: navigation → list → listitem → link (or button, or text).
 - Why not wrap author-written `<a>`s (Link's model): a step's element changes between link and
@@ -190,7 +190,7 @@ The parts follow the Link and Button patterns; the component adds no keys.
 - Accessible names: the landmark (or list) from `label` or the `steps` term; each control from its
   content (label, then status word). No `aria-label` on controls, so translation tools see the
   text.
-- `gs-steps` tells each step its index, the total, whether it is current, its derived status, and
+- `sta-steps` tells each step its index, the total, whether it is current, its derived status, and
   whether it may be chosen through a package-internal symbol hook (`stepState`, as Timeline's
   `timelineItemState`); nothing is written on the steps.
 - Cross-tree relationships: the hint description only, inside one step's shadow root.
@@ -199,27 +199,27 @@ The parts follow the Link and Button patterns; the component adds no keys.
 
 ```html
 <!-- Link mode: one URL per step, rendered on the server -->
-<gs-steps label="Checkout" current="1">
-  <gs-step href="/checkout/cart">Cart</gs-step>
-  <gs-step href="/checkout/shipping">Shipping</gs-step>
-  <gs-step href="/checkout/payment">Payment</gs-step>
-  <gs-step href="/checkout/review">Review</gs-step>
-</gs-steps>
+<sta-steps label="Checkout" current="1">
+  <sta-step href="/checkout/cart">Cart</sta-step>
+  <sta-step href="/checkout/shipping">Shipping</sta-step>
+  <sta-step href="/checkout/payment">Payment</sta-step>
+  <sta-step href="/checkout/review">Review</sta-step>
+</sta-steps>
 
 <!-- Button mode: the page swaps panels -->
-<gs-steps label="Sign up" selectable current="2">
-  <gs-step>Account</gs-step>
-  <gs-step hint="Optional">Profile</gs-step>
-  <gs-step>Confirm</gs-step>
-</gs-steps>
+<sta-steps label="Sign up" selectable current="2">
+  <sta-step>Account</sta-step>
+  <sta-step hint="Optional">Profile</sta-step>
+  <sta-step>Confirm</sta-step>
+</sta-steps>
 <script type="module">
   document
-    .querySelector('gs-steps')
-    .addEventListener('gs-select', (e) => showPanel(e.detail.index));
+    .querySelector('sta-steps')
+    .addEventListener('sta-select', (e) => showPanel(e.detail.index));
 </script>
 ```
 
-### `gs-steps` properties and attributes
+### `sta-steps` properties and attributes
 
 | Property           | Attribute     | Type                                                     | Default                       | Reflects | Observed | Native equivalent | Description                                                                                                                                                                                             |
 | ------------------ | ------------- | -------------------------------------------------------- | ----------------------------- | -------- | -------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -230,9 +230,9 @@ The parts follow the Link and Button patterns; the component adds no keys.
 | `nonlinear`        | `nonlinear`   | `boolean`                                                | `false`                       | Yes      | Yes      | —                 | Any step may be chosen, not only completed ones (decision E)                                                                                                                                            |
 | `compact`          | `compact`     | `boolean`                                                | `false`                       | Yes      | Yes      | —                 | Always the compact form ("Step 2 of 4: Shipping"), at any width (decision I)                                                                                                                            |
 | `quiet`            | `quiet`       | `boolean`                                                | `false`                       | No       | Yes      | —                 | Button mode: no status after a change, for pages that move focus to the new step's heading (decision H)                                                                                                 |
-| `statusFormatter`  | —             | `(status: GsStepStatus) => string`                       | `undefined`                   | —        | —        | —                 | Each step's status word; else the terms `stepComplete` ("Completed"), `stepIncomplete` ("Not completed"), `stepError` ("Has errors")                                                                    |
+| `statusFormatter`  | —             | `(status: StaStepStatus) => string`                      | `undefined`                   | —        | —        | —                 | Each step's status word; else the terms `stepComplete` ("Completed"), `stepIncomplete` ("Not completed"), `stepError` ("Has errors")                                                                    |
 | `summaryFormatter` | —             | `(step: string, total: string, label: string) => string` | `undefined`                   | —        | —        | —                 | The compact text and the status; else the `stepOf` term ("Step 2 of 4: Shipping")                                                                                                                       |
-| `currentStep`      | —             | `GsStep \| null` (read-only)                             | —                             | —        | —        | —                 | The current step element, or `null` when all are complete                                                                                                                                               |
+| `currentStep`      | —             | `StaStep \| null` (read-only)                            | —                             | —        | —        | —                 | The current step element, or `null` when all are complete                                                                                                                                               |
 
 Why these names: `current` is Breadcrumb's word for the same idea (and `aria-current`'s);
 `orientation` is the ARIA word with Timeline's values; `selectable` says what it turns on (Pagination
@@ -240,7 +240,7 @@ chose by `href` alone, but here a step without `href` is often meant as text); `
 exception, so the boolean defaults to `false` (section 6); `compact`, `quiet`, and the formatters
 are Pagination's.
 
-### `gs-step` properties and attributes
+### `sta-step` properties and attributes
 
 | Property   | Attribute  | Type                                                 | Default     | Reflects | Observed | Native equivalent | Description                                                                                                      |
 | ---------- | ---------- | ---------------------------------------------------- | ----------- | -------- | -------- | ----------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -249,10 +249,10 @@ are Pagination's.
 | `disabled` | `disabled` | `boolean`                                            | `false`     | Yes      | Yes      | `disabled`        | Never choosable, whatever its status; drawn as an ordinary text step, not dimmed (decision E)                    |
 | `label`    | `label`    | `string \| undefined`                                | `undefined` | No       | Yes      | —                 | Plain-text label, the default slot's fallback (section 6, Labels)                                                |
 | `hint`     | `hint`     | `string \| undefined`                                | `undefined` | No       | Yes      | —                 | Plain-text hint ("Optional", "Address and delivery"), the `hint` slot's fallback; describes the control          |
-| `index`    | —          | `number` (read-only)                                 | —           | —        | —        | —                 | Its position, 0-based; `-1` outside a `gs-steps`                                                                 |
+| `index`    | —          | `number` (read-only)                                 | —           | —        | —        | —                 | Its position, 0-based; `-1` outside a `sta-steps`                                                                |
 
-Exported types: `STEPS_ORIENTATIONS`, `GsStepsOrientation`, `STEP_STATUSES`, `GsStepStatus`,
-`GsStepsSelectEventDetail`, `GsStepsStatusFormatter`, `GsStepsSummaryFormatter`.
+Exported types: `STEPS_ORIENTATIONS`, `StaStepsOrientation`, `STEP_STATUSES`, `StaStepStatus`,
+`StaStepsSelectEventDetail`, `StaStepsStatusFormatter`, `StaStepsSummaryFormatter`.
 
 ### Methods
 
@@ -269,46 +269,46 @@ decides when moving is allowed. `current` can also be set directly, which announ
 Native events that pass through: `click`, `focus`, `blur`, `keydown` from the steps' links and
 buttons (composed). Not re-emitted.
 
-| Event              | Type / detail                           | Bubbles | Composed | Cancelable | Fired when                                                                                                                                                   |
-| ------------------ | --------------------------------------- | ------- | -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `gs-before-select` | `CustomEvent<GsStepsSelectEventDetail>` | Yes     | Yes      | Yes        | The user chose a step other than the current one, before anything changes. Link mode: canceling stops the navigation. Button mode: canceling keeps `current` |
-| `gs-select`        | `CustomEvent<GsStepsSelectEventDetail>` | Yes     | Yes      | No         | Button mode: `current` changed and rendered. Link mode: just before the browser follows the link                                                             |
+| Event               | Type / detail                            | Bubbles | Composed | Cancelable | Fired when                                                                                                                                                   |
+| ------------------- | ---------------------------------------- | ------- | -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `sta-before-select` | `CustomEvent<StaStepsSelectEventDetail>` | Yes     | Yes      | Yes        | The user chose a step other than the current one, before anything changes. Link mode: canceling stops the navigation. Button mode: canceling keeps `current` |
+| `sta-select`        | `CustomEvent<StaStepsSelectEventDetail>` | Yes     | Yes      | No         | Button mode: `current` changed and rendered. Link mode: just before the browser follows the link                                                             |
 
-Fired on `gs-steps`. Neither fires for the current step, a modified or middle click, a canceled
-`click`, or `current` set in code. Order: `click` → `gs-before-select` → change → `gs-select`,
+Fired on `sta-steps`. Neither fires for the current step, a modified or middle click, a canceled
+`click`, or `current` set in code. Order: `click` → `sta-before-select` → change → `sta-select`,
 as Pagination and Tabs. A mixed set (some steps with `href`, `selectable` set) is allowed: each
 step acts by its own kind, and `href` in the detail says which.
 
 ```ts
-export interface GsStepsSelectEventDetail {
+export interface StaStepsSelectEventDetail {
   /** The chosen step's index, 0-based. */
   index: number;
   /** The current index before the choice. */
   previousIndex: number;
   /** The chosen step. */
-  step: GsStep;
+  step: StaStep;
   /** The step's URL in link mode; `undefined` for a button. */
   href: string | undefined;
 }
-// `gs-before-select` and `gs-select` are declared in HTMLElementEventMap by Tabs:
+// `sta-before-select` and `sta-select` are declared in HTMLElementEventMap by Tabs:
 // export the detail type only (CLAUDE.md section 5, All (event typing)).
 ```
 
 ### Slots
 
-`gs-steps`:
+`sta-steps`:
 
-| Slot      | Expected content   | Fallback | Empty behavior                                                                                 |
-| --------- | ------------------ | -------- | ---------------------------------------------------------------------------------------------- |
-| (default) | `gs-step` elements | —        | Nothing rendered (no landmark, no list). Other children aren't assigned and warn once per page |
+| Slot      | Expected content    | Fallback | Empty behavior                                                                                 |
+| --------- | ------------------- | -------- | ---------------------------------------------------------------------------------------------- |
+| (default) | `sta-step` elements | —        | Nothing rendered (no landmark, no list). Other children aren't assigned and warn once per page |
 
-`gs-step`:
+`sta-step`:
 
-| Slot      | Expected content                                      | Fallback              | Empty behavior                           |
-| --------- | ----------------------------------------------------- | --------------------- | ---------------------------------------- |
-| (default) | The step's label: short text, phrasing content only   | the `label` attribute | Warns once per page: a step needs a name |
-| `hint`    | Secondary text                                        | the `hint` attribute  | No hint element rendered                 |
-| `marker`  | An icon (`<gs-icon>`, `<svg>`) in place of the number | the number            | The number                               |
+| Slot      | Expected content                                       | Fallback              | Empty behavior                           |
+| --------- | ------------------------------------------------------ | --------------------- | ---------------------------------------- |
+| (default) | The step's label: short text, phrasing content only    | the `label` attribute | Warns once per page: a step needs a name |
+| `hint`    | Secondary text                                         | the `hint` attribute  | No hint element rendered                 |
+| `marker`  | An icon (`<sta-icon>`, `<svg>`) in place of the number | the number            | The number                               |
 
 The label is inside a link or button, so links and buttons placed in it are invalid nesting; the
 docs say phrasing content only. The `marker` slot sits in `aria-hidden` content and is replaced by
@@ -316,30 +316,30 @@ the status shape on complete and error steps (open question 5).
 
 ### Parts
 
-| Element    | Part        | Element                       | Description                                         |
-| ---------- | ----------- | ----------------------------- | --------------------------------------------------- |
-| `gs-steps` | `base`      | `<nav>` / `<div>`             | The landmark, or its stand-in (decision B)          |
-| `gs-steps` | `list`      | `<ol>`                        | The list                                            |
-| `gs-steps` | `item`      | `<li>`                        | Each step's list item                               |
-| `gs-steps` | `summary`   | `<p>`                         | "Step 2 of 4: Shipping" in the compact form         |
-| `gs-steps` | `status`    | `<div role="status">`         | The visually hidden status (button mode)            |
-| `gs-step`  | `base`      | `<div>`                       | The step's root                                     |
-| `gs-step`  | `control`   | `<a>` / `<button>` / `<span>` | The link, button, or text around marker and label   |
-| `gs-step`  | `marker`    | `<span>`                      | The circle with the number, icon, or status shape   |
-| `gs-step`  | `label`     | `<span>`                      | Around the default slot                             |
-| `gs-step`  | `hint`      | `<span>`                      | The hint                                            |
-| `gs-step`  | `connector` | `<span>`                      | The line to the next step; not rendered on the last |
+| Element     | Part        | Element                       | Description                                         |
+| ----------- | ----------- | ----------------------------- | --------------------------------------------------- |
+| `sta-steps` | `base`      | `<nav>` / `<div>`             | The landmark, or its stand-in (decision B)          |
+| `sta-steps` | `list`      | `<ol>`                        | The list                                            |
+| `sta-steps` | `item`      | `<li>`                        | Each step's list item                               |
+| `sta-steps` | `summary`   | `<p>`                         | "Step 2 of 4: Shipping" in the compact form         |
+| `sta-steps` | `status`    | `<div role="status">`         | The visually hidden status (button mode)            |
+| `sta-step`  | `base`      | `<div>`                       | The step's root                                     |
+| `sta-step`  | `control`   | `<a>` / `<button>` / `<span>` | The link, button, or text around marker and label   |
+| `sta-step`  | `marker`    | `<span>`                      | The circle with the number, icon, or status shape   |
+| `sta-step`  | `label`     | `<span>`                      | Around the default slot                             |
+| `sta-step`  | `hint`      | `<span>`                      | The hint                                            |
+| `sta-step`  | `connector` | `<span>`                      | The line to the next step; not rendered on the last |
 
 ### Custom states and host selectors
 
 | Selector                                                                      | When it matches                                | Use                                 |
 | ----------------------------------------------------------------------------- | ---------------------------------------------- | ----------------------------------- |
-| `gs-steps:state(compact)`                                                     | The compact form is drawn (forced or measured) | Page styles that depend on the form |
-| `gs-steps:state(complete)`                                                    | `current` equals the number of steps           | A finished flow                     |
-| `gs-step:state(current)`                                                      | The current step                               | Styling                             |
-| `gs-step:state(complete)`, `:state(incomplete)`, `:state(error)`              | Its status (set or derived)                    | Styling                             |
-| `gs-step:state(choosable)`, `:state(link)`                                    | It is a link or button / a link                | Styling                             |
-| `gs-step:state(first)`, `:state(last)`                                        | Position                                       | The last step draws no connector    |
+| `sta-steps:state(compact)`                                                    | The compact form is drawn (forced or measured) | Page styles that depend on the form |
+| `sta-steps:state(complete)`                                                   | `current` equals the number of steps           | A finished flow                     |
+| `sta-step:state(current)`                                                     | The current step                               | Styling                             |
+| `sta-step:state(complete)`, `:state(incomplete)`, `:state(error)`             | Its status (set or derived)                    | Styling                             |
+| `sta-step:state(choosable)`, `:state(link)`                                   | It is a link or button / a link                | Styling                             |
+| `sta-step:state(first)`, `:state(last)`                                       | Position                                       | The last step draws no connector    |
 | `:host([orientation='vertical'])`, `:host([disabled])`, `:host([status='…'])` | Attributes                                     | Styling                             |
 
 ### Tokens
@@ -347,35 +347,35 @@ the status shape on complete and error steps (open question 5).
 Values and fallbacks settled in Stage 2b (`steps.visual.md`, open items 1–5, approved 2026-12-17);
 every one falls back to a semantic token.
 
-| Component token                                                                     | Semantic fallback                                                                          | Used for                                                                     | Forced-colors value                              |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------ |
-| `--gs-steps-gap`                                                                    | `--gs-space-2`                                                                             | Space between steps                                                          | —                                                |
-| `--gs-steps-item-min-inline-size`                                                   | `--gs-size-steps-item` (new global: 10rem, `--gs-scale-size-160`)                          | Each horizontal step's narrowest width; drives decision I                    | —                                                |
-| `--gs-steps-min-inline-size`                                                        | `--gs-size-steps` (new global: 16rem, `--gs-scale-size-256`)                               | Narrowest width in a shrink-to-fit parent                                    | —                                                |
-| `--gs-steps-marker-size`                                                            | `--gs-size-control-sm` (32px)                                                              | Marker diameter                                                              | —                                                |
-| `--gs-steps-marker-bg` / `-fg` / `-border-color`                                    | `--gs-color-surface` / `--gs-color-text` / `--gs-color-border`                             | Incomplete marker                                                            | `Canvas` / `CanvasText` / `CanvasText`           |
-| `--gs-steps-current-marker-bg` / `-fg` / `-border-color`                            | `--gs-color-surface` / `--gs-color-action-bg` / `--gs-color-action-bg`                     | Current marker: outlined, 2px ring and colored number (differs by shape)     | `Canvas` / `CanvasText` / `Highlight`            |
-| `--gs-steps-complete-marker-bg` / `-fg`                                             | `--gs-color-action-bg` / `--gs-color-action-fg`                                            | Complete marker (with the check)                                             | `CanvasText` / `Canvas`                          |
-| `--gs-steps-error-marker-bg` / `-fg`                                                | `--gs-color-danger-solid-bg` / `--gs-color-danger-solid-fg`                                | Error marker (with the danger shape)                                         | `CanvasText` / `Canvas`                          |
-| `--gs-steps-connector-color` / `-complete-color` / `-width` / `-gap`                | `--gs-color-border` / `--gs-color-action-bg` / `--gs-border-width-strong` / `--gs-space-2` | The line, and the space between it and each marker                           | `CanvasText`                                     |
-| `--gs-steps-label-color` / `-current-font-weight`                                   | `--gs-color-text` / `--gs-font-weight-strong`                                              | Labels; the current label's weight (a non-color cue)                         | `LinkText` / `ButtonText` / `CanvasText` by kind |
-| `--gs-steps-error-color`                                                            | `--gs-color-danger-fg`                                                                     | An error step's label                                                        | `CanvasText`                                     |
-| `--gs-steps-hint-font-size` (and `-line-height`, `-font-weight`, `-letter-spacing`) | `--gs-type-label-sm-*`                                                                     | Hint type role (section 4)                                                   | —                                                |
-| `--gs-steps-hint-color`                                                             | `--gs-color-text-subtle`                                                                   | Hint                                                                         | `CanvasText`                                     |
-| `--gs-steps-summary-font-size` (and `-line-height`), `--gs-steps-summary-color`     | `--gs-type-label-md-*`, `--gs-color-text-subtle`                                           | The compact summary                                                          | `CanvasText`                                     |
-| `--gs-steps-marker-font-size` (and `-line-height`), `--gs-steps-marker-font-weight` | `--gs-type-label-sm-*`, `--gs-font-weight-strong`                                          | The marker's number, kept inside the marker                                  | —                                                |
-| `--gs-steps-control-padding` / `-control-radius`                                    | `--gs-space-2` / `--gs-radius-control`                                                     | The link or button around marker and label (hover fill, focus ring)          | —                                                |
-| `--gs-steps-control-bg-hover`                                                       | `--gs-color-surface-hover`                                                                 | Hovered link or button                                                       | —                                                |
-| `--gs-steps-focus-ring-color` / `-width` / `-offset`                                | `--gs-focus-ring-*`                                                                        | Keyboard focus                                                               | `CanvasText`                                     |
-| `--gs-steps-motion-duration`                                                        | `--gs-motion-duration-short`                                                               | Hover and state color ease (0s under reduced motion)                         | —                                                |
-| `--gs-steps-line-height`, `--gs-steps-font-weight`                                  | `--gs-type-label-md-line-height` / `-font-weight`                                          | Label text, so a tall page line height doesn't grow steps (Button sizes row) | —                                                |
+| Component token                                                                       | Semantic fallback                                                                              | Used for                                                                     | Forced-colors value                              |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------ |
+| `--sta-steps-gap`                                                                     | `--sta-space-2`                                                                                | Space between steps                                                          | —                                                |
+| `--sta-steps-item-min-inline-size`                                                    | `--sta-size-steps-item` (new global: 10rem, `--sta-scale-size-160`)                            | Each horizontal step's narrowest width; drives decision I                    | —                                                |
+| `--sta-steps-min-inline-size`                                                         | `--sta-size-steps` (new global: 16rem, `--sta-scale-size-256`)                                 | Narrowest width in a shrink-to-fit parent                                    | —                                                |
+| `--sta-steps-marker-size`                                                             | `--sta-size-control-sm` (32px)                                                                 | Marker diameter                                                              | —                                                |
+| `--sta-steps-marker-bg` / `-fg` / `-border-color`                                     | `--sta-color-surface` / `--sta-color-text` / `--sta-color-border`                              | Incomplete marker                                                            | `Canvas` / `CanvasText` / `CanvasText`           |
+| `--sta-steps-current-marker-bg` / `-fg` / `-border-color`                             | `--sta-color-surface` / `--sta-color-action-bg` / `--sta-color-action-bg`                      | Current marker: outlined, 2px ring and colored number (differs by shape)     | `Canvas` / `CanvasText` / `Highlight`            |
+| `--sta-steps-complete-marker-bg` / `-fg`                                              | `--sta-color-action-bg` / `--sta-color-action-fg`                                              | Complete marker (with the check)                                             | `CanvasText` / `Canvas`                          |
+| `--sta-steps-error-marker-bg` / `-fg`                                                 | `--sta-color-danger-solid-bg` / `--sta-color-danger-solid-fg`                                  | Error marker (with the danger shape)                                         | `CanvasText` / `Canvas`                          |
+| `--sta-steps-connector-color` / `-complete-color` / `-width` / `-gap`                 | `--sta-color-border` / `--sta-color-action-bg` / `--sta-border-width-strong` / `--sta-space-2` | The line, and the space between it and each marker                           | `CanvasText`                                     |
+| `--sta-steps-label-color` / `-current-font-weight`                                    | `--sta-color-text` / `--sta-font-weight-strong`                                                | Labels; the current label's weight (a non-color cue)                         | `LinkText` / `ButtonText` / `CanvasText` by kind |
+| `--sta-steps-error-color`                                                             | `--sta-color-danger-fg`                                                                        | An error step's label                                                        | `CanvasText`                                     |
+| `--sta-steps-hint-font-size` (and `-line-height`, `-font-weight`, `-letter-spacing`)  | `--sta-type-label-sm-*`                                                                        | Hint type role (section 4)                                                   | —                                                |
+| `--sta-steps-hint-color`                                                              | `--sta-color-text-subtle`                                                                      | Hint                                                                         | `CanvasText`                                     |
+| `--sta-steps-summary-font-size` (and `-line-height`), `--sta-steps-summary-color`     | `--sta-type-label-md-*`, `--sta-color-text-subtle`                                             | The compact summary                                                          | `CanvasText`                                     |
+| `--sta-steps-marker-font-size` (and `-line-height`), `--sta-steps-marker-font-weight` | `--sta-type-label-sm-*`, `--sta-font-weight-strong`                                            | The marker's number, kept inside the marker                                  | —                                                |
+| `--sta-steps-control-padding` / `-control-radius`                                     | `--sta-space-2` / `--sta-radius-control`                                                       | The link or button around marker and label (hover fill, focus ring)          | —                                                |
+| `--sta-steps-control-bg-hover`                                                        | `--sta-color-surface-hover`                                                                    | Hovered link or button                                                       | —                                                |
+| `--sta-steps-focus-ring-color` / `-width` / `-offset`                                 | `--sta-focus-ring-*`                                                                           | Keyboard focus                                                               | `CanvasText`                                     |
+| `--sta-steps-motion-duration`                                                         | `--sta-motion-duration-short`                                                                  | Hover and state color ease (0s under reduced motion)                         | —                                                |
+| `--sta-steps-line-height`, `--sta-steps-font-weight`                                  | `--sta-type-label-md-line-height` / `-font-weight`                                             | Label text, so a tall page line height doesn't grow steps (Button sizes row) | —                                                |
 
-Set on `gs-steps`, they reach the steps by inheritance.
+Set on `sta-steps`, they reach the steps by inheritance.
 
 ### Form behavior
 
 - Not form-associated: no value. A page that submits the step (a server flow) uses link mode, or
-  sets a hidden field from `gs-select`.
+  sets a hidden field from `sta-select`.
 
 ## Reviewer decisions (approved 2026-12-17)
 
@@ -390,7 +390,7 @@ Set on `gs-steps`, they reach the steps by inheritance.
   - Alternative: always a `<nav>` (C8's draft). A landmark of text alone is noise in the
     landmarks list.
 - **C. Modes per step.** A choosable step (decision E) is a link if it has `href`, else a button
-  if `gs-steps` is `selectable`, else text. Indicator-only use sets neither.
+  if `sta-steps` is `selectable`, else text. Indicator-only use sets neither.
   - Alternative: Pagination's rule (no `href` anywhere means buttons). Here a step without `href`
     is commonly meant as text, so buttons need an explicit opt-in.
 - **D. Status.** A step's status is `status` when set, else derived: before `current` →
@@ -398,7 +398,7 @@ Set on `gs-steps`, they reach the steps by inheritance.
   `error` current step is "Shipping, Has errors, current step"). Each status is a word inside the
   control's name; complete and error also have a shape. Going back in a linear flow makes later
   steps derive `incomplete`, so a page that keeps their completion sets `status="complete"` on
-  them (the `gs-select` detail has `previousIndex` for this; documented with an example).
+  them (the `sta-select` detail has `previousIndex` for this; documented with an example).
   - Alternative 1: no derivation; every completed step marked by the author. More markup for the
     common forward-only flow.
   - Alternative 2: the component remembers the furthest step reached. Hidden state that a reload
@@ -419,37 +419,37 @@ Set on `gs-steps`, they reach the steps by inheritance.
   decision H.
 - **I. Narrow form, measured.** Horizontal steps switch to the compact form (the list hidden,
   "Step 2 of 4: Shipping" shown) when the row needs more than the available width: the number of
-  steps × `--gs-steps-item-min-inline-size` plus gaps, measured in a frame after a
+  steps × `--sta-steps-item-min-inline-size` plus gaps, measured in a frame after a
   `ResizeObserver` report (Toolbar's rule), returning to the row only once there is room with a
   margin so it can't flip at the boundary. `compact` forces it. Vertical steps never collapse.
   A fixed container query, as Pagination, can't work because the needed width depends on the
   number of steps.
   - **Amendment P1 (Stage 10 pre-review; approved by Kelsey Jackson, 2026-12-17, in chat: "Approve P1–P3"):** the host's width comes from its
     container, never from its steps (`contain: inline-size`, `inline-size: 100%`, and
-    `contain-intrinsic-inline-size` from `--gs-steps-min-inline-size`). Sized by its steps, a
+    `contain-intrinsic-inline-size` from `--sta-steps-min-inline-size`). Sized by its steps, a
     centered flex column grew to the row's width and overflowed, and a shrink-to-fit parent shrank
     to the summary once compact and never gave the row room again. In a container sized by its
-    content, Steps is `--gs-steps-min-inline-size` wide (16rem). The width measured is the base's
+    content, Steps is `--sta-steps-min-inline-size` wide (16rem). The width measured is the base's
     content box (the host's padding left out), and nothing is measured while the set isn't drawn,
     so a set hidden once (a closed panel) doesn't stay compact.
   - Alternative: horizontal falls back to vertical (Timeline decision E), keeping the links but
     pushing the page's content down by the whole list.
-- **J. Names, files, tokens.** `gs-steps` / `GsSteps` and `gs-step` / `GsStep` in
+- **J. Names, files, tokens.** `sta-steps` / `StaSteps` and `sta-step` / `StaStep` in
   `src/components/steps/` (`steps.ts`, `step.ts`); importing `steps.ts` registers both. Two new
-  global size tokens (`--gs-size-steps` 16rem, `--gs-size-steps-item` 10rem; Stage 2b).
+  global size tokens (`--sta-size-steps` 16rem, `--sta-size-steps-item` 10rem; Stage 2b).
 
 ## Lifecycle and reactivity
 
-- Shadow roots: open; `gs-steps` uses `slotAssignment: 'manual'`; `delegatesFocus`: no on both.
+- Shadow roots: open; `sta-steps` uses `slotAssignment: 'manual'`; `delegatesFocus`: no on both.
 - Constructors: `attachInternals()` (custom states) and the `LocalizeController`; no reads.
-- `gs-steps` `connectedCallback`: `customElements.upgrade(this)`; observe `childList` and the
+- `sta-steps` `connectedCallback`: `customElements.upgrade(this)`; observe `childList` and the
   host's size.
 - `disconnectedCallback`: disconnect both observers; cancel the status's and the measurement's
   pending frames.
-- `willUpdate`: read the `gs-step` children; clamp `current`; derive each status and whether it
+- `willUpdate`: read the `sta-step` children; clamp `current`; derive each status and whether it
   may be chosen; note the focused control; push state through `stepState`.
 - `updated`: `slot.assign()` per `<li>`; restore focus under the Focus rules.
-- `gs-step` attribute changes (`status`, `disabled`, `href`, `label`, `hidden`) are seen by the
+- `sta-step` attribute changes (`status`, `disabled`, `href`, `label`, `hidden`) are seen by the
   set's attribute observer; `href` and `label` set as properties (they don't reflect) reach it
   through a package-internal `stepsUpdate` hook. They change the choosable rule, the landmark,
   and the summary.
@@ -459,7 +459,7 @@ Set on `gs-steps`, they reach the steps by inheritance.
   drawn, numbered, or counted, and `current`, `index`, and the events count only the steps shown.
   Counted, a hidden step widened the row's needed width and left the step before it drawing a
   line to nothing.
-- Button mode: `gs-select` fires after the set and its steps have rendered (`stepFlush`), so a
+- Button mode: `sta-select` fires after the set and its steps have rendered (`stepFlush`), so a
   listener reads `aria-current` on the new step.
 
 ## Theming, right-to-left, and motion
@@ -477,7 +477,7 @@ Set on `gs-steps`, they reach the steps by inheritance.
 
 - Platform features: manual slot assignment, custom states, `ResizeObserver`, `Intl`: all in the
   supported engines and already used (Timeline, Tree view, Toolbar, Pagination).
-- Before definition: the steps' text shows in order as plain inline content; the `gs-defined`
+- Before definition: the steps' text shows in order as plain inline content; the `sta-defined`
   utility hides the flash.
 - Without JavaScript: the labels only, without links or list semantics. A server-rendered flow
   that must work without script writes its own `<nav><ol>` (documented as the trade-off of shadow
@@ -499,14 +499,14 @@ Set on `gs-steps`, they reach the steps by inheritance.
 | Visible "Step 2" text on every step                                  | The list gives the position; open question 3 decides whether the name says it                                                                      |
 | A `loading` step (spinner in the marker)                             | A step that is saving is the page's to show (a Progress or Button's loading state beside it); a spinner in a marker is looping motion with no text |
 | Tones on steps (`variant`)                                           | A tone without a word is color alone (WCAG 1.4.1); the `error` status carries the one tone a step needs, with a word and a shape                   |
-| Next / Back wiring through `data-*` attributes on the page's buttons | Reads attributes on elements Gesso doesn't own; open question 9 covers the same need with methods                                                  |
+| Next / Back wiring through `data-*` attributes on the page's buttons | Reads attributes on elements Staple doesn't own; open question 9 covers the same need with methods                                                 |
 
 ## Open questions for the reviewer (resolved 2026-12-17: each as recommended)
 
-1. **The current step's index on `gs-steps` (0-based `current`).** Recommendation: yes, as
+1. **The current step's index on `sta-steps` (0-based `current`).** Recommendation: yes, as
    Carousel's `index`; no attribute is written onto the author's steps, and frameworks bind one
-   number. Alternative: a `current` boolean on `gs-step` (Breadcrumb's), which reads naturally in
-   HTML but means Gesso writes the attribute on the author's element after a choice (as Tabs'
+   number. Alternative: a `current` boolean on `sta-step` (Breadcrumb's), which reads naturally in
+   HTML but means Staple writes the attribute on the author's element after a choice (as Tabs'
    `selected`).
 2. **Landmark (decision B).** Recommendation: `nav` only while steps can be chosen. Alternative:
    always `nav`.
@@ -529,7 +529,7 @@ Set on `gs-steps`, they reach the steps by inheritance.
    simplest model to explain (nothing changes status on its own), at the cost of marking every
    finished step in a forward-only flow.
 9. **`next()` and `previous()` methods.** The page's own Next and Back buttons are the common way
-   to move. Recommendation: add both to `gs-steps`; they move `current` by one, skipping disabled
+   to move. Recommendation: add both to `sta-steps`; they move `current` by one, skipping disabled
    steps, fire nothing (methods change state silently, as the open contract's `show()`), and fill
    the button-mode status unless `quiet`, since the user caused the change. Alternative: none;
    the page sets `current` itself (one line).
@@ -548,13 +548,13 @@ label-in-name rule on the hidden marker number is measured in Stage 4.
 
 ### Stage 4: semantics (2026-12-17)
 
-Built as the placement decision says: `gs-steps` renders `<nav part="base" aria-label>` while a
+Built as the placement decision says: `sta-steps` renders `<nav part="base" aria-label>` while a
 step has `href` or the set is `selectable`, else `<div part="base">` with the name on the list
 (decision B); `<ol part="list" role="list">` with one `<li part="item">` per step, steps assigned
 by `slot.assign()`; the compact `<p part="summary">` in place of the hidden list (`compact` only;
 the measured switch is Stage 6); and, in button mode, the empty `<div part="status" role="status">`,
 filled a frame after `next()` or `previous()` and cleared when `current` is set in code. Each
-`gs-step` renders its control as `<a href>`, `<button type="button">`, or `<span>` by decisions C
+`sta-step` renders its control as `<a href>`, `<button type="button">`, or `<span>` by decisions C
 and E, with `aria-current="step"` on the current one; inside it the `aria-hidden` marker (the
 number in the set's language, the `marker` slot, or the check or cross shape on complete and error
 steps, open question 5), the label slot, and a visually hidden ", Completed"; then the hint, linked
@@ -648,14 +648,14 @@ main
 
 ### Stage 5: keyboard and focus (2026-12-17)
 
-Choosing a step: one `click` listener on `gs-steps` catches clicks from the steps' shadow links
+Choosing a step: one `click` listener on `sta-steps` catches clicks from the steps' shadow links
 and buttons (composed), so Enter on a link and Enter or Space on a button need no key handling of
 their own. A click with a modifier or another mouse button, or on the current step (decision F),
 chooses nothing. The choice runs through `actAfterClick()` (`src/internal/activation.ts`), as
 Pagination's: page `click` listeners run first, a canceled `click` chooses nothing, and a stopped
 one still chooses a button step (a stopped link click settles after the browser has started
-following the link, so it chooses nothing). Then `gs-before-select` (cancelable; in link mode
-canceling it cancels the click, so the browser doesn't follow the link), and `gs-select`: in link
+following the link, so it chooses nothing). Then `sta-before-select` (cancelable; in link mode
+canceling it cancels the click, so the browser doesn't follow the link), and `sta-select`: in link
 mode at once (the next page sets `current`), in button mode after `current` changed and the set
 rendered, then the status a frame later unless `quiet`. A step with `href` in a `selectable` set
 acts as a link, and `href` in the detail says which.
@@ -667,7 +667,7 @@ to the current step's, else to the nearest choosable step before it, else it sta
 
 **Fixed during the stage:** removing `href` left a step a link, because Lit sets a removed string
 attribute's property to `null` (CLAUDE.md section 5, reflected properties). `href`, `label`, and
-`hint` on `gs-step` and `label` on `gs-steps` now read a removed attribute as `undefined`
+`hint` on `sta-step` and `label` on `sta-steps` now read a removed attribute as `undefined`
 (Icon's converter, exported from `step.ts` as `optionalString`).
 
 **Tests** (`steps.test.ts`, 14 more, 42 in all; passing in Chromium, Firefox, and WebKit, three
@@ -676,11 +676,11 @@ runs in a row). One per keyboard row, with real keys (`sendKeys`):
 | Keyboard row      | Test                                                                                                                                                                                                                          |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Tab / Shift + Tab | Tab stops inside the set match the same native links in the same engine: "Cart, Shipping" in Chromium and Firefox; WebKit: the same count as its native links, whose stops follow Safari's settings (Button row, CLAUDE.md 5) |
-| Enter             | On a completed link: `gs-before-select`, `gs-select`, the browser follows it, `current` unchanged; canceled: no navigation, no `gs-select`. On a button: `current` changes, focus stays                                       |
+| Enter             | On a completed link: `sta-before-select`, `sta-select`, the browser follows it, `current` unchanged; canceled: no navigation, no `sta-select`. On a button: `current` changes, focus stays                                    |
 | Space             | On a step button: chooses it. On a step link: nothing (no event, no navigation)                                                                                                                                               |
 | Shift + F10       | Stage 9                                                                                                                                                                                                                       |
 
-Also tested: the current step fires nothing; canceling `gs-before-select` keeps `current`; a
+Also tested: the current step fires nothing; canceling `sta-before-select` keeps `current`; a
 canceled `click` chooses nothing and a stopped one still does; a modified click chooses nothing; a
 mixed set (one link, other buttons); the status after a user choice; focus moving to the current
 step when the focused step becomes text, to the nearest choosable step before a current step that
@@ -688,10 +688,10 @@ is text, and staying on the same step when its link becomes a button; `el.focus(
 
 ### Stage 6: styling (2026-12-17)
 
-Built from `steps.visual.md`: every value a `--gs-steps-*` token with its approved semantic
-fallback (41 tokens, each with `@cssprop` on `gs-steps`; the styles use exactly those), parts as
+Built from `steps.visual.md`: every value a `--sta-steps-*` token with its approved semantic
+fallback (41 tokens, each with `@cssprop` on `sta-steps`; the styles use exactly those), parts as
 listed, logical properties only. Horizontal steps share the row (`flex: 1 1 0`, at least
-`--gs-steps-item-min-inline-size`), label under the marker; vertical puts it beside the marker
+`--sta-steps-item-min-inline-size`), label under the marker; vertical puts it beside the marker
 with the hint under the label. The connector is an absolutely placed part in each step: across,
 it ends one gap and half a step past the step's edge, which is the next marker because steps are
 equal; down, it reaches the next marker past the gap. Its color is progress: after a complete
@@ -743,10 +743,10 @@ Every row maps to a test (names abbreviated):
 | Host semantics                               | "starts with the approved defaults and writes no attributes…"; `host-attributes.test.ts`  |
 | Keyboard: Tab, Enter, Space                  | Stage 5 table above                                                                       |
 | Keyboard: Shift + F10                        | Stage 9 (the browser's menu can't be automated)                                           |
-| `gs-steps` properties (10)                   | scaffold defaults, semantics, and the property tests above                                |
-| `gs-step` properties (6)                     | scaffold, semantics, "reflects a step's status and disabled…", the `href` focus test      |
+| `sta-steps` properties (10)                  | scaffold defaults, semantics, and the property tests above                                |
+| `sta-step` properties (6)                    | scaffold, semantics, "reflects a step's status and disabled…", the `href` focus test      |
 | `next()`, `previous()`                       | "moves current with next() and previous()…", "fires nothing for changes made in code"     |
-| `gs-before-select`, `gs-select`              | the Stage 5 tests, "fires both events bubbling and composed…"                             |
+| `sta-before-select`, `sta-select`            | the Stage 5 tests, "fires both events bubbling and composed…"                             |
 | Slots (default, `hint`, `marker`)            | label, hint, and marker tests                                                             |
 | Custom states                                | "sets every custom state on the steps and the set"                                        |
 | Variants (`orientation`), RTL, forced colors | the styling tests; axe in light, dark, right-to-left, and every mode                      |
@@ -757,13 +757,13 @@ every component), and the Firefox and WebKit accessibility trees (Stage 9).
 ### Stage 8: documentation (2026-12-17)
 
 - JSDoc complete on both elements: every attribute, property, method, event (with its type), slot,
-  part, custom state, and the 41 tokens (`@cssprop` on `gs-steps`). `custom-elements.json`
+  part, custom state, and the 41 tokens (`@cssprop` on `sta-steps`). `custom-elements.json`
   regenerated; nothing private is listed (`shadowRootOptions` is documented, as in other
   components).
 - `steps.docs.md`: usage (links, buttons, indicator only), "Steps or something else?", examples
   for button mode, indicator only, errors and hints, nonlinear with a disabled step, vertical,
   compact (measured and forced), marker icons, formatters, moving focus with `quiet`,
-  right-to-left, and theming; Keyboard, API, API: gs-step, custom states, accessibility notes,
+  right-to-left, and theming; Keyboard, API, API: sta-step, custom states, accessibility notes,
   known limits, do and don't.
 - Docs site: a `steps` entry in `site/src/data/components.mjs` (Navigation), listed as an
   alternative from Progress, Tabs, and Timeline as the site requires. `npm run docs:build` passes,
@@ -821,12 +821,12 @@ CLAUDE.md and reported 9 defects. All 9 were confirmed and fixed, each with a re
 7. **Hidden steps were counted, and the step before one drew a line to nothing.** P2.
 8. **A vertical label that wrapped centered the marker on it, and the connector crossed the
    marker.** The marker stays at the top; the label's first line is centered on it.
-9. **`gs-select` fired before the steps rendered** (`aria-current` not yet on the new step). The
+9. **`sta-select` fired before the steps rendered** (`aria-current` not yet on the new step). The
    steps render first (`stepFlush`).
 
 Also fixed from the reviewer's doubts: a click stopped by a listener on the step itself chose
 nothing (the set now listens in the capture phase); the host's padding counted as room for the
-row; a percentage `--gs-steps-item-min-inline-size` was read as pixels; and `current` set in code
+row; a percentage `--sta-steps-item-min-inline-size` was read as pixels; and `current` set in code
 in the same task as `next()` announced the code's step. Left as they are: `label=""` on the set
 names nothing (an explicit empty name, as `aria-label=""`), and the manifest lists module-level
 helper names, as Pagination's and Timeline's do.
@@ -840,7 +840,7 @@ before the comma, Stage 4 results), on screen and in braille; "current step"; te
 browse mode but skipped by Tab; the hint as a description; the button-mode status ("Step 1 of 3:
 Account") after a choice and after `next()`, and silence with `quiet` and for `current` set in
 code; the compact summary; Arabic digits in right-to-left. The native baseline at the end of the
-page shows what the same markup gives without Gesso.
+page shows what the same markup gives without Staple.
 
 | Scenario                                     | NVDA + Firefox | VoiceOver + Safari (macOS) | VoiceOver + Safari (iOS) or TalkBack + Chrome |
 | -------------------------------------------- | -------------- | -------------------------- | --------------------------------------------- |

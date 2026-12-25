@@ -1,4 +1,4 @@
-# `gs-switch` specification
+# `sta-switch` specification
 
 **Status:** Stages 3–8 done 2026-11-12. Stage 9 script written; manual results pending (human
 tester). Stage 10: checklist run, reviewer approval pending
@@ -28,7 +28,7 @@ changed to the alternative (extract the shared checked state now). See "Reviewer
     fetched 2026-11-12), must-have behaviors passed: `div` example: JAWS + Chrome 100%,
     NVDA 2025.2 + Chrome 94%, VoiceOver macOS 26 + Safari 89%. `button` example: JAWS + Chrome
     100%, NVDA 2025.1.2 + Chrome 94%, VoiceOver macOS 15.5 + Safari 78%. The checkbox-input
-    example has no report. No report covers NVDA + Firefox, which is in Gesso's matrix.
+    example has no report. No report covers NVDA + Firefox, which is in Staple's matrix.
   - All three examples say they are not production code and cite "No ARIA is better than Bad
     ARIA".
 - Product requirements: none provided. One visual style; no size variants.
@@ -82,16 +82,16 @@ Decision A (approved): role and states on the host.
 | Invalid           | `aria-invalid="true"` only once user-invalid | Host, `internals.ariaInvalid`; validity on the host   | `required` and off, or `setCustomValidity()`; exposed after the user has toggled it or a submit was attempted (HTML-AAM rule for native controls, as in Select)                    | Not in the pattern                                                          |
 | Hidden state text | `aria-hidden="true"`                         | Any decorative shadow content (track, thumb)          | Always                                                                                                                                                                             | Examples: state text is not part of the name                                |
 | Group             | `group` + name                               | Author's `<fieldset>` + `<legend>`                    | Author markup (Deviations)                                                                                                                                                         | Group with a visible label, either form                                     |
-| Description       | `aria-describedby`                           | Host (author attribute)                               | Author's `aria-describedby` on the host works, because the host is the switch and the reference stays in the light DOM. No Gesso API is needed                                     | `aria-describedby` when descriptive text exists                             |
+| Description       | `aria-describedby`                           | Host (author attribute)                               | Author's `aria-describedby` on the host works, because the host is the switch and the reference stays in the light DOM. No Staple API is needed                                    | `aria-describedby` when descriptive text exists                             |
 | Host semantics    | Role and states from `ElementInternals` only | Host                                                  | Never as `role` / `aria-*` attributes (CLAUDE.md 3.3). Author `aria-*` attributes on the host override the internals defaults, which is intended                                   | n/a                                                                         |
 
 ## Keyboard
 
-| Key   | Action                                                                                                                               | Provided natively?                       | Test                                                                                                                |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Tab   | Moves focus to the switch (one tab stop); Shift+Tab moves away                                                                       | No: host `tabindex="0"` managed by Gesso | One tab stop; skipped while disabled; compared with a native checkbox in the same engine (Safari)                   |
-| Space | Toggles `checked`: on `keyup`, after `keydown` prevented the page scroll; dispatches `click` on the host, which toggles (decision C) | No                                       | Real Space press: off → on → off; `input` then `change` fire once each; page does not scroll; disabled does nothing |
-| Enter | Toggles, like Space, on `keydown` (decision B). Never submits the form                                                               | No                                       | Real Enter press toggles; no form submission; disabled does nothing                                                 |
+| Key   | Action                                                                                                                               | Provided natively?                        | Test                                                                                                                |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Tab   | Moves focus to the switch (one tab stop); Shift+Tab moves away                                                                       | No: host `tabindex="0"` managed by Staple | One tab stop; skipped while disabled; compared with a native checkbox in the same engine (Safari)                   |
+| Space | Toggles `checked`: on `keyup`, after `keydown` prevented the page scroll; dispatches `click` on the host, which toggles (decision C) | No                                        | Real Space press: off → on → off; `input` then `change` fire once each; page does not scroll; disabled does nothing |
+| Enter | Toggles, like Space, on `keydown` (decision B). Never submits the form                                                               | No                                        | Real Enter press toggles; no form submission; disabled does nothing                                                 |
 
 Space activates on `keyup` and Enter on `keydown`, as native buttons do (Space can be canceled by
 moving away before release; Enter repeats while held only if the key repeats, which is
@@ -100,9 +100,9 @@ suppressed: repeated `keydown` events with `event.repeat` are ignored). Modifier
 
 ## Focus rules
 
-- Focusable element: **the host** (decision A). Gesso sets `tabindex="0"` on the host while
+- Focusable element: **the host** (decision A). Staple sets `tabindex="0"` on the host while
   enabled and removes it while disabled. `tabindex` is not a role or `aria-*` attribute, so
-  this does not break CLAUDE.md 3.3; it is the one attribute Gesso writes on the host. An
+  this does not break CLAUDE.md 3.3; it is the one attribute Staple writes on the host. An
   author's own `tabindex` is overwritten (documented). No `delegatesFocus`; the shadow root has
   no focusable elements.
 - Pointer: a click anywhere on the host (track, thumb, or label text) toggles it. Focus on click
@@ -133,8 +133,8 @@ suppressed: repeated `keydown` events with `event.repeat` are ignored). Modifier
 | Checkbox, Switch                                                | Clicks aimed at the host never reach an inner control; label text clicks reach the host twice                                                                                                       | Does not apply with the role on the host: the host is the control, and the shadow root has no `<label>`. Applies again if decision A picks the shadow checkbox                                                                                                                                                                                                   | Not applicable (decision A) |
 | Checkbox                                                        | Host state stale during a click; Enter submits in Firefox; external label does not name                                                                                                             | Checkbox rows; they apply only if decision A picks the shadow checkbox                                                                                                                                                                                                                                                                                           | Not applicable (decision A) |
 | Button, button-based widgets                                    | WebKit's default Tab order skips buttons                                                                                                                                                            | Not a button. A host with `tabindex="0"` is in the Tab order in every engine; Stage 5 records whether that differs from a native checkbox in Safari                                                                                                                                                                                                              | Stage 5 measures            |
-| New                                                             | Nothing is native: focusability, Space and Enter, disabled focus removal, forced-colors rendering, validation, and the `click` / `input` / `change` sequence are all Gesso's                        | Decisions A–D and H; Stage 5 tests every key and event in all three engines; Stage 6 forced-colors tests                                                                                                                                                                                                                                                         | Designed                    |
-| New                                                             | `click` cancellation: on a native checkbox, canceling `click` in any listener reverts the toggle. Gesso toggles in the host's own `click` listener (decision C)                                     | The host's listener toggles only if the event is not already canceled (capture listeners above). A bubbling listener that cancels later does not revert it; documented. Stage 5 test                                                                                                                                                                             | Decided (C); Stage 5 tests  |
+| New                                                             | Nothing is native: focusability, Space and Enter, disabled focus removal, forced-colors rendering, validation, and the `click` / `input` / `change` sequence are all Staple's                       | Decisions A–D and H; Stage 5 tests every key and event in all three engines; Stage 6 forced-colors tests                                                                                                                                                                                                                                                         | Designed                    |
+| New                                                             | `click` cancellation: on a native checkbox, canceling `click` in any listener reverts the toggle. Staple toggles in the host's own `click` listener (decision C)                                    | The host's listener toggles only if the event is not already canceled (capture listeners above). A bubbling listener that cancels later does not revert it; documented. Stage 5 test                                                                                                                                                                             | Decided (C); Stage 5 tests  |
 | New                                                             | `FormControlMixin.syncFormState()` passes the native control as the validation anchor. Switch has no visible native control, so a hidden one would anchor the browser's message somewhere invisible | Decision D: a hidden native checkbox supplies validity and the localized message; a backward-compatible `validationAnchor()` hook (the same hook Select decision F approved) lets Switch anchor the message to the host (`setValidity()` accepts the element itself or any shadow-including descendant, and defaults to the element; HTML spec, read 2026-11-12) | Decided (D)                 |
 | New                                                             | Forced colors: browsers do not apply system colors to an ARIA role, so the track and thumb could vanish                                                                                             | Track border `ButtonText`, thumb `ButtonText` fill; state shown by thumb position, not color; `Highlight` fill when on. Stage 6 forced-colors tests in all three engines; Windows check in Stage 9                                                                                                                                                               | Designed                    |
 | New                                                             | Decision E moves Checkbox onto shared checked-state code in the Switch PR, so a Switch change can break Checkbox                                                                                    | Checkbox's full test suite must pass unchanged in all three engines, with no assertion changed; its public API and manifest entry must be identical (compared as for Button's move onto `FormAssociatedMixin`)                                                                                                                                                   | Decided (E)                 |
@@ -162,8 +162,8 @@ Kelsey Jackson), with the Switch, "All (testing)", and two "Checkbox, Switch" ro
   | Criterion                   | B: role on the host (default)                                                                                                                                          | Shadow `<input type="checkbox" role="switch">`                                                                               |
   | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
   | Code reused from Checkbox   | `FormAssociatedMixin` and `FormControlMixin` (decision D adds a hook); the checked/default-checked logic (decision E). Focus, keys, events, and click handling are new | Nearly all of `checkbox.ts`: native toggle, click forwarding, events, validation, dirty state. Needs `indeterminate` removed |
-  | Focus                       | Host `tabindex`, managed by Gesso; host is the focus target                                                                                                            | Native, through `delegatesFocus`                                                                                             |
-  | Keys                        | Space and Enter written by Gesso                                                                                                                                       | Space native; Enter (optional in the pattern) would need a handler                                                           |
+  | Focus                       | Host `tabindex`, managed by Staple; host is the focus target                                                                                                           | Native, through `delegatesFocus`                                                                                             |
+  | Keys                        | Space and Enter written by Staple                                                                                                                                      | Space native; Enter (optional in the pattern) would need a handler                                                           |
   | External `<label for>`      | Names and activates the switch (host is labelable and is the switch); verify per screen reader                                                                         | Activates but does not name (Checkbox's known gap, CLAUDE.md section 5)                                                      |
   | Author `aria-*` on the host | Works: `aria-describedby`, `aria-labelledby`, `aria-label` apply to the switch itself                                                                                  | Not forwarded; axe reports the inner input unnamed (measured for Checkbox)                                                   |
   | Description                 | Works today through the author's `aria-describedby`                                                                                                                    | Deferred to the Tooltip controller, like Checkbox                                                                            |
@@ -221,7 +221,7 @@ Methods: `checkValidity()`, `reportValidity()`, `setCustomValidity(message)` (sh
 - **No `indeterminate`** property, attribute, state, or styling (the pattern is binary).
 - **No host click forwarding:** the host is the control, so a click on the host, an external
   `<label for>`, and `host.click()` toggle directly. No shadow `<label>`, so no double click.
-- **`input` is dispatched by Gesso** (Checkbox's comes from its inner input).
+- **`input` is dispatched by Staple** (Checkbox's comes from its inner input).
 - **Enter toggles** (decision B); on Checkbox it does nothing.
 - **Author `aria-*` on the host works** (Checkbox does not forward them).
 
@@ -230,13 +230,13 @@ WebKit-only native `switch` attribute.
 
 ### Events
 
-| Event                                           | Detail type    | Cancelable | Fired when                                                                                                                                                                                 |
-| ----------------------------------------------- | -------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `click`                                         | n/a            | Yes        | Native for pointer clicks and `<label for>`; dispatched by Gesso for Space and Enter (decision C). Canceling it before the host's listener stops the toggle. Not dispatched while disabled |
-| `input`                                         | none (`Event`) | No         | Decision H. After each user toggle, before `change`: `new Event('input', { bubbles: true, composed: true })`, matching native                                                              |
-| `change`                                        | none (`Event`) | No         | Decision H. After `input`: `new Event('change', { bubbles: true })` (not composed), matching Checkbox                                                                                      |
-| `focus` / `blur` / `keydown` / `keyup` (native) | n/a            | n/a        | Fired on the host itself; not re-emitted                                                                                                                                                   |
-| `invalid` (native)                              | n/a            | Yes        | Fired on the host by the platform when validation fails                                                                                                                                    |
+| Event                                           | Detail type    | Cancelable | Fired when                                                                                                                                                                                  |
+| ----------------------------------------------- | -------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `click`                                         | n/a            | Yes        | Native for pointer clicks and `<label for>`; dispatched by Staple for Space and Enter (decision C). Canceling it before the host's listener stops the toggle. Not dispatched while disabled |
+| `input`                                         | none (`Event`) | No         | Decision H. After each user toggle, before `change`: `new Event('input', { bubbles: true, composed: true })`, matching native                                                               |
+| `change`                                        | none (`Event`) | No         | Decision H. After `input`: `new Event('change', { bubbles: true })` (not composed), matching Checkbox                                                                                       |
+| `focus` / `blur` / `keydown` / `keyup` (native) | n/a            | n/a        | Fired on the host itself; not re-emitted                                                                                                                                                    |
+| `invalid` (native)                              | n/a            | Yes        | Fired on the host by the platform when validation fails                                                                                                                                     |
 
 No event for programmatic changes to `checked` (CLAUDE.md 6; also native).
 
@@ -265,28 +265,28 @@ The hidden native checkbox used for validation (decision D) is not structural an
 
 ### Tokens
 
-| Component token                      | Semantic fallback            | Used for                                                                                          |
-| ------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------- |
-| `--gs-switch-track-inline-size`      | `--gs-space-8`               | Track width (2rem: twice the control size). Stage 6 proposes a semantic token if this reads wrong |
-| `--gs-switch-track-block-size`       | `--gs-control-size`          | Track height                                                                                      |
-| `--gs-switch-thumb-size`             | `--gs-space-3`               | Thumb inline and block size                                                                       |
-| `--gs-switch-radius`                 | `--gs-radius-full`           | Track and thumb corners                                                                           |
-| `--gs-switch-border-width`           | `--gs-border-width`          | Track border                                                                                      |
-| `--gs-switch-border-color`           | `--gs-color-border`          | Track border when off (3:1 non-text contrast)                                                     |
-| `--gs-switch-border-color-hover`     | `--gs-color-action-bg`       | Track border on hover when off (same as Checkbox)                                                 |
-| `--gs-switch-track-bg`               | `--gs-color-surface`         | Track fill when off                                                                               |
-| `--gs-switch-track-bg-checked`       | `--gs-color-action-bg`       | Track fill and border when on                                                                     |
-| `--gs-switch-track-bg-checked-hover` | `--gs-color-action-bg-hover` | Track fill when on, on hover                                                                      |
-| `--gs-switch-thumb-bg`               | `--gs-color-border`          | Thumb fill when off (3:1 against the track)                                                       |
-| `--gs-switch-thumb-bg-checked`       | `--gs-color-action-fg`       | Thumb fill when on                                                                                |
-| `--gs-switch-fg`                     | `--gs-color-text`            | Label text                                                                                        |
-| `--gs-switch-bg-disabled`            | `--gs-color-disabled-bg`     | Track fill when disabled                                                                          |
-| `--gs-switch-fg-disabled`            | `--gs-color-disabled-fg`     | Label text, track border, and thumb when disabled                                                 |
-| `--gs-switch-gap`                    | `--gs-space-2`               | Space between track and label                                                                     |
-| `--gs-switch-min-size`               | `--gs-target-size-min`       | Minimum block and inline size of `base` (24×24 CSS px target)                                     |
-| `--gs-switch-focus-ring-color`       | `--gs-focus-ring-color`      | Focus outline color                                                                               |
-| `--gs-switch-focus-ring-width`       | `--gs-focus-ring-width`      | Focus outline width                                                                               |
-| `--gs-switch-focus-ring-offset`      | `--gs-focus-ring-offset`     | Focus outline offset                                                                              |
+| Component token                       | Semantic fallback             | Used for                                                                                          |
+| ------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------- |
+| `--sta-switch-track-inline-size`      | `--sta-space-8`               | Track width (2rem: twice the control size). Stage 6 proposes a semantic token if this reads wrong |
+| `--sta-switch-track-block-size`       | `--sta-control-size`          | Track height                                                                                      |
+| `--sta-switch-thumb-size`             | `--sta-space-3`               | Thumb inline and block size                                                                       |
+| `--sta-switch-radius`                 | `--sta-radius-full`           | Track and thumb corners                                                                           |
+| `--sta-switch-border-width`           | `--sta-border-width`          | Track border                                                                                      |
+| `--sta-switch-border-color`           | `--sta-color-border`          | Track border when off (3:1 non-text contrast)                                                     |
+| `--sta-switch-border-color-hover`     | `--sta-color-action-bg`       | Track border on hover when off (same as Checkbox)                                                 |
+| `--sta-switch-track-bg`               | `--sta-color-surface`         | Track fill when off                                                                               |
+| `--sta-switch-track-bg-checked`       | `--sta-color-action-bg`       | Track fill and border when on                                                                     |
+| `--sta-switch-track-bg-checked-hover` | `--sta-color-action-bg-hover` | Track fill when on, on hover                                                                      |
+| `--sta-switch-thumb-bg`               | `--sta-color-border`          | Thumb fill when off (3:1 against the track)                                                       |
+| `--sta-switch-thumb-bg-checked`       | `--sta-color-action-fg`       | Thumb fill when on                                                                                |
+| `--sta-switch-fg`                     | `--sta-color-text`            | Label text                                                                                        |
+| `--sta-switch-bg-disabled`            | `--sta-color-disabled-bg`     | Track fill when disabled                                                                          |
+| `--sta-switch-fg-disabled`            | `--sta-color-disabled-fg`     | Label text, track border, and thumb when disabled                                                 |
+| `--sta-switch-gap`                    | `--sta-space-2`               | Space between track and label                                                                     |
+| `--sta-switch-min-size`               | `--sta-target-size-min`       | Minimum block and inline size of `base` (24×24 CSS px target)                                     |
+| `--sta-switch-focus-ring-color`       | `--sta-focus-ring-color`      | Focus outline color                                                                               |
+| `--sta-switch-focus-ring-width`       | `--sta-focus-ring-width`      | Focus outline width                                                                               |
+| `--sta-switch-focus-ring-offset`      | `--sta-focus-ring-offset`     | Focus outline offset                                                                              |
 
 No new semantic tokens. State styling: `:host(:state(checked))`, `:host(:state(disabled))`
 (shared mixin), `:host(:focus-visible)`, and `[part='base']:hover`. State is never shown by
@@ -297,9 +297,9 @@ Forced colors (`@media (forced-colors: active)`): track border `ButtonText`; thu
 `HighlightText`; disabled border and thumb `GrayText`. No `forced-color-adjust: none`.
 
 RTL: logical properties; "on" moves the thumb to inline-end, so it moves left in RTL.
-Motion: the thumb slides between the ends over `--gs-motion-duration-medium` (a logical
+Motion: the thumb slides between the ends over `--sta-motion-duration-medium` (a logical
 `margin-inline-start`, so it slides the right way in RTL) and the track's colors ease over
-`--gs-motion-duration-short`; both are 0s under `prefers-reduced-motion: reduce`.
+`--sta-motion-duration-short`; both are 0s under `prefers-reduced-motion: reduce`.
 
 Contrast with the Ink tokens (light / dark): thumb when on (`action-fg` on `action-bg`)
 18.73:1 / 17.33:1; track border when off (`border` on `surface`) 5.02:1 / 5.64:1; thumb when
@@ -372,7 +372,7 @@ checked-state module (E) are built in Stage 3.
   naming gaps; this conflicts with the section 5 row, which would then change (diff first).
 - **B. Enter.** _Approved: default._ **Enter toggles**, as the pattern allows ("Enter (Optional)") and the `div` and
   `button` examples do; it never submits the form. Alternative: Space only, as the
-  checkbox-input example and Gesso's Checkbox.
+  checkbox-input example and Staple's Checkbox.
 - **C. Activation model.** _Approved: default._ **Space (on `keyup`) and Enter (on `keydown`) dispatch `click` on the
   host; the host's own `click` listener toggles.** One path for pointer, keyboard, label, and
   `host.click()`, and author `click` listeners see keyboard activation, as on native controls.
@@ -382,7 +382,7 @@ checked-state module (E) are built in Stage 3.
 - **D. Validation.** _Approved: default._ **A hidden native checkbox as `validationTarget()`, plus the new
   `validationAnchor()` hook in `FormControlMixin`** (backward compatible; Switch returns the
   host, so the message points at the switch). Same approach Select decision F approved.
-  Alternative: Gesso computes `valueMissing` with a fixed English message and leaves
+  Alternative: Staple computes `valueMissing` with a fixed English message and leaves
   `form-control.ts` unchanged.
 - **E. Shared checked state.** _Approved: alternative (extract now)._ **Copy Checkbox's checked / default-checked logic into Switch now,
   and propose extracting both into `src/internal/` as a separate change after Switch ships**
@@ -401,7 +401,7 @@ checked-state module (E) are built in Stage 3.
   blurs), which satisfies 3.5 as written but reverses Button decision 5 and Checkbox's native
   `disabled`, and makes disabled controls behave differently from native ones.
 - **H. Events.** _Approved: default._ **Native-shaped `input` (bubbles, composed) then `change` (bubbles, not
-  composed), dispatched by Gesso after each user toggle**, as Select decision G. Alternative:
+  composed), dispatched by Staple after each user toggle**, as Select decision G. Alternative:
   `change` only, as Checkbox exposes it (Checkbox's `input` comes from its inner input, so this
   would make Switch the odd one out).
 

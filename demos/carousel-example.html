@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,84 +56,93 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <gs-carousel label="Getting started" class="gs-width--full">
-          <gs-carousel-slide labelledby="step-1">
-            <div class="gs-stack gs-border gs-rounded--md" style="padding: 1.5rem">
+        <sta-carousel label="Getting started" class="sta-width--full">
+          <sta-carousel-slide labelledby="step-1">
+            <div class="sta-stack sta-border sta-rounded--md" style="padding: 1.5rem">
               <h3 id="step-1">Create an account</h3>
               <p>It takes a minute, and you only need an email address.</p>
             </div>
-          </gs-carousel-slide>
-          <gs-carousel-slide labelledby="step-2">
-            <div class="gs-stack gs-border gs-rounded--md" style="padding: 1.5rem">
+          </sta-carousel-slide>
+          <sta-carousel-slide labelledby="step-2">
+            <div class="sta-stack sta-border sta-rounded--md" style="padding: 1.5rem">
               <h3 id="step-2">Invite your team</h3>
               <p>Send invitations from the settings page.</p>
             </div>
-          </gs-carousel-slide>
-          <gs-carousel-slide labelledby="step-3">
-            <div class="gs-stack gs-border gs-rounded--md" style="padding: 1.5rem">
+          </sta-carousel-slide>
+          <sta-carousel-slide labelledby="step-3">
+            <div class="sta-stack sta-border sta-rounded--md" style="padding: 1.5rem">
               <h3 id="step-3">Start your first project</h3>
               <p>Pick a template, or start from a blank page.</p>
             </div>
-          </gs-carousel-slide>
-        </gs-carousel>
+          </sta-carousel-slide>
+        </sta-carousel>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: tabs</h2>
-        <gs-carousel label="Gallery" picker="tabs" class="gs-width--full">
-          <gs-carousel-slide label="Harbour at dawn">
-            <div class="gs-border gs-rounded--md" style="padding: 3rem 1.5rem; text-align: center">
+        <sta-carousel label="Gallery" picker="tabs" class="sta-width--full">
+          <sta-carousel-slide label="Harbour at dawn">
+            <div
+              class="sta-border sta-rounded--md"
+              style="padding: 3rem 1.5rem; text-align: center"
+            >
               Harbour at dawn
             </div>
-          </gs-carousel-slide>
-          <gs-carousel-slide label="Market street">
-            <div class="gs-border gs-rounded--md" style="padding: 3rem 1.5rem; text-align: center">
+          </sta-carousel-slide>
+          <sta-carousel-slide label="Market street">
+            <div
+              class="sta-border sta-rounded--md"
+              style="padding: 3rem 1.5rem; text-align: center"
+            >
               Market street
             </div>
-          </gs-carousel-slide>
-          <gs-carousel-slide label="Lighthouse">
-            <div class="gs-border gs-rounded--md" style="padding: 3rem 1.5rem; text-align: center">
+          </sta-carousel-slide>
+          <sta-carousel-slide label="Lighthouse">
+            <div
+              class="sta-border sta-rounded--md"
+              style="padding: 3rem 1.5rem; text-align: center"
+            >
               Lighthouse
             </div>
-          </gs-carousel-slide>
-        </gs-carousel>
+          </sta-carousel-slide>
+        </sta-carousel>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: autoplay</h2>
-        <gs-carousel label="This week" autoplay picker="tabs" class="gs-width--full">
-          <gs-carousel-slide label="Spring sale">
-            <div class="gs-border gs-rounded--md" style="padding: 2rem 1.5rem">
+        <sta-carousel label="This week" autoplay picker="tabs" class="sta-width--full">
+          <sta-carousel-slide label="Spring sale">
+            <div class="sta-border sta-rounded--md" style="padding: 2rem 1.5rem">
               <strong>Spring sale.</strong> 20% off garden tools until Sunday.
             </div>
-          </gs-carousel-slide>
-          <gs-carousel-slide label="New in store">
-            <div class="gs-border gs-rounded--md" style="padding: 2rem 1.5rem">
+          </sta-carousel-slide>
+          <sta-carousel-slide label="New in store">
+            <div class="sta-border sta-rounded--md" style="padding: 2rem 1.5rem">
               <strong>New in store.</strong> Hand-thrown mugs from local makers.
             </div>
-          </gs-carousel-slide>
-          <gs-carousel-slide label="Free returns">
-            <div class="gs-border gs-rounded--md" style="padding: 2rem 1.5rem">
+          </sta-carousel-slide>
+          <sta-carousel-slide label="Free returns">
+            <div class="sta-border sta-rounded--md" style="padding: 2rem 1.5rem">
               <strong>Free returns.</strong> Thirty days, no questions asked.
             </div>
-          </gs-carousel-slide>
-        </gs-carousel>
+          </sta-carousel-slide>
+        </sta-carousel>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: events</h2>
-        <gs-carousel id="tour" label="Tour" class="gs-width--full">
-          <gs-carousel-slide label="Welcome">
-            <p class="gs-border gs-rounded--md" style="padding: 1.5rem; margin: 0">Welcome.</p>
-          </gs-carousel-slide>
-          <gs-carousel-slide label="Your dashboard">
-            <p class="gs-border gs-rounded--md" style="padding: 1.5rem; margin: 0">
+        <sta-carousel id="tour" label="Tour" class="sta-width--full">
+          <sta-carousel-slide label="Welcome">
+            <p class="sta-border sta-rounded--md" style="padding: 1.5rem; margin: 0">Welcome.</p>
+          </sta-carousel-slide>
+          <sta-carousel-slide label="Your dashboard">
+            <p class="sta-border sta-rounded--md" style="padding: 1.5rem; margin: 0">
               Your dashboard.
             </p>
-          </gs-carousel-slide>
-        </gs-carousel>
+          </sta-carousel-slide>
+        </sta-carousel>
         <p id="tour-status">Showing: Welcome</p>
         <script>
           {
             const tour = document.querySelector('#tour');
-            tour.addEventListener('gs-select', (event) => {
+            tour.addEventListener('sta-select', (event) => {
               document.querySelector('#tour-status').textContent =
                 `Showing: ${event.detail.slide.label} (${event.detail.cause})`;
             });
@@ -142,18 +151,20 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: group</h2>
-        <gs-carousel label="Related products" group class="gs-width--full">
-          <gs-carousel-slide label="Watering can">
-            <p class="gs-border gs-rounded--md" style="padding: 1.5rem; margin: 0">Watering can</p>
-          </gs-carousel-slide>
-          <gs-carousel-slide label="Trowel">
-            <p class="gs-border gs-rounded--md" style="padding: 1.5rem; margin: 0">Trowel</p>
-          </gs-carousel-slide>
-        </gs-carousel>
+        <sta-carousel label="Related products" group class="sta-width--full">
+          <sta-carousel-slide label="Watering can">
+            <p class="sta-border sta-rounded--md" style="padding: 1.5rem; margin: 0">
+              Watering can
+            </p>
+          </sta-carousel-slide>
+          <sta-carousel-slide label="Trowel">
+            <p class="sta-border sta-rounded--md" style="padding: 1.5rem; margin: 0">Trowel</p>
+          </sta-carousel-slide>
+        </sta-carousel>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: localized</h2>
-        <gs-carousel
+        <sta-carousel
           id="es"
           lang="es"
           label="Destacados"
@@ -165,58 +176,58 @@
           stop-label="Detener presentación automática"
           picker-label="Elegir diapositiva"
           picker="tabs"
-          class="gs-width--full"
+          class="sta-width--full"
         >
-          <gs-carousel-slide>
-            <p class="gs-border gs-rounded--md" style="padding: 1.5rem; margin: 0">Uno</p>
-          </gs-carousel-slide>
-          <gs-carousel-slide>
-            <p class="gs-border gs-rounded--md" style="padding: 1.5rem; margin: 0">Dos</p>
-          </gs-carousel-slide>
-        </gs-carousel>
+          <sta-carousel-slide>
+            <p class="sta-border sta-rounded--md" style="padding: 1.5rem; margin: 0">Uno</p>
+          </sta-carousel-slide>
+          <sta-carousel-slide>
+            <p class="sta-border sta-rounded--md" style="padding: 1.5rem; margin: 0">Dos</p>
+          </sta-carousel-slide>
+        </sta-carousel>
         <script>
-          customElements.whenDefined('gs-carousel').then(() => {
+          customElements.whenDefined('sta-carousel').then(() => {
             document.querySelector('#es').slideLabelFormatter = (n, total) => `${n} de ${total}`;
           });
         </script>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
-        <div dir="rtl" lang="ar" class="gs-width--full">
-          <gs-carousel
+        <div dir="rtl" lang="ar" class="sta-width--full">
+          <sta-carousel
             label="معرض"
             picker="tabs"
             role-description="عرض شرائح"
             slide-role-description="شريحة"
           >
-            <gs-carousel-slide label="الميناء">
-              <p class="gs-border gs-rounded--md" style="padding: 1.5rem; margin: 0">الميناء</p>
-            </gs-carousel-slide>
-            <gs-carousel-slide label="السوق">
-              <p class="gs-border gs-rounded--md" style="padding: 1.5rem; margin: 0">السوق</p>
-            </gs-carousel-slide>
-          </gs-carousel>
+            <sta-carousel-slide label="الميناء">
+              <p class="sta-border sta-rounded--md" style="padding: 1.5rem; margin: 0">الميناء</p>
+            </sta-carousel-slide>
+            <sta-carousel-slide label="السوق">
+              <p class="sta-border sta-rounded--md" style="padding: 1.5rem; margin: 0">السوق</p>
+            </sta-carousel-slide>
+          </sta-carousel>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .quiet-carousel {
-            --gs-button-bg: var(--gs-color-surface);
-            --gs-button-fg: var(--gs-color-text);
-            --gs-button-border-color: var(--gs-color-border);
-            --gs-carousel-tab-color-selected: var(--gs-color-text);
-            --gs-carousel-transition: 0s;
+            --sta-button-bg: var(--sta-color-surface);
+            --sta-button-fg: var(--sta-color-text);
+            --sta-button-border-color: var(--sta-color-border);
+            --sta-carousel-tab-color-selected: var(--sta-color-text);
+            --sta-carousel-transition: 0s;
           }
         </style>
-        <gs-carousel class="quiet-carousel gs-width--full" label="Quotes" picker="tabs">
-          <gs-carousel-slide label="First quote">
+        <sta-carousel class="quiet-carousel sta-width--full" label="Quotes" picker="tabs">
+          <sta-carousel-slide label="First quote">
             <blockquote style="margin: 0">“Small and sturdy.”</blockquote>
-          </gs-carousel-slide>
-          <gs-carousel-slide label="Second quote">
+          </sta-carousel-slide>
+          <sta-carousel-slide label="Second quote">
             <blockquote style="margin: 0">“Exactly what we needed.”</blockquote>
-          </gs-carousel-slide>
-        </gs-carousel>
+          </sta-carousel-slide>
+        </sta-carousel>
       </div>
       <p><input aria-label="End here" /></p>
     </main>

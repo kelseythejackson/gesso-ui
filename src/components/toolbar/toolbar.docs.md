@@ -1,9 +1,9 @@
 # Toolbar
 
-`<gs-toolbar>` groups a set of controls (buttons, a radio group, a menu button, a spinbutton)
+`<sta-toolbar>` groups a set of controls (buttons, a radio group, a menu button, a spinbutton)
 into one Tab stop: Tab reaches the toolbar once, and the arrow keys move between its controls. It
 implements the [WAI-ARIA APG Toolbar pattern](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/):
-the `toolbar` role, a name, and a roving tabindex over the controls inside it, native or Gesso, in
+the `toolbar` role, a name, and a roving tabindex over the controls inside it, native or Staple, in
 wrappers or not.
 
 Buttons and menu buttons without a `variant`, and copy buttons, take a quiet look inside a
@@ -26,53 +26,53 @@ Specification and design decisions: [`toolbar.spec.md`](./toolbar.spec.md).
   }
   .group {
     display: flex;
-    gap: var(--gs-space-1);
+    gap: var(--sta-space-1);
   }
 </style>
-<div class="gs-stack gs-width--full">
-  <gs-toolbar label="Text formatting">
+<div class="sta-stack sta-width--full">
+  <sta-toolbar label="Text formatting">
     <div class="group">
-      <gs-button>
+      <sta-button>
         Undo
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M5 3L2 6l3 3M2 6h7.5a4 4 0 010 8H6" />
         </svg>
-      </gs-button>
-      <gs-button>
+      </sta-button>
+      <sta-button>
         Redo
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M11 3l3 3-3 3M14 6H6.5a4 4 0 000 8H10" />
         </svg>
-      </gs-button>
+      </sta-button>
     </div>
     <div role="separator" aria-orientation="vertical"></div>
     <div class="group">
-      <gs-button toggle pressed>
+      <sta-button toggle pressed>
         Bold
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M4.5 3h4.25a2.5 2.5 0 010 5H4.5zM4.5 8h5a2.5 2.5 0 010 5h-5z" />
         </svg>
-      </gs-button>
-      <gs-button toggle>
+      </sta-button>
+      <sta-button toggle>
         Italic
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M7 3h5M4 13h5M9.5 3l-3 10" />
         </svg>
-      </gs-button>
-      <gs-button toggle>
+      </sta-button>
+      <sta-button toggle>
         Underline
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M4.5 2.5V7a3.5 3.5 0 007 0V2.5M3.5 13.5h9" />
         </svg>
-      </gs-button>
+      </sta-button>
     </div>
-  </gs-toolbar>
-  <gs-textarea
+  </sta-toolbar>
+  <sta-textarea
     label="Note"
     hide-label
     rows="2"
     value="Visitors’ berths are on the west pontoon. Check in at the harbour office before 18:00."
-  ></gs-textarea>
+  ></sta-textarea>
 </div>
 ```
 
@@ -81,15 +81,15 @@ Specification and design decisions: [`toolbar.spec.md`](./toolbar.spec.md).
 With a bundler:
 
 ```js
-import 'gesso-ui/toolbar'; // registers <gs-toolbar>
+import 'staple-ui/toolbar'; // registers <sta-toolbar>
 ```
 
 ```html
-<gs-toolbar label="Text formatting">
-  <gs-button toggle>Bold</gs-button>
-  <gs-button toggle>Italic</gs-button>
-  <gs-button toggle>Underline</gs-button>
-</gs-toolbar>
+<sta-toolbar label="Text formatting">
+  <sta-button toggle>Bold</sta-button>
+  <sta-button toggle>Italic</sta-button>
+  <sta-button toggle>Underline</sta-button>
+</sta-toolbar>
 ```
 
 Name the toolbar with `label`, or point `labelledby` at a visible heading. The toolbar finds its
@@ -100,7 +100,7 @@ focus (the first one, the first time); Left and Right move between them.
 
 - **Toolbar** for three or more related controls that act on the same thing: an editor's
   formatting, a table's actions, a map's tools.
-- **A plain row** (the [`gs-cluster`](/utilities/) utility) for two controls, or for controls that
+- **A plain row** (the [`sta-cluster`](/utilities/) utility) for two controls, or for controls that
   are each their own step in a form: people Tab through them as usual.
 - **A [Menu Button](/components/menu-button/)** when the actions are many and used rarely.
 - **[Tabs](/components/tabs/)** to switch between panels.
@@ -115,7 +115,7 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ### Toggle buttons
 
 The examples draw their icons with inline SVG in each button's `end` slot, marked
-`aria-hidden="true"` so the label stays the name. Gesso's icon set has no editing icons, so bring
+`aria-hidden="true"` so the label stays the name. Staple's icon set has no editing icons, so bring
 your own.
 
 ```html
@@ -131,34 +131,34 @@ your own.
     stroke-linejoin: round;
   }
 </style>
-<gs-toolbar label="Text formatting">
-  <gs-button toggle pressed>
+<sta-toolbar label="Text formatting">
+  <sta-button toggle pressed>
     Bold
     <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
       <path d="M4.5 3h4.25a2.5 2.5 0 010 5H4.5zM4.5 8h5a2.5 2.5 0 010 5h-5z" />
     </svg>
-  </gs-button>
-  <gs-button toggle>
+  </sta-button>
+  <sta-button toggle>
     Italic
     <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
       <path d="M7 3h5M4 13h5M9.5 3l-3 10" />
     </svg>
-  </gs-button>
-  <gs-button toggle>
+  </sta-button>
+  <sta-button toggle>
     Underline
     <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
       <path d="M4.5 2.5V7a3.5 3.5 0 007 0V2.5M3.5 13.5h9" />
     </svg>
-  </gs-button>
-  <gs-button toggle>
+  </sta-button>
+  <sta-button toggle>
     Strikethrough
     <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
       <path
         d="M3 8h10M10.5 4.6C10 3.6 9 3 7.9 3 6.3 3 5 3.9 5 5.2c0 .9.5 1.5 1.4 1.9M5.4 11.4c.5 1 1.6 1.6 2.8 1.6 1.7 0 2.8-.9 2.8-2.2 0-.6-.2-1-.5-1.4"
       />
     </svg>
-  </gs-button>
-</gs-toolbar>
+  </sta-button>
+</sta-toolbar>
 ```
 
 ### Groups and separators
@@ -182,50 +182,50 @@ it `aria-orientation="vertical"`, since its line is vertical.
   }
   .group {
     display: flex;
-    gap: var(--gs-space-1);
+    gap: var(--sta-space-1);
   }
 </style>
-<gs-toolbar label="Document">
+<sta-toolbar label="Document">
   <div class="group">
-    <gs-button>
+    <sta-button>
       Undo
       <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
         <path d="M5 3L2 6l3 3M2 6h7.5a4 4 0 010 8H6" />
       </svg>
-    </gs-button>
-    <gs-button>
+    </sta-button>
+    <sta-button>
       Redo
       <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
         <path d="M11 3l3 3-3 3M14 6H6.5a4 4 0 000 8H10" />
       </svg>
-    </gs-button>
+    </sta-button>
   </div>
   <div role="separator" aria-orientation="vertical"></div>
   <div class="group">
-    <gs-button>
+    <sta-button>
       Cut
       <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
         <path
           d="M4.5 13.5a1.75 1.75 0 100-3.5 1.75 1.75 0 000 3.5zM11.5 13.5a1.75 1.75 0 100-3.5 1.75 1.75 0 000 3.5zM5.75 10.5L12 2.5M10.25 10.5L4 2.5"
         />
       </svg>
-    </gs-button>
-    <gs-button>
+    </sta-button>
+    <sta-button>
       Copy
       <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
         <path d="M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3" />
       </svg>
-    </gs-button>
-    <gs-button>
+    </sta-button>
+    <sta-button>
       Paste
       <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
         <path d="M5.5 3h-2v11h9V3h-2M5.5 2h5v2.5h-5z" />
       </svg>
-    </gs-button>
+    </sta-button>
   </div>
   <div role="separator" aria-orientation="vertical"></div>
-  <gs-copy-button value="https://example.com/notes/42">Copy link</gs-copy-button>
-</gs-toolbar>
+  <sta-copy-button value="https://example.com/notes/42">Copy link</sta-copy-button>
+</sta-toolbar>
 ```
 
 ### Vertical
@@ -248,43 +248,43 @@ left to the controls (a slider adjusts).
   .drawing {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--gs-space-4);
+    gap: var(--sta-space-4);
   }
-  .drawing gs-toolbar {
+  .drawing sta-toolbar {
     flex: none;
     inline-size: 12.5rem;
   }
   .drawing .canvas {
     flex: 1 1 16rem;
     min-block-size: 12rem;
-    border: var(--gs-border-width) solid var(--gs-color-border-subtle);
-    border-radius: var(--gs-radius-box);
-    color: var(--gs-color-text);
+    border: var(--sta-border-width) solid var(--sta-color-border-subtle);
+    border-radius: var(--sta-radius-box);
+    color: var(--sta-color-text);
   }
 </style>
-<div class="drawing gs-width--full">
-  <gs-toolbar label="Drawing tools" orientation="vertical">
-    <gs-button toggle pressed>
+<div class="drawing sta-width--full">
+  <sta-toolbar label="Drawing tools" orientation="vertical">
+    <sta-button toggle pressed>
       Pen
       <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
         <path d="M10.5 2.5l3 3L6 13H3v-3zM9 4l3 3" />
       </svg>
-    </gs-button>
-    <gs-button toggle>
+    </sta-button>
+    <sta-button toggle>
       Highlighter
       <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
         <path d="M9.5 2.5l4 4-5 5-4-4zM4.5 7.5L3 12l1 1 4.5-1.5M2.5 14h4" />
       </svg>
-    </gs-button>
-    <gs-button toggle>
+    </sta-button>
+    <sta-button toggle>
       Eraser
       <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
         <path d="M9 2.5l4.5 4.5-6 6H4.5L2.5 11zM6 6l4.5 4.5M7.5 13.5h6" />
       </svg>
-    </gs-button>
+    </sta-button>
     <div role="separator"></div>
-    <gs-slider label="Stroke width" min="1" max="12" value="3"></gs-slider>
-  </gs-toolbar>
+    <sta-slider label="Stroke width" min="1" max="12" value="3"></sta-slider>
+  </sta-toolbar>
   <svg
     class="canvas"
     role="img"
@@ -323,34 +323,34 @@ one, as in APG's toolbar example.
     stroke-linejoin: round;
   }
 </style>
-<gs-toolbar label="Editor">
-  <gs-button toggle pressed>
+<sta-toolbar label="Editor">
+  <sta-button toggle pressed>
     Bold
     <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
       <path d="M4.5 3h4.25a2.5 2.5 0 010 5H4.5zM4.5 8h5a2.5 2.5 0 010 5h-5z" />
     </svg>
-  </gs-button>
-  <gs-button toggle>
+  </sta-button>
+  <sta-button toggle>
     Italic
     <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
       <path d="M7 3h5M4 13h5M9.5 3l-3 10" />
     </svg>
-  </gs-button>
+  </sta-button>
   <div role="separator" aria-orientation="vertical"></div>
-  <gs-radio-group label="Alignment" hide-label orientation="horizontal">
-    <gs-radio value="left" checked>Left</gs-radio>
-    <gs-radio value="center">Center</gs-radio>
-    <gs-radio value="right">Right</gs-radio>
-  </gs-radio-group>
+  <sta-radio-group label="Alignment" hide-label orientation="horizontal">
+    <sta-radio value="left" checked>Left</sta-radio>
+    <sta-radio value="center">Center</sta-radio>
+    <sta-radio value="right">Right</sta-radio>
+  </sta-radio-group>
   <div role="separator" aria-orientation="vertical"></div>
-  <gs-menu-button label="Font">
-    <gs-menu-item type="radio" checked>Sans-serif</gs-menu-item>
-    <gs-menu-item type="radio">Serif</gs-menu-item>
-    <gs-menu-item type="radio">Monospace</gs-menu-item>
-  </gs-menu-button>
-  <gs-spinbutton label="Font size" hide-label value="14" min="8" max="40"></gs-spinbutton>
-  <gs-switch label="Spell check"></gs-switch>
-</gs-toolbar>
+  <sta-menu-button label="Font">
+    <sta-menu-item type="radio" checked>Sans-serif</sta-menu-item>
+    <sta-menu-item type="radio">Serif</sta-menu-item>
+    <sta-menu-item type="radio">Monospace</sta-menu-item>
+  </sta-menu-button>
+  <sta-spinbutton label="Font size" hide-label value="14" min="8" max="40"></sta-spinbutton>
+  <sta-switch label="Spell check"></sta-switch>
+</sta-toolbar>
 ```
 
 ### One row, with more controls
@@ -374,121 +374,121 @@ element to keep it together. A control that has focus stays on the row until foc
   }
   .group {
     display: flex;
-    gap: var(--gs-space-1);
+    gap: var(--sta-space-1);
   }
   .compact {
     max-inline-size: 36rem;
   }
 </style>
-<div class="compact gs-stack gs-width--full">
-  <gs-toolbar label="Editor" overflow="expand">
+<div class="compact sta-stack sta-width--full">
+  <sta-toolbar label="Editor" overflow="expand">
     <div class="group">
-      <gs-button toggle pressed>
+      <sta-button toggle pressed>
         Bold
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M4.5 3h4.25a2.5 2.5 0 010 5H4.5zM4.5 8h5a2.5 2.5 0 010 5h-5z" />
         </svg>
-      </gs-button>
-      <gs-button toggle>
+      </sta-button>
+      <sta-button toggle>
         Italic
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M7 3h5M4 13h5M9.5 3l-3 10" />
         </svg>
-      </gs-button>
-      <gs-button toggle>
+      </sta-button>
+      <sta-button toggle>
         Underline
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M4.5 2.5V7a3.5 3.5 0 007 0V2.5M3.5 13.5h9" />
         </svg>
-      </gs-button>
+      </sta-button>
     </div>
     <div role="separator" aria-orientation="vertical"></div>
     <div class="group">
-      <gs-button>
+      <sta-button>
         Undo
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M5 3L2 6l3 3M2 6h7.5a4 4 0 010 8H6" />
         </svg>
-      </gs-button>
-      <gs-button>
+      </sta-button>
+      <sta-button>
         Redo
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M11 3l3 3-3 3M14 6H6.5a4 4 0 000 8H10" />
         </svg>
-      </gs-button>
+      </sta-button>
     </div>
     <div role="separator" aria-orientation="vertical"></div>
     <div class="group">
-      <gs-button>
+      <sta-button>
         Cut
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path
             d="M4.5 13.5a1.75 1.75 0 100-3.5 1.75 1.75 0 000 3.5zM11.5 13.5a1.75 1.75 0 100-3.5 1.75 1.75 0 000 3.5zM5.75 10.5L12 2.5M10.25 10.5L4 2.5"
           />
         </svg>
-      </gs-button>
-      <gs-button>
+      </sta-button>
+      <sta-button>
         Copy
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3" />
         </svg>
-      </gs-button>
-      <gs-button>
+      </sta-button>
+      <sta-button>
         Paste
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M5.5 3h-2v11h9V3h-2M5.5 2h5v2.5h-5z" />
         </svg>
-      </gs-button>
+      </sta-button>
     </div>
     <div role="separator" aria-orientation="vertical"></div>
     <div class="group">
-      <gs-button>
+      <sta-button>
         Left
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M2.5 4h11M2.5 8h7M2.5 12h9" />
         </svg>
-      </gs-button>
-      <gs-button>
+      </sta-button>
+      <sta-button>
         Center
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M2.5 4h11M4.5 8h7M3.5 12h9" />
         </svg>
-      </gs-button>
-      <gs-button>
+      </sta-button>
+      <sta-button>
         Right
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M2.5 4h11M6.5 8h7M4.5 12h9" />
         </svg>
-      </gs-button>
+      </sta-button>
     </div>
     <div role="separator" aria-orientation="vertical"></div>
     <div class="group">
-      <gs-button>
+      <sta-button>
         Table
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M2.5 3.5h11v9h-11zM2.5 6.5h11M6.5 6.5v6" />
         </svg>
-      </gs-button>
-      <gs-button>
+      </sta-button>
+      <sta-button>
         Picture
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M2.5 3.5h11v9h-11zM2.5 11L6 7.5l3 3 2-2 2.5 2.5M10.5 6h.01" />
         </svg>
-      </gs-button>
+      </sta-button>
     </div>
-  </gs-toolbar>
-  <gs-textarea
+  </sta-toolbar>
+  <sta-textarea
     label="Note"
     hide-label
     rows="2"
     value="Visitors’ berths are on the west pontoon. Check in at the harbour office before 18:00."
-  ></gs-textarea>
+  ></sta-textarea>
 </div>
 ```
 
 The button's name is "More controls" (set `more-label` to change it). It works like a disclosure:
-`open`, `show()`, `hide()`, and `toggle()`, and the `gs-before-open`, `gs-open`,
-`gs-before-close`, and `gs-close` events when someone presses it. Vertical toolbars always
+`open`, `show()`, `hide()`, and `toggle()`, and the `sta-before-open`, `sta-open`,
+`sta-before-close`, and `sta-close` events when someone presses it. Vertical toolbars always
 wrap.
 
 ### Labeled by a heading
@@ -506,38 +506,38 @@ wrap.
     stroke-linejoin: round;
   }
 </style>
-<div class="gs-stack gs-width--full">
-  <div class="gs-split">
+<div class="sta-stack sta-width--full">
+  <div class="sta-split">
     <h3 id="table-actions">Selected rows (2)</h3>
-    <gs-toolbar labelledby="table-actions">
-      <gs-button>
+    <sta-toolbar labelledby="table-actions">
+      <sta-button>
         Archive
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M2.5 3.5h11v3h-11zM3.5 6.5v6h9v-6M6.5 9h3" />
         </svg>
-      </gs-button>
-      <gs-button>
+      </sta-button>
+      <sta-button>
         Move
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M2.5 4.5v8h11V6H8L6.5 4.5zM6.5 9.25h4M9 7.75l1.5 1.5-1.5 1.5" />
         </svg>
-      </gs-button>
-      <gs-button>
+      </sta-button>
+      <sta-button>
         Delete
         <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
           <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8.5h6l.5-8.5" />
         </svg>
-      </gs-button>
-    </gs-toolbar>
+      </sta-button>
+    </sta-toolbar>
   </div>
-  <gs-table>
+  <sta-table>
     <table>
-      <caption class="gs-visually-hidden">
+      <caption class="sta-visually-hidden">
         Files
       </caption>
       <thead>
         <tr>
-          <th scope="col"><span class="gs-visually-hidden">Selected</span></th>
+          <th scope="col"><span class="sta-visually-hidden">Selected</span></th>
           <th scope="col">Name</th>
           <th scope="col">Status</th>
         </tr>
@@ -545,24 +545,24 @@ wrap.
       <tbody>
         <tr>
           <td>
-            <gs-checkbox checked hide-label>Select Harbour fees 2026.pdf</gs-checkbox>
+            <sta-checkbox checked hide-label>Select Harbour fees 2026.pdf</sta-checkbox>
           </td>
           <td>Harbour fees 2026.pdf</td>
           <td>Paid</td>
         </tr>
         <tr>
-          <td><gs-checkbox checked hide-label>Select Berth plan.xlsx</gs-checkbox></td>
+          <td><sta-checkbox checked hide-label>Select Berth plan.xlsx</sta-checkbox></td>
           <td>Berth plan.xlsx</td>
           <td>Draft</td>
         </tr>
         <tr>
-          <td><gs-checkbox hide-label>Select Crew list.docx</gs-checkbox></td>
+          <td><sta-checkbox hide-label>Select Crew list.docx</sta-checkbox></td>
           <td>Crew list.docx</td>
           <td>Draft</td>
         </tr>
       </tbody>
     </table>
-  </gs-table>
+  </sta-table>
 </div>
 ```
 
@@ -586,36 +586,36 @@ caret, and move on to the next or previous control only at the start or end of t
   .messages {
     inline-size: 100%;
   }
-  .messages gs-input {
+  .messages sta-input {
     flex: 1 1 12rem;
   }
 </style>
-<gs-toolbar class="messages" label="Messages">
-  <gs-button>
+<sta-toolbar class="messages" label="Messages">
+  <sta-button>
     Reply
     <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
       <path d="M6.5 4L3 7.5 6.5 11M3 7.5h6a4 4 0 014 4V13" />
     </svg>
-  </gs-button>
-  <gs-button>
+  </sta-button>
+  <sta-button>
     Forward
     <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
       <path d="M9.5 4L13 7.5 9.5 11M13 7.5H7a4 4 0 00-4 4V13" />
     </svg>
-  </gs-button>
-  <gs-button>
+  </sta-button>
+  <sta-button>
     Archive
     <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
       <path d="M2.5 3.5h11v3h-11zM3.5 6.5v6h9v-6M6.5 9h3" />
     </svg>
-  </gs-button>
+  </sta-button>
   <div role="separator" aria-orientation="vertical"></div>
-  <gs-input type="search" label="Search messages" hide-label placeholder="Search messages">
+  <sta-input type="search" label="Search messages" hide-label placeholder="Search messages">
     <svg class="icon" slot="start" aria-hidden="true" viewBox="0 0 16 16">
       <path d="M7 2.5a4.5 4.5 0 110 9 4.5 4.5 0 010-9zM10.5 10.5l3 3" />
     </svg>
-  </gs-input>
-</gs-toolbar>
+  </sta-input>
+</sta-toolbar>
 ```
 
 ### Disabled controls
@@ -636,28 +636,28 @@ use a native `<button aria-disabled="true">` and ignore its clicks yourself.
     stroke-linejoin: round;
   }
 </style>
-<gs-toolbar label="Clipboard">
-  <gs-button>
+<sta-toolbar label="Clipboard">
+  <sta-button>
     Cut
     <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
       <path
         d="M4.5 13.5a1.75 1.75 0 100-3.5 1.75 1.75 0 000 3.5zM11.5 13.5a1.75 1.75 0 100-3.5 1.75 1.75 0 000 3.5zM5.75 10.5L12 2.5M10.25 10.5L4 2.5"
       />
     </svg>
-  </gs-button>
-  <gs-button>
+  </sta-button>
+  <sta-button>
     Copy
     <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
       <path d="M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3" />
     </svg>
-  </gs-button>
-  <gs-button disabled>
+  </sta-button>
+  <sta-button disabled>
     Paste
     <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
       <path d="M5.5 3h-2v11h9V3h-2M5.5 2h5v2.5h-5z" />
     </svg>
-  </gs-button>
-</gs-toolbar>
+  </sta-button>
+</sta-toolbar>
 ```
 
 ### Theming with tokens
@@ -675,36 +675,36 @@ use a native `<button aria-disabled="true">` and ignore its clicks yourself.
     stroke-linejoin: round;
   }
   .outlined {
-    --gs-toolbar-bg: var(--gs-color-surface);
-    --gs-toolbar-border-width: var(--gs-border-width);
-    --gs-toolbar-gap: var(--gs-space-2);
+    --sta-toolbar-bg: var(--sta-color-surface);
+    --sta-toolbar-border-width: var(--sta-border-width);
+    --sta-toolbar-gap: var(--sta-space-2);
   }
   .outlined .zoom {
-    padding-inline: var(--gs-space-2);
-    color: var(--gs-color-text-subtle);
+    padding-inline: var(--sta-space-2);
+    color: var(--sta-color-text-subtle);
   }
 </style>
-<gs-toolbar class="outlined" label="View">
-  <gs-button>
+<sta-toolbar class="outlined" label="View">
+  <sta-button>
     Zoom out
     <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
       <path d="M7 2.5a4.5 4.5 0 110 9 4.5 4.5 0 010-9zM10.5 10.5l3 3M5 7h4" />
     </svg>
-  </gs-button>
-  <gs-button>
+  </sta-button>
+  <sta-button>
     Zoom in
     <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
       <path d="M7 2.5a4.5 4.5 0 110 9 4.5 4.5 0 010-9zM10.5 10.5l3 3M5 7h4M7 5v4" />
     </svg>
-  </gs-button>
-  <gs-button>
+  </sta-button>
+  <sta-button>
     Fit
     <svg class="icon" slot="end" aria-hidden="true" viewBox="0 0 16 16">
       <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" />
     </svg>
-  </gs-button>
+  </sta-button>
   <span class="zoom">100%</span>
-</gs-toolbar>
+</sta-toolbar>
 ```
 
 ## Keyboard
@@ -754,25 +754,25 @@ complete reference. Summary:
 
 Methods: `focus()` focuses the Tab stop; `show()`, `hide()`, and `toggle(force?)` show or hide
 the controls that don't fit, firing no events. Events, when someone presses "More controls":
-`gs-before-open` and `gs-before-close` (cancelable), then `gs-open` and
-`gs-close`, with `detail: { open }`. Slot: the default slot (the controls, and separators).
+`sta-before-open` and `sta-before-close` (cancelable), then `sta-open` and
+`sta-close`, with `detail: { open }`. Slot: the default slot (the controls, and separators).
 Parts: `base` (the band), `row` (the first row and the button, with `expand`), `toggle` (the "More
 controls" button), `overflow` (the rows that don't fit). State: `:state(overflowing)`.
 
-| Token                          | Falls back to                 |
-| ------------------------------ | ----------------------------- |
-| `--gs-toolbar-gap`             | `--gs-space-1`                |
-| `--gs-toolbar-padding`         | `--gs-space-1` `--gs-space-2` |
-| `--gs-toolbar-bg`              | `--gs-color-surface-raised`   |
-| `--gs-toolbar-border-color`    | `--gs-color-border`           |
-| `--gs-toolbar-border-width`    | `--gs-space-0` (no border)    |
-| `--gs-toolbar-radius`          | `--gs-radius-box`             |
-| `--gs-toolbar-separator-color` | `--gs-color-border-subtle`    |
-| `--gs-toolbar-toggle-bg-open`  | `--gs-color-border-subtle`    |
+| Token                           | Falls back to                   |
+| ------------------------------- | ------------------------------- |
+| `--sta-toolbar-gap`             | `--sta-space-1`                 |
+| `--sta-toolbar-padding`         | `--sta-space-1` `--sta-space-2` |
+| `--sta-toolbar-bg`              | `--sta-color-surface-raised`    |
+| `--sta-toolbar-border-color`    | `--sta-color-border`            |
+| `--sta-toolbar-border-width`    | `--sta-space-0` (no border)     |
+| `--sta-toolbar-radius`          | `--sta-radius-box`              |
+| `--sta-toolbar-separator-color` | `--sta-color-border-subtle`     |
+| `--sta-toolbar-toggle-bg-open`  | `--sta-color-border-subtle`     |
 
 ## Accessibility notes
 
-- **The `toolbar` role** is on `<gs-toolbar>`, with its name from `label` or `labelledby`, and
+- **The `toolbar` role** is on `<sta-toolbar>`, with its name from `label` or `labelledby`, and
   `aria-orientation="vertical"` when vertical. The controls keep their own roles, names, and states.
 - **One Tab stop** saves keyboard users from tabbing through every control. Screen reader users in
   reading mode still reach each control.
@@ -793,7 +793,7 @@ controls" button), `overflow` (the rows that don't fit). State: `:state(overflow
 - **Composite widgets inside** (Tabs, a Feed, a Listbox, another toolbar) aren't toolbar controls:
   a nested toolbar keeps its own controls, and the others would fight over the arrow keys.
 - **Separators inside wrappers** aren't drawn by the toolbar; style them yourself.
-- **Disabled Gesso controls aren't focusable**, so the arrow keys skip them; there's no option to
+- **Disabled Staple controls aren't focusable**, so the arrow keys skip them; there's no option to
   keep them findable yet.
 - **A radio group's last focused radio:** Tab back into the toolbar lands on the group's checked
   radio, not on an unchecked radio that last had focus (native radio Tab order).

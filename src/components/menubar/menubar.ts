@@ -9,15 +9,15 @@ import {
   setRovingStop,
 } from '../../internal/roving-tabindex.js';
 import { TypeAhead } from '../../internal/type-ahead.js';
-import { GsMenuItem, barPlacement } from '../menu-button/menu-item.js';
-import { GsMenu, menuControl } from './menu.js';
+import { StaMenuItem, barPlacement } from '../menu-button/menu-item.js';
+import { StaMenu, menuControl } from './menu.js';
 import { styles } from './menubar.styles.js';
 import '../menu-button/menu-group.js';
 
-export { GsMenu };
+export { StaMenu };
 
 /** A row (menus open below) or a column (menus open to the side). */
-export type GsMenubarOrientation = 'horizontal' | 'vertical';
+export type StaMenubarOrientation = 'horizontal' | 'vertical';
 
 /**
  * Sets the host's role. A module function rather than an assignment in the class, which the
@@ -29,34 +29,34 @@ function setMenubarRole(internals: ElementInternals): void {
 
 /**
  * A persistent row of menu items, like a desktop application's menu bar, whose items open menus
- * (`<gs-menu>`, each the next sibling of its item) and submenus. Implements the WAI-ARIA APG
- * Menu and Menubar pattern with Menu Button's `<gs-menu-item>` and `<gs-menu-group>`
+ * (`<sta-menu>`, each the next sibling of its item) and submenus. Implements the WAI-ARIA APG
+ * Menu and Menubar pattern with Menu Button's `<sta-menu-item>` and `<sta-menu-group>`
  * (menubar.spec.md).
  *
  * @summary Menubar. Spec: src/components/menubar/menubar.spec.md
  *
- * @slot - `gs-menu-item` elements, each optionally followed by its `gs-menu`.
+ * @slot - `sta-menu-item` elements, each optionally followed by its `sta-menu`.
  *
  * @attr {string} label - The menubar's name, when there's no visible label to point at.
  * @attr {string} labelledby - ID of a visible label in the menubar's tree; wins over `label`.
  * @attr {'horizontal' | 'vertical'} orientation - A row (menus open below) or a column (menus open to the side). Default `horizontal`.
  *
- * @fires {CustomEvent<GsMenuSelectEventDetail>} gs-select - An item that isn't a parent was activated, once its `checked` has changed. `detail: { item, value, checked }`.
+ * @fires {CustomEvent<StaMenuSelectEventDetail>} sta-select - An item that isn't a parent was activated, once its `checked` has changed. `detail: { item, value, checked }`.
  *
  * @csspart base - The row (or column) of items.
  *
- * Menus and items read Menu Button's `--gs-menu-*` tokens (see `<gs-menu>`), so one theme covers both.
+ * Menus and items read Menu Button's `--sta-menu-*` tokens (see `<sta-menu>`), so one theme covers both.
  *
- * @cssprop --gs-menubar-bg - The bar's background. Falls back to `--gs-color-surface`.
- * @cssprop --gs-menubar-gap - Space between the bar's items. Falls back to `--gs-space-1`.
- * @cssprop --gs-menubar-padding - Space inside the bar's border. Falls back to `--gs-space-1`.
- * @cssprop --gs-menubar-border-color - The bar's border. Falls back to `--gs-color-border`.
- * @cssprop --gs-menubar-border-width - The bar's border width. Falls back to `--gs-border-width`.
- * @cssprop --gs-menubar-radius - The bar's corners. Falls back to `--gs-radius-box`.
- * @cssprop --gs-menubar-item-bg-open - An item whose menu is open, while focus is in that menu. Falls back to `--gs-color-surface-hover`.
+ * @cssprop --sta-menubar-bg - The bar's background. Falls back to `--sta-color-surface`.
+ * @cssprop --sta-menubar-gap - Space between the bar's items. Falls back to `--sta-space-1`.
+ * @cssprop --sta-menubar-padding - Space inside the bar's border. Falls back to `--sta-space-1`.
+ * @cssprop --sta-menubar-border-color - The bar's border. Falls back to `--sta-color-border`.
+ * @cssprop --sta-menubar-border-width - The bar's border width. Falls back to `--sta-border-width`.
+ * @cssprop --sta-menubar-radius - The bar's corners. Falls back to `--sta-radius-box`.
+ * @cssprop --sta-menubar-item-bg-open - An item whose menu is open, while focus is in that menu. Falls back to `--sta-color-surface-hover`.
  */
-@customElement('gs-menubar')
-export class GsMenubar extends LitElement {
+@customElement('sta-menubar')
+export class StaMenubar extends LitElement {
   static override styles = styles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -68,7 +68,7 @@ export class GsMenubar extends LitElement {
   @property() labelledby?: string;
 
   /** A row (menus open below) or a column (menus open to the side) (decision C). */
-  @property({ reflect: true, useDefault: true }) orientation: GsMenubarOrientation = 'horizontal';
+  @property({ reflect: true, useDefault: true }) orientation: StaMenubarOrientation = 'horizontal';
 
   constructor() {
     super();
@@ -77,12 +77,12 @@ export class GsMenubar extends LitElement {
 
   /** Items and menus come and go: each menu finds its parent item again; the roving stop too. */
   private readonly observer = new MutationObserver(() => {
-    for (const menu of this.querySelectorAll('gs-menu')) menu.requestUpdate();
+    for (const menu of this.querySelectorAll('sta-menu')) menu.requestUpdate();
     this.syncTabindex();
   });
 
   /** The menubar item holding the Tab stop: the one that last had focus (decision K). */
-  private stopItem: GsMenuItem | null = null;
+  private stopItem: StaMenuItem | null = null;
 
   /** Set while Space activates a checkbox or radio item, which keeps the menu open (APG). */
   private keepOpen = false;
@@ -136,8 +136,10 @@ export class GsMenubar extends LitElement {
   }
 
   /** The menubar's own items, in order. */
-  get items(): GsMenuItem[] {
-    return [...this.children].filter((c): c is GsMenuItem => c instanceof GsMenuItem && !c.hidden);
+  get items(): StaMenuItem[] {
+    return [...this.children].filter(
+      (c): c is StaMenuItem => c instanceof StaMenuItem && !c.hidden,
+    );
   }
 
   /**
@@ -150,7 +152,7 @@ export class GsMenubar extends LitElement {
     setRovingStop(items, this.stopItem ?? undefined);
     const placement = this.orientation === 'vertical' ? 'column' : 'row';
     for (const item of items) item[barPlacement](placement);
-    for (const item of this.querySelectorAll<GsMenuItem>('gs-menu gs-menu-item')) {
+    for (const item of this.querySelectorAll<StaMenuItem>('sta-menu sta-menu-item')) {
       item[barPlacement](null);
       if (item.getAttribute('tabindex') !== '-1') item.setAttribute('tabindex', '-1');
     }
@@ -158,33 +160,33 @@ export class GsMenubar extends LitElement {
 
   // ---- Structure ----
 
-  /** The menu an item opens: its next sibling, when that's a `gs-menu` (decision A). */
-  private menuOf(item: GsMenuItem): GsMenu | null {
+  /** The menu an item opens: its next sibling, when that's a `sta-menu` (decision A). */
+  private menuOf(item: StaMenuItem): StaMenu | null {
     const next = item.nextElementSibling;
-    return next instanceof GsMenu ? next : null;
+    return next instanceof StaMenu ? next : null;
   }
 
   /** The menu or menubar an item belongs to (a group's items belong to the group's menu). */
-  private containerOf(item: Element): GsMenu | GsMenubar | null {
-    const container = item.parentElement?.closest('gs-menu, gs-menubar');
-    if (container instanceof GsMenu) return container;
+  private containerOf(item: Element): StaMenu | StaMenubar | null {
+    const container = item.parentElement?.closest('sta-menu, sta-menubar');
+    if (container instanceof StaMenu) return container;
     return container === this ? this : null;
   }
 
   /** The items of a menu or of the menubar, in order (not those of its submenus). */
-  private itemsOf(container: Element): GsMenuItem[] {
+  private itemsOf(container: Element): StaMenuItem[] {
     if (container === this) return this.items;
-    return [...container.querySelectorAll('gs-menu-item')].filter(
+    return [...container.querySelectorAll('sta-menu-item')].filter(
       (item) => !item.hidden && this.containerOf(item) === container,
     );
   }
 
   /** The menubar item an item is under (itself, for a menubar item). */
-  private topItemOf(item: GsMenuItem): GsMenuItem {
+  private topItemOf(item: StaMenuItem): StaMenuItem {
     let current = item;
-    for (let container = this.containerOf(current); container instanceof GsMenu;) {
+    for (let container = this.containerOf(current); container instanceof StaMenu;) {
       const trigger = container.previousElementSibling;
-      if (!(trigger instanceof GsMenuItem)) break;
+      if (!(trigger instanceof StaMenuItem)) break;
       current = trigger;
       container = this.containerOf(current);
     }
@@ -192,23 +194,23 @@ export class GsMenubar extends LitElement {
   }
 
   /** The item an event is aimed at, if it's one of this menubar's items. */
-  private itemFromEvent(event: Event): GsMenuItem | null {
+  private itemFromEvent(event: Event): StaMenuItem | null {
     for (const node of event.composedPath()) {
       if (node === this) return null;
-      if (node instanceof GsMenuItem) return node.closest('gs-menubar') === this ? node : null;
+      if (node instanceof StaMenuItem) return node.closest('sta-menubar') === this ? node : null;
     }
     return null;
   }
 
   /** The open menus, outermost first. */
-  private get openMenus(): GsMenu[] {
-    return [...this.querySelectorAll('gs-menu')].filter((menu) => menu.open);
+  private get openMenus(): StaMenu[] {
+    return [...this.querySelectorAll('sta-menu')].filter((menu) => menu.open);
   }
 
   // ---- Opening and closing (user actions) ----
 
   /** Opens `item`'s menu as a user action; focuses its first or last item, or none. */
-  private openMenu(item: GsMenuItem, focus: 'first' | 'last' | 'none'): boolean {
+  private openMenu(item: StaMenuItem, focus: 'first' | 'last' | 'none'): boolean {
     const menu = this.menuOf(item);
     if (!menu || item.disabled) return false;
     if (!menu.open && !menu[menuControl](true)) return false;
@@ -225,7 +227,7 @@ export class GsMenubar extends LitElement {
   }
 
   /** Closes the open submenus of `container` other than `keep`'s. */
-  private closeSubmenusOf(container: Element, keep: GsMenuItem | null): void {
+  private closeSubmenusOf(container: Element, keep: StaMenuItem | null): void {
     for (const other of this.itemsOf(container)) {
       const menu = this.menuOf(other);
       if (menu?.open && other !== keep) menu[menuControl](false);
@@ -265,10 +267,10 @@ export class GsMenubar extends LitElement {
     const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
     const back = rtl ? 'ArrowRight' : 'ArrowLeft';
     if (container === this) this.handleBarKey(event, item, forward);
-    else this.handleMenuKey(event, item, container as GsMenu, forward, back);
+    else this.handleMenuKey(event, item, container as StaMenu, forward, back);
   };
 
-  private handleBarKey(event: KeyboardEvent, item: GsMenuItem, forward: string): void {
+  private handleBarKey(event: KeyboardEvent, item: StaMenuItem, forward: string): void {
     const items = this.items;
     const vertical = this.orientation === 'vertical';
     const target = nextRovingIndex(event.key, items.indexOf(item), items.length, {
@@ -317,7 +319,7 @@ export class GsMenubar extends LitElement {
   }
 
   /** Closes every open menu except `item`'s own. */
-  private closeOthers(item: GsMenuItem): void {
+  private closeOthers(item: StaMenuItem): void {
     for (const menu of this.openMenus.reverse()) {
       if (menu !== this.menuOf(item)) menu[menuControl](false);
     }
@@ -325,8 +327,8 @@ export class GsMenubar extends LitElement {
 
   private handleMenuKey(
     event: KeyboardEvent,
-    item: GsMenuItem,
-    menu: GsMenu,
+    item: StaMenuItem,
+    menu: StaMenu,
     forward: string,
     back: string,
   ): void {
@@ -342,7 +344,7 @@ export class GsMenubar extends LitElement {
     const parent = this.menuOf(item) !== null;
     const horizontalBar = this.orientation === 'horizontal';
     const trigger = menu.previousElementSibling;
-    const topLevel = trigger instanceof GsMenuItem && this.containerOf(trigger) === this;
+    const topLevel = trigger instanceof StaMenuItem && this.containerOf(trigger) === this;
     switch (event.key) {
       case forward:
         event.preventDefault();
@@ -375,7 +377,7 @@ export class GsMenubar extends LitElement {
   }
 
   /** Right / Left out of a menu in a horizontal menubar: the neighboring menubar item. */
-  private moveFromMenu(item: GsMenuItem, step: 1 | -1): void {
+  private moveFromMenu(item: StaMenuItem, step: 1 | -1): void {
     const items = this.items;
     const top = this.topItemOf(item);
     const index = items.indexOf(top);
@@ -384,7 +386,7 @@ export class GsMenubar extends LitElement {
   }
 
   /** Enter or Space on an item: a `click`, so per-item listeners work (as Menu Button). */
-  private activateByKey(item: GsMenuItem, space: boolean): void {
+  private activateByKey(item: StaMenuItem, space: boolean): void {
     this.keepOpen = space && (item.type === 'checkbox' || item.type === 'radio');
     try {
       item.click();
@@ -393,7 +395,7 @@ export class GsMenubar extends LitElement {
     }
   }
 
-  private typeAheadIn(event: KeyboardEvent, container: Element, item: GsMenuItem): void {
+  private typeAheadIn(event: KeyboardEvent, container: Element, item: StaMenuItem): void {
     if (!TypeAhead.isTypeAheadKey(event)) return;
     if (this.typeAheadContainer !== container) {
       this.typeAhead.reset();
@@ -463,7 +465,7 @@ export class GsMenubar extends LitElement {
       this.openMenu(item, 'none');
       return;
     }
-    if (!(container as GsMenu).open) return;
+    if (!(container as StaMenu).open) return;
     if (deepActiveElement() !== item) item.focus();
     this.closeSubmenusOf(container, item);
     if (this.menuOf(item) && !this.menuOf(item)?.open) this.openMenu(item, 'none');
@@ -472,7 +474,7 @@ export class GsMenubar extends LitElement {
   /** Pressing a menu's padding, a separator, or a group label doesn't move focus away. */
   private readonly handleMousedown = (event: MouseEvent): void => {
     const path = event.composedPath();
-    if (path.some((n) => n instanceof GsMenu) && !this.itemFromEvent(event)) {
+    if (path.some((n) => n instanceof StaMenu) && !this.itemFromEvent(event)) {
       event.preventDefault();
     }
   };
@@ -502,7 +504,7 @@ export class GsMenubar extends LitElement {
 
   /** Closes every open menu, without events (decision L). */
   closeAll(): void {
-    for (const menu of [...this.querySelectorAll('gs-menu')].reverse()) menu.hide();
+    for (const menu of [...this.querySelectorAll('sta-menu')].reverse()) menu.hide();
   }
 
   override render() {
@@ -512,6 +514,6 @@ export class GsMenubar extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-menubar': GsMenubar;
+    'sta-menubar': StaMenubar;
   }
 }

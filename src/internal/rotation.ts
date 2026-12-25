@@ -25,7 +25,7 @@ import { PauseController } from './pause.js';
  * Package-internal hook (not public API) for tests: advances rotation as the timer would, so tests
  * needn't wait for `interval`. Carousel and Random Content implement it.
  */
-export const rotationTick = Symbol('gesso.rotationTick');
+export const rotationTick = Symbol('staple.rotationTick');
 
 /** The shortest interval allowed between automatic changes (Carousel decision D). */
 export const MIN_ROTATION_INTERVAL = 2000;

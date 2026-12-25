@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { GsAlertDialog } from './alert-dialog.js';
+import { StaAlertDialog } from './alert-dialog.js';
 // For the check that Dialog itself is unchanged by the shared base.
 import '../dialog/dialog.js';
 import '../button/button.js';
@@ -10,8 +10,8 @@ import '../button/button.js';
 // dark color scheme as white on #c0c0c0 (1.81:1), which fails axe in the dark-theme tests;
 // macOS WebKit, Chromium, and Firefox don't (CLAUDE.md section 5, "All (testing, Linux)").
 const FILLER_BUTTONS = `button {
-  color: var(--gs-color-text, CanvasText);
-  background: var(--gs-color-surface, Canvas);
+  color: var(--sta-color-text, CanvasText);
+  background: var(--sta-color-surface, Canvas);
   border: 1px solid currentColor;
 }`;
 
@@ -24,7 +24,7 @@ function fillerButtonStyle(): HTMLStyleElement {
 const nativeDialog = (el: Element) => el.shadowRoot!.querySelector('dialog')!;
 
 /** Lit renders, then the top layer changes: a frame later. */
-async function settle(el: GsAlertDialog): Promise<void> {
+async function settle(el: StaAlertDialog): Promise<void> {
   await el.updateComplete;
   await new Promise((r) => requestAnimationFrame(r));
 }
@@ -38,8 +38,8 @@ const CONFIRM = `
 async function openAlertDialog(attrs = '', content = CONFIRM) {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = `<button id="opener">Discard…</button><button id="outside">Outside</button>
-    <gs-alert-dialog ${attrs}>${content}</gs-alert-dialog>`;
-  const el = wrapper.querySelector('gs-alert-dialog')!;
+    <sta-alert-dialog ${attrs}>${content}</sta-alert-dialog>`;
+  const el = wrapper.querySelector('sta-alert-dialog')!;
   await el.updateComplete;
   wrapper.querySelector<HTMLButtonElement>('#opener')!.focus();
   el.show();
@@ -52,22 +52,22 @@ async function openAlertDialog(attrs = '', content = CONFIRM) {
 // on (CLAUDE.md section 5, "All (testing)": a color that eases reads as the old value).
 const noMotion = document.createElement('style');
 noMotion.textContent =
-  ':root { --gs-motion-duration-short: 0s !important; --gs-motion-duration-medium: 0s !important; }';
+  ':root { --sta-motion-duration-short: 0s !important; --sta-motion-duration-medium: 0s !important; }';
 document.head.append(noMotion);
 
-describe('gs-alert-dialog (scaffold)', () => {
+describe('sta-alert-dialog (scaffold)', () => {
   it('registers, renders, and has the approved defaults', async () => {
-    const el = await fixture<GsAlertDialog>(html`
-      <gs-alert-dialog>
+    const el = await fixture<StaAlertDialog>(html`
+      <sta-alert-dialog>
         <h2 slot="heading">Discard notes?</h2>
         <p>Your notes will be deleted.</p>
         <button slot="footer">Cancel</button>
         <button slot="footer">Discard</button>
-      </gs-alert-dialog>
+      </sta-alert-dialog>
     `);
 
-    await expect(customElements.get('gs-alert-dialog') === GsAlertDialog).to.equal(true);
-    expect(el).to.be.instanceOf(GsAlertDialog);
+    await expect(customElements.get('sta-alert-dialog') === StaAlertDialog).to.equal(true);
+    expect(el).to.be.instanceOf(StaAlertDialog);
     await expect(el.shadowRoot!.querySelector('dialog') !== null).to.equal(true);
 
     await expect(el.open).to.equal(false);
@@ -86,9 +86,9 @@ describe('gs-alert-dialog (scaffold)', () => {
   });
 
   it('reads and reflects its attributes; light-dismiss does nothing', async () => {
-    const el = await fixture<GsAlertDialog>(html`
-      <gs-alert-dialog label="Confirm" close-label="Fermer" no-close-button light-dismiss>
-      </gs-alert-dialog>
+    const el = await fixture<StaAlertDialog>(html`
+      <sta-alert-dialog label="Confirm" close-label="Fermer" no-close-button light-dismiss>
+      </sta-alert-dialog>
     `);
     await expect([el.label, el.closeLabel, String(el.noCloseButton)].join()).to.equal(
       'Confirm,Fermer,true',
@@ -102,8 +102,8 @@ describe('gs-alert-dialog (scaffold)', () => {
   });
 });
 
-describe('gs-alert-dialog semantics', () => {
-  it('warns once per page when an alert dialog has no name, separately from gs-dialog', async () => {
+describe('sta-alert-dialog semantics', () => {
+  it('warns once per page when an alert dialog has no name, separately from sta-dialog', async () => {
     // Module state: this must be the file's first nameless alert dialog.
     const warn = console.warn;
     const messages: string[] = [];
@@ -111,13 +111,13 @@ describe('gs-alert-dialog semantics', () => {
     try {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
       wrapper.innerHTML =
-        '<gs-alert-dialog><p>One</p></gs-alert-dialog><gs-alert-dialog><p>Two</p></gs-alert-dialog>';
+        '<sta-alert-dialog><p>One</p></sta-alert-dialog><sta-alert-dialog><p>Two</p></sta-alert-dialog>';
       await new Promise((r) => setTimeout(r, 20));
     } finally {
       console.warn = warn;
     }
     await expect(messages.length).to.equal(1);
-    await expect(messages[0].startsWith('gs-alert-dialog:')).to.equal(true);
+    await expect(messages[0].startsWith('sta-alert-dialog:')).to.equal(true);
   });
 
   it('is a native dialog with role alertdialog, shown modally', async () => {
@@ -164,10 +164,10 @@ describe('gs-alert-dialog semantics', () => {
     await settle(el);
   });
 
-  it('leaves gs-dialog unchanged: no role and no description', async () => {
+  it('leaves sta-dialog unchanged: no role and no description', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = '<gs-dialog label="Settings"><p>Body</p></gs-dialog>';
-    const dialog = wrapper.querySelector('gs-dialog')!;
+    wrapper.innerHTML = '<sta-dialog label="Settings"><p>Body</p></sta-dialog>';
+    const dialog = wrapper.querySelector('sta-dialog')!;
     await dialog.updateComplete;
     const native = dialog.shadowRoot!.querySelector('dialog')!;
     await expect(
@@ -184,7 +184,7 @@ describe('gs-alert-dialog semantics', () => {
   });
 });
 
-describe('gs-alert-dialog axe', () => {
+describe('sta-alert-dialog axe', () => {
   it('passes open with a heading, with label, and without a close button', async () => {
     for (const attrs of ['', 'label="Discard notes?"', 'no-close-button']) {
       const { wrapper, el } = await openAlertDialog(attrs);
@@ -203,18 +203,18 @@ function focused(): string {
   return a.id || a.getAttribute('part') || a.localName;
 }
 
-function recordCloses(el: GsAlertDialog): string[] {
+function recordCloses(el: StaAlertDialog): string[] {
   const log: string[] = [];
-  for (const t of ['gs-before-close', 'gs-close']) {
+  for (const t of ['sta-before-close', 'sta-close']) {
     el.addEventListener(t, (e) => {
       const d = (e as CustomEvent<{ returnValue: string }>).detail;
-      log.push(`${t.replace('gs-', '')}:${d.returnValue}`);
+      log.push(`${t.replace('sta-', '')}:${d.returnValue}`);
     });
   }
   return log;
 }
 
-describe('gs-alert-dialog initial focus (decision D)', () => {
+describe('sta-alert-dialog initial focus (decision D)', () => {
   const cases: [string, string, string, string][] = [
     [
       'the first footer control, even with a link in the message',
@@ -251,7 +251,7 @@ describe('gs-alert-dialog initial focus (decision D)', () => {
   }
 });
 
-describe('gs-alert-dialog keyboard and focus rules', () => {
+describe('sta-alert-dialog keyboard and focus rules', () => {
   it('Tab and Shift+Tab never reach the page behind', async () => {
     const { el } = await openAlertDialog(
       '',
@@ -308,9 +308,9 @@ describe('gs-alert-dialog keyboard and focus rules', () => {
     await expect([String(form.el.open), form.el.returnValue].join()).to.equal('false,discard');
   });
 
-  it('requestClose(value) closes it; a canceled gs-before-close keeps it open', async () => {
+  it('requestClose(value) closes it; a canceled sta-before-close keeps it open', async () => {
     const { el } = await openAlertDialog();
-    el.addEventListener('gs-before-close', (e) => e.preventDefault(), { once: true });
+    el.addEventListener('sta-before-close', (e) => e.preventDefault(), { once: true });
     el.requestClose('discard');
     await settle(el);
     await expect(el.open).to.equal(true);
@@ -321,7 +321,7 @@ describe('gs-alert-dialog keyboard and focus rules', () => {
   });
 });
 
-describe("gs-alert-dialog styling (Dialog's styles and tokens, decision G)", () => {
+describe("sta-alert-dialog styling (Dialog's styles and tokens, decision G)", () => {
   before(async () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -332,8 +332,8 @@ describe("gs-alert-dialog styling (Dialog's styles and tokens, decision G)", () 
   });
 
   afterEach(async () => {
-    for (const d of document.querySelectorAll('gs-alert-dialog, gs-dialog')) {
-      (d as GsAlertDialog).hide();
+    for (const d of document.querySelectorAll('sta-alert-dialog, sta-dialog')) {
+      (d as StaAlertDialog).hide();
     }
     document.documentElement.removeAttribute('dir');
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
@@ -360,11 +360,11 @@ describe("gs-alert-dialog styling (Dialog's styles and tokens, decision G)", () 
     return (hi + 0.05) / (lo + 0.05);
   }
 
-  it('looks like gs-dialog: the same box, header, body, and footer styles', async () => {
+  it('looks like sta-dialog: the same box, header, body, and footer styles', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-dialog label="A"><p>Body.</p><button slot="footer">OK</button></gs-dialog>
-      <gs-alert-dialog label="B"><p>Body.</p><button slot="footer">OK</button></gs-alert-dialog>`;
-    const [dialog, alertDialog] = [...wrapper.children] as GsAlertDialog[];
+    wrapper.innerHTML = `<sta-dialog label="A"><p>Body.</p><button slot="footer">OK</button></sta-dialog>
+      <sta-alert-dialog label="B"><p>Body.</p><button slot="footer">OK</button></sta-alert-dialog>`;
+    const [dialog, alertDialog] = [...wrapper.children] as StaAlertDialog[];
     dialog.show();
     await settle(dialog);
     const props = [
@@ -383,9 +383,9 @@ describe("gs-alert-dialog styling (Dialog's styles and tokens, decision G)", () 
     await expect(b).to.deep.equal(a);
   });
 
-  it('a --gs-dialog-* token restyles it', async () => {
+  it('a --sta-dialog-* token restyles it', async () => {
     const { el } = await openAlertDialog(
-      'style="--gs-dialog-bg: rgb(250, 240, 230); --gs-dialog-radius: 0px"',
+      'style="--sta-dialog-bg: rgb(250, 240, 230); --sta-dialog-radius: 0px"',
     );
     await expect([box(el).backgroundColor, box(el).borderTopLeftRadius]).to.deep.equal([
       'rgb(250, 240, 230)',
@@ -395,7 +395,7 @@ describe("gs-alert-dialog styling (Dialog's styles and tokens, decision G)", () 
 
   it('text has 4.5:1 or more in light and dark', async () => {
     for (const theme of ['light', 'dark']) {
-      const { el } = await openAlertDialog(`data-gs-theme="${theme}"`);
+      const { el } = await openAlertDialog(`data-sta-theme="${theme}"`);
       await expect(contrast(box(el).color, box(el).backgroundColor) >= 4.5).to.equal(true);
       el.hide();
       await settle(el);
@@ -433,17 +433,17 @@ describe("gs-alert-dialog styling (Dialog's styles and tokens, decision G)", () 
 });
 
 describe('opened in the same task as it is inserted (found in Stage 6)', () => {
-  it('a footer Gesso button that has not rendered yet still takes initial focus', async () => {
+  it('a footer Staple button that has not rendered yet still takes initial focus', async () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div><button id="opener">Open</button></div>`,
     );
     wrapper.querySelector<HTMLButtonElement>('#opener')!.focus();
     wrapper.insertAdjacentHTML(
       'beforeend',
-      `<gs-alert-dialog no-close-button><h2 slot="heading">Discard notes?</h2><p>Gone.</p>
-        <gs-button slot="footer" id="mcancel">Cancel</gs-button></gs-alert-dialog>`,
+      `<sta-alert-dialog no-close-button><h2 slot="heading">Discard notes?</h2><p>Gone.</p>
+        <sta-button slot="footer" id="mcancel">Cancel</sta-button></sta-alert-dialog>`,
     );
-    const el = wrapper.lastElementChild as GsAlertDialog;
+    const el = wrapper.lastElementChild as StaAlertDialog;
     el.show();
     await settle(el);
     await new Promise((r) => requestAnimationFrame(r));
@@ -453,7 +453,7 @@ describe('opened in the same task as it is inserted (found in Stage 6)', () => {
     await settle(el);
   });
 
-  for (const tag of ['gs-alert-dialog', 'gs-dialog']) {
+  for (const tag of ['sta-alert-dialog', 'sta-dialog']) {
     it(`${tag}: focuses the footer control and is named by its heading`, async () => {
       const wrapper = await fixture<HTMLDivElement>(
         html`<div><button id="opener">Open</button></div>`,
@@ -464,7 +464,7 @@ describe('opened in the same task as it is inserted (found in Stage 6)', () => {
         `<${tag} no-close-button><h2 slot="heading">Discard notes?</h2><p>Gone for good.</p>
           <button slot="footer" id="cancel">Cancel</button></${tag}>`,
       );
-      const el = wrapper.lastElementChild as GsAlertDialog;
+      const el = wrapper.lastElementChild as StaAlertDialog;
       el.show(); // no await between inserting and opening
       await settle(el);
       await expect(focused()).to.equal('cancel');
@@ -475,11 +475,11 @@ describe('opened in the same task as it is inserted (found in Stage 6)', () => {
   }
 });
 
-describe('gs-alert-dialog properties, events, and edge cases', () => {
+describe('sta-alert-dialog properties, events, and edge cases', () => {
   it('toggle() and toggle(force) open and close silently; requestClose() while closed does nothing', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-alert-dialog label="T"><p>Msg.</p><button slot="footer">OK</button></gs-alert-dialog>`;
-    const el = wrapper.querySelector('gs-alert-dialog')!;
+    wrapper.innerHTML = `<sta-alert-dialog label="T"><p>Msg.</p><button slot="footer">OK</button></sta-alert-dialog>`;
+    const el = wrapper.querySelector('sta-alert-dialog')!;
     await el.updateComplete;
     const log = recordCloses(el);
     el.requestClose('x');
@@ -494,10 +494,10 @@ describe('gs-alert-dialog properties, events, and edge cases', () => {
 
   it('fires no open events; close events bubble and are composed', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-alert-dialog label="T"><p>Msg.</p><button slot="footer">OK</button></gs-alert-dialog>`;
-    const el = wrapper.querySelector('gs-alert-dialog')!;
+    wrapper.innerHTML = `<sta-alert-dialog label="T"><p>Msg.</p><button slot="footer">OK</button></sta-alert-dialog>`;
+    const el = wrapper.querySelector('sta-alert-dialog')!;
     const seen: string[] = [];
-    for (const t of ['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close']) {
+    for (const t of ['sta-before-open', 'sta-open', 'sta-before-close', 'sta-close']) {
       wrapper.addEventListener(t, (e) =>
         seen.push(`${t}:${String(e.bubbles && e.composed)}:${String(e.cancelable)}`),
       );
@@ -505,7 +505,7 @@ describe('gs-alert-dialog properties, events, and edge cases', () => {
     el.show();
     await settle(el);
     el.requestClose('ok');
-    await expect(seen.join(' ')).to.equal('gs-before-close:true:true gs-close:true:false');
+    await expect(seen.join(' ')).to.equal('sta-before-close:true:true sta-close:true:false');
   });
 
   it('the message changing while open keeps it described; a heading added later names it', async () => {
@@ -543,9 +543,9 @@ describe('gs-alert-dialog properties, events, and edge cases', () => {
     const host = await fixture<HTMLDivElement>(html`<div></div>`);
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `<button id="inner-opener">Delete</button>
-      <gs-alert-dialog label="Delete?"><p>Gone.</p>
-        <button slot="footer" id="inner-cancel">Cancel</button></gs-alert-dialog>`;
-    const el = root.querySelector('gs-alert-dialog')!;
+      <sta-alert-dialog label="Delete?"><p>Gone.</p>
+        <button slot="footer" id="inner-cancel">Cancel</button></sta-alert-dialog>`;
+    const el = root.querySelector('sta-alert-dialog')!;
     await el.updateComplete;
     root.querySelector<HTMLButtonElement>('#inner-opener')!.focus();
     el.show();
@@ -558,10 +558,10 @@ describe('gs-alert-dialog properties, events, and edge cases', () => {
 
   it('stacked on a dialog: Escape closes only the alert dialog, and focus returns inside the dialog', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-dialog label="Edit"><p><button id="delete">Delete…</button></p></gs-dialog>
-      <gs-alert-dialog label="Delete?"><p>Gone.</p><button slot="footer" id="sure">Cancel</button></gs-alert-dialog>`;
-    const dialog = wrapper.querySelector('gs-dialog') as unknown as GsAlertDialog;
-    const alertDialog = wrapper.querySelector('gs-alert-dialog')!;
+    wrapper.innerHTML = `<sta-dialog label="Edit"><p><button id="delete">Delete…</button></p></sta-dialog>
+      <sta-alert-dialog label="Delete?"><p>Gone.</p><button slot="footer" id="sure">Cancel</button></sta-alert-dialog>`;
+    const dialog = wrapper.querySelector('sta-dialog') as unknown as StaAlertDialog;
+    const alertDialog = wrapper.querySelector('sta-alert-dialog')!;
     dialog.show();
     await settle(dialog);
     alertDialog.show();
@@ -577,11 +577,11 @@ describe('gs-alert-dialog properties, events, and edge cases', () => {
   });
 });
 
-describe('gs-alert-dialog axe, more variants', () => {
+describe('sta-alert-dialog axe, more variants', () => {
   it('passes in the dark theme, right to left, with a form, and with a long message', async () => {
     const long = Array.from({ length: 40 }, (_, i) => `Line ${i}.`).join(' ');
     for (const [attrs, content] of [
-      ['data-gs-theme="dark"', CONFIRM],
+      ['data-sta-theme="dark"', CONFIRM],
       [
         'dir="rtl" lang="ar"',
         '<h2 slot="heading">حذف؟</h2><p>لا يمكن التراجع.</p><button slot="footer">إلغاء</button>',

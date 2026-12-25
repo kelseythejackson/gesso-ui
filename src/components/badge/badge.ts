@@ -10,16 +10,16 @@ import { styles } from './badge.styles.js';
 export const BADGE_VARIANTS = ['info', 'success', 'warning', 'danger'] as const;
 
 /** `info`, `success`, `warning`, or `danger`; `undefined` (no attribute) is neutral. */
-export type GsBadgeVariant = (typeof BADGE_VARIANTS)[number];
+export type StaBadgeVariant = (typeof BADGE_VARIANTS)[number];
 
 /** The attention motions (badge.spec.md, decision K). */
 export const BADGE_ATTENTIONS = ['pulse', 'bounce'] as const;
 
 /** `pulse` or `bounce`; `undefined` (no attribute) is no motion. */
-export type GsBadgeAttention = (typeof BADGE_ATTENTIONS)[number];
+export type StaBadgeAttention = (typeof BADGE_ATTENTIONS)[number];
 
 /** Overrides the `badgeOverflow` term for one badge: the shown text above `max`, given it formatted. */
-export type GsBadgeOverflowFormatter = (max: string) => string;
+export type StaBadgeOverflowFormatter = (max: string) => string;
 
 /** The default `max`. */
 const DEFAULT_MAX = 99;
@@ -38,7 +38,7 @@ function optionalEnum<T extends string>(
     fromAttribute(value: string | null): T | undefined {
       if (value === null) return undefined;
       if ((values as readonly string[]).includes(value)) return value as T;
-      warnUnknownVariant('gs-badge', value, values, fallback, attribute);
+      warnUnknownVariant('sta-badge', value, values, fallback, attribute);
       return undefined;
     },
     toAttribute(value: T | undefined): string | null {
@@ -91,26 +91,26 @@ const READ = 'read';
  * @csspart base - The badge: fill, edge, radius, and text.
  * @csspart ring - The attention ring, present only with `attention`.
  *
- * @cssprop --gs-badge-bg - Fill. Falls back to `--gs-color-surface-hover`, the variant's `--gs-color-<tone>-bg`, or with `solid` or `dot` the tone's solid fill (info: `--gs-color-info-border`); `Canvas` in forced colors (a dot: `CanvasText`).
- * @cssprop --gs-badge-fg - Text. Falls back to `--gs-color-text`, the variant's `--gs-color-<tone>-fg`, or with `solid` the tone's solid text (info: `--gs-color-text-inverse`); `CanvasText` in forced colors.
- * @cssprop --gs-badge-border-color - Edge. Falls back to `transparent`; `CanvasText` in forced colors.
- * @cssprop --gs-badge-border-width - Edge width. Falls back to `--gs-border-width`.
- * @cssprop --gs-badge-radius - Corners. Falls back to half the one-line height: a pill on one line, rounded corners when the text wraps.
- * @cssprop --gs-badge-padding-inline - Inline padding. Falls back to `--gs-space-1`.
- * @cssprop --gs-badge-gap - Space between an icon and the text. Falls back to `--gs-space-1`.
- * @cssprop --gs-badge-font-size - Text size. Falls back to `--gs-type-label-sm-font-size`.
- * @cssprop --gs-badge-line-height - Text line height. Falls back to `--gs-type-label-sm-line-height`.
- * @cssprop --gs-badge-font-weight - Text weight. Falls back to `--gs-type-label-sm-font-weight`.
- * @cssprop --gs-badge-letter-spacing - Text letter spacing. Falls back to `--gs-type-label-sm-letter-spacing`.
- * @cssprop --gs-badge-dot-size - The dot's diameter. Falls back to `--gs-space-2`.
- * @cssprop --gs-badge-pulse-color - The attention ring. Falls back to the variant's `--gs-color-<tone>-border`, else `--gs-color-border`; `CanvasText` in forced colors.
- * @cssprop --gs-badge-ring-offset - Gap between the badge and the attention ring. Falls back to `--gs-focus-ring-offset`.
- * @cssprop --gs-badge-bounce-distance - How far `attention="bounce"` lifts the badge. Falls back to `--gs-space-1`.
- * @cssprop --gs-badge-corner-outline-color - The outline around a `corner` badge. Falls back to `--gs-color-surface`; `Canvas` in forced colors.
- * @cssprop --gs-badge-corner-outline-width - Its width. Falls back to twice `--gs-border-width`.
+ * @cssprop --sta-badge-bg - Fill. Falls back to `--sta-color-surface-hover`, the variant's `--sta-color-<tone>-bg`, or with `solid` or `dot` the tone's solid fill (info: `--sta-color-info-border`); `Canvas` in forced colors (a dot: `CanvasText`).
+ * @cssprop --sta-badge-fg - Text. Falls back to `--sta-color-text`, the variant's `--sta-color-<tone>-fg`, or with `solid` the tone's solid text (info: `--sta-color-text-inverse`); `CanvasText` in forced colors.
+ * @cssprop --sta-badge-border-color - Edge. Falls back to `transparent`; `CanvasText` in forced colors.
+ * @cssprop --sta-badge-border-width - Edge width. Falls back to `--sta-border-width`.
+ * @cssprop --sta-badge-radius - Corners. Falls back to half the one-line height: a pill on one line, rounded corners when the text wraps.
+ * @cssprop --sta-badge-padding-inline - Inline padding. Falls back to `--sta-space-1`.
+ * @cssprop --sta-badge-gap - Space between an icon and the text. Falls back to `--sta-space-1`.
+ * @cssprop --sta-badge-font-size - Text size. Falls back to `--sta-type-label-sm-font-size`.
+ * @cssprop --sta-badge-line-height - Text line height. Falls back to `--sta-type-label-sm-line-height`.
+ * @cssprop --sta-badge-font-weight - Text weight. Falls back to `--sta-type-label-sm-font-weight`.
+ * @cssprop --sta-badge-letter-spacing - Text letter spacing. Falls back to `--sta-type-label-sm-letter-spacing`.
+ * @cssprop --sta-badge-dot-size - The dot's diameter. Falls back to `--sta-space-2`.
+ * @cssprop --sta-badge-pulse-color - The attention ring. Falls back to the variant's `--sta-color-<tone>-border`, else `--sta-color-border`; `CanvasText` in forced colors.
+ * @cssprop --sta-badge-ring-offset - Gap between the badge and the attention ring. Falls back to `--sta-focus-ring-offset`.
+ * @cssprop --sta-badge-bounce-distance - How far `attention="bounce"` lifts the badge. Falls back to `--sta-space-1`.
+ * @cssprop --sta-badge-corner-outline-color - The outline around a `corner` badge. Falls back to `--sta-color-surface`; `Canvas` in forced colors.
+ * @cssprop --sta-badge-corner-outline-width - Its width. Falls back to twice `--sta-border-width`.
  */
-@customElement('gs-badge')
-export class GsBadge extends LitElement {
+@customElement('sta-badge')
+export class StaBadge extends LitElement {
   static override styles = styles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -130,7 +130,7 @@ export class GsBadge extends LitElement {
 
   /** Tone, appearance only: `info`, `success`, `warning`, `danger`, or `undefined` (neutral). */
   @property({ reflect: true, converter: optionalEnum(BADGE_VARIANTS, 'variant', 'neutral') })
-  variant: GsBadgeVariant | undefined;
+  variant: StaBadgeVariant | undefined;
 
   /** The tone's solid fill instead of its soft tint. */
   @property({ type: Boolean, reflect: true }) solid = false;
@@ -143,7 +143,7 @@ export class GsBadge extends LitElement {
 
   /** `pulse` or `bounce`: three runs, then still. `undefined` is no motion. */
   @property({ reflect: true, converter: optionalEnum(BADGE_ATTENTIONS, 'attention', 'none') })
-  attention: GsBadgeAttention | undefined;
+  attention: StaBadgeAttention | undefined;
 
   /** A number shown in place of the slotted text. `undefined` until set. */
   @property({ converter: countAttribute }) count: number | undefined;
@@ -161,7 +161,7 @@ export class GsBadge extends LitElement {
    * Overrides the `badgeOverflow` term for this badge (English: `${max}+`, "99+"). Given `max`,
    * formatted for the page's language. `undefined` until set.
    */
-  @property({ attribute: false }) overflowFormatter: GsBadgeOverflowFormatter | undefined;
+  @property({ attribute: false }) overflowFormatter: StaBadgeOverflowFormatter | undefined;
 
   /** Runs the current `attention` again from the start. Does nothing without `attention`. */
   replayAttention(): void {
@@ -235,7 +235,7 @@ export class GsBadge extends LitElement {
     ) {
       warned.textless = true;
       console.warn(
-        '<gs-badge>: a dot has no text. Give it a label or slotted text, so its meaning is not color alone (WCAG 1.4.1).',
+        '<sta-badge>: a dot has no text. Give it a label or slotted text, so its meaning is not color alone (WCAG 1.4.1).',
       );
     }
   }
@@ -295,6 +295,6 @@ export class GsBadge extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-badge': GsBadge;
+    'sta-badge': StaBadge;
   }
 }

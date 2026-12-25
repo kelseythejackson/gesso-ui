@@ -8,13 +8,13 @@ import { css } from 'lit';
  * danger color with its icon on the first line.
  *
  * Each component sets the private properties from its own tokens, after this sheet:
- * `--_gs-field-hint-fg` (`--gs-<name>-hint-fg` → `--gs-color-text-subtle`) and
- * `--_gs-field-error-fg` (`--gs-<name>-error-fg` → `--gs-color-danger-icon`); in forced colors
+ * `--_sta-field-hint-fg` (`--sta-<name>-hint-fg` → `--sta-color-text-subtle`) and
+ * `--_sta-field-error-fg` (`--sta-<name>-error-fg` → `--sta-color-danger-icon`); in forced colors
  * it sets those public tokens to `CanvasText`.
  */
 export const fieldMessageStyles = css`
   :host {
-    --_gs-field-icon-size: var(--gs-control-size);
+    --_sta-field-icon-size: var(--sta-control-size);
   }
 
   [part='hint'][hidden],
@@ -23,26 +23,26 @@ export const fieldMessageStyles = css`
   }
 
   [part='hint'] {
-    color: var(--_gs-field-hint-fg);
+    color: var(--_sta-field-hint-fg);
   }
 
   [part='error'] {
     display: flex;
     align-items: start;
-    gap: var(--gs-space-1);
-    color: var(--_gs-field-error-fg);
+    gap: var(--sta-space-1);
+    color: var(--_sta-field-error-fg);
   }
 
   /* The icon sits on the first line of the message. */
   [part='error-icon'] {
     display: inline-flex;
     flex: none;
-    margin-block-start: calc((1lh - var(--_gs-field-icon-size)) / 2);
+    margin-block-start: calc((1lh - var(--_sta-field-icon-size)) / 2);
   }
 
   [part='error-icon'] svg {
     display: block;
-    inline-size: var(--_gs-field-icon-size);
-    block-size: var(--_gs-field-icon-size);
+    inline-size: var(--_sta-field-icon-size);
+    block-size: var(--_sta-field-icon-size);
   }
 `;

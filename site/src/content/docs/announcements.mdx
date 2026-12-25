@@ -3,13 +3,13 @@ title: Screen reader announcements
 description: Tell screen reader users about a change they can't see from where they are, without moving focus.
 ---
 
-`gesso-ui/announce` has screen readers speak a short message, such as "20 results" after a filter
+`staple-ui/announce` has screen readers speak a short message, such as "20 results" after a filter
 or "Saved" after an autosave, without moving focus and without anything appearing on screen. It
 is for changes a sighted person notices at a glance but a screen reader user would miss, because
 the change happened away from where their focus is (WCAG 4.1.3, Status Messages).
 
 ```js
-import { announce } from 'gesso-ui'; // or 'gesso-ui/announce'
+import { announce } from 'staple-ui'; // or 'staple-ui/announce'
 
 announce('20 results');
 ```
@@ -31,7 +31,7 @@ region when its text changes, so:
 - **The message doesn't stay.** It's removed after 7 seconds, so someone browsing the page later
   doesn't come across old messages.
 - **It works with dialogs open.** While a modal dialog is open, everything outside it is hidden
-  from screen readers, so the regions move into the dialog until it closes. Gesso's dialogs and
+  from screen readers, so the regions move into the dialog until it closes. Staple's dialogs and
   native `<dialog>` elements opened with `showModal()` both work.
 
 Nothing is drawn and nothing takes focus, whatever the page's CSS does.
@@ -84,7 +84,7 @@ Empties both regions and cancels a message that hasn't been read yet. Call it wh
 longer applies, such as when a single-page app moves to another view.
 
 ```js
-import { clearAnnouncements } from 'gesso-ui';
+import { clearAnnouncements } from 'staple-ui';
 
 // When your app shows another view:
 clearAnnouncements();
@@ -96,7 +96,7 @@ Numbers, dates, and lists in a message should be written in the message's langua
 [formatting functions](/formatting/) with the same language:
 
 ```js
-import { announce, formatNumber } from 'gesso-ui';
+import { announce, formatNumber } from 'staple-ui';
 
 const section = document.querySelector('#results');
 announce(`${formatNumber(1234, undefined, section)} results`, { lang: section });
@@ -125,4 +125,4 @@ announce(`${formatNumber(1234, undefined, section)} results`, { lang: section })
 | Set `lang` for a message in another language         | Announce French text on an English page without `lang`      |
 | Show the same information on screen                  | Make an announcement the only way to learn something        |
 
-In TypeScript, `GsAnnounceOptions` types the options.
+In TypeScript, `StaAnnounceOptions` types the options.

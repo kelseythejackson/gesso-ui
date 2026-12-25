@@ -1,4 +1,4 @@
-# Release for Gesso (docs/releasing.md): Changesets (docs/decisions.md decision 5) on GitHub
+# Release for Staple (docs/releasing.md): Changesets (docs/decisions.md decision 5) on GitHub
 # Actions (decision 8b), on every push to main.
 #
 # 1. ci: the whole CI workflow (ci.yml) on this commit. Nothing below runs unless it passes.
@@ -12,7 +12,7 @@
 #    environment, so the repository can require an approval first.
 #
 # npm authenticates with trusted publishing (OIDC): no npm token is stored once the package
-# exists. npm's trusted publisher for gesso-ui names this file, release.yml, and the `release`
+# exists. npm's trusted publisher for staple-ui names this file, release.yml, and the `release`
 # environment. The first publish uses an NPM_TOKEN secret instead (docs/releasing.md, "First
 # release").
 #
@@ -44,7 +44,7 @@ jobs:
     name: Select mode
     needs: ci
     # Forks run CI on their own main; only this repository releases.
-    if: github.repository == 'kelseythejackson/gesso-ui'
+    if: github.repository == 'kelseythejackson/staple-ui'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -118,7 +118,7 @@ jobs:
     # Required reviewers on this environment, if set in the repository, approve each publish.
     environment:
       name: release
-      url: https://www.npmjs.com/package/gesso-ui
+      url: https://www.npmjs.com/package/staple-ui
     permissions:
       contents: write # tags and the GitHub release
       id-token: write # trusted publishing and provenance

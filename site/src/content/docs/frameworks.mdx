@@ -1,9 +1,9 @@
 ---
 title: Use with a framework
-description: Use Gesso's elements in React, Preact, Solid, Vue, Svelte, and Angular, with typed attributes and events, and set up your editor.
+description: Use Staple's elements in React, Preact, Solid, Vue, Svelte, and Angular, with typed attributes and events, and set up your editor.
 ---
 
-Gesso's elements are standard custom elements, so they work in any framework without a wrapper.
+Staple's elements are standard custom elements, so they work in any framework without a wrapper.
 This page covers each framework's syntax for properties and events, and the optional TypeScript
 types that check them in your templates. Types are opt-in, one framework at a time, so your project
 only loads the one it uses.
@@ -12,27 +12,27 @@ only loads the one it uses.
 
 ```tsx
 // Once, anywhere in your project (a .d.ts file or your entry point):
-import type {} from 'gesso-ui/react';
-import 'gesso-ui/select';
+import type {} from 'staple-ui/react';
+import 'staple-ui/select';
 
-<gs-select
+<sta-select
   label="Size"
   required
-  ongs-open={(event) => console.log(event.detail.open)}
+  onsta-open={(event) => console.log(event.detail.open)}
   onchange={(event) => console.log((event.target as HTMLElement).id)}
 >
-  <gs-option value="s">Small</gs-option>
-</gs-select>;
+  <sta-option value="s">Small</sta-option>
+</sta-select>;
 ```
 
 - **Properties and attributes:** React 19 sets a prop as a property when the element has one
   (`required`, `hideLabel`, `value={5}`), and as an attribute otherwise. Kebab-case attributes
   (`hide-label`, `new-tab-label`) also work.
-- **Events:** `on` followed by the event's name exactly as written: `ongs-open`,
-  `ongs-select`. React 19 adds a listener for that name. For the native-shaped `input` and
-  `change` events Gesso's form controls send, React's own `onInput` and `onChange` work, as on a
+- **Events:** `on` followed by the event's name exactly as written: `onsta-open`,
+  `onsta-select`. React 19 adds a listener for that name. For the native-shaped `input` and
+  `change` events Staple's form controls send, React's own `onInput` and `onChange` work, as on a
   native field, and so do the lower-case `oninput` and `onchange`, which add a listener directly.
-- **Types** check every attribute's value and every event's `detail`; `<gs-tree
+- **Types** check every attribute's value and every event's `detail`; `<sta-tree
 selection="several">` and `event.detail.nope` are errors.
 - **React 18** sets every prop as an attribute and can't listen for custom events from JSX. Give
   the element a `ref`, then set its properties and add its listeners in an effect, or wrap the
@@ -41,11 +41,11 @@ selection="several">` and `event.detail.nope` are errors.
 ## Preact
 
 ```tsx
-import type {} from 'gesso-ui/preact';
+import type {} from 'staple-ui/preact';
 
-<gs-tree selection="single" ongs-select={(event) => event.detail.item}>
+<sta-tree selection="single" onsta-select={(event) => event.detail.item}>
   …
-</gs-tree>;
+</sta-tree>;
 ```
 
 Preact sets properties where the element has them, and `on` + the event's name adds a listener,
@@ -54,46 +54,46 @@ as in React 19.
 ## Solid 2
 
 ```tsx
-import type {} from 'gesso-ui/solid';
+import type {} from 'staple-ui/solid';
 
-<gs-select label="Size" required hide-label onGs-open={(event) => event.detail.open}>
-  <gs-option value="s">Small</gs-option>
-</gs-select>;
+<sta-select label="Size" required hide-label onSta-open={(event) => event.detail.open}>
+  <sta-option value="s">Small</sta-option>
+</sta-select>;
 ```
 
 - **Attributes and properties:** Solid 2 sets plain props as attributes, as written (`hide-label`,
   `selection="single"`). Set a property with `prop:` (`prop:value={5}`), for values an attribute
   can't hold.
-- **Events:** `on` + the event's name with its first letter upper-case: `onGs-open` listens for
-  `gs-open` (Solid lower-cases the rest). For `input` and `change`, use Solid's own `onInput`
+- **Events:** `on` + the event's name with its first letter upper-case: `onSta-open` listens for
+  `sta-open` (Solid lower-cases the rest). For `input` and `change`, use Solid's own `onInput`
   and `onChange`.
 - The types need `@solidjs/web` (Solid 2's JSX), with `"jsxImportSource": "@solidjs/web"`.
 
 ## Vue 3
 
 ```ts
-// vite.config.ts: tell Vue the gs- tags are custom elements.
-vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('gs-') } } });
+// vite.config.ts: tell Vue the sta- tags are custom elements.
+vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('sta-') } } });
 ```
 
 ```ts
 // env.d.ts
-import type {} from 'gesso-ui/vue';
+import type {} from 'staple-ui/vue';
 ```
 
 ```vue
-<gs-select label="Size" :required="true" @gs-open="(event) => event.detail.open">
-  <gs-option value="s">Small</gs-option>
-</gs-select>
+<sta-select label="Size" :required="true" @sta-open="(event) => event.detail.open">
+  <sta-option value="s">Small</sta-option>
+</sta-select>
 ```
 
-- **Events:** `@` + the event's name (`@gs-open`); Vue listens for it as written.
+- **Events:** `@` + the event's name (`@sta-open`); Vue listens for it as written.
 - **Properties:** Vue sets a binding as a property when its name, as written, is one of the
   element's properties, so write properties in camelCase: `:hideLabel="true"`,
   `:valueFormatter="format"`. A kebab-case binding (`:hide-label`) is set as an attribute instead,
   and `false` becomes `hide-label="false"`, which still counts as set. In an in-DOM template, where
   the browser lower-cases attribute names, add `.camel`: `:value-formatter.camel="format"`.
-- **`v-model`:** Vue's `v-model` targets native inputs; on a Gesso form control, bind `:value`
+- **`v-model`:** Vue's `v-model` targets native inputs; on a Staple form control, bind `:value`
   and listen to `@input` instead.
 - **Types** need `vue-tsc` (or Volar in your editor); they check attribute values and event
   details in templates.
@@ -102,13 +102,13 @@ import type {} from 'gesso-ui/vue';
 
 ```svelte
 <script lang="ts">
-  import type {} from 'gesso-ui/svelte'; // or once in a .d.ts file
+  import type {} from 'staple-ui/svelte'; // or once in a .d.ts file
   let open = $state(false);
 </script>
 
-<gs-select label="Size" required ongs-open={(event) => (open = event.detail.open)}>
-  <gs-option value="s">Small</gs-option>
-</gs-select>
+<sta-select label="Size" required onsta-open={(event) => (open = event.detail.open)}>
+  <sta-option value="s">Small</sta-option>
+</sta-select>
 ```
 
 `on` + the event's name adds a listener, and Svelte sets properties where the element has them.
@@ -118,13 +118,13 @@ import type {} from 'gesso-ui/vue';
 ## Angular
 
 Angular doesn't type-check custom elements in templates, so there are no types to import. Add the
-schema to the component or module that uses Gesso, then bind as usual:
+schema to the component or module that uses Staple, then bind as usual:
 
 ```ts
 @Component({
   selector: 'app-root',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `<gs-select label="Size" [required]="true" (gs-open)="onOpen($event)">…</gs-select>`,
+  template: `<sta-select label="Size" [required]="true" (sta-open)="onOpen($event)">…</sta-select>`,
 })
 export class AppComponent {
   onOpen(event: Event) {
@@ -133,52 +133,52 @@ export class AppComponent {
 }
 ```
 
-Property bindings (`[required]`) set properties; `(gs-open)` listens for the event.
+Property bindings (`[required]`) set properties; `(sta-open)` listens for the event.
 
 ## Server rendering
 
-Gesso's elements render in the browser. A framework that renders pages on the server (Next.js,
+Staple's elements render in the browser. A framework that renders pages on the server (Next.js,
 Nuxt, SvelteKit, Remix, Astro) sends them as plain tags with your content inside, such as
-`<gs-button>Save</gs-button>`, and they start working once Gesso's code runs in the browser.
+`<sta-button>Save</sta-button>`, and they start working once Staple's code runs in the browser.
 
-- **Importing Gesso on the server is safe in Node.** Every entry point imports without a DOM, so
-  components that import Gesso can render on the server.
+- **Importing Staple on the server is safe in Node.** Every entry point imports without a DOM, so
+  components that import Staple can render on the server.
 - **Edge runtimes can't import it.** In Cloudflare Workers or Vercel's Edge runtime, importing
-  Gesso fails (`HTMLElement is not defined`), as it does for any Lit-based library. Render pages
-  that use Gesso in the Node.js runtime, or import Gesso only in the browser, for example from an
-  effect: `useEffect(() => { import('gesso-ui/button'); }, [])`.
+  Staple fails (`HTMLElement is not defined`), as it does for any Lit-based library. Render pages
+  that use Staple in the Node.js runtime, or import Staple only in the browser, for example from an
+  effect: `useEffect(() => { import('staple-ui/button'); }, [])`.
 - **The shadow DOM isn't rendered on the server.** Don't use a Lit server-rendering integration
-  (`@lit-labs/ssr`, `@lit-labs/nextjs`, or Astro's Lit integration) for Gesso's elements: they
-  aren't built for it, and most fail there. Until Gesso loads, an element shows only its own
-  content; to keep that from flashing, wrap those parts of the page in the `gs-defined` utility
+  (`@lit-labs/ssr`, `@lit-labs/nextjs`, or Astro's Lit integration) for Staple's elements: they
+  aren't built for it, and most fail there. Until Staple loads, an element shows only its own
+  content; to keep that from flashing, wrap those parts of the page in the `sta-defined` utility
   class, which hides undefined elements and keeps their space.
 - **React warns about some attributes after hydration.** In development, React reports that
   attributes such as `tabindex` don't match what it rendered: some elements set them on
   themselves when they start (the arrow keys move between items by moving `tabindex`, and Tabs
   marks the selected tab with `selected`). The difference is expected and nothing breaks; add
-  `suppressHydrationWarning` to that element to quiet the warning, such as each `<gs-tab>` and
-  `<gs-tab-panel>`.
-- **Write a link's hint yourself on server-rendered pages.** `<gs-link>` adds text such as
+  `suppressHydrationWarning` to that element to quiet the warning, such as each `<sta-tab>` and
+  `<sta-tab-panel>`.
+- **Write a link's hint yourself on server-rendered pages.** `<sta-link>` adds text such as
   "(opens in a new tab)" inside your `<a>` when it starts, and React treats the changed text as a
   mismatch: it replaces the server's HTML with a client render. Write the hint in your markup
-  instead, marked `data-gs-link-hint`, and Link adds none of its own
+  instead, marked `data-sta-link-hint`, and Link adds none of its own
   ([Link, "Server-rendered pages"](/components/link/#server-rendered-pages)).
 
 ## Your editor
 
-- **VS Code:** add Gesso's HTML and CSS data to `.vscode/settings.json` for completion and
-  descriptions of every element, attribute, value, `--gs-*` token, and part:
+- **VS Code:** add Staple's HTML and CSS data to `.vscode/settings.json` for completion and
+  descriptions of every element, attribute, value, `--sta-*` token, and part:
 
   ```json
   {
-    "html.customData": ["./node_modules/gesso-ui/dist/vscode.html-custom-data.json"],
-    "css.customData": ["./node_modules/gesso-ui/dist/vscode.css-custom-data.json"]
+    "html.customData": ["./node_modules/staple-ui/dist/vscode.html-custom-data.json"],
+    "css.customData": ["./node_modules/staple-ui/dist/vscode.css-custom-data.json"]
   }
   ```
 
-- **WebStorm and other JetBrains editors:** nothing to set up. Gesso's `package.json` points to
+- **WebStorm and other JetBrains editors:** nothing to set up. Staple's `package.json` points to
   `dist/web-types.json`, which the editor reads.
 
-The types and editor data are generated from Gesso's
+The types and editor data are generated from Staple's
 [Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest)
 (`custom-elements.json`), which other tools can read too.

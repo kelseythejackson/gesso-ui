@@ -21,7 +21,7 @@ tracked in `docs/backlog.md`.
 | Planned                 | —                                                                                                                              | Date Picker (#47), Data Grid (#48)                                                    |
 | Dropped                 | Landmarks (a guide replaces it)                                                                                                | —                                                                                     |
 
-Plus CSS utility classes (`src/utilities/`), the locale registry (`gesso-ui/localize`), framework
+Plus CSS utility classes (`src/utilities/`), the locale registry (`staple-ui/localize`), framework
 typings (React, Preact, Solid, Vue, Svelte), and no-build CDN files.
 
 Status: almost every component is waiting on **Stage 9** (manual browser and screen reader pass)
@@ -29,11 +29,11 @@ and **Stage 10** review (`docs/backlog.md`, Status). By CLAUDE.md section 8, non
 
 ### Conventions that hold well
 
-- **Naming.** `gs-<name>`, sub-elements `gs-<parent>-<child>`, with each exception
-  (`gs-option`, `gs-option-group`, `gs-menu`, `gs-menu-item`, `gs-tree`)
-  recorded with its reason. Tokens `--gs-<component>-<property>`; utilities `gs-*`.
+- **Naming.** `sta-<name>`, sub-elements `sta-<parent>-<child>`, with each exception
+  (`sta-option`, `sta-option-group`, `sta-menu`, `sta-menu-item`, `sta-tree`)
+  recorded with its reason. Tokens `--sta-<component>-<property>`; utilities `sta-*`.
 - **Open contract.** Nine components share `open` / `show()` / `hide()` / `toggle()` and the
-  `gs-before-open` / `gs-open` / `gs-before-close` / `gs-close` events from
+  `sta-before-open` / `sta-open` / `sta-before-close` / `sta-close` events from
   `open-contract.ts`; the two exceptions are documented.
 - **Form controls.** Thirteen form-associated hosts with native-shaped `input` / `change`;
   `name`, `required`, `disabled`, and `hide-label` are uniform across them.
@@ -49,8 +49,8 @@ and **Stage 10** review (`docs/backlog.md`, Status). By CLAUDE.md section 8, non
 | --- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | G1  | `hint` and `error` are missing on some labeled controls | `hint`: Select, Listbox, Checkbox, Switch. `error`: those four plus Slider and Multi-Thumb Slider. Present on Input, Textarea, Spinbutton, Combobox, Radio Group, File Upload      | Field parity amendment (item F3)                                                                                                                                                                                         |
 | G2  | `readonly` only on the text fields                      | Input, Textarea, Spinbutton, Combobox. Not on Select, Listbox, Slider, Radio Group (native `<select>` has none either; ARIA allows `aria-readonly` on listbox, radiogroup, slider) | Decide per control in F3; document where it is deliberately absent                                                                                                                                                       |
-| G3  | Cancelable selection is uneven                          | `gs-before-select` on Tabs and Pagination only; `gs-select` without a "before" on Menu Button, Select, Combobox, Carousel, Tree view, Treegrid, Command Palette                    | Record a rule in section 6: a "before" event where the selection changes visible state the user can't take back in one step (Tabs, Pagination, Carousel), none for value controls whose `input` / `change` already serve |
-| G4  | `gs-select` has seven detail shapes                     | Typing friction (`HTMLElementEventMap` takes one entry; section 5)                                                                                                                 | New value controls (Calendar, Time Picker) use native `input` / `change`, not `gs-select`                                                                                                                                |
+| G3  | Cancelable selection is uneven                          | `sta-before-select` on Tabs and Pagination only; `sta-select` without a "before" on Menu Button, Select, Combobox, Carousel, Tree view, Treegrid, Command Palette                  | Record a rule in section 6: a "before" event where the selection changes visible state the user can't take back in one step (Tabs, Pagination, Carousel), none for value controls whose `input` / `change` already serve |
+| G4  | `sta-select` has seven detail shapes                    | Typing friction (`HTMLElementEventMap` takes one entry; section 5)                                                                                                                 | New value controls (Calendar, Time Picker) use native `input` / `change`, not `sta-select`                                                                                                                               |
 | G5  | `placement` vocabularies differ                         | Tooltip / Popover: side only (`top`, `bottom`, `start`, `end`); Drawer: edge; Toast region: compound `top-start` ... `bottom-end`                                                  | Acceptable per component, but add an alignment axis to Popover as `align` (not compound values) if one is needed, matching the one-attribute-per-axis rule                                                               |
 | G6  | `Intl` formatting is duplicated                         | `new Intl.NumberFormat(...)` written separately in Pagination, Badge, and File Upload, uncached                                                                                    | Shared format module (item F1)                                                                                                                                                                                           |
 | G7  | Status announcements are hand-rolled per component      | Copy Button, Textarea, Combobox, Tag Group, Toast each own a live region; authors have none to use                                                                                 | Public announcer (item F2)                                                                                                                                                                                               |
@@ -59,20 +59,20 @@ and **Stage 10** review (`docs/backlog.md`, Status). By CLAUDE.md section 8, non
 
 ## 2. What the requested categories already cover
 
-| Category                     | Requested                                          | Already in Gesso, or why not a component                                                                                                                                                                                       |
-| ---------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Layout and navigation        | Tabs, accordion, modal / dialog, popover, dropdown | All built: Tabs, Accordion, Dialog, Alert Dialog, Drawer, Popover; "dropdown" is Menu Button (actions), Select (a value), or Popover (content)                                                                                 |
-| Feedback                     | Toast                                              | Built (Toast)                                                                                                                                                                                                                  |
-| Feedback                     | Loading                                            | Progress (bar and spinner) built; **skeleton** proposed as a utility class (U1)                                                                                                                                                |
-| Feedback                     | Empty states                                       | **Not a component.** `design-system-guide.md` 3.4 rules it a pattern ("Arrangement only"); add a docs recipe on Card                                                                                                           |
-| Feedback                     | Error boundaries                                   | **Not applicable.** A framework render concept: a custom element can't catch its children's exceptions. Gesso's equivalent is that every component shows fallback content before it upgrades; document that in the no-JS guide |
-| Data display                 | Pagination, sortable table                         | Built (Pagination, Table)                                                                                                                                                                                                      |
-| Data display                 | Virtualized list                                   | **Internal controller, not an element** (F4): no APG pattern, and a public virtual list breaks find-in-page and screen reader counts unless the owning widget sets `aria-setsize` / `aria-posinset`                            |
-| Form utilities               | Validation wrapper                                 | **Conflicts with `design-system-guide.md` 3.5**: a wrapper that renders controls in its shadow root takes them out of the page's form. Replaced by F3 (field parity) and Error Summary (C4)                                    |
-| Form utilities               | Input masking                                      | **Not as a generic mask**: masks read badly in screen readers (placeholder characters, jumping caret). Proposed instead: formatted numeric entry (A1)                                                                          |
-| Accessibility infrastructure | Focus trap                                         | **Not needed.** Dialog, Alert Dialog, Drawer, and Command Palette use native `showModal()` inertness; a script trap would be a regression, and non-modal panels (Popover) must not trap                                        |
-| Accessibility infrastructure | Keyboard navigation helper                         | Exists internally (`roving-tabindex.ts`, `type-ahead.ts`, `toolbar-item.ts`). **Exporting it conflicts with CLAUDE.md section 2** ("internal/ ... not exported"); deferred until an outside consumer needs it (P1)             |
-| Accessibility infrastructure | Live region announcer                              | Exists internally (`live-reveal.ts`); proposed public (F2)                                                                                                                                                                     |
+| Category                     | Requested                                          | Already in Staple, or why not a component                                                                                                                                                                                       |
+| ---------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Layout and navigation        | Tabs, accordion, modal / dialog, popover, dropdown | All built: Tabs, Accordion, Dialog, Alert Dialog, Drawer, Popover; "dropdown" is Menu Button (actions), Select (a value), or Popover (content)                                                                                  |
+| Feedback                     | Toast                                              | Built (Toast)                                                                                                                                                                                                                   |
+| Feedback                     | Loading                                            | Progress (bar and spinner) built; **skeleton** proposed as a utility class (U1)                                                                                                                                                 |
+| Feedback                     | Empty states                                       | **Not a component.** `design-system-guide.md` 3.4 rules it a pattern ("Arrangement only"); add a docs recipe on Card                                                                                                            |
+| Feedback                     | Error boundaries                                   | **Not applicable.** A framework render concept: a custom element can't catch its children's exceptions. Staple's equivalent is that every component shows fallback content before it upgrades; document that in the no-JS guide |
+| Data display                 | Pagination, sortable table                         | Built (Pagination, Table)                                                                                                                                                                                                       |
+| Data display                 | Virtualized list                                   | **Internal controller, not an element** (F4): no APG pattern, and a public virtual list breaks find-in-page and screen reader counts unless the owning widget sets `aria-setsize` / `aria-posinset`                             |
+| Form utilities               | Validation wrapper                                 | **Conflicts with `design-system-guide.md` 3.5**: a wrapper that renders controls in its shadow root takes them out of the page's form. Replaced by F3 (field parity) and Error Summary (C4)                                     |
+| Form utilities               | Input masking                                      | **Not as a generic mask**: masks read badly in screen readers (placeholder characters, jumping caret). Proposed instead: formatted numeric entry (A1)                                                                           |
+| Accessibility infrastructure | Focus trap                                         | **Not needed.** Dialog, Alert Dialog, Drawer, and Command Palette use native `showModal()` inertness; a script trap would be a regression, and non-modal panels (Popover) must not trap                                         |
+| Accessibility infrastructure | Keyboard navigation helper                         | Exists internally (`roving-tabindex.ts`, `type-ahead.ts`, `toolbar-item.ts`). **Exporting it conflicts with CLAUDE.md section 2** ("internal/ ... not exported"); deferred until an outside consumer needs it (P1)              |
+| Accessibility infrastructure | Live region announcer                              | Exists internally (`live-reveal.ts`); proposed public (F2)                                                                                                                                                                      |
 
 ## 3. Backlog summary
 
@@ -81,23 +81,23 @@ amendment to an existing component, **P** parked.
 
 | ID  | Name                                      | Kind                          | Priority | Size | Depends on                                                      |
 | --- | ----------------------------------------- | ----------------------------- | -------- | ---- | --------------------------------------------------------------- |
-| F1  | `gesso-ui/format`                         | Module                        | High     | S    | localize                                                        |
-| F2  | `gesso-ui/announce`                       | Module                        | High     | S    | `live-reveal.ts`, `modal-layer.ts`                              |
+| F1  | `staple-ui/format`                        | Module                        | High     | S    | localize                                                        |
+| F2  | `staple-ui/announce`                      | Module                        | High     | S    | `live-reveal.ts`, `modal-layer.ts`                              |
 | F3  | Field parity: `hint`, `error`, `readonly` | Amendment (6 components)      | High     | M    | `field.ts`, `text-field.ts`                                     |
-| U1  | `gs-skeleton`                             | Utility class                 | Medium   | S    | tokens                                                          |
-| U2  | `gs-skip-link`                            | Utility class                 | Low      | S    | `gs-visually-hidden`                                            |
-| C1  | `gs-format-number`                        | Component                     | Medium   | S    | F1                                                              |
-| C2  | `gs-format-date`                          | Component                     | Medium   | S    | F1                                                              |
-| C3  | `gs-relative-time`                        | Component                     | Medium   | S    | F1, Tooltip (soft)                                              |
-| C4  | `gs-error-summary`                        | Component                     | High     | M    | F2, F3, Link                                                    |
+| U1  | `sta-skeleton`                            | Utility class                 | Medium   | S    | tokens                                                          |
+| U2  | `sta-skip-link`                           | Utility class                 | Low      | S    | `sta-visually-hidden`                                           |
+| C1  | `sta-format-number`                       | Component                     | Medium   | S    | F1                                                              |
+| C2  | `sta-format-date`                         | Component                     | Medium   | S    | F1                                                              |
+| C3  | `sta-relative-time`                       | Component                     | Medium   | S    | F1, Tooltip (soft)                                              |
+| C4  | `sta-error-summary`                       | Component                     | High     | M    | F2, F3, Link                                                    |
 | F5  | Calendar model                            | Internal module               | High     | M    | F1                                                              |
-| C5  | `gs-calendar`                             | Component                     | High     | L    | F1, F5, Button, roving tabindex                                 |
+| C5  | `sta-calendar`                            | Component                     | High     | L    | F1, F5, Button, roving tabindex                                 |
 | —   | Date Picker (#47, existing)               | Component                     | High     | L    | C5, Input's text field, Dialog or Popover                       |
-| C6  | `gs-time-picker`                          | Component                     | Medium   | M    | Combobox, F1                                                    |
-| C7  | `gs-color-picker`                         | Component                     | Medium   | L    | Slider, Multi-Thumb Slider, Input, Popover, Radio Group, F1, F3 |
-| C8  | `gs-steps`                                | Component                     | Medium   | M    | Pagination, Link, Icon                                          |
-| C9  | `gs-timeline`                             | Component or utility classes  | Low      | S    | Format Date (soft), Icon (soft)                                 |
-| C10 | `gs-scroller`                             | Component                     | Medium   | M    | `scroll-region.ts`, localize                                    |
+| C6  | `sta-time-picker`                         | Component                     | Medium   | M    | Combobox, F1                                                    |
+| C7  | `sta-color-picker`                        | Component                     | Medium   | L    | Slider, Multi-Thumb Slider, Input, Popover, Radio Group, F1, F3 |
+| C8  | `sta-steps`                               | Component                     | Medium   | M    | Pagination, Link, Icon                                          |
+| C9  | `sta-timeline`                            | Component or utility classes  | Low      | S    | Format Date (soft), Icon (soft)                                 |
+| C10 | `sta-scroller`                            | Component                     | Medium   | M    | `scroll-region.ts`, localize                                    |
 | A1  | Formatted numeric entry                   | Amendment (Spinbutton, Input) | Medium   | M    | F1                                                              |
 | F4  | Virtualizer                               | Internal controller           | Medium   | L    | listbox model                                                   |
 | —   | Data Grid (#48, existing)                 | Component                     | Medium   | L    | F4, Table, Treegrid                                             |
@@ -105,20 +105,20 @@ amendment to an existing component, **P** parked.
 
 ## 4. Entries
 
-### F1 `gesso-ui/format`
+### F1 `staple-ui/format`
 
 - **Purpose:** one cached, locale-aware formatter for numbers, currency, percent, units, dates,
   relative times, and lists, read from the element's `lang` (`languageOf()`).
 - **API:** `formatNumber(value, options, el)`, `formatDate(value, options, el)`,
   `formatRelativeTime(value, unit, options, el)`, `formatList(items, options, el)`; Intl
-  instances cached per language and options. Exported alongside `gesso-ui/localize`.
+  instances cached per language and options. Exported alongside `staple-ui/localize`.
 - **Accessibility:** formatted text is what screen readers read, so currency and units must come
   from `Intl`, not string concatenation.
 - **Dependencies:** `localize.ts`. Pagination, Badge, and File Upload move onto it (G6).
 - **Priority:** High. Every item in sections C1–C6 and A1 needs it; removes duplication now.
 - **Size:** S.
 
-### F2 `gesso-ui/announce`
+### F2 `staple-ui/announce`
 
 - **Purpose:** a page-level live region authors can call: route changes, saved states, results
   counts.
@@ -144,10 +144,10 @@ amendment to an existing component, **P** parked.
 - **Priority:** High. A consistency defect in shipped API; C4 depends on it.
 - **Size:** M (six components, small change each).
 
-### U1 `gs-skeleton`
+### U1 `sta-skeleton`
 
 - **Purpose:** loading placeholders shaped like the content to come.
-- **API:** `gs-skeleton`, `gs-skeleton--text`, `gs-skeleton--circle`; size from tokens; shimmer
+- **API:** `sta-skeleton`, `sta-skeleton--text`, `sta-skeleton--circle`; size from tokens; shimmer
   off under `prefers-reduced-motion`, solid in forced colors.
 - **Accessibility:** placeholders are decorative; the recipe puts `aria-busy="true"` on the
   region and, for long loads, a Progress or F2 announcement. axe test for the recipe.
@@ -155,16 +155,16 @@ amendment to an existing component, **P** parked.
 - **Priority:** Medium. Common need; styling only, so a utility per section 1, not a component.
 - **Size:** S.
 
-### U2 `gs-skip-link`
+### U2 `sta-skip-link`
 
 - **Purpose:** a "Skip to content" link that appears on focus.
 - **API:** class on a native `<a href="#main">`; position and focus ring from tokens.
 - **Accessibility:** WCAG 2.4.1; visible on `:focus-visible`; target must be focusable.
-- **Dependencies:** `gs-visually-hidden`; pairs with the landmarks guide.
+- **Dependencies:** `sta-visually-hidden`; pairs with the landmarks guide.
 - **Priority:** Low. Small, and a natural part of the landmarks guide.
 - **Size:** S.
 
-### C1 `gs-format-number`
+### C1 `sta-format-number`
 
 - **Purpose:** show a number, currency, percent, or unit formatted for the page's language.
 - **Attributes:** `value`, `type` (`decimal` | `currency` | `percent` | `unit`), `currency`,
@@ -178,7 +178,7 @@ amendment to an existing component, **P** parked.
 - **Priority:** Medium. Common in dashboards and commerce; cheap once F1 exists.
 - **Size:** S.
 
-### C2 `gs-format-date`
+### C2 `sta-format-date`
 
 - **Purpose:** show a date or time in the page's language and a chosen time zone.
 - **Model:** wraps the author's `<time datetime>` (Link's model), so the machine-readable value
@@ -191,7 +191,7 @@ amendment to an existing component, **P** parked.
 - **Priority:** Medium. Time-zone-aware display is a frequent source of bugs in apps.
 - **Size:** S.
 
-### C3 `gs-relative-time`
+### C3 `sta-relative-time`
 
 - **Purpose:** "3 minutes ago" / "in 2 days", kept current.
 - **Model:** wraps `<time datetime>` as C2.
@@ -199,26 +199,26 @@ amendment to an existing component, **P** parked.
   (boolean, default on; updates aligned to the unit: each minute under an hour, each hour under a
   day), `threshold` (after which it shows the absolute date). **Events:** none.
 - **Accessibility:** **not** a live region (a minute tick must not be announced). The absolute
-  date is offered through an optional `<gs-tooltip>` recipe, never `title` alone. Timer
+  date is offered through an optional `<sta-tooltip>` recipe, never `title` alone. Timer
   pauses while the document is hidden.
 - **Dependencies:** F1; Tooltip (soft).
 - **Priority:** Medium. Very common in feeds and activity logs.
 - **Size:** S.
 
-### C4 `gs-error-summary`
+### C4 `sta-error-summary`
 
 - **Purpose:** after a failed submit, list every invalid field with a link to it, and move focus
   to the list (the GOV.UK error summary pattern).
 - **Attributes:** `for` (form ID; default the nearest ancestor form), `heading-level`, `label`
   (heading text; locale term "There is a problem"). **Slots:** `heading`, default (extra
-  content). **Methods:** `refresh()`. **Events:** `gs-open` / `gs-close` (open
+  content). **Methods:** `refresh()`. **Events:** `sta-open` / `sta-close` (open
   contract, shown when errors exist).
 - **Behavior:** listens for `invalid` on the form (capture), gathers in one task, renders a
   `<ul>` of links (label text + validation message) to each control host, focuses its heading.
   A link click focuses the control (`focus()`, which delegates). Sits beside the controls; never
   wraps them (design-system-guide 3.5).
 - **Accessibility:** a labelled region, heading focused with `tabindex="-1"`; links in the light
-  DOM so they appear in link lists; works with native controls and Gesso ones.
+  DOM so they appear in link lists; works with native controls and Staple ones.
 - **Dependencies:** F3 (consistent `error` text), F2 or Alert's reveal, Link.
 - **Priority:** High. The robust answer to "validation wrapper", and no comparable library
   ships one.
@@ -232,7 +232,7 @@ amendment to an existing component, **P** parked.
   locale month and weekday names through F1.
 - **Priority:** High (C5 waits on it). **Size:** M.
 
-### C5 `gs-calendar`
+### C5 `sta-calendar`
 
 - **Purpose:** an inline month grid for choosing a date; Date Picker's popup content.
 - **Attributes:** `value` (ISO date), `min`, `max`, `first-day-of-week`, `name`, `disabled`,
@@ -254,7 +254,7 @@ amendment to an existing component, **P** parked.
 - Composes C5 inside a Dialog (APG's modal example) or Popover (decide in Stage 1), with Input's
   text field for typed entry parsed by locale. Moves after C5.
 
-### C6 `gs-time-picker`
+### C6 `sta-time-picker`
 
 - **Purpose:** choose a time of day, typed or from a list of increments.
 - **Attributes:** `value` (`HH:MM[:SS]`), `min`, `max`, `step` (seconds, default 900),
@@ -268,7 +268,7 @@ amendment to an existing component, **P** parked.
 - **Priority:** Medium. Pairs with Date Picker in scheduling forms.
 - **Size:** M.
 
-### C7 `gs-color-picker`
+### C7 `sta-color-picker`
 
 - **Purpose:** choose a color, with transparency and typed entry, the same way in every engine.
 - **The gap over `<input type="color">`:** hex only (`#rrggbb`, no alpha; the new `alpha` and
@@ -296,18 +296,18 @@ amendment to an existing component, **P** parked.
 - **Priority:** Medium. Theme editors and design tools need it; less common than dates.
 - **Size:** L.
 
-### C8 `gs-steps`
+### C8 `sta-steps`
 
 - **Purpose:** show where the user is in a multi-step process (checkout, onboarding) and let them
-  go back to a completed step. Other libraries call it a stepper; Gesso's search already maps
-  "stepper" to Spinbutton, so this is Steps (`gs-steps` with `gs-step` children, as
-  `gs-tabs` / `gs-tab`).
-- **Attributes (`gs-steps`):** `current` (index), `label` (the nav's name; locale term
+  go back to a completed step. Other libraries call it a stepper; Staple's search already maps
+  "stepper" to Spinbutton, so this is Steps (`sta-steps` with `sta-step` children, as
+  `sta-tabs` / `sta-tab`).
+- **Attributes (`sta-steps`):** `current` (index), `label` (the nav's name; locale term
   "Progress"), `orientation` (`horizontal` | `vertical`), `linear` (steps after the current one
   can't be chosen). **Formatter:** `summaryFormatter` ("Step 2 of 4: Shipping", shown in the
-  narrow layout). **Events:** in button mode, cancelable `gs-before-select`, then
-  `gs-select` with `detail: { index }`, as Pagination (G3).
-- **Attributes (`gs-step`):** `status` (`complete` | `current` | `upcoming` | `error`;
+  narrow layout). **Events:** in button mode, cancelable `sta-before-select`, then
+  `sta-select` with `detail: { index }`, as Pagination (G3).
+- **Attributes (`sta-step`):** `status` (`complete` | `current` | `upcoming` | `error`;
   derived from `current` unless set), `href` (link mode), `disabled`. **Slots:** default (label),
   `hint`, `icon`. **Parts:** `base`, `marker`, `connector`, `label`, `hint`.
 - **Accessibility:** no APG pattern; it follows Breadcrumb's model (an ordered list in a named
@@ -324,33 +324,33 @@ amendment to an existing component, **P** parked.
 - **Priority:** Medium. Common in checkout and onboarding; all dependencies are built.
 - **Size:** M.
 
-### C9 `gs-timeline`
+### C9 `sta-timeline`
 
 - **Purpose:** a list of dated events in order (order history, activity, release notes).
-- **Attributes (`gs-timeline`):** `label`, `reversed` (newest first; the list's numbering
-  follows), `layout` (`start` | `alternate`). **Attributes (`gs-timeline-item`):** `tone`
+- **Attributes (`sta-timeline`):** `label`, `reversed` (newest first; the list's numbering
+  follows), `layout` (`start` | `alternate`). **Attributes (`sta-timeline-item`):** `tone`
   (shared tone vocabulary; `info` | `success` | `warning` | `danger`), `status` text. **Slots:**
-  `time` (a `<time>` or `<gs-format-date>`), `heading`, default (body), `icon`. **Parts:**
+  `time` (a `<time>` or `<sta-format-date>`), `heading`, default (body), `icon`. **Parts:**
   `base`, `marker`, `connector`, `time`, `content`. **Events:** none.
 - **Accessibility:** list semantics ("list, 5 items"); dates in native `<time>`; a tone has a
   visible or visually hidden status word, never color alone; markers and connectors decorative.
   Not a Feed: a timeline that loads more as the reader scrolls is a Feed of cards.
 - **Component or utilities:** a timeline is mostly arrangement (`design-system-guide.md` 3.4), so
-  Stage 1 decides between this component and `gs-timeline` utility classes on a native `<ol>`,
+  Stage 1 decides between this component and `sta-timeline` utility classes on a native `<ol>`,
   as Badge's and Avatar's did. The case for a component: consistent heading order, the status
   text, and theming through tokens.
 - **Dependencies:** Format Date (soft), Icon (soft), Badge's tone tokens.
 - **Priority:** Low. Easy to compose today; most value is consistency.
 - **Size:** S.
 
-### C10 `gs-scroller`
+### C10 `sta-scroller`
 
 - **Purpose:** wrap overflowing content (wide code, a row of cards, a long log) in a container
   keyboard and screen reader users can find and scroll, with visual cues that there is more.
 - **The gap over `overflow: auto`:** Safari doesn't make a scroller focusable, so with nothing
   focusable inside it can't be scrolled from the keyboard (axe `scrollable-region-focusable`); a
   focusable scroller needs a name; and nothing shows that content continues past the edge.
-  Gesso already solves the first two inside Table and Window Splitter (`scroll-region.ts`).
+  Staple already solves the first two inside Table and Window Splitter (`scroll-region.ts`).
 - **Attributes:** `label` (the region's name; locale term "Scrollable content" with a once-per-page
   warning when unset), `orientation` (`horizontal` | `vertical` | `both`, default `both`),
   `no-cues`. **Methods:** `scrollToStart()`, `scrollToEnd()`. **Slots:** default. **Parts:**
@@ -437,7 +437,7 @@ components waiting on them. New components add to that queue.
 Section 9 gained these rows after row 49 (wording shortened here; CLAUDE.md has the full text):
 
 ```diff
-+| 50 | Format module and announcer | `gesso-ui/format` and `gesso-ui/announce` (robustness-backlog.plan.md F1, F2); not elements; first, since the rows below use them |
++| 50 | Format module and announcer | `staple-ui/format` and `staple-ui/announce` (robustness-backlog.plan.md F1, F2); not elements; first, since the rows below use them |
 +| 51 | Field parity | `hint`, `error`, `readonly` on Select, Listbox, Checkbox, Switch, Slider, Multi-Thumb Slider (F3); before Error Summary |
 +| 52 | Format Number | Locale-aware number, currency, percent, unit text; on the format module |
 +| 53 | Format Date | Wraps `<time>`; locale and time-zone formatting; on the format module |
@@ -452,5 +452,5 @@ Section 9 gained these rows after row 49 (wording shortened here; CLAUDE.md has 
 ```
 
 Row 47 (Date Picker) "Why here" became: "Calendar (#56) in a Dialog or Popover with Input's
-text field; after Calendar." The utility classes (`gs-skeleton`, `gs-skip-link`), formatted
+text field; after Calendar." The utility classes (`sta-skeleton`, `sta-skip-link`), formatted
 numeric entry, and the virtualizer go into `docs/backlog.md` as non-component items.

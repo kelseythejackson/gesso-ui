@@ -5,17 +5,17 @@ import { customElement } from '../../internal/define.js';
 import { LocalizeController } from '../../internal/localize.js';
 import { RotationController, rotationTick } from '../../internal/rotation.js';
 import { deepActiveElement } from '../../internal/roving-tabindex.js';
-import { GsCarouselSlide, SLIDE_CHANGE_EVENT, slideState } from './carousel-slide.js';
+import { StaCarouselSlide, SLIDE_CHANGE_EVENT, slideState } from './carousel-slide.js';
 import { styles } from './carousel.styles.js';
 
-export { GsCarouselSlide };
+export { StaCarouselSlide };
 
 /** The slide picker: none (previous and next only) or tabs. */
-export type GsCarouselPicker = 'none' | 'tabs';
+export type StaCarouselPicker = 'none' | 'tabs';
 
-/** Detail of the carousel's `gs-select`: the slide shown, its index, and what showed it. */
-export interface GsCarouselSelectEventDetail {
-  slide: GsCarouselSlide;
+/** Detail of the carousel's `sta-select`: the slide shown, its index, and what showed it. */
+export interface StaCarouselSelectEventDetail {
+  slide: StaCarouselSlide;
   index: number;
   cause: 'user' | 'rotation';
 }
@@ -42,12 +42,12 @@ const icon = (path: unknown) =>
   </svg>`;
 
 /**
- * Dispatches `gs-select`. A module function, so the manifest analyzer records no unnamed event
+ * Dispatches `sta-select`. A module function, so the manifest analyzer records no unnamed event
  * (CLAUDE.md section 5); the event is documented with `@fires`.
  */
-function dispatchSelect(host: HTMLElement, detail: GsCarouselSelectEventDetail): void {
+function dispatchSelect(host: HTMLElement, detail: StaCarouselSelectEventDetail): void {
   host.dispatchEvent(
-    new CustomEvent<GsCarouselSelectEventDetail>('gs-select', {
+    new CustomEvent<StaCarouselSelectEventDetail>('sta-select', {
       detail,
       bubbles: true,
       composed: true,
@@ -61,10 +61,10 @@ function dispatchSelect(host: HTMLElement, detail: GsCarouselSelectEventDetail):
  */
 export { rotationTick };
 
-/** Dispatches `gs-toggle` (the user started or stopped rotation). A module function, as above. */
+/** Dispatches `sta-toggle` (the user started or stopped rotation). A module function, as above. */
 function dispatchToggle(host: HTMLElement, pressed: boolean): void {
   host.dispatchEvent(
-    new CustomEvent<{ pressed: boolean }>('gs-toggle', {
+    new CustomEvent<{ pressed: boolean }>('sta-toggle', {
       detail: { pressed },
       bubbles: true,
       composed: true,
@@ -97,7 +97,7 @@ function setCarouselRole(internals: ElementInternals, group: boolean): void {
  *
  * @summary Carousel. Spec: src/components/carousel/carousel.spec.md
  *
- * @slot - The `gs-carousel-slide` elements.
+ * @slot - The `sta-carousel-slide` elements.
  *
  * @attr {string} label - The carousel's name, without the word "carousel".
  * @attr {string} labelledby - ID of a visible label in the carousel's tree; wins over `label`.
@@ -114,8 +114,8 @@ function setCarouselRole(internals: ElementInternals, group: boolean): void {
  * @attr {string} stop-label - The rotation button's name while rotating. Default: the locale's `stopSlideShow` term ("Stop automatic slide show" in English).
  * @attr {string} picker-label - The tab picker's name. Default: the locale's `chooseSlide` term ("Choose slide to display" in English).
  *
- * @fires {CustomEvent<GsCarouselSelectEventDetail>} gs-select - A different slide is shown by the user or by automatic rotation. `detail: { slide, index, cause }`.
- * @fires {CustomEvent<GsToggleEventDetail>} gs-toggle - The user started or stopped rotation with the rotation button. `detail: { pressed }`.
+ * @fires {CustomEvent<StaCarouselSelectEventDetail>} sta-select - A different slide is shown by the user or by automatic rotation. `detail: { slide, index, cause }`.
+ * @fires {CustomEvent<StaToggleEventDetail>} sta-toggle - The user started or stopped rotation with the rotation button. `detail: { pressed }`.
  *
  * @csspart base - The carousel.
  * @csspart controls - The row of buttons (and the picker).
@@ -126,16 +126,16 @@ function setCarouselRole(internals: ElementInternals, group: boolean): void {
  * @csspart tab - Each tab in the picker.
  * @csspart slides - The slides' container (a live region while not rotating).
  *
- * The buttons read Button's `--gs-button-*` tokens (background, text, border, radius, hover, active, focus ring, minimum size).
+ * The buttons read Button's `--sta-button-*` tokens (background, text, border, radius, hover, active, focus ring, minimum size).
  *
- * @cssprop --gs-carousel-gap - Space between the controls, and between the controls and the slide. Falls back to `--gs-space-2`.
- * @cssprop --gs-carousel-tab-size - A picker dot's size (its target stays at least 24px; the selected dot is half again as large). Falls back to `--gs-space-3`.
- * @cssprop --gs-carousel-tab-color - A picker dot's edge. Falls back to `--gs-color-border`.
- * @cssprop --gs-carousel-tab-color-selected - The selected picker dot. Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-carousel-transition - How long a newly shown slide takes to fade in. Falls back to `--gs-motion-duration-medium` (0s under reduced motion).
+ * @cssprop --sta-carousel-gap - Space between the controls, and between the controls and the slide. Falls back to `--sta-space-2`.
+ * @cssprop --sta-carousel-tab-size - A picker dot's size (its target stays at least 24px; the selected dot is half again as large). Falls back to `--sta-space-3`.
+ * @cssprop --sta-carousel-tab-color - A picker dot's edge. Falls back to `--sta-color-border`.
+ * @cssprop --sta-carousel-tab-color-selected - The selected picker dot. Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-carousel-transition - How long a newly shown slide takes to fade in. Falls back to `--sta-motion-duration-medium` (0s under reduced motion).
  */
-@customElement('gs-carousel')
-export class GsCarousel extends LitElement {
+@customElement('sta-carousel')
+export class StaCarousel extends LitElement {
   static override styles = styles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -156,7 +156,7 @@ export class GsCarousel extends LitElement {
   @property({ type: Number }) interval = 6000;
 
   /** A tab picker for choosing a slide (decision C). */
-  @property({ reflect: true, useDefault: true }) picker: GsCarouselPicker = 'none';
+  @property({ reflect: true, useDefault: true }) picker: StaCarouselPicker = 'none';
 
   /** Uses the `group` role instead of a `region` landmark (decision K). */
   @property({ type: Boolean, reflect: true }) group = false;
@@ -197,7 +197,7 @@ export class GsCarousel extends LitElement {
   private readonly observer = new MutationObserver(() => this.requestUpdate());
 
   /** Slides that took the carousel's state, so ones that leave get their own back. */
-  private managed = new Set<GsCarouselSlide>();
+  private managed = new Set<StaCarouselSlide>();
 
   /**
    * Rotation (decision D), shared with Random Content in `src/internal/rotation.ts`: focus entering
@@ -211,7 +211,7 @@ export class GsCarousel extends LitElement {
   });
 
   /** The slide that last had focus, to move focus on if it's hidden or removed (decision M). */
-  private focusedSlide: GsCarouselSlide | null = null;
+  private focusedSlide: StaCarouselSlide | null = null;
 
   override connectedCallback(): void {
     // Slides inserted with the carousel upgrade after it connects (CLAUDE.md 5).
@@ -242,7 +242,7 @@ export class GsCarousel extends LitElement {
     this.rotation.tick();
   }
 
-  /** One rotation step: the next slide, `gs-select` with `cause: 'rotation'`. */
+  /** One rotation step: the next slide, `sta-select` with `cause: 'rotation'`. */
   private advanceRotation(): void {
     this.goTo(this.index + 1);
     const index = this.index;
@@ -252,7 +252,7 @@ export class GsCarousel extends LitElement {
     });
   }
 
-  /** The rotation button: stop, or start (overriding focus and hover); `gs-toggle`. */
+  /** The rotation button: stop, or start (overriding focus and hover); `sta-toggle`. */
   private readonly handleRotationClick = (): void => {
     if (this.rotationOn) this.pause();
     else this.play();
@@ -270,7 +270,7 @@ export class GsCarousel extends LitElement {
   };
 
   /** A slide's name: its `label`, else "3 of 5" (decision J). */
-  private slideName(slide: GsCarouselSlide, i: number, total: number): string {
+  private slideName(slide: StaCarouselSlide, i: number, total: number): string {
     return (
       slide.label ||
       (this.slideLabelFormatter
@@ -347,7 +347,7 @@ export class GsCarousel extends LitElement {
     });
   }
 
-  /** The user showed another slide: show it and fire `gs-select` (decision G). */
+  /** The user showed another slide: show it and fire `sta-select` (decision G). */
   private userShow(target: number): void {
     const before = this.index;
     this.goTo(target);
@@ -361,8 +361,8 @@ export class GsCarousel extends LitElement {
   }
 
   /** The slides, in order. */
-  get slides(): GsCarouselSlide[] {
-    return [...this.children].filter((c): c is GsCarouselSlide => c instanceof GsCarouselSlide);
+  get slides(): StaCarouselSlide[] {
+    return [...this.children].filter((c): c is StaCarouselSlide => c instanceof StaCarouselSlide);
   }
 
   /** Shows the next slide (wrapping), without events. */
@@ -484,6 +484,6 @@ export class GsCarousel extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-carousel': GsCarousel;
+    'sta-carousel': StaCarousel;
   }
 }

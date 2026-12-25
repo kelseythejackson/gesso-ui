@@ -1,4 +1,4 @@
-# `gs-tag` specification
+# `sta-tag` specification
 
 **Status:** Approved 2026-12-06 (Stage 2), amended 2026-12-06 by Stage 2b (amendments V1–V3,
 below); Stage 2b done (`tag.visual.md`); Stage 3 (scaffold) done 2026-12-06 (see "Stage 3
@@ -21,7 +21,7 @@ control); Combobox multi-select may use it later (soft).
   belongs to Combobox's multi-select (Considered and left out).
 - Items marked **measured** were run on 2026-12-06 with Playwright 1.65 in Chromium, Firefox, and
   WebKit, with axe-core from `node_modules` (scripts: the session scratchpad, `tag-probe.mjs` and
-  `tag-probe2.mjs`). They used stand-in elements with the proposed structure, not Gesso code.
+  `tag-probe2.mjs`). They used stand-in elements with the proposed structure, not Staple code.
 - Read: CLAUDE.md, `docs/backlog.md`, `docs/templates/component.spec.md`,
   `file-upload.spec.md` (its remove buttons and focus rule cite "Tag's planned rule"),
   `random-content.spec.md` (temporary `tabindex="-1"`), `src/internal/variant.ts`,
@@ -32,8 +32,8 @@ control); Combobox multi-select may use it later (soft).
 
 |                 |                                                                                                                                                                           |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Elements        | `gs-tag`, `gs-tag-group` (decision A)                                                                                                                                     |
-| Classes         | `GsTag`, `GsTagGroup`                                                                                                                                                     |
+| Elements        | `sta-tag`, `sta-tag-group` (decision A)                                                                                                                                   |
+| Classes         | `StaTag`, `StaTagGroup`                                                                                                                                                   |
 | APG pattern     | None. Parts follow [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) (the remove control) and the ARIA `list` / `listitem` roles (the group); no keys of its own |
 | Native element  | None for a tag; `<ul>` / `<li>` for the group (see the placement decision for why the list role is set through `ElementInternals`)                                        |
 | Form-associated | No (decision I)                                                                                                                                                           |
@@ -53,9 +53,9 @@ tag, focus goes to a predictable place instead of the page body, and the removal
 **Non-goals**
 
 - Creating tags by typing (a "tag input"). Use Combobox (its multi-select, when built).
-- Selectable or toggleable tags ("filter chips"). Use `gs-button` with `aria-pressed`, a
+- Selectable or toggleable tags ("filter chips"). Use `sta-button` with `aria-pressed`, a
   Checkbox, or a Listbox: each already has the right role and state.
-- Tags that are links. Use `gs-link`; a link and a remove button in one small box are two
+- Tags that are links. Use `sta-link`; a link and a remove button in one small box are two
   targets with competing names.
 - Counts and short statuses ("3 new", "Beta"). That's Badge (row 40), whose Stage 1 decides
   whether it is a component or a utility class (decision G).
@@ -88,22 +88,22 @@ There's no APG pattern to deviate from. What the component deliberately does not
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | No arrow-key navigation (no grid, no roving tabindex)         | A list isn't a composite widget; each remove button is an ordinary button, reached with Tab as anywhere else. A grid would add keys most users don't expect from a row of labels, and reading a grid in browse mode is less reliable than a list (decision D) | CLAUDE.md 3.2 and 3.4 (no extras without a reason) |
 | No Backspace or Delete to remove                              | Enter and Space on "Remove Apples" already remove it; Delete on a focused button is a key no native button has (decision D)                                                                                                                                   | CLAUDE.md 3.4                                      |
-| The tag doesn't remove itself                                 | Frameworks own their DOM; an element that deletes itself breaks a framework's next render. The page removes it on `gs-remove` (decision B)                                                                                                                    | CLAUDE.md section 1 (works in any framework)       |
+| The tag doesn't remove itself                                 | Frameworks own their DOM; an element that deletes itself breaks a framework's next render. The page removes it on `sta-remove` (decision B)                                                                                                                   | CLAUDE.md section 1 (works in any framework)       |
 | The group's list role is set on the host, not a shadow `<ul>` | A shadow `<ul>` around a slot, or a shadow `role="list"` around one, fails axe on every author's page, though the browser's tree is right (**measured**, placement decision)                                                                                  | `tag-probe2.mjs`                                   |
 
 ## Roles, states, and properties
 
 | Item                    | Value(s)                                                                              | Set on                                                                                                 | Driven by                                                      | Requirement                                                                           |
 | ----------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Group role              | `list`                                                                                | `gs-tag-group` host, `internals.role`                                                                  | Always                                                         | ARIA `list`                                                                           |
+| Group role              | `list`                                                                                | `sta-tag-group` host, `internals.role`                                                                 | Always                                                         | ARIA `list`                                                                           |
 | Group name              | The `label` attribute, else the author's `aria-label` / `aria-labelledby` on the host | Host: `internals.ariaLabel` from `label`; author attributes apply directly (the host carries the role) | `label`                                                        | A list's name is optional in ARIA; the docs require one when there are several groups |
-| Tag role                | `listitem` inside a group; none outside one                                           | `gs-tag` host, `internals.role`, set by the tag itself on connect from its parent (Stage 4 results)    | Parent is a `gs-tag-group`                                     | ARIA `listitem` requires a `list` parent                                              |
+| Tag role                | `listitem` inside a group; none outside one                                           | `sta-tag` host, `internals.role`, set by the tag itself on connect from its parent (Stage 4 results)   | Parent is a `sta-tag-group`                                    | ARIA `listitem` requires a `list` parent                                              |
 | Tag text                | Slotted text                                                                          | Light DOM (default slot)                                                                               | Author                                                         | The list item's content                                                               |
 | Remove control role     | `button`                                                                              | Shadow `<button part="remove">`                                                                        | `removable`                                                    | APG Button                                                                            |
 | Remove control name     | "Remove Apples" (the `removeTag` term with the tag's text), or `remove-label`         | Shadow `<button>` `aria-label`                                                                         | Tag text (read from light DOM in `willUpdate`), `remove-label` | Every button has a name; the tag's text in it tells several buttons apart             |
 | Remove control disabled | `disabled`                                                                            | Shadow `<button disabled>`                                                                             | `disabled`                                                     | Native                                                                                |
 | Remove icon             | `aria-hidden="true"` SVG                                                              | Shadow `<svg part="remove-icon">`                                                                      | Always, when removable                                         | Decorative                                                                            |
-| Removal status          | `role="status"` (polite, atomic), "Apples removed"                                    | Shadow `<span role="status">` in the group, visually hidden (no part, as the Parts table says)         | A tag removed after its `gs-remove` (decision F)               | WCAG 4.1.3                                                                            |
+| Removal status          | `role="status"` (polite, atomic), "Apples removed"                                    | Shadow `<span role="status">` in the group, visually hidden (no part, as the Parts table says)         | A tag removed after its `sta-remove` (decision F)              | WCAG 4.1.3                                                                            |
 | Busy, selected, pressed | Not offered                                                                           | —                                                                                                      | —                                                              | Non-goals                                                                             |
 
 ## Keyboard
@@ -111,9 +111,9 @@ There's no APG pattern to deviate from. What the component deliberately does not
 | Key                                               | Action                                                                                  | Provided natively? | Test                                                                                             |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------ |
 | Tab / Shift + Tab                                 | Moves to the next / previous remove button; non-removable and disabled tags are skipped | Yes                | Tab through a group of removable, fixed, and disabled tags; parity with native buttons in WebKit |
-| Enter on a remove button                          | Fires `gs-remove`; once the page removes the tag, focus moves (Focus rules)             | Yes (`click`)      | Event fired once; focus target for first, middle, last, and only tag                             |
+| Enter on a remove button                          | Fires `sta-remove`; once the page removes the tag, focus moves (Focus rules)            | Yes (`click`)      | Event fired once; focus target for first, middle, last, and only tag                             |
 | Space on a remove button                          | As Enter                                                                                | Yes (`click`)      | As Enter                                                                                         |
-| Any key on a remove button, page canceled `click` | Nothing                                                                                 | —                  | `preventDefault()` on `click` fires no `gs-remove`                                               |
+| Any key on a remove button, page canceled `click` | Nothing                                                                                 | —                  | `preventDefault()` on `click` fires no `sta-remove`                                              |
 
 ## Focus rules
 
@@ -123,23 +123,23 @@ There's no APG pattern to deviate from. What the component deliberately does not
 - Tab order: one stop per remove button, in DOM order. The group itself isn't a Tab stop.
 - On activation: nothing moves until the page removes the tag. If the page doesn't (it canceled,
   or confirms first), focus stays on the button.
-- After a tag is removed following its `gs-remove`, and focus was on it or is now on
+- After a tag is removed following its `sta-remove`, and focus was on it or is now on
   `<body>` (decision E):
   1. the next tag in the group with an enabled remove button; else
   2. the previous one; else
   3. the group host, given a temporary `tabindex="-1"` that is removed on `blur` (Random Content's
      rule, decision C there). The group is a named list, so the user hears where they are. The
      group draws the focus ring around its `base` while it has focus, and an empty group's `base`
-     keeps `--gs-tag-min-block-size` so the ring has a shape (amendment V3).
+     keeps `--sta-tag-min-block-size` so the ring has a shape (amendment V3).
 - The group finds out from its own `MutationObserver` (`childList`): the record's
   `previousSibling` / `nextSibling` give the neighbors at the moment of removal, walking on past
   nodes that are also gone. It can't use `focusout`, which only Chromium fires (**measured**).
-- A tag removed in code with no `gs-remove` before it: nothing moves and nothing is announced
+- A tag removed in code with no `sta-remove` before it: nothing moves and nothing is announced
   (events and side effects follow user actions only, CLAUDE.md section 6). If focus was in it,
   the page moves it (documented, as CLAUDE.md 3.5's "disabled while focused" exception).
 - A standalone tag (no group): the page moves focus; the docs say to put tags in a group.
 - Disabled while focused: native button behavior (CLAUDE.md 3.5 exception).
-- Indicator: Button's `:focus-visible` ring (`--gs-focus-ring-*`), 3:1 against the tag's
+- Indicator: Button's `:focus-visible` ring (`--sta-focus-ring-*`), 3:1 against the tag's
   background in every tone, light and dark (checked in Stage 2b).
 
 ## Flagged risks
@@ -148,11 +148,11 @@ There's no APG pattern to deviate from. What the component deliberately does not
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
 | All (IDREFs)                                    | None needed: the button's name is an `aria-label` in its own shadow root; the group's name is on its own host                                                                                             | —                                                                                                                                                                                                                                                                                  | n/a                     |
 | All (testing)                                   | Roles set through `ElementInternals` can't be checked in every engine; axe's role blind spots                                                                                                             | Chromium's tree through CDP for name, role, and item structure; a test asserts the measured axe results below so a change in axe is noticed; Firefox and WebKit trees in Stage 9                                                                                                   | Planned                 |
-| new: focus on removal                           | Chromium fires `blur` / `focusout` when a focused element is removed; Firefox and WebKit don't; `activeElement` is `<body>` in all three by `disconnectedCallback` (**measured**)                         | The group marks a tag "removal requested" on its `gs-remove`, and acts in its `MutationObserver` when that tag leaves (Focus rules). Added to CLAUDE.md section 5 (Tag row, Stage 5)                                                                                               | Measured; Stage 5 tests |
+| new: focus on removal                           | Chromium fires `blur` / `focusout` when a focused element is removed; Firefox and WebKit don't; `activeElement` is `<body>` in all three by `disconnectedCallback` (**measured**)                         | The group marks a tag "removal requested" on its `sta-remove`, and acts in its `MutationObserver` when that tag leaves (Focus rules). Added to CLAUDE.md section 5 (Tag row, Stage 5)                                                                                              | Measured; Stage 5 tests |
 | new: list semantics across the shadow boundary  | A shadow `<ul>` with a slot fails axe's `list` rule; a shadow `role="list"` with a slot fails `aria-required-children`; the host `list` role passes; Chromium's tree is right in all three (**measured**) | Host `list` role through `ElementInternals` (placement decision). The status region then sits inside the list in Chromium's tree (`status` child of `list`, **measured**): Stage 4 checks the item count each screen reader gives ("list, 3 items"), Stage 9 confirms (decision C) | Measured; risk open     |
 | All (slotted content)                           | The remove button's name uses the tag's text, which must be right at first paint and follow later text changes                                                                                            | Read the light-DOM text in `willUpdate`; a `MutationObserver` (`characterData`, `childList`, `subtree`) on the tag only requests an update, created only while `removable`                                                                                                         | Planned                 |
 | All (child upgrade order)                       | A group inserted with its tags connects before they upgrade                                                                                                                                               | Each tag sets its own `listitem` role from its parent in `connectedCallback`, so upgrade order doesn't matter (Stage 4 results)                                                                                                                                                    | Planned                 |
-| Button (activation)                             | An action run in the inner button's own listener can't be canceled by the page                                                                                                                            | Fire `gs-remove` through `actAfterClick()` (`src/internal/activation.ts`), so `preventDefault()` on `click` cancels it                                                                                                                                                             | Planned                 |
+| Button (activation)                             | An action run in the inner button's own listener can't be canceled by the page                                                                                                                            | Fire `sta-remove` through `actAfterClick()` (`src/internal/activation.ts`), so `preventDefault()` on `click` cancels it                                                                                                                                                            | Planned                 |
 | Button, button-based widgets (Safari Tab order) | Safari's defaults skip buttons in the Tab order and don't focus them on click                                                                                                                             | Match native; tests compare with a native button in the same engine; docs note the Safari setting                                                                                                                                                                                  | Known                   |
 | All (delegated focus)                           | `delegatesFocus` focuses the first focusable shadow element                                                                                                                                               | The remove button is the only focusable element in the tag's shadow root                                                                                                                                                                                                           | Planned                 |
 | Copy Button (live region)                       | A status in a shadow root may not be announced everywhere; the same message twice may be read once                                                                                                        | Render the region empty; clear it, then set it a frame later (Copy Button's rule); Stage 9 records the announcements                                                                                                                                                               | Planned                 |
@@ -165,7 +165,7 @@ There's no APG pattern to deviate from. What the component deliberately does not
 ## Semantics placement decision
 
 - **Tag:** no native element. The tag host has no role on its own (a labeled `<span>`'s
-  semantics), and `listitem` through `internals.role` while its parent is a `gs-tag-group` (set by the
+  semantics), and `listitem` through `internals.role` while its parent is a `sta-tag-group` (set by the
   tag on connect, Stage 4 results), so a standalone tag never has a `listitem` role without a list. The remove control is a
   native `<button>` in the tag's shadow root (branch A for that part).
 - **Group:** branch B, the `list` role on the host through `internals.role`. A native `<ul>`
@@ -184,22 +184,22 @@ There's no APG pattern to deviate from. What the component deliberately does not
 
 ## API
 
-### `gs-tag` properties and attributes
+### `sta-tag` properties and attributes
 
-| Property      | Attribute      | Type                            | Default                     | Reflects              | Native equivalent | Description                                                                                                                                   |
-| ------------- | -------------- | ------------------------------- | --------------------------- | --------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `removable`   | `removable`    | `boolean`                       | `false`                     | yes (styling)         | none              | Shows the remove button                                                                                                                       |
-| `disabled`    | `disabled`     | `boolean`                       | `false`                     | yes (styling, native) | `disabled`        | Disables the remove button and dims the tag                                                                                                   |
-| `variant`     | `variant`      | `GsTagVariant` (`TAG_VARIANTS`) | `'neutral'` read when unset | yes (`useDefault`)    | none              | Tone, appearance only: unset (neutral), `info`, `success`, `warning`, `danger`. Unknown values read as the default and warn once (decision H) |
-| `value`       | `value`        | `string`                        | `''`                        | no (`useDefault`)     | `value`           | An identifier for the page, sent in `gs-remove`'s detail; not shown or announced                                                              |
-| `removeLabel` | `remove-label` | `string \| undefined`           | `undefined`                 | no                    | none              | The remove button's whole name, overriding the `removeTag` term for this tag ("Remove filter: size M")                                        |
+| Property      | Attribute      | Type                             | Default                     | Reflects              | Native equivalent | Description                                                                                                                                   |
+| ------------- | -------------- | -------------------------------- | --------------------------- | --------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `removable`   | `removable`    | `boolean`                        | `false`                     | yes (styling)         | none              | Shows the remove button                                                                                                                       |
+| `disabled`    | `disabled`     | `boolean`                        | `false`                     | yes (styling, native) | `disabled`        | Disables the remove button and dims the tag                                                                                                   |
+| `variant`     | `variant`      | `StaTagVariant` (`TAG_VARIANTS`) | `'neutral'` read when unset | yes (`useDefault`)    | none              | Tone, appearance only: unset (neutral), `info`, `success`, `warning`, `danger`. Unknown values read as the default and warn once (decision H) |
+| `value`       | `value`        | `string`                         | `''`                        | no (`useDefault`)     | `value`           | An identifier for the page, sent in `sta-remove`'s detail; not shown or announced                                                             |
+| `removeLabel` | `remove-label` | `string \| undefined`            | `undefined`                 | no                    | none              | The remove button's whole name, overriding the `removeTag` term for this tag ("Remove filter: size M")                                        |
 
-`variant` has no `neutral` value to write: the unattributed tag is neutral, as every Gesso
+`variant` has no `neutral` value to write: the unattributed tag is neutral, as every Staple
 variant's default is (CLAUDE.md section 6). The type is
 `export const TAG_VARIANTS = ['info', 'success', 'warning', 'danger'] as const` plus the derived
 union, with `undefined` for the default (the converter's fallback).
 
-### `gs-tag-group` properties and attributes
+### `sta-tag-group` properties and attributes
 
 | Property          | Attribute | Type                                     | Default     | Reflects | Native equivalent | Description                                                                                                       |
 | ----------------- | --------- | ---------------------------------------- | ----------- | -------- | ----------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -219,18 +219,18 @@ with no event and no focus move).
 
 Native events that pass through from the remove button: `click`, `focus`, `blur`, `keydown`.
 
-| Event       | Type / detail                                    | Bubbles | Composed | Cancelable | Fired when                                                                                                                     |
-| ----------- | ------------------------------------------------ | ------- | -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `gs-remove` | `CustomEvent<GsTagRemoveEventDetail>` on the tag | yes     | yes      | no         | The user activates an enabled remove button, after `click` (unless `click` was canceled). The page removes the tag in response |
+| Event        | Type / detail                                     | Bubbles | Composed | Cancelable | Fired when                                                                                                                     |
+| ------------ | ------------------------------------------------- | ------- | -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `sta-remove` | `CustomEvent<StaTagRemoveEventDetail>` on the tag | yes     | yes      | no         | The user activates an enabled remove button, after `click` (unless `click` was canceled). The page removes the tag in response |
 
 ```ts
-export interface GsTagRemoveEventDetail {
+export interface StaTagRemoveEventDetail {
   /** The tag's `value`. */
   value: string;
 }
 declare global {
   interface HTMLElementEventMap {
-    'gs-remove': CustomEvent<GsTagRemoveEventDetail>;
+    'sta-remove': CustomEvent<StaTagRemoveEventDetail>;
   }
 }
 ```
@@ -244,7 +244,7 @@ that wants to confirm first just doesn't remove the tag yet.
 | --------- | ----- | --------------------------------------------------- | -------- | --------------------------------------------------------------------------------- |
 | (default) | tag   | Short plain text (phrasing, no interactive content) | none     | A tag with no text warns once per page; its remove button would be "Remove" alone |
 | `start`   | tag   | A decorative icon or small avatar                   | none     | `[part='start']` hidden, no gap                                                   |
-| (default) | group | `gs-tag` elements                                   | none     | An empty group is an empty named list                                             |
+| (default) | group | `sta-tag` elements                                  | none     | An empty group is an empty named list                                             |
 
 ### Parts
 
@@ -261,39 +261,39 @@ The group's status region is visually hidden and has no part.
 
 ### Custom states and host selectors
 
-| Selector             | On  | When it matches         | Use                                  |
-| -------------------- | --- | ----------------------- | ------------------------------------ |
-| `:host([removable])` | tag | Remove button shown     | Padding at the inline end            |
-| `:host([disabled])`  | tag | Disabled                | Disabled colors                      |
-| `:host([variant=…])` | tag | A tone                  | Token-only blocks                    |
-| `:state(in-group)`   | tag | Inside a `gs-tag-group` | None by default; for authors' styles |
+| Selector             | On  | When it matches          | Use                                  |
+| -------------------- | --- | ------------------------ | ------------------------------------ |
+| `:host([removable])` | tag | Remove button shown      | Padding at the inline end            |
+| `:host([disabled])`  | tag | Disabled                 | Disabled colors                      |
+| `:host([variant=…])` | tag | A tone                   | Token-only blocks                    |
+| `:state(in-group)`   | tag | Inside a `sta-tag-group` | None by default; for authors' styles |
 
 ### Tokens
 
 Component tokens, each falling back to a semantic token. The type-role and size tokens are
 existing ones in `tokens.css`; Stage 2b fills the values and contrast.
 
-| Component token                                                              | Semantic fallback                                                           | Used for                                        | Forced-colors value |
-| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------- | ------------------- |
-| `--gs-tag-bg`                                                                | `--gs-color-surface-raised`; tones `--gs-color-<tone>-bg`                   | Background                                      | `Canvas`            |
-| `--gs-tag-fg`                                                                | `--gs-color-text`; tones `--gs-color-<tone>-fg`                             | Text and icon                                   | `CanvasText`        |
-| `--gs-tag-border-color`                                                      | `--gs-color-border` (amendment V2); tones `--gs-color-<tone>-border`        | Edge                                            | `CanvasText`        |
-| `--gs-tag-border-width`                                                      | `--gs-border-width` (**verify** the token name in Stage 2b)                 | Edge                                            | at least 1px        |
-| `--gs-tag-radius`                                                            | half of `--gs-tag-min-block-size` (Stage 6 results; was `--gs-radius-full`) | Shape                                           | —                   |
-| `--gs-tag-min-block-size`                                                    | `--gs-size-control-xs` (24px)                                               | Height, so the remove target is 24×24           | —                   |
-| `--gs-tag-padding-inline`                                                    | `--gs-space-2`                                                              | Inline padding                                  | —                   |
-| `--gs-tag-gap`                                                               | `--gs-space-1`                                                              | Between icon, text, and button                  | —                   |
-| `--gs-tag-font-size` (and `-line-height`, `-font-weight`, `-letter-spacing`) | `--gs-type-label-sm-*`                                                      | Text (secondary text role, CLAUDE.md section 4) | —                   |
-| `--gs-tag-remove-color`                                                      | `--gs-tag-fg`                                                               | The ×                                           | `ButtonText`        |
-| `--gs-tag-remove-bg-hover`                                                   | `--gs-tag-fg` (amendment V1)                                                | Button hover and active circle                  | `Highlight`         |
-| `--gs-tag-remove-color-hover`                                                | `--gs-tag-bg` (amendment V1)                                                | The × on hover and active                       | `HighlightText`     |
-| `--gs-tag-remove-radius`                                                     | `--gs-radius-full`                                                          | Button shape                                    | —                   |
-| `--gs-tag-remove-size`                                                       | `--gs-size-control-xs`                                                      | Button target (never below 24px)                | —                   |
-| `--gs-tag-disabled-bg` / `-fg`                                               | `--gs-color-disabled-bg` / `-fg`                                            | Disabled                                        | `GrayText`          |
-| `--gs-tag-group-gap`                                                         | `--gs-space-2`                                                              | Between tags (both axes)                        | —                   |
-| `--gs-tag-group-radius`                                                      | `--gs-radius-box` (amendment V3)                                            | The group's focus ring when it takes focus      | —                   |
+| Component token                                                               | Semantic fallback                                                             | Used for                                        | Forced-colors value |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------- | ------------------- |
+| `--sta-tag-bg`                                                                | `--sta-color-surface-raised`; tones `--sta-color-<tone>-bg`                   | Background                                      | `Canvas`            |
+| `--sta-tag-fg`                                                                | `--sta-color-text`; tones `--sta-color-<tone>-fg`                             | Text and icon                                   | `CanvasText`        |
+| `--sta-tag-border-color`                                                      | `--sta-color-border` (amendment V2); tones `--sta-color-<tone>-border`        | Edge                                            | `CanvasText`        |
+| `--sta-tag-border-width`                                                      | `--sta-border-width` (**verify** the token name in Stage 2b)                  | Edge                                            | at least 1px        |
+| `--sta-tag-radius`                                                            | half of `--sta-tag-min-block-size` (Stage 6 results; was `--sta-radius-full`) | Shape                                           | —                   |
+| `--sta-tag-min-block-size`                                                    | `--sta-size-control-xs` (24px)                                                | Height, so the remove target is 24×24           | —                   |
+| `--sta-tag-padding-inline`                                                    | `--sta-space-2`                                                               | Inline padding                                  | —                   |
+| `--sta-tag-gap`                                                               | `--sta-space-1`                                                               | Between icon, text, and button                  | —                   |
+| `--sta-tag-font-size` (and `-line-height`, `-font-weight`, `-letter-spacing`) | `--sta-type-label-sm-*`                                                       | Text (secondary text role, CLAUDE.md section 4) | —                   |
+| `--sta-tag-remove-color`                                                      | `--sta-tag-fg`                                                                | The ×                                           | `ButtonText`        |
+| `--sta-tag-remove-bg-hover`                                                   | `--sta-tag-fg` (amendment V1)                                                 | Button hover and active circle                  | `Highlight`         |
+| `--sta-tag-remove-color-hover`                                                | `--sta-tag-bg` (amendment V1)                                                 | The × on hover and active                       | `HighlightText`     |
+| `--sta-tag-remove-radius`                                                     | `--sta-radius-full`                                                           | Button shape                                    | —                   |
+| `--sta-tag-remove-size`                                                       | `--sta-size-control-xs`                                                       | Button target (never below 24px)                | —                   |
+| `--sta-tag-disabled-bg` / `-fg`                                               | `--sta-color-disabled-bg` / `-fg`                                             | Disabled                                        | `GrayText`          |
+| `--sta-tag-group-gap`                                                         | `--sta-space-2`                                                               | Between tags (both axes)                        | —                   |
+| `--sta-tag-group-radius`                                                      | `--sta-radius-box` (amendment V3)                                             | The group's focus ring when it takes focus      | —                   |
 
-The focus ring reads the shared `--gs-focus-ring-*` tokens. No `size` attribute (CLAUDE.md
+The focus ring reads the shared `--sta-focus-ring-*` tokens. No `size` attribute (CLAUDE.md
 section 6); a denser tag is a token change that can't go below the 24px target.
 
 ### Form behavior
@@ -304,7 +304,7 @@ section 6); a denser tag is a token change that can't go below the 24px target.
 
 ## Built-in text
 
-| Term (new in `GsTranslationTerms`)      | English            | Used for           | Override                       |
+| Term (new in `StaTranslationTerms`)     | English            | Used for           | Override                       |
 | --------------------------------------- | ------------------ | ------------------ | ------------------------------ |
 | `removeTag: (label: string) => string`  | `Remove ${label}`  | Remove button name | `remove-label` on the tag      |
 | `tagRemoved: (label: string) => string` | `${label} removed` | Group status       | `statusFormatter` on the group |
@@ -319,10 +319,10 @@ merge into one (Open question 6).
   temporary `tabindex`).
 - Constructors: `attachInternals()` and host listeners only.
 - Tag `connectedCallback`: the `listitem` role and `:state(in-group)` when its parent is a
-  `gs-tag-group`; `disconnectedCallback` clears both (Stage 4 results).
+  `sta-tag-group`; `disconnectedCallback` clears both (Stage 4 results).
 - Group `connectedCallback`: start the `childList` `MutationObserver`.
   `disconnectedCallback`: disconnect it and clear the pending-removal set.
-- Group listens for `gs-remove` (bubbling) to mark that tag "removal requested"; the mark is
+- Group listens for `sta-remove` (bubbling) to mark that tag "removal requested"; the mark is
   dropped when the tag is reconnected (a framework moving it), or when the group disconnects.
 - Tag: reads its text in `willUpdate`; its text observer exists only while `removable` and
   connected.
@@ -337,15 +337,15 @@ merge into one (Open question 6).
   helps.
 - Right-to-left: logical properties; the remove button at the inline end; the × doesn't mirror.
 - Reduced motion: nothing moves. The remove button's hover color eases with
-  `--gs-motion-duration-*`, which reduced motion zeroes.
+  `--sta-motion-duration-*`, which reduced motion zeroes.
 - Reflow: the group wraps; a long tag wraps its text inside the tag rather than overflowing
   (checked at 320px and 200% zoom in Stage 6).
 
 ## Browser support and progressive enhancement
 
 - Platform features: `ElementInternals` roles (Chromium, Firefox, WebKit; used throughout
-  Gesso), custom states (`:state()`), `MutationObserver`. No popover or anchor positioning.
-- Before definition: the text shows as inline text; the `gs-defined` utility hides it until
+  Staple), custom states (`:state()`), `MutationObserver`. No popover or anchor positioning.
+- Before definition: the text shows as inline text; the `sta-defined` utility hides it until
   defined if a page prefers.
 - Without JavaScript: the text is readable; no remove button and no list semantics.
 
@@ -356,25 +356,25 @@ merge into one (Open question 6).
 | Typing to add tags                  | Combobox's multi-select (non-goals)                                                                           |
 | Selectable / pressed tags           | Button with `aria-pressed`, Checkbox, or Listbox carry the role and state (non-goals)                         |
 | Self-removal on click               | Breaks frameworks that own the DOM (decision B)                                                               |
-| Cancelable `gs-before-remove`       | No default action to cancel when the page removes the tag (decision B)                                        |
+| Cancelable `sta-before-remove`      | No default action to cancel when the page removes the tag (decision B)                                        |
 | Backspace / Delete to remove        | Not a native button key; Enter and Space already remove (decision D)                                          |
 | Arrow keys / grid navigation        | A list isn't a composite widget (decision D)                                                                  |
 | `size` attribute                    | CLAUDE.md section 6 allows it only for Button and Menu Button; tokens cover density                           |
-| `pill` attribute                    | The tag is already fully rounded by default; `--gs-tag-radius` changes it                                     |
+| `pill` attribute                    | The tag is already fully rounded by default; `--sta-tag-radius` changes it                                    |
 | Removal animation                   | The page removes the element, so there's nothing to animate out; an author's own exit animation can run first |
 | A visible group label               | The page's own heading, referenced with `aria-labelledby`, is more flexible than a built-in one               |
 | Tooltip on a tag (`[ariaTarget]()`) | Tags should be short enough to read; a truncated tag is a content problem. Can be added later without a break |
 
 ## Decisions (approved 2026-12-06, the recommended option in each)
 
-1. **Decision A: two elements.** Recommendation: `gs-tag` plus `gs-tag-group` (the group
+1. **Decision A: two elements.** Recommendation: `sta-tag` plus `sta-tag-group` (the group
    gives the list role and name, focus after removal, and the announcement). Alternative: a tag
    only, with the page handling focus and announcements, which loses the backlog's "focus kept
    after removal".
-2. **Decision B: who removes the tag.** Recommendation: the tag fires `gs-remove` (not
+2. **Decision B: who removes the tag.** Recommendation: the tag fires `sta-remove` (not
    cancelable) and the page removes it; plain HTML needs one line
-   (`group.addEventListener('gs-remove', (e) => e.target.remove())`), shown in the docs.
-   Alternative: the tag removes itself unless a cancelable `gs-before-remove` is canceled,
+   (`group.addEventListener('sta-remove', (e) => e.target.remove())`), shown in the docs.
+   Alternative: the tag removes itself unless a cancelable `sta-before-remove` is canceled,
    which works in plain HTML with no script but makes every React, Vue, or Angular user cancel
    it to avoid breaking their next render.
 3. **Decision C: where the list role lives.** Recommendation: on the group host through
@@ -387,7 +387,7 @@ merge into one (Open question 6).
    keys, no Delete. Alternative: one Tab stop and arrow keys (a grid), which shortens Tab through
    long groups but is a composite widget with keys users don't expect from a list.
 5. **Decision E: focus after removal.** Recommendation: next tag's remove button, else previous,
-   else the group (temporary `tabindex="-1"`), only for a removal that followed `gs-remove`
+   else the group (temporary `tabindex="-1"`), only for a removal that followed `sta-remove`
    and only while focus is still there or on `<body>`. Alternative: always the group, which is
    simpler but makes keyboard users Tab back through the list after every removal.
 6. **Decision F: announce the removal.** Recommendation: a polite status "Apples removed" in the
@@ -412,17 +412,17 @@ Found while drawing the visual spec (`tag.visual.md`, open items 1–3). Approva
 2026-12-06, in chat: "Approve 1–3".
 
 - **V1. Remove button hover and active.** The circle fills with the tag's text color and the ×
-  takes the tag's background: `--gs-tag-remove-bg-hover` falls back to `--gs-tag-fg`
-  (was `--gs-color-surface-hover`, 1.06–1.13:1 against the tags), and the new
-  `--gs-tag-remove-color-hover` falls back to `--gs-tag-bg` (6.26:1 or more, light; 7.36:1
+  takes the tag's background: `--sta-tag-remove-bg-hover` falls back to `--sta-tag-fg`
+  (was `--sta-color-surface-hover`, 1.06–1.13:1 against the tags), and the new
+  `--sta-tag-remove-color-hover` falls back to `--sta-tag-bg` (6.26:1 or more, light; 7.36:1
   or more, dark). Forced colors: `Highlight` / `HighlightText`.
-- **V2. Neutral edge.** `--gs-tag-border-color` falls back to `--gs-color-border` (3.46:1
-  light, 4.15:1 dark against the page) instead of `--gs-color-border-subtle` (1.37:1 / 1.40:1),
+- **V2. Neutral edge.** `--sta-tag-border-color` falls back to `--sta-color-border` (3.46:1
+  light, 4.15:1 dark against the page) instead of `--sta-color-border-subtle` (1.37:1 / 1.40:1),
   so a neutral tag has a visible shape, as the tones do.
 - **V3. The group's focus ring.** When the group takes focus after the last tag is removed
   (decision E), it draws the shared focus ring around its `base` with the new
-  `--gs-tag-group-radius` (falls back to `--gs-radius-box`); an empty group's `base` keeps
-  `--gs-tag-min-block-size` (24px).
+  `--sta-tag-group-radius` (falls back to `--sta-radius-box`); an empty group's `base` keeps
+  `--sta-tag-min-block-size` (24px).
 
 ## Spec readiness: 8/10
 
@@ -433,12 +433,12 @@ than on the API.
 
 ## Stage 3 results (2026-12-06)
 
-- **Files:** `tag.ts` (`GsTag`, `TAG_VARIANTS`, `GsTagVariant`,
-  `GsTagRemoveEventDetail`), `tag-group.ts` (`GsTagGroup`,
-  `GsTagGroupStatusFormatter`), `tag-item.ts` (the package-internal `tagItem` hook and
+- **Files:** `tag.ts` (`StaTag`, `TAG_VARIANTS`, `StaTagVariant`,
+  `StaTagRemoveEventDetail`), `tag-group.ts` (`StaTagGroup`,
+  `StaTagGroupStatusFormatter`), `tag-item.ts` (the package-internal `tagItem` hook and
   `isTagItem()`), `tag.styles.ts` (`styles`, `groupStyles`: display and `[hidden]` only),
-  `tag.test.ts`. Exported from `gesso-ui` and as `gesso-ui/tag`; the new terms `removeTag` and
-  `tagRemoved` are in `GsTranslationTerms`, the built-in English, and
+  `tag.test.ts`. Exported from `staple-ui` and as `staple-ui/tag`; the new terms `removeTag` and
+  `tagRemoved` are in `StaTranslationTerms`, the built-in English, and
   `docs/localization.spec.md`.
 - **Renders:** the tag's `base` and `label` parts around the default slot (`delegatesFocus: true`);
   the group's `base` around its slot. No roles, remove button, `start` part, or styles yet
@@ -449,7 +449,7 @@ than on the API.
     fallback value that neutral doesn't have, so `tag.ts` has its own converter, built on
     `warnUnknownVariant()`.
   - `value` doesn't reflect, so it needs no `useDefault`.
-  - Importing `gesso-ui/tag` registers both elements: `tag.ts` imports `tag-group.ts`, and the group
+  - Importing `staple-ui/tag` registers both elements: `tag.ts` imports `tag-group.ts`, and the group
     finds tags through `tag-item.ts` rather than importing the tag back (no import cycle).
 - **Checks:** `npm run typecheck` and `npm run build` pass; `tag.test.ts` passes 7 tests in
   Chromium, Firefox, and WebKit (registration, defaults, no host attributes, attributes and
@@ -511,17 +511,17 @@ tests per engine; Firefox's 5 known drag skips).
 
 ## Stage 5 results (2026-12-06)
 
-Removal, keyboard, and focus are in place: the remove button fires `gs-remove` through
+Removal, keyboard, and focus are in place: the remove button fires `sta-remove` through
 `actAfterClick()`, the group moves focus after a removal (decision E), and announces it a frame
 later (decision F). Every row of the Keyboard table and every Focus rule has a test.
 
 **How it works**
 
 - **Tag:** the remove button's `click` listener calls `actAfterClick()`, which fires
-  `gs-remove` (`detail: { value }`, bubbling, composed, not cancelable) once the click has
+  `sta-remove` (`detail: { value }`, bubbling, composed, not cancelable) once the click has
   reached the page's listeners, unless one canceled it. Enter and Space reach it as the native
   button's `click`. A module-level `dispatchRemove()` keeps the event in the manifest from `@fires`.
-- **Group:** its own `gs-remove` listener (registered in the constructor, so before a page
+- **Group:** its own `sta-remove` listener (registered in the constructor, so before a page
   listener on the group) marks the tag pending, with its text (the package-internal `tagLabel`
   hook, new in `tag-item.ts`) and the group's other children after and before it. A `childList`
   `MutationObserver` sees the tag leave. If focus has fallen to the body, it focuses the first
@@ -536,8 +536,8 @@ later (decision F). Every row of the Keyboard table and every Focus rule has a t
    were after the tag when its event fired, then the same before it. This covers several tags
    removed at once.
 2. **A page listener on the tag itself** removes the tag before the event reaches the group. The
-   event's path still runs through the group's shadow slot (`gs-tag > slot > div > #shadow-root
-   > gs-tag-group`, **measured** in Chromium), so the group accepts a tag that's already gone
+   event's path still runs through the group's shadow slot (`sta-tag > slot > div > #shadow-root
+   > sta-tag-group`, **measured** in Chromium), so the group accepts a tag that's already gone
    > when only its own shadow tree lies between them in the path. The record's siblings then do the
    > work, with no fallback list.
 3. **Several removals before the observer runs:** the last one's message is announced. Each
@@ -547,7 +547,7 @@ later (decision F). Every row of the Keyboard table and every Focus rule has a t
 
 **Tests (15 new, 35 in all, passing in Chromium, Firefox, and WebKit):**
 
-- Click: `gs-remove` once, after page `click` listeners, with the value, bubbling, composed,
+- Click: `sta-remove` once, after page `click` listeners, with the value, bubbling, composed,
   not cancelable; the tag stays until the page removes it. A canceled `click` fires nothing.
 - Enter and Space each fire it once. A disabled tag fires nothing.
 - `focus()` reaches the remove button; on a fixed tag it does nothing.
@@ -567,7 +567,7 @@ Not asserted: that the status is emptied before it is filled. The frame passes b
 
 **Full suite:** passes in all three engines (Firefox 2,508 with its 5 known drag skips, WebKit
 2,513). ESLint and the type check pass on the changed files. The manifest is regenerated:
-`gs-tag` lists `gs-remove`.
+`sta-tag` lists `sta-remove`.
 
 **Still open for Stage 9:** whether each screen reader reads the new focus target and the "Apples
 removed" status, and in which order (the Flagged risks row "focus and announcement together").
@@ -576,7 +576,7 @@ removed" status, and in which order (the Flagged risks row "focus and announceme
 
 Styles are in `tag.styles.ts`, from component tokens with semantic fallbacks, as the Tokens table
 and `tag.visual.md` give them (amendments V1–V3 included). Tones set private
-`--_gs-tag-tone-*` properties, so the component tokens still win; forced colors come after the
+`--_sta-tag-tone-*` properties, so the component tokens still win; forced colors come after the
 tone blocks. Logical properties only; no shadow.
 
 **Rendered** in Chromium through Playwright (light, dark, right-to-left, forced colors, and a
@@ -586,11 +586,11 @@ remove circle is 24×24, in every theme and direction.
 **Differences from the approved visual spec** (recorded in `tag.visual.md`, section 9, for the
 reviewer):
 
-1. **Corners are half the minimum height (12px), not `--gs-radius-full`.** One line looks the
+1. **Corners are half the minimum height (12px), not `--sta-radius-full`.** One line looks the
    same (a pill). With `radius-full`, a tag whose text wraps became a stadium, and its first and
    last letters ran into the round ends in the 320px render. Half the height gives a rounded box
-   when the tag grows. `--gs-tag-radius` still overrides it.
-2. **The label has 2px of block padding** (`calc(var(--gs-space-1) / 2)`): there's no 2px
+   when the tag grows. `--sta-tag-radius` still overrides it.
+2. **The label has 2px of block padding** (`calc(var(--sta-space-1) / 2)`): there's no 2px
    token. One line still fits in 24px (17.5px + 4px inside 22px). Wrapped lines no longer touch the
    edge.
 3. **The remove circle covers the tag's edge.** It's pulled over the edge by the border's width at
@@ -603,7 +603,7 @@ reviewer):
 - No raw colors or lengths in either stylesheet (apart from the visually-hidden 1px).
 - 24px tall under `line-height: 2`; the remove button 24×24 and flush with the tag's end; 8px
   padding on a fixed tag, none at the end of a removable one; 14px / 500 text.
-- The remove target stays 24px when `--gs-tag-remove-size` is set smaller.
+- The remove target stays 24px when `--sta-tag-remove-size` is set smaller.
 - Light and dark: each tone's background, text, edge, and × come from its tokens; text 4.5:1 and
   the focus ring 3:1 against the tag.
 - Disabled: the disabled colors replace the tone, the edge takes the text color, `not-allowed`.
@@ -640,7 +640,7 @@ form tests.
 
 - Properties set in code: `removable` (the button comes and goes, and its name follows text only
   while shown), `disabled`, `variant`, and `remove-label` set and cleared; `value` sent in
-  `gs-remove`, empty when unset, not reflected; removing `variant` goes back to neutral; the
+  `sta-remove`, empty when unset, not reflected; removing `variant` goes back to neutral; the
   group's `label` set and cleared, not reflected; an author's `aria-labelledby` on the group.
 - Locale: a registered language names the remove button and words the status.
 - Lifecycle: a group taken off the page forgets its pending removals.
@@ -674,19 +674,19 @@ real Windows Contrast theme.
 
 **Coverage: Keyboard**
 
-| Row                            | Tests                                                                                                              |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Tab / Shift + Tab              | "Tab and Shift+Tab: one stop per enabled remove button…" (returns early in Playwright's WebKit, Safari's defaults) |
-| Enter                          | "Enter and Space on the remove button each fire gs-remove once"; every focus-after-removal test (removal by Enter) |
-| Space                          | "Enter and Space…"                                                                                                 |
-| Any key, page canceled `click` | "A canceled click fires no gs-remove"                                                                              |
+| Row                            | Tests                                                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Tab / Shift + Tab              | "Tab and Shift+Tab: one stop per enabled remove button…" (returns early in Playwright's WebKit, Safari's defaults)  |
+| Enter                          | "Enter and Space on the remove button each fire sta-remove once"; every focus-after-removal test (removal by Enter) |
+| Space                          | "Enter and Space…"                                                                                                  |
+| Any key, page canceled `click` | "A canceled click fires no sta-remove"                                                                              |
 
 **Coverage: Focus rules, API, and styling**
 
 - Focus rules: first, middle, last, and only tag; fixed, disabled, and hidden neighbors; the
   group's temporary `tabindex`; a later removal; removal in code; a moved tag; a listener on the
   tag; `focus()`; the focus ring on the button and on the group.
-- `gs-remove`: shape (bubbles, composed, not cancelable), order after `click`, detail value.
+- `sta-remove`: shape (bubbles, composed, not cancelable), order after `click`, detail value.
 - Every property and attribute: the scaffold tests (attributes and defaults), plus the Stage 7
   tests (set in code). Every part and token: the Stage 6 styling tests.
 
@@ -705,7 +705,7 @@ real Windows Contrast theme.
   longer listed as public members in `custom-elements.json`. Every attribute, event, slot, part,
   and token of both elements has a description.
 - **Framework typings:** `npm run build:types` and `npm run check:types` pass (React, Preact,
-  Solid, Vue, Svelte, and editor data list both elements and `gs-remove`).
+  Solid, Vue, Svelte, and editor data list both elements and `sta-remove`).
 - **Checked in the built site** (Chromium, the Browser pane): every example renders (10 groups),
   no duplicate IDs (the first example's group was renamed from `applied-filters`, which clashed
   with its heading's anchor), no console errors. Enter on "Remove Color: red" removed it, moved

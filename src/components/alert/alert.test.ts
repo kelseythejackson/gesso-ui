@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys } from '@web/test-runner-commands';
-import { GsAlert } from './alert.js';
+import { StaAlert } from './alert.js';
 
 const internalsOf = (el: Element) => (el as unknown as { internals: ElementInternals }).internals;
 
@@ -16,27 +16,27 @@ const frames = (n = 3) =>
   });
 
 /** Inserts an alert after load, as a page would, and waits for its reveal. */
-async function insertAlert(markup: string): Promise<GsAlert> {
+async function insertAlert(markup: string): Promise<StaAlert> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('gs-alert')!;
+  const el = wrapper.querySelector('sta-alert')!;
   await el.updateComplete;
   await frames();
   await el.updateComplete;
   return el;
 }
 
-describe('gs-alert (scaffold)', () => {
+describe('sta-alert (scaffold)', () => {
   it('registers, renders, and has the approved defaults', async () => {
-    const el = await fixture<GsAlert>(html`
-      <gs-alert>
+    const el = await fixture<StaAlert>(html`
+      <sta-alert>
         <span slot="heading">Saved</span>
         Your changes were saved.
-      </gs-alert>
+      </sta-alert>
     `);
 
-    await expect(customElements.get('gs-alert') === GsAlert).to.equal(true);
-    expect(el).to.be.instanceOf(GsAlert);
+    await expect(customElements.get('sta-alert') === StaAlert).to.equal(true);
+    expect(el).to.be.instanceOf(StaAlert);
     await expect(el.shadowRoot !== null).to.equal(true);
 
     await expect(el.variant).to.equal('info');
@@ -50,8 +50,8 @@ describe('gs-alert (scaffold)', () => {
   });
 
   it('reads and reflects its attributes', async () => {
-    const el = await fixture<GsAlert>(
-      html`<gs-alert variant="danger" polite>Couldn't save.</gs-alert>`,
+    const el = await fixture<StaAlert>(
+      html`<sta-alert variant="danger" polite>Couldn't save.</sta-alert>`,
     );
     await expect(el.variant).to.equal('danger');
     await expect(el.polite).to.equal(true);
@@ -64,9 +64,9 @@ describe('gs-alert (scaffold)', () => {
   });
 });
 
-describe('gs-alert semantics', () => {
+describe('sta-alert semantics', () => {
   it('is an alert, or a status with polite, through ElementInternals', async () => {
-    const el = await insertAlert('<gs-alert>Couldn’t save.</gs-alert>');
+    const el = await insertAlert('<sta-alert>Couldn’t save.</sta-alert>');
     await expect(internalsOf(el).role).to.equal('alert');
     el.polite = true;
     await el.updateComplete;
@@ -78,21 +78,21 @@ describe('gs-alert semantics', () => {
 
   it('renders the icon hidden, then the heading and message; an empty heading is hidden', async () => {
     const el = await insertAlert(
-      '<gs-alert><span slot="heading">Saved</span>Your changes were saved.</gs-alert>',
+      '<sta-alert><span slot="heading">Saved</span>Your changes were saved.</sta-alert>',
     );
     await expect(part(el, 'icon')!.getAttribute('aria-hidden')).to.equal('true');
     await expect(part(el, 'icon')!.querySelector('svg') !== null).to.equal(true);
     await expect(part(el, 'heading')!.hidden).to.equal(false);
     await expect(part(el, 'content')!.hidden).to.equal(false);
-    const plain = await insertAlert('<gs-alert>No heading.</gs-alert>');
+    const plain = await insertAlert('<sta-alert>No heading.</sta-alert>');
     await expect(part(plain, 'heading')!.hidden).to.equal(true);
   });
 
   it('draws a different icon shape for each variant; an unknown variant looks like info', async () => {
-    const el = await insertAlert('<gs-alert>Message.</gs-alert>');
+    const el = await insertAlert('<sta-alert>Message.</sta-alert>');
     const shapes: string[] = [];
     for (const v of ['info', 'success', 'warning', 'danger', 'other'] as const) {
-      el.variant = v as GsAlert['variant'];
+      el.variant = v as StaAlert['variant'];
       await el.updateComplete;
       shapes.push(
         part(el, 'icon')!
@@ -106,7 +106,7 @@ describe('gs-alert semantics', () => {
 
   it('a slotted icon replaces the built-in one', async () => {
     const el = await insertAlert(
-      '<gs-alert><svg slot="icon" aria-hidden="true" id="mine"></svg>Message.</gs-alert>',
+      '<sta-alert><svg slot="icon" aria-hidden="true" id="mine"></svg>Message.</sta-alert>',
     );
     const slot = part(el, 'icon')!.querySelector<HTMLSlotElement>('slot[name="icon"]')!;
     await expect(slot.assignedElements()[0]?.id).to.equal('mine');
@@ -114,8 +114,8 @@ describe('gs-alert semantics', () => {
 
   it('decision D: inserted after load, the content is hidden for a frame and then shown', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = '<gs-alert>Connection lost.</gs-alert>';
-    const el = wrapper.querySelector('gs-alert')!;
+    wrapper.innerHTML = '<sta-alert>Connection lost.</sta-alert>';
+    const el = wrapper.querySelector('sta-alert')!;
     await el.updateComplete;
     await expect(part(el, 'content')!.hidden).to.equal(true);
     await frames();
@@ -126,7 +126,7 @@ describe('gs-alert semantics', () => {
   it('decision D: connected while the document is loading, it is shown at once', async () => {
     Object.defineProperty(document, 'readyState', { value: 'loading', configurable: true });
     try {
-      const el = document.createElement('gs-alert');
+      const el = document.createElement('sta-alert');
       el.textContent = 'In the page markup.';
       document.body.append(el);
       await el.updateComplete;
@@ -139,7 +139,7 @@ describe('gs-alert semantics', () => {
   });
 
   it('announce() hides the content for a frame and shows it again; a newer call wins', async () => {
-    const el = await insertAlert('<gs-alert>Saved.</gs-alert>');
+    const el = await insertAlert('<sta-alert>Saved.</sta-alert>');
     el.announce();
     await el.updateComplete;
     await expect(part(el, 'content')!.hidden).to.equal(true);
@@ -157,7 +157,7 @@ describe('gs-alert semantics', () => {
   });
 
   it('is never focusable and puts nothing on the host', async () => {
-    const el = await insertAlert('<gs-alert polite variant="danger">Message.</gs-alert>');
+    const el = await insertAlert('<sta-alert polite variant="danger">Message.</sta-alert>');
     el.focus();
     await expect(document.activeElement === el).to.equal(false);
     const attrs = el.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-'));
@@ -165,19 +165,21 @@ describe('gs-alert semantics', () => {
   });
 });
 
-describe('gs-alert axe', () => {
+describe('sta-alert axe', () => {
   it('passes for every variant, polite, and with a heading', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML =
       ['info', 'success', 'warning', 'danger']
-        .map((v) => `<gs-alert variant="${v}"><span slot="heading">${v}</span>Message.</gs-alert>`)
-        .join('') + '<gs-alert polite>Saved.</gs-alert>';
+        .map(
+          (v) => `<sta-alert variant="${v}"><span slot="heading">${v}</span>Message.</sta-alert>`,
+        )
+        .join('') + '<sta-alert polite>Saved.</sta-alert>';
     await frames();
     await expect(wrapper).to.be.accessible();
   });
 });
 
-describe('gs-alert focus rules (no keyboard interaction)', () => {
+describe('sta-alert focus rules (no keyboard interaction)', () => {
   async function page() {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="field" aria-label="Field" /><div id="slot"></div>
@@ -189,8 +191,8 @@ describe('gs-alert focus rules (no keyboard interaction)', () => {
 
   it('appearing, changing, and announce() never move focus', async () => {
     const { wrapper, field } = await page();
-    wrapper.querySelector('#slot')!.innerHTML = '<gs-alert>Connection lost.</gs-alert>';
-    const el = wrapper.querySelector('gs-alert')!;
+    wrapper.querySelector('#slot')!.innerHTML = '<sta-alert>Connection lost.</sta-alert>';
+    const el = wrapper.querySelector('sta-alert')!;
     await el.updateComplete;
     await frames();
     await expect(document.activeElement === field).to.equal(true);
@@ -205,7 +207,7 @@ describe('gs-alert focus rules (no keyboard interaction)', () => {
   it('is not a Tab stop: Tab moves from the field before it to the field after it', async () => {
     const { wrapper } = await page();
     wrapper.querySelector('#slot')!.innerHTML =
-      '<gs-alert><span slot="heading">Saved</span>Your changes were saved.</gs-alert>';
+      '<sta-alert><span slot="heading">Saved</span>Your changes were saved.</sta-alert>';
     await frames();
     await sendKeys({ press: 'Tab' });
     await expect(document.activeElement?.id).to.equal('next');
@@ -213,8 +215,8 @@ describe('gs-alert focus rules (no keyboard interaction)', () => {
 
   it('keys pressed elsewhere do nothing to it', async () => {
     const { wrapper } = await page();
-    wrapper.querySelector('#slot')!.innerHTML = '<gs-alert>Message.</gs-alert>';
-    const el = wrapper.querySelector('gs-alert')!;
+    wrapper.querySelector('#slot')!.innerHTML = '<sta-alert>Message.</sta-alert>';
+    const el = wrapper.querySelector('sta-alert')!;
     await frames();
     for (const key of ['Escape', 'Enter', 'Space']) await sendKeys({ press: key });
     await el.updateComplete;
@@ -224,7 +226,7 @@ describe('gs-alert focus rules (no keyboard interaction)', () => {
   });
 });
 
-describe('gs-alert styling', () => {
+describe('sta-alert styling', () => {
   before(async () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -235,7 +237,7 @@ describe('gs-alert styling', () => {
   });
 
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-gs-theme');
+    document.documentElement.removeAttribute('data-sta-theme');
     document.documentElement.removeAttribute('dir');
     await emulateMedia({ forcedColors: 'none' }).catch(() => undefined);
   });
@@ -270,7 +272,7 @@ describe('gs-alert styling', () => {
 
   it("uses each variant's tone tokens for background, text, border, and icon", async () => {
     for (const v of VARIANTS) {
-      const el = await insertAlert(`<gs-alert variant="${v}">Message.</gs-alert>`);
+      const el = await insertAlert(`<sta-alert variant="${v}">Message.</sta-alert>`);
       const base = getComputedStyle(part(el, 'base')!);
       await expect([
         base.backgroundColor,
@@ -278,20 +280,20 @@ describe('gs-alert styling', () => {
         base.borderTopColor,
         getComputedStyle(part(el, 'icon')!).color,
       ]).to.deep.equal([
-        resolve(`var(--gs-color-${v}-bg)`),
-        resolve(`var(--gs-color-${v}-fg)`),
-        resolve(`var(--gs-color-${v}-border)`),
-        resolve(`var(--gs-color-${v}-icon)`),
+        resolve(`var(--sta-color-${v}-bg)`),
+        resolve(`var(--sta-color-${v}-fg)`),
+        resolve(`var(--sta-color-${v}-border)`),
+        resolve(`var(--sta-color-${v}-icon)`),
       ]);
     }
   });
 
   it('text has 4.5:1 and the icon and border 3:1 or more, every variant, light and dark', async () => {
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-gs-theme', theme);
-      const page = resolve('var(--gs-color-surface)');
+      document.documentElement.setAttribute('data-sta-theme', theme);
+      const page = resolve('var(--sta-color-surface)');
       for (const v of VARIANTS) {
-        const el = await insertAlert(`<gs-alert variant="${v}">Message.</gs-alert>`);
+        const el = await insertAlert(`<sta-alert variant="${v}">Message.</sta-alert>`);
         const base = getComputedStyle(part(el, 'base')!);
         const icon = getComputedStyle(part(el, 'icon')!).color;
         const ratios = [
@@ -306,26 +308,28 @@ describe('gs-alert styling', () => {
 
   it('component tokens win; an unknown variant looks like info', async () => {
     const el = await insertAlert(
-      '<gs-alert variant="danger" style="--gs-alert-bg: rgb(1, 2, 3); --gs-alert-radius: 0px">Message.</gs-alert>',
+      '<sta-alert variant="danger" style="--sta-alert-bg: rgb(1, 2, 3); --sta-alert-radius: 0px">Message.</sta-alert>',
     );
     const base = getComputedStyle(part(el, 'base')!);
     await expect([base.backgroundColor, base.borderTopLeftRadius]).to.deep.equal([
       'rgb(1, 2, 3)',
       '0px',
     ]);
-    const odd = await insertAlert('<gs-alert variant="other">Message.</gs-alert>');
+    const odd = await insertAlert('<sta-alert variant="other">Message.</sta-alert>');
     await expect(getComputedStyle(part(odd, 'base')!).backgroundColor).to.equal(
-      resolve('var(--gs-color-info-bg)'),
+      resolve('var(--sta-color-info-bg)'),
     );
   });
 
   it('shows the heading in the strong weight, and lines the icon up with the first line', async () => {
     const el = await insertAlert(
-      '<gs-alert><span slot="heading">Saved</span>Your changes were saved.</gs-alert>',
+      '<sta-alert><span slot="heading">Saved</span>Your changes were saved.</sta-alert>',
     );
     const heading = getComputedStyle(part(el, 'heading')!);
     await expect(heading.fontWeight).to.equal(
-      getComputedStyle(document.documentElement).getPropertyValue('--gs-font-weight-strong').trim(),
+      getComputedStyle(document.documentElement)
+        .getPropertyValue('--sta-font-weight-strong')
+        .trim(),
     );
     const icon = part(el, 'icon')!.getBoundingClientRect();
     const content = part(el, 'content')!.getBoundingClientRect();
@@ -337,7 +341,7 @@ describe('gs-alert styling', () => {
 
   it('RTL: the icon sits at the inline start (the right)', async () => {
     document.documentElement.dir = 'rtl';
-    const el = await insertAlert('<gs-alert>رسالة.</gs-alert>');
+    const el = await insertAlert('<sta-alert>رسالة.</sta-alert>');
     const [icon, content] = [part(el, 'icon')!, part(el, 'content')!].map((p) =>
       p.getBoundingClientRect(),
     );
@@ -345,7 +349,7 @@ describe('gs-alert styling', () => {
   });
 
   it('has no motion', async () => {
-    const el = await insertAlert('<gs-alert>Message.</gs-alert>');
+    const el = await insertAlert('<sta-alert>Message.</sta-alert>');
     for (const name of ['base', 'content']) {
       const cs = getComputedStyle(part(el, name)!);
       await expect([cs.transitionDuration, cs.animationName].join()).to.equal('0s,none');
@@ -358,7 +362,7 @@ describe('gs-alert styling', () => {
       () => false,
     );
     if (!supported || !matchMedia('(forced-colors: active)').matches) return;
-    const el = await insertAlert('<gs-alert variant="danger">Message.</gs-alert>');
+    const el = await insertAlert('<sta-alert variant="danger">Message.</sta-alert>');
     await expect([
       getComputedStyle(part(el, 'base')!).borderTopColor,
       getComputedStyle(part(el, 'icon')!).color,
@@ -366,9 +370,9 @@ describe('gs-alert styling', () => {
   });
 });
 
-describe('gs-alert properties and edge cases', () => {
+describe('sta-alert properties and edge cases', () => {
   it('a heading added later shows; removed, it hides', async () => {
-    const el = await insertAlert('<gs-alert>Message.</gs-alert>');
+    const el = await insertAlert('<sta-alert>Message.</sta-alert>');
     await expect(part(el, 'heading')!.hidden).to.equal(true);
     el.insertAdjacentHTML('afterbegin', '<span slot="heading">Late title</span>');
     await el.updateComplete;
@@ -382,7 +386,7 @@ describe('gs-alert properties and edge cases', () => {
   });
 
   it('moved to another place on the page, it is revealed (announced) again', async () => {
-    const el = await insertAlert('<gs-alert>Message.</gs-alert>');
+    const el = await insertAlert('<sta-alert>Message.</sta-alert>');
     const other = await fixture<HTMLDivElement>(html`<div></div>`);
     other.append(el);
     await el.updateComplete;
@@ -394,8 +398,8 @@ describe('gs-alert properties and edge cases', () => {
 
   it('removed while hidden for its reveal, it is not left hidden', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = '<gs-alert>Message.</gs-alert>';
-    const el = wrapper.querySelector('gs-alert')!;
+    wrapper.innerHTML = '<sta-alert>Message.</sta-alert>';
+    const el = wrapper.querySelector('sta-alert')!;
     await el.updateComplete;
     el.remove();
     await frames();
@@ -405,8 +409,8 @@ describe('gs-alert properties and edge cases', () => {
 
   it('announce() during the first reveal ends with the content shown', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = '<gs-alert>Message.</gs-alert>';
-    const el = wrapper.querySelector('gs-alert')!;
+    wrapper.innerHTML = '<sta-alert>Message.</sta-alert>';
+    const el = wrapper.querySelector('sta-alert')!;
     el.announce();
     await frames(4);
     await el.updateComplete;
@@ -416,8 +420,8 @@ describe('gs-alert properties and edge cases', () => {
   it('removing the variant attribute returns to info; ::part(icon) can hide the icon', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<style>.quiet::part(icon) { display: none; }</style>
-      <gs-alert class="quiet" variant="warning">Message.</gs-alert>`;
-    const el = wrapper.querySelector('gs-alert')!;
+      <sta-alert class="quiet" variant="warning">Message.</sta-alert>`;
+    const el = wrapper.querySelector('sta-alert')!;
     await frames();
     el.removeAttribute('variant');
     await el.updateComplete;
@@ -432,22 +436,22 @@ describe('gs-alert properties and edge cases', () => {
   it('several alerts at once each keep their own role', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML =
-      '<gs-alert>One.</gs-alert><gs-alert polite>Two.</gs-alert><gs-alert>Three.</gs-alert>';
+      '<sta-alert>One.</sta-alert><sta-alert polite>Two.</sta-alert><sta-alert>Three.</sta-alert>';
     await frames();
-    const roles = [...wrapper.querySelectorAll('gs-alert')].map((a) => internalsOf(a).role);
+    const roles = [...wrapper.querySelectorAll('sta-alert')].map((a) => internalsOf(a).role);
     await expect(roles.join()).to.equal('alert,status,alert');
   });
 });
 
-describe('gs-alert axe, more variants', () => {
+describe('sta-alert axe, more variants', () => {
   it('passes in the dark theme, right to left, with a custom icon, and while hidden for its reveal', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `
-      <div data-gs-theme="dark" style="background: var(--gs-color-surface); color: var(--gs-color-text)">
-        <gs-alert variant="danger"><span slot="heading">Error</span>Couldn’t save.</gs-alert>
+      <div data-sta-theme="dark" style="background: var(--sta-color-surface); color: var(--sta-color-text)">
+        <sta-alert variant="danger"><span slot="heading">Error</span>Couldn’t save.</sta-alert>
       </div>
-      <div dir="rtl" lang="ar"><gs-alert variant="success">تم الحفظ.</gs-alert></div>
-      <gs-alert><svg slot="icon" aria-hidden="true" width="16" height="16"></svg>Custom icon.</gs-alert>`;
+      <div dir="rtl" lang="ar"><sta-alert variant="success">تم الحفظ.</sta-alert></div>
+      <sta-alert><svg slot="icon" aria-hidden="true" width="16" height="16"></svg>Custom icon.</sta-alert>`;
     await expect(wrapper).to.be.accessible();
     await frames();
     await expect(wrapper).to.be.accessible();
@@ -463,11 +467,11 @@ function beforeFirstPaint<T>(check: () => T): Promise<T> {
   return new Promise((resolve) => requestAnimationFrame(() => resolve(check())));
 }
 
-describe('gs-alert inserted and painted (slotchange audit)', () => {
+describe('sta-alert inserted and painted (slotchange audit)', () => {
   it('has its heading shown in the first paint (the content itself is revealed later)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = '<gs-alert><span slot="heading">Saved</span>Done.</gs-alert>';
-    const el = wrapper.querySelector('gs-alert')!;
+    wrapper.innerHTML = '<sta-alert><span slot="heading">Saved</span>Done.</sta-alert>';
+    const el = wrapper.querySelector('sta-alert')!;
     const hidden = await beforeFirstPaint(() => part(el, 'heading')!.hidden);
     await expect(hidden).to.equal(false);
   });

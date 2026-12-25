@@ -1,11 +1,11 @@
 # Radio Group
 
-`<gs-radio-group>` lets people pick one option from a short set: a size, a delivery speed, a
+`<sta-radio-group>` lets people pick one option from a short set: a size, a delivery speed, a
 billing plan. It implements the
 [WAI-ARIA APG Radio Group pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) with native
-`<input type="radio">` elements, one for each `<gs-radio>` inside it, rendered in the group's
+`<input type="radio">` elements, one for each `<sta-radio>` inside it, rendered in the group's
 own fieldset. So the browser provides the radio role, the checked state, "2 of 3", Space, and
-validity; Gesso makes the arrow keys wrap in every browser. It takes part in forms like a set of
+validity; Staple makes the arrow keys wrap in every browser. It takes part in forms like a set of
 native radios with one `name`.
 
 Specification and design decisions: [`radio-group.spec.md`](./radio-group.spec.md).
@@ -13,22 +13,22 @@ Specification and design decisions: [`radio-group.spec.md`](./radio-group.spec.m
 ```html
 <!-- example: hero -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Checkout</strong>
-  <gs-radio-group
+  <sta-radio-group
     id="delivery"
     name="shipping"
     label="Delivery"
     hint="Orders placed before 2 pm ship today."
   >
-    <gs-radio value="standard" checked hint="3 to 5 working days. Free.">Standard</gs-radio>
-    <gs-radio value="express" hint="Next working day. $4.95.">Express</gs-radio>
-    <gs-radio value="collect" hint="Ready in two hours.">Collect in store</gs-radio>
-  </gs-radio-group>
+    <sta-radio value="standard" checked hint="3 to 5 working days. Free.">Standard</sta-radio>
+    <sta-radio value="express" hint="Next working day. $4.95.">Express</sta-radio>
+    <sta-radio value="collect" hint="Ready in two hours.">Collect in store</sta-radio>
+  </sta-radio-group>
   <div
-    class="gs-split gs-border"
+    class="sta-split sta-border"
     style="border-inline: 0; border-block-end: 0; padding-block-start: 0.75rem"
   >
     <span>Total</span>
@@ -51,15 +51,15 @@ Specification and design decisions: [`radio-group.spec.md`](./radio-group.spec.m
 With a bundler:
 
 ```js
-import 'gesso-ui/radio-group'; // registers <gs-radio-group> and <gs-radio>
+import 'staple-ui/radio-group'; // registers <sta-radio-group> and <sta-radio>
 ```
 
 ```html
-<gs-radio-group name="size" label="Size">
-  <gs-radio value="s">Small</gs-radio>
-  <gs-radio value="m" checked>Medium</gs-radio>
-  <gs-radio value="l">Large</gs-radio>
-</gs-radio-group>
+<sta-radio-group name="size" label="Size">
+  <sta-radio value="s">Small</sta-radio>
+  <sta-radio value="m" checked>Medium</sta-radio>
+  <sta-radio value="l">Large</sta-radio>
+</sta-radio-group>
 ```
 
 The group's `label` is its visible name, shown as the fieldset's legend; use the `label` slot for
@@ -90,18 +90,18 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: default -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-stack gs-gap--1">
+  <div class="sta-stack sta-gap--1">
     <strong>Fender, cylinder</strong>
-    <span class="gs-fg--subtle">From $24.00</span>
+    <span class="sta-fg--subtle">From $24.00</span>
   </div>
-  <gs-radio-group name="size" label="Size" orientation="horizontal">
-    <gs-radio value="s">Small</gs-radio>
-    <gs-radio value="m" checked>Medium</gs-radio>
-    <gs-radio value="l">Large</gs-radio>
-  </gs-radio-group>
+  <sta-radio-group name="size" label="Size" orientation="horizontal">
+    <sta-radio value="s">Small</sta-radio>
+    <sta-radio value="m" checked>Medium</sta-radio>
+    <sta-radio value="l">Large</sta-radio>
+  </sta-radio-group>
 </div>
 ```
 
@@ -112,10 +112,10 @@ arrow keys work the same either way. Keep rows short: two to four radios with sh
 
 ```html
 <!-- example: horizontal -->
-<gs-radio-group name="answer" label="Was this page helpful?" orientation="horizontal">
-  <gs-radio value="yes">Yes</gs-radio>
-  <gs-radio value="no">No</gs-radio>
-</gs-radio-group>
+<sta-radio-group name="answer" label="Was this page helpful?" orientation="horizontal">
+  <sta-radio value="yes">Yes</sta-radio>
+  <sta-radio value="no">No</sta-radio>
+</sta-radio-group>
 ```
 
 ### Segmented
@@ -126,33 +126,33 @@ form gets the same value. Use it for two to five short options people compare at
 
 ```html
 <!-- example: segmented -->
-<gs-radio-group
+<sta-radio-group
   variant="segmented"
   orientation="horizontal"
   name="shipping"
   label="Shipping method"
   hint="Delivery times are in business days."
 >
-  <gs-radio value="standard">Standard</gs-radio>
-  <gs-radio value="express" checked>Express</gs-radio>
-  <gs-radio value="overnight">Overnight</gs-radio>
-</gs-radio-group>
+  <sta-radio value="standard">Standard</sta-radio>
+  <sta-radio value="express" checked>Express</sta-radio>
+  <sta-radio value="overnight">Overnight</sta-radio>
+</sta-radio-group>
 ```
 
 When the row doesn't fit its space (a narrow screen, long labels, zoomed text), it becomes a
 column that fills the width, so nothing scrolls sideways. Style that layout with
-`gs-radio-group:state(stacked)`.
+`sta-radio-group:state(stacked)`.
 
 Without `orientation="horizontal"`, the segments form a column, which has room for a hint under
 each label:
 
 ```html
 <!-- example: segmented-column -->
-<gs-radio-group variant="segmented" name="delivery" label="Delivery">
-  <gs-radio value="standard" hint="5–7 days, free">Standard</gs-radio>
-  <gs-radio value="express" hint="2–3 days, $9.99" checked>Express</gs-radio>
-  <gs-radio value="overnight" hint="Next day, $24.99">Overnight</gs-radio>
-</gs-radio-group>
+<sta-radio-group variant="segmented" name="delivery" label="Delivery">
+  <sta-radio value="standard" hint="5–7 days, free">Standard</sta-radio>
+  <sta-radio value="express" hint="2–3 days, $9.99" checked>Express</sta-radio>
+  <sta-radio value="overnight" hint="Next day, $24.99">Overnight</sta-radio>
+</sta-radio-group>
 ```
 
 In a [Toolbar](/components/toolbar/), a segmented group is the usual alignment control. The
@@ -161,13 +161,13 @@ radios without checking, and Space or Enter checks.
 
 ```html
 <!-- example: segmented-toolbar -->
-<gs-toolbar label="Text formatting">
-  <gs-radio-group variant="segmented" orientation="horizontal" label="Alignment" hide-label>
-    <gs-radio value="start" checked>Start</gs-radio>
-    <gs-radio value="center">Center</gs-radio>
-    <gs-radio value="end">End</gs-radio>
-  </gs-radio-group>
-</gs-toolbar>
+<sta-toolbar label="Text formatting">
+  <sta-radio-group variant="segmented" orientation="horizontal" label="Alignment" hide-label>
+    <sta-radio value="start" checked>Start</sta-radio>
+    <sta-radio value="center">Center</sta-radio>
+    <sta-radio value="end">End</sta-radio>
+  </sta-radio-group>
+</sta-toolbar>
 ```
 
 ### None checked at the start
@@ -177,11 +177,11 @@ Leave every radio unchecked when people must make a choice rather than accept a 
 
 ```html
 <!-- example: none-checked -->
-<gs-radio-group name="contact" label="How should we contact you?" required>
-  <gs-radio value="email">Email</gs-radio>
-  <gs-radio value="phone">Phone</gs-radio>
-  <gs-radio value="post">Post</gs-radio>
-</gs-radio-group>
+<sta-radio-group name="contact" label="How should we contact you?" required>
+  <sta-radio value="email">Email</sta-radio>
+  <sta-radio value="phone">Phone</sta-radio>
+  <sta-radio value="post">Post</sta-radio>
+</sta-radio-group>
 ```
 
 ### A hint, and hints on radios
@@ -191,11 +191,11 @@ line under its label and describes that radio only. Use the `hint` slot for mark
 
 ```html
 <!-- example: hints -->
-<gs-radio-group name="delivery" label="Delivery" hint="Orders placed before 2 pm ship today.">
-  <gs-radio value="standard" checked hint="3 to 5 working days. Free.">Standard</gs-radio>
-  <gs-radio value="express" hint="Next working day. £4.95.">Express</gs-radio>
-  <gs-radio value="collect" disabled hint="Back next week.">Collect in store</gs-radio>
-</gs-radio-group>
+<sta-radio-group name="delivery" label="Delivery" hint="Orders placed before 2 pm ship today.">
+  <sta-radio value="standard" checked hint="3 to 5 working days. Free.">Standard</sta-radio>
+  <sta-radio value="express" hint="Next working day. £4.95.">Express</sta-radio>
+  <sta-radio value="collect" disabled hint="Back next week.">Collect in store</sta-radio>
+</sta-radio-group>
 ```
 
 ### Markup in labels
@@ -205,11 +205,11 @@ A radio's content can hold markup; keep it to text formatting. When a radio has 
 
 ```html
 <!-- example: markup -->
-<gs-radio-group name="plan">
+<sta-radio-group name="plan">
   <span slot="label">Billing <strong>plan</strong></span>
-  <gs-radio value="annual"><strong>Annual</strong>, two months free</gs-radio>
-  <gs-radio value="monthly" label="Monthly" checked></gs-radio>
-</gs-radio-group>
+  <sta-radio value="annual"><strong>Annual</strong>, two months free</sta-radio>
+  <sta-radio value="monthly" label="Monthly" checked></sta-radio>
+</sta-radio-group>
 ```
 
 ### No visible label
@@ -219,24 +219,24 @@ it stays the group's name.
 
 ```html
 <!-- example: hide-label -->
-<div class="gs-stack gs-gap--3 gs-width--full">
-  <div class="gs-split gs-align--center">
+<div class="sta-stack sta-gap--3 sta-width--full">
+  <div class="sta-split sta-align--center">
     <h3 style="margin: 0">Sort results</h3>
-    <gs-radio-group name="sort" label="Sort results" hide-label orientation="horizontal">
-      <gs-radio value="relevance" checked>Relevance</gs-radio>
-      <gs-radio value="newest">Newest</gs-radio>
-      <gs-radio value="price">Price</gs-radio>
-    </gs-radio-group>
+    <sta-radio-group name="sort" label="Sort results" hide-label orientation="horizontal">
+      <sta-radio value="relevance" checked>Relevance</sta-radio>
+      <sta-radio value="newest">Newest</sta-radio>
+      <sta-radio value="price">Price</sta-radio>
+    </sta-radio-group>
   </div>
-  <ul class="gs-reset-list gs-stack gs-gap--2">
-    <li class="gs-split gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
-      <strong>Berth B12</strong><span class="gs-fg--subtle">12 m · $42/night</span>
+  <ul class="sta-reset-list sta-stack sta-gap--2">
+    <li class="sta-split sta-border sta-rounded--md" style="padding: 0.75rem 1rem">
+      <strong>Berth B12</strong><span class="sta-fg--subtle">12 m · $42/night</span>
     </li>
-    <li class="gs-split gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
-      <strong>Berth C3</strong><span class="gs-fg--subtle">10 m · $36/night</span>
+    <li class="sta-split sta-border sta-rounded--md" style="padding: 0.75rem 1rem">
+      <strong>Berth C3</strong><span class="sta-fg--subtle">10 m · $36/night</span>
     </li>
-    <li class="gs-split gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
-      <strong>Berth A7</strong><span class="gs-fg--subtle">14 m · $55/night</span>
+    <li class="sta-split sta-border sta-rounded--md" style="padding: 0.75rem 1rem">
+      <strong>Berth A7</strong><span class="sta-fg--subtle">14 m · $55/night</span>
     </li>
   </ul>
 </div>
@@ -249,16 +249,16 @@ radio, leaves the Tab order, and isn't submitted; so does a `<fieldset disabled>
 
 ```html
 <!-- example: disabled -->
-<div class="gs-stack">
-  <gs-radio-group name="seat" label="Seat">
-    <gs-radio value="aisle" checked>Aisle</gs-radio>
-    <gs-radio value="window" disabled>Window (sold out)</gs-radio>
-    <gs-radio value="middle">Middle</gs-radio>
-  </gs-radio-group>
-  <gs-radio-group name="meal" label="Meal" disabled>
-    <gs-radio value="standard" checked>Standard</gs-radio>
-    <gs-radio value="vegetarian">Vegetarian</gs-radio>
-  </gs-radio-group>
+<div class="sta-stack">
+  <sta-radio-group name="seat" label="Seat">
+    <sta-radio value="aisle" checked>Aisle</sta-radio>
+    <sta-radio value="window" disabled>Window (sold out)</sta-radio>
+    <sta-radio value="middle">Middle</sta-radio>
+  </sta-radio-group>
+  <sta-radio-group name="meal" label="Meal" disabled>
+    <sta-radio value="standard" checked>Standard</sta-radio>
+    <sta-radio value="vegetarian">Vegetarian</sta-radio>
+  </sta-radio-group>
 </div>
 ```
 
@@ -270,10 +270,10 @@ keeps the form from submitting until you clear it.
 
 ```html
 <!-- example: error -->
-<gs-radio-group name="room" label="Room" error="That room was just booked. Pick another.">
-  <gs-radio value="single">Single</gs-radio>
-  <gs-radio value="double">Double</gs-radio>
-</gs-radio-group>
+<sta-radio-group name="room" label="Room" error="That room was just booked. Pick another.">
+  <sta-radio value="single">Single</sta-radio>
+  <sta-radio value="double">Double</sta-radio>
+</sta-radio-group>
 ```
 
 ### In a form
@@ -284,15 +284,15 @@ radio marked `checked`.
 
 ```html
 <!-- example: form -->
-<form id="order" class="gs-stack">
-  <gs-radio-group name="size" label="Size" required>
-    <gs-radio value="s">Small</gs-radio>
-    <gs-radio value="m">Medium</gs-radio>
-    <gs-radio value="l">Large</gs-radio>
-  </gs-radio-group>
-  <div class="gs-cluster">
-    <gs-button type="submit">Order</gs-button>
-    <gs-button type="reset">Reset</gs-button>
+<form id="order" class="sta-stack">
+  <sta-radio-group name="size" label="Size" required>
+    <sta-radio value="s">Small</sta-radio>
+    <sta-radio value="m">Medium</sta-radio>
+    <sta-radio value="l">Large</sta-radio>
+  </sta-radio-group>
+  <div class="sta-cluster">
+    <sta-button type="submit">Order</sta-button>
+    <sta-button type="reset">Reset</sta-button>
   </div>
 </form>
 <output id="order-result"></output>
@@ -316,11 +316,11 @@ radio marked `checked`.
 
 ```html
 <!-- example: change-event -->
-<gs-radio-group id="theme" name="theme" label="Theme" orientation="horizontal">
-  <gs-radio value="light" checked>Light</gs-radio>
-  <gs-radio value="dark">Dark</gs-radio>
-  <gs-radio value="system">Match my device</gs-radio>
-</gs-radio-group>
+<sta-radio-group id="theme" name="theme" label="Theme" orientation="horizontal">
+  <sta-radio value="light" checked>Light</sta-radio>
+  <sta-radio value="dark">Dark</sta-radio>
+  <sta-radio value="system">Match my device</sta-radio>
+</sta-radio-group>
 <p id="theme-status">Theme: light.</p>
 <script>
   {
@@ -340,31 +340,36 @@ submitted, and the group isn't validated.
 
 ```html
 <!-- example: readonly -->
-<gs-radio-group name="billing" label="Billing" readonly hint="Ask your account owner to change it.">
-  <gs-radio value="monthly">Monthly</gs-radio>
-  <gs-radio value="yearly" checked>Yearly</gs-radio>
-</gs-radio-group>
+<sta-radio-group
+  name="billing"
+  label="Billing"
+  readonly
+  hint="Ask your account owner to change it."
+>
+  <sta-radio value="monthly">Monthly</sta-radio>
+  <sta-radio value="yearly" checked>Yearly</sta-radio>
+</sta-radio-group>
 ```
 
 ### Theming with tokens
 
-Each `--gs-radio-group-*` token falls back to the matching `--gs-checkbox-*` token, so a
+Each `--sta-radio-group-*` token falls back to the matching `--sta-checkbox-*` token, so a
 Checkbox theme covers radios too. Set radio-group tokens to style radios on their own.
 
 ```html
 <!-- example: theming-tokens -->
 <style>
   .eco {
-    --gs-radio-group-bg-checked: #15803d;
-    --gs-radio-group-bg-checked-hover: #166534;
-    --gs-radio-group-control-size: 1.25rem;
-    --gs-radio-group-row-gap: 0.75rem;
+    --sta-radio-group-bg-checked: #15803d;
+    --sta-radio-group-bg-checked-hover: #166534;
+    --sta-radio-group-control-size: 1.25rem;
+    --sta-radio-group-row-gap: 0.75rem;
   }
 </style>
-<gs-radio-group class="eco" name="shipping" label="Shipping">
-  <gs-radio value="ground" checked>Ground, lowest emissions</gs-radio>
-  <gs-radio value="air">Air</gs-radio>
-</gs-radio-group>
+<sta-radio-group class="eco" name="shipping" label="Shipping">
+  <sta-radio value="ground" checked>Ground, lowest emissions</sta-radio>
+  <sta-radio value="air">Air</sta-radio>
+</sta-radio-group>
 ```
 
 When you change colors, check that the dot has at least 3:1 against the checked fill, and the
@@ -377,19 +382,19 @@ Use `::part` for properties no token covers.
 ```html
 <!-- example: theming-parts -->
 <style>
-  gs-radio-group.cards::part(radio) {
+  sta-radio-group.cards::part(radio) {
     padding: 0.5rem 0.75rem;
-    border: 1px solid var(--gs-color-border);
-    border-radius: var(--gs-radius-box);
+    border: 1px solid var(--sta-color-border);
+    border-radius: var(--sta-radius-box);
   }
-  gs-radio-group.cards::part(label) {
-    font-weight: var(--gs-font-weight-strong);
+  sta-radio-group.cards::part(label) {
+    font-weight: var(--sta-font-weight-strong);
   }
 </style>
-<gs-radio-group class="cards" name="speed" label="Speed" orientation="horizontal">
-  <gs-radio value="std" checked>Standard</gs-radio>
-  <gs-radio value="fast">Fast</gs-radio>
-</gs-radio-group>
+<sta-radio-group class="cards" name="speed" label="Speed" orientation="horizontal">
+  <sta-radio value="std" checked>Standard</sta-radio>
+  <sta-radio value="fast">Fast</sta-radio>
+</sta-radio-group>
 ```
 
 ## Keyboard
@@ -412,7 +417,7 @@ settings, radios aren't Tab stops (Safari's own setting, as for native radios).
 The Custom Elements Manifest (`custom-elements.json`, from `npm run docs:manifest`) is the
 complete reference. Summary:
 
-### `<gs-radio-group>`
+### `<sta-radio-group>`
 
 | Property            | Attribute     | Type                      | Default      | Description                                                                                          |
 | ------------------- | ------------- | ------------------------- | ------------ | ---------------------------------------------------------------------------------------------------- |
@@ -436,7 +441,7 @@ complete reference. Summary:
 Methods: `focus()` (the checked radio, else the first enabled one), `blur()`, `checkValidity()`,
 `reportValidity()`, `setCustomValidity(message)`.
 
-### `<gs-radio>`
+### `<sta-radio>`
 
 | Property   | Attribute  | Type                  | Default     | Description                                                            |
 | ---------- | ---------- | --------------------- | ----------- | ---------------------------------------------------------------------- |
@@ -446,7 +451,7 @@ Methods: `focus()` (the checked radio, else the first enabled one), `blur()`, `c
 | `label`    | `label`    | `string \| undefined` | `undefined` | The label as text, when the radio has no content.                      |
 | `hint`     | `hint`     | `string \| undefined` | `undefined` | A line under the label that describes this radio.                      |
 
-A `<gs-radio>` has no shadow root or styles of its own: it's shown inside the group.
+A `<sta-radio>` has no shadow root or styles of its own: it's shown inside the group.
 
 ### Events
 
@@ -459,11 +464,11 @@ Native `click`, `focus`, `blur`, `keydown`, and `invalid` pass through.
 
 ### Slots
 
-| Slot      | Description                                                         |
-| --------- | ------------------------------------------------------------------- |
-| (default) | The `<gs-radio>` elements; each one's content is shown as its label |
-| `label`   | The group's label, for markup; wins over the `label` attribute      |
-| `hint`    | The group's hint, for markup; wins over the `hint` attribute        |
+| Slot      | Description                                                          |
+| --------- | -------------------------------------------------------------------- |
+| (default) | The `<sta-radio>` elements; each one's content is shown as its label |
+| `label`   | The group's label, for markup; wins over the `label` attribute       |
+| `hint`    | The group's hint, for markup; wins over the `hint` attribute         |
 
 ### Parts
 
@@ -482,43 +487,43 @@ Native `click`, `focus`, `blur`, `keydown`, and `invalid` pass through.
 
 ### CSS custom properties
 
-| Token                                    | Falls back to                                                      |
-| ---------------------------------------- | ------------------------------------------------------------------ |
-| `--gs-radio-group-control-size`          | `--gs-checkbox-size`, then `--gs-control-size`                     |
-| `--gs-radio-group-indicator-size`        | half the circle                                                    |
-| `--gs-radio-group-border-width`          | `--gs-checkbox-border-width`, then `--gs-border-width`             |
-| `--gs-radio-group-border-color`          | `--gs-checkbox-border-color`, then `--gs-color-border`             |
-| `--gs-radio-group-border-color-hover`    | `--gs-checkbox-border-color-hover`, then action background         |
-| `--gs-radio-group-bg`                    | `--gs-checkbox-bg`, then `--gs-color-surface`                      |
-| `--gs-radio-group-bg-checked`            | `--gs-checkbox-bg-checked`, then `--gs-color-action-bg`            |
-| `--gs-radio-group-bg-checked-hover`      | `--gs-checkbox-bg-checked-hover`, then action hover background     |
-| `--gs-radio-group-indicator-color`       | `--gs-checkbox-indicator-color`, then `--gs-color-action-fg`       |
-| `--gs-radio-group-fg`                    | `--gs-checkbox-fg`, then `--gs-color-text`                         |
-| `--gs-radio-group-border-color-disabled` | `--gs-checkbox-border-color-disabled`, then disabled text          |
-| `--gs-radio-group-bg-disabled`           | `--gs-checkbox-bg-disabled`, then disabled background              |
-| `--gs-radio-group-fg-disabled`           | `--gs-checkbox-fg-disabled`, then disabled text                    |
-| `--gs-radio-group-gap`                   | `--gs-checkbox-gap`, then `--gs-space-2`                           |
-| `--gs-radio-group-row-gap`               | `--gs-space-2`                                                     |
-| `--gs-radio-group-min-size`              | `--gs-checkbox-min-size`, then `--gs-target-size-min`              |
-| `--gs-radio-group-hint-fg`               | `--gs-color-text-subtle`                                           |
-| `--gs-radio-group-error-fg`              | `--gs-color-danger-icon`                                           |
-| `--gs-radio-group-focus-ring-color`      | `--gs-checkbox-focus-ring-color`, then the focus ring color        |
-| `--gs-radio-group-focus-ring-width`      | `--gs-checkbox-focus-ring-width`, then the focus ring width        |
-| `--gs-radio-group-focus-ring-offset`     | `--gs-checkbox-focus-ring-offset`, then the focus ring offset      |
-| `--gs-radio-group-bg-readonly`           | `--gs-checkbox-bg-readonly`, then `--gs-color-surface-raised`      |
-| `--gs-radio-group-bg-checked-readonly`   | `--gs-checkbox-bg-checked-readonly`, then `--gs-color-text-subtle` |
+| Token                                     | Falls back to                                                        |
+| ----------------------------------------- | -------------------------------------------------------------------- |
+| `--sta-radio-group-control-size`          | `--sta-checkbox-size`, then `--sta-control-size`                     |
+| `--sta-radio-group-indicator-size`        | half the circle                                                      |
+| `--sta-radio-group-border-width`          | `--sta-checkbox-border-width`, then `--sta-border-width`             |
+| `--sta-radio-group-border-color`          | `--sta-checkbox-border-color`, then `--sta-color-border`             |
+| `--sta-radio-group-border-color-hover`    | `--sta-checkbox-border-color-hover`, then action background          |
+| `--sta-radio-group-bg`                    | `--sta-checkbox-bg`, then `--sta-color-surface`                      |
+| `--sta-radio-group-bg-checked`            | `--sta-checkbox-bg-checked`, then `--sta-color-action-bg`            |
+| `--sta-radio-group-bg-checked-hover`      | `--sta-checkbox-bg-checked-hover`, then action hover background      |
+| `--sta-radio-group-indicator-color`       | `--sta-checkbox-indicator-color`, then `--sta-color-action-fg`       |
+| `--sta-radio-group-fg`                    | `--sta-checkbox-fg`, then `--sta-color-text`                         |
+| `--sta-radio-group-border-color-disabled` | `--sta-checkbox-border-color-disabled`, then disabled text           |
+| `--sta-radio-group-bg-disabled`           | `--sta-checkbox-bg-disabled`, then disabled background               |
+| `--sta-radio-group-fg-disabled`           | `--sta-checkbox-fg-disabled`, then disabled text                     |
+| `--sta-radio-group-gap`                   | `--sta-checkbox-gap`, then `--sta-space-2`                           |
+| `--sta-radio-group-row-gap`               | `--sta-space-2`                                                      |
+| `--sta-radio-group-min-size`              | `--sta-checkbox-min-size`, then `--sta-target-size-min`              |
+| `--sta-radio-group-hint-fg`               | `--sta-color-text-subtle`                                            |
+| `--sta-radio-group-error-fg`              | `--sta-color-danger-icon`                                            |
+| `--sta-radio-group-focus-ring-color`      | `--sta-checkbox-focus-ring-color`, then the focus ring color         |
+| `--sta-radio-group-focus-ring-width`      | `--sta-checkbox-focus-ring-width`, then the focus ring width         |
+| `--sta-radio-group-focus-ring-offset`     | `--sta-checkbox-focus-ring-offset`, then the focus ring offset       |
+| `--sta-radio-group-bg-readonly`           | `--sta-checkbox-bg-readonly`, then `--sta-color-surface-raised`      |
+| `--sta-radio-group-bg-checked-readonly`   | `--sta-checkbox-bg-checked-readonly`, then `--sta-color-text-subtle` |
 
-With `variant="segmented"`, the checked segment uses `--gs-radio-group-bg-checked` for its fill
-and `--gs-radio-group-indicator-color` for its text, and the edges use the border tokens above.
+With `variant="segmented"`, the checked segment uses `--sta-radio-group-bg-checked` for its fill
+and `--sta-radio-group-indicator-color` for its text, and the edges use the border tokens above.
 These are its own:
 
-| Token                                     | Falls back to               |
-| ----------------------------------------- | --------------------------- |
-| `--gs-radio-group-segment-bg`             | `--gs-color-surface`        |
-| `--gs-radio-group-segment-fg`             | `--gs-color-text`           |
-| `--gs-radio-group-segment-bg-hover`       | `--gs-color-surface-raised` |
-| `--gs-radio-group-segment-radius`         | `--gs-radius-button`        |
-| `--gs-radio-group-segment-padding-inline` | `--gs-space-4`              |
+| Token                                      | Falls back to                |
+| ------------------------------------------ | ---------------------------- |
+| `--sta-radio-group-segment-bg`             | `--sta-color-surface`        |
+| `--sta-radio-group-segment-fg`             | `--sta-color-text`           |
+| `--sta-radio-group-segment-bg-hover`       | `--sta-color-surface-raised` |
+| `--sta-radio-group-segment-radius`         | `--sta-radius-button`        |
+| `--sta-radio-group-segment-padding-inline` | `--sta-space-4`              |
 
 ### Custom states
 
@@ -588,7 +593,7 @@ These are its own:
 | Give every radio a `value`.                                            | Leave `value` empty; the form submits an empty string.       |
 | Check a sensible default, or leave none checked and set `required`.    | Check a default that people might submit without noticing.   |
 | Keep to a few short options; use a Select for long lists.              | Put links or buttons inside a radio's label.                 |
-| Read the group's `value`, and listen for `change` on the group.        | Read `checked` on a `<gs-radio>` for the live choice.        |
+| Read the group's `value`, and listen for `change` on the group.        | Read `checked` on a `<sta-radio>` for the live choice.       |
 | Theme with tokens (Checkbox's tokens cover radios), then `::part`.     | Style internals with selectors that pierce the shadow root.  |
 | Check the dot and edge contrast after changing tokens.                 | Set colors without checking 3:1 for the dot and the edge.    |
 | Keep segmented labels short, and hints for the column layout.          | Use a segmented group to switch between panels; use Tabs.    |

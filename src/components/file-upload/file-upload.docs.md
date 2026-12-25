@@ -1,6 +1,6 @@
 # File Upload
 
-`<gs-file-upload>` lets people choose files for a form: a labeled "Choose files" button in a
+`<sta-file-upload>` lets people choose files for a form: a labeled "Choose files" button in a
 panel that also takes dropped files, with the chosen files listed underneath, each with its own
 remove button. The files go with the form when it's submitted, as with a native
 `<input type="file">`; the component doesn't upload anything itself.
@@ -15,13 +15,13 @@ specification: [`file-upload.visual.md`](./file-upload.visual.md).
 ```html
 <!-- example: hero -->
 <form
-  class="gs-stack gs-gap--3 gs-align--stretch gs-nowrap gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-align--stretch sta-nowrap sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
   onsubmit="event.preventDefault()"
 >
   <strong>Report a problem</strong>
-  <gs-input name="subject" value="Broken cleat on berth B12" label="Subject"></gs-input>
-  <gs-file-upload
+  <sta-input name="subject" value="Broken cleat on berth B12" label="Subject"></sta-input>
+  <sta-file-upload
     name="attachments"
     label="Attachments"
     hint="PDF, PNG, or JPG, up to 10 MB each, 5 files at most."
@@ -29,8 +29,8 @@ specification: [`file-upload.visual.md`](./file-upload.visual.md).
     max-file-size="10000000"
     max-files="5"
     multiple
-  ></gs-file-upload>
-  <div><gs-button variant="primary" type="submit">Send report</gs-button></div>
+  ></sta-file-upload>
+  <div><sta-button variant="primary" type="submit">Send report</sta-button></div>
 </form>
 ```
 
@@ -39,18 +39,18 @@ specification: [`file-upload.visual.md`](./file-upload.visual.md).
 With a bundler:
 
 ```js
-import 'gesso-ui/file-upload'; // registers <gs-file-upload>
+import 'staple-ui/file-upload'; // registers <sta-file-upload>
 ```
 
 ```html
-<gs-file-upload
+<sta-file-upload
   name="attachments"
   label="Attachments"
   hint="PDF or PNG, up to 10 MB each."
   accept=".pdf,.png"
   max-file-size="10000000"
   multiple
-></gs-file-upload>
+></sta-file-upload>
 ```
 
 Give the field a visible label with the `label` attribute, or with the `label` slot when it needs
@@ -78,19 +78,19 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: default -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Profile</strong>
-  <div class="gs-cluster gs-align--start gs-gap--4 gs-nowrap">
-    <gs-avatar initials="AM" style="--gs-avatar-size: 56px"></gs-avatar>
+  <div class="sta-cluster sta-align--start sta-gap--4 sta-nowrap">
+    <sta-avatar initials="AM" style="--sta-avatar-size: 56px"></sta-avatar>
     <div style="flex: 1">
-      <gs-file-upload
+      <sta-file-upload
         name="photo"
         label="Profile photo"
         hint="A square PNG or JPG works best."
         accept="image/png,image/jpeg"
-      ></gs-file-upload>
+      ></sta-file-upload>
     </div>
   </div>
 </div>
@@ -106,13 +106,13 @@ be dragged in there.
 
 ```html
 <!-- example: narrow -->
-<div class="gs-stack" style="max-inline-size: 20rem">
-  <gs-file-upload
+<div class="sta-stack" style="max-inline-size: 20rem">
+  <sta-file-upload
     label="Receipts"
     hint="Photos or PDFs, up to 10 MB."
     accept="image/*,.pdf"
     multiple
-  ></gs-file-upload>
+  ></sta-file-upload>
 </div>
 ```
 
@@ -127,7 +127,7 @@ and dropping still work; the hint stays.
   .button-only::part(drop-zone) {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--gs-space-2);
+    gap: var(--sta-space-2);
     border: none;
     background: none;
   }
@@ -139,8 +139,8 @@ and dropping still work; the hint stays.
     flex-basis: 100%;
   }
 </style>
-<div class="gs-stack gs-width--full">
-  <gs-file-upload class="button-only" label="Logo" accept="image/svg+xml,.svg"></gs-file-upload>
+<div class="sta-stack sta-width--full">
+  <sta-file-upload class="button-only" label="Logo" accept="image/svg+xml,.svg"></sta-file-upload>
 </div>
 ```
 
@@ -149,13 +149,13 @@ and dropping still work; the hint stays.
 `accept` takes extensions (`.pdf`) and MIME types (`image/*`), separated by commas. `max-file-size`
 is in bytes (10 MB is `10000000`; sizes are shown in decimal units, as macOS does). `max-files`
 counts the whole list. Files that break a limit aren't added: they're listed under the panel with
-the reason, announced to screen readers, and reported in a `gs-reject` event. Try choosing a
+the reason, announced to screen readers, and reported in a `sta-reject` event. Try choosing a
 text file.
 
 ```html
 <!-- example: limits -->
-<div class="gs-stack gs-width--full">
-  <gs-file-upload
+<div class="sta-stack sta-width--full">
+  <sta-file-upload
     id="limits-upload"
     name="documents"
     label="Documents"
@@ -164,12 +164,12 @@ text file.
     max-file-size="10000000"
     max-files="3"
     multiple
-  ></gs-file-upload>
-  <p id="limits-log" class="gs-text--sm"></p>
+  ></sta-file-upload>
+  <p id="limits-log" class="sta-text--sm"></p>
 </div>
 
 <script>
-  document.querySelector('#limits-upload').addEventListener('gs-reject', (event) => {
+  document.querySelector('#limits-upload').addEventListener('sta-reject', (event) => {
     const reasons = event.detail.rejected.map(({ file, reason }) => `${file.name} (${reason})`);
     document.querySelector('#limits-log').textContent = `Not added: ${reasons.join(', ')}`;
   });
@@ -188,15 +188,15 @@ icon, so the error isn't shown by color alone.
 
 ```html
 <!-- example: required -->
-<form class="gs-stack gs-width--full" id="cv-form" novalidate>
-  <gs-file-upload
-    class="gs-width--full"
+<form class="sta-stack sta-width--full" id="cv-form" novalidate>
+  <sta-file-upload
+    class="sta-width--full"
     name="cv"
     label="Your CV"
     accept=".pdf"
     required
-  ></gs-file-upload>
-  <gs-button type="submit" variant="primary">Apply</gs-button>
+  ></sta-file-upload>
+  <sta-button type="submit" variant="primary">Apply</sta-button>
   <p id="cv-status" role="status"></p>
 </form>
 
@@ -217,12 +217,12 @@ submission until you clear it.
 
 ```html
 <!-- example: error -->
-<div class="gs-stack gs-width--full">
-  <gs-file-upload
+<div class="sta-stack sta-width--full">
+  <sta-file-upload
     name="receipt"
     label="Receipt"
     error="That file couldn't be read. Try a PDF or a photo."
-  ></gs-file-upload>
+  ></sta-file-upload>
 </div>
 ```
 
@@ -233,9 +233,9 @@ with [Progress](/components/progress/). This example only pretends to upload.
 
 ```html
 <!-- example: uploading -->
-<div class="gs-stack gs-width--full">
-  <gs-file-upload id="instant-upload" label="Photos" multiple accept="image/*"></gs-file-upload>
-  <gs-progress id="instant-progress" label="Uploading" max="100" hidden></gs-progress>
+<div class="sta-stack sta-width--full">
+  <sta-file-upload id="instant-upload" label="Photos" multiple accept="image/*"></sta-file-upload>
+  <sta-progress id="instant-progress" label="Uploading" max="100" hidden></sta-progress>
 </div>
 
 <script>
@@ -264,15 +264,15 @@ alternative, or mark it decorative if the list already names it.
 
 ```html
 <!-- example: previews -->
-<div class="gs-stack gs-width--full">
-  <gs-file-upload
+<div class="sta-stack sta-width--full">
+  <sta-file-upload
     id="preview-upload"
     label="Photos"
     hint="JPG or PNG. Previews appear as you add them."
     multiple
     accept="image/png,image/jpeg"
-  ></gs-file-upload>
-  <div id="previews" class="gs-cluster gs-gap--2"></div>
+  ></sta-file-upload>
+  <div id="previews" class="sta-cluster sta-gap--2"></div>
 </div>
 
 <script>
@@ -290,7 +290,7 @@ alternative, or mark it decorative if the list already names it.
           img.alt = '';
           img.width = 96;
           img.height = 96;
-          img.className = 'gs-rounded--md';
+          img.className = 'sta-rounded--md';
           img.style.objectFit = 'cover';
           return img;
         }),
@@ -309,11 +309,11 @@ and announced; the locale registry translates every built-in string for the whol
 
 ```html
 <!-- example: words -->
-<div class="gs-stack gs-width--full">
-  <gs-file-upload id="words-upload" label="Evidence" multiple accept=".pdf">
+<div class="sta-stack sta-width--full">
+  <sta-file-upload id="words-upload" label="Evidence" multiple accept=".pdf">
     <span slot="button">Add evidence</span>
     <span slot="drop-text">Drag PDFs here</span>
-  </gs-file-upload>
+  </sta-file-upload>
 </div>
 
 <script>
@@ -337,8 +337,8 @@ it too.
 
 ```html
 <!-- example: disabled -->
-<div class="gs-stack gs-width--full">
-  <gs-file-upload id="disabled-upload" label="Signed contract" disabled></gs-file-upload>
+<div class="sta-stack sta-width--full">
+  <sta-file-upload id="disabled-upload" label="Signed contract" disabled></sta-file-upload>
 </div>
 
 <script>
@@ -359,45 +359,45 @@ it too.
     --lilac-on-accent: light-dark(#ffffff, #1b1433);
 
     /* The panel: a dashed 2px violet edge, round corners, a lilac fill */
-    --gs-file-upload-zone-bg: light-dark(#f1ecff, #221a3d);
-    --gs-file-upload-zone-bg-dragover: light-dark(#e2d8ff, #2e2352);
-    --gs-file-upload-zone-border-color: light-dark(#7c5ce0, #9b82f0);
-    --gs-file-upload-zone-border-color-hover: var(--lilac-accent);
-    --gs-file-upload-zone-border-color-dragover: var(--lilac-accent);
-    --gs-file-upload-zone-border-width: var(--gs-border-width-strong);
-    --gs-file-upload-zone-border-style: dashed;
-    --gs-file-upload-zone-radius: 1.25rem;
+    --sta-file-upload-zone-bg: light-dark(#f1ecff, #221a3d);
+    --sta-file-upload-zone-bg-dragover: light-dark(#e2d8ff, #2e2352);
+    --sta-file-upload-zone-border-color: light-dark(#7c5ce0, #9b82f0);
+    --sta-file-upload-zone-border-color-hover: var(--lilac-accent);
+    --sta-file-upload-zone-border-color-dragover: var(--lilac-accent);
+    --sta-file-upload-zone-border-width: var(--sta-border-width-strong);
+    --sta-file-upload-zone-border-style: dashed;
+    --sta-file-upload-zone-radius: 1.25rem;
 
     /* The icon, the file rows, and their type tiles */
-    --gs-file-upload-icon-bg: light-dark(#7c5ce0, #b9a4ff);
-    --gs-file-upload-icon-color: var(--lilac-on-accent);
-    --gs-file-upload-item-divider-color: light-dark(#dcd2fa, #3a2f63);
-    --gs-file-upload-type-bg: light-dark(#e2d8ff, #3a2f63);
-    --gs-file-upload-type-color: light-dark(#4a2fa8, #d9ceff);
-    --gs-file-upload-file-size-color: light-dark(#5c5280, #b3a9d6);
+    --sta-file-upload-icon-bg: light-dark(#7c5ce0, #b9a4ff);
+    --sta-file-upload-icon-color: var(--lilac-on-accent);
+    --sta-file-upload-item-divider-color: light-dark(#dcd2fa, #3a2f63);
+    --sta-file-upload-type-bg: light-dark(#e2d8ff, #3a2f63);
+    --sta-file-upload-type-color: light-dark(#4a2fa8, #d9ceff);
+    --sta-file-upload-file-size-color: light-dark(#5c5280, #b3a9d6);
 
     /* "Choose files" reads Button's tokens: a pill in the accent color */
-    --gs-button-bg: var(--lilac-accent);
-    --gs-button-bg-hover: light-dark(#4a2fa8, #cbbaff);
-    --gs-button-bg-active: light-dark(#3d2590, #ddd0ff);
-    --gs-button-fg: var(--lilac-on-accent);
-    --gs-button-radius: var(--gs-radius-full);
-    --gs-button-focus-ring-color: var(--lilac-accent);
+    --sta-button-bg: var(--lilac-accent);
+    --sta-button-bg-hover: light-dark(#4a2fa8, #cbbaff);
+    --sta-button-bg-active: light-dark(#3d2590, #ddd0ff);
+    --sta-button-fg: var(--lilac-on-accent);
+    --sta-button-radius: var(--sta-radius-full);
+    --sta-button-focus-ring-color: var(--lilac-accent);
   }
 
   /* The tiles' corners have no token, so they're styled through parts. */
   .lilac-upload::part(icon),
   .lilac-upload::part(file-type) {
-    border-radius: var(--gs-radius-full);
+    border-radius: var(--sta-radius-full);
   }
 </style>
-<div class="gs-stack gs-width--full">
-  <gs-file-upload
+<div class="sta-stack sta-width--full">
+  <sta-file-upload
     class="lilac-upload"
     label="Attachments"
     hint="PDF or PNG, up to 10 MB each."
     multiple
-  ></gs-file-upload>
+  ></sta-file-upload>
 </div>
 ```
 
@@ -405,12 +405,12 @@ Tokens first, then parts for what tokens don't cover (here, the tiles' corners).
 active colors along with each color you change, or the old ones show through. The label, file
 names, and hint keep the page's text colors, so they follow its theme.
 
-The same tokens make a compact density: smaller `--gs-file-upload-zone-padding-block`,
+The same tokens make a compact density: smaller `--sta-file-upload-zone-padding-block`,
 `-zone-padding-inline`, `-item-padding-block`, and `-item-padding-inline`, and
-`--gs-file-upload-icon-tile-size: var(--gs-size-control-sm)`. They never shrink "Choose
+`--sta-file-upload-icon-tile-size: var(--sta-size-control-sm)`. They never shrink "Choose
 files" (40px) or the remove buttons (24×24). The hint, error, and sizes read the `body-sm` and
-`caption` type roles through `--gs-file-upload-hint-font-size`,
-`--gs-file-upload-error-font-size`, and `--gs-file-upload-file-size-font-size`, each with
+`caption` type roles through `--sta-file-upload-hint-font-size`,
+`--sta-file-upload-error-font-size`, and `--sta-file-upload-file-size-font-size`, each with
 line-height, weight, and letter-spacing tokens.
 
 Keep the panel's edge at 3:1 against the page, and text at 4.5:1 against the panel.
@@ -442,7 +442,7 @@ complete reference. Summary:
 Methods: `showPicker()`, `focus()`, `checkValidity()`, `reportValidity()`, `setCustomValidity()`;
 properties `validity`, `validationMessage`, `willValidate`, `form`, `labels`. Events: `input` and
 `change` after people add or remove files, `cancel` when they close the picker without choosing,
-and `gs-reject` (`detail.rejected`: each file and its reason, `type`, `size`, or `count`).
+and `sta-reject` (`detail.rejected`: each file and its reason, `type`, `size`, or `count`).
 Slots: `label`, `hint` (each with an attribute for plain text), `button`, `drop-text`. Parts:
 `base`, `label`, `hint`, `drop-zone`, `icon`, `drop-text`, `button`, `list`, `item`, `file-type`,
 `file-name`, `file-size`, `remove`, `rejections`, `error`, `status`, `input`. States: `disabled`,
@@ -460,7 +460,7 @@ Slots: `label`, `hint` (each with an attribute for plain text), `button`, `drop-
   one's, else "Choose files", so focus is never lost.
 - **Changes are announced**: files added, removed, already chosen, or refused, through a polite
   status region.
-- **Keys** are the native button keys: Tab to move, Enter or Space to choose or remove. Gesso adds
+- **Keys** are the native button keys: Tab to move, Enter or Space to choose or remove. Staple adds
   no keys.
 - **Dropping is never the only way**: every drop has a keyboard and pointer route through "Choose
   files".

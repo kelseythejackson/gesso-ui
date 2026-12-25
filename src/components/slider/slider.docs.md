@@ -1,18 +1,18 @@
 # Slider
 
-`<gs-slider>` picks a number from a range by dragging the thumb or with the arrow keys:
+`<sta-slider>` picks a number from a range by dragging the thumb or with the arrow keys:
 volume, brightness, a price limit. It implements the
 [WAI-ARIA APG Slider pattern](https://www.w3.org/WAI/ARIA/apg/patterns/slider/) with a native
 `<input type="range">` underneath, so screen readers and touch screen readers can adjust it as
-they do any range. Gesso adds Page Up and Page Down, the same arrow directions in every browser,
+they do any range. Staple adds Page Up and Page Down, the same arrow directions in every browser,
 words for the value, a visible value, and a look that follows your tokens.
 
 Specification and design decisions: [`slider.spec.md`](./slider.spec.md).
 
 ```html
 <!-- example: hero -->
-<div class="gs-stack gs-gap--3 gs-width--full">
-  <div class="gs-border gs-rounded--md" style="overflow: hidden">
+<div class="sta-stack sta-gap--3 sta-width--full">
+  <div class="sta-border sta-rounded--md" style="overflow: hidden">
     <svg
       id="zoom-picture"
       viewBox="0 0 320 140"
@@ -20,13 +20,13 @@ Specification and design decisions: [`slider.spec.md`](./slider.spec.md).
       aria-label="Chart of Westhaven harbour: two breakwaters around the moorings"
       style="display: block; inline-size: 100%; block-size: auto; transform-origin: center"
     >
-      <rect width="320" height="140" fill="var(--gs-color-info-bg)" />
-      <path d="M0 140V95q60-10 90 0L90 140z" fill="var(--gs-color-success-border)" />
-      <path d="M320 140V80q-70 0-110 25l0 35z" fill="var(--gs-color-success-border)" />
-      <path d="M90 100h50M210 105h-40" stroke="var(--gs-color-text)" stroke-width="3" />
+      <rect width="320" height="140" fill="var(--sta-color-info-bg)" />
+      <path d="M0 140V95q60-10 90 0L90 140z" fill="var(--sta-color-success-border)" />
+      <path d="M320 140V80q-70 0-110 25l0 35z" fill="var(--sta-color-success-border)" />
+      <path d="M90 100h50M210 105h-40" stroke="var(--sta-color-text)" stroke-width="3" />
     </svg>
   </div>
-  <gs-slider
+  <sta-slider
     id="zoom"
     name="zoom"
     min="50"
@@ -34,7 +34,7 @@ Specification and design decisions: [`slider.spec.md`](./slider.spec.md).
     step="10"
     value="100"
     label="Zoom (%)"
-  ></gs-slider>
+  ></sta-slider>
 </div>
 <script>
   {
@@ -51,11 +51,11 @@ Specification and design decisions: [`slider.spec.md`](./slider.spec.md).
 With a bundler:
 
 ```js
-import 'gesso-ui/slider'; // registers <gs-slider>
+import 'staple-ui/slider'; // registers <sta-slider>
 ```
 
 ```html
-<gs-slider name="volume" value="40" label="Volume"> </gs-slider>
+<sta-slider name="volume" value="40" label="Volume"> </sta-slider>
 ```
 
 The range is 0 to 100 in steps of 1 unless you set `min`, `max`, and `step`. Without `value`, the
@@ -80,14 +80,14 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: default -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-stack gs-gap--1">
+  <div class="sta-stack sta-gap--1">
     <strong>Morning tide</strong>
-    <span class="gs-fg--subtle gs-text--sm">Harbour sounds · 1:24 / 3:42</span>
+    <span class="sta-fg--subtle sta-text--sm">Harbour sounds · 1:24 / 3:42</span>
   </div>
-  <gs-slider name="volume" value="40" label="Volume">
+  <sta-slider name="volume" value="40" label="Volume">
     <svg
       slot="start"
       aria-hidden="true"
@@ -115,7 +115,7 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
       <path d="M2 6h2.5L8 3v10L4.5 10H2z" />
       <path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.5 6.5 0 0 1 0 9" />
     </svg>
-  </gs-slider>
+  </sta-slider>
 </div>
 ```
 
@@ -130,7 +130,7 @@ readers; what the ends mean belongs in the label or the hint.
 ```html
 <!-- example: adornments -->
 <div>
-  <gs-slider name="brightness" value="70" hide-value label="Brightness">
+  <sta-slider name="brightness" value="70" hide-value label="Brightness">
     <svg
       slot="start"
       aria-hidden="true"
@@ -159,7 +159,7 @@ readers; what the ends mean belongs in the label or the hint.
         d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"
       />
     </svg>
-  </gs-slider>
+  </sta-slider>
 </div>
 ```
 
@@ -170,10 +170,10 @@ increase the value, Down and Left decrease it.
 
 ```html
 <!-- example: vertical -->
-<div class="gs-cluster gs-gap--8" role="group" aria-label="Equalizer">
-  <gs-slider orientation="vertical" min="-12" max="12" value="3" label="Bass"></gs-slider>
-  <gs-slider orientation="vertical" min="-12" max="12" value="0" label="Mid"></gs-slider>
-  <gs-slider orientation="vertical" min="-12" max="12" value="-2" label="Treble"></gs-slider>
+<div class="sta-cluster sta-gap--8" role="group" aria-label="Equalizer">
+  <sta-slider orientation="vertical" min="-12" max="12" value="3" label="Bass"></sta-slider>
+  <sta-slider orientation="vertical" min="-12" max="12" value="0" label="Mid"></sta-slider>
+  <sta-slider orientation="vertical" min="-12" max="12" value="-2" label="Treble"></sta-slider>
 </div>
 ```
 
@@ -182,7 +182,7 @@ increase the value, Down and Left decrease it.
 ```html
 <!-- example: range -->
 <div>
-  <gs-slider name="zoom" min="50" max="200" step="10" value="100" label="Zoom (%)"> </gs-slider>
+  <sta-slider name="zoom" min="50" max="200" step="10" value="100" label="Zoom (%)"> </sta-slider>
 </div>
 ```
 
@@ -198,14 +198,14 @@ instead of the number and shown as the value.
 ```html
 <!-- example: value-text -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-stack gs-gap--1">
+  <div class="sta-stack sta-gap--1">
     <strong>Rate your stay</strong>
-    <span class="gs-fg--subtle gs-text--sm">Westhaven Marina, 4–7 December</span>
+    <span class="sta-fg--subtle sta-text--sm">Westhaven Marina, 4–7 December</span>
   </div>
-  <gs-slider
+  <sta-slider
     id="rating-slider"
     name="rating"
     min="1"
@@ -213,7 +213,7 @@ instead of the number and shown as the value.
     value="4"
     hint="Your rating is shown with your review."
     label="Rating"
-  ></gs-slider>
+  ></sta-slider>
 </div>
 <script>
   {
@@ -231,9 +231,9 @@ lets go or after a key.
 
 ```html
 <!-- example: events -->
-<div class="gs-stack">
-  <gs-slider id="font-slider" min="12" max="32" value="16" hide-value label="Text size">
-  </gs-slider>
+<div class="sta-stack">
+  <sta-slider id="font-slider" min="12" max="32" value="16" hide-value label="Text size">
+  </sta-slider>
   <p id="font-preview" style="margin: 0; font-size: 16px">The quick brown fox.</p>
 </div>
 
@@ -251,8 +251,8 @@ lets go or after a key.
 ```html
 <!-- example: disabled -->
 <div>
-  <gs-slider value="30" disabled hint="Turn on alarms to change this." label="Alarm volume">
-  </gs-slider>
+  <sta-slider value="30" disabled hint="Turn on alarms to change this." label="Alarm volume">
+  </sta-slider>
 </div>
 ```
 
@@ -264,14 +264,14 @@ is read with the slider, and keeps the form from submitting until you clear it.
 
 ```html
 <!-- example: error -->
-<gs-slider
+<sta-slider
   name="guests"
   label="Guests"
   min="1"
   max="12"
   value="10"
   error="The room holds 8 people. Choose 8 or fewer."
-></gs-slider>
+></sta-slider>
 ```
 
 ### Theming with tokens
@@ -280,14 +280,14 @@ is read with the slider, and keeps the form from submitting until you clear it.
 <!-- example: theming -->
 <style>
   .chunky-slider {
-    --gs-slider-track-size: var(--gs-space-2);
-    --gs-slider-thumb-size: var(--gs-target-size-min);
-    --gs-slider-fill: var(--gs-color-blue-600);
-    --gs-slider-thumb-border-color: var(--gs-color-blue-600);
+    --sta-slider-track-size: var(--sta-space-2);
+    --sta-slider-thumb-size: var(--sta-target-size-min);
+    --sta-slider-fill: var(--sta-color-blue-600);
+    --sta-slider-thumb-border-color: var(--sta-color-blue-600);
   }
 </style>
 <div>
-  <gs-slider class="chunky-slider" value="65" label="Progress goal"> </gs-slider>
+  <sta-slider class="chunky-slider" value="65" label="Progress goal"> </sta-slider>
 </div>
 ```
 

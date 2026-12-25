@@ -1,7 +1,7 @@
 import { html, type TemplateResult } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { GsRadioGroup, GsRadio, RADIO_GROUP_VARIANTS } from './radio-group.js';
+import { StaRadioGroup, StaRadio, RADIO_GROUP_VARIANTS } from './radio-group.js';
 import { resetVariantWarnings } from '../../internal/variant.js';
 
 const frames = (n = 2) =>
@@ -18,21 +18,21 @@ const frames = (n = 2) =>
 let LOOK: 'default' | 'segmented' = 'default';
 const look = (markup: string) =>
   LOOK === 'segmented'
-    ? markup.replaceAll('<gs-radio-group', '<gs-radio-group variant="segmented"')
+    ? markup.replaceAll('<sta-radio-group', '<sta-radio-group variant="segmented"')
     : markup;
 
 /** Renders markup in a wrapper and returns its first radio group, rendered. */
-async function group(markup: string): Promise<GsRadioGroup> {
+async function group(markup: string): Promise<StaRadioGroup> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = look(markup);
-  const el = wrapper.querySelector('gs-radio-group')!;
+  const el = wrapper.querySelector('sta-radio-group')!;
   await el.updateComplete;
   return el;
 }
 
-const part = (el: GsRadioGroup, name: string) =>
+const part = (el: StaRadioGroup, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
-const controls = (el: GsRadioGroup) => [
+const controls = (el: StaRadioGroup) => [
   ...el.shadowRoot!.querySelectorAll<HTMLInputElement>('[part="control"]'),
 ];
 
@@ -68,7 +68,7 @@ function refText(element: Element, attribute: string): string {
 }
 
 /** Each radio's name, checked state, and disabled state, as "name:c" / "name:-" (+ "d"). */
-const states = (el: GsRadioGroup) =>
+const states = (el: StaRadioGroup) =>
   controls(el)
     .map((c) => `${refText(c, 'aria-labelledby')}:${c.checked ? 'c' : '-'}${c.disabled ? 'd' : ''}`)
     .join(' ');
@@ -99,24 +99,24 @@ function resolveColor(value: string): string {
   return computed;
 }
 
-const SIZES = `<gs-radio-group name="size" label="Size">
-  <gs-radio value="s">Small</gs-radio>
-  <gs-radio value="m" checked>Medium</gs-radio>
-  <gs-radio value="l">Large</gs-radio>
-</gs-radio-group>`;
+const SIZES = `<sta-radio-group name="size" label="Size">
+  <sta-radio value="s">Small</sta-radio>
+  <sta-radio value="m" checked>Medium</sta-radio>
+  <sta-radio value="l">Large</sta-radio>
+</sta-radio-group>`;
 
-describe('gs-radio-group', () => {
+describe('sta-radio-group', () => {
   it('registers both elements and renders the base fieldset', async () => {
     const el = await group(SIZES);
-    await expect(customElements.get('gs-radio-group') === GsRadioGroup).to.equal(true);
-    await expect(customElements.get('gs-radio') === GsRadio).to.equal(true);
+    await expect(customElements.get('sta-radio-group') === StaRadioGroup).to.equal(true);
+    await expect(customElements.get('sta-radio') === StaRadio).to.equal(true);
     await expect(part(el, 'base').localName).to.equal('fieldset');
     await expect(el.value).to.equal('m');
     await expect(el.orientation).to.equal('vertical');
   });
 });
 
-describe('gs-radio-group semantics', () => {
+describe('sta-radio-group semantics', () => {
   it('a fieldset with the radiogroup role, its legend first, holding the label', async () => {
     const el = await group(SIZES);
     const base = part(el, 'base');
@@ -130,7 +130,7 @@ describe('gs-radio-group semantics', () => {
     await expect(nameText(part(el, 'label')).trim()).to.equal('Size');
   });
 
-  it('one native radio per gs-radio, in one shadow group, named by its content', async () => {
+  it('one native radio per sta-radio, in one shadow group, named by its content', async () => {
     const el = await group(SIZES);
     const inputs = controls(el);
     await expect(inputs.map((c) => `${c.type}:${c.name}`).join()).to.equal(
@@ -139,38 +139,38 @@ describe('gs-radio-group semantics', () => {
     await expect(states(el)).to.equal('Small:- Medium:c Large:-');
   });
 
-  it('each radio sits in its own label, with its gs-radio shown there', async () => {
+  it('each radio sits in its own label, with its sta-radio shown there', async () => {
     const el = await group(SIZES);
     const labels = [...el.shadowRoot!.querySelectorAll('[part="radio"]')];
     await expect(labels.map((l) => l.localName).join()).to.equal('label,label,label');
     const assigned = [
       ...el.shadowRoot!.querySelectorAll<HTMLSlotElement>('[part="radio-label"] slot'),
-    ].map((slot) => (slot.assignedElements()[0] as GsRadio | undefined)?.value ?? 'none');
+    ].map((slot) => (slot.assignedElements()[0] as StaRadio | undefined)?.value ?? 'none');
     await expect(assigned.join()).to.equal('s,m,l');
   });
 
   it('markup in a radio names it; a radio without content shows its label attribute', async () => {
-    const el = await group(`<gs-radio-group label="Plan">
-      <gs-radio value="a"><strong>Annual</strong> billing</gs-radio>
-      <gs-radio value="b" label="Monthly"></gs-radio>
-    </gs-radio-group>`);
+    const el = await group(`<sta-radio-group label="Plan">
+      <sta-radio value="a"><strong>Annual</strong> billing</sta-radio>
+      <sta-radio value="b" label="Monthly"></sta-radio>
+    </sta-radio-group>`);
     await expect(states(el)).to.equal('Annual billing:- Monthly:-');
   });
 
   it('the label attribute is the legend text; the label slot wins over it', async () => {
-    const el = await group(`<gs-radio-group label="Size">
+    const el = await group(`<sta-radio-group label="Size">
       <span slot="label">Shirt <em>size</em></span>
-      <gs-radio value="s">Small</gs-radio>
-    </gs-radio-group>`);
+      <sta-radio value="s">Small</sta-radio>
+    </sta-radio-group>`);
     await expect(nameText(part(el, 'label')).trim()).to.equal('Shirt size');
     // The slotted label isn't taken for a radio.
     await expect(controls(el).length).to.equal(1);
   });
 
   it('hide-label hides the label text visually; the legend stays', async () => {
-    const el = await group(`<gs-radio-group label="Size" hide-label>
-      <gs-radio value="s">Small</gs-radio>
-    </gs-radio-group>`);
+    const el = await group(`<sta-radio-group label="Size" hide-label>
+      <sta-radio value="s">Small</sta-radio>
+    </sta-radio-group>`);
     const text = part(el, 'label').firstElementChild!;
     await expect(text.classList.contains('visually-hidden')).to.equal(true);
     await expect(nameText(part(el, 'label')).trim()).to.equal('Size');
@@ -186,18 +186,18 @@ describe('gs-radio-group semantics', () => {
     await expect(refText(part(el, 'base'), 'aria-describedby')).to.equal(
       'Fits like your usual size.',
     );
-    const slotted = await group(`<gs-radio-group label="Size" hint="Plain">
+    const slotted = await group(`<sta-radio-group label="Size" hint="Plain">
       <span slot="hint">Rich <em>hint</em></span>
-      <gs-radio value="s">Small</gs-radio>
-    </gs-radio-group>`);
+      <sta-radio value="s">Small</sta-radio>
+    </sta-radio-group>`);
     await expect(refText(part(slotted, 'base'), 'aria-describedby')).to.equal('Rich hint');
   });
 
   it('a radio’s hint describes that radio only, and is not part of its name', async () => {
-    const el = await group(`<gs-radio-group label="Size">
-      <gs-radio value="s">Small</gs-radio>
-      <gs-radio value="l" hint="Back next week.">Large</gs-radio>
-    </gs-radio-group>`);
+    const el = await group(`<sta-radio-group label="Size">
+      <sta-radio value="s">Small</sta-radio>
+      <sta-radio value="l" hint="Back next week.">Large</sta-radio>
+    </sta-radio-group>`);
     const [small, large] = controls(el);
     await expect(small.hasAttribute('aria-describedby')).to.equal(false);
     await expect(refText(large, 'aria-describedby')).to.equal('Back next week.');
@@ -212,19 +212,19 @@ describe('gs-radio-group semantics', () => {
   });
 
   it('none checked: value is empty and no radio is checked', async () => {
-    const el = await group(`<gs-radio-group label="Size">
-      <gs-radio value="s">Small</gs-radio>
-      <gs-radio value="m">Medium</gs-radio>
-    </gs-radio-group>`);
+    const el = await group(`<sta-radio-group label="Size">
+      <sta-radio value="s">Small</sta-radio>
+      <sta-radio value="m">Medium</sta-radio>
+    </sta-radio-group>`);
     await expect(el.value).to.equal('');
     await expect(states(el)).to.equal('Small:- Medium:-');
   });
 
   it('the last radio marked checked is the default, as native parsing leaves it', async () => {
-    const el = await group(`<gs-radio-group label="Size">
-      <gs-radio value="s" checked>Small</gs-radio>
-      <gs-radio value="m" checked>Medium</gs-radio>
-    </gs-radio-group>`);
+    const el = await group(`<sta-radio-group label="Size">
+      <sta-radio value="s" checked>Small</sta-radio>
+      <sta-radio value="m" checked>Medium</sta-radio>
+    </sta-radio-group>`);
     await expect(el.value).to.equal('m');
     await expect(states(el)).to.equal('Small:- Medium:c');
   });
@@ -237,7 +237,7 @@ describe('gs-radio-group semantics', () => {
     el.value = 'nope';
     await el.updateComplete;
     await expect(`[${el.value}] ${states(el)}`).to.equal('[] Small:- Medium:- Large:-');
-    await expect(el.querySelector<GsRadio>('[value="m"]')!.checked).to.equal(true);
+    await expect(el.querySelector<StaRadio>('[value="m"]')!.checked).to.equal(true);
   });
 
   it('a click checks the radio and makes it the value', async () => {
@@ -248,10 +248,10 @@ describe('gs-radio-group semantics', () => {
   });
 
   it('disabled: every radio and the fieldset; a disabled radio only itself', async () => {
-    const el = await group(`<gs-radio-group label="Size">
-      <gs-radio value="s">Small</gs-radio>
-      <gs-radio value="l" disabled>Large</gs-radio>
-    </gs-radio-group>`);
+    const el = await group(`<sta-radio-group label="Size">
+      <sta-radio value="s">Small</sta-radio>
+      <sta-radio value="l" disabled>Large</sta-radio>
+    </sta-radio-group>`);
     await expect(states(el)).to.equal('Small:- Large:-d');
     el.disabled = true;
     await el.updateComplete;
@@ -262,17 +262,17 @@ describe('gs-radio-group semantics', () => {
   it('a disabled fieldset around the group disables its radios', async () => {
     const wrapper = await fixture<HTMLFieldSetElement>(
       html`<fieldset disabled>
-        <gs-radio-group label="Size"><gs-radio value="s">Small</gs-radio></gs-radio-group>
+        <sta-radio-group label="Size"><sta-radio value="s">Small</sta-radio></sta-radio-group>
       </fieldset>`,
     );
-    const el = wrapper.querySelector('gs-radio-group')!;
+    const el = wrapper.querySelector('sta-radio-group')!;
     await el.updateComplete;
     await expect(states(el)).to.equal('Small:-d');
   });
 
   it('radios added, removed, relabeled, or changed later are shown', async () => {
     const el = await group(SIZES);
-    const extra = document.createElement('gs-radio');
+    const extra = document.createElement('sta-radio');
     extra.value = 'xl';
     extra.textContent = 'Extra large';
     el.append(extra);
@@ -281,7 +281,7 @@ describe('gs-radio-group semantics', () => {
     await el.updateComplete;
     await expect(states(el)).to.equal('Medium:c Large:- Extra large:-');
     el.querySelector('[value="l"]')!.textContent = 'Big';
-    el.querySelector<GsRadio>('[value="xl"]')!.disabled = true;
+    el.querySelector<StaRadio>('[value="xl"]')!.disabled = true;
     await new Promise((r) => setTimeout(r));
     await el.updateComplete;
     await expect(states(el)).to.equal('Medium:c Big:- Extra large:-d');
@@ -290,15 +290,15 @@ describe('gs-radio-group semantics', () => {
   it('radios inserted with the group in one go are found at once (upgrade order)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = SIZES;
-    const el = wrapper.querySelector('gs-radio-group')!;
+    const el = wrapper.querySelector('sta-radio-group')!;
     await expect(el.value).to.equal('m');
   });
 
   it('no role or aria attributes on the hosts; the host is not invalid before interaction', async () => {
-    const el = await group(`<gs-radio-group label="Size" required>
-      <gs-radio value="s">Small</gs-radio>
-    </gs-radio-group>`);
-    const hosts = [el, ...el.querySelectorAll('gs-radio')];
+    const el = await group(`<sta-radio-group label="Size" required>
+      <sta-radio value="s">Small</sta-radio>
+    </sta-radio-group>`);
+    const hosts = [el, ...el.querySelectorAll('sta-radio')];
     const attrs = hosts.flatMap((h) =>
       [...h.attributes].map((a) => a.name).filter((n) => n === 'role' || n.startsWith('aria-')),
     );
@@ -321,12 +321,12 @@ describe('gs-radio-group semantics', () => {
   });
 });
 
-describe('gs-radio-group validity and errors', () => {
+describe('sta-radio-group validity and errors', () => {
   it('required with none checked: valueMissing; checking one makes it valid', async () => {
-    const el = await group(`<gs-radio-group label="Size" required>
-      <gs-radio value="s">Small</gs-radio>
-      <gs-radio value="m">Medium</gs-radio>
-    </gs-radio-group>`);
+    const el = await group(`<sta-radio-group label="Size" required>
+      <sta-radio value="s">Small</sta-radio>
+      <sta-radio value="m">Medium</sta-radio>
+    </sta-radio-group>`);
     await expect(el.validity.valueMissing).to.equal(true);
     await expect(el.checkValidity()).to.equal(false);
     el.value = 'm';
@@ -334,9 +334,9 @@ describe('gs-radio-group validity and errors', () => {
   });
 
   it('the browser’s message shows only once user-invalid (a submit attempt)', async () => {
-    const el = await group(`<gs-radio-group label="Size" required>
-      <gs-radio value="s">Small</gs-radio>
-    </gs-radio-group>`);
+    const el = await group(`<sta-radio-group label="Size" required>
+      <sta-radio value="s">Small</sta-radio>
+    </sta-radio-group>`);
     await expect(part(el, 'error').hidden).to.equal(true);
     el.checkValidity();
     await el.updateComplete;
@@ -353,9 +353,9 @@ describe('gs-radio-group validity and errors', () => {
   });
 
   it('error shows at once, describes the group after the hint, and blocks the form', async () => {
-    const el = await group(`<gs-radio-group label="Size" hint="Pick one." error="Sold out">
-      <gs-radio value="s" checked>Small</gs-radio>
-    </gs-radio-group>`);
+    const el = await group(`<sta-radio-group label="Size" hint="Pick one." error="Sold out">
+      <sta-radio value="s" checked>Small</sta-radio>
+    </sta-radio-group>`);
     await expect(refText(part(el, 'base'), 'aria-describedby')).to.equal('Pick one. Sold out');
     await expect(part(el, 'error-icon').getAttribute('aria-hidden')).to.equal('true');
     await expect(`${el.validity.customError} ${el.validationMessage}`).to.equal('true Sold out');
@@ -378,12 +378,12 @@ describe('gs-radio-group validity and errors', () => {
   });
 });
 
-describe('gs-radio-group forms', () => {
+describe('sta-radio-group forms', () => {
   async function inForm(markup: string) {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<form>${markup}</form>`;
     const form = wrapper.querySelector('form')!;
-    const el = form.querySelector('gs-radio-group')!;
+    const el = form.querySelector('sta-radio-group')!;
     await el.updateComplete;
     return { form, el };
   }
@@ -401,9 +401,9 @@ describe('gs-radio-group forms', () => {
   });
 
   it('submits nothing with none checked, without a name, or while disabled', async () => {
-    const { form, el } = await inForm(`<gs-radio-group label="Size">
-      <gs-radio value="s">Small</gs-radio>
-    </gs-radio-group>`);
+    const { form, el } = await inForm(`<sta-radio-group label="Size">
+      <sta-radio value="s">Small</sta-radio>
+    </sta-radio-group>`);
     await expect(entries(form)).to.equal('');
     el.value = 's';
     await el.updateComplete;
@@ -418,7 +418,7 @@ describe('gs-radio-group forms', () => {
 
   it('the shadow radios are not form fields of the page', async () => {
     const { form } = await inForm(SIZES);
-    await expect([...form.elements].map((e) => e.localName).join()).to.equal('gs-radio-group');
+    await expect([...form.elements].map((e) => e.localName).join()).to.equal('sta-radio-group');
   });
 
   it('reset restores the radio marked checked; restore takes a saved value', async () => {
@@ -434,37 +434,37 @@ describe('gs-radio-group forms', () => {
   });
 });
 
-describe('gs-radio-group axe', () => {
+describe('sta-radio-group axe', () => {
   const variants: Array<[string, string]> = [
     ['default checked', SIZES],
     [
       'none checked, label slot, hint',
-      `<gs-radio-group name="p"><span slot="label">Plan</span><span slot="hint">Change it later.</span>
-        <gs-radio value="a">Annual</gs-radio><gs-radio value="b">Monthly</gs-radio>
-      </gs-radio-group>`,
+      `<sta-radio-group name="p"><span slot="label">Plan</span><span slot="hint">Change it later.</span>
+        <sta-radio value="a">Annual</sta-radio><sta-radio value="b">Monthly</sta-radio>
+      </sta-radio-group>`,
     ],
     [
       'radio hints and a disabled radio',
-      `<gs-radio-group label="Size"><gs-radio value="s">Small</gs-radio>
-        <gs-radio value="l" disabled hint="Back next week.">Large</gs-radio></gs-radio-group>`,
+      `<sta-radio-group label="Size"><sta-radio value="s">Small</sta-radio>
+        <sta-radio value="l" disabled hint="Back next week.">Large</sta-radio></sta-radio-group>`,
     ],
     [
       'label attributes on radios',
-      `<gs-radio-group label="Size"><gs-radio value="s" label="Small"></gs-radio>
-        <gs-radio value="m" label="Medium"></gs-radio></gs-radio-group>`,
+      `<sta-radio-group label="Size"><sta-radio value="s" label="Small"></sta-radio>
+        <sta-radio value="m" label="Medium"></sta-radio></sta-radio-group>`,
     ],
     [
       'hide-label, horizontal',
-      `<gs-radio-group label="Size" hide-label orientation="horizontal">
-        <gs-radio value="s">Small</gs-radio><gs-radio value="m">Medium</gs-radio></gs-radio-group>`,
+      `<sta-radio-group label="Size" hide-label orientation="horizontal">
+        <sta-radio value="s">Small</sta-radio><sta-radio value="m">Medium</sta-radio></sta-radio-group>`,
     ],
     [
       'error',
-      `<gs-radio-group label="Size" error="Sold out"><gs-radio value="s">Small</gs-radio></gs-radio-group>`,
+      `<sta-radio-group label="Size" error="Sold out"><sta-radio value="s">Small</sta-radio></sta-radio-group>`,
     ],
     [
       'disabled',
-      `<gs-radio-group label="Size" disabled><gs-radio value="s" checked>Small</gs-radio></gs-radio-group>`,
+      `<sta-radio-group label="Size" disabled><sta-radio value="s" checked>Small</sta-radio></sta-radio-group>`,
     ],
   ];
   for (const [name, markup] of variants) {
@@ -476,7 +476,7 @@ describe('gs-radio-group axe', () => {
 
   it('passes when user-invalid (required, none checked)', async () => {
     const el = await group(
-      `<gs-radio-group label="Size" required><gs-radio value="s">Small</gs-radio></gs-radio-group>`,
+      `<sta-radio-group label="Size" required><sta-radio value="s">Small</sta-radio></sta-radio-group>`,
     );
     el.checkValidity();
     await el.updateComplete;
@@ -493,7 +493,7 @@ function focused(): string {
 }
 
 /** Records the group's click, input, and change events as "k" / "i<value>" / "c<value>". */
-function record(el: GsRadioGroup): string[] {
+function record(el: StaRadioGroup): string[] {
   const events: string[] = [];
   el.addEventListener('click', () => events.push('k'));
   el.addEventListener('input', (e) => events.push(`i${el.value}${e.composed ? '' : '?'}`));
@@ -502,7 +502,7 @@ function record(el: GsRadioGroup): string[] {
 }
 
 /** Focuses the named radio and presses each key, returning the focused radio and value after each. */
-async function press(el: GsRadioGroup, from: string, keys: string[]): Promise<string> {
+async function press(el: StaRadioGroup, from: string, keys: string[]): Promise<string> {
   controls(el)
     .find((c) => refText(c, 'aria-labelledby') === from)!
     .focus();
@@ -527,15 +527,15 @@ async function radioTabbable(): Promise<boolean> {
   return tabbable;
 }
 
-const FOUR = `<gs-radio-group name="c" label="Color">
-  <gs-radio value="r">Red</gs-radio>
-  <gs-radio value="g" disabled>Green</gs-radio>
-  <gs-radio value="b">Blue</gs-radio>
-  <gs-radio value="y">Yellow</gs-radio>
-</gs-radio-group>`;
+const FOUR = `<sta-radio-group name="c" label="Color">
+  <sta-radio value="r">Red</sta-radio>
+  <sta-radio value="g" disabled>Green</sta-radio>
+  <sta-radio value="b">Blue</sta-radio>
+  <sta-radio value="y">Yellow</sta-radio>
+</sta-radio-group>`;
 
 for (const variant of ['default', 'segmented'] as const) {
-  describe(`gs-radio-group keys and focus, ${variant} look`, () => {
+  describe(`sta-radio-group keys and focus, ${variant} look`, () => {
     before(() => (LOOK = variant));
     after(() => (LOOK = 'default'));
 
@@ -543,13 +543,13 @@ for (const variant of ['default', 'segmented'] as const) {
       await expect((await group(SIZES)).variant).to.equal(variant);
     });
 
-    describe(`gs-radio-group keyboard (${variant})`, () => {
+    describe(`sta-radio-group keyboard (${variant})`, () => {
       it('Tab: one stop, on the checked radio, from either side (where a radio is a stop)', async () => {
         const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
         wrapper.innerHTML = look(
           `<input id="before" aria-label="before" />${SIZES}<input id="after" aria-label="after" />`,
         );
-        const el = wrapper.querySelector('gs-radio-group')!;
+        const el = wrapper.querySelector('sta-radio-group')!;
         await el.updateComplete;
         const tabbable = await radioTabbable();
         wrapper.querySelector<HTMLInputElement>('#before')!.focus();
@@ -567,12 +567,12 @@ for (const variant of ['default', 'segmented'] as const) {
       it('Tab with none checked: the first enabled radio (where a radio is a stop)', async () => {
         const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
         wrapper.innerHTML =
-          look(`<input id="before" aria-label="before" /><gs-radio-group label="Size">
-      <gs-radio value="s" disabled>Small</gs-radio>
-      <gs-radio value="m">Medium</gs-radio>
-      <gs-radio value="l">Large</gs-radio>
-    </gs-radio-group>`);
-        const el = wrapper.querySelector('gs-radio-group')!;
+          look(`<input id="before" aria-label="before" /><sta-radio-group label="Size">
+      <sta-radio value="s" disabled>Small</sta-radio>
+      <sta-radio value="m">Medium</sta-radio>
+      <sta-radio value="l">Large</sta-radio>
+    </sta-radio-group>`);
+        const el = wrapper.querySelector('sta-radio-group')!;
         await el.updateComplete;
         if (!(await radioTabbable())) return;
         wrapper.querySelector<HTMLInputElement>('#before')!.focus();
@@ -618,10 +618,10 @@ for (const variant of ['default', 'segmented'] as const) {
       });
 
       it('with only one enabled radio, the arrows stay there and change nothing', async () => {
-        const el = await group(`<gs-radio-group label="Size">
-      <gs-radio value="s" disabled>Small</gs-radio>
-      <gs-radio value="m" checked>Medium</gs-radio>
-    </gs-radio-group>`);
+        const el = await group(`<sta-radio-group label="Size">
+      <sta-radio value="s" disabled>Small</sta-radio>
+      <sta-radio value="m" checked>Medium</sta-radio>
+    </sta-radio-group>`);
         const events = record(el);
         await expect(await press(el, 'Medium', ['ArrowDown', 'ArrowUp'])).to.equal(
           'Medium=m Medium=m',
@@ -658,7 +658,7 @@ for (const variant of ['default', 'segmented'] as const) {
 
       it('Control and Alt with an arrow are left to the engine, as a native radio; Shift moves', async () => {
         // Chromium and Firefox ignore them; WebKit moves a native radio with them, without wrapping
-        // (measured, Stage 5). Gesso leaves them alone, so each engine matches its native radio.
+        // (measured, Stage 5). Staple leaves them alone, so each engine matches its native radio.
         const wrapper = await fixture<HTMLDivElement>(
           html`<div>
             <input type="radio" name="n" id="n1" /><input type="radio" name="n" id="n2" />
@@ -686,12 +686,12 @@ for (const variant of ['default', 'segmented'] as const) {
       });
     });
 
-    describe(`gs-radio-group Enter (${variant})`, () => {
+    describe(`sta-radio-group Enter (${variant})`, () => {
       async function inForm(markup: string) {
         const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
         wrapper.innerHTML = look(`<form>${markup}</form>`);
         const form = wrapper.querySelector('form')!;
-        const el = form.querySelector('gs-radio-group')!;
+        const el = form.querySelector('sta-radio-group')!;
         await el.updateComplete;
         let submits = 0;
         form.addEventListener('submit', (e) => {
@@ -707,10 +707,10 @@ for (const variant of ['default', 'segmented'] as const) {
         await expect(submits()).to.equal(1);
       });
 
-      it('counts a gs-button submit button', async () => {
+      it('counts a sta-button submit button', async () => {
         await import('../button/button.js');
-        const { el, submits } = await inForm(`${SIZES}<gs-button type="submit">Go</gs-button>`);
-        await customElements.whenDefined('gs-button');
+        const { el, submits } = await inForm(`${SIZES}<sta-button type="submit">Go</sta-button>`);
+        await customElements.whenDefined('sta-button');
         await press(el, 'Medium', ['Enter']);
         await expect(submits()).to.equal(1);
       });
@@ -732,13 +732,13 @@ for (const variant of ['default', 'segmented'] as const) {
       });
     });
 
-    describe(`gs-radio-group focus (${variant})`, () => {
+    describe(`sta-radio-group focus (${variant})`, () => {
       it('focus(): the checked radio; with none, the first enabled one', async () => {
         const el = await group(SIZES);
         el.focus();
         await expect(focused()).to.equal('Medium');
         const none = await group(FOUR);
-        const red = none.querySelector<GsRadio>('[value="r"]')!;
+        const red = none.querySelector<StaRadio>('[value="r"]')!;
         red.disabled = true;
         await red.updateComplete;
         await none.updateComplete;
@@ -747,10 +747,10 @@ for (const variant of ['default', 'segmented'] as const) {
       });
 
       it('focus(): a disabled checked radio isn’t a target; all disabled, nothing', async () => {
-        const el = await group(`<gs-radio-group label="Size">
-      <gs-radio value="s">Small</gs-radio>
-      <gs-radio value="m" checked disabled>Medium</gs-radio>
-    </gs-radio-group>`);
+        const el = await group(`<sta-radio-group label="Size">
+      <sta-radio value="s">Small</sta-radio>
+      <sta-radio value="m" checked disabled>Medium</sta-radio>
+    </sta-radio-group>`);
         el.focus();
         await expect(focused()).to.equal('Small');
         el.blur();
@@ -762,18 +762,18 @@ for (const variant of ['default', 'segmented'] as const) {
 
       it('an external label focuses the checked radio without checking another', async () => {
         const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-        wrapper.innerHTML = look(`<label for="g">Size</label><gs-radio-group id="g" label="Size">
-      <gs-radio value="s">Small</gs-radio>
-      <gs-radio value="m" checked>Medium</gs-radio></gs-radio-group>`);
-        const el = wrapper.querySelector('gs-radio-group')!;
+        wrapper.innerHTML = look(`<label for="g">Size</label><sta-radio-group id="g" label="Size">
+      <sta-radio value="s">Small</sta-radio>
+      <sta-radio value="m" checked>Medium</sta-radio></sta-radio-group>`);
+        const el = wrapper.querySelector('sta-radio-group')!;
         await el.updateComplete;
         wrapper.querySelector('label')!.click();
         await expect(`${focused()} ${el.value}`).to.equal('Medium m');
       });
 
       it('a click on the legend or hint moves no focus, as in a native fieldset', async () => {
-        const el = await group(`<gs-radio-group label="Size" hint="Pick one.">
-      <gs-radio value="s">Small</gs-radio></gs-radio-group>`);
+        const el = await group(`<sta-radio-group label="Size" hint="Pick one.">
+      <sta-radio value="s">Small</sta-radio></sta-radio-group>`);
         for (const name of ['label', 'hint']) {
           const box = part(el, name).getBoundingClientRect();
           await sendMouse({
@@ -802,7 +802,7 @@ for (const variant of ['default', 'segmented'] as const) {
   });
 }
 
-describe('gs-radio-group styling', () => {
+describe('sta-radio-group styling', () => {
   let still: HTMLStyleElement;
   // Sizes and colors come from tokens (CLAUDE.md section 5, testing row).
   before(async () => {
@@ -817,7 +817,7 @@ describe('gs-radio-group styling', () => {
     }
     // Transitions would make color reads depend on timing (CLAUDE.md 5, testing row).
     still = document.createElement('style');
-    still.textContent = ':root { --gs-motion-duration-short: 0s; }';
+    still.textContent = ':root { --sta-motion-duration-short: 0s; }';
     document.head.append(still);
   });
 
@@ -835,9 +835,9 @@ describe('gs-radio-group styling', () => {
     return page === 'rgba(0, 0, 0, 0)' ? 'rgb(255, 255, 255)' : page;
   };
   /** The nth radio's part (row, control, indicator, ...). */
-  const nth = (el: GsRadioGroup, name: string, i: number) =>
+  const nth = (el: StaRadioGroup, name: string, i: number) =>
     el.shadowRoot!.querySelectorAll<HTMLElement>(`[part="${name}"]`)[i];
-  const style = (el: GsRadioGroup, name: string, i = 0) => getComputedStyle(nth(el, name, i));
+  const style = (el: StaRadioGroup, name: string, i = 0) => getComputedStyle(nth(el, name, i));
 
   it('the fieldset is reset: no border, margin, or padding', async () => {
     const el = await group(SIZES);
@@ -881,15 +881,15 @@ describe('gs-radio-group styling', () => {
 
   it('reads radio-group tokens, then Checkbox tokens, then semantic ones', async () => {
     const el = await group(SIZES);
-    el.style.setProperty('--gs-checkbox-bg', 'rgb(1, 2, 3)');
+    el.style.setProperty('--sta-checkbox-bg', 'rgb(1, 2, 3)');
     await expect(style(el, 'control').backgroundColor).to.equal('rgb(1, 2, 3)');
-    el.style.setProperty('--gs-radio-group-bg', 'rgb(4, 5, 6)');
+    el.style.setProperty('--sta-radio-group-bg', 'rgb(4, 5, 6)');
     await expect(style(el, 'control').backgroundColor).to.equal('rgb(4, 5, 6)');
-    el.style.setProperty('--gs-checkbox-bg-checked', 'rgb(7, 8, 9)');
+    el.style.setProperty('--sta-checkbox-bg-checked', 'rgb(7, 8, 9)');
     await expect(style(el, 'control', 1).backgroundColor).to.equal('rgb(7, 8, 9)');
-    el.style.setProperty('--gs-radio-group-indicator-size', '6px');
+    el.style.setProperty('--sta-radio-group-indicator-size', '6px');
     await expect(nth(el, 'indicator', 1).getBoundingClientRect().width).to.equal(6);
-    el.style.setProperty('--gs-radio-group-row-gap', '20px');
+    el.style.setProperty('--sta-radio-group-row-gap', '20px');
     const rows = [0, 1].map((i) => nth(el, 'radio', i).getBoundingClientRect());
     await expect(Math.round(rows[1].top - rows[0].bottom)).to.equal(20);
   });
@@ -942,10 +942,10 @@ describe('gs-radio-group styling', () => {
   });
 
   it('a disabled radio and a disabled group take the disabled colors', async () => {
-    const el = await group(`<gs-radio-group label="Size" hint="Pick">
-      <gs-radio value="s">Small</gs-radio>
-      <gs-radio value="l" disabled hint="Later">Large</gs-radio>
-    </gs-radio-group>`);
+    const el = await group(`<sta-radio-group label="Size" hint="Pick">
+      <sta-radio value="s">Small</sta-radio>
+      <sta-radio value="l" disabled hint="Later">Large</sta-radio>
+    </sta-radio-group>`);
     const enabled = style(el, 'radio', 0).color;
     await expect(style(el, 'radio', 1).color === enabled).to.equal(false);
     await expect(style(el, 'radio', 1).cursor).to.equal('not-allowed');
@@ -980,8 +980,8 @@ describe('gs-radio-group styling', () => {
   });
 
   it('a radio’s hint sits under its label; the error in the error color with its icon', async () => {
-    const el = await group(`<gs-radio-group label="Size" error="Sold out">
-      <gs-radio value="l" hint="Back next week.">Large</gs-radio></gs-radio-group>`);
+    const el = await group(`<sta-radio-group label="Size" error="Sold out">
+      <sta-radio value="l" hint="Back next week.">Large</sta-radio></sta-radio-group>`);
     const label = nth(el, 'radio-label', 0).getBoundingClientRect();
     const hint = nth(el, 'radio-hint', 0).getBoundingClientRect();
     await expect(hint.top >= label.bottom - 1 && Math.abs(hint.x - label.x) < 1).to.equal(true);
@@ -992,8 +992,8 @@ describe('gs-radio-group styling', () => {
   });
 
   it('hide-label: the legend takes no space', async () => {
-    const el = await group(`<gs-radio-group label="Size" hide-label>
-      <gs-radio value="s">Small</gs-radio></gs-radio-group>`);
+    const el = await group(`<sta-radio-group label="Size" hide-label>
+      <sta-radio value="s">Small</sta-radio></sta-radio-group>`);
     const base = part(el, 'base').getBoundingClientRect();
     const first = nth(el, 'radio', 0).getBoundingClientRect();
     await expect(Math.round(first.top - base.top)).to.equal(0);
@@ -1035,9 +1035,9 @@ describe('gs-radio-group styling', () => {
     });
 
     it('disabled in GrayText (the Highlight focus ring is checked in screenshots)', async () => {
-      const el = await group(`<gs-radio-group label="Size">
-        <gs-radio value="s">Small</gs-radio>
-        <gs-radio value="l" disabled checked>Large</gs-radio></gs-radio-group>`);
+      const el = await group(`<sta-radio-group label="Size">
+        <sta-radio value="s">Small</sta-radio>
+        <sta-radio value="l" disabled checked>Large</sta-radio></sta-radio-group>`);
       await expect(style(el, 'radio', 1).color).to.equal(resolveColor('GrayText'));
       await expect(style(el, 'control', 1).borderTopColor).to.equal(resolveColor('GrayText'));
       await expect(style(el, 'indicator', 1).backgroundColor).to.equal(resolveColor('GrayText'));
@@ -1045,9 +1045,11 @@ describe('gs-radio-group styling', () => {
   });
 });
 
-describe('gs-radio-group properties', () => {
+describe('sta-radio-group properties', () => {
   it('defaults', async () => {
-    const el = await group(`<gs-radio-group><gs-radio value="s">Small</gs-radio></gs-radio-group>`);
+    const el = await group(
+      `<sta-radio-group><sta-radio value="s">Small</sta-radio></sta-radio-group>`,
+    );
     await expect(
       [
         el.name,
@@ -1061,7 +1063,7 @@ describe('gs-radio-group properties', () => {
         el.value,
       ].join('|'),
     ).to.equal('|false|false|vertical|||false||');
-    const radio = el.querySelector('gs-radio')!;
+    const radio = el.querySelector('sta-radio')!;
     await expect(
       [radio.value, radio.checked, radio.disabled, radio.label, radio.hint].join('|'),
     ).to.equal('s|false|false||');
@@ -1097,7 +1099,7 @@ describe('gs-radio-group properties', () => {
 
   it('a radio’s value, checked, and disabled reflect; label and hint don’t', async () => {
     const el = await group(SIZES);
-    const radio = el.querySelector<GsRadio>('[value="s"]')!;
+    const radio = el.querySelector<StaRadio>('[value="s"]')!;
     radio.value = 'small';
     radio.checked = true;
     radio.disabled = true;
@@ -1112,7 +1114,7 @@ describe('gs-radio-group properties', () => {
 
   it('a radio’s properties set later update the group', async () => {
     const el = await group(SIZES);
-    const radio = el.querySelector<GsRadio>('[value="l"]')!;
+    const radio = el.querySelector<StaRadio>('[value="l"]')!;
     radio.hint = 'Back next week.';
     radio.value = 'large';
     await radio.updateComplete;
@@ -1124,8 +1126,8 @@ describe('gs-radio-group properties', () => {
 
   it('a radio’s checked set later changes the default only until a radio is checked', async () => {
     const el = await group(SIZES);
-    const small = el.querySelector<GsRadio>('[value="s"]')!;
-    el.querySelector<GsRadio>('[value="m"]')!.checked = false;
+    const small = el.querySelector<StaRadio>('[value="s"]')!;
+    el.querySelector<StaRadio>('[value="m"]')!.checked = false;
     small.checked = true;
     await small.updateComplete;
     await el.updateComplete;
@@ -1137,9 +1139,9 @@ describe('gs-radio-group properties', () => {
   });
 
   it('two radios with the same value: the first is checked', async () => {
-    const el = await group(`<gs-radio-group label="A">
-      <gs-radio value="x">One</gs-radio><gs-radio value="x">Two</gs-radio>
-    </gs-radio-group>`);
+    const el = await group(`<sta-radio-group label="A">
+      <sta-radio value="x">One</sta-radio><sta-radio value="x">Two</sta-radio>
+    </sta-radio-group>`);
     el.value = 'x';
     await el.updateComplete;
     await expect(states(el)).to.equal('One:c Two:-');
@@ -1147,16 +1149,16 @@ describe('gs-radio-group properties', () => {
 
   it('labels lists an external <label for>; form is the owning form', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<form id="f"><label for="g">Size</label>${SIZES.replace('<gs-radio-group', '<gs-radio-group id="g"')}</form>`;
-    const el = wrapper.querySelector('gs-radio-group')!;
+    wrapper.innerHTML = `<form id="f"><label for="g">Size</label>${SIZES.replace('<sta-radio-group', '<sta-radio-group id="g"')}</form>`;
+    const el = wrapper.querySelector('sta-radio-group')!;
     await el.updateComplete;
     await expect(el.labels.length).to.equal(1);
     await expect(el.form?.id).to.equal('f');
   });
 
   it('willValidate is false while disabled; reportValidity fires invalid and shows the error', async () => {
-    const el = await group(`<gs-radio-group label="Size" required>
-      <gs-radio value="s">Small</gs-radio></gs-radio-group>`);
+    const el = await group(`<sta-radio-group label="Size" required>
+      <sta-radio value="s">Small</sta-radio></sta-radio-group>`);
     let invalid = 0;
     el.addEventListener('invalid', () => invalid++);
     await expect(el.willValidate).to.equal(true);
@@ -1171,9 +1173,9 @@ describe('gs-radio-group properties', () => {
 
   it('a form reset clears user-invalid', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<form><gs-radio-group label="Size" required>
-      <gs-radio value="s">Small</gs-radio></gs-radio-group></form>`;
-    const el = wrapper.querySelector('gs-radio-group')!;
+    wrapper.innerHTML = `<form><sta-radio-group label="Size" required>
+      <sta-radio value="s">Small</sta-radio></sta-radio-group></form>`;
+    const el = wrapper.querySelector('sta-radio-group')!;
     await el.updateComplete;
     el.checkValidity();
     await el.updateComplete;
@@ -1191,8 +1193,8 @@ describe('gs-radio-group properties', () => {
   });
 
   it('a click checking a radio makes the group user-invalid-aware (message shows if invalid)', async () => {
-    const el = await group(`<gs-radio-group label="Size" required>
-      <gs-radio value="s">Small</gs-radio></gs-radio-group>`);
+    const el = await group(`<sta-radio-group label="Size" required>
+      <sta-radio value="s">Small</sta-radio></sta-radio-group>`);
     el.setCustomValidity('Not this one');
     controls(el)[0].click();
     await el.updateComplete;
@@ -1209,7 +1211,7 @@ describe('gs-radio-group properties', () => {
   });
 });
 
-describe('gs-radio-group events', () => {
+describe('sta-radio-group events', () => {
   it('a click: input (composed) then change (bubbles, not composed) on the group', async () => {
     const el = await group(SIZES);
     const seen: string[] = [];
@@ -1224,7 +1226,7 @@ describe('gs-radio-group events', () => {
   it('change reaches a listener on the form (it bubbles from the host)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<form>${SIZES}</form>`;
-    const el = wrapper.querySelector('gs-radio-group')!;
+    const el = wrapper.querySelector('sta-radio-group')!;
     await el.updateComplete;
     let changes = 0;
     wrapper.querySelector('form')!.addEventListener('change', () => changes++);
@@ -1242,11 +1244,11 @@ describe('gs-radio-group events', () => {
   it('no events for changes in code: value, a radio’s checked, reset, restore', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<form>${SIZES}</form>`;
-    const el = wrapper.querySelector('gs-radio-group')!;
+    const el = wrapper.querySelector('sta-radio-group')!;
     await el.updateComplete;
     const events = record(el);
     el.value = 'l';
-    el.querySelector<GsRadio>('[value="s"]')!.checked = true;
+    el.querySelector<StaRadio>('[value="s"]')!.checked = true;
     await el.updateComplete;
     wrapper.querySelector('form')!.reset();
     el.formStateRestoreCallback('s');
@@ -1278,18 +1280,18 @@ describe('gs-radio-group events', () => {
   });
 });
 
-describe('gs-radio-group axe, more variants', () => {
+describe('sta-radio-group axe, more variants', () => {
   const variants: Array<[string, string]> = [
-    ['required, valid', SIZES.replace('<gs-radio-group', '<gs-radio-group required')],
+    ['required, valid', SIZES.replace('<sta-radio-group', '<sta-radio-group required')],
     ['right-to-left', `<div dir="rtl">${SIZES}</div>`],
     ['inside a disabled fieldset', `<fieldset disabled><legend>Order</legend>${SIZES}</fieldset>`],
     [
       'hint and error together',
-      `<gs-radio-group label="Size" hint="Pick one." error="Sold out"><gs-radio value="s">Small</gs-radio></gs-radio-group>`,
+      `<sta-radio-group label="Size" hint="Pick one." error="Sold out"><sta-radio value="s">Small</sta-radio></sta-radio-group>`,
     ],
     [
       'markup in radios',
-      `<gs-radio-group label="Plan"><gs-radio value="a"><strong>Annual</strong> billing</gs-radio><gs-radio value="m">Monthly</gs-radio></gs-radio-group>`,
+      `<sta-radio-group label="Plan"><sta-radio value="a"><strong>Annual</strong> billing</sta-radio><sta-radio value="m">Monthly</sta-radio></sta-radio-group>`,
     ],
   ];
   for (const [name, markup] of variants) {
@@ -1308,9 +1310,9 @@ describe('gs-radio-group axe, more variants', () => {
 
 // Field parity (field-parity.spec.md), Stage 3: the shared field API is present. Behavior is
 // tested from Stage 4 on.
-describe('gs-radio-group field parity: API', () => {
+describe('sta-radio-group field parity: API', () => {
   it('has hint, error, and readonly, with their defaults', async () => {
-    const el = await fixture<GsRadioGroup>(html`<gs-radio-group></gs-radio-group>`);
+    const el = await fixture<StaRadioGroup>(html`<sta-radio-group></sta-radio-group>`);
     await expect(el.hint === undefined).to.equal(true);
     await expect(el.error).to.equal('');
     await expect(el.readOnly).to.equal(false);
@@ -1318,8 +1320,8 @@ describe('gs-radio-group field parity: API', () => {
   });
 
   it('reads them from attributes; error and readonly reflect, hint does not', async () => {
-    const el = await fixture<GsRadioGroup>(
-      html`<gs-radio-group hint="Help" error="Wrong" readonly></gs-radio-group>`,
+    const el = await fixture<StaRadioGroup>(
+      html`<sta-radio-group hint="Help" error="Wrong" readonly></sta-radio-group>`,
     );
     await expect(el.hint).to.equal('Help');
     await expect(el.error).to.equal('Wrong');
@@ -1344,11 +1346,11 @@ const fpFlat = (node: Node): string => {
   return [...node.childNodes].map(fpFlat).join('');
 };
 
-describe('gs-radio-group field parity: semantics', () => {
+describe('sta-radio-group field parity: semantics', () => {
   it('Description: the hint, then the error; nothing without them', async () => {
-    const el = await fixture<GsRadioGroup>(
-      html`<gs-radio-group label="Plan"
-        ><gs-radio value="a">A</gs-radio><gs-radio value="b">B</gs-radio></gs-radio-group
+    const el = await fixture<StaRadioGroup>(
+      html`<sta-radio-group label="Plan"
+        ><sta-radio value="a">A</sta-radio><sta-radio value="b">B</sta-radio></sta-radio-group
       >`,
     );
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
@@ -1374,10 +1376,10 @@ describe('gs-radio-group field parity: semantics', () => {
   });
 
   it('The hint slot wins over the attribute and describes the control', async () => {
-    const el = await fixture<GsRadioGroup>(
-      html`<gs-radio-group label="Plan" hint="Plain"
-        ><gs-radio value="a">A</gs-radio><gs-radio value="b">B</gs-radio
-        ><span slot="hint">Rich <a href="#x">hint</a></span></gs-radio-group
+    const el = await fixture<StaRadioGroup>(
+      html`<sta-radio-group label="Plan" hint="Plain"
+        ><sta-radio value="a">A</sta-radio><sta-radio value="b">B</sta-radio
+        ><span slot="hint">Rich <a href="#x">hint</a></span></sta-radio-group
       >`,
     );
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
@@ -1389,9 +1391,9 @@ describe('gs-radio-group field parity: semantics', () => {
   });
 
   it('Invalid: false until there is an error, then true; the user-invalid state follows', async () => {
-    const el = await fixture<GsRadioGroup>(
-      html`<gs-radio-group label="Plan"
-        ><gs-radio value="a">A</gs-radio><gs-radio value="b">B</gs-radio></gs-radio-group
+    const el = await fixture<StaRadioGroup>(
+      html`<sta-radio-group label="Plan"
+        ><sta-radio value="a">A</sta-radio><sta-radio value="b">B</sta-radio></sta-radio-group
       >`,
     );
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
@@ -1404,9 +1406,9 @@ describe('gs-radio-group field parity: semantics', () => {
   });
 
   it('The error is shown with its icon, and hidden without one', async () => {
-    const el = await fixture<GsRadioGroup>(
-      html`<gs-radio-group label="Plan"
-        ><gs-radio value="a">A</gs-radio><gs-radio value="b">B</gs-radio></gs-radio-group
+    const el = await fixture<StaRadioGroup>(
+      html`<sta-radio-group label="Plan"
+        ><sta-radio value="a">A</sta-radio><sta-radio value="b">B</sta-radio></sta-radio-group
       >`,
     );
     const error = el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!;
@@ -1423,18 +1425,18 @@ describe('gs-radio-group field parity: semantics', () => {
   });
 
   it('axe: with a hint and an error', async () => {
-    const el = await fixture<GsRadioGroup>(
-      html`<gs-radio-group label="Plan" hint="Help text" error="Something is wrong"
-        ><gs-radio value="a">A</gs-radio><gs-radio value="b">B</gs-radio></gs-radio-group
+    const el = await fixture<StaRadioGroup>(
+      html`<sta-radio-group label="Plan" hint="Help text" error="Something is wrong"
+        ><sta-radio value="a">A</sta-radio><sta-radio value="b">B</sta-radio></sta-radio-group
       >`,
     );
     await expect(el).to.be.accessible();
   });
 
   it('Read-only: aria-readonly on the role element; none while disabled (decision G)', async () => {
-    const el = await fixture<GsRadioGroup>(
-      html`<gs-radio-group label="Plan" readonly
-        ><gs-radio value="a">A</gs-radio><gs-radio value="b">B</gs-radio></gs-radio-group
+    const el = await fixture<StaRadioGroup>(
+      html`<sta-radio-group label="Plan" readonly
+        ><sta-radio value="a">A</sta-radio><sta-radio value="b">B</sta-radio></sta-radio-group
       >`,
     );
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
@@ -1449,9 +1451,9 @@ describe('gs-radio-group field parity: semantics', () => {
   });
 
   it('axe: read-only, with a hint', async () => {
-    const el = await fixture<GsRadioGroup>(
-      html`<gs-radio-group label="Plan" hint="Set by your plan." readonly
-        ><gs-radio value="a">A</gs-radio><gs-radio value="b">B</gs-radio></gs-radio-group
+    const el = await fixture<StaRadioGroup>(
+      html`<sta-radio-group label="Plan" hint="Set by your plan." readonly
+        ><sta-radio value="a">A</sta-radio><sta-radio value="b">B</sta-radio></sta-radio-group
       >`,
     );
     await expect(el).to.be.accessible();
@@ -1479,18 +1481,18 @@ const fpTabParity = async (make: (readOnly: boolean) => TemplateResult): Promise
   return results;
 };
 
-describe('gs-radio-group field parity: read-only keys and clicks', () => {
+describe('sta-radio-group field parity: read-only keys and clicks', () => {
   const make = () =>
-    fixture<GsRadioGroup>(
-      html`<gs-radio-group label="Plan" readonly>
-        <gs-radio value="a" checked>Solo</gs-radio>
-        <gs-radio value="b">Team</gs-radio>
-        <gs-radio value="c">Company</gs-radio>
-      </gs-radio-group>`,
+    fixture<StaRadioGroup>(
+      html`<sta-radio-group label="Plan" readonly>
+        <sta-radio value="a" checked>Solo</sta-radio>
+        <sta-radio value="b">Team</sta-radio>
+        <sta-radio value="c">Company</sta-radio>
+      </sta-radio-group>`,
     );
-  const focused = (el: GsRadioGroup) =>
+  const focused = (el: StaRadioGroup) =>
     controls(el).indexOf(el.shadowRoot!.activeElement as HTMLInputElement);
-  const checked = (el: GsRadioGroup) =>
+  const checked = (el: StaRadioGroup) =>
     controls(el)
       .map((c) => c.checked)
       .join();
@@ -1539,7 +1541,7 @@ describe('gs-radio-group field parity: read-only keys and clicks', () => {
     const el = await make();
     const events = fpCount(el, ['input', 'change']);
     controls(el)[1].click();
-    el.querySelectorAll<HTMLElement>('gs-radio')[2].click();
+    el.querySelectorAll<HTMLElement>('sta-radio')[2].click();
     await el.updateComplete;
     await expect([el.value, checked(el), events()]).to.deep.equal(['a', 'true,false,false', '']);
   });
@@ -1547,15 +1549,15 @@ describe('gs-radio-group field parity: read-only keys and clicks', () => {
   it('Tab, Shift + Tab: a read-only group is a Tab stop exactly as an editable one', async () => {
     const [editable, ro] = await fpTabParity(
       (r) =>
-        html`<gs-radio-group label="Plan" ?readonly=${r}
-          ><gs-radio value="a">A</gs-radio></gs-radio-group
+        html`<sta-radio-group label="Plan" ?readonly=${r}
+          ><sta-radio value="a">A</sta-radio></sta-radio-group
         >`,
     );
     await expect(ro).to.equal(editable);
   });
 });
 
-describe('gs-radio-group field parity: styling', () => {
+describe('sta-radio-group field parity: styling', () => {
   // Removed afterwards, so later suites see the page's own motion and tokens.
   let link: HTMLLinkElement;
   let still: HTMLStyleElement;
@@ -1568,7 +1570,7 @@ describe('gs-radio-group field parity: styling', () => {
     await loaded;
     still = document.createElement('style');
     still.textContent =
-      ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+      ':root { --sta-motion-duration-short: 0s; --sta-motion-duration-medium: 0s; }';
     document.head.append(still);
   });
 
@@ -1582,13 +1584,13 @@ describe('gs-radio-group field parity: styling', () => {
     await sendMouse({ type: 'move', position: [0, 0] });
   });
 
-  const INNER = '<gs-radio value="a">Solo</gs-radio><gs-radio value="b">Team</gs-radio>';
+  const INNER = '<sta-radio value="a">Solo</sta-radio><sta-radio value="b">Team</sta-radio>';
   /** Renders the control inside a box with the given theme and direction; returns the control. */
   const make = async (attrs: string, theme = 'light', dir = 'ltr', inner = INNER) => {
     const box = await fixture<HTMLElement>(
-      `<div data-gs-theme="${theme}" dir="${dir}" style="background: var(--gs-color-surface)"><gs-radio-group label="Field" ${attrs}>${inner}</gs-radio-group></div>`,
+      `<div data-sta-theme="${theme}" dir="${dir}" style="background: var(--sta-color-surface)"><sta-radio-group label="Field" ${attrs}>${inner}</sta-radio-group></div>`,
     );
-    const el = box.querySelector<GsRadioGroup>('gs-radio-group')!;
+    const el = box.querySelector<StaRadioGroup>('sta-radio-group')!;
     await el.updateComplete;
     return el;
   };
@@ -1622,9 +1624,9 @@ describe('gs-radio-group field parity: styling', () => {
       const el = await make('error="Wrong"', theme);
       const error = partOf(el, 'error');
       await expect(cs(error).display).to.equal('flex');
-      await expect(cs(error).color).to.equal(resolve(el, 'var(--gs-color-danger-icon)'));
+      await expect(cs(error).color).to.equal(resolve(el, 'var(--sta-color-danger-icon)'));
       await expect(
-        contrast(cs(error).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+        contrast(cs(error).color, resolve(el, 'var(--sta-color-surface)')) >= 4.5,
       ).to.equal(true);
       const icon = partOf(el, 'error-icon').querySelector('svg')!;
       // Radio Group's icon is sized as its radios, as before this amendment (visual spec, 3).
@@ -1635,10 +1637,10 @@ describe('gs-radio-group field parity: styling', () => {
     });
   }
 
-  it('error: hidden while there is none; --gs-radio-group-error-fg themes it', async () => {
+  it('error: hidden while there is none; --sta-radio-group-error-fg themes it', async () => {
     const none = await make('');
     await expect(cs(partOf(none, 'error')).display).to.equal('none');
-    const el = await make('error="Wrong" style="--gs-radio-group-error-fg: rgb(1, 2, 3)"');
+    const el = await make('error="Wrong" style="--sta-radio-group-error-fg: rgb(1, 2, 3)"');
     await expect(cs(partOf(el, 'error')).color).to.equal('rgb(1, 2, 3)');
   });
 
@@ -1675,14 +1677,14 @@ describe('gs-radio-group field parity: styling', () => {
       const el = await make('readonly', theme);
       const fill = partOf(el, 'control');
       await expect(cs(fill).backgroundColor).to.equal(
-        resolve(el, 'var(--gs-color-surface-raised)'),
+        resolve(el, 'var(--sta-color-surface-raised)'),
       );
       await expect(contrast(cs(fill).borderTopColor, cs(fill).backgroundColor) >= 3).to.equal(true);
     });
   }
 
-  it('read-only: --gs-radio-group-bg-readonly themes it; Canvas in forced colors', async () => {
-    const el = await make('readonly style="--gs-radio-group-bg-readonly: rgb(1, 2, 3)"');
+  it('read-only: --sta-radio-group-bg-readonly themes it; Canvas in forced colors', async () => {
+    const el = await make('readonly style="--sta-radio-group-bg-readonly: rgb(1, 2, 3)"');
     await expect(cs(partOf(el, 'control')).backgroundColor).to.equal('rgb(1, 2, 3)');
     await emulateMedia({ forcedColors: 'active' });
     const fc = await make('readonly');
@@ -1723,19 +1725,19 @@ describe('gs-radio-group field parity: styling', () => {
         INNER.replace('value="a"', 'value="a" checked'),
       );
       const fill = cs(partOf(el, 'control')).backgroundColor;
-      await expect(fill).to.equal(resolve(el, 'var(--gs-color-text-subtle)'));
+      await expect(fill).to.equal(resolve(el, 'var(--sta-color-text-subtle)'));
       const mark = cs(
         el.shadowRoot!.querySelector<HTMLElement>('[part="indicator"]')!,
       ).backgroundColor;
-      await expect(mark).to.equal(resolve(el, 'var(--gs-color-surface)'));
+      await expect(mark).to.equal(resolve(el, 'var(--sta-color-surface)'));
       await expect(contrast(mark, fill) >= 3).to.equal(true);
-      await expect(contrast(fill, resolve(el, 'var(--gs-color-surface)')) >= 3).to.equal(true);
+      await expect(contrast(fill, resolve(el, 'var(--sta-color-surface)')) >= 3).to.equal(true);
     });
   }
 
-  it('read-only checked: --gs-radio-group-bg-checked-readonly themes it', async () => {
+  it('read-only checked: --sta-radio-group-bg-checked-readonly themes it', async () => {
     const el = await make(
-      'readonly style="--gs-radio-group-bg-checked-readonly: rgb(1, 2, 3)"',
+      'readonly style="--sta-radio-group-bg-checked-readonly: rgb(1, 2, 3)"',
       'light',
       'ltr',
       INNER.replace('value="a"', 'value="a" checked'),
@@ -1745,22 +1747,22 @@ describe('gs-radio-group field parity: styling', () => {
 });
 
 // Field parity (field-parity.spec.md), Stage 7: forms, events, the tooltip, and axe in every state.
-describe('gs-radio-group field parity: forms, events, and every state', () => {
+describe('sta-radio-group field parity: forms, events, and every state', () => {
   const internalsOf = (el: Element): ElementInternals =>
     (el as unknown as { internals: ElementInternals }).internals;
   const inForm = async (
     attrs: string,
-    inner = '<gs-radio value="a">Solo</gs-radio><gs-radio value="b">Team</gs-radio>',
+    inner = '<sta-radio value="a">Solo</sta-radio><sta-radio value="b">Team</sta-radio>',
     theme = 'light',
   ) => {
     const form = await fixture<HTMLFormElement>(
-      `<form data-gs-theme="${theme}" style="background: var(--gs-color-surface); color: var(--gs-color-text)"><gs-radio-group label="Field" ${attrs}>${inner}</gs-radio-group></form>`,
+      `<form data-sta-theme="${theme}" style="background: var(--sta-color-surface); color: var(--sta-color-text)"><sta-radio-group label="Field" ${attrs}>${inner}</sta-radio-group></form>`,
     );
-    const el = form.querySelector<GsRadioGroup>('gs-radio-group')!;
+    const el = form.querySelector<StaRadioGroup>('sta-radio-group')!;
     await el.updateComplete;
     return { form, el };
   };
-  const errorText = (el: GsRadioGroup) =>
+  const errorText = (el: StaRadioGroup) =>
     el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!.hidden
       ? ''
       : el.shadowRoot!.querySelector('[part="error"]')!.textContent.trim();
@@ -1828,7 +1830,7 @@ describe('gs-radio-group field parity: forms, events, and every state', () => {
   it('read-only: the value is still submitted (decision G)', async () => {
     const { form } = await inForm(
       'name="n" readonly',
-      '<gs-radio value="a" checked>Solo</gs-radio><gs-radio value="b">Team</gs-radio>',
+      '<sta-radio value="a" checked>Solo</sta-radio><sta-radio value="b">Team</sta-radio>',
     );
     await expect(new FormData(form).get('n')).to.equal('a');
   });
@@ -1850,12 +1852,12 @@ describe('gs-radio-group field parity: forms, events, and every state', () => {
   it('axe: read-only with a value, and read-only while disabled', async () => {
     const { form } = await inForm(
       'readonly hint="Set by admin." ',
-      '<gs-radio value="a" checked>Solo</gs-radio><gs-radio value="b">Team</gs-radio>',
+      '<sta-radio value="a" checked>Solo</sta-radio><sta-radio value="b">Team</sta-radio>',
     );
     await expect(form).to.be.accessible();
     const both = await inForm(
       'readonly disabled hint="Set by admin." ',
-      '<gs-radio value="a" checked>Solo</gs-radio><gs-radio value="b">Team</gs-radio>',
+      '<sta-radio value="a" checked>Solo</sta-radio><sta-radio value="b">Team</sta-radio>',
     );
     await expect(both.form).to.be.accessible();
   });
@@ -1873,20 +1875,20 @@ describe('gs-radio-group field parity: forms, events, and every state', () => {
   });
 });
 
-describe('gs-radio-group field parity: with a tooltip', () => {
+describe('sta-radio-group field parity: with a tooltip', () => {
   it('Description: the hint, then the error, then the tooltip, on the radiogroup', async () => {
     await import('../tooltip/tooltip.js');
     const wrap = await fixture<HTMLElement>(
       html`<div>
-        <gs-radio-group id="fp-rg" label="Plan" hint="Help text" error="Wrong">
-          <gs-radio value="a">Solo</gs-radio>
-        </gs-radio-group>
-        <gs-tooltip for="fp-rg">Tip text</gs-tooltip>
+        <sta-radio-group id="fp-rg" label="Plan" hint="Help text" error="Wrong">
+          <sta-radio value="a">Solo</sta-radio>
+        </sta-radio-group>
+        <sta-tooltip for="fp-rg">Tip text</sta-tooltip>
       </div>`,
     );
-    const el = wrap.querySelector<GsRadioGroup>('gs-radio-group')!;
+    const el = wrap.querySelector<StaRadioGroup>('sta-radio-group')!;
     const tip = wrap.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>(
-      'gs-tooltip',
+      'sta-tooltip',
     )!;
     await el.updateComplete;
     await tip.updateComplete;
@@ -1909,7 +1911,7 @@ describe('gs-radio-group field parity: with a tooltip', () => {
   });
 });
 
-describe('gs-radio-group variant (amendment V1, Stage 3)', () => {
+describe('sta-radio-group variant (amendment V1, Stage 3)', () => {
   const original = console.warn;
   let warnings: string[] = [];
 
@@ -1941,19 +1943,19 @@ describe('gs-radio-group variant (amendment V1, Stage 3)', () => {
 
   it("keeps an author's attribute as written", async () => {
     const el = await group(
-      SIZES.replace('<gs-radio-group ', '<gs-radio-group variant="segmented" '),
+      SIZES.replace('<sta-radio-group ', '<sta-radio-group variant="segmented" '),
     );
     await expect([el.variant, el.getAttribute('variant')].join()).to.equal('segmented,segmented');
   });
 
   it('an unknown value reads as default and warns once per page', async () => {
     const odd = await group(
-      SIZES.replace('<gs-radio-group ', '<gs-radio-group variant="buttons" '),
+      SIZES.replace('<sta-radio-group ', '<sta-radio-group variant="buttons" '),
     );
-    await group(SIZES.replace('<gs-radio-group ', '<gs-radio-group variant="pills" '));
+    await group(SIZES.replace('<sta-radio-group ', '<sta-radio-group variant="pills" '));
     await expect(odd.variant).to.equal('default');
     await expect(warnings.length).to.equal(1);
-    await expect(warnings[0].startsWith('<gs-radio-group>: unknown variant "buttons"')).to.equal(
+    await expect(warnings[0].startsWith('<sta-radio-group>: unknown variant "buttons"')).to.equal(
       true,
     );
   });
@@ -1961,7 +1963,7 @@ describe('gs-radio-group variant (amendment V1, Stage 3)', () => {
   it('segmented renders the same radios, checked state, and form value as default', async () => {
     const plain = await group(SIZES);
     const segmented = await group(
-      SIZES.replace('<gs-radio-group ', '<gs-radio-group variant="segmented" '),
+      SIZES.replace('<sta-radio-group ', '<sta-radio-group variant="segmented" '),
     );
     await expect(states(segmented)).to.equal(states(plain));
     await expect(segmented.value).to.equal('m');
@@ -1973,12 +1975,12 @@ describe('gs-radio-group variant (amendment V1, Stage 3)', () => {
   });
 });
 
-describe('gs-radio-group variant: semantics (amendment V2, Stage 4)', () => {
+describe('sta-radio-group variant: semantics (amendment V2, Stage 4)', () => {
   const segmented = (markup: string) =>
-    markup.replace('<gs-radio-group', '<gs-radio-group variant="segmented"');
+    markup.replace('<sta-radio-group', '<sta-radio-group variant="segmented"');
 
   /** The group's semantics as text: roles, names, descriptions, and states, for comparison. */
-  function semantics(el: GsRadioGroup): string {
+  function semantics(el: StaRadioGroup): string {
     const base = part(el, 'base');
     const indicators = [...el.shadowRoot!.querySelectorAll('[part="indicator"]')];
     return [
@@ -1997,26 +1999,26 @@ describe('gs-radio-group variant: semantics (amendment V2, Stage 4)', () => {
   const cases: Array<[string, string]> = [
     [
       'checked, horizontal',
-      SIZES.replace('<gs-radio-group ', '<gs-radio-group orientation="horizontal" '),
+      SIZES.replace('<sta-radio-group ', '<sta-radio-group orientation="horizontal" '),
     ],
     [
       'none checked, label and hint slots, radio hints',
-      `<gs-radio-group name="p"><span slot="label">Plan</span><span slot="hint">Change it later.</span>
-        <gs-radio value="a" hint="Save 20%.">Annual</gs-radio><gs-radio value="b">Monthly</gs-radio>
-      </gs-radio-group>`,
+      `<sta-radio-group name="p"><span slot="label">Plan</span><span slot="hint">Change it later.</span>
+        <sta-radio value="a" hint="Save 20%.">Annual</sta-radio><sta-radio value="b">Monthly</sta-radio>
+      </sta-radio-group>`,
     ],
     [
       'required, a disabled radio, label attributes',
-      `<gs-radio-group label="Size" required><gs-radio value="s" label="Small"></gs-radio>
-        <gs-radio value="l" label="Large" disabled></gs-radio></gs-radio-group>`,
+      `<sta-radio-group label="Size" required><sta-radio value="s" label="Small"></sta-radio>
+        <sta-radio value="l" label="Large" disabled></sta-radio></sta-radio-group>`,
     ],
     [
       'error, hide-label',
-      `<gs-radio-group label="Size" hide-label error="Sold out"><gs-radio value="s">Small</gs-radio></gs-radio-group>`,
+      `<sta-radio-group label="Size" hide-label error="Sold out"><sta-radio value="s">Small</sta-radio></sta-radio-group>`,
     ],
     [
       'disabled, readonly',
-      `<gs-radio-group label="Size" disabled readonly><gs-radio value="s" checked>Small</gs-radio></gs-radio-group>`,
+      `<sta-radio-group label="Size" disabled readonly><sta-radio value="s" checked>Small</sta-radio></sta-radio-group>`,
     ],
   ];
 
@@ -2047,7 +2049,7 @@ describe('gs-radio-group variant: semantics (amendment V2, Stage 4)', () => {
   }
 });
 
-describe('gs-radio-group segmented styling (amendment V1, Stage 6)', () => {
+describe('sta-radio-group segmented styling (amendment V1, Stage 6)', () => {
   let still: HTMLStyleElement;
   let errors: string[] = [];
   const onError = (e: ErrorEvent) => errors.push(e.message);
@@ -2063,7 +2065,7 @@ describe('gs-radio-group segmented styling (amendment V1, Stage 6)', () => {
       await loaded;
     }
     still = document.createElement('style');
-    still.textContent = ':root { --gs-motion-duration-short: 0s; }';
+    still.textContent = ':root { --sta-motion-duration-short: 0s; }';
     document.head.append(still);
   });
 
@@ -2076,20 +2078,20 @@ describe('gs-radio-group segmented styling (amendment V1, Stage 6)', () => {
 
   afterEach(async () => {
     window.removeEventListener('error', onError);
-    document.documentElement.removeAttribute('data-gs-theme');
+    document.documentElement.removeAttribute('data-sta-theme');
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
       () => undefined,
     );
     await resetMouse();
   });
 
-  const ROW = `<gs-radio-group variant="segmented" orientation="horizontal" name="ship" label="Shipping">
-    <gs-radio value="std">Standard</gs-radio>
-    <gs-radio value="exp" checked>Express</gs-radio>
-    <gs-radio value="ovn">Overnight</gs-radio>
-  </gs-radio-group>`;
+  const ROW = `<sta-radio-group variant="segmented" orientation="horizontal" name="ship" label="Shipping">
+    <sta-radio value="std">Standard</sta-radio>
+    <sta-radio value="exp" checked>Express</sta-radio>
+    <sta-radio value="ovn">Overnight</sta-radio>
+  </sta-radio-group>`;
 
-  const seg = (el: GsRadioGroup, i: number) =>
+  const seg = (el: StaRadioGroup, i: number) =>
     el.shadowRoot!.querySelectorAll<HTMLElement>('[part="radio"]')[i];
   const cs = (el: Element) => getComputedStyle(el);
   /** A token's computed value, resolved through a probe for the given property. */
@@ -2101,7 +2103,7 @@ describe('gs-radio-group segmented styling (amendment V1, Stage 6)', () => {
     probe.remove();
     return computed;
   }
-  const stacked = (el: GsRadioGroup) => el.matches(':state(stacked)');
+  const stacked = (el: StaRadioGroup) => el.matches(':state(stacked)');
   /** Lets the ResizeObserver report and the measuring frame run. */
   const settle = () => frames(3);
 
@@ -2110,10 +2112,10 @@ describe('gs-radio-group segmented styling (amendment V1, Stage 6)', () => {
     const box = await fixture<HTMLDivElement>(html`<div></div>`);
     box.style.inlineSize = width;
     // The page behind is the theme's surface, as on a real page (dark text on white fails).
-    box.style.backgroundColor = 'var(--gs-color-surface)';
-    box.style.color = 'var(--gs-color-text)';
+    box.style.backgroundColor = 'var(--sta-color-surface)';
+    box.style.color = 'var(--sta-color-text)';
     box.innerHTML = markup;
-    const el = box.querySelector('gs-radio-group')!;
+    const el = box.querySelector('sta-radio-group')!;
     await el.updateComplete;
     await settle();
     return { box, el };
@@ -2123,19 +2125,19 @@ describe('gs-radio-group segmented styling (amendment V1, Stage 6)', () => {
     const { el } = await inBox('40rem');
     const s = cs(seg(el, 0));
     await expect(Math.round(seg(el, 0).getBoundingClientRect().height)).to.equal(
-      parseFloat(token('var(--gs-size-control-min)', 'margin-top')),
+      parseFloat(token('var(--sta-size-control-min)', 'margin-top')),
     );
     await expect(
       [s.paddingTop, s.paddingBottom, s.paddingInlineStart, s.paddingInlineEnd].join(),
     ).to.equal(
       [
-        token('var(--gs-space-2)', 'margin-top'),
-        token('var(--gs-space-2)', 'margin-top'),
-        token('var(--gs-space-4)', 'margin-top'),
-        token('var(--gs-space-4)', 'margin-top'),
+        token('var(--sta-space-2)', 'margin-top'),
+        token('var(--sta-space-2)', 'margin-top'),
+        token('var(--sta-space-4)', 'margin-top'),
+        token('var(--sta-space-4)', 'margin-top'),
       ].join(),
     );
-    await expect(s.borderTopWidth).to.equal(token('var(--gs-border-width)', 'margin-top'));
+    await expect(s.borderTopWidth).to.equal(token('var(--sta-border-width)', 'margin-top'));
     await expect(
       [...el.shadowRoot!.querySelectorAll('[part="indicator"]')].every(
         (i) => cs(i).display === 'none',
@@ -2155,7 +2157,7 @@ describe('gs-radio-group segmented styling (amendment V1, Stage 6)', () => {
     const edge = parseFloat(cs(seg(el, 0)).borderTopWidth);
     await expect(Math.round(b.left - (a.right - edge))).to.equal(0);
     await expect(Math.round(c.top - a.top)).to.equal(0);
-    const r = token('var(--gs-radius-button)', 'margin-top');
+    const r = token('var(--sta-radius-button)', 'margin-top');
     const corners = (i: number) => {
       const s = cs(seg(el, i));
       return [
@@ -2194,7 +2196,7 @@ describe('gs-radio-group segmented styling (amendment V1, Stage 6)', () => {
     );
     await expect(c.width < el.getBoundingClientRect().width).to.equal(true);
     await expect(Math.round(b.top - (a.bottom - 1))).to.equal(0);
-    const r = token('var(--gs-radius-button)', 'margin-top');
+    const r = token('var(--sta-radius-button)', 'margin-top');
     await expect(
       [cs(seg(el, 0)).borderStartStartRadius, cs(seg(el, 0)).borderEndStartRadius].join(),
     ).to.equal(`${r},0px`);
@@ -2222,7 +2224,7 @@ describe('gs-radio-group segmented styling (amendment V1, Stage 6)', () => {
   it('a longer label stacks the row, a shorter one restores it', async () => {
     const { el } = await inBox('22rem');
     await expect(stacked(el)).to.equal(false);
-    const radio = el.querySelector('gs-radio')!;
+    const radio = el.querySelector('sta-radio')!;
     radio.textContent = 'Standard, five to seven business days';
     await el.updateComplete;
     await settle();
@@ -2271,10 +2273,10 @@ describe('gs-radio-group segmented styling (amendment V1, Stage 6)', () => {
 
   for (const theme of ['light', 'dark']) {
     it(`colors from tokens (${theme}): unchecked, checked, read-only, disabled`, async () => {
-      document.documentElement.dataset.gsTheme = theme;
+      document.documentElement.dataset.staTheme = theme;
       const { el } = await inBox('40rem');
       const pair = (i: number) => `${cs(seg(el, i)).backgroundColor} ${cs(seg(el, i)).color}`;
-      const t = (name: string) => token(`var(--gs-color-${name})`);
+      const t = (name: string) => token(`var(--sta-color-${name})`);
       await expect(pair(0)).to.equal(`${t('surface')} ${t('text')}`);
       await expect(pair(1)).to.equal(`${t('action-bg')} ${t('action-fg')}`);
       await expect(cs(seg(el, 1)).borderTopColor).to.equal(t('action-bg'));
@@ -2286,7 +2288,7 @@ describe('gs-radio-group segmented styling (amendment V1, Stage 6)', () => {
         `${t('surface-raised')} ${t('text')} | ${t('text-subtle')} ${t('surface')}`,
       );
       el.readOnly = false;
-      el.querySelectorAll('gs-radio')[2].disabled = true;
+      el.querySelectorAll('sta-radio')[2].disabled = true;
       await el.updateComplete;
       await expect(pair(2)).to.equal(`${t('disabled-bg')} ${t('disabled-fg')}`);
       el.disabled = true;
@@ -2304,8 +2306,8 @@ describe('gs-radio-group segmented styling (amendment V1, Stage 6)', () => {
       ),
     );
     const hints = el.shadowRoot!.querySelectorAll<HTMLElement>('[part="radio-hint"]');
-    await expect(cs(hints[0]).color).to.equal(token('var(--gs-color-text-subtle)'));
-    await expect(cs(hints[1]).color).to.equal(token('var(--gs-color-action-fg)'));
+    await expect(cs(hints[0]).color).to.equal(token('var(--sta-color-text-subtle)'));
+    await expect(cs(hints[1]).color).to.equal(token('var(--sta-color-action-fg)'));
   });
 
   it('hover: an unchecked segment rises; a checked one takes the hover fill', async () => {
@@ -2320,8 +2322,8 @@ describe('gs-radio-group segmented styling (amendment V1, Stage 6)', () => {
       return cs(seg(el, i)).backgroundColor;
     };
     if (!matchMedia('(hover: hover)').matches) return;
-    await expect(await hover(0)).to.equal(token('var(--gs-color-surface-raised)'));
-    await expect(await hover(1)).to.equal(token('var(--gs-color-action-bg-hover)'));
+    await expect(await hover(0)).to.equal(token('var(--sta-color-surface-raised)'));
+    await expect(await hover(1)).to.equal(token('var(--sta-color-action-bg-hover)'));
   });
 
   it('a click anywhere on a segment checks it; the radio covers the segment, unseen', async () => {
@@ -2352,26 +2354,26 @@ describe('gs-radio-group segmented styling (amendment V1, Stage 6)', () => {
     await expect([s.outlineStyle, s.outlineWidth, s.outlineOffset, s.outlineColor].join()).to.equal(
       [
         'solid',
-        token('var(--gs-focus-ring-width)', 'margin-top'),
-        token('var(--gs-focus-ring-offset)', 'margin-top'),
-        token('var(--gs-focus-ring-color)'),
+        token('var(--sta-focus-ring-width)', 'margin-top'),
+        token('var(--sta-focus-ring-offset)', 'margin-top'),
+        token('var(--sta-focus-ring-color)'),
       ].join(),
     );
-    await expect(s.boxShadow.includes(token('var(--gs-color-surface)'))).to.equal(true);
-    await expect(s.boxShadow.endsWith(token('var(--gs-focus-ring-offset)', 'margin-top'))).to.equal(
-      true,
-    );
-    await expect(contrast(s.outlineColor, token('var(--gs-color-surface)')) >= 3).to.equal(true);
+    await expect(s.boxShadow.includes(token('var(--sta-color-surface)'))).to.equal(true);
+    await expect(
+      s.boxShadow.endsWith(token('var(--sta-focus-ring-offset)', 'margin-top')),
+    ).to.equal(true);
+    await expect(contrast(s.outlineColor, token('var(--sta-color-surface)')) >= 3).to.equal(true);
     const others = [0, 1, 2].filter((n) => n !== i).map((n) => Number(cs(seg(el, n)).zIndex) || 0);
     await expect(others.every((z) => Number(s.zIndex) > z)).to.equal(true);
   });
 
   it('segment tokens theme it', async () => {
     const { el } = await inBox('40rem');
-    el.style.setProperty('--gs-radio-group-segment-bg', 'rgb(1, 2, 3)');
-    el.style.setProperty('--gs-radio-group-segment-fg', 'rgb(250, 250, 250)');
-    el.style.setProperty('--gs-radio-group-segment-radius', '12px');
-    el.style.setProperty('--gs-radio-group-segment-padding-inline', '20px');
+    el.style.setProperty('--sta-radio-group-segment-bg', 'rgb(1, 2, 3)');
+    el.style.setProperty('--sta-radio-group-segment-fg', 'rgb(250, 250, 250)');
+    el.style.setProperty('--sta-radio-group-segment-radius', '12px');
+    el.style.setProperty('--sta-radio-group-segment-padding-inline', '20px');
     const s = cs(seg(el, 0));
     await expect(
       [s.backgroundColor, s.color, s.borderStartStartRadius, s.paddingInlineStart].join(),
@@ -2392,8 +2394,8 @@ describe('gs-radio-group segmented styling (amendment V1, Stage 6)', () => {
     this.timeout(10000);
     for (const markup of [
       ROW,
-      ROW.replace('<gs-radio-group', '<gs-radio-group readonly'),
-      ROW.replace('<gs-radio-group', '<gs-radio-group disabled'),
+      ROW.replace('<sta-radio-group', '<sta-radio-group readonly'),
+      ROW.replace('<sta-radio-group', '<sta-radio-group disabled'),
       ROW.replace(' orientation="horizontal"', '').replace(
         '>Standard<',
         ' hint="5–7 days">Standard<',
@@ -2404,7 +2406,7 @@ describe('gs-radio-group segmented styling (amendment V1, Stage 6)', () => {
     }
     const narrow = await inBox('10rem');
     await expect(narrow.box).to.be.accessible();
-    document.documentElement.dataset.gsTheme = 'dark';
+    document.documentElement.dataset.staTheme = 'dark';
     const dark = await inBox('40rem');
     await expect(dark.box).to.be.accessible();
   });
@@ -2460,17 +2462,17 @@ describe('gs-radio-group segmented styling (amendment V1, Stage 6)', () => {
   });
 });
 
-describe('gs-radio-group segmented: forms, events, and themes (amendment V1, Stage 7)', () => {
+describe('sta-radio-group segmented: forms, events, and themes (amendment V1, Stage 7)', () => {
   const SEG = SIZES.replace(
-    '<gs-radio-group ',
-    '<gs-radio-group variant="segmented" orientation="horizontal" ',
+    '<sta-radio-group ',
+    '<sta-radio-group variant="segmented" orientation="horizontal" ',
   );
 
   async function inForm(markup = SEG) {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<form><fieldset>${markup}</fieldset></form>`;
     const form = wrapper.querySelector('form')!;
-    const el = form.querySelector('gs-radio-group')!;
+    const el = form.querySelector('sta-radio-group')!;
     await el.updateComplete;
     return { form, el, fieldset: form.querySelector('fieldset')! };
   }
@@ -2516,7 +2518,7 @@ describe('gs-radio-group segmented: forms, events, and themes (amendment V1, Sta
 
   it('required with none checked blocks the form until a segment is checked', async () => {
     const { form, el } = await inForm(
-      SEG.replace('<gs-radio-group ', '<gs-radio-group required ').replace(' checked', ''),
+      SEG.replace('<sta-radio-group ', '<sta-radio-group required ').replace(' checked', ''),
     );
     await expect(form.checkValidity()).to.equal(false);
     nth0(el, 1).click();
@@ -2525,7 +2527,9 @@ describe('gs-radio-group segmented: forms, events, and themes (amendment V1, Sta
   });
 
   it('read-only: a click checks nothing, the value still submits', async () => {
-    const { form, el } = await inForm(SEG.replace('<gs-radio-group ', '<gs-radio-group readonly '));
+    const { form, el } = await inForm(
+      SEG.replace('<sta-radio-group ', '<sta-radio-group readonly '),
+    );
     nth0(el, 0).click();
     await el.updateComplete;
     await expect([el.value, new FormData(form).get('size') as string].join()).to.equal('m,m');
@@ -2533,8 +2537,8 @@ describe('gs-radio-group segmented: forms, events, and themes (amendment V1, Sta
 
   it('a Checkbox theme recolors the checked segment (decision J, V8)', async () => {
     const { el } = await inForm();
-    el.style.setProperty('--gs-checkbox-bg-checked', 'rgb(10, 20, 30)');
-    el.style.setProperty('--gs-checkbox-indicator-color', 'rgb(240, 230, 220)');
+    el.style.setProperty('--sta-checkbox-bg-checked', 'rgb(10, 20, 30)');
+    el.style.setProperty('--sta-checkbox-indicator-color', 'rgb(240, 230, 220)');
     const s = getComputedStyle(nth0(el, 1));
     await expect([s.backgroundColor, s.color].join()).to.equal(
       'rgb(10, 20, 30),rgb(240, 230, 220)',
@@ -2543,8 +2547,8 @@ describe('gs-radio-group segmented: forms, events, and themes (amendment V1, Sta
 
   it('a one-character segment is still a 24×24 target at least', async () => {
     const { el } = await inForm(
-      `<gs-radio-group variant="segmented" orientation="horizontal" label="Align">
-        <gs-radio value="a">A</gs-radio><gs-radio value="b">B</gs-radio></gs-radio-group>`,
+      `<sta-radio-group variant="segmented" orientation="horizontal" label="Align">
+        <sta-radio value="a">A</sta-radio><sta-radio value="b">B</sta-radio></sta-radio-group>`,
     );
     const r = nth0(el, 0).getBoundingClientRect();
     await expect(r.width >= 24 && r.height >= 24).to.equal(true);
@@ -2552,6 +2556,6 @@ describe('gs-radio-group segmented: forms, events, and themes (amendment V1, Sta
 });
 
 /** The ith segment (`part="radio"`). */
-function nth0(el: GsRadioGroup, i: number): HTMLElement {
+function nth0(el: StaRadioGroup, i: number): HTMLElement {
   return el.shadowRoot!.querySelectorAll<HTMLElement>('[part="radio"]')[i];
 }

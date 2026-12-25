@@ -1,14 +1,14 @@
 import { html, type TemplateResult } from 'lit';
 import { expect, fixture, oneEvent } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { GsSwitch } from './switch.js';
+import { StaSwitch } from './switch.js';
 
 /** The host's ElementInternals, where the role and states live (protected in the class). */
-function internalsOf(el: GsSwitch): ElementInternals {
+function internalsOf(el: StaSwitch): ElementInternals {
   return (el as unknown as { internals: ElementInternals }).internals;
 }
 
-function part(el: GsSwitch, name: string): HTMLElement {
+function part(el: StaSwitch, name: string): HTMLElement {
   const found = el.shadowRoot?.querySelector<HTMLElement>(`[part="${name}"]`);
   if (!found) throw new Error(`part="${name}" not rendered`);
   return found;
@@ -49,7 +49,7 @@ async function clickCenter(target: Element): Promise<void> {
  * Approved order (spec, decision C follow-up): the host's own click listener runs first,
  * toggles, and dispatches `input` then `change`; listeners added later see the `click` after.
  */
-function recordEvents(el: GsSwitch) {
+function recordEvents(el: StaSwitch) {
   const log: string[] = [];
   for (const type of ['click', 'input', 'change'] as const) {
     el.addEventListener(type, () => log.push(`${type}:${el.checked}`));
@@ -57,33 +57,33 @@ function recordEvents(el: GsSwitch) {
   return log;
 }
 
-describe('gs-switch', () => {
+describe('sta-switch', () => {
   describe('registration', () => {
     it('registers and renders', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
-      expect(el).to.be.instanceOf(GsSwitch);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
+      expect(el).to.be.instanceOf(StaSwitch);
       // @open-wc/semantic-dom-diff types `.equal()` as returning a Promise, so await it.
-      await expect(customElements.get('gs-switch')).to.equal(GsSwitch);
+      await expect(customElements.get('sta-switch')).to.equal(StaSwitch);
       await expect(el.shadowRoot).to.not.equal(null);
     });
   });
 
   describe('axe', () => {
     const states: [string, TemplateResult][] = [
-      ['off', html`<gs-switch>Notifications</gs-switch>`],
-      ['on', html`<gs-switch checked>Notifications</gs-switch>`],
-      ['disabled', html`<gs-switch disabled>Notifications</gs-switch>`],
-      ['on, disabled', html`<gs-switch checked disabled>Notifications</gs-switch>`],
-      ['required', html`<form><gs-switch required>Accept updates</gs-switch></form>`],
-      ['label prop, no visible text', html`<gs-switch label="Wi-Fi"></gs-switch>`],
+      ['off', html`<sta-switch>Notifications</sta-switch>`],
+      ['on', html`<sta-switch checked>Notifications</sta-switch>`],
+      ['disabled', html`<sta-switch disabled>Notifications</sta-switch>`],
+      ['on, disabled', html`<sta-switch checked disabled>Notifications</sta-switch>`],
+      ['required', html`<form><sta-switch required>Accept updates</sta-switch></form>`],
+      ['label prop, no visible text', html`<sta-switch label="Wi-Fi"></sta-switch>`],
       [
         'external label for',
-        html`<div><label for="sw">Bluetooth</label><gs-switch id="sw"></gs-switch></div>`,
+        html`<div><label for="sw">Bluetooth</label><sta-switch id="sw"></sta-switch></div>`,
       ],
       [
         'author aria-describedby',
         html`<div>
-          <gs-switch aria-describedby="hint">Dark mode</gs-switch>
+          <sta-switch aria-describedby="hint">Dark mode</sta-switch>
           <p id="hint">Applies to every page.</p>
         </div>`,
       ],
@@ -92,12 +92,12 @@ describe('gs-switch', () => {
         html`<form>
           <fieldset disabled>
             <legend>Environmental controls</legend>
-            <gs-switch name="lights" value="living">Living room lights</gs-switch>
-            <gs-switch name="lights" value="outdoor" checked>Outdoor lights</gs-switch>
+            <sta-switch name="lights" value="living">Living room lights</sta-switch>
+            <sta-switch name="lights" value="outdoor" checked>Outdoor lights</sta-switch>
           </fieldset>
         </form>`,
       ],
-      ['right-to-left', html`<div dir="rtl"><gs-switch>الإشعارات</gs-switch></div>`],
+      ['right-to-left', html`<div dir="rtl"><sta-switch>الإشعارات</sta-switch></div>`],
     ];
 
     it('passes axe in every state and variant', async () => {
@@ -111,12 +111,12 @@ describe('gs-switch', () => {
   // One test per row of the spec's "Roles, states, and properties" table.
   describe('roles, states, and properties table', () => {
     it('Role: switch on the host through ElementInternals', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       await expect(internalsOf(el).role).to.equal('switch');
     });
 
     it('Accessible name: the content, from the default slot or the label attribute as its fallback', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       const slot = part(el, 'label').querySelector('slot')!;
       const text = () =>
         slot
@@ -134,7 +134,7 @@ describe('gs-switch', () => {
     });
 
     it('hide-label hides the label visually', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch label="Wi-Fi" hide-label></gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch label="Wi-Fi" hide-label></sta-switch>`);
       const r = part(el, 'label').getBoundingClientRect();
       await expect(r.width <= 1 && r.height <= 1).to.equal(true);
     });
@@ -144,22 +144,22 @@ describe('gs-switch', () => {
       // Names are checked in Chromium's accessibility tree (Stage 4, CDP) and by screen readers
       // (Stage 9). If this starts failing, axe has learned ElementInternals: replace it with a
       // real check that a nameless switch fails and a named one passes.
-      const wrapper = await fixture<HTMLDivElement>(html`<div><gs-switch></gs-switch></div>`);
+      const wrapper = await fixture<HTMLDivElement>(html`<div><sta-switch></sta-switch></div>`);
       await expect(wrapper).to.be.accessible();
-      await expect(internalsOf(wrapper.querySelector('gs-switch')!).ariaLabel).to.equal(null);
+      await expect(internalsOf(wrapper.querySelector('sta-switch')!).ariaLabel).to.equal(null);
     });
 
     it('Accessible name: an external <label for> is associated with the host', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><label for="sw">Bluetooth</label><gs-switch id="sw"></gs-switch></div>`,
+        html`<div><label for="sw">Bluetooth</label><sta-switch id="sw"></sta-switch></div>`,
       );
-      const el = wrapper.querySelector('gs-switch')!;
+      const el = wrapper.querySelector('sta-switch')!;
       await expect(el.labels.length).to.equal(1);
       await expect(wrapper).to.be.accessible();
     });
 
     it('Checked: internals.ariaChecked follows checked', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       await expect(internalsOf(el).ariaChecked).to.equal('false');
       el.checked = true;
       await el.updateComplete;
@@ -170,7 +170,7 @@ describe('gs-switch', () => {
     });
 
     it('Disabled: ariaDisabled and no tabindex, from the property or a disabled fieldset', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch disabled>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch disabled>Notifications</sta-switch>`);
       await expect(internalsOf(el).ariaDisabled).to.equal('true');
       await expect(el.hasAttribute('tabindex')).to.equal(false);
       el.disabled = false;
@@ -180,10 +180,10 @@ describe('gs-switch', () => {
 
       const form = await fixture<HTMLFormElement>(
         html`<form>
-          <fieldset disabled><gs-switch>Lights</gs-switch></fieldset>
+          <fieldset disabled><sta-switch>Lights</sta-switch></fieldset>
         </form>`,
       );
-      const inFieldset = form.querySelector('gs-switch')!;
+      const inFieldset = form.querySelector('sta-switch')!;
       await inFieldset.updateComplete;
       await expect(internalsOf(inFieldset).ariaDisabled).to.equal('true');
       await expect(inFieldset.hasAttribute('tabindex')).to.equal(false);
@@ -196,7 +196,7 @@ describe('gs-switch', () => {
     });
 
     it('Required: internals.ariaRequired follows required', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch required>Accept updates</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch required>Accept updates</sta-switch>`);
       await expect(internalsOf(el).ariaRequired).to.equal('true');
       el.required = false;
       await el.updateComplete;
@@ -205,9 +205,9 @@ describe('gs-switch', () => {
 
     it('Invalid: valueMissing when required and off; ariaInvalid only once user-invalid', async () => {
       const form = await fixture<HTMLFormElement>(
-        html`<form><gs-switch required>Accept updates</gs-switch></form>`,
+        html`<form><sta-switch required>Accept updates</sta-switch></form>`,
       );
-      const el = form.querySelector('gs-switch')!;
+      const el = form.querySelector('sta-switch')!;
       await el.updateComplete;
       await expect(el.validity.valueMissing).to.equal(true);
       await expect(el.validationMessage).to.not.equal('');
@@ -229,7 +229,7 @@ describe('gs-switch', () => {
     });
 
     it('Hidden state graphic: the track is aria-hidden; the validation input is hidden', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       await expect(part(el, 'track').getAttribute('aria-hidden')).to.equal('true');
       const input = el.shadowRoot!.querySelector('input')!;
       await expect(input.hidden).to.equal(true);
@@ -241,30 +241,30 @@ describe('gs-switch', () => {
         <form>
           <fieldset>
             <legend>Environmental controls</legend>
-            <gs-switch>Living room lights</gs-switch>
+            <sta-switch>Living room lights</sta-switch>
           </fieldset>
         </form>
       `);
-      const el = form.querySelector('gs-switch')!;
+      const el = form.querySelector('sta-switch')!;
       await expect(form.querySelector('fieldset')!.elements[0] === el).to.equal(true);
     });
 
     it('Description: the author aria-describedby on the host is left in place', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <gs-switch aria-describedby="hint">Dark mode</gs-switch>
+          <sta-switch aria-describedby="hint">Dark mode</sta-switch>
           <p id="hint">Applies to every page.</p>
         </div>
       `);
-      const el = wrapper.querySelector('gs-switch')!;
+      const el = wrapper.querySelector('sta-switch')!;
       el.checked = true;
       await el.updateComplete;
       await expect(el.getAttribute('aria-describedby')).to.equal('hint');
     });
 
     it('Host semantics: never sprouts role or aria-* attributes on the host', async () => {
-      const el = await fixture<GsSwitch>(
-        html`<gs-switch checked disabled required label="Wi-Fi">Wi-Fi</gs-switch>`,
+      const el = await fixture<StaSwitch>(
+        html`<sta-switch checked disabled required label="Wi-Fi">Wi-Fi</sta-switch>`,
       );
       const sprouted = () =>
         el.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-'));
@@ -285,25 +285,25 @@ describe('gs-switch', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="before" />
-          <gs-switch id="sw">Notifications</gs-switch>
-          <gs-switch id="off" disabled>Airplane mode</gs-switch>
+          <sta-switch id="sw">Notifications</sta-switch>
+          <sta-switch id="off" disabled>Airplane mode</sta-switch>
           <input id="after" />
         </div>
       `);
       wrapper.querySelector<HTMLInputElement>('#before')!.focus();
       await sendKeys({ press: 'Tab' });
-      await expect(focusOf()).to.equal('gs-switch#sw');
+      await expect(focusOf()).to.equal('sta-switch#sw');
       await sendKeys({ press: 'Tab' });
       await expect(focusOf()).to.equal('input#after');
       await sendKeys({ press: 'Shift+Tab' });
-      await expect(focusOf()).to.equal('gs-switch#sw');
+      await expect(focusOf()).to.equal('sta-switch#sw');
     });
 
     it('Tab: in the Tab order as a native checkbox is, except in WebKit (always reachable)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="a" /><input type="checkbox" id="native" /><input id="b" />
-          <gs-switch id="sw">Notifications</gs-switch><input id="after" />
+          <sta-switch id="sw">Notifications</sta-switch><input id="after" />
         </div>
       `);
       wrapper.querySelector<HTMLInputElement>('#a')!.focus();
@@ -311,7 +311,7 @@ describe('gs-switch', () => {
       const nativeIsTabbable = focusOf() === 'input#native';
       wrapper.querySelector<HTMLInputElement>('#b')!.focus();
       await sendKeys({ press: 'Tab' });
-      const switchIsTabbable = focusOf() === 'gs-switch#sw';
+      const switchIsTabbable = focusOf() === 'sta-switch#sw';
       // WebKit: Safari's defaults skip a native checkbox, but the switch stays reachable so
       // keyboard users always have a route (decided 2026-11-12; spec Focus rules).
       await expect(switchIsTabbable).to.equal(isWebKit ? true : nativeIsTabbable);
@@ -321,7 +321,7 @@ describe('gs-switch', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="a" /><input type="checkbox" disabled /><input id="b" />
-          <input id="c" /><gs-switch disabled>Airplane mode</gs-switch><input id="d" />
+          <input id="c" /><sta-switch disabled>Airplane mode</sta-switch><input id="d" />
         </div>
       `);
       wrapper.querySelector<HTMLInputElement>('#a')!.focus();
@@ -336,17 +336,17 @@ describe('gs-switch', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="before" />
-          <fieldset><gs-switch id="sw">Notifications</gs-switch></fieldset>
+          <fieldset><sta-switch id="sw">Notifications</sta-switch></fieldset>
           <input id="after" />
         </div>
       `);
-      const el = wrapper.querySelector('gs-switch')!;
+      const el = wrapper.querySelector('sta-switch')!;
       const tabFromBefore = async () => {
         wrapper.querySelector<HTMLInputElement>('#before')!.focus();
         await sendKeys({ press: 'Tab' });
         return focusOf();
       };
-      await expect(await tabFromBefore()).to.equal('gs-switch#sw');
+      await expect(await tabFromBefore()).to.equal('sta-switch#sw');
 
       el.disabled = true;
       await el.updateComplete;
@@ -361,11 +361,11 @@ describe('gs-switch', () => {
 
       wrapper.querySelector('fieldset')!.disabled = false;
       await el.updateComplete;
-      await expect(await tabFromBefore()).to.equal('gs-switch#sw');
+      await expect(await tabFromBefore()).to.equal('sta-switch#sw');
     });
 
     it('keys the pattern does not define do nothing', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       const log = recordEvents(el);
       el.focus();
       for (const key of [
@@ -391,9 +391,9 @@ describe('gs-switch', () => {
 
     it('Space toggles on keyup with one click, input, and change; the page does not scroll', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
-        <div style="block-size: 300vh"><gs-switch>Notifications</gs-switch></div>
+        <div style="block-size: 300vh"><sta-switch>Notifications</sta-switch></div>
       `);
-      const el = wrapper.querySelector('gs-switch')!;
+      const el = wrapper.querySelector('sta-switch')!;
       const log = recordEvents(el);
       el.focus();
       const before = window.scrollY;
@@ -411,14 +411,14 @@ describe('gs-switch', () => {
 
     it('Enter toggles at once with one click, input, and change, and does not submit (decision B)', async () => {
       const form = await fixture<HTMLFormElement>(html`
-        <form><gs-switch name="n">Notifications</gs-switch><input name="q" /></form>
+        <form><sta-switch name="n">Notifications</sta-switch><input name="q" /></form>
       `);
       let submits = 0;
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         submits++;
       });
-      const el = form.querySelector('gs-switch')!;
+      const el = form.querySelector('sta-switch')!;
       const log = recordEvents(el);
       el.focus();
       await sendKeys({ press: 'Enter' });
@@ -430,7 +430,7 @@ describe('gs-switch', () => {
     });
 
     it('Space and Enter do nothing while disabled or with a modifier key', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       const log = recordEvents(el);
       el.focus();
       for (const key of ['Control+ ', 'Alt+Enter', 'Meta+Enter', 'Control+Enter']) {
@@ -451,9 +451,9 @@ describe('gs-switch', () => {
 
     it('moving focus away between Space down and up cancels the activation', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><gs-switch>Notifications</gs-switch><input /></div>`,
+        html`<div><sta-switch>Notifications</sta-switch><input /></div>`,
       );
-      const el = wrapper.querySelector('gs-switch')!;
+      const el = wrapper.querySelector('sta-switch')!;
       el.focus();
       await sendKeys({ down: ' ' });
       wrapper.querySelector('input')!.focus();
@@ -464,7 +464,7 @@ describe('gs-switch', () => {
 
   describe('activation', () => {
     it('a click on the track toggles once', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       const log = recordEvents(el);
       await clickCenter(part(el, 'track'));
       await expect(el.checked).to.equal(true);
@@ -472,7 +472,9 @@ describe('gs-switch', () => {
     });
 
     it('a click on the label text toggles once', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch><span>Notifications</span></gs-switch>`);
+      const el = await fixture<StaSwitch>(
+        html`<sta-switch><span>Notifications</span></sta-switch>`,
+      );
       const log = recordEvents(el);
       await clickCenter(el.querySelector('span')!);
       await expect(el.checked).to.equal(true);
@@ -481,9 +483,9 @@ describe('gs-switch', () => {
 
     it('an external <label for> toggles once (no forwarding needed)', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><label for="sw">Bluetooth</label> <gs-switch id="sw"></gs-switch></div>`,
+        html`<div><label for="sw">Bluetooth</label> <sta-switch id="sw"></sta-switch></div>`,
       );
-      const el = wrapper.querySelector('gs-switch')!;
+      const el = wrapper.querySelector('sta-switch')!;
       const log = recordEvents(el);
       await clickCenter(wrapper.querySelector('label')!);
       await expect(el.checked).to.equal(true);
@@ -492,9 +494,9 @@ describe('gs-switch', () => {
 
     it('a wrapping <label> toggles once', async () => {
       const label = await fixture<HTMLLabelElement>(
-        html`<label><span id="text">Bluetooth</span> <gs-switch></gs-switch></label>`,
+        html`<label><span id="text">Bluetooth</span> <sta-switch></sta-switch></label>`,
       );
-      const el = label.querySelector('gs-switch')!;
+      const el = label.querySelector('sta-switch')!;
       const log = recordEvents(el);
       await clickCenter(label.querySelector('#text')!);
       await expect(el.checked).to.equal(true);
@@ -502,7 +504,7 @@ describe('gs-switch', () => {
     });
 
     it('host.click() toggles', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       const log = recordEvents(el);
       el.click();
       await expect(el.checked).to.equal(true);
@@ -510,7 +512,7 @@ describe('gs-switch', () => {
     });
 
     it('a click canceled before the host listener does not toggle (decision C)', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       const log = recordEvents(el);
       const cancel = (e: Event) => e.preventDefault();
       document.addEventListener('click', cancel, { capture: true });
@@ -526,7 +528,7 @@ describe('gs-switch', () => {
     });
 
     it('a click canceled after the host listener still toggles (documented limit)', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       el.addEventListener('click', (e) => e.preventDefault());
       el.click();
       await expect(el.checked).to.equal(true);
@@ -536,10 +538,10 @@ describe('gs-switch', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <label for="sw">Bluetooth</label>
-          <gs-switch id="sw" disabled>Bluetooth</gs-switch>
+          <sta-switch id="sw" disabled>Bluetooth</sta-switch>
         </div>
       `);
-      const el = wrapper.querySelector('gs-switch')!;
+      const el = wrapper.querySelector('sta-switch')!;
       const log = recordEvents(el);
       await clickCenter(part(el, 'track'));
       await clickCenter(wrapper.querySelector('label')!);
@@ -549,7 +551,7 @@ describe('gs-switch', () => {
     });
 
     it('input is composed and change is not; both are plain Events that bubble', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       const input = oneEvent(el, 'input');
       const change = oneEvent(el, 'change');
       el.click();
@@ -567,7 +569,7 @@ describe('gs-switch', () => {
     });
 
     it('fires no events for programmatic changes', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       const log = recordEvents(el);
       el.checked = true;
       el.defaultChecked = true;
@@ -577,9 +579,9 @@ describe('gs-switch', () => {
 
     it('fires no events for the checked attribute, form reset, or state restore', async () => {
       const form = await fixture<HTMLFormElement>(
-        html`<form><gs-switch name="n">Notifications</gs-switch></form>`,
+        html`<form><sta-switch name="n">Notifications</sta-switch></form>`,
       );
-      const el = form.querySelector('gs-switch')!;
+      const el = form.querySelector('sta-switch')!;
       const log = recordEvents(el);
       el.setAttribute('checked', '');
       await el.updateComplete;
@@ -590,7 +592,7 @@ describe('gs-switch', () => {
     });
 
     it('change fires exactly once per user toggle', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       let changes = 0;
       el.addEventListener('change', () => changes++);
       el.focus();
@@ -605,7 +607,7 @@ describe('gs-switch', () => {
 
   describe('properties', () => {
     it('checked defaults to false and has no attribute', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       await expect(el.checked).to.equal(false);
       el.checked = true;
       await el.updateComplete;
@@ -614,7 +616,7 @@ describe('gs-switch', () => {
     });
 
     it('defaultChecked reflects to the checked attribute; checked follows it at once until dirty', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       el.setAttribute('checked', '');
       await expect(el.checked).to.equal(true); // no await: as natively
       el.defaultChecked = false;
@@ -628,12 +630,12 @@ describe('gs-switch', () => {
       await expect([el.defaultChecked, el.checked]).to.deep.equal([true, false]);
 
       const parsed = document.createElement('div');
-      parsed.innerHTML = '<gs-switch checked>Upgraded</gs-switch>';
-      await expect((parsed.firstElementChild as GsSwitch).checked).to.equal(true);
+      parsed.innerHTML = '<sta-switch checked>Upgraded</sta-switch>';
+      await expect((parsed.firstElementChild as StaSwitch).checked).to.equal(true);
     });
 
     it('disabled and required default to false and reflect', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       await expect([el.disabled, el.required]).to.deep.equal([false, false]);
       el.disabled = true;
       el.required = true;
@@ -648,7 +650,7 @@ describe('gs-switch', () => {
     });
 
     it('name defaults to an empty string, value to "on"; both reflect', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       await expect([el.name, el.value]).to.deep.equal(['', 'on']);
       el.name = 'alerts';
       el.value = 'enabled';
@@ -660,7 +662,7 @@ describe('gs-switch', () => {
     });
 
     it('label defaults to undefined and does not reflect', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch></gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch></sta-switch>`);
       await expect(el.label).to.equal(undefined);
       el.label = 'Wi-Fi';
       await el.updateComplete;
@@ -670,15 +672,15 @@ describe('gs-switch', () => {
     });
 
     it('form is the owning form, or null; labels lists associated labels', async () => {
-      const loose = await fixture<GsSwitch>(html`<gs-switch>A</gs-switch>`);
+      const loose = await fixture<StaSwitch>(html`<sta-switch>A</sta-switch>`);
       await expect(loose.form === null).to.equal(true);
       const form = await fixture<HTMLFormElement>(html`
         <form>
           <label for="sw">For</label>
-          <label>Wrapping <gs-switch id="sw">A</gs-switch></label>
+          <label>Wrapping <sta-switch id="sw">A</sta-switch></label>
         </form>
       `);
-      const el = form.querySelector('gs-switch')!;
+      const el = form.querySelector('sta-switch')!;
       await expect(el.form === form).to.equal(true);
       const texts = [...el.labels].map((l) => (l.textContent ?? '').trim().split(/\s+/)[0]);
       await expect(texts).to.deep.equal(['For', 'Wrapping']);
@@ -687,17 +689,17 @@ describe('gs-switch', () => {
     it('willValidate is false while disabled, directly or by a fieldset', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <gs-switch id="a">A</gs-switch>
-          <gs-switch id="b" disabled>B</gs-switch>
-          <fieldset disabled><gs-switch id="c">C</gs-switch></fieldset>
+          <sta-switch id="a">A</sta-switch>
+          <sta-switch id="b" disabled>B</sta-switch>
+          <fieldset disabled><sta-switch id="c">C</sta-switch></fieldset>
         </form>
       `);
-      const will = (id: string) => form.querySelector<GsSwitch>(`#${id}`)!.willValidate;
+      const will = (id: string) => form.querySelector<StaSwitch>(`#${id}`)!.willValidate;
       await expect([will('a'), will('b'), will('c')]).to.deep.equal([true, false, false]);
     });
 
     it('checkValidity() and reportValidity() fire invalid; validity is current without awaiting', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch required>Accept</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch required>Accept</sta-switch>`);
       let invalid = 0;
       el.addEventListener('invalid', () => invalid++);
       await expect(el.checkValidity()).to.equal(false);
@@ -710,7 +712,7 @@ describe('gs-switch', () => {
     });
 
     it('setCustomValidity() sets customError with the message; an empty string clears it', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Accept</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Accept</sta-switch>`);
       el.setCustomValidity('Turn this on to continue');
       await expect(el.validity.customError).to.equal(true);
       await expect(el.validationMessage).to.equal('Turn this on to continue');
@@ -723,13 +725,13 @@ describe('gs-switch', () => {
     it('submits name=value only when on, with the default value "on"', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <gs-switch name="wifi">Wi-Fi</gs-switch>
-          <gs-switch name="mode" value="dark" checked>Dark mode</gs-switch>
-          <gs-switch name="off">Off</gs-switch>
+          <sta-switch name="wifi">Wi-Fi</sta-switch>
+          <sta-switch name="mode" value="dark" checked>Dark mode</sta-switch>
+          <sta-switch name="off">Off</sta-switch>
         </form>
       `);
       const submit = captureSubmit(form);
-      form.querySelector('gs-switch')!.click();
+      form.querySelector('sta-switch')!.click();
       form.requestSubmit();
       await expect(submit.entries).to.deep.equal([
         ['wifi', 'on'],
@@ -740,21 +742,21 @@ describe('gs-switch', () => {
     it('includes the value right after checked is set in code; nothing without a name', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <gs-switch name="a">A</gs-switch>
-          <gs-switch checked>No name</gs-switch>
+          <sta-switch name="a">A</sta-switch>
+          <sta-switch checked>No name</sta-switch>
         </form>
       `);
       const submit = captureSubmit(form);
-      form.querySelector('gs-switch')!.checked = true;
+      form.querySelector('sta-switch')!.checked = true;
       form.requestSubmit();
       await expect(submit.entries).to.deep.equal([['a', 'on']]);
     });
 
     it('a required switch that is off blocks submission until it is turned on', async () => {
       const form = await fixture<HTMLFormElement>(
-        html`<form><gs-switch name="terms" required>Accept</gs-switch></form>`,
+        html`<form><sta-switch name="terms" required>Accept</sta-switch></form>`,
       );
-      const el = form.querySelector('gs-switch')!;
+      const el = form.querySelector('sta-switch')!;
       const submit = captureSubmit(form);
       let invalid = 0;
       el.addEventListener('invalid', () => invalid++);
@@ -769,11 +771,11 @@ describe('gs-switch', () => {
     it('reset restores the checked attribute state, the form data, and validity', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <gs-switch name="a" required>A</gs-switch>
-          <gs-switch name="b" checked>B</gs-switch>
+          <sta-switch name="a" required>A</sta-switch>
+          <sta-switch name="b" checked>B</sta-switch>
         </form>
       `);
-      const [a, b] = [...form.querySelectorAll('gs-switch')];
+      const [a, b] = [...form.querySelectorAll('sta-switch')];
       a.click();
       b.click();
       await expect([...new FormData(form)]).to.deep.equal([['a', 'on']]);
@@ -788,7 +790,7 @@ describe('gs-switch', () => {
     });
 
     it('formStateRestoreCallback restores the saved state', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch checked>A</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch checked>A</sta-switch>`);
       el.formStateRestoreCallback('off');
       await expect(el.checked).to.equal(false);
       el.formStateRestoreCallback('on');
@@ -798,22 +800,22 @@ describe('gs-switch', () => {
     it('is left out of the form data when disabled, directly or by a fieldset', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <gs-switch name="a" checked disabled>A</gs-switch>
+          <sta-switch name="a" checked disabled>A</sta-switch>
           <fieldset disabled>
-            <legend><gs-switch name="l" checked>In legend</gs-switch></legend>
-            <gs-switch name="b" checked>B</gs-switch>
+            <legend><sta-switch name="l" checked>In legend</sta-switch></legend>
+            <sta-switch name="b" checked>B</sta-switch>
           </fieldset>
-          <gs-switch name="c" checked>C</gs-switch>
+          <sta-switch name="c" checked>C</sta-switch>
         </form>
       `);
-      await Promise.all([...form.querySelectorAll('gs-switch')].map((s) => s.updateComplete));
+      await Promise.all([...form.querySelectorAll('sta-switch')].map((s) => s.updateComplete));
       // The first legend's content stays enabled (HTML rule).
       await expect([...new FormData(form)]).to.deep.equal([
         ['l', 'on'],
         ['c', 'on'],
       ]);
       form.querySelector('fieldset')!.disabled = false;
-      await form.querySelector<GsSwitch>('[name="b"]')!.updateComplete;
+      await form.querySelector<StaSwitch>('[name="b"]')!.updateComplete;
       await expect([...new FormData(form)]).to.deep.equal([
         ['l', 'on'],
         ['b', 'on'],
@@ -825,52 +827,52 @@ describe('gs-switch', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <form id="sw-form"></form>
-          <gs-switch form="sw-form" name="a" checked>A</gs-switch>
+          <sta-switch form="sw-form" name="a" checked>A</sta-switch>
         </div>
       `);
       const form = wrapper.querySelector('form')!;
-      await expect(wrapper.querySelector('gs-switch')!.form === form).to.equal(true);
+      await expect(wrapper.querySelector('sta-switch')!.form === form).to.equal(true);
       await expect([...new FormData(form)]).to.deep.equal([['a', 'on']]);
     });
   });
 
   describe('focus rules', () => {
     it('host.focus() focuses the host; the shadow root has nothing focusable', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch id="sw">Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch id="sw">Notifications</sta-switch>`);
       el.focus();
-      await expect(focusOf()).to.equal('gs-switch#sw');
+      await expect(focusOf()).to.equal('sta-switch#sw');
       await expect(el.shadowRoot!.activeElement === null).to.equal(true);
     });
 
     it('focus stays on the switch after activation', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch id="sw">Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch id="sw">Notifications</sta-switch>`);
       el.focus();
       await sendKeys({ press: ' ' });
       await sendKeys({ press: 'Enter' });
-      await expect(focusOf()).to.equal('gs-switch#sw');
+      await expect(focusOf()).to.equal('sta-switch#sw');
     });
 
     it('a click focuses it as a native checkbox would, except in WebKit (documented)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input type="checkbox" id="native" />
-          <gs-switch id="sw">Notifications</gs-switch>
+          <sta-switch id="sw">Notifications</sta-switch>
         </div>
       `);
       await clickCenter(wrapper.querySelector('#native')!);
       const nativeFocuses = focusOf() === 'input#native';
       (document.activeElement as HTMLElement | null)?.blur();
-      await clickCenter(wrapper.querySelector('gs-switch')!);
+      await clickCenter(wrapper.querySelector('sta-switch')!);
       // Chromium and Firefox: same as native. WebKit: the switch is focused although a native
       // checkbox is not (documented difference, spec Focus rules).
-      await expect(focusOf() === 'gs-switch#sw').to.equal(isWebKit ? true : nativeFocuses);
+      await expect(focusOf() === 'sta-switch#sw').to.equal(isWebKit ? true : nativeFocuses);
     });
 
     it('a <label for> focuses it as for a native checkbox, except in WebKit (documented)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <label for="native">L1</label><input type="checkbox" id="native" />
-          <label for="sw">L2</label><gs-switch id="sw"></gs-switch>
+          <label for="sw">L2</label><sta-switch id="sw"></sta-switch>
         </div>
       `);
       const [nativeLabel, switchLabel] = wrapper.querySelectorAll('label');
@@ -880,14 +882,14 @@ describe('gs-switch', () => {
       await clickCenter(switchLabel);
       // Chromium and Firefox: same as native. WebKit: the switch is focused although a native
       // checkbox is not (documented difference, spec Focus rules).
-      await expect(focusOf() === 'gs-switch#sw').to.equal(isWebKit ? true : nativeFocuses);
+      await expect(focusOf() === 'sta-switch#sw').to.equal(isWebKit ? true : nativeFocuses);
     });
 
     it('disabling a focused switch moves focus exactly as for a native checkbox (decision G)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input type="checkbox" id="native" />
-          <gs-switch id="sw">Notifications</gs-switch>
+          <sta-switch id="sw">Notifications</sta-switch>
         </div>
       `);
       const native = wrapper.querySelector<HTMLInputElement>('#native')!;
@@ -896,13 +898,13 @@ describe('gs-switch', () => {
       await new Promise((r) => setTimeout(r, 50));
       const nativeResult = focusOf();
 
-      const el = wrapper.querySelector('gs-switch')!;
+      const el = wrapper.querySelector('sta-switch')!;
       el.focus();
       el.disabled = true;
       await el.updateComplete;
       await new Promise((r) => setTimeout(r, 50));
       const switchResult = focusOf();
-      await expect(switchResult === 'gs-switch#sw' ? 'kept' : switchResult).to.equal(
+      await expect(switchResult === 'sta-switch#sw' ? 'kept' : switchResult).to.equal(
         nativeResult === 'input#native' ? 'kept' : nativeResult,
       );
     });
@@ -921,7 +923,7 @@ describe('gs-switch', () => {
       // the real token values through prefers-reduced-motion.
       const still = document.createElement('style');
       still.textContent =
-        ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+        ':root { --sta-motion-duration-short: 0s; --sta-motion-duration-medium: 0s; }';
       document.head.append(still);
     });
 
@@ -961,13 +963,13 @@ describe('gs-switch', () => {
       return computed;
     }
 
-    const styleOf = (el: GsSwitch, name: string) => getComputedStyle(part(el, name));
+    const styleOf = (el: StaSwitch, name: string) => getComputedStyle(part(el, name));
     const surface = () => {
       const page = getComputedStyle(document.body).backgroundColor;
       return page === 'rgba(0, 0, 0, 0)' ? 'rgb(255, 255, 255)' : page;
     };
     /** Where the thumb sits in the track: 'inline-start' or 'inline-end', by reading direction. */
-    const thumbSide = (el: GsSwitch) => {
+    const thumbSide = (el: StaSwitch) => {
       const track = part(el, 'track').getBoundingClientRect();
       const thumb = part(el, 'thumb').getBoundingClientRect();
       const nearLeft = thumb.left - track.left < track.right - thumb.right;
@@ -976,23 +978,23 @@ describe('gs-switch', () => {
     };
 
     it('meets the 24×24 CSS px minimum target size with no visible label', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch label="Wi-Fi"></gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch label="Wi-Fi"></sta-switch>`);
       const rect = part(el, 'base').getBoundingClientRect();
       await expect(rect.width >= 24 && rect.height >= 24).to.equal(true);
     });
 
     it('draws the track and thumb at the token sizes and reads component tokens first', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       const track = part(el, 'track').getBoundingClientRect();
       const thumb = part(el, 'thumb').getBoundingClientRect();
       await expect([track.width, track.height]).to.deep.equal([40, 22]);
       await expect([thumb.width, thumb.height]).to.deep.equal([16, 16]);
-      el.style.setProperty('--gs-switch-track-bg', 'rgb(1, 2, 3)');
+      el.style.setProperty('--sta-switch-track-bg', 'rgb(1, 2, 3)');
       await expect(styleOf(el, 'track').backgroundColor).to.equal('rgb(1, 2, 3)');
     });
 
     it('off: thumb at inline-start; border and thumb at least 3:1; label at least 4.5:1', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       await expect(thumbSide(el)).to.equal('inline-start');
       const track = styleOf(el, 'track');
       await expect(contrast(track.borderTopColor, surface()) >= 3).to.equal(true);
@@ -1003,7 +1005,7 @@ describe('gs-switch', () => {
     });
 
     it('on: thumb at inline-end and the track fills, so state is not shown by color alone', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch checked>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch checked>Notifications</sta-switch>`);
       await expect(thumbSide(el)).to.equal('inline-end');
       const track = styleOf(el, 'track');
       await expect(track.backgroundColor).to.equal('rgb(31, 95, 191)');
@@ -1016,19 +1018,19 @@ describe('gs-switch', () => {
     it('RTL: the thumb moves to the opposite physical side', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <gs-switch id="ltr" checked>On</gs-switch>
-          <div dir="rtl"><gs-switch id="rtl" checked>تشغيل</gs-switch></div>
+          <sta-switch id="ltr" checked>On</sta-switch>
+          <div dir="rtl"><sta-switch id="rtl" checked>تشغيل</sta-switch></div>
         </div>
       `);
       const physical = (id: string) => {
-        const el = wrapper.querySelector<GsSwitch>(`#${id}`)!;
+        const el = wrapper.querySelector<StaSwitch>(`#${id}`)!;
         const track = part(el, 'track').getBoundingClientRect();
         const thumb = part(el, 'thumb').getBoundingClientRect();
         return thumb.left - track.left < track.right - thumb.right ? 'left' : 'right';
       };
       await expect([physical('ltr'), physical('rtl')]).to.deep.equal(['right', 'left']);
       const x = (id: string, name: string) =>
-        part(wrapper.querySelector<GsSwitch>(`#${id}`)!, name).getBoundingClientRect().x;
+        part(wrapper.querySelector<StaSwitch>(`#${id}`)!, name).getBoundingClientRect().x;
       await expect(x('ltr', 'track') < x('ltr', 'label')).to.equal(true);
       await expect(x('rtl', 'track') > x('rtl', 'label')).to.equal(true);
     });
@@ -1037,16 +1039,16 @@ describe('gs-switch', () => {
       if (!matchMedia('(hover: hover)').matches) return;
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <gs-switch id="off">Off</gs-switch>
-          <gs-switch id="on" checked>On</gs-switch>
+          <sta-switch id="off">Off</sta-switch>
+          <sta-switch id="on" checked>On</sta-switch>
         </div>
       `);
-      const hover = async (el: GsSwitch) => {
+      const hover = async (el: StaSwitch) => {
         const r = part(el, 'base').getBoundingClientRect();
         await sendMouse({ type: 'move', position: [Math.round(r.x + 2), Math.round(r.y + 2)] });
       };
-      const off = wrapper.querySelector<GsSwitch>('#off')!;
-      const on = wrapper.querySelector<GsSwitch>('#on')!;
+      const off = wrapper.querySelector<StaSwitch>('#off')!;
+      const on = wrapper.querySelector<StaSwitch>('#on')!;
       await hover(off);
       await expect(styleOf(off, 'track').borderTopColor).to.equal('rgb(31, 95, 191)');
       await hover(on);
@@ -1056,12 +1058,12 @@ describe('gs-switch', () => {
     it('disabled uses the disabled tokens, directly or via a fieldset, on or off', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <gs-switch disabled>A</gs-switch>
-          <gs-switch disabled checked>B</gs-switch>
-          <fieldset disabled><gs-switch>C</gs-switch></fieldset>
+          <sta-switch disabled>A</sta-switch>
+          <sta-switch disabled checked>B</sta-switch>
+          <fieldset disabled><sta-switch>C</sta-switch></fieldset>
         </form>
       `);
-      const all = [...form.querySelectorAll('gs-switch')];
+      const all = [...form.querySelectorAll('sta-switch')];
       await Promise.all(all.map((el) => el.updateComplete));
       for (const el of all) {
         await expect(styleOf(el, 'track').backgroundColor).to.equal('rgb(233, 233, 236)');
@@ -1075,9 +1077,9 @@ describe('gs-switch', () => {
 
     it('draws a focus-visible outline on the host with at least 3:1 against the page', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><input /><gs-switch>Notifications</gs-switch></div>`,
+        html`<div><input /><sta-switch>Notifications</sta-switch></div>`,
       );
-      const el = wrapper.querySelector('gs-switch')!;
+      const el = wrapper.querySelector('sta-switch')!;
       wrapper.querySelector('input')!.focus();
       await sendKeys({ press: 'Tab' });
       await expect(el.matches(':focus-visible')).to.equal(true);
@@ -1089,19 +1091,19 @@ describe('gs-switch', () => {
     });
 
     it('a mouse click does not draw the focus outline', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       await clickCenter(el);
       await expect(getComputedStyle(el).outlineStyle).to.equal('none');
     });
 
     it('honors [hidden] on the host', async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch hidden>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch hidden>Notifications</sta-switch>`);
       await expect(getComputedStyle(el).display).to.equal('none');
     });
 
     it('has no motion, so reduced motion needs no override', async () => {
       await emulateMedia({ reducedMotion: 'reduce' });
-      const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
       for (const name of ['base', 'track', 'thumb']) {
         const s = styleOf(el, name);
         await expect(s.transitionDuration).to.equal('0s');
@@ -1117,14 +1119,14 @@ describe('gs-switch', () => {
       });
 
       it('off: ButtonText track edge and thumb on Canvas', async () => {
-        const el = await fixture<GsSwitch>(html`<gs-switch>Notifications</gs-switch>`);
+        const el = await fixture<StaSwitch>(html`<sta-switch>Notifications</sta-switch>`);
         await expect(styleOf(el, 'track').borderTopColor).to.equal(resolveColor('ButtonText'));
         await expect(styleOf(el, 'track').backgroundColor).to.equal(resolveColor('Canvas'));
         await expect(styleOf(el, 'thumb').backgroundColor).to.equal(resolveColor('ButtonText'));
       });
 
       it('on: HighlightText thumb on a Highlight track, at inline-end', async () => {
-        const el = await fixture<GsSwitch>(html`<gs-switch checked>Notifications</gs-switch>`);
+        const el = await fixture<StaSwitch>(html`<sta-switch checked>Notifications</sta-switch>`);
         await expect(styleOf(el, 'track').backgroundColor).to.equal(resolveColor('Highlight'));
         await expect(styleOf(el, 'thumb').backgroundColor).to.equal(resolveColor('HighlightText'));
         await expect(thumbSide(el)).to.equal('inline-end');
@@ -1132,10 +1134,10 @@ describe('gs-switch', () => {
 
       it('disabled: GrayText border, thumb, and label', async () => {
         for (const template of [
-          html`<gs-switch disabled>A</gs-switch>`,
-          html`<gs-switch disabled checked>B</gs-switch>`,
+          html`<sta-switch disabled>A</sta-switch>`,
+          html`<sta-switch disabled checked>B</sta-switch>`,
         ]) {
-          const el = await fixture<GsSwitch>(template);
+          const el = await fixture<StaSwitch>(template);
           await expect(styleOf(el, 'track').borderTopColor).to.equal(resolveColor('GrayText'));
           await expect(styleOf(el, 'thumb').backgroundColor).to.equal(resolveColor('GrayText'));
           await expect(styleOf(el, 'base').color).to.equal(resolveColor('GrayText'));
@@ -1147,9 +1149,9 @@ describe('gs-switch', () => {
 
 // Field parity (field-parity.spec.md), Stage 3: the shared field API is present. Behavior is
 // tested from Stage 4 on.
-describe('gs-switch field parity: API', () => {
+describe('sta-switch field parity: API', () => {
   it('has hint, error, and readonly, with their defaults', async () => {
-    const el = await fixture<GsSwitch>(html`<gs-switch></gs-switch>`);
+    const el = await fixture<StaSwitch>(html`<sta-switch></sta-switch>`);
     await expect(el.hint === undefined).to.equal(true);
     await expect(el.error).to.equal('');
     await expect(el.readOnly).to.equal(false);
@@ -1157,8 +1159,8 @@ describe('gs-switch field parity: API', () => {
   });
 
   it('reads them from attributes; error and readonly reflect, hint does not', async () => {
-    const el = await fixture<GsSwitch>(
-      html`<gs-switch hint="Help" error="Wrong" readonly></gs-switch>`,
+    const el = await fixture<StaSwitch>(
+      html`<sta-switch hint="Help" error="Wrong" readonly></sta-switch>`,
     );
     await expect(el.hint).to.equal('Help');
     await expect(el.error).to.equal('Wrong');
@@ -1208,9 +1210,9 @@ const fpShadowRefsHidden = (() => {
 })();
 const fpRefs = (text: string): string => (fpShadowRefsHidden ? '' : text);
 
-describe('gs-switch field parity: semantics', () => {
+describe('sta-switch field parity: semantics', () => {
   it('Description: the hint, then the error; nothing without them', async () => {
-    const el = await fixture<GsSwitch>(html`<gs-switch label="Alerts"></gs-switch>`);
+    const el = await fixture<StaSwitch>(html`<sta-switch label="Alerts"></sta-switch>`);
     await expect(fpTexts(fpInternals(el).ariaDescribedByElements)).to.equal('');
     el.hint = 'Help text';
     await el.updateComplete;
@@ -1223,16 +1225,16 @@ describe('gs-switch field parity: semantics', () => {
   });
 
   it('The hint slot wins over the attribute and describes the control', async () => {
-    const el = await fixture<GsSwitch>(
-      html`<gs-switch label="Alerts" hint="Plain"
-        ><span slot="hint">Rich <a href="#x">hint</a></span></gs-switch
+    const el = await fixture<StaSwitch>(
+      html`<sta-switch label="Alerts" hint="Plain"
+        ><span slot="hint">Rich <a href="#x">hint</a></span></sta-switch
       >`,
     );
     await expect(fpTexts(fpInternals(el).ariaDescribedByElements)).to.equal(fpRefs('Rich hint'));
   });
 
   it('Invalid: false until there is an error, then true; the user-invalid state follows', async () => {
-    const el = await fixture<GsSwitch>(html`<gs-switch label="Alerts"></gs-switch>`);
+    const el = await fixture<StaSwitch>(html`<sta-switch label="Alerts"></sta-switch>`);
     await expect(fpInternals(el).ariaInvalid).to.equal('false');
     await expect(el.matches(':state(user-invalid)')).to.equal(false);
     el.error = 'Something is wrong';
@@ -1242,7 +1244,7 @@ describe('gs-switch field parity: semantics', () => {
   });
 
   it('The error is shown with its icon, and hidden without one', async () => {
-    const el = await fixture<GsSwitch>(html`<gs-switch label="Alerts"></gs-switch>`);
+    const el = await fixture<StaSwitch>(html`<sta-switch label="Alerts"></sta-switch>`);
     const error = el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!;
     await expect(error.hidden).to.equal(true);
     el.error = 'Something is wrong';
@@ -1257,14 +1259,14 @@ describe('gs-switch field parity: semantics', () => {
   });
 
   it('axe: with a hint and an error', async () => {
-    const el = await fixture<GsSwitch>(
-      html`<gs-switch label="Alerts" hint="Help text" error="Something is wrong"></gs-switch>`,
+    const el = await fixture<StaSwitch>(
+      html`<sta-switch label="Alerts" hint="Help text" error="Something is wrong"></sta-switch>`,
     );
     await expect(el).to.be.accessible();
   });
 
   it('Read-only: aria-readonly on the role element; none while disabled (decision G)', async () => {
-    const el = await fixture<GsSwitch>(html`<gs-switch label="Alerts" readonly></gs-switch>`);
+    const el = await fixture<StaSwitch>(html`<sta-switch label="Alerts" readonly></sta-switch>`);
     await expect(fpInternals(el).ariaReadOnly).to.equal('true');
     el.disabled = true;
     await el.updateComplete;
@@ -1276,21 +1278,21 @@ describe('gs-switch field parity: semantics', () => {
   });
 
   it('axe: read-only, with a hint', async () => {
-    const el = await fixture<GsSwitch>(
-      html`<gs-switch label="Alerts" hint="Set by your plan." readonly></gs-switch>`,
+    const el = await fixture<StaSwitch>(
+      html`<sta-switch label="Alerts" hint="Set by your plan." readonly></sta-switch>`,
     );
     await expect(el).to.be.accessible();
   });
 });
 
-describe('gs-switch field parity: name and host attributes', () => {
+describe('sta-switch field parity: name and host attributes', () => {
   it('Name: the label part alone, through internals; the hint stays out of it (decision C)', async () => {
-    const el = await fixture<GsSwitch>(
-      html`<gs-switch
+    const el = await fixture<StaSwitch>(
+      html`<sta-switch
         label="Alerts"
         hint="Sent when an order ships."
         error="Required"
-      ></gs-switch>`,
+      ></sta-switch>`,
     );
     await expect(fpTexts(fpInternals(el).ariaLabelledByElements)).to.equal(fpRefs('Alerts'));
     await expect(
@@ -1299,8 +1301,8 @@ describe('gs-switch field parity: name and host attributes', () => {
   });
 
   it('Writes no aria-* attribute on the host (CLAUDE.md 3.3)', async () => {
-    const el = await fixture<GsSwitch>(
-      html`<gs-switch label="Alerts" hint="Help" error="Required" readonly></gs-switch>`,
+    const el = await fixture<StaSwitch>(
+      html`<sta-switch label="Alerts" hint="Help" error="Required" readonly></sta-switch>`,
     );
     await expect(
       el.getAttributeNames().filter((n) => n.startsWith('aria-') || n === 'role'),
@@ -1308,7 +1310,7 @@ describe('gs-switch field parity: name and host attributes', () => {
   });
 
   it('A click on the hint toggles the switch (decision C)', async () => {
-    const el = await fixture<GsSwitch>(html`<gs-switch label="Alerts" hint="Help"></gs-switch>`);
+    const el = await fixture<StaSwitch>(html`<sta-switch label="Alerts" hint="Help"></sta-switch>`);
     el.shadowRoot!.querySelector<HTMLElement>('[part="hint"]')!.click();
     await el.updateComplete;
     await expect(el.checked).to.equal(true);
@@ -1336,10 +1338,10 @@ const fpTabParity = async (make: (readOnly: boolean) => TemplateResult): Promise
   return results;
 };
 
-describe('gs-switch field parity: read-only keys and clicks', () => {
+describe('sta-switch field parity: read-only keys and clicks', () => {
   for (const key of ['Space', 'Enter']) {
     it(`${key}: nothing, and its default is still canceled`, async () => {
-      const el = await fixture<GsSwitch>(html`<gs-switch label="Alerts" readonly></gs-switch>`);
+      const el = await fixture<StaSwitch>(html`<sta-switch label="Alerts" readonly></sta-switch>`);
       const events = fpCount(el, ['input', 'change']);
       let prevented = false;
       el.addEventListener('keydown', (e) => queueMicrotask(() => (prevented = e.defaultPrevented)));
@@ -1351,8 +1353,8 @@ describe('gs-switch field parity: read-only keys and clicks', () => {
   }
 
   it('Clicks on the host and the hint change nothing', async () => {
-    const el = await fixture<GsSwitch>(
-      html`<gs-switch label="Alerts" hint="Set by admin." readonly checked></gs-switch>`,
+    const el = await fixture<StaSwitch>(
+      html`<sta-switch label="Alerts" hint="Set by admin." readonly checked></sta-switch>`,
     );
     const events = fpCount(el, ['input', 'change']);
     el.click();
@@ -1363,13 +1365,13 @@ describe('gs-switch field parity: read-only keys and clicks', () => {
 
   it('Tab, Shift + Tab: a read-only switch is a Tab stop exactly as an editable one', async () => {
     const [editable, ro] = await fpTabParity(
-      (r) => html`<gs-switch label="Alerts" ?readonly=${r}></gs-switch>`,
+      (r) => html`<sta-switch label="Alerts" ?readonly=${r}></sta-switch>`,
     );
     await expect(ro).to.equal(editable);
   });
 });
 
-describe('gs-switch field parity: styling', () => {
+describe('sta-switch field parity: styling', () => {
   before(async () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -1379,7 +1381,7 @@ describe('gs-switch field parity: styling', () => {
     await loaded;
     const still = document.createElement('style');
     still.textContent =
-      ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+      ':root { --sta-motion-duration-short: 0s; --sta-motion-duration-medium: 0s; }';
     document.head.append(still);
   });
 
@@ -1392,9 +1394,9 @@ describe('gs-switch field parity: styling', () => {
   /** Renders the control inside a box with the given theme and direction; returns the control. */
   const make = async (attrs: string, theme = 'light', dir = 'ltr', inner = INNER) => {
     const box = await fixture<HTMLElement>(
-      `<div data-gs-theme="${theme}" dir="${dir}" style="background: var(--gs-color-surface)"><gs-switch label="Field" ${attrs}>${inner}</gs-switch></div>`,
+      `<div data-sta-theme="${theme}" dir="${dir}" style="background: var(--sta-color-surface)"><sta-switch label="Field" ${attrs}>${inner}</sta-switch></div>`,
     );
-    const el = box.querySelector<GsSwitch>('gs-switch')!;
+    const el = box.querySelector<StaSwitch>('sta-switch')!;
     await el.updateComplete;
     return el;
   };
@@ -1422,7 +1424,7 @@ describe('gs-switch field parity: styling', () => {
     return (hi + 0.05) / (lo + 0.05);
   };
   const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  const showError = async (el: GsSwitch) => {
+  const showError = async (el: StaSwitch) => {
     (el as unknown as { checkValidity(): boolean }).checkValidity();
     await el.updateComplete;
   };
@@ -1431,9 +1433,9 @@ describe('gs-switch field parity: styling', () => {
     it(`hint: subtle text at 4.5:1 or more on the surface (${theme})`, async () => {
       const el = await make('hint="Help text"', theme);
       const hint = partOf(el, 'hint');
-      await expect(cs(hint).color).to.equal(resolve(el, 'var(--gs-color-text-subtle)'));
+      await expect(cs(hint).color).to.equal(resolve(el, 'var(--sta-color-text-subtle)'));
       await expect(
-        contrast(cs(hint).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+        contrast(cs(hint).color, resolve(el, 'var(--sta-color-surface)')) >= 4.5,
       ).to.equal(true);
     });
   }
@@ -1443,12 +1445,12 @@ describe('gs-switch field parity: styling', () => {
     await expect(cs(partOf(el, 'hint')).fontSize).to.equal(cs(el.parentElement!).fontSize);
   });
 
-  it('hint: --gs-switch-hint-fg themes it; disabled uses the disabled text color', async () => {
-    const el = await make('hint="Help text" style="--gs-switch-hint-fg: rgb(1, 2, 3)"');
+  it('hint: --sta-switch-hint-fg themes it; disabled uses the disabled text color', async () => {
+    const el = await make('hint="Help text" style="--sta-switch-hint-fg: rgb(1, 2, 3)"');
     await expect(cs(partOf(el, 'hint')).color).to.equal('rgb(1, 2, 3)');
     const off = await make('hint="Help text" disabled');
     await expect(cs(partOf(off, 'hint')).color).to.equal(
-      resolve(off, 'var(--gs-color-disabled-fg)'),
+      resolve(off, 'var(--sta-color-disabled-fg)'),
     );
   });
 
@@ -1457,9 +1459,9 @@ describe('gs-switch field parity: styling', () => {
       const el = await make('error="Wrong"', theme);
       const error = partOf(el, 'error');
       await expect(cs(error).display).to.equal('flex');
-      await expect(cs(error).color).to.equal(resolve(el, 'var(--gs-color-danger-icon)'));
+      await expect(cs(error).color).to.equal(resolve(el, 'var(--sta-color-danger-icon)'));
       await expect(
-        contrast(cs(error).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+        contrast(cs(error).color, resolve(el, 'var(--sta-color-surface)')) >= 4.5,
       ).to.equal(true);
       const icon = partOf(el, 'error-icon').querySelector('svg')!;
       await expect(Math.round(icon.getBoundingClientRect().width)).to.equal(16);
@@ -1469,10 +1471,10 @@ describe('gs-switch field parity: styling', () => {
     });
   }
 
-  it('error: hidden while there is none; --gs-switch-error-fg themes it', async () => {
+  it('error: hidden while there is none; --sta-switch-error-fg themes it', async () => {
     const none = await make('');
     await expect(cs(partOf(none, 'error')).display).to.equal('none');
-    const el = await make('error="Wrong" style="--gs-switch-error-fg: rgb(1, 2, 3)"');
+    const el = await make('error="Wrong" style="--sta-switch-error-fg: rgb(1, 2, 3)"');
     await expect(cs(partOf(el, 'error')).color).to.equal('rgb(1, 2, 3)');
   });
 
@@ -1514,13 +1516,13 @@ describe('gs-switch field parity: styling', () => {
         true,
         true,
       ]);
-      await expect(edge).to.equal(resolve(el, 'var(--gs-color-danger-border)'));
-      await expect(contrast(edge, resolve(el, 'var(--gs-color-surface)')) >= 3).to.equal(true);
+      await expect(edge).to.equal(resolve(el, 'var(--sta-color-danger-border)'));
+      await expect(contrast(edge, resolve(el, 'var(--sta-color-surface)')) >= 3).to.equal(true);
     });
   }
 
-  it('user-invalid: --gs-switch-border-color-invalid themes the edge; CanvasText in forced colors', async () => {
-    const el = await make('error="Wrong" style="--gs-switch-border-color-invalid: rgb(1, 2, 3)"');
+  it('user-invalid: --sta-switch-border-color-invalid themes the edge; CanvasText in forced colors', async () => {
+    const el = await make('error="Wrong" style="--sta-switch-border-color-invalid: rgb(1, 2, 3)"');
     await showError(el);
     await expect(cs(partOf(el, 'track')).borderTopColor).to.equal('rgb(1, 2, 3)');
     await emulateMedia({ forcedColors: 'active' });
@@ -1534,14 +1536,14 @@ describe('gs-switch field parity: styling', () => {
       const el = await make('readonly', theme);
       const fill = partOf(el, 'track');
       await expect(cs(fill).backgroundColor).to.equal(
-        resolve(el, 'var(--gs-color-surface-raised)'),
+        resolve(el, 'var(--sta-color-surface-raised)'),
       );
       await expect(contrast(cs(fill).borderTopColor, cs(fill).backgroundColor) >= 3).to.equal(true);
     });
   }
 
-  it('read-only: --gs-switch-bg-readonly themes it; Canvas in forced colors', async () => {
-    const el = await make('readonly style="--gs-switch-bg-readonly: rgb(1, 2, 3)"');
+  it('read-only: --sta-switch-bg-readonly themes it; Canvas in forced colors', async () => {
+    const el = await make('readonly style="--sta-switch-bg-readonly: rgb(1, 2, 3)"');
     await expect(cs(partOf(el, 'track')).backgroundColor).to.equal('rgb(1, 2, 3)');
     await emulateMedia({ forcedColors: 'active' });
     const fc = await make('readonly');
@@ -1577,17 +1579,17 @@ describe('gs-switch field parity: styling', () => {
     it(`read-only checked: a neutral fill and a surface mark, 3:1 or more (${theme}; open item 1)`, async () => {
       const el = await make('readonly checked', theme, 'ltr', INNER);
       const fill = cs(partOf(el, 'track')).backgroundColor;
-      await expect(fill).to.equal(resolve(el, 'var(--gs-color-text-subtle)'));
+      await expect(fill).to.equal(resolve(el, 'var(--sta-color-text-subtle)'));
       const mark = cs(partOf(el, 'thumb')).backgroundColor;
-      await expect(mark).to.equal(resolve(el, 'var(--gs-color-surface)'));
+      await expect(mark).to.equal(resolve(el, 'var(--sta-color-surface)'));
       await expect(contrast(mark, fill) >= 3).to.equal(true);
-      await expect(contrast(fill, resolve(el, 'var(--gs-color-surface)')) >= 3).to.equal(true);
+      await expect(contrast(fill, resolve(el, 'var(--sta-color-surface)')) >= 3).to.equal(true);
     });
   }
 
-  it('read-only checked: --gs-switch-bg-checked-readonly themes it', async () => {
+  it('read-only checked: --sta-switch-bg-checked-readonly themes it', async () => {
     const el = await make(
-      'readonly checked style="--gs-switch-bg-checked-readonly: rgb(1, 2, 3)"',
+      'readonly checked style="--sta-switch-bg-checked-readonly: rgb(1, 2, 3)"',
       'light',
       'ltr',
       INNER,
@@ -1609,18 +1611,18 @@ describe('gs-switch field parity: styling', () => {
 });
 
 // Field parity (field-parity.spec.md), Stage 7: forms, events, the tooltip, and axe in every state.
-describe('gs-switch field parity: forms, events, and every state', () => {
+describe('sta-switch field parity: forms, events, and every state', () => {
   const internalsOf = (el: Element): ElementInternals =>
     (el as unknown as { internals: ElementInternals }).internals;
   const inForm = async (attrs: string, inner = '', theme = 'light') => {
     const form = await fixture<HTMLFormElement>(
-      `<form data-gs-theme="${theme}" style="background: var(--gs-color-surface); color: var(--gs-color-text)"><gs-switch label="Field" ${attrs}>${inner}</gs-switch></form>`,
+      `<form data-sta-theme="${theme}" style="background: var(--sta-color-surface); color: var(--sta-color-text)"><sta-switch label="Field" ${attrs}>${inner}</sta-switch></form>`,
     );
-    const el = form.querySelector<GsSwitch>('gs-switch')!;
+    const el = form.querySelector<StaSwitch>('sta-switch')!;
     await el.updateComplete;
     return { form, el };
   };
-  const errorText = (el: GsSwitch) =>
+  const errorText = (el: StaSwitch) =>
     el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!.hidden
       ? ''
       : el.shadowRoot!.querySelector('[part="error"]')!.textContent.trim();
@@ -1710,18 +1712,18 @@ describe('gs-switch field parity: forms, events, and every state', () => {
   });
 });
 
-describe('gs-switch field parity: with a tooltip', () => {
+describe('sta-switch field parity: with a tooltip', () => {
   it('Description: the hint, then the error, then the tooltip, all in internals; nothing on the host', async () => {
     await import('../tooltip/tooltip.js');
     const wrap = await fixture<HTMLElement>(
       html`<div>
-        <gs-switch id="fp-sw" label="Alerts" hint="Help text" error="Wrong"></gs-switch>
-        <gs-tooltip for="fp-sw">Tip text</gs-tooltip>
+        <sta-switch id="fp-sw" label="Alerts" hint="Help text" error="Wrong"></sta-switch>
+        <sta-tooltip for="fp-sw">Tip text</sta-tooltip>
       </div>`,
     );
-    const el = wrap.querySelector<GsSwitch>('gs-switch')!;
+    const el = wrap.querySelector<StaSwitch>('sta-switch')!;
     const tip = wrap.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>(
-      'gs-tooltip',
+      'sta-tooltip',
     )!;
     await el.updateComplete;
     await tip.updateComplete;

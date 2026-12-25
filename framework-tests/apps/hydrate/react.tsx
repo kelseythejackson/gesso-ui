@@ -4,17 +4,17 @@
 // set on itself; the docs' advice for the state Tabs writes on its tabs and panels (`tabindex`,
 // `selected`) is `suppressHydrationWarning` on those elements.
 
-import 'gesso-ui/input';
-import 'gesso-ui/textarea';
-import 'gesso-ui/slider';
-import 'gesso-ui/progress';
-import 'gesso-ui/checkbox';
-import 'gesso-ui/timeline';
-import 'gesso-ui/tabs';
-import 'gesso-ui/link';
-import 'gesso-ui/icon';
-import 'gesso-ui/button';
-import type {} from 'gesso-ui/react';
+import 'staple-ui/input';
+import 'staple-ui/textarea';
+import 'staple-ui/slider';
+import 'staple-ui/progress';
+import 'staple-ui/checkbox';
+import 'staple-ui/timeline';
+import 'staple-ui/tabs';
+import 'staple-ui/link';
+import 'staple-ui/icon';
+import 'staple-ui/button';
+import type {} from 'staple-ui/react';
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { hydrateRoot } from 'react-dom/client';
@@ -24,47 +24,47 @@ export function Page() {
   const [count, setCount] = useState(0);
   return (
     <main id="page">
-      <gs-input name="email" label="Email" value="ada@example.com"></gs-input>
-      <gs-textarea name="notes" label="Notes"></gs-textarea>
-      <gs-slider name="volume" label="Volume" value={40}></gs-slider>
-      <gs-progress label="Upload" value={30}></gs-progress>
-      <gs-checkbox name="terms">Terms</gs-checkbox>
-      <gs-timeline label="History">
-        <gs-timeline-item variant="success" status="Done">
+      <sta-input name="email" label="Email" value="ada@example.com"></sta-input>
+      <sta-textarea name="notes" label="Notes"></sta-textarea>
+      <sta-slider name="volume" label="Volume" value={40}></sta-slider>
+      <sta-progress label="Upload" value={30}></sta-progress>
+      <sta-checkbox name="terms">Terms</sta-checkbox>
+      <sta-timeline label="History">
+        <sta-timeline-item variant="success" status="Done">
           <time slot="opposite">Dec 1</time>Ordered
-        </gs-timeline-item>
-        <gs-timeline-item>Delivered</gs-timeline-item>
-      </gs-timeline>
-      <gs-steps label="Checkout" current={1}>
-        <gs-step href="#cart">Cart</gs-step>
-        <gs-step hint="Optional">Shipping</gs-step>
-      </gs-steps>
-      <gs-tabs label="Sections">
-        <gs-tab slot="tab" suppressHydrationWarning>
+        </sta-timeline-item>
+        <sta-timeline-item>Delivered</sta-timeline-item>
+      </sta-timeline>
+      <sta-steps label="Checkout" current={1}>
+        <sta-step href="#cart">Cart</sta-step>
+        <sta-step hint="Optional">Shipping</sta-step>
+      </sta-steps>
+      <sta-tabs label="Sections">
+        <sta-tab slot="tab" suppressHydrationWarning>
           One
-        </gs-tab>
-        <gs-tab slot="tab" suppressHydrationWarning>
+        </sta-tab>
+        <sta-tab slot="tab" suppressHydrationWarning>
           Two
-        </gs-tab>
-        <gs-tab-panel suppressHydrationWarning>First</gs-tab-panel>
-        <gs-tab-panel suppressHydrationWarning>Second</gs-tab-panel>
-      </gs-tabs>
+        </sta-tab>
+        <sta-tab-panel suppressHydrationWarning>First</sta-tab-panel>
+        <sta-tab-panel suppressHydrationWarning>Second</sta-tab-panel>
+      </sta-tabs>
       <p>
         Read the{' '}
-        <gs-link>
+        <sta-link>
           <a href="https://example.com/notes" target="_blank">
             release notes
-            <span data-gs-link-hint="" className="gs-link-hint">
-              <gs-icon name="new-tab"></gs-icon>
-              <span className="gs-visually-hidden"> (opens in a new tab)</span>
+            <span data-sta-link-hint="" className="sta-link-hint">
+              <sta-icon name="new-tab"></sta-icon>
+              <span className="sta-visually-hidden"> (opens in a new tab)</span>
             </span>
           </a>
-        </gs-link>
+        </sta-link>
         .
       </p>
-      <gs-button id="count" onClick={() => setCount((c) => c + 1)}>
+      <sta-button id="count" onClick={() => setCount((c) => c + 1)}>
         Clicked {count}
-      </gs-button>
+      </sta-button>
     </main>
   );
 }

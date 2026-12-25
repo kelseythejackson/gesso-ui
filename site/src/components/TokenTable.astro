@@ -1,14 +1,14 @@
 ---
 /**
  * Semantic color tokens with their light and dark values, read from src/tokens/tokens.css so
- * the table cannot drift from the source. Each table is in a <gs-table>, the scroll
+ * the table cannot drift from the source. Each table is in a <sta-table>, the scroll
  * container (keyboard-scrollable in every browser) named by the table's caption.
  */
 import css from '../../../src/tokens/tokens.css?raw';
 
-/** Global color values: --gs-color-gray-500 -> #6f6f6f. */
+/** Global color values: --sta-color-gray-500 -> #6f6f6f. */
 const globals = new Map(
-  [...css.matchAll(/--(gs-color-[a-z]+-\d+):\s*(#[0-9a-f]{6});/gi)].map((m) => [m[1], m[2]]),
+  [...css.matchAll(/--(sta-color-[a-z]+-\d+):\s*(#[0-9a-f]{6});/gi)].map((m) => [m[1], m[2]]),
 );
 
 /** The body of the first rule whose selector starts with `selector`. */
@@ -27,24 +27,24 @@ function roles(body: string) {
     const comment = line.match(/\/\*\s*(.+?)\s*\*\//);
     // The group name is the comment without its parenthetical note: "Disabled (exempt ...)".
     if (comment) group = comment[1].replace(/\s*\(.*\)$/, '');
-    const decl = line.match(/--(gs-color-[\w-]+):\s*var\(--([\w-]+)\)/);
+    const decl = line.match(/--(sta-color-[\w-]+):\s*var\(--([\w-]+)\)/);
     if (decl) out.push({ group, name: decl[1], value: globals.get(decl[2]) ?? decl[2] });
   }
   return out;
 }
 
-const light = roles(block(":root,\n[data-gs-theme='light']"));
-const dark = new Map(roles(block("[data-gs-theme='dark'] {")).map((r) => [r.name, r.value]));
+const light = roles(block(":root,\n[data-sta-theme='light']"));
+const dark = new Map(roles(block("[data-sta-theme='dark'] {")).map((r) => [r.name, r.value]));
 const grouped = Object.entries(Object.groupBy(light, (r) => r.group));
 ---
 
 {
   grouped.map(([group, rows]) => (
-    <section class="gs-tokens">
+    <section class="sta-tokens">
       <h2>{group}</h2>
-      <gs-table>
+      <sta-table>
         <table>
-          <caption class="gs-visually-hidden">{group} color tokens</caption>
+          <caption class="sta-visually-hidden">{group} color tokens</caption>
           <thead>
             <tr>
               <th scope="col">Token</th>
@@ -59,18 +59,18 @@ const grouped = Object.entries(Object.groupBy(light, (r) => r.group));
                   <code>--{r.name}</code>
                 </td>
                 <td>
-                  <span class="gs-swatch" style={`background:${r.value}`} aria-hidden="true" />
+                  <span class="sta-swatch" style={`background:${r.value}`} aria-hidden="true" />
                   <code>{r.value}</code>
                 </td>
                 <td>
-                  <span class="gs-swatch" style={`background:${dark.get(r.name)}`} aria-hidden="true" />
+                  <span class="sta-swatch" style={`background:${dark.get(r.name)}`} aria-hidden="true" />
                   <code>{dark.get(r.name)}</code>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-      </gs-table>
+      </sta-table>
     </section>
   ))
 }

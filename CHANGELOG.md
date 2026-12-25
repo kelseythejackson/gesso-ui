@@ -1,4 +1,4 @@
-# gesso-ui
+# staple-ui
 
 ## 0.4.0
 

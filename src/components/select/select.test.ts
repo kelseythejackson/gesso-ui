@@ -1,33 +1,33 @@
 import { html, type TemplateResult } from 'lit';
 import { expect, fixture, waitUntil } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { GsOption, GsSelect } from './select.js';
+import { StaOption, StaSelect } from './select.js';
 import '../tooltip/tooltip.js';
 
 /** An element in the select's shadow root by part name. */
-function part(el: GsSelect, name: string): HTMLElement {
+function part(el: StaSelect, name: string): HTMLElement {
   const found = el.shadowRoot!.querySelector<HTMLElement>(`[part~="${name}"]`);
   if (!found) throw new Error(`part="${name}" not rendered`);
   return found;
 }
 
 /** The shadow options, in order. */
-const shadowOptions = (el: GsSelect) =>
+const shadowOptions = (el: StaSelect) =>
   Array.from(el.shadowRoot!.querySelectorAll<HTMLElement>('[role="option"]'));
 
 /** A select of fruits with a visible label. */
 async function fruits(attrs = '') {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = `
-    <gs-select name="fruit" ${attrs}>
+    <sta-select name="fruit" ${attrs}>
       <span slot="label">Favorite fruit</span>
-      <gs-option value="">Choose a fruit</gs-option>
-      <gs-option value="apple">Apple</gs-option>
-      <gs-option value="banana" selected>Banana</gs-option>
-      <gs-option value="cherry" disabled>Cherry</gs-option>
-      <gs-option>Blueberry</gs-option>
-    </gs-select>`;
-  const el = wrapper.querySelector('gs-select')!;
+      <sta-option value="">Choose a fruit</sta-option>
+      <sta-option value="apple">Apple</sta-option>
+      <sta-option value="banana" selected>Banana</sta-option>
+      <sta-option value="cherry" disabled>Cherry</sta-option>
+      <sta-option>Blueberry</sta-option>
+    </sta-select>`;
+  const el = wrapper.querySelector('sta-select')!;
   await el.updateComplete;
   return el;
 }
@@ -35,13 +35,13 @@ async function fruits(attrs = '') {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** The text of the active option, or null when there is none. */
-function activeText(el: GsSelect): string | null {
+function activeText(el: StaSelect): string | null {
   const id = part(el, 'trigger').getAttribute('aria-activedescendant');
   return id ? el.shadowRoot!.getElementById(id)!.textContent.trim() : null;
 }
 
 /** What has focus, as a string: the trigger, another element's id, or the body. */
-function focusOf(el: GsSelect): string {
+function focusOf(el: StaSelect): string {
   if (document.activeElement === el) {
     return el.shadowRoot!.activeElement === part(el, 'trigger') ? 'trigger' : 'host';
   }
@@ -50,9 +50,9 @@ function focusOf(el: GsSelect): string {
 }
 
 /** Records the open-contract and value events, with before-events' cancelability. */
-function recordEvents(el: GsSelect) {
+function recordEvents(el: StaSelect) {
   const log: string[] = [];
-  for (const type of ['gs-before-open', 'gs-before-close', 'gs-open', 'gs-close']) {
+  for (const type of ['sta-before-open', 'sta-before-close', 'sta-open', 'sta-close']) {
     el.addEventListener(type, (e) =>
       log.push(`${type}${type.includes('before') && !e.cancelable ? '(not cancelable)' : ''}`),
     );
@@ -73,21 +73,21 @@ async function click(target: Element): Promise<void> {
 /** A focusable input before and after a select of berries (keyboard and focus tests). */
 async function berries(count = 0) {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-  const extra = Array.from({ length: count }, (_, i) => `<gs-option>Item ${i + 1}</gs-option>`);
+  const extra = Array.from({ length: count }, (_, i) => `<sta-option>Item ${i + 1}</sta-option>`);
   wrapper.innerHTML = `
     <input id="before" />
-    <gs-select name="berry">
+    <sta-select name="berry">
       <span slot="label">Berry</span>
-      <gs-option>Apple</gs-option>
-      <gs-option selected>Banana</gs-option>
-      <gs-option>Blackberry</gs-option>
-      <gs-option disabled>Blood orange</gs-option>
-      <gs-option>Blueberry</gs-option>
-      <gs-option>Cherry</gs-option>
+      <sta-option>Apple</sta-option>
+      <sta-option selected>Banana</sta-option>
+      <sta-option>Blackberry</sta-option>
+      <sta-option disabled>Blood orange</sta-option>
+      <sta-option>Blueberry</sta-option>
+      <sta-option>Cherry</sta-option>
       ${extra.join('')}
-    </gs-select>
+    </sta-select>
     <input id="after" />`;
-  const el = wrapper.querySelector('gs-select')!;
+  const el = wrapper.querySelector('sta-select')!;
   await el.updateComplete;
   return {
     wrapper,
@@ -98,52 +98,52 @@ async function berries(count = 0) {
 }
 
 /** The host's ElementInternals (private in the class). */
-const internalsOf = (el: GsSelect) => (el as unknown as { internals: ElementInternals }).internals;
+const internalsOf = (el: StaSelect) => (el as unknown as { internals: ElementInternals }).internals;
 
 /**
- * Focus parity: performs `action` on a native `<select>` and on the Gesso select in the same
+ * Focus parity: performs `action` on a native `<select>` and on the Staple select in the same
  * engine, and returns whether each ended up focused (CLAUDE.md 5: compare with native instead
  * of asserting focus outright).
  */
 async function focusParity(
   action: (target: HTMLElement, isNative: boolean) => Promise<void>,
-): Promise<{ native: boolean; gesso: boolean; gsOpen: boolean }> {
+): Promise<{ native: boolean; staple: boolean; staOpen: boolean }> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = `
     <input id="start" />
     <select id="native-select"><option>A</option></select>
-    <gs-select id="gs-select"><gs-option>A</gs-option></gs-select>`;
+    <sta-select id="sta-select"><sta-option>A</sta-option></sta-select>`;
   const native = wrapper.querySelector<HTMLSelectElement>('#native-select')!;
-  const el = wrapper.querySelector('gs-select')!;
+  const el = wrapper.querySelector('sta-select')!;
   await el.updateComplete;
   await action(native, true);
   const nativeFocused = document.activeElement === native;
   (document.activeElement as HTMLElement | null)?.blur();
   await action(el, false);
-  const gsFocused = focusOf(el) === 'trigger';
-  return { native: nativeFocused, gesso: gsFocused, gsOpen: el.open };
+  const staFocused = focusOf(el) === 'trigger';
+  return { native: nativeFocused, staple: staFocused, staOpen: el.open };
 }
 
 /** Focuses the select and presses keys. */
-async function press(el: GsSelect, ...keys: string[]): Promise<void> {
+async function press(el: StaSelect, ...keys: string[]): Promise<void> {
   if (focusOf(el) !== 'trigger') el.focus();
   for (const key of keys) await sendKeys({ press: key });
   await el.updateComplete;
 }
 
-describe('gs-select', () => {
+describe('sta-select', () => {
   afterEach(async () => {
     await resetMouse();
   });
 
   describe('registration', () => {
-    it('registers gs-select and gs-option and renders', async () => {
-      const el = await fixture<GsSelect>(html`
-        <gs-select><gs-option>Apple</gs-option></gs-select>
+    it('registers sta-select and sta-option and renders', async () => {
+      const el = await fixture<StaSelect>(html`
+        <sta-select><sta-option>Apple</sta-option></sta-select>
       `);
-      expect(el).to.be.instanceOf(GsSelect);
-      await expect(customElements.get('gs-select')).to.equal(GsSelect);
-      await expect(customElements.get('gs-option')).to.equal(GsOption);
+      expect(el).to.be.instanceOf(StaSelect);
+      await expect(customElements.get('sta-select')).to.equal(StaSelect);
+      await expect(customElements.get('sta-option')).to.equal(StaOption);
       await expect(el.shadowRoot!.querySelector('[part="base"]')).to.not.equal(null);
     });
   });
@@ -196,8 +196,8 @@ describe('gs-select', () => {
         'Favorite fruit',
       ]);
       await expect(trigger.hasAttribute('aria-label')).to.equal(false);
-      const byAttribute = await fixture<GsSelect>(html`
-        <gs-select label="Fruit"><gs-option>Apple</gs-option></gs-select>
+      const byAttribute = await fixture<StaSelect>(html`
+        <sta-select label="Fruit"><sta-option>Apple</sta-option></sta-select>
       `);
       const t = part(byAttribute, 'trigger');
       await expect([
@@ -264,7 +264,7 @@ describe('gs-select', () => {
       await expect(label === part(el, 'label')).to.equal(true);
     });
 
-    it('Option role: one shadow option per gs-option, named by its text, with same-tree ids', async () => {
+    it('Option role: one shadow option per sta-option, named by its text, with same-tree ids', async () => {
       const el = await fruits();
       const options = shadowOptions(el);
       await expect(
@@ -346,16 +346,16 @@ describe('gs-select', () => {
       await expect(internals.ariaInvalid).to.equal('true');
     });
 
-    it('Description: a gs-tooltip describes the combobox (decision R)', async () => {
+    it('Description: a sta-tooltip describes the combobox (decision R)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <gs-select id="s"><gs-option>Apple</gs-option></gs-select>
-          <gs-tooltip id="tip" for="s">Pick one</gs-tooltip>
+          <sta-select id="s"><sta-option>Apple</sta-option></sta-select>
+          <sta-tooltip id="tip" for="s">Pick one</sta-tooltip>
         </div>
       `);
-      const el = wrapper.querySelector('gs-select')!;
+      const el = wrapper.querySelector('sta-select')!;
       await el.updateComplete;
-      await wrapper.querySelector('gs-tooltip')!.updateComplete;
+      await wrapper.querySelector('sta-tooltip')!.updateComplete;
       const target = part(el, 'trigger');
       await expect((target.ariaDescribedByElements ?? []).map((e) => e.id)).to.deep.equal(['tip']);
     });
@@ -371,17 +371,18 @@ describe('gs-select', () => {
 
   describe('value and selection (decision D)', () => {
     it('defaults to the last option with the selected attribute', async () => {
-      const el = await fixture<GsSelect>(html`
-        <gs-select>
-          <gs-option selected>A</gs-option><gs-option selected>B</gs-option><gs-option>C</gs-option>
-        </gs-select>
+      const el = await fixture<StaSelect>(html`
+        <sta-select>
+          <sta-option selected>A</sta-option><sta-option selected>B</sta-option
+          ><sta-option>C</sta-option>
+        </sta-select>
       `);
       await expect(el.value).to.equal('B');
     });
 
     it('with no selected attribute, selects the first enabled option', async () => {
-      const el = await fixture<GsSelect>(html`
-        <gs-select> <gs-option disabled>A</gs-option><gs-option>B</gs-option> </gs-select>
+      const el = await fixture<StaSelect>(html`
+        <sta-select> <sta-option disabled>A</sta-option><sta-option>B</sta-option> </sta-select>
       `);
       await expect(el.value).to.equal('B');
     });
@@ -398,7 +399,7 @@ describe('gs-select', () => {
 
     it('option.selected selects it and deselects the others; option value falls back to collapsed text', async () => {
       const el = await fruits();
-      const [, apple, banana, , blueberry] = Array.from(el.querySelectorAll('gs-option'));
+      const [, apple, banana, , blueberry] = Array.from(el.querySelectorAll('sta-option'));
       apple.selected = true;
       await expect([el.value, banana.selected]).to.deep.equal(['apple', false]);
       await expect(blueberry.value).to.equal('Blueberry');
@@ -407,7 +408,7 @@ describe('gs-select', () => {
 
     it('the selected attribute follows defaultSelected until the option is dirty', async () => {
       const el = await fruits();
-      const apple = el.querySelector<GsOption>('gs-option[value="apple"]')!;
+      const apple = el.querySelector<StaOption>('sta-option[value="apple"]')!;
       apple.setAttribute('selected', '');
       await expect(el.value).to.equal('apple');
       apple.selected = false; // dirty now; the reset picks the first enabled option
@@ -419,7 +420,7 @@ describe('gs-select', () => {
 
     it('re-renders when an option text, value, or disabled changes', async () => {
       const el = await fruits();
-      const banana = el.querySelector<GsOption>('gs-option[value="banana"]')!;
+      const banana = el.querySelector<StaOption>('sta-option[value="banana"]')!;
       banana.textContent = 'Plantain';
       banana.disabled = true;
       await new Promise((r) => setTimeout(r));
@@ -435,21 +436,21 @@ describe('gs-select', () => {
     /** An empty select, as a framework creates it before its options. */
     async function empty() {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-      wrapper.innerHTML = '<gs-select name="size" label="Size"></gs-select>';
-      const el = wrapper.querySelector('gs-select')!;
+      wrapper.innerHTML = '<sta-select name="size" label="Size"></sta-select>';
+      const el = wrapper.querySelector('sta-select')!;
       await el.updateComplete;
       return el;
     }
     /** Appends options one at a time, as a framework renders a list. */
-    function addOptions(el: GsSelect, ...values: string[]) {
+    function addOptions(el: StaSelect, ...values: string[]) {
       for (const value of values) {
-        const option = document.createElement('gs-option');
+        const option = document.createElement('sta-option');
         option.value = value;
         option.textContent = value.toUpperCase();
         el.append(option);
       }
     }
-    const settle = async (el: GsSelect) => {
+    const settle = async (el: StaSelect) => {
       await wait(0);
       await el.updateComplete;
     };
@@ -484,7 +485,7 @@ describe('gs-select', () => {
       const el = await fruits();
       el.value = 'kiwi';
       await expect(el.value).to.equal('');
-      el.querySelector<GsOption>('gs-option[value="apple"]')!.value = 'kiwi';
+      el.querySelector<StaOption>('sta-option[value="apple"]')!.value = 'kiwi';
       await settle(el);
       await expect(el.value).to.equal('kiwi');
     });
@@ -503,9 +504,9 @@ describe('gs-select', () => {
 
     it('is forgotten when code sets value or an option, or the form resets', async () => {
       for (const replace of [
-        (el: GsSelect) => (el.value = 's'),
-        (el: GsSelect) => (el.querySelector<GsOption>('gs-option[value="m"]')!.selected = true),
-        (el: GsSelect) => wrapperForm(el).reset(),
+        (el: StaSelect) => (el.value = 's'),
+        (el: StaSelect) => (el.querySelector<StaOption>('sta-option[value="m"]')!.selected = true),
+        (el: StaSelect) => wrapperForm(el).reset(),
       ]) {
         const el = await empty();
         el.value = 'xl';
@@ -520,7 +521,7 @@ describe('gs-select', () => {
     });
 
     /** Wraps the select in a form (once) and returns it. */
-    function wrapperForm(el: GsSelect): HTMLFormElement {
+    function wrapperForm(el: StaSelect): HTMLFormElement {
       if (el.parentElement instanceof HTMLFormElement) return el.parentElement;
       const form = document.createElement('form');
       el.before(form);
@@ -535,15 +536,15 @@ describe('gs-select', () => {
       const { el, before, after } = await berries();
       const native = document.createElement('select');
       native.append(new Option('A'));
-      before.after(native); // order: #before, native, gs-select, #after
+      before.after(native); // order: #before, native, sta-select, #after
       before.focus();
       await sendKeys({ press: 'Tab' });
       const nativeStop = document.activeElement === native;
       await sendKeys({ press: 'Tab' });
-      const gsStop = focusOf(el) === 'trigger';
+      const staStop = focusOf(el) === 'trigger';
       await sendKeys({ press: 'Tab' });
       // One stop each: the next Tab leaves the select (no stop on the listbox or an option).
-      await expect([gsStop, document.activeElement === after]).to.deep.equal([nativeStop, true]);
+      await expect([staStop, document.activeElement === after]).to.deep.equal([nativeStop, true]);
       await expect(el.open).to.equal(false);
     });
 
@@ -568,10 +569,10 @@ describe('gs-select', () => {
     it('Enter: opens; value unchanged; no change event; does not submit the form', async () => {
       const wrapper = await fixture<HTMLFormElement>(html`
         <form>
-          <gs-select name="b"><gs-option>A</gs-option><gs-option>B</gs-option></gs-select>
+          <sta-select name="b"><sta-option>A</sta-option><sta-option>B</sta-option></sta-select>
         </form>
       `);
-      const el = wrapper.querySelector('gs-select')!;
+      const el = wrapper.querySelector('sta-select')!;
       let submitted = false;
       wrapper.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -676,13 +677,13 @@ describe('gs-select', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <dialog>
-            <gs-select><gs-option>A</gs-option><gs-option>B</gs-option></gs-select>
+            <sta-select><sta-option>A</sta-option><sta-option>B</sta-option></sta-select>
           </dialog>
         </div>
       `);
       const dialog = wrapper.querySelector('dialog')!;
       dialog.showModal();
-      const el = wrapper.querySelector('gs-select')!;
+      const el = wrapper.querySelector('sta-select')!;
       await press(el, 'ArrowDown', 'Escape');
       await expect([el.open, dialog.open]).to.deep.equal([false, true]);
       await sendKeys({ press: 'Escape' });
@@ -760,7 +761,7 @@ describe('gs-select', () => {
     it('scrolls the active option into view', async () => {
       const { el, wrapper } = await berries(19);
       const style = document.createElement('style');
-      style.textContent = 'gs-select::part(listbox) { max-block-size: 80px; overflow: auto; }';
+      style.textContent = 'sta-select::part(listbox) { max-block-size: 80px; overflow: auto; }';
       wrapper.append(style);
       await press(el, 'ArrowDown', 'End');
       const listbox = part(el, 'listbox').getBoundingClientRect();
@@ -801,7 +802,7 @@ describe('gs-select', () => {
         await click(label);
         label.remove();
       });
-      await expect([result.gesso, result.gsOpen]).to.deep.equal([result.native, false]);
+      await expect([result.staple, result.staOpen]).to.deep.equal([result.native, false]);
     });
 
     it('the visible label: focuses like a label wrapping a native select, without opening', async () => {
@@ -821,10 +822,10 @@ describe('gs-select', () => {
         slotted.textContent = 'Label';
         target.append(slotted);
         await new Promise((r) => setTimeout(r)); // slotchange shows the label part
-        await (target as GsSelect).updateComplete;
+        await (target as StaSelect).updateComplete;
         await click(slotted);
       });
-      await expect([result.gesso, result.gsOpen]).to.deep.equal([result.native, false]);
+      await expect([result.staple, result.staOpen]).to.deep.equal([result.native, false]);
     });
 
     it('focus() from script: focuses like a native select, without opening', async () => {
@@ -832,7 +833,7 @@ describe('gs-select', () => {
         target.focus();
         return Promise.resolve();
       });
-      await expect([result.gesso, result.gsOpen]).to.deep.equal([result.native, false]);
+      await expect([result.staple, result.staOpen]).to.deep.equal([result.native, false]);
     });
 
     it('focus leaving while open commits the active option (decision K)', async () => {
@@ -860,19 +861,19 @@ describe('gs-select', () => {
       const log = recordEvents(el);
       await press(el, 'ArrowDown', 'ArrowDown', 'Enter');
       await expect(log).to.deep.equal([
-        'gs-before-open',
-        'gs-open',
-        'gs-before-close',
+        'sta-before-open',
+        'sta-open',
+        'sta-before-close',
         'input',
         'change',
-        'gs-close',
+        'sta-close',
       ]);
     });
 
-    it('gs-open fires once the list is shown, with the active option set', async () => {
+    it('sta-open fires once the list is shown, with the active option set', async () => {
       const { el } = await berries();
       const seen: unknown[] = [];
-      el.addEventListener('gs-open', (e) =>
+      el.addEventListener('sta-open', (e) =>
         seen.push(
           (e as CustomEvent).detail,
           part(el, 'listbox').matches(':popover-open'),
@@ -887,34 +888,39 @@ describe('gs-select', () => {
       const { el } = await berries();
       const log = recordEvents(el);
       await press(el, 'ArrowDown', 'Enter');
-      await expect(log).to.deep.equal(['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close']);
+      await expect(log).to.deep.equal([
+        'sta-before-open',
+        'sta-open',
+        'sta-before-close',
+        'sta-close',
+      ]);
     });
 
-    it('canceling gs-before-open keeps it closed, and the key does nothing else', async () => {
+    it('canceling sta-before-open keeps it closed, and the key does nothing else', async () => {
       const { el } = await berries();
-      el.addEventListener('gs-before-open', (e) => e.preventDefault());
+      el.addEventListener('sta-before-open', (e) => e.preventDefault());
       await press(el, 'c');
       await expect([el.open, el.value]).to.deep.equal([false, 'Banana']);
       await press(el, 'ArrowDown');
       await expect(el.open).to.equal(false);
     });
 
-    it('canceling gs-before-close keeps it open and commits nothing (Enter, Escape)', async () => {
+    it('canceling sta-before-close keeps it open and commits nothing (Enter, Escape)', async () => {
       const { el } = await berries();
-      el.addEventListener('gs-before-close', (e) => e.preventDefault());
+      el.addEventListener('sta-before-close', (e) => e.preventDefault());
       await press(el, 'ArrowDown', 'End', 'Enter');
       await expect([el.open, el.value]).to.deep.equal([true, 'Banana']);
       await press(el, 'Escape');
       await expect(el.open).to.equal(true);
     });
 
-    it('Tab and focus loss: gs-before-close is not cancelable (decision O)', async () => {
+    it('Tab and focus loss: sta-before-close is not cancelable (decision O)', async () => {
       const { el, after } = await berries();
       const log = recordEvents(el);
-      el.addEventListener('gs-before-close', (e) => e.preventDefault());
+      el.addEventListener('sta-before-close', (e) => e.preventDefault());
       await press(el, 'ArrowDown', 'End', 'Tab');
       await expect([el.open, el.value]).to.deep.equal([false, 'Cherry']);
-      expect(log).to.include('gs-before-close(not cancelable)');
+      expect(log).to.include('sta-before-close(not cancelable)');
       log.length = 0;
       await press(el, 'ArrowDown', 'Home');
       after.focus();
@@ -922,7 +928,7 @@ describe('gs-select', () => {
       await expect([
         el.open,
         el.value,
-        log.includes('gs-before-close(not cancelable)'),
+        log.includes('sta-before-close(not cancelable)'),
       ]).to.deep.equal([false, 'Apple', true]);
     });
 
@@ -945,15 +951,15 @@ describe('gs-select', () => {
       await expect([el.open, el.hasAttribute('open')]).to.deep.equal([false, false]);
     });
 
-    it('with a gs-tooltip on the select, the first Escape closes the tooltip, the second the list (R)', async () => {
+    it('with a sta-tooltip on the select, the first Escape closes the tooltip, the second the list (R)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div style="padding: 80px">
-          <gs-select id="tts"><gs-option>A</gs-option><gs-option>B</gs-option></gs-select>
-          <gs-tooltip for="tts">Pick one</gs-tooltip>
+          <sta-select id="tts"><sta-option>A</sta-option><sta-option>B</sta-option></sta-select>
+          <sta-tooltip for="tts">Pick one</sta-tooltip>
         </div>
       `);
-      const el = wrapper.querySelector('gs-select')!;
-      const tip = wrapper.querySelector('gs-tooltip')!;
+      const el = wrapper.querySelector('sta-select')!;
+      const tip = wrapper.querySelector('sta-tooltip')!;
       await el.updateComplete;
       await sendKeys({ press: 'Shift' });
       const sentinel = document.createElement('input');
@@ -988,7 +994,7 @@ describe('gs-select', () => {
         })(),
       });
       await expect([el.value, el.open]).to.deep.equal(['Banana', true]);
-      await expect(log).to.deep.equal(['gs-before-open', 'gs-open']);
+      await expect(log).to.deep.equal(['sta-before-open', 'sta-open']);
     });
 
     it('each commit path changes the value once: Enter, Space, Alt+Up, Tab, option click, focus loss', async () => {
@@ -1054,20 +1060,20 @@ describe('gs-select', () => {
       }
       await press(el, 'ArrowDown', 'ArrowDown', 'Enter');
       await expect(seen).to.deep.equal([
-        'input Event bubbles=true composed=true cancelable=false target=gs-select',
-        'change Event bubbles=true composed=false cancelable=false target=gs-select',
+        'input Event bubbles=true composed=true cancelable=false target=sta-select',
+        'change Event bubbles=true composed=false cancelable=false target=sta-select',
       ]);
     });
 
     it('nothing fires for programmatic changes: value, option.selected, the selected attribute, methods, reset, restore', async () => {
       const wrapper = await fixture<HTMLFormElement>(html`<form></form>`);
-      wrapper.innerHTML = `<gs-select name="b"><gs-option>A</gs-option><gs-option value="b">B</gs-option></gs-select>`;
-      const el = wrapper.querySelector('gs-select')!;
+      wrapper.innerHTML = `<sta-select name="b"><sta-option>A</sta-option><sta-option value="b">B</sta-option></sta-select>`;
+      const el = wrapper.querySelector('sta-select')!;
       await el.updateComplete;
       const log = recordEvents(el);
       el.value = 'b';
-      el.querySelector('gs-option')!.selected = true;
-      el.querySelectorAll('gs-option')[1].setAttribute('selected', '');
+      el.querySelector('sta-option')!.selected = true;
+      el.querySelectorAll('sta-option')[1].setAttribute('selected', '');
       el.show();
       el.toggle();
       el.open = true;
@@ -1107,10 +1113,10 @@ describe('gs-select', () => {
       await expect(el.hasAttribute('open')).to.equal(false);
     });
 
-    it('Rule 2: gs-open / gs-close are composed CustomEvents with detail { open }, after render', async () => {
+    it('Rule 2: sta-open / sta-close are composed CustomEvents with detail { open }, after render', async () => {
       const { el, wrapper } = await berries();
       const seen: unknown[] = [];
-      for (const type of ['gs-open', 'gs-close']) {
+      for (const type of ['sta-open', 'sta-close']) {
         wrapper.addEventListener(type, (e) =>
           seen.push([
             e.type,
@@ -1126,15 +1132,15 @@ describe('gs-select', () => {
       }
       await press(el, 'ArrowDown', 'Escape');
       await expect(seen).to.deep.equal([
-        ['gs-open', true, true, true, false, { open: true }, true, 'true'],
-        ['gs-close', true, true, true, false, { open: false }, false, 'false'],
+        ['sta-open', true, true, true, false, { open: true }, true, 'true'],
+        ['sta-close', true, true, true, false, { open: false }, false, 'false'],
       ]);
     });
 
-    it('Rule 4: gs-before-open / gs-before-close are cancelable CustomEvents with detail { open }', async () => {
+    it('Rule 4: sta-before-open / sta-before-close are cancelable CustomEvents with detail { open }', async () => {
       const { el } = await berries();
       const seen: unknown[] = [];
-      for (const type of ['gs-before-open', 'gs-before-close']) {
+      for (const type of ['sta-before-open', 'sta-before-close']) {
         el.addEventListener(type, (e) =>
           seen.push([
             e.type,
@@ -1148,8 +1154,8 @@ describe('gs-select', () => {
       }
       await press(el, 'ArrowDown', 'Escape');
       await expect(seen).to.deep.equal([
-        ['gs-before-open', true, true, true, { open: true }, false],
-        ['gs-before-close', true, true, true, { open: false }, true],
+        ['sta-before-open', true, true, true, { open: true }, false],
+        ['sta-before-close', true, true, true, { open: false }, true],
       ]);
     });
 
@@ -1191,7 +1197,7 @@ describe('gs-select', () => {
   describe('options', () => {
     it('adding an option after first render adds it to the listbox; a selected one becomes the value', async () => {
       const { el } = await berries();
-      const kiwi = document.createElement('gs-option');
+      const kiwi = document.createElement('sta-option');
       kiwi.textContent = 'Kiwi';
       kiwi.setAttribute('selected', '');
       el.append(kiwi);
@@ -1206,8 +1212,8 @@ describe('gs-select', () => {
 
     it('removing options updates the listbox; removing the selected one selects the first enabled option', async () => {
       const { el } = await berries();
-      el.querySelector('gs-option:last-of-type')!.remove(); // Cherry
-      el.querySelector('gs-option[selected]')!.remove(); // Banana, the value
+      el.querySelector('sta-option:last-of-type')!.remove(); // Cherry
+      el.querySelector('sta-option[selected]')!.remove(); // Banana, the value
       await new Promise((r) => setTimeout(r));
       await el.updateComplete;
       await expect(shadowOptions(el).map((o) => o.textContent.trim())).to.deep.equal([
@@ -1222,7 +1228,7 @@ describe('gs-select', () => {
     it('options changed while open update the open listbox and keep the active option in range', async () => {
       const { el } = await berries();
       await press(el, 'ArrowDown', 'End'); // Cherry
-      el.querySelector('gs-option:first-of-type')!.textContent = 'Apricot';
+      el.querySelector('sta-option:first-of-type')!.textContent = 'Apricot';
       await new Promise((r) => setTimeout(r));
       await el.updateComplete;
       await expect([shadowOptions(el)[0].textContent.trim(), activeText(el)]).to.deep.equal([
@@ -1253,13 +1259,13 @@ describe('gs-select', () => {
     async function form(attrs = '') {
       const wrapper = await fixture<HTMLFormElement>(html`<form></form>`);
       wrapper.innerHTML = `
-        <gs-select name="fruit" ${attrs}>
+        <sta-select name="fruit" ${attrs}>
           <span slot="label">Fruit</span>
-          <gs-option value="">Choose a fruit</gs-option>
-          <gs-option value="apple">Apple</gs-option>
-          <gs-option value="banana" selected>Banana</gs-option>
-        </gs-select>`;
-      const el = wrapper.querySelector('gs-select')!;
+          <sta-option value="">Choose a fruit</sta-option>
+          <sta-option value="apple">Apple</sta-option>
+          <sta-option value="banana" selected>Banana</sta-option>
+        </sta-select>`;
+      const el = wrapper.querySelector('sta-select')!;
       await el.updateComplete;
       return { form: wrapper, el };
     }
@@ -1335,7 +1341,7 @@ describe('gs-select', () => {
         'false',
       ]);
       // Not dirty any more: the selected attribute applies again.
-      el.querySelector('gs-option[value="apple"]')!.setAttribute('selected', '');
+      el.querySelector('sta-option[value="apple"]')!.setAttribute('selected', '');
       await expect(el.value).to.equal('apple');
     });
 
@@ -1369,11 +1375,11 @@ describe('gs-select', () => {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
       wrapper.innerHTML = `
         <div style="overflow: hidden; block-size: 60px; margin: 80px">
-          <gs-select><gs-option>Apple</gs-option><gs-option>Banana</gs-option
-          ><gs-option>Cherry</gs-option></gs-select>
+          <sta-select><sta-option>Apple</sta-option><sta-option>Banana</sta-option
+          ><sta-option>Cherry</sta-option></sta-select>
         </div>
         <div style="position: fixed; inset: 0; z-index: 2147483647"></div>`;
-      const el = wrapper.querySelector('gs-select')!;
+      const el = wrapper.querySelector('sta-select')!;
       await el.updateComplete;
       el.show();
       await el.updateComplete;
@@ -1401,7 +1407,7 @@ describe('gs-select', () => {
       // the real token values through prefers-reduced-motion.
       const still = document.createElement('style');
       still.textContent =
-        ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+        ':root { --sta-motion-duration-short: 0s; --sta-motion-duration-medium: 0s; }';
       document.head.append(still);
     });
 
@@ -1427,22 +1433,25 @@ describe('gs-select', () => {
       return (hi + 0.05) / (lo + 0.05);
     }
 
-    const styleOf = (el: GsSelect, name: string) => getComputedStyle(part(el, name));
+    const styleOf = (el: StaSelect, name: string) => getComputedStyle(part(el, name));
     const rect = (e: Element) => e.getBoundingClientRect();
 
     /** A select fixed at a point of the viewport, opened in code. */
     async function placed(top: string, count = 0, dir = 'ltr') {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-      const extra = Array.from({ length: count }, (_, i) => `<gs-option>Item ${i + 1}</gs-option>`);
+      const extra = Array.from(
+        { length: count },
+        (_, i) => `<sta-option>Item ${i + 1}</sta-option>`,
+      );
       wrapper.innerHTML = `
         <div dir="${dir}" style="position: fixed; inset-block-start: ${top}; inset-inline-start: 200px">
-          <gs-select style="inline-size: 180px">
+          <sta-select style="inline-size: 180px">
             <span slot="label">Size</span>
-            <gs-option>S</gs-option><gs-option selected>M</gs-option>
+            <sta-option>S</sta-option><sta-option selected>M</sta-option>
             ${extra.join('')}
-          </gs-select>
+          </sta-select>
         </div>`;
-      const el = wrapper.querySelector('gs-select')!;
+      const el = wrapper.querySelector('sta-select')!;
       await el.updateComplete;
       el.show();
       await el.updateComplete;
@@ -1470,7 +1479,7 @@ describe('gs-select', () => {
         'rgb(31, 95, 191)', // open: the hover / open border color
         '1px',
         '6px',
-        '4px', // the trigger's height comes from --gs-size-control-min
+        '4px', // the trigger's height comes from --sta-size-control-min
         '12px',
         'rgb(255, 255, 255)',
         '4px',
@@ -1489,8 +1498,8 @@ describe('gs-select', () => {
 
     it('component tokens override the defaults', async () => {
       const el = await placed('100px');
-      el.style.setProperty('--gs-select-bg', 'rgb(1, 2, 3)');
-      el.style.setProperty('--gs-select-listbox-max-block-size', '100px');
+      el.style.setProperty('--sta-select-bg', 'rgb(1, 2, 3)');
+      el.style.setProperty('--sta-select-listbox-max-block-size', '100px');
       await expect(styleOf(el, 'trigger').backgroundColor).to.equal('rgb(1, 2, 3)');
       await expect(styleOf(el, 'listbox').maxHeight).to.equal('min(100px, 100%)');
     });
@@ -1614,8 +1623,8 @@ describe('gs-select', () => {
     });
 
     it('with no label at all, the label takes no space', async () => {
-      const el = await fixture<GsSelect>(html`
-        <gs-select aria-label="Size"><gs-option>S</gs-option></gs-select>
+      const el = await fixture<StaSelect>(html`
+        <sta-select aria-label="Size"><sta-option>S</sta-option></sta-select>
       `);
       await expect(styleOf(el, 'label').display).to.equal('none');
     });
@@ -1623,7 +1632,7 @@ describe('gs-select', () => {
     it('RTL: the icon sits at inline-end, so it mirrors to the left of the value', async () => {
       const ltr = await placed('100px');
       const rtl = await placed('200px', 0, 'rtl');
-      const side = (el: GsSelect) =>
+      const side = (el: StaSelect) =>
         rect(part(el, 'icon')).left > rect(part(el, 'value')).left ? 'right' : 'left';
       await expect([side(ltr), side(rtl)]).to.deep.equal(['right', 'left']);
     });
@@ -1691,12 +1700,12 @@ function beforeFirstPaint<T>(check: () => T): Promise<T> {
   return new Promise((resolve) => requestAnimationFrame(() => resolve(check())));
 }
 
-describe('gs-select inserted and painted (slotchange audit)', () => {
+describe('sta-select inserted and painted (slotchange audit)', () => {
   it('shows its label and value in the first paint', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML =
-      '<gs-select><span slot="label">Fruit</span><gs-option>Apple</gs-option><gs-option>Pear</gs-option></gs-select>';
-    const el = wrapper.querySelector('gs-select')!;
+      '<sta-select><span slot="label">Fruit</span><sta-option>Apple</sta-option><sta-option>Pear</sta-option></sta-select>';
+    const el = wrapper.querySelector('sta-select')!;
     const state = await beforeFirstPaint(() => {
       const label = el.shadowRoot!.querySelector<HTMLElement>('[part="label"]')!;
       const value = el.shadowRoot!.querySelector('[part="value"]')!.textContent.trim();
@@ -1706,21 +1715,21 @@ describe('gs-select inserted and painted (slotchange audit)', () => {
   });
 });
 
-describe('gs-select read right after insertion (slotchange audit)', () => {
+describe('sta-select read right after insertion (slotchange audit)', () => {
   it('has its value and selected index synchronously after the markup is inserted', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML =
-      '<gs-select><gs-option>Apple</gs-option><gs-option selected>Pear</gs-option></gs-select>';
-    const el = wrapper.querySelector('gs-select')!;
+      '<sta-select><sta-option>Apple</sta-option><sta-option selected>Pear</sta-option></sta-select>';
+    const el = wrapper.querySelector('sta-select')!;
     await expect(el.value).to.equal('Pear');
   });
 });
 
 // Field parity (field-parity.spec.md), Stage 3: the shared field API is present. Behavior is
 // tested from Stage 4 on.
-describe('gs-select field parity: API', () => {
+describe('sta-select field parity: API', () => {
   it('has hint, error, and readonly, with their defaults', async () => {
-    const el = await fixture<GsSelect>(html`<gs-select></gs-select>`);
+    const el = await fixture<StaSelect>(html`<sta-select></sta-select>`);
     await expect(el.hint === undefined).to.equal(true);
     await expect(el.error).to.equal('');
     await expect(el.readOnly).to.equal(false);
@@ -1728,8 +1737,8 @@ describe('gs-select field parity: API', () => {
   });
 
   it('reads them from attributes; error and readonly reflect, hint does not', async () => {
-    const el = await fixture<GsSelect>(
-      html`<gs-select hint="Help" error="Wrong" readonly></gs-select>`,
+    const el = await fixture<StaSelect>(
+      html`<sta-select hint="Help" error="Wrong" readonly></sta-select>`,
     );
     await expect(el.hint).to.equal('Help');
     await expect(el.error).to.equal('Wrong');
@@ -1756,10 +1765,10 @@ const fpFlat = (node: Node): string => {
 const fpTexts = (els: readonly Element[] | null | undefined): string =>
   (els ?? []).map((e) => fpFlat(e).replace(/\s+/g, ' ').trim()).join(' | ');
 
-describe('gs-select field parity: semantics', () => {
+describe('sta-select field parity: semantics', () => {
   it('Description: the hint, then the error; nothing without them', async () => {
-    const el = await fixture<GsSelect>(
-      html`<gs-select label="Fruit"><gs-option>Apple</gs-option></gs-select>`,
+    const el = await fixture<StaSelect>(
+      html`<sta-select label="Fruit"><sta-option>Apple</sta-option></sta-select>`,
     );
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="trigger"]')!;
     await expect(fpTexts(t.ariaDescribedByElements)).to.equal('');
@@ -1772,9 +1781,10 @@ describe('gs-select field parity: semantics', () => {
   });
 
   it('The hint slot wins over the attribute and describes the control', async () => {
-    const el = await fixture<GsSelect>(
-      html`<gs-select label="Fruit" hint="Plain"
-        ><gs-option>Apple</gs-option><span slot="hint">Rich <a href="#x">hint</a></span></gs-select
+    const el = await fixture<StaSelect>(
+      html`<sta-select label="Fruit" hint="Plain"
+        ><sta-option>Apple</sta-option
+        ><span slot="hint">Rich <a href="#x">hint</a></span></sta-select
       >`,
     );
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="trigger"]')!;
@@ -1782,8 +1792,8 @@ describe('gs-select field parity: semantics', () => {
   });
 
   it('Invalid: false until there is an error, then true; the user-invalid state follows', async () => {
-    const el = await fixture<GsSelect>(
-      html`<gs-select label="Fruit"><gs-option>Apple</gs-option></gs-select>`,
+    const el = await fixture<StaSelect>(
+      html`<sta-select label="Fruit"><sta-option>Apple</sta-option></sta-select>`,
     );
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="trigger"]')!;
     await expect(t.getAttribute('aria-invalid')).to.equal('false');
@@ -1795,8 +1805,8 @@ describe('gs-select field parity: semantics', () => {
   });
 
   it('The error is shown with its icon, and hidden without one', async () => {
-    const el = await fixture<GsSelect>(
-      html`<gs-select label="Fruit"><gs-option>Apple</gs-option></gs-select>`,
+    const el = await fixture<StaSelect>(
+      html`<sta-select label="Fruit"><sta-option>Apple</sta-option></sta-select>`,
     );
     const error = el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!;
     await expect(error.hidden).to.equal(true);
@@ -1812,17 +1822,17 @@ describe('gs-select field parity: semantics', () => {
   });
 
   it('axe: with a hint and an error', async () => {
-    const el = await fixture<GsSelect>(
-      html`<gs-select label="Fruit" hint="Help text" error="Something is wrong"
-        ><gs-option>Apple</gs-option></gs-select
+    const el = await fixture<StaSelect>(
+      html`<sta-select label="Fruit" hint="Help text" error="Something is wrong"
+        ><sta-option>Apple</sta-option></sta-select
       >`,
     );
     await expect(el).to.be.accessible();
   });
 
   it('Read-only: aria-readonly on the role element; none while disabled (decision G)', async () => {
-    const el = await fixture<GsSelect>(
-      html`<gs-select label="Fruit" readonly><gs-option>Apple</gs-option></gs-select>`,
+    const el = await fixture<StaSelect>(
+      html`<sta-select label="Fruit" readonly><sta-option>Apple</sta-option></sta-select>`,
     );
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="trigger"]')!;
     await expect(t.getAttribute('aria-readonly')).to.equal('true');
@@ -1836,9 +1846,9 @@ describe('gs-select field parity: semantics', () => {
   });
 
   it('axe: read-only, with a hint', async () => {
-    const el = await fixture<GsSelect>(
-      html`<gs-select label="Fruit" hint="Set by your plan." readonly
-        ><gs-option>Apple</gs-option></gs-select
+    const el = await fixture<StaSelect>(
+      html`<sta-select label="Fruit" hint="Set by your plan." readonly
+        ><sta-option>Apple</sta-option></sta-select
       >`,
     );
     await expect(el).to.be.accessible();
@@ -1866,16 +1876,16 @@ const fpTabParity = async (make: (readOnly: boolean) => TemplateResult): Promise
   return results;
 };
 
-describe('gs-select field parity: read-only keys and clicks', () => {
+describe('sta-select field parity: read-only keys and clicks', () => {
   const readOnly = () =>
-    fixture<GsSelect>(
-      html`<gs-select label="Fruit" readonly>
-        <gs-option value="apple">Apple</gs-option>
-        <gs-option value="banana" selected>Banana</gs-option>
-        <gs-option value="cherry">Cherry</gs-option>
-      </gs-select>`,
+    fixture<StaSelect>(
+      html`<sta-select label="Fruit" readonly>
+        <sta-option value="apple">Apple</sta-option>
+        <sta-option value="banana" selected>Banana</sta-option>
+        <sta-option value="cherry">Cherry</sta-option>
+      </sta-select>`,
     );
-  const watched = ['gs-before-open', 'gs-open', 'input', 'change'];
+  const watched = ['sta-before-open', 'sta-open', 'input', 'change'];
 
   for (const key of ['Enter', 'Space', 'Alt+ArrowDown', 'ArrowUp', 'ArrowDown', 'Home', 'End']) {
     it(`${key}: nothing; the list stays closed`, async () => {
@@ -1923,15 +1933,15 @@ describe('gs-select field parity: read-only keys and clicks', () => {
   it('Tab, Shift + Tab: a read-only select is a Tab stop exactly as an editable one', async () => {
     const [editable, ro] = await fpTabParity(
       (r) =>
-        html`<gs-select label="Fruit" ?readonly=${r}
-          ><gs-option value="a">A</gs-option></gs-select
+        html`<sta-select label="Fruit" ?readonly=${r}
+          ><sta-option value="a">A</sta-option></sta-select
         >`,
     );
     await expect(ro).to.equal(editable);
   });
 });
 
-describe('gs-select field parity: styling', () => {
+describe('sta-select field parity: styling', () => {
   before(async () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -1941,7 +1951,7 @@ describe('gs-select field parity: styling', () => {
     await loaded;
     const still = document.createElement('style');
     still.textContent =
-      ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+      ':root { --sta-motion-duration-short: 0s; --sta-motion-duration-medium: 0s; }';
     document.head.append(still);
   });
 
@@ -1951,13 +1961,13 @@ describe('gs-select field parity: styling', () => {
   });
 
   const INNER =
-    '<gs-option value="a" selected>Apple</gs-option><gs-option value="b">Banana</gs-option>';
+    '<sta-option value="a" selected>Apple</sta-option><sta-option value="b">Banana</sta-option>';
   /** Renders the control inside a box with the given theme and direction; returns the control. */
   const make = async (attrs: string, theme = 'light', dir = 'ltr', inner = INNER) => {
     const box = await fixture<HTMLElement>(
-      `<div data-gs-theme="${theme}" dir="${dir}" style="background: var(--gs-color-surface)"><gs-select label="Field" ${attrs}>${inner}</gs-select></div>`,
+      `<div data-sta-theme="${theme}" dir="${dir}" style="background: var(--sta-color-surface)"><sta-select label="Field" ${attrs}>${inner}</sta-select></div>`,
     );
-    const el = box.querySelector<GsSelect>('gs-select')!;
+    const el = box.querySelector<StaSelect>('sta-select')!;
     await el.updateComplete;
     return el;
   };
@@ -1985,7 +1995,7 @@ describe('gs-select field parity: styling', () => {
     return (hi + 0.05) / (lo + 0.05);
   };
   const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  const showError = async (el: GsSelect) => {
+  const showError = async (el: StaSelect) => {
     (el as unknown as { checkValidity(): boolean }).checkValidity();
     await el.updateComplete;
   };
@@ -1994,9 +2004,9 @@ describe('gs-select field parity: styling', () => {
     it(`hint: subtle text at 4.5:1 or more on the surface (${theme})`, async () => {
       const el = await make('hint="Help text"', theme);
       const hint = partOf(el, 'hint');
-      await expect(cs(hint).color).to.equal(resolve(el, 'var(--gs-color-text-subtle)'));
+      await expect(cs(hint).color).to.equal(resolve(el, 'var(--sta-color-text-subtle)'));
       await expect(
-        contrast(cs(hint).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+        contrast(cs(hint).color, resolve(el, 'var(--sta-color-surface)')) >= 4.5,
       ).to.equal(true);
     });
   }
@@ -2006,12 +2016,12 @@ describe('gs-select field parity: styling', () => {
     await expect(cs(partOf(el, 'hint')).fontSize).to.equal(cs(el.parentElement!).fontSize);
   });
 
-  it('hint: --gs-select-hint-fg themes it; disabled uses the disabled text color', async () => {
-    const el = await make('hint="Help text" style="--gs-select-hint-fg: rgb(1, 2, 3)"');
+  it('hint: --sta-select-hint-fg themes it; disabled uses the disabled text color', async () => {
+    const el = await make('hint="Help text" style="--sta-select-hint-fg: rgb(1, 2, 3)"');
     await expect(cs(partOf(el, 'hint')).color).to.equal('rgb(1, 2, 3)');
     const off = await make('hint="Help text" disabled');
     await expect(cs(partOf(off, 'hint')).color).to.equal(
-      resolve(off, 'var(--gs-color-disabled-fg)'),
+      resolve(off, 'var(--sta-color-disabled-fg)'),
     );
   });
 
@@ -2020,9 +2030,9 @@ describe('gs-select field parity: styling', () => {
       const el = await make('error="Wrong"', theme);
       const error = partOf(el, 'error');
       await expect(cs(error).display).to.equal('flex');
-      await expect(cs(error).color).to.equal(resolve(el, 'var(--gs-color-danger-icon)'));
+      await expect(cs(error).color).to.equal(resolve(el, 'var(--sta-color-danger-icon)'));
       await expect(
-        contrast(cs(error).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+        contrast(cs(error).color, resolve(el, 'var(--sta-color-surface)')) >= 4.5,
       ).to.equal(true);
       const icon = partOf(el, 'error-icon').querySelector('svg')!;
       await expect(Math.round(icon.getBoundingClientRect().width)).to.equal(16);
@@ -2032,10 +2042,10 @@ describe('gs-select field parity: styling', () => {
     });
   }
 
-  it('error: hidden while there is none; --gs-select-error-fg themes it', async () => {
+  it('error: hidden while there is none; --sta-select-error-fg themes it', async () => {
     const none = await make('');
     await expect(cs(partOf(none, 'error')).display).to.equal('none');
-    const el = await make('error="Wrong" style="--gs-select-error-fg: rgb(1, 2, 3)"');
+    const el = await make('error="Wrong" style="--sta-select-error-fg: rgb(1, 2, 3)"');
     await expect(cs(partOf(el, 'error')).color).to.equal('rgb(1, 2, 3)');
   });
 
@@ -2077,13 +2087,13 @@ describe('gs-select field parity: styling', () => {
         true,
         true,
       ]);
-      await expect(edge).to.equal(resolve(el, 'var(--gs-color-danger-border)'));
-      await expect(contrast(edge, resolve(el, 'var(--gs-color-surface)')) >= 3).to.equal(true);
+      await expect(edge).to.equal(resolve(el, 'var(--sta-color-danger-border)'));
+      await expect(contrast(edge, resolve(el, 'var(--sta-color-surface)')) >= 3).to.equal(true);
     });
   }
 
-  it('user-invalid: --gs-select-border-color-invalid themes the edge; CanvasText in forced colors', async () => {
-    const el = await make('error="Wrong" style="--gs-select-border-color-invalid: rgb(1, 2, 3)"');
+  it('user-invalid: --sta-select-border-color-invalid themes the edge; CanvasText in forced colors', async () => {
+    const el = await make('error="Wrong" style="--sta-select-border-color-invalid: rgb(1, 2, 3)"');
     await showError(el);
     await expect(cs(partOf(el, 'trigger')).borderTopColor).to.equal('rgb(1, 2, 3)');
     await emulateMedia({ forcedColors: 'active' });
@@ -2097,14 +2107,14 @@ describe('gs-select field parity: styling', () => {
       const el = await make('readonly', theme);
       const fill = partOf(el, 'trigger');
       await expect(cs(fill).backgroundColor).to.equal(
-        resolve(el, 'var(--gs-color-surface-raised)'),
+        resolve(el, 'var(--sta-color-surface-raised)'),
       );
       await expect(contrast(cs(fill).borderTopColor, cs(fill).backgroundColor) >= 3).to.equal(true);
     });
   }
 
-  it('read-only: --gs-select-bg-readonly themes it; Canvas in forced colors', async () => {
-    const el = await make('readonly style="--gs-select-bg-readonly: rgb(1, 2, 3)"');
+  it('read-only: --sta-select-bg-readonly themes it; Canvas in forced colors', async () => {
+    const el = await make('readonly style="--sta-select-bg-readonly: rgb(1, 2, 3)"');
     await expect(cs(partOf(el, 'trigger')).backgroundColor).to.equal('rgb(1, 2, 3)');
     await emulateMedia({ forcedColors: 'active' });
     const fc = await make('readonly');
@@ -2145,22 +2155,22 @@ describe('gs-select field parity: styling', () => {
 });
 
 // Field parity (field-parity.spec.md), Stage 7: forms, events, the tooltip, and axe in every state.
-describe('gs-select field parity: forms, events, and every state', () => {
+describe('sta-select field parity: forms, events, and every state', () => {
   const internalsOf = (el: Element): ElementInternals =>
     (el as unknown as { internals: ElementInternals }).internals;
   const inForm = async (
     attrs: string,
-    inner = '<gs-option value="" selected>Choose</gs-option><gs-option value="a">Apple</gs-option>',
+    inner = '<sta-option value="" selected>Choose</sta-option><sta-option value="a">Apple</sta-option>',
     theme = 'light',
   ) => {
     const form = await fixture<HTMLFormElement>(
-      `<form data-gs-theme="${theme}" style="background: var(--gs-color-surface); color: var(--gs-color-text)"><gs-select label="Field" ${attrs}>${inner}</gs-select></form>`,
+      `<form data-sta-theme="${theme}" style="background: var(--sta-color-surface); color: var(--sta-color-text)"><sta-select label="Field" ${attrs}>${inner}</sta-select></form>`,
     );
-    const el = form.querySelector<GsSelect>('gs-select')!;
+    const el = form.querySelector<StaSelect>('sta-select')!;
     await el.updateComplete;
     return { form, el };
   };
-  const errorText = (el: GsSelect) =>
+  const errorText = (el: StaSelect) =>
     el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!.hidden
       ? ''
       : el.shadowRoot!.querySelector('[part="error"]')!.textContent.trim();
@@ -2228,7 +2238,7 @@ describe('gs-select field parity: forms, events, and every state', () => {
   it('read-only: the value is still submitted (decision G)', async () => {
     const { form } = await inForm(
       'name="n" readonly',
-      '<gs-option value="">Choose</gs-option><gs-option value="a" selected>Apple</gs-option>',
+      '<sta-option value="">Choose</sta-option><sta-option value="a" selected>Apple</sta-option>',
     );
     await expect(new FormData(form).get('n')).to.equal('a');
   });
@@ -2250,12 +2260,12 @@ describe('gs-select field parity: forms, events, and every state', () => {
   it('axe: read-only with a value, and read-only while disabled', async () => {
     const { form } = await inForm(
       'readonly hint="Set by admin." ',
-      '<gs-option value="">Choose</gs-option><gs-option value="a" selected>Apple</gs-option>',
+      '<sta-option value="">Choose</sta-option><sta-option value="a" selected>Apple</sta-option>',
     );
     await expect(form).to.be.accessible();
     const both = await inForm(
       'readonly disabled hint="Set by admin." ',
-      '<gs-option value="">Choose</gs-option><gs-option value="a" selected>Apple</gs-option>',
+      '<sta-option value="">Choose</sta-option><sta-option value="a" selected>Apple</sta-option>',
     );
     await expect(both.form).to.be.accessible();
   });
@@ -2275,11 +2285,11 @@ describe('gs-select field parity: forms, events, and every state', () => {
   it('Description with a tooltip: the hint, then the error, then the tooltip', async () => {
     await import('../tooltip/tooltip.js');
     const wrap = await fixture<HTMLElement>(
-      `<div><gs-select id="fp-t" label="Field" hint="Help text" error="Wrong"><gs-option value="">Choose</gs-option><gs-option value="a" selected>Apple</gs-option></gs-select><gs-tooltip for="fp-t">Tip text</gs-tooltip></div>`,
+      `<div><sta-select id="fp-t" label="Field" hint="Help text" error="Wrong"><sta-option value="">Choose</sta-option><sta-option value="a" selected>Apple</sta-option></sta-select><sta-tooltip for="fp-t">Tip text</sta-tooltip></div>`,
     );
-    const el = wrap.querySelector<GsSelect>('gs-select')!;
+    const el = wrap.querySelector<StaSelect>('sta-select')!;
     await el.updateComplete;
-    await wrap.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>('gs-tooltip')!
+    await wrap.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>('sta-tooltip')!
       .updateComplete;
     await expect(
       fpTexts(
@@ -2289,7 +2299,7 @@ describe('gs-select field parity: forms, events, and every state', () => {
   });
 });
 
-describe('gs-select motion (2026-12-14)', () => {
+describe('sta-select motion (2026-12-14)', () => {
   // What is transitioning on the element right now (after a style read starts it).
   const moving = (part: Element): string => {
     void getComputedStyle(part).opacity;
@@ -2318,7 +2328,7 @@ describe('gs-select motion (2026-12-14)', () => {
       await loaded;
     }
     stills = [...document.querySelectorAll('style')].filter((s) =>
-      s.textContent?.includes('--gs-motion-duration-short: 0s'),
+      s.textContent?.includes('--sta-motion-duration-short: 0s'),
     );
     for (const s of stills) s.disabled = true;
   });
@@ -2328,9 +2338,10 @@ describe('gs-select motion (2026-12-14)', () => {
 
   it('fades and scales in as it opens, and out as it closes where the engine can', async () => {
     try {
-      const el = await fixture<GsSelect>(
-        html`<gs-select label="Size"
-          ><gs-option value="s">Small</gs-option><gs-option value="m">Medium</gs-option></gs-select
+      const el = await fixture<StaSelect>(
+        html`<sta-select label="Size"
+          ><sta-option value="s">Small</sta-option
+          ><sta-option value="m">Medium</sta-option></sta-select
         >`,
       );
       const part = el.shadowRoot!.querySelector('[part="listbox"]')!;
@@ -2367,9 +2378,10 @@ describe('gs-select motion (2026-12-14)', () => {
   it('reduced motion: nothing moves', async () => {
     try {
       await emulateMedia({ reducedMotion: 'reduce' });
-      const el = await fixture<GsSelect>(
-        html`<gs-select label="Size"
-          ><gs-option value="s">Small</gs-option><gs-option value="m">Medium</gs-option></gs-select
+      const el = await fixture<StaSelect>(
+        html`<sta-select label="Size"
+          ><sta-option value="s">Small</sta-option
+          ><sta-option value="m">Medium</sta-option></sta-select
         >`,
       );
       const part = el.shadowRoot!.querySelector('[part="listbox"]')!;

@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse, resetMouse } from '@web/test-runner-commands';
-import { GsSpinbutton } from './spinbutton.js';
+import { StaSpinbutton } from './spinbutton.js';
 import '../tooltip/tooltip.js';
 import '../button/button.js';
 
@@ -33,7 +33,7 @@ function focusedPart(): string {
 }
 
 /** Records the host's input and change events as "i<value>" / "c<value>". */
-function record(el: GsSpinbutton): string[] {
+function record(el: StaSpinbutton): string[] {
   const events: string[] = [];
   el.addEventListener('input', () => events.push(`i${String(el.value)}`));
   el.addEventListener('change', (e) => events.push(`c${String(el.value)}${e.composed ? '!' : ''}`));
@@ -41,28 +41,28 @@ function record(el: GsSpinbutton): string[] {
 }
 
 /** Renders markup in a wrapper and waits for every spinbutton in it. */
-async function spin(markup: string): Promise<GsSpinbutton> {
+async function spin(markup: string): Promise<StaSpinbutton> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const els = [...wrapper.querySelectorAll('gs-spinbutton')];
+  const els = [...wrapper.querySelectorAll('sta-spinbutton')];
   await Promise.all(els.map((e) => e.updateComplete));
   return els[0];
 }
 
-const part = (el: GsSpinbutton, name: string) =>
+const part = (el: StaSpinbutton, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
-const inner = (el: GsSpinbutton) => part(el, 'input') as HTMLInputElement;
-const dec = (el: GsSpinbutton) => part(el, 'decrement-button') as HTMLButtonElement;
-const inc = (el: GsSpinbutton) => part(el, 'increment-button') as HTMLButtonElement;
+const inner = (el: StaSpinbutton) => part(el, 'input') as HTMLInputElement;
+const dec = (el: StaSpinbutton) => part(el, 'decrement-button') as HTMLButtonElement;
+const inc = (el: StaSpinbutton) => part(el, 'increment-button') as HTMLButtonElement;
 
 /** What describes the field, as part names or tag names. */
-const describedBy = (el: GsSpinbutton) =>
+const describedBy = (el: StaSpinbutton) =>
   (inner(el).ariaDescribedByElements ?? [])
     .map((e) => e.getAttribute('part') ?? e.localName)
     .join(',');
 
 /** The text of the field's label, through the slot. */
-const labelText = (el: GsSpinbutton) =>
+const labelText = (el: StaSpinbutton) =>
   part(el, 'label')
     .querySelector('slot')!
     .assignedNodes({ flatten: true })
@@ -70,20 +70,20 @@ const labelText = (el: GsSpinbutton) =>
     .join('')
     .trim();
 
-describe('gs-spinbutton', () => {
+describe('sta-spinbutton', () => {
   it('registers, renders, and starts empty without a value', async () => {
-    const el = await fixture<GsSpinbutton>(html`<gs-spinbutton></gs-spinbutton>`);
-    await expect(el instanceof GsSpinbutton).to.equal(true);
-    await expect(customElements.get('gs-spinbutton') === GsSpinbutton).to.equal(true);
+    const el = await fixture<StaSpinbutton>(html`<sta-spinbutton></sta-spinbutton>`);
+    await expect(el instanceof StaSpinbutton).to.equal(true);
+    await expect(customElements.get('sta-spinbutton') === StaSpinbutton).to.equal(true);
     await expect(el.shadowRoot?.querySelector('[part="base"]') !== null).to.equal(true);
     await expect([el.value, el.step, el.min, el.max].join()).to.equal(',1,,');
   });
 });
 
-describe('gs-spinbutton semantics', () => {
+describe('sta-spinbutton semantics', () => {
   it('is a native number field (the spinbutton role) named by the label slot', async () => {
     const el = await spin(
-      `<gs-spinbutton value="2"><span slot="label">Adults</span></gs-spinbutton>`,
+      `<sta-spinbutton value="2"><span slot="label">Adults</span></sta-spinbutton>`,
     );
     const label = part(el, 'label') as HTMLLabelElement;
     await expect(
@@ -92,7 +92,7 @@ describe('gs-spinbutton semantics', () => {
   });
 
   it('the label attribute is the visible label (the slot’s fallback); hide-label hides it', async () => {
-    const el = await spin(`<gs-spinbutton label="Nights"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="Nights"></sta-spinbutton>`);
     const label = part(el, 'label') as HTMLLabelElement;
     await expect(
       [
@@ -109,9 +109,9 @@ describe('gs-spinbutton semantics', () => {
   });
 
   it('min and max become the native limits only when set; step always', async () => {
-    const el = await spin(`<gs-spinbutton label="A" min="1" max="8" step="0.5"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" min="1" max="8" step="0.5"></sta-spinbutton>`);
     await expect([inner(el).min, inner(el).max, inner(el).step].join()).to.equal('1,8,0.5');
-    const none = await spin(`<gs-spinbutton label="B"></gs-spinbutton>`);
+    const none = await spin(`<sta-spinbutton label="B"></sta-spinbutton>`);
     await expect(
       [inner(none).hasAttribute('min'), inner(none).hasAttribute('max'), inner(none).step].join(),
     ).to.equal('false,false,1');
@@ -121,7 +121,7 @@ describe('gs-spinbutton semantics', () => {
   });
 
   it('valueFormatter gives aria-valuetext; none without it or while empty', async () => {
-    const el = await spin(`<gs-spinbutton label="Nights" value="3"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="Nights" value="3"></sta-spinbutton>`);
     await expect(inner(el).hasAttribute('aria-valuetext')).to.equal(false);
     el.valueFormatter = (v) => `${v} nights`;
     await el.updateComplete;
@@ -133,19 +133,19 @@ describe('gs-spinbutton semantics', () => {
 
   it('the hint describes the field; a tooltip description stays after it', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-spinbutton id="t-sp"><span slot="label">Adults</span><span slot="hint">1 to 8</span></gs-spinbutton>
-      <gs-tooltip for="t-sp">Guests 13 and over</gs-tooltip>`;
-    const el = wrapper.querySelector('gs-spinbutton')!;
+    wrapper.innerHTML = `<sta-spinbutton id="t-sp"><span slot="label">Adults</span><span slot="hint">1 to 8</span></sta-spinbutton>
+      <sta-tooltip for="t-sp">Guests 13 and over</sta-tooltip>`;
+    const el = wrapper.querySelector('sta-spinbutton')!;
     await el.updateComplete;
     await new Promise((r) => requestAnimationFrame(r));
     el.requestUpdate();
     await el.updateComplete;
-    await expect(describedBy(el)).to.equal('hint,gs-tooltip');
+    await expect(describedBy(el)).to.equal('hint,sta-tooltip');
   });
 
   it('error: shown, read after the hint, invalid; blocks the form', async () => {
     const el = await spin(
-      `<gs-spinbutton name="n" error="Too many guests"><span slot="label">A</span><span slot="hint">1 to 8</span></gs-spinbutton>`,
+      `<sta-spinbutton name="n" error="Too many guests"><span slot="label">A</span><span slot="hint">1 to 8</span></sta-spinbutton>`,
     );
     await expect(
       [
@@ -159,7 +159,7 @@ describe('gs-spinbutton semantics', () => {
   });
 
   it('not invalid before interaction, even when out of range or required and empty', async () => {
-    const el = await spin(`<gs-spinbutton label="A" min="5" value="2" required></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" min="5" value="2" required></sta-spinbutton>`);
     await expect(
       [
         inner(el).getAttribute('aria-invalid'),
@@ -171,7 +171,7 @@ describe('gs-spinbutton semantics', () => {
 
   it('invalid states come from the native field: required, the limits, the step', async () => {
     const el = await spin(
-      `<gs-spinbutton label="A" min="0" max="10" step="2" required></gs-spinbutton>`,
+      `<sta-spinbutton label="A" min="0" max="10" step="2" required></sta-spinbutton>`,
     );
     const flags = () =>
       [
@@ -191,9 +191,9 @@ describe('gs-spinbutton semantics', () => {
 
   it('a failed validity check (as a submit attempt) shows the browser’s message and marks it invalid', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<form><gs-spinbutton name="n" label="A" max="5" value="9"></gs-spinbutton></form>`;
+    wrapper.innerHTML = `<form><sta-spinbutton name="n" label="A" max="5" value="9"></sta-spinbutton></form>`;
     wrapper.querySelector('form')!.addEventListener('submit', (e) => e.preventDefault());
-    const el = wrapper.querySelector('gs-spinbutton')!;
+    const el = wrapper.querySelector('sta-spinbutton')!;
     await el.updateComplete;
     // checkValidity() fires the same invalid event as a submit attempt, without Firefox's
     // validation bubble, which stays up and takes the next mouse click in later tests.
@@ -209,7 +209,7 @@ describe('gs-spinbutton semantics', () => {
   });
 
   it('two named buttons out of the Tab order, controlling the field, icons hidden', async () => {
-    const el = await spin(`<gs-spinbutton label="A"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A"></sta-spinbutton>`);
     const describe = (b: HTMLButtonElement) =>
       [
         b.type,
@@ -226,7 +226,7 @@ describe('gs-spinbutton semantics', () => {
 
   it('decrement-label and increment-label rename the buttons', async () => {
     const el = await spin(
-      `<gs-spinbutton label="Adults" decrement-label="Remove adult" increment-label="Add adult"></gs-spinbutton>`,
+      `<sta-spinbutton label="Adults" decrement-label="Remove adult" increment-label="Add adult"></sta-spinbutton>`,
     );
     await expect(
       [dec(el).getAttribute('aria-label'), inc(el).getAttribute('aria-label')].join(),
@@ -234,7 +234,7 @@ describe('gs-spinbutton semantics', () => {
   });
 
   it('aria-disabled at a limit and while read-only; native disabled while disabled', async () => {
-    const el = await spin(`<gs-spinbutton label="A" min="1" max="3" value="1"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" min="1" max="3" value="1"></sta-spinbutton>`);
     const state = () =>
       [
         dec(el).getAttribute('aria-disabled'),
@@ -257,13 +257,13 @@ describe('gs-spinbutton semantics', () => {
   });
 
   it('no-buttons hides both buttons', async () => {
-    const el = await spin(`<gs-spinbutton label="A" no-buttons></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" no-buttons></sta-spinbutton>`);
     await expect([dec(el).hidden, inc(el).hidden].join()).to.equal('true,true');
   });
 
   it('a disabled fieldset disables the field and its buttons', async () => {
     const el = await spin(
-      `<fieldset disabled><gs-spinbutton label="A"></gs-spinbutton></fieldset>`,
+      `<fieldset disabled><sta-spinbutton label="A"></sta-spinbutton></fieldset>`,
     );
     await expect([inner(el).disabled, dec(el).disabled, inc(el).disabled].join()).to.equal(
       'true,true,true',
@@ -271,7 +271,7 @@ describe('gs-spinbutton semantics', () => {
   });
 
   it('inputmode: numeric for whole steps, decimal for fractions; the author’s wins', async () => {
-    const el = await spin(`<gs-spinbutton label="A"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A"></sta-spinbutton>`);
     await expect(inner(el).inputMode).to.equal('numeric');
     el.step = 0.1;
     await el.updateComplete;
@@ -286,14 +286,14 @@ describe('gs-spinbutton semantics', () => {
   });
 
   it('a status region for button announcements, empty until then', async () => {
-    const el = await spin(`<gs-spinbutton label="A"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A"></sta-spinbutton>`);
     const status = el.shadowRoot!.querySelector('[role="status"]');
     await expect([status !== null, status?.textContent].join()).to.equal('true,');
   });
 
   it('readonly, required, placeholder, and autocomplete reach the field', async () => {
     const el = await spin(
-      `<gs-spinbutton label="A" readonly required placeholder="0" autocomplete="off"></gs-spinbutton>`,
+      `<sta-spinbutton label="A" readonly required placeholder="0" autocomplete="off"></sta-spinbutton>`,
     );
     await expect(
       [
@@ -307,20 +307,20 @@ describe('gs-spinbutton semantics', () => {
 
   it('no role or aria on the host', async () => {
     const el = await spin(
-      `<gs-spinbutton label="A" min="1" max="3" error="x" disabled></gs-spinbutton>`,
+      `<sta-spinbutton label="A" min="1" max="3" error="x" disabled></sta-spinbutton>`,
     );
     const attrs = el.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-'));
     await expect(attrs.join()).to.equal('');
   });
 });
 
-describe('gs-spinbutton values and forms', () => {
+describe('sta-spinbutton values and forms', () => {
   async function inForm(markup: string) {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<form>${markup}</form>`;
     const form = wrapper.querySelector('form')!;
     form.addEventListener('submit', (e) => e.preventDefault());
-    const el = form.querySelector('gs-spinbutton')!;
+    const el = form.querySelector('sta-spinbutton')!;
     await el.updateComplete;
     return { form, el };
   }
@@ -330,7 +330,7 @@ describe('gs-spinbutton values and forms', () => {
       .join('&');
 
   it('value is a number or null; setting it doesn’t clamp', async () => {
-    const el = await spin(`<gs-spinbutton label="A" max="5" value="3"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" max="5" value="3"></sta-spinbutton>`);
     await expect(el.value).to.equal(3);
     el.value = 9;
     await el.updateComplete;
@@ -341,7 +341,7 @@ describe('gs-spinbutton values and forms', () => {
   });
 
   it('typed text: value follows it; text that isn’t a number reads as null', async () => {
-    const el = await spin(`<gs-spinbutton label="A"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A"></sta-spinbutton>`);
     inner(el).value = '42';
     inner(el).dispatchEvent(new Event('input', { bubbles: true, composed: true }));
     await expect(el.value).to.equal(42);
@@ -352,7 +352,7 @@ describe('gs-spinbutton values and forms', () => {
 
   it('submits the text as a native number field does; nothing when empty', async () => {
     const { form, el } = await inForm(
-      `<gs-spinbutton name="guests" label="Guests" value="2.50" step="0.01"></gs-spinbutton>`,
+      `<sta-spinbutton name="guests" label="Guests" value="2.50" step="0.01"></sta-spinbutton>`,
     );
     await expect(entries(form)).to.equal('guests=2.50');
     el.value = null;
@@ -361,7 +361,7 @@ describe('gs-spinbutton values and forms', () => {
   });
 
   it('submits nothing without a name or while disabled', async () => {
-    const { form, el } = await inForm(`<gs-spinbutton label="A" value="1"></gs-spinbutton>`);
+    const { form, el } = await inForm(`<sta-spinbutton label="A" value="1"></sta-spinbutton>`);
     await expect(entries(form)).to.equal('');
     el.name = 'n';
     el.disabled = true;
@@ -371,7 +371,7 @@ describe('gs-spinbutton values and forms', () => {
 
   it('reset restores the default and clears user-invalid; restore takes the saved text', async () => {
     const { form, el } = await inForm(
-      `<gs-spinbutton name="n" label="A" value="4" max="5"></gs-spinbutton>`,
+      `<sta-spinbutton name="n" label="A" value="4" max="5"></sta-spinbutton>`,
     );
     el.value = 9;
     form.checkValidity(); // as a submit attempt, without Firefox's validation bubble
@@ -385,14 +385,14 @@ describe('gs-spinbutton values and forms', () => {
   });
 
   it('the value attribute is the default; live changes don’t touch it', async () => {
-    const el = await spin(`<gs-spinbutton label="A" value="4"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" value="4"></sta-spinbutton>`);
     el.value = 6;
     await el.updateComplete;
     await expect([el.getAttribute('value'), el.defaultValue, el.value].join()).to.equal('4,4,6');
   });
 
   it('page step: a tenth of the range with both limits, else ten steps, or page-step', async () => {
-    const el = await spin(`<gs-spinbutton label="A" min="0" max="200" step="5"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" min="0" max="200" step="5"></sta-spinbutton>`);
     await expect(el.effectivePageStep).to.equal(20);
     el.max = undefined;
     await expect(el.effectivePageStep).to.equal(50);
@@ -401,27 +401,27 @@ describe('gs-spinbutton values and forms', () => {
   });
 });
 
-describe('gs-spinbutton axe', () => {
+describe('sta-spinbutton axe', () => {
   const variants: Array<[string, string]> = [
     [
       'label slot and hint',
-      `<gs-spinbutton min="1" max="8" value="1"><span slot="label">Adults</span><span slot="hint">1 to 8</span></gs-spinbutton>`,
+      `<sta-spinbutton min="1" max="8" value="1"><span slot="label">Adults</span><span slot="hint">1 to 8</span></sta-spinbutton>`,
     ],
-    ['label attribute', `<gs-spinbutton label="Nights" value="3"></gs-spinbutton>`],
+    ['label attribute', `<sta-spinbutton label="Nights" value="3"></sta-spinbutton>`],
     [
       'at a limit, renamed buttons',
-      `<gs-spinbutton min="0" max="8" value="0" decrement-label="Remove kid" increment-label="Add kid"><span slot="label">Kids</span></gs-spinbutton>`,
+      `<sta-spinbutton min="0" max="8" value="0" decrement-label="Remove kid" increment-label="Add kid"><span slot="label">Kids</span></sta-spinbutton>`,
     ],
     [
       'error',
-      `<gs-spinbutton error="Must be 8 or fewer" value="9" max="8"><span slot="label">Adults</span></gs-spinbutton>`,
+      `<sta-spinbutton error="Must be 8 or fewer" value="9" max="8"><span slot="label">Adults</span></sta-spinbutton>`,
     ],
     [
       'read-only with a unit',
-      `<gs-spinbutton readonly value="2.5" step="0.5"><span slot="label">Weight</span><span slot="end">kg</span></gs-spinbutton>`,
+      `<sta-spinbutton readonly value="2.5" step="0.5"><span slot="label">Weight</span><span slot="end">kg</span></sta-spinbutton>`,
     ],
-    ['disabled', `<gs-spinbutton disabled><span slot="label">Rooms</span></gs-spinbutton>`],
-    ['no buttons', `<gs-spinbutton no-buttons><span slot="label">Year</span></gs-spinbutton>`],
+    ['disabled', `<sta-spinbutton disabled><span slot="label">Rooms</span></sta-spinbutton>`],
+    ['no buttons', `<sta-spinbutton no-buttons><span slot="label">Year</span></sta-spinbutton>`],
   ];
   for (const [name, markup] of variants) {
     it(`passes: ${name}`, async () => {
@@ -432,7 +432,7 @@ describe('gs-spinbutton axe', () => {
 });
 
 /** Focuses the field and presses each key, recording the value after each. */
-async function press(el: GsSpinbutton, keys: string[]) {
+async function press(el: StaSpinbutton, keys: string[]) {
   inner(el).focus();
   const values: string[] = [];
   for (const key of keys) {
@@ -443,14 +443,14 @@ async function press(el: GsSpinbutton, keys: string[]) {
   return values.join(' ');
 }
 
-describe('gs-spinbutton keyboard', () => {
+describe('sta-spinbutton keyboard', () => {
   afterEach(async () => {
     await resetMouse();
   });
 
   it('Up and Down step natively, each firing input then change', async () => {
     const el = await spin(
-      `<gs-spinbutton label="A" min="0" max="10" step="2" value="4"></gs-spinbutton>`,
+      `<sta-spinbutton label="A" min="0" max="10" step="2" value="4"></sta-spinbutton>`,
     );
     const events = record(el);
     await expect(await press(el, ['ArrowUp', 'ArrowUp', 'ArrowDown'])).to.equal('6 8 6');
@@ -458,14 +458,14 @@ describe('gs-spinbutton keyboard', () => {
   });
 
   it('Home and End go to the limits, firing input then change', async () => {
-    const el = await spin(`<gs-spinbutton label="A" min="1" max="8" value="4"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" min="1" max="8" value="4"></sta-spinbutton>`);
     const events = record(el);
     await expect(await press(el, ['End', 'Home'])).to.equal('8 1');
     await expect(events.join(' ')).to.equal('i8 c8 i1 c1');
   });
 
   it('without a limit, Home and End stay text keys (the caret moves; the value doesn’t)', async () => {
-    const el = await spin(`<gs-spinbutton label="A" value="40"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" value="40"></sta-spinbutton>`);
     const events = record(el);
     inner(el).focus();
     const home = new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true });
@@ -476,7 +476,7 @@ describe('gs-spinbutton keyboard', () => {
   });
 
   it('Shift + Home and Shift + End stay text-selection keys', async () => {
-    const el = await spin(`<gs-spinbutton label="A" min="0" max="9" value="5"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" min="0" max="9" value="5"></sta-spinbutton>`);
     inner(el).focus();
     const event = new KeyboardEvent('keydown', {
       key: 'End',
@@ -489,7 +489,9 @@ describe('gs-spinbutton keyboard', () => {
   });
 
   it('Page Up and Page Down move by the page step, within the limits', async () => {
-    const el = await spin(`<gs-spinbutton label="A" min="0" max="100" value="45"></gs-spinbutton>`);
+    const el = await spin(
+      `<sta-spinbutton label="A" min="0" max="100" value="45"></sta-spinbutton>`,
+    );
     await expect(await press(el, ['PageUp', 'PageUp', 'PageDown'])).to.equal('55 65 55');
     el.value = 95;
     await el.updateComplete;
@@ -497,7 +499,7 @@ describe('gs-spinbutton keyboard', () => {
   });
 
   it('Page keys without limits: ten steps; page-step overrides', async () => {
-    const el = await spin(`<gs-spinbutton label="A" step="0.5" value="1"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" step="0.5" value="1"></sta-spinbutton>`);
     await expect(await press(el, ['PageUp'])).to.equal('6');
     el.pageStep = 2;
     await el.updateComplete;
@@ -505,34 +507,36 @@ describe('gs-spinbutton keyboard', () => {
   });
 
   it('a key at a limit changes and fires nothing', async () => {
-    const el = await spin(`<gs-spinbutton label="A" min="0" max="10" value="10"></gs-spinbutton>`);
+    const el = await spin(
+      `<sta-spinbutton label="A" min="0" max="10" value="10"></sta-spinbutton>`,
+    );
     const events = record(el);
     await expect(await press(el, ['End', 'PageUp', 'ArrowUp'])).to.equal('10 10 10');
     await expect(events.length).to.equal(0);
   });
 
-  it('a key that changes nothing after Gesso set the value fires nothing (Firefox fired change)', async () => {
-    const el = await spin(`<gs-spinbutton label="A" min="0" max="10" value="8"></gs-spinbutton>`);
+  it('a key that changes nothing after Staple set the value fires nothing (Firefox fired change)', async () => {
+    const el = await spin(`<sta-spinbutton label="A" min="0" max="10" value="8"></sta-spinbutton>`);
     const events = record(el);
     await expect(await press(el, ['End', 'ArrowUp'])).to.equal('10 10');
     await expect(events.join(' ')).to.equal('i10 c10');
   });
 
   it('an empty field: Page Up goes from 0 into the limits (as native stepUp)', async () => {
-    const el = await spin(`<gs-spinbutton label="A" min="5" max="50"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" min="5" max="50"></sta-spinbutton>`);
     await expect(await press(el, ['PageUp'])).to.equal('5');
   });
 
   it('a maximum off the step: End goes to the last step below it', async () => {
     const el = await spin(
-      `<gs-spinbutton label="A" min="0" max="10" step="3" value="0"></gs-spinbutton>`,
+      `<sta-spinbutton label="A" min="0" max="10" step="3" value="0"></sta-spinbutton>`,
     );
     await expect(await press(el, ['End'])).to.equal('9');
   });
 
   it('decimal steps without floating-point noise', async () => {
     const el = await spin(
-      `<gs-spinbutton label="A" min="0" max="1" step="0.1" value="0.1"></gs-spinbutton>`,
+      `<sta-spinbutton label="A" min="0" max="1" step="0.1" value="0.1"></sta-spinbutton>`,
     );
     el.stepUp(2);
     await expect(el.value).to.equal(0.3);
@@ -540,7 +544,7 @@ describe('gs-spinbutton keyboard', () => {
 
   it('read-only and modifier keys: nothing handled', async () => {
     const el = await spin(
-      `<gs-spinbutton label="A" min="0" max="9" value="5" readonly></gs-spinbutton>`,
+      `<sta-spinbutton label="A" min="0" max="9" value="5" readonly></sta-spinbutton>`,
     );
     await expect(await press(el, ['End', 'PageUp', 'ArrowUp'])).to.equal('5 5 5');
     el.readOnly = false;
@@ -557,7 +561,7 @@ describe('gs-spinbutton keyboard', () => {
   });
 
   it('typing keeps the text; letters are handled as each engine does (dropped, or not a number)', async () => {
-    const el = await spin(`<gs-spinbutton label="A"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A"></sta-spinbutton>`);
     inner(el).focus();
     await sendKeys({ type: '1a2' });
     await el.updateComplete;
@@ -568,8 +572,8 @@ describe('gs-spinbutton keyboard', () => {
 
   it('Tab: one stop, the field; the buttons are skipped', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<input id="before" /><gs-spinbutton label="A"></gs-spinbutton><input id="after" />`;
-    const el = wrapper.querySelector('gs-spinbutton')!;
+    wrapper.innerHTML = `<input id="before" /><sta-spinbutton label="A"></sta-spinbutton><input id="after" />`;
+    const el = wrapper.querySelector('sta-spinbutton')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -580,14 +584,14 @@ describe('gs-spinbutton keyboard', () => {
 
   it('Enter submits the form (implicit submission, from the shared text field)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<form><gs-spinbutton name="n" label="A" value="3"></gs-spinbutton><button>Go</button></form>`;
+    wrapper.innerHTML = `<form><sta-spinbutton name="n" label="A" value="3"></sta-spinbutton><button>Go</button></form>`;
     const form = wrapper.querySelector('form')!;
     let submitted = '';
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       submitted = [...new FormData(form).values()].map(String).join();
     });
-    const el = wrapper.querySelector('gs-spinbutton')!;
+    const el = wrapper.querySelector('sta-spinbutton')!;
     await el.updateComplete;
     inner(el).focus();
     await sendKeys({ press: 'Enter' });
@@ -595,18 +599,18 @@ describe('gs-spinbutton keyboard', () => {
     await expect(submitted).to.equal('3');
   });
 
-  it('Enter clicks a <gs-button type="submit"> default button', async () => {
+  it('Enter clicks a <sta-button type="submit"> default button', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<form><gs-spinbutton name="n" label="A" value="4"></gs-spinbutton><gs-button type="submit">Go</gs-button></form>`;
+    wrapper.innerHTML = `<form><sta-spinbutton name="n" label="A" value="4"></sta-spinbutton><sta-button type="submit">Go</sta-button></form>`;
     const form = wrapper.querySelector('form')!;
     let submitted = '';
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       submitted = [...new FormData(form).values()].map(String).join();
     });
-    const el = wrapper.querySelector('gs-spinbutton')!;
+    const el = wrapper.querySelector('sta-spinbutton')!;
     await el.updateComplete;
-    await (wrapper.querySelector('gs-button') as unknown as { updateComplete: Promise<unknown> })
+    await (wrapper.querySelector('sta-button') as unknown as { updateComplete: Promise<unknown> })
       .updateComplete;
     inner(el).focus();
     await sendKeys({ press: 'Enter' });
@@ -616,14 +620,14 @@ describe('gs-spinbutton keyboard', () => {
 
   it('counts as a field that blocks implicit submission without a submit button', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<form><gs-spinbutton name="a" label="A"></gs-spinbutton><gs-spinbutton name="b" label="B"></gs-spinbutton></form>`;
+    wrapper.innerHTML = `<form><sta-spinbutton name="a" label="A"></sta-spinbutton><sta-spinbutton name="b" label="B"></sta-spinbutton></form>`;
     const form = wrapper.querySelector('form')!;
     let submits = 0;
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       submits++;
     });
-    const el = wrapper.querySelector('gs-spinbutton')!;
+    const el = wrapper.querySelector('sta-spinbutton')!;
     await el.updateComplete;
     inner(el).focus();
     await sendKeys({ press: 'Enter' });
@@ -632,12 +636,12 @@ describe('gs-spinbutton keyboard', () => {
   });
 });
 
-describe('gs-spinbutton buttons and wheel', () => {
+describe('sta-spinbutton buttons and wheel', () => {
   afterEach(async () => {
     await resetMouse();
   });
 
-  async function clickPart(el: GsSpinbutton, name: string) {
+  async function clickPart(el: StaSpinbutton, name: string) {
     el.scrollIntoView({ block: 'center' });
     await frames(1);
     const r = part(el, name).getBoundingClientRect();
@@ -650,7 +654,7 @@ describe('gs-spinbutton buttons and wheel', () => {
   }
 
   it('a mouse press steps, keeps focus in the field, and fires input then change', async () => {
-    const el = await spin(`<gs-spinbutton label="A" min="0" max="5" value="2"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" min="0" max="5" value="2"></sta-spinbutton>`);
     const events = record(el);
     inner(el).focus();
     await clickPart(el, 'increment-button');
@@ -663,8 +667,8 @@ describe('gs-spinbutton buttons and wheel', () => {
 
   it('a mouse press while focus is elsewhere moves focus to the field', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<input id="other" /><gs-spinbutton label="A" value="1"></gs-spinbutton>`;
-    const el = wrapper.querySelector('gs-spinbutton')!;
+    wrapper.innerHTML = `<input id="other" /><sta-spinbutton label="A" value="1"></sta-spinbutton>`;
+    const el = wrapper.querySelector('sta-spinbutton')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#other')!.focus();
     await clickPart(el, 'increment-button');
@@ -672,7 +676,7 @@ describe('gs-spinbutton buttons and wheel', () => {
   });
 
   it('at a limit, or read-only, a press does nothing', async () => {
-    const el = await spin(`<gs-spinbutton label="A" min="0" max="3" value="3"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" min="0" max="3" value="3"></sta-spinbutton>`);
     const events = record(el);
     inc(el).click();
     el.readOnly = true;
@@ -682,23 +686,23 @@ describe('gs-spinbutton buttons and wheel', () => {
   });
 
   it('an empty field: + goes to the minimum, or to one step from 0', async () => {
-    const el = await spin(`<gs-spinbutton label="A" min="5"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" min="5"></sta-spinbutton>`);
     inc(el).click();
     await el.updateComplete;
-    const free = await spin(`<gs-spinbutton label="B"></gs-spinbutton>`);
+    const free = await spin(`<sta-spinbutton label="B"></sta-spinbutton>`);
     dec(free).click();
     await free.updateComplete;
     await expect([el.value, free.value].join()).to.equal('5,-1');
   });
 
   it('step any: the buttons move by 1', async () => {
-    const el = await spin(`<gs-spinbutton label="A" step="any" value="1.25"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" step="any" value="1.25"></sta-spinbutton>`);
     inc(el).click();
     await expect(el.value).to.equal(2.25);
   });
 
   it('a press with focus outside the field is announced in the status region (with its words)', async () => {
-    const el = await spin(`<gs-spinbutton label="Nights" value="2"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="Nights" value="2"></sta-spinbutton>`);
     el.valueFormatter = (v) => `${v} nights`;
     await el.updateComplete;
     const status = el.shadowRoot!.querySelector('[role="status"]')!;
@@ -709,7 +713,7 @@ describe('gs-spinbutton buttons and wheel', () => {
   });
 
   it('a press with focus in the field isn’t announced (the field’s own value is read)', async () => {
-    const el = await spin(`<gs-spinbutton label="A" value="2"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" value="2"></sta-spinbutton>`);
     inner(el).focus();
     inc(el).click();
     await frames();
@@ -717,7 +721,7 @@ describe('gs-spinbutton buttons and wheel', () => {
   });
 
   it('the mouse wheel over the focused field: read-only for that event only, so it doesn’t step', async () => {
-    const el = await spin(`<gs-spinbutton label="A" value="10"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" value="10"></sta-spinbutton>`);
     inner(el).focus();
     inner(el).dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true }));
     const during = inner(el).readOnly;
@@ -726,18 +730,18 @@ describe('gs-spinbutton buttons and wheel', () => {
   });
 
   it('the wheel guard leaves a read-only field read-only, and an unfocused field alone', async () => {
-    const el = await spin(`<gs-spinbutton label="A" value="10" readonly></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" value="10" readonly></sta-spinbutton>`);
     inner(el).focus();
     inner(el).dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true }));
     await new Promise((r) => setTimeout(r, 10));
-    const other = await spin(`<gs-spinbutton label="B" value="1"></gs-spinbutton>`);
+    const other = await spin(`<sta-spinbutton label="B" value="1"></sta-spinbutton>`);
     inner(other).dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true }));
     await expect([inner(el).readOnly, inner(other).readOnly].join()).to.equal('true,false');
   });
 
   it('stepUp and stepDown: within the limits, no events', async () => {
     const el = await spin(
-      `<gs-spinbutton label="A" min="0" max="10" step="2" value="4"></gs-spinbutton>`,
+      `<sta-spinbutton label="A" min="0" max="10" step="2" value="4"></sta-spinbutton>`,
     );
     const events = record(el);
     el.stepUp(2);
@@ -748,9 +752,9 @@ describe('gs-spinbutton buttons and wheel', () => {
   });
 });
 
-describe('gs-spinbutton styling', () => {
+describe('sta-spinbutton styling', () => {
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-gs-theme');
+    document.documentElement.removeAttribute('data-sta-theme');
     await emulateMedia({ forcedColors: 'none' }).catch(() => undefined);
   });
 
@@ -780,20 +784,20 @@ describe('gs-spinbutton styling', () => {
     return computed;
   }
 
-  const hostColor = (el: GsSpinbutton, name: string) =>
+  const hostColor = (el: StaSpinbutton, name: string) =>
     resolve(getComputedStyle(el).getPropertyValue(name).trim());
 
   it('meets contrast in light and dark: edge, number, buttons, label, hint, error', async () => {
     const results: string[] = [];
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-gs-theme', theme);
+      document.documentElement.setAttribute('data-sta-theme', theme);
       const el = await spin(
-        `<gs-spinbutton value="3" min="0" max="9"><span slot="label">Adults</span><span slot="hint">0 to 9</span></gs-spinbutton>`,
+        `<sta-spinbutton value="3" min="0" max="9"><span slot="label">Adults</span><span slot="hint">0 to 9</span></sta-spinbutton>`,
       );
       const bad = await spin(
-        `<gs-spinbutton error="Too many" value="3"><span slot="label">Kids</span></gs-spinbutton>`,
+        `<sta-spinbutton error="Too many" value="3"><span slot="label">Kids</span></sta-spinbutton>`,
       );
-      const page = resolve('var(--gs-color-surface)');
+      const page = resolve('var(--sta-color-surface)');
       const field = getComputedStyle(part(el, 'field')).backgroundColor;
       const check = (name: string, fg: string, bg: string, min: number) =>
         results.push(`${theme} ${name} ${contrast(fg, bg).toFixed(2)}/${min}`);
@@ -805,7 +809,7 @@ describe('gs-spinbutton styling', () => {
       check('hint', getComputedStyle(part(el, 'hint')).color, page, 4.5);
       check('error text', getComputedStyle(part(bad, 'error')).color, page, 4.5);
       check('error edge', getComputedStyle(part(bad, 'field')).borderTopColor, page, 3);
-      check('focus ring', resolve('var(--gs-focus-ring-color)'), page, 3);
+      check('focus ring', resolve('var(--sta-focus-ring-color)'), page, 3);
     }
     const failing = results.filter((r) => {
       const [value, min] = r.split(' ').pop()!.split('/').map(Number);
@@ -816,11 +820,11 @@ describe('gs-spinbutton styling', () => {
 
   it('the field is 10rem wide by default, never wider than its container; the label isn’t limited', async () => {
     const el = await spin(
-      `<gs-spinbutton label="A"><span slot="hint">A long hint that is wider than the field itself</span></gs-spinbutton>`,
+      `<sta-spinbutton label="A"><span slot="hint">A long hint that is wider than the field itself</span></sta-spinbutton>`,
     );
     const field = part(el, 'field').getBoundingClientRect().width;
     const narrow = await spin(
-      `<div style="inline-size: 100px"><gs-spinbutton label="B"></gs-spinbutton></div>`,
+      `<div style="inline-size: 100px"><sta-spinbutton label="B"></sta-spinbutton></div>`,
     );
     await expect(
       [
@@ -831,15 +835,15 @@ describe('gs-spinbutton styling', () => {
     ).to.equal('160,true,100');
   });
 
-  it('--gs-spinbutton-inline-size sets the width', async () => {
+  it('--sta-spinbutton-inline-size sets the width', async () => {
     const el = await spin(
-      `<gs-spinbutton label="A" style="--gs-spinbutton-inline-size: 240px"></gs-spinbutton>`,
+      `<sta-spinbutton label="A" style="--sta-spinbutton-inline-size: 240px"></sta-spinbutton>`,
     );
     await expect(Math.round(part(el, 'field').getBoundingClientRect().width)).to.equal(240);
   });
 
   it('the buttons are 24 × 24 targets; the field at least 24px tall', async () => {
-    const el = await spin(`<gs-spinbutton label="A"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A"></sta-spinbutton>`);
     const sizes = [dec(el), inc(el), part(el, 'field')].map((e) => {
       const r = e.getBoundingClientRect();
       return r.width >= 24 && r.height >= 24;
@@ -848,7 +852,7 @@ describe('gs-spinbutton styling', () => {
   });
 
   it('the field draws the focus ring while the number field has focus', async () => {
-    const el = await spin(`<gs-spinbutton label="A"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A"></sta-spinbutton>`);
     inner(el).focus();
     const cs = getComputedStyle(part(el, 'field'));
     await expect(
@@ -861,32 +865,34 @@ describe('gs-spinbutton styling', () => {
   });
 
   it('unavailable buttons (at a limit) take the disabled color', async () => {
-    const el = await spin(`<gs-spinbutton label="A" min="0" max="5" value="0"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" min="0" max="5" value="0"></sta-spinbutton>`);
     await expect(
       [getComputedStyle(dec(el)).color, getComputedStyle(inc(el)).color].join('|'),
-    ).to.equal([resolve('var(--gs-color-disabled-fg)'), resolve('var(--gs-color-text)')].join('|'));
+    ).to.equal(
+      [resolve('var(--sta-color-disabled-fg)'), resolve('var(--sta-color-text)')].join('|'),
+    );
   });
 
   it('right-to-left: − at the right (the inline start), + at the left', async () => {
-    const el = await spin(`<div dir="rtl"><gs-spinbutton label="A"></gs-spinbutton></div>`);
+    const el = await spin(`<div dir="rtl"><sta-spinbutton label="A"></sta-spinbutton></div>`);
     await expect(
       dec(el).getBoundingClientRect().left > inc(el).getBoundingClientRect().left,
     ).to.equal(true);
   });
 
   it('buttons have 6px corners, and follow the field once a theme sets its radius', async () => {
-    const el = await spin(`<gs-spinbutton label="A"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A"></sta-spinbutton>`);
     await expect(getComputedStyle(dec(el)).borderTopLeftRadius).to.equal('6px');
     await expect(getComputedStyle(part(el, 'field')).borderTopLeftRadius).to.equal('6px');
-    el.style.setProperty('--gs-input-radius', '2px');
+    el.style.setProperty('--sta-input-radius', '2px');
     await expect(getComputedStyle(dec(el)).borderTopLeftRadius).to.equal('2px');
-    el.style.setProperty('--gs-spinbutton-radius', '20px');
+    el.style.setProperty('--sta-spinbutton-radius', '20px');
     await expect(getComputedStyle(inc(el)).borderTopLeftRadius).to.equal('20px');
   });
 
   it('takes its colors from its tokens, then from Input’s (decision L)', async () => {
     const el = await spin(
-      `<gs-spinbutton label="A" style="--gs-input-border-color: rgb(1, 2, 3); --gs-input-bg: rgb(4, 5, 6); --gs-spinbutton-bg: rgb(7, 8, 9)"></gs-spinbutton>`,
+      `<sta-spinbutton label="A" style="--sta-input-border-color: rgb(1, 2, 3); --sta-input-bg: rgb(4, 5, 6); --sta-spinbutton-bg: rgb(7, 8, 9)"></sta-spinbutton>`,
     );
     const field = getComputedStyle(part(el, 'field'));
     await expect([field.borderTopColor, field.backgroundColor].join('|')).to.equal(
@@ -897,10 +903,10 @@ describe('gs-spinbutton styling', () => {
   it('a theme for Input leaves Input itself working (shared field styles)', async () => {
     await import('../input/input.js');
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div style="--gs-input-border-color: rgb(1, 2, 3)"></div>`,
+      html`<div style="--sta-input-border-color: rgb(1, 2, 3)"></div>`,
     );
-    wrapper.innerHTML = `<gs-input label="A"></gs-input>`;
-    const input = wrapper.querySelector('gs-input')!;
+    wrapper.innerHTML = `<sta-input label="A"></sta-input>`;
+    const input = wrapper.querySelector('sta-input')!;
     await input.updateComplete;
     const field = input.shadowRoot!.querySelector<HTMLElement>('[part="field"]')!;
     await expect(getComputedStyle(field).borderTopColor).to.equal('rgb(1, 2, 3)');
@@ -912,7 +918,7 @@ describe('gs-spinbutton styling', () => {
       () => false,
     );
     if (!supported || !matchMedia('(forced-colors: active)').matches) return;
-    const el = await spin(`<gs-spinbutton label="A" min="0" value="0"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" min="0" value="0"></sta-spinbutton>`);
     await expect(
       [
         hostColor(el, '--_border-color'),
@@ -923,26 +929,26 @@ describe('gs-spinbutton styling', () => {
   });
 
   it('passes axe in the dark theme', async () => {
-    document.documentElement.setAttribute('data-gs-theme', 'dark');
+    document.documentElement.setAttribute('data-sta-theme', 'dark');
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div style="background: var(--gs-color-surface); padding: 1rem"></div>`,
+      html`<div style="background: var(--sta-color-surface); padding: 1rem"></div>`,
     );
-    wrapper.innerHTML = `<gs-spinbutton min="0" max="9" value="0"><span slot="label">Kids</span><span slot="hint">0 to 9</span></gs-spinbutton>
-      <gs-spinbutton error="Too many" value="12" max="9"><span slot="label">Adults</span></gs-spinbutton>
-      <gs-spinbutton disabled><span slot="label">Rooms</span></gs-spinbutton>`;
-    await Promise.all([...wrapper.querySelectorAll('gs-spinbutton')].map((e) => e.updateComplete));
+    wrapper.innerHTML = `<sta-spinbutton min="0" max="9" value="0"><span slot="label">Kids</span><span slot="hint">0 to 9</span></sta-spinbutton>
+      <sta-spinbutton error="Too many" value="12" max="9"><span slot="label">Adults</span></sta-spinbutton>
+      <sta-spinbutton disabled><span slot="label">Rooms</span></sta-spinbutton>`;
+    await Promise.all([...wrapper.querySelectorAll('sta-spinbutton')].map((e) => e.updateComplete));
     await expect(wrapper).to.be.accessible();
   });
 });
 
-describe('gs-spinbutton API (Stage 7)', () => {
+describe('sta-spinbutton API (Stage 7)', () => {
   afterEach(async () => {
     await resetMouse();
   });
 
   it('number attributes: bad values read as none; a bad step as 1; any', async () => {
     const el = await spin(
-      `<gs-spinbutton label="A" min="x" max="" step="-2" value="nope" page-step="z"></gs-spinbutton>`,
+      `<sta-spinbutton label="A" min="x" max="" step="-2" value="nope" page-step="z"></sta-spinbutton>`,
     );
     await expect([el.min, el.max, el.step, el.defaultValue, el.value, el.pageStep].join()).to.equal(
       ',,1,,,',
@@ -953,7 +959,7 @@ describe('gs-spinbutton API (Stage 7)', () => {
   });
 
   it('until the user or code sets it, the value follows the default', async () => {
-    const el = await spin(`<gs-spinbutton label="A"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A"></sta-spinbutton>`);
     el.defaultValue = 7;
     await el.updateComplete;
     await expect([el.value, inner(el).value, el.getAttribute('value')].join()).to.equal('7,7,7');
@@ -964,8 +970,8 @@ describe('gs-spinbutton API (Stage 7)', () => {
 
   it('typing then leaving the field: input as typed, change on commit (native shapes)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-spinbutton label="A"></gs-spinbutton><input id="next" />`;
-    const el = wrapper.querySelector('gs-spinbutton')!;
+    wrapper.innerHTML = `<sta-spinbutton label="A"></sta-spinbutton><input id="next" />`;
+    const el = wrapper.querySelector('sta-spinbutton')!;
     await el.updateComplete;
     const seen: string[] = [];
     wrapper.addEventListener('input', (e) => {
@@ -983,8 +989,8 @@ describe('gs-spinbutton API (Stage 7)', () => {
 
   it('typed text out of range: kept, and invalid once committed (user-invalid)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-spinbutton label="A" max="8"></gs-spinbutton><input id="next" />`;
-    const el = wrapper.querySelector('gs-spinbutton')!;
+    wrapper.innerHTML = `<sta-spinbutton label="A" max="8"></sta-spinbutton><input id="next" />`;
+    const el = wrapper.querySelector('sta-spinbutton')!;
     await el.updateComplete;
     inner(el).focus();
     await sendKeys({ type: '12' });
@@ -998,7 +1004,7 @@ describe('gs-spinbutton API (Stage 7)', () => {
   });
 
   it('changes made in code fire no events', async () => {
-    const el = await spin(`<gs-spinbutton label="A" min="0" max="9"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" min="0" max="9"></sta-spinbutton>`);
     const events = record(el);
     el.value = 3;
     el.stepUp();
@@ -1010,7 +1016,7 @@ describe('gs-spinbutton API (Stage 7)', () => {
   });
 
   it('setCustomValidity: blocks the form; an error attribute wins, and the author’s message comes back', async () => {
-    const el = await spin(`<gs-spinbutton label="A" name="n"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" name="n"></sta-spinbutton>`);
     el.setCustomValidity('Pick an even number');
     await expect([el.checkValidity(), el.validationMessage].join()).to.equal(
       'false,Pick an even number',
@@ -1027,8 +1033,8 @@ describe('gs-spinbutton API (Stage 7)', () => {
 
   it('form, labels; an external <label for> focuses the field', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<form id="f"><label for="sp">Guests</label><gs-spinbutton id="sp"></gs-spinbutton></form>`;
-    const el = wrapper.querySelector('gs-spinbutton')!;
+    wrapper.innerHTML = `<form id="f"><label for="sp">Guests</label><sta-spinbutton id="sp"></sta-spinbutton></form>`;
+    const el = wrapper.querySelector('sta-spinbutton')!;
     await el.updateComplete;
     wrapper.querySelector('label')!.click();
     await expect([el.form?.id, el.labels.length, focusedPart()].join()).to.equal('f,1,input');
@@ -1036,8 +1042,8 @@ describe('gs-spinbutton API (Stage 7)', () => {
 
   it('read-only: focusable, submitted, not editable by keys or buttons', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<form><gs-spinbutton name="n" label="A" value="3" readonly></gs-spinbutton></form>`;
-    const el = wrapper.querySelector('gs-spinbutton')!;
+    wrapper.innerHTML = `<form><sta-spinbutton name="n" label="A" value="3" readonly></sta-spinbutton></form>`;
+    const el = wrapper.querySelector('sta-spinbutton')!;
     await el.updateComplete;
     inner(el).focus();
     await sendKeys({ press: 'ArrowUp' });
@@ -1048,14 +1054,14 @@ describe('gs-spinbutton API (Stage 7)', () => {
   });
 
   it('restore with text that isn’t a number: value null, the text kept', async () => {
-    const el = await spin(`<gs-spinbutton label="A" value="1"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" value="1"></sta-spinbutton>`);
     el.formStateRestoreCallback('abc');
     await el.updateComplete;
     await expect(el.value).to.equal(null);
   });
 
   it('select() selects the field’s text', async () => {
-    const el = await spin(`<gs-spinbutton label="A" value="1234"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" value="1234"></sta-spinbutton>`);
     let selected = 0;
     // A number field has no selection range to read back, so check the call reaches it.
     inner(el).select = () => {
@@ -1066,7 +1072,7 @@ describe('gs-spinbutton API (Stage 7)', () => {
   });
 
   it('the − button is drawn first and + last, though the input comes first in the DOM', async () => {
-    const el = await spin(`<gs-spinbutton label="A"><span slot="start">$</span></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A"><span slot="start">$</span></sta-spinbutton>`);
     const x = (e: Element) => Math.round(e.getBoundingClientRect().left);
     const order = [dec(el), part(el, 'start'), inner(el), inc(el)].map(x);
     const domOrder = [...part(el, 'field').children].map((c) => c.getAttribute('part')).join();
@@ -1076,7 +1082,7 @@ describe('gs-spinbutton API (Stage 7)', () => {
   });
 
   it('focus() goes to the field; disabled takes it out of the Tab order', async () => {
-    const el = await spin(`<gs-spinbutton label="A"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A"></sta-spinbutton>`);
     el.focus();
     const focused = focusedPart();
     el.disabled = true;
@@ -1085,19 +1091,19 @@ describe('gs-spinbutton API (Stage 7)', () => {
   });
 });
 
-describe('gs-spinbutton axe (Stage 7 variants)', () => {
+describe('sta-spinbutton axe (Stage 7 variants)', () => {
   const variants: Array<[string, string]> = [
     [
       'placeholder, no value',
-      `<gs-spinbutton placeholder="0" min="0"><span slot="label">Rooms</span></gs-spinbutton>`,
+      `<sta-spinbutton placeholder="0" min="0"><span slot="label">Rooms</span></sta-spinbutton>`,
     ],
     [
       'right-to-left',
-      `<div dir="rtl" lang="ar"><gs-spinbutton label="الضيوف" value="2"></gs-spinbutton></div>`,
+      `<div dir="rtl" lang="ar"><sta-spinbutton label="الضيوف" value="2"></sta-spinbutton></div>`,
     ],
     [
       'a value formatter, a unit',
-      `<gs-spinbutton value="3" min="1"><span slot="label">Stay</span><span slot="end">nights</span></gs-spinbutton>`,
+      `<sta-spinbutton value="3" min="1"><span slot="label">Stay</span><span slot="end">nights</span></sta-spinbutton>`,
     ],
   ];
   for (const [name, markup] of variants) {
@@ -1113,8 +1119,8 @@ describe('gs-spinbutton axe (Stage 7 variants)', () => {
 
   it('passes when invalid after a validity check', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<form><gs-spinbutton name="n" required><span slot="label">Adults</span><span slot="hint">1 to 8</span></gs-spinbutton></form>`;
-    const el = wrapper.querySelector('gs-spinbutton')!;
+    wrapper.innerHTML = `<form><sta-spinbutton name="n" required><span slot="label">Adults</span><span slot="hint">1 to 8</span></sta-spinbutton></form>`;
+    const el = wrapper.querySelector('sta-spinbutton')!;
     await el.updateComplete;
     wrapper.querySelector('form')!.checkValidity();
     await el.updateComplete;
@@ -1122,9 +1128,9 @@ describe('gs-spinbutton axe (Stage 7 variants)', () => {
   });
 });
 
-describe('gs-spinbutton hint attribute', () => {
+describe('sta-spinbutton hint attribute', () => {
   it('the hint attribute is the visible hint (the slot’s fallback) and describes the control', async () => {
-    const el = await spin(`<gs-spinbutton label="A" hint="Use whole numbers"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A" hint="Use whole numbers"></sta-spinbutton>`);
     await expect(
       [part(el, 'hint').hidden, part(el, 'hint').textContent?.trim(), describedBy(el)].join('|'),
     ).to.equal('false|Use whole numbers|hint');
@@ -1132,7 +1138,7 @@ describe('gs-spinbutton hint attribute', () => {
 
   it('the hint slot wins over the attribute; with neither, there is no hint', async () => {
     const el = await spin(
-      `<gs-spinbutton label="A" hint="Ignored"><span slot="hint">From the slot</span></gs-spinbutton>`,
+      `<sta-spinbutton label="A" hint="Ignored"><span slot="hint">From the slot</span></sta-spinbutton>`,
     );
     const slot = part(el, 'hint').querySelector('slot')!;
     await expect(
@@ -1141,12 +1147,12 @@ describe('gs-spinbutton hint attribute', () => {
         .map((n) => n.textContent)
         .join(),
     ).to.equal('From the slot');
-    const bare = await spin(`<gs-spinbutton label="B"></gs-spinbutton>`);
+    const bare = await spin(`<sta-spinbutton label="B"></sta-spinbutton>`);
     await expect([part(bare, 'hint').hidden, describedBy(bare)].join('|')).to.equal('true|');
   });
 
   it('setting hint later adds the hint and its description; clearing it removes both', async () => {
-    const el = await spin(`<gs-spinbutton label="A"></gs-spinbutton>`);
+    const el = await spin(`<sta-spinbutton label="A"></sta-spinbutton>`);
     el.hint = 'Later';
     await el.updateComplete;
     const added = [part(el, 'hint').hidden, describedBy(el)].join('|');

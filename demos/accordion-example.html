@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1rem;
@@ -55,163 +55,163 @@
       </p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <gs-accordion class="gs-max-width--lg">
-          <gs-accordion-item>
+        <sta-accordion class="sta-max-width--lg">
+          <sta-accordion-item>
             <span slot="summary">Shipping</span>
             <p>Orders ship in 2–3 working days. Tracking arrives by email.</p>
-          </gs-accordion-item>
-          <gs-accordion-item>
+          </sta-accordion-item>
+          <sta-accordion-item>
             <span slot="summary">Returns</span>
             <p>Free returns within 30 days. <a href="#returns">Read the policy</a>.</p>
-          </gs-accordion-item>
-          <gs-accordion-item>
+          </sta-accordion-item>
+          <sta-accordion-item>
             <span slot="summary">Warranty</span>
             <p>Two years on every product.</p>
-          </gs-accordion-item>
-        </gs-accordion>
+          </sta-accordion-item>
+        </sta-accordion>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: open</h2>
-        <gs-accordion class="gs-max-width--lg">
-          <gs-accordion-item open>
+        <sta-accordion class="sta-max-width--lg">
+          <sta-accordion-item open>
             <span slot="summary">What's new</span>
             <p>A dark theme, and copy buttons on every code sample.</p>
-          </gs-accordion-item>
-          <gs-accordion-item>
+          </sta-accordion-item>
+          <sta-accordion-item>
             <span slot="summary">Known issues</span>
             <p>None this week.</p>
-          </gs-accordion-item>
-        </gs-accordion>
+          </sta-accordion-item>
+        </sta-accordion>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: exclusive</h2>
-        <gs-accordion class="gs-max-width--lg" exclusive>
-          <gs-accordion-item open>
+        <sta-accordion class="sta-max-width--lg" exclusive>
+          <sta-accordion-item open>
             <span slot="summary">Pay by card</span>
             <p>Visa, Mastercard, and American Express.</p>
-          </gs-accordion-item>
-          <gs-accordion-item>
+          </sta-accordion-item>
+          <sta-accordion-item>
             <span slot="summary">Pay by bank transfer</span>
             <p>We email the details after you order.</p>
-          </gs-accordion-item>
-          <gs-accordion-item>
+          </sta-accordion-item>
+          <sta-accordion-item>
             <span slot="summary">Pay on delivery</span>
             <p>Cash or card, to the courier.</p>
-          </gs-accordion-item>
-        </gs-accordion>
+          </sta-accordion-item>
+        </sta-accordion>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: heading-level</h2>
-        <section class="gs-max-width--lg" aria-labelledby="faq-title">
+        <section class="sta-max-width--lg" aria-labelledby="faq-title">
           <h2 id="faq-title">Frequently asked questions</h2>
-          <gs-accordion heading-level="3">
-            <gs-accordion-item>
+          <sta-accordion heading-level="3">
+            <sta-accordion-item>
               <span slot="summary">Can I change my order?</span>
               <p>Yes, until it ships.</p>
-            </gs-accordion-item>
-            <gs-accordion-item>
+            </sta-accordion-item>
+            <sta-accordion-item>
               <span slot="summary">Do you ship abroad?</span>
               <p>To most of Europe.</p>
-            </gs-accordion-item>
-          </gs-accordion>
+            </sta-accordion-item>
+          </sta-accordion>
         </section>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: regions</h2>
-        <gs-accordion class="gs-max-width--lg" regions heading-level="3">
-          <gs-accordion-item open>
+        <sta-accordion class="sta-max-width--lg" regions heading-level="3">
+          <sta-accordion-item open>
             <span slot="summary">Billing address</span>
             <h4 style="margin-block: 0 0.5rem">Street</h4>
             <p>12 Harbour Road</p>
-          </gs-accordion-item>
-          <gs-accordion-item>
+          </sta-accordion-item>
+          <sta-accordion-item>
             <span slot="summary">Delivery address</span>
             <p>Same as billing.</p>
-          </gs-accordion-item>
-        </gs-accordion>
+          </sta-accordion-item>
+        </sta-accordion>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: form</h2>
-        <form class="gs-max-width--lg" onsubmit="event.preventDefault()">
-          <gs-accordion>
-            <gs-accordion-item open>
+        <form class="sta-max-width--lg" onsubmit="event.preventDefault()">
+          <sta-accordion>
+            <sta-accordion-item open>
               <span slot="summary">Personal information</span>
               <p>
-                <gs-input name="name" autocomplete="name" label="Name"></gs-input>
+                <sta-input name="name" autocomplete="name" label="Name"></sta-input>
               </p>
               <p>
-                <gs-input name="email" type="email" autocomplete="email" label="Email"></gs-input>
+                <sta-input name="email" type="email" autocomplete="email" label="Email"></sta-input>
               </p>
-            </gs-accordion-item>
-            <gs-accordion-item>
+            </sta-accordion-item>
+            <sta-accordion-item>
               <span slot="summary">Shipping address</span>
               <p>
-                <gs-input name="street" autocomplete="street-address" label="Street"></gs-input>
+                <sta-input name="street" autocomplete="street-address" label="Street"></sta-input>
               </p>
               <p>
-                <gs-input name="city" autocomplete="address-level2" label="City"></gs-input>
+                <sta-input name="city" autocomplete="address-level2" label="City"></sta-input>
               </p>
-            </gs-accordion-item>
-          </gs-accordion>
-          <p><gs-button type="submit">Continue</gs-button></p>
+            </sta-accordion-item>
+          </sta-accordion>
+          <p><sta-button type="submit">Continue</sta-button></p>
         </form>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: nested</h2>
-        <gs-accordion class="gs-max-width--lg">
-          <gs-accordion-item open>
+        <sta-accordion class="sta-max-width--lg">
+          <sta-accordion-item open>
             <span slot="summary">Account</span>
-            <gs-accordion heading-level="4">
-              <gs-accordion-item>
+            <sta-accordion heading-level="4">
+              <sta-accordion-item>
                 <span slot="summary">Password</span>
                 <p>Last changed in March.</p>
-              </gs-accordion-item>
-              <gs-accordion-item>
+              </sta-accordion-item>
+              <sta-accordion-item>
                 <span slot="summary">Two-step sign-in</span>
                 <p>On, with an authenticator app.</p>
-              </gs-accordion-item>
-            </gs-accordion>
-          </gs-accordion-item>
-          <gs-accordion-item>
+              </sta-accordion-item>
+            </sta-accordion>
+          </sta-accordion-item>
+          <sta-accordion-item>
             <span slot="summary">Notifications</span>
             <p>Email only.</p>
-          </gs-accordion-item>
-        </gs-accordion>
+          </sta-accordion-item>
+        </sta-accordion>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <gs-accordion class="gs-max-width--lg">
-            <gs-accordion-item open>
+          <sta-accordion class="sta-max-width--lg">
+            <sta-accordion-item open>
               <span slot="summary">الشحن</span>
               <p>يُشحن الطلب خلال يومين إلى ثلاثة أيام عمل.</p>
-            </gs-accordion-item>
-            <gs-accordion-item>
+            </sta-accordion-item>
+            <sta-accordion-item>
               <span slot="summary">الإرجاع</span>
               <p>إرجاع مجاني خلال ثلاثين يوماً.</p>
-            </gs-accordion-item>
-          </gs-accordion>
+            </sta-accordion-item>
+          </sta-accordion>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .faq-accordion {
-            --gs-accordion-radius: 0.75rem;
-            --gs-accordion-bg: var(--gs-color-surface-raised);
-            --gs-disclosure-padding-block: 1rem;
+            --sta-accordion-radius: 0.75rem;
+            --sta-accordion-bg: var(--sta-color-surface-raised);
+            --sta-disclosure-padding-block: 1rem;
           }
         </style>
-        <gs-accordion class="faq-accordion gs-max-width--lg">
-          <gs-accordion-item>
+        <sta-accordion class="faq-accordion sta-max-width--lg">
+          <sta-accordion-item>
             <span slot="summary">Roomier headers</span>
             <p>Rounder corners, a raised background, and taller headers.</p>
-          </gs-accordion-item>
-          <gs-accordion-item>
+          </sta-accordion-item>
+          <sta-accordion-item>
             <span slot="summary">Same structure</span>
             <p>Headings and buttons are unchanged.</p>
-          </gs-accordion-item>
-        </gs-accordion>
+          </sta-accordion-item>
+        </sta-accordion>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-parts</h2>
@@ -220,20 +220,20 @@
             border-inline: none;
             border-radius: 0;
           }
-          .quiet-accordion gs-accordion-item::part(summary) {
+          .quiet-accordion sta-accordion-item::part(summary) {
             font-weight: 500;
           }
         </style>
-        <gs-accordion class="quiet-accordion gs-max-width--lg">
-          <gs-accordion-item>
+        <sta-accordion class="quiet-accordion sta-max-width--lg">
+          <sta-accordion-item>
             <span slot="summary">No side edges</span>
             <p>Only the dividers and the top and bottom edges remain.</p>
-          </gs-accordion-item>
-          <gs-accordion-item>
+          </sta-accordion-item>
+          <sta-accordion-item>
             <span slot="summary">Lighter titles</span>
             <p>A medium weight for the summaries.</p>
-          </gs-accordion-item>
-        </gs-accordion>
+          </sta-accordion-item>
+        </sta-accordion>
       </div>
     </main>
   </body>

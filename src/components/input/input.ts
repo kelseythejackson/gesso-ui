@@ -11,18 +11,18 @@ import { optionalString, TextFieldMixin } from '../../internal/text-field.js';
 import { caretAtEdge, toolbarItem, type ToolbarItemHandle } from '../../internal/toolbar-item.js';
 import { styles } from './input.styles.js';
 import { FIELD_VARIANTS, variantConverter } from '../../internal/variant.js';
-import type { GsFieldVariant } from '../../internal/variant.js';
+import type { StaFieldVariant } from '../../internal/variant.js';
 
-export type { GsFieldVariant } from '../../internal/variant.js';
+export type { StaFieldVariant } from '../../internal/variant.js';
 
-/** The text types `gs-input` supports (spec, Scope). */
-export type GsInputType = 'text' | 'email' | 'url' | 'tel' | 'password' | 'search';
+/** The text types `sta-input` supports (spec, Scope). */
+export type StaInputType = 'text' | 'email' | 'url' | 'tel' | 'password' | 'search';
 
-const TYPES: readonly GsInputType[] = ['text', 'email', 'url', 'tel', 'password', 'search'];
+const TYPES: readonly StaInputType[] = ['text', 'email', 'url', 'tel', 'password', 'search'];
 
 /** Unknown types read back as `text`, as on a native input. */
-function toType(value: unknown): GsInputType {
-  const type = (typeof value === 'string' ? value.toLowerCase() : '') as GsInputType;
+function toType(value: unknown): StaInputType {
+  const type = (typeof value === 'string' ? value.toLowerCase() : '') as StaInputType;
   return TYPES.includes(type) ? type : 'text';
 }
 
@@ -93,34 +93,34 @@ const eyeIcon = svg`<svg viewBox="0 0 16 16" width="16" height="16" fill="none" 
  * @csspart error - The error message with its icon; shown only while there is an error.
  * @csspart error-icon - The error's icon, so the error is not shown by color alone.
  *
- * @cssprop --gs-input-bg - Field background. Falls back to `--gs-color-surface`.
- * @cssprop --gs-input-fg - Typed text and label. Falls back to `--gs-color-text`.
- * @cssprop --gs-input-placeholder-fg - Placeholder text. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-input-border-color - Field edge (3:1 against the page). Falls back to `--gs-color-border`.
- * @cssprop --gs-input-border-color-hover - Field edge on hover. Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-input-border-color-invalid - Field edge while an error is shown. Falls back to `--gs-color-danger-border`.
- * @cssprop --gs-input-border-width - Field edge width. Falls back to `--gs-border-width`.
- * @cssprop --gs-input-radius - Field and button corners. Without it, the field falls back to `--gs-radius-control` and its buttons to `--gs-radius-button`.
- * @cssprop --gs-input-padding-inline - Field inline padding. Falls back to `--gs-space-3`.
- * @cssprop --gs-input-padding-block - Field block padding. Falls back to `--gs-space-1` (`--gs-size-control-min` sets the height).
- * @cssprop --gs-input-gap - Space between label, field, hint, and error, and between the field's contents. Falls back to `--gs-space-2`.
- * @cssprop --gs-input-min-size - Minimum field height and button size. The field falls back to `--gs-size-control-min` (40px), its buttons to `--gs-target-size-min` (24 × 24).
- * @cssprop --gs-input-font-size - Typed text; never below 16px. Falls back to `--gs-font-size-md`.
- * @cssprop --gs-input-icon-size - Clear, show-password, and error icons. Falls back to `--gs-control-size`.
- * @cssprop --gs-input-hint-fg - Hint text and adornments. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-input-error-fg - Error text and icon. Falls back to `--gs-color-danger-icon`.
- * @cssprop --gs-input-bg-disabled - Disabled field background. Falls back to `--gs-color-disabled-bg`.
- * @cssprop --gs-input-fg-disabled - Disabled text and edge. Falls back to `--gs-color-disabled-fg`.
- * @cssprop --gs-input-bg-readonly - Read-only field background. Falls back to `--gs-color-surface-raised`.
- * @cssprop --gs-input-button-bg-hover - Clear and show-password buttons on hover. Falls back to `--gs-color-surface-hover`.
- * @cssprop --gs-input-filled-bg - `variant="filled"`: field background. Falls back to `--gs-color-surface-raised`.
- * @cssprop --gs-input-underline-width - `variant="filled"` and `"underlined"`: width of the bottom edge, which carries the 3:1 boundary. Falls back to `--gs-border-width-strong`.
- * @cssprop --gs-input-focus-ring-color - Focus ring color. Falls back to `--gs-focus-ring-color`.
- * @cssprop --gs-input-focus-ring-width - Focus ring width. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-input-focus-ring-offset - Focus ring offset. Falls back to `--gs-focus-ring-offset`.
+ * @cssprop --sta-input-bg - Field background. Falls back to `--sta-color-surface`.
+ * @cssprop --sta-input-fg - Typed text and label. Falls back to `--sta-color-text`.
+ * @cssprop --sta-input-placeholder-fg - Placeholder text. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-input-border-color - Field edge (3:1 against the page). Falls back to `--sta-color-border`.
+ * @cssprop --sta-input-border-color-hover - Field edge on hover. Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-input-border-color-invalid - Field edge while an error is shown. Falls back to `--sta-color-danger-border`.
+ * @cssprop --sta-input-border-width - Field edge width. Falls back to `--sta-border-width`.
+ * @cssprop --sta-input-radius - Field and button corners. Without it, the field falls back to `--sta-radius-control` and its buttons to `--sta-radius-button`.
+ * @cssprop --sta-input-padding-inline - Field inline padding. Falls back to `--sta-space-3`.
+ * @cssprop --sta-input-padding-block - Field block padding. Falls back to `--sta-space-1` (`--sta-size-control-min` sets the height).
+ * @cssprop --sta-input-gap - Space between label, field, hint, and error, and between the field's contents. Falls back to `--sta-space-2`.
+ * @cssprop --sta-input-min-size - Minimum field height and button size. The field falls back to `--sta-size-control-min` (40px), its buttons to `--sta-target-size-min` (24 × 24).
+ * @cssprop --sta-input-font-size - Typed text; never below 16px. Falls back to `--sta-font-size-md`.
+ * @cssprop --sta-input-icon-size - Clear, show-password, and error icons. Falls back to `--sta-control-size`.
+ * @cssprop --sta-input-hint-fg - Hint text and adornments. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-input-error-fg - Error text and icon. Falls back to `--sta-color-danger-icon`.
+ * @cssprop --sta-input-bg-disabled - Disabled field background. Falls back to `--sta-color-disabled-bg`.
+ * @cssprop --sta-input-fg-disabled - Disabled text and edge. Falls back to `--sta-color-disabled-fg`.
+ * @cssprop --sta-input-bg-readonly - Read-only field background. Falls back to `--sta-color-surface-raised`.
+ * @cssprop --sta-input-button-bg-hover - Clear and show-password buttons on hover. Falls back to `--sta-color-surface-hover`.
+ * @cssprop --sta-input-filled-bg - `variant="filled"`: field background. Falls back to `--sta-color-surface-raised`.
+ * @cssprop --sta-input-underline-width - `variant="filled"` and `"underlined"`: width of the bottom edge, which carries the 3:1 boundary. Falls back to `--sta-border-width-strong`.
+ * @cssprop --sta-input-focus-ring-color - Focus ring color. Falls back to `--sta-focus-ring-color`.
+ * @cssprop --sta-input-focus-ring-width - Focus ring width. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-input-focus-ring-offset - Focus ring offset. Falls back to `--sta-focus-ring-offset`.
  */
-@customElement('gs-input')
-export class GsInput extends TextFieldMixin(FormControlMixin(LitElement)) {
+@customElement('sta-input')
+export class StaInput extends TextFieldMixin(FormControlMixin(LitElement)) {
   static override styles = styles;
 
   /** Focus goes to the inner native input: one tab stop, no host `tabindex`. */
@@ -129,14 +129,14 @@ export class GsInput extends TextFieldMixin(FormControlMixin(LitElement)) {
     delegatesFocus: true,
   };
 
-  private typeValue: GsInputType = 'text';
+  private typeValue: StaInputType = 'text';
 
   /** `text` (default), `email`, `url`, `tel`, `password`, or `search`; other values read as `text`. */
   @property({ reflect: true, useDefault: true })
-  get type(): GsInputType {
+  get type(): StaInputType {
     return this.typeValue;
   }
-  set type(value: GsInputType) {
+  set type(value: StaInputType) {
     const old = this.typeValue;
     this.typeValue = toType(value);
     this.requestUpdate('type', old);
@@ -177,9 +177,9 @@ export class GsInput extends TextFieldMixin(FormControlMixin(LitElement)) {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('gs-input', FIELD_VARIANTS, 'outlined'),
+    converter: variantConverter('sta-input', FIELD_VARIANTS, 'outlined'),
   })
-  variant: GsFieldVariant = 'outlined';
+  variant: StaFieldVariant = 'outlined';
 
   /** `type="password"` only: hides the show-password button (decision E). */
   @property({ type: Boolean, reflect: true, attribute: 'no-reveal' }) noReveal = false;
@@ -210,7 +210,7 @@ export class GsInput extends TextFieldMixin(FormControlMixin(LitElement)) {
     return this.fieldInput;
   }
 
-  /** @internal The element a `<gs-tooltip>` describes (description controller). */
+  /** @internal The element a `<sta-tooltip>` describes (description controller). */
   [ariaTarget](): Element | null {
     return this.input;
   }
@@ -464,6 +464,6 @@ export class GsInput extends TextFieldMixin(FormControlMixin(LitElement)) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-input': GsInput;
+    'sta-input': StaInput;
   }
 }

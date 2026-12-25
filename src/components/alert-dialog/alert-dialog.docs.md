@@ -1,6 +1,6 @@
 # Alert Dialog
 
-`<gs-alert-dialog>` interrupts to ask for a response: "Discard your notes?", "Couldn't
+`<sta-alert-dialog>` interrupts to ask for a response: "Discard your notes?", "Couldn't
 upload. Try again?". It implements the
 [WAI-ARIA APG Alert Dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/) on
 the native `<dialog>` element. It behaves like [Dialog](/components/dialog/), modal, with the
@@ -12,38 +12,38 @@ Specification and design decisions: [`alert-dialog.spec.md`](./alert-dialog.spec
 ```html
 <!-- example: hero -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-split gs-align--center">
-    <div class="gs-stack gs-gap--1">
+  <div class="sta-split sta-align--center">
+    <div class="sta-stack sta-gap--1">
       <strong>Website redesign</strong>
-      <span class="gs-fg--subtle gs-text--sm">12 files · 3 members</span>
+      <span class="sta-fg--subtle sta-text--sm">12 files · 3 members</span>
     </div>
-    <gs-button id="hero-open" variant="danger">Delete project</gs-button>
+    <sta-button id="hero-open" variant="danger">Delete project</sta-button>
   </div>
-  <ul class="gs-reset-list gs-stack gs-gap--3">
-    <li class="gs-split gs-align--center gs-nowrap">
-      <div class="gs-stack gs-gap--1">
+  <ul class="sta-reset-list sta-stack sta-gap--3">
+    <li class="sta-split sta-align--center sta-nowrap">
+      <div class="sta-stack sta-gap--1">
         <span>Home page.fig</span>
-        <span class="gs-fg--subtle gs-text--sm">Edited yesterday</span>
+        <span class="sta-fg--subtle sta-text--sm">Edited yesterday</span>
       </div>
     </li>
-    <li class="gs-split gs-align--center gs-nowrap">
-      <div class="gs-stack gs-gap--1">
+    <li class="sta-split sta-align--center sta-nowrap">
+      <div class="sta-stack sta-gap--1">
         <span>Style guide.pdf</span>
-        <span class="gs-fg--subtle gs-text--sm">Edited 3 days ago</span>
+        <span class="sta-fg--subtle sta-text--sm">Edited 3 days ago</span>
       </div>
     </li>
   </ul>
 </section>
 
-<gs-alert-dialog id="hero-dialog" no-close-button>
+<sta-alert-dialog id="hero-dialog" no-close-button>
   <h2 slot="heading">Delete “Website redesign”?</h2>
   <p>The project and its 12 files will be deleted. You can’t undo this.</p>
-  <gs-button slot="footer" data-value="cancel">Cancel</gs-button>
-  <gs-button slot="footer" data-value="delete" variant="danger">Delete project</gs-button>
-</gs-alert-dialog>
+  <sta-button slot="footer" data-value="cancel">Cancel</sta-button>
+  <sta-button slot="footer" data-value="delete" variant="danger">Delete project</sta-button>
+</sta-alert-dialog>
 
 <script>
   const heroDialog = document.querySelector('#hero-dialog');
@@ -59,16 +59,16 @@ Specification and design decisions: [`alert-dialog.spec.md`](./alert-dialog.spec
 With a bundler:
 
 ```js
-import 'gesso-ui/alert-dialog'; // registers <gs-alert-dialog>
+import 'staple-ui/alert-dialog'; // registers <sta-alert-dialog>
 ```
 
 ```html
-<gs-alert-dialog no-close-button>
+<sta-alert-dialog no-close-button>
   <h2 slot="heading">Discard notes?</h2>
   <p>Your notes will be deleted. You can't undo this.</p>
-  <gs-button slot="footer" data-value="cancel">Cancel</gs-button>
-  <gs-button slot="footer" data-value="discard">Discard</gs-button>
-</gs-alert-dialog>
+  <sta-button slot="footer" data-value="cancel">Cancel</sta-button>
+  <sta-button slot="footer" data-value="discard">Discard</sta-button>
+</sta-alert-dialog>
 ```
 
 Put the title in the `heading` slot, the message in the default slot (screen readers read it as
@@ -99,15 +99,15 @@ deletes.
 
 ```html
 <!-- example: confirm -->
-<gs-button id="discard-open">Discard notes</gs-button>
+<sta-button id="discard-open">Discard notes</sta-button>
 <p id="discard-result" role="status"></p>
 
-<gs-alert-dialog id="discard-dialog" no-close-button>
+<sta-alert-dialog id="discard-dialog" no-close-button>
   <h2 slot="heading">Discard notes?</h2>
   <p>Your notes will be deleted. You can't undo this.</p>
-  <gs-button slot="footer" data-value="cancel">Cancel</gs-button>
-  <gs-button slot="footer" data-value="discard">Discard</gs-button>
-</gs-alert-dialog>
+  <sta-button slot="footer" data-value="cancel">Cancel</sta-button>
+  <sta-button slot="footer" data-value="discard">Discard</sta-button>
+</sta-alert-dialog>
 
 <script>
   const discardDialog = document.querySelector('#discard-dialog');
@@ -115,7 +115,7 @@ deletes.
   for (const button of discardDialog.querySelectorAll('[data-value]')) {
     button.addEventListener('click', () => discardDialog.requestClose(button.dataset.value));
   }
-  discardDialog.addEventListener('gs-close', (event) => {
+  discardDialog.addEventListener('sta-close', (event) => {
     const value = event.detail.returnValue || 'cancel';
     document.querySelector('#discard-result').textContent = `You chose: ${value}`;
   });
@@ -129,20 +129,20 @@ Escape closes it too, with an empty `returnValue`; treat that as Cancel.
 ```html
 <!-- example: error -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Monthly reports</strong>
   <div
-    class="gs-cluster gs-justify--center gs-align--center gs-rounded--md"
-    style="padding: 1.5rem; border: 1px dashed var(--gs-color-border)"
+    class="sta-cluster sta-justify--center sta-align--center sta-rounded--md"
+    style="padding: 1.5rem; border: 1px dashed var(--sta-color-border)"
   >
-    <span class="gs-fg--subtle">Drop a report here, or</span>
-    <gs-button id="upload-open">Upload report</gs-button>
+    <span class="sta-fg--subtle">Drop a report here, or</span>
+    <sta-button id="upload-open">Upload report</sta-button>
   </div>
 </section>
 
-<gs-alert-dialog id="upload-dialog" no-close-button>
+<sta-alert-dialog id="upload-dialog" no-close-button>
   <h2 slot="heading">
     <svg
       aria-hidden="true"
@@ -150,7 +150,7 @@ Escape closes it too, with an empty `returnValue`; treat that as Cancel.
       height="18"
       viewBox="0 0 16 16"
       fill="none"
-      stroke="var(--gs-color-danger-icon)"
+      stroke="var(--sta-color-danger-icon)"
       stroke-width="1.5"
       stroke-linecap="round"
       style="vertical-align: -0.15em"
@@ -161,8 +161,8 @@ Escape closes it too, with an empty `returnValue`; treat that as Cancel.
     Couldn’t upload
   </h2>
   <p>“Report.pdf” is larger than 20 MB. Choose a smaller file and try again.</p>
-  <gs-button slot="footer" id="upload-ok">OK</gs-button>
-</gs-alert-dialog>
+  <sta-button slot="footer" id="upload-ok">OK</sta-button>
+</sta-alert-dialog>
 
 <script>
   const uploadDialog = document.querySelector('#upload-dialog');
@@ -174,54 +174,54 @@ Escape closes it too, with an empty `returnValue`; treat that as Cancel.
 ### Confirm by typing
 
 A `<form method="dialog">` closes it with the submit button's `value` as `returnValue`, and the
-browser checks the field first. Use native buttons to submit it (a Gesso submit button sends no
+browser checks the field first. Use native buttons to submit it (a Staple submit button sends no
 value; see Dialog's known limits).
 
 ```html
 <!-- example: form -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Atlas · Settings</strong>
-  <dl class="gs-stack gs-gap--2" style="margin: 0">
-    <div class="gs-split">
-      <dt class="gs-fg--subtle">Name</dt>
+  <dl class="sta-stack sta-gap--2" style="margin: 0">
+    <div class="sta-split">
+      <dt class="sta-fg--subtle">Name</dt>
       <dd style="margin: 0">Atlas</dd>
     </div>
-    <div class="gs-split">
-      <dt class="gs-fg--subtle">Visibility</dt>
+    <div class="sta-split">
+      <dt class="sta-fg--subtle">Visibility</dt>
       <dd style="margin: 0">Team</dd>
     </div>
   </dl>
   <div
-    class="gs-split gs-align--center gs-border gs-border--danger gs-rounded--md"
+    class="sta-split sta-align--center sta-border sta-border--danger sta-rounded--md"
     style="padding: 0.75rem 1rem"
   >
-    <div class="gs-stack gs-gap--1">
+    <div class="sta-stack sta-gap--1">
       <strong>Delete project</strong>
-      <span class="gs-fg--subtle gs-text--sm">Deletes the project and its 128 files.</span>
+      <span class="sta-fg--subtle sta-text--sm">Deletes the project and its 128 files.</span>
     </div>
-    <gs-button id="project-open" variant="danger">Delete project</gs-button>
+    <sta-button id="project-open" variant="danger">Delete project</sta-button>
   </div>
-  <p id="project-result" role="status" class="gs-fg--subtle gs-text--sm"></p>
+  <p id="project-result" role="status" class="sta-fg--subtle sta-text--sm"></p>
 </section>
 
-<gs-alert-dialog id="project-dialog" no-close-button>
+<sta-alert-dialog id="project-dialog" no-close-button>
   <h2 slot="heading">Delete “Atlas”?</h2>
   <form method="dialog" id="project-form">
     <p>This deletes the project and its 128 files. Type <strong>Atlas</strong> to confirm.</p>
-    <gs-input
+    <sta-input
       name="name"
       required
       pattern="Atlas"
       autocomplete="off"
       label="Project name"
-    ></gs-input>
+    ></sta-input>
   </form>
   <button slot="footer" form="project-form" value="cancel" formnovalidate>Cancel</button>
   <button slot="footer" form="project-form" value="delete">Delete project</button>
-</gs-alert-dialog>
+</sta-alert-dialog>
 
 <script>
   const projectDialog = document.querySelector('#project-dialog');
@@ -229,7 +229,7 @@ value; see Dialog's known limits).
     document.querySelector('#project-form').reset();
     projectDialog.show();
   });
-  projectDialog.addEventListener('gs-close', (event) => {
+  projectDialog.addEventListener('sta-close', (event) => {
     document.querySelector('#project-result').textContent =
       event.detail.returnValue === 'delete' ? 'Project deleted.' : 'Kept the project.';
   });
@@ -246,18 +246,18 @@ before the item's code runs, so when the alert dialog closes, focus returns to t
 
 ```html
 <!-- example: menu -->
-<gs-menu-button>
+<sta-menu-button>
   <span slot="button">File</span>
-  <gs-menu-item>Rename…</gs-menu-item>
-  <gs-menu-item id="menu-delete">Delete…</gs-menu-item>
-</gs-menu-button>
+  <sta-menu-item>Rename…</sta-menu-item>
+  <sta-menu-item id="menu-delete">Delete…</sta-menu-item>
+</sta-menu-button>
 
-<gs-alert-dialog id="menu-dialog" no-close-button>
+<sta-alert-dialog id="menu-dialog" no-close-button>
   <h2 slot="heading">Delete “Report.pdf”?</h2>
   <p>It will be moved to the trash.</p>
-  <gs-button slot="footer" id="menu-cancel">Cancel</gs-button>
-  <gs-button slot="footer" id="menu-confirm">Delete</gs-button>
-</gs-alert-dialog>
+  <sta-button slot="footer" id="menu-cancel">Cancel</sta-button>
+  <sta-button slot="footer" id="menu-confirm">Delete</sta-button>
+</sta-alert-dialog>
 
 <script>
   const menuDialog = document.querySelector('#menu-dialog');
@@ -277,13 +277,13 @@ Give it a `label` instead. The message still describes it.
 
 ```html
 <!-- example: label -->
-<gs-button id="leave-open">Leave page</gs-button>
+<sta-button id="leave-open">Leave page</sta-button>
 
-<gs-alert-dialog id="leave-dialog" label="Leave page?" no-close-button>
+<sta-alert-dialog id="leave-dialog" label="Leave page?" no-close-button>
   <p>You have unsaved changes. Leave anyway?</p>
-  <gs-button slot="footer" id="leave-stay">Stay</gs-button>
-  <gs-button slot="footer" id="leave-go">Leave</gs-button>
-</gs-alert-dialog>
+  <sta-button slot="footer" id="leave-stay">Stay</sta-button>
+  <sta-button slot="footer" id="leave-go">Leave</sta-button>
+</sta-alert-dialog>
 
 <script>
   const leaveDialog = document.querySelector('#leave-dialog');
@@ -299,24 +299,24 @@ Give it a `label` instead. The message still describes it.
 
 ### Theming
 
-An alert dialog uses Dialog's tokens (`--gs-dialog-*`), so a theme for dialogs applies to
+An alert dialog uses Dialog's tokens (`--sta-dialog-*`), so a theme for dialogs applies to
 both. Set them on one alert dialog to style only that one.
 
 ```html
 <!-- example: theming -->
 <style>
   .narrow-alert {
-    --gs-dialog-inline-size: 22rem;
-    --gs-dialog-radius: 4px;
+    --sta-dialog-inline-size: 22rem;
+    --sta-dialog-radius: 4px;
   }
 </style>
-<gs-button id="narrow-open">Sign out</gs-button>
-<gs-alert-dialog id="narrow-dialog" class="narrow-alert" no-close-button>
+<sta-button id="narrow-open">Sign out</sta-button>
+<sta-alert-dialog id="narrow-dialog" class="narrow-alert" no-close-button>
   <h2 slot="heading">Sign out?</h2>
   <p>You'll need your password to sign in again.</p>
-  <gs-button slot="footer" id="narrow-cancel">Cancel</gs-button>
-  <gs-button slot="footer" id="narrow-ok">Sign out</gs-button>
-</gs-alert-dialog>
+  <sta-button slot="footer" id="narrow-cancel">Cancel</sta-button>
+  <sta-button slot="footer" id="narrow-ok">Sign out</sta-button>
+</sta-alert-dialog>
 <script>
   const narrowDialog = document.querySelector('#narrow-dialog');
   document.querySelector('#narrow-open').addEventListener('click', () => narrowDialog.show());
@@ -345,8 +345,8 @@ complete reference. It has Dialog's API without `light-dismiss`:
 Methods: `show()`, `hide()`, and `toggle(force?)` open and close it without events;
 `requestClose(returnValue?)` closes it as the user would.
 
-Events: `gs-before-close` (cancelable, except for an Escape the browser won't let be
-canceled) and `gs-close`, with `detail: { open: false, returnValue }`. Opening fires none.
+Events: `sta-before-close` (cancelable, except for an Escape the browser won't let be
+canceled) and `sta-close`, with `detail: { open: false, returnValue }`. Opening fires none.
 
 | Slot      | Description                                         |
 | --------- | --------------------------------------------------- |
@@ -375,7 +375,7 @@ canceled) and `gs-close`, with `detail: { open: false, returnValue }`. Opening f
 - **No light dismiss**, by design.
 - **No variants or icons**: the words on the buttons say what's destructive.
 - Everything in Dialog's known limits applies: modal only, no built-in scroll lock, no invoker
-  attributes, and a Gesso submit button sends no value to a `method="dialog"` form.
+  attributes, and a Staple submit button sends no value to a `method="dialog"` form.
 
 ## Do and don't
 

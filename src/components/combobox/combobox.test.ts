@@ -2,46 +2,46 @@ import { html } from 'lit';
 import { lookup } from '../../internal/localize.js';
 import { expect, fixture, waitUntil } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { GsCombobox, GsOption, GsOptionGroup, startsWithMatch, statusTick } from './combobox.js';
+import { StaCombobox, StaOption, StaOptionGroup, startsWithMatch, statusTick } from './combobox.js';
 import '../toolbar/toolbar.js';
 import '../button/button.js';
 import '../tooltip/tooltip.js';
 
 /** Renders markup in a wrapper and returns its first combobox, rendered. */
-async function combobox(markup: string): Promise<GsCombobox> {
+async function combobox(markup: string): Promise<StaCombobox> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('gs-combobox')!;
+  const el = wrapper.querySelector('sta-combobox')!;
   await el.updateComplete;
   return el;
 }
 
-const STATES = `<gs-combobox label="State" name="state">
-  <gs-option value="AL">Alabama</gs-option>
-  <gs-option value="AK">Alaska</gs-option>
-  <gs-option-group label="West">
-    <gs-option value="AZ">Arizona</gs-option>
-    <gs-option value="CA">California</gs-option>
-  </gs-option-group>
-</gs-combobox>`;
+const STATES = `<sta-combobox label="State" name="state">
+  <sta-option value="AL">Alabama</sta-option>
+  <sta-option value="AK">Alaska</sta-option>
+  <sta-option-group label="West">
+    <sta-option value="AZ">Arizona</sta-option>
+    <sta-option value="CA">California</sta-option>
+  </sta-option-group>
+</sta-combobox>`;
 
-const part = (el: GsCombobox, name: string) =>
+const part = (el: StaCombobox, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part~="${name}"]`)!;
-const parts = (el: GsCombobox, name: string) => [
+const parts = (el: StaCombobox, name: string) => [
   ...el.shadowRoot!.querySelectorAll<HTMLElement>(`[part~="${name}"]`),
 ];
 const texts = (els: readonly Element[]) => els.map((e) => e.textContent.trim()).join();
 const internalsOf = (el: Element) => (el as unknown as { internals: ElementInternals }).internals;
 /** The text of the elements an IDREF list names, in the same shadow root. */
-const idrefText = (el: GsCombobox, ids: string | null) =>
+const idrefText = (el: StaCombobox, ids: string | null) =>
   (ids ?? '')
     .split(' ')
     .filter(Boolean)
     .map((id) => el.shadowRoot!.getElementById(id)?.textContent?.trim() ?? '')
     .join(' ');
 /** Makes option `index` (in `options`) the active one, as Stage 5's keys will. */
-async function activate(el: GsCombobox, index: number) {
-  (el as unknown as { activeOption: GsOption | null }).activeOption = el.options[index];
+async function activate(el: StaCombobox, index: number) {
+  (el as unknown as { activeOption: StaOption | null }).activeOption = el.options[index];
   el.requestUpdate();
   await el.updateComplete;
 }
@@ -52,7 +52,7 @@ async function activate(el: GsCombobox, index: number) {
 // on (CLAUDE.md section 5, "All (testing)": a color that eases reads as the old value).
 const noMotion = document.createElement('style');
 noMotion.textContent =
-  ':root { --gs-motion-duration-short: 0s !important; --gs-motion-duration-medium: 0s !important; }';
+  ':root { --sta-motion-duration-short: 0s !important; --sta-motion-duration-medium: 0s !important; }';
 document.head.append(noMotion);
 
 before(async () => {
@@ -64,12 +64,12 @@ before(async () => {
   await loaded;
 });
 
-describe('gs-combobox', () => {
+describe('sta-combobox', () => {
   it('registers, renders a combobox input, finds options in groups, and has the approved defaults', async () => {
     const el = await combobox(STATES);
-    await expect(customElements.get('gs-combobox') === GsCombobox).to.equal(true);
-    await expect(customElements.get('gs-option') === GsOption).to.equal(true);
-    await expect(customElements.get('gs-option-group') === GsOptionGroup).to.equal(true);
+    await expect(customElements.get('sta-combobox') === StaCombobox).to.equal(true);
+    await expect(customElements.get('sta-option') === StaOption).to.equal(true);
+    await expect(customElements.get('sta-option-group') === StaOptionGroup).to.equal(true);
     const input = el.shadowRoot!.querySelector('[part="input"]')!;
     await expect(input.getAttribute('role')).to.equal('combobox');
     await expect(el.shadowRoot!.querySelector('[part="listbox"]')!.getAttribute('role')).to.equal(
@@ -98,20 +98,20 @@ describe('gs-combobox', () => {
   });
 });
 
-const FRUIT = (attrs = '') => `<gs-combobox name="fruit" ${attrs}>
+const FRUIT = (attrs = '') => `<sta-combobox name="fruit" ${attrs}>
   <span slot="label">Fruit</span>
-  <gs-option>Apple</gs-option>
-  <gs-option>Apricot</gs-option>
-  <gs-option disabled>Banana</gs-option>
-  <gs-option>Blood orange</gs-option>
-  <gs-option>Crème brûlée</gs-option>
-</gs-combobox>`;
+  <sta-option>Apple</sta-option>
+  <sta-option>Apricot</sta-option>
+  <sta-option disabled>Banana</sta-option>
+  <sta-option>Blood orange</sta-option>
+  <sta-option>Crème brûlée</sta-option>
+</sta-combobox>`;
 
-describe('gs-combobox axe', () => {
+describe('sta-combobox axe', () => {
   it('passes axe: closed, open with an active option, groups, both, disabled, required and user-invalid, restrict-invalid, hide-label, label attribute', async function () {
     // About 3s in WebKit on Linux (CI), over mocha's 2s default.
     this.timeout(10000);
-    const cases: [string, () => Promise<GsCombobox>, (el: GsCombobox) => Promise<void>][] = [
+    const cases: [string, () => Promise<StaCombobox>, (el: StaCombobox) => Promise<void>][] = [
       ['closed', () => combobox(FRUIT()), async () => {}],
       [
         'open, active',
@@ -165,7 +165,7 @@ describe('gs-combobox axe', () => {
 });
 
 // One test per row of the spec's "Roles, states, and properties" table.
-describe('gs-combobox roles, states, and properties table', () => {
+describe('sta-combobox roles, states, and properties table', () => {
   it('Combobox: role combobox on the native text input, the first focusable shadow element', async () => {
     const el = await combobox(FRUIT());
     const input = part(el, 'input') as HTMLInputElement;
@@ -248,7 +248,7 @@ describe('gs-combobox roles, states, and properties table', () => {
     );
   });
 
-  it('Option: one shadow option per matching gs-option, named by its text, with same-tree ids', async () => {
+  it('Option: one shadow option per matching sta-option, named by its text, with same-tree ids', async () => {
     const el = await combobox(FRUIT());
     const options = parts(el, 'option');
     await expect(texts(options)).to.equal('Apple,Apricot,Banana,Blood orange,Crème brûlée');
@@ -303,12 +303,12 @@ describe('gs-combobox roles, states, and properties table', () => {
     );
   });
 
-  it('Description: the hint, then the error, then a gs-tooltip', async () => {
+  it('Description: the hint, then the error, then a sta-tooltip', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `${FRUIT('id="c" hint="Type to search." error="Pick a fruit we stock."')}<gs-tooltip id="tip" for="c">More</gs-tooltip>`;
-    const el = wrapper.querySelector('gs-combobox')!;
+    wrapper.innerHTML = `${FRUIT('id="c" hint="Type to search." error="Pick a fruit we stock."')}<sta-tooltip id="tip" for="c">More</sta-tooltip>`;
+    const el = wrapper.querySelector('sta-combobox')!;
     await el.updateComplete;
-    await wrapper.querySelector('gs-tooltip')!.updateComplete;
+    await wrapper.querySelector('sta-tooltip')!.updateComplete;
     await el.updateComplete;
     const described = (part(el, 'input') as HTMLInputElement).ariaDescribedByElements ?? [];
     await expect(described.map((e) => e.getAttribute('part') ?? e.id).join()).to.equal(
@@ -355,7 +355,7 @@ describe('gs-combobox roles, states, and properties table', () => {
   });
 });
 
-describe('gs-combobox filtering (decision C)', () => {
+describe('sta-combobox filtering (decision C)', () => {
   it('built-in: the text or any word starts with the typed text, ignoring case and accents', async () => {
     const cases: [string, string, boolean][] = [
       ['California', 'cal', true],
@@ -410,8 +410,8 @@ describe('gs-combobox filtering (decision C)', () => {
 
   it('re-renders when options or groups change', async () => {
     const el = await combobox(STATES);
-    const group = el.querySelector('gs-option-group')!;
-    const added = document.createElement('gs-option');
+    const group = el.querySelector('sta-option-group')!;
+    const added = document.createElement('sta-option');
     added.textContent = 'Colorado';
     group.append(added);
     await new Promise((r) => setTimeout(r));
@@ -424,11 +424,11 @@ describe('gs-combobox filtering (decision C)', () => {
   });
 });
 
-describe('gs-combobox form (decision D)', () => {
+describe('sta-combobox form (decision D)', () => {
   async function inForm(markup: string) {
     const form = await fixture<HTMLFormElement>(html`<form></form>`);
     form.innerHTML = markup;
-    const el = form.querySelector('gs-combobox')!;
+    const el = form.querySelector('sta-combobox')!;
     await el.updateComplete;
     return { form, el };
   }
@@ -505,32 +505,32 @@ describe('gs-combobox form (decision D)', () => {
 });
 
 /** The field's text, the list's state, and the active option: "text|open|active". */
-const state = (el: GsCombobox) => {
+const state = (el: StaCombobox) => {
   const input = part(el, 'input') as HTMLInputElement;
   const id = input.getAttribute('aria-activedescendant');
   const active = id ? el.shadowRoot!.getElementById(id)!.textContent.trim() : '∅';
   return `${input.value}|${el.open ? 'open' : 'closed'}|${active}`;
 };
 /** Records the events the page sees, in order. */
-function log(el: GsCombobox): string[] {
+function log(el: StaCombobox): string[] {
   const out: string[] = [];
-  for (const type of ['input', 'change', 'gs-select', 'gs-open', 'gs-close']) {
+  for (const type of ['input', 'change', 'sta-select', 'sta-open', 'sta-close']) {
     el.addEventListener(type, (e) =>
       out.push(
-        type === 'gs-select'
-          ? `select:${(e as CustomEvent<{ option: GsOption }>).detail.option.textContent.trim()}`
-          : type.replace('gs-', ''),
+        type === 'sta-select'
+          ? `select:${(e as CustomEvent<{ option: StaOption }>).detail.option.textContent.trim()}`
+          : type.replace('sta-', ''),
       ),
     );
   }
   return out;
 }
-async function focusField(el: GsCombobox) {
+async function focusField(el: StaCombobox) {
   (part(el, 'input') as HTMLInputElement).focus();
   await el.updateComplete;
 }
 /** Presses each key (or types text with "type:") and returns the state after each. */
-async function keys(el: GsCombobox, steps: string[]): Promise<string> {
+async function keys(el: StaCombobox, steps: string[]): Promise<string> {
   const out: string[] = [];
   for (const step of steps) {
     if (step.startsWith('type:')) await sendKeys({ type: step.slice(5) });
@@ -541,15 +541,15 @@ async function keys(el: GsCombobox, steps: string[]): Promise<string> {
   return out.join(' ');
 }
 
-const LIST = (attrs = '') => `<gs-combobox label="Fruit" name="fruit" ${attrs}>
-  <gs-option>Apple</gs-option>
-  <gs-option>Apricot</gs-option>
-  <gs-option disabled>Avocado</gs-option>
-  <gs-option>Banana</gs-option>
-  <gs-option>Cherry</gs-option>
-</gs-combobox>`;
+const LIST = (attrs = '') => `<sta-combobox label="Fruit" name="fruit" ${attrs}>
+  <sta-option>Apple</sta-option>
+  <sta-option>Apricot</sta-option>
+  <sta-option disabled>Avocado</sta-option>
+  <sta-option>Banana</sta-option>
+  <sta-option>Cherry</sta-option>
+</sta-combobox>`;
 
-describe('gs-combobox keyboard', () => {
+describe('sta-combobox keyboard', () => {
   afterEach(async () => {
     await resetMouse();
   });
@@ -557,7 +557,7 @@ describe('gs-combobox keyboard', () => {
   it('Tab: one stop on the input; the Open button and the list are not stops; focus never opens the list', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="before" />${LIST()}<input id="after" aria-label="after" />`;
-    const el = wrapper.querySelector('gs-combobox')!;
+    const el = wrapper.querySelector('sta-combobox')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -615,7 +615,7 @@ describe('gs-combobox keyboard', () => {
       e.preventDefault();
       submits++;
     });
-    const el = form.querySelector('gs-combobox')!;
+    const el = form.querySelector('sta-combobox')!;
     await el.updateComplete;
     await focusField(el);
     await keys(el, ['type:ap', 'ArrowDown', 'ArrowDown']);
@@ -635,7 +635,7 @@ describe('gs-combobox keyboard', () => {
       e.preventDefault();
       order.push('submit');
     });
-    const el = form.querySelector('gs-combobox')!;
+    const el = form.querySelector('sta-combobox')!;
     el.addEventListener('change', () => order.push('change'));
     await el.updateComplete;
     await focusField(el);
@@ -734,8 +734,8 @@ describe('gs-combobox keyboard', () => {
 
   it('the active option is scrolled into view in a long list', async () => {
     const el =
-      await combobox(`<style>gs-combobox::part(listbox) { max-block-size: 100px; overflow: auto; }</style>
-      <gs-combobox label="N">${Array.from({ length: 30 }, (_, i) => `<gs-option>Item ${i + 1}</gs-option>`).join('')}</gs-combobox>`);
+      await combobox(`<style>sta-combobox::part(listbox) { max-block-size: 100px; overflow: auto; }</style>
+      <sta-combobox label="N">${Array.from({ length: 30 }, (_, i) => `<sta-option>Item ${i + 1}</sta-option>`).join('')}</sta-combobox>`);
     await focusField(el);
     await keys(el, ['ArrowUp']);
     const lb = part(el, 'listbox');
@@ -746,7 +746,7 @@ describe('gs-combobox keyboard', () => {
   });
 });
 
-describe('gs-combobox focus, pointer, and events', () => {
+describe('sta-combobox focus, pointer, and events', () => {
   afterEach(async () => {
     await resetMouse();
   });
@@ -763,7 +763,7 @@ describe('gs-combobox focus, pointer, and events', () => {
   it('leaving the field (list): closes, the text stays, change once', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `${LIST()}<input id="after" aria-label="after" />`;
-    const el = wrapper.querySelector('gs-combobox')!;
+    const el = wrapper.querySelector('sta-combobox')!;
     await el.updateComplete;
     await focusField(el);
     await keys(el, ['type:ap', 'ArrowDown']);
@@ -776,7 +776,7 @@ describe('gs-combobox focus, pointer, and events', () => {
   it('leaving the field (auto-select): the highlighted option is accepted', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `${LIST('auto-select')}<input id="after" aria-label="after" />`;
-    const el = wrapper.querySelector('gs-combobox')!;
+    const el = wrapper.querySelector('sta-combobox')!;
     await el.updateComplete;
     await focusField(el);
     await keys(el, ['type:ch']);
@@ -792,7 +792,7 @@ describe('gs-combobox focus, pointer, and events', () => {
   it('leaving the field (restrict): text matching an option in another case becomes the option', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `${LIST('restrict')}<input id="after" aria-label="after" />`;
-    const el = wrapper.querySelector('gs-combobox')!;
+    const el = wrapper.querySelector('sta-combobox')!;
     await el.updateComplete;
     await focusField(el);
     await keys(el, ['type:BANANA']);
@@ -837,14 +837,14 @@ describe('gs-combobox focus, pointer, and events', () => {
     const el = await combobox(LIST());
     await focusField(el);
     let cancelOpen = true;
-    el.addEventListener('gs-before-open', (e) => {
+    el.addEventListener('sta-before-open', (e) => {
       if (cancelOpen) e.preventDefault();
     });
     await expect(await keys(el, ['type:a'])).to.equal('a|closed|∅');
     cancelOpen = false;
     await keys(el, ['type:p']);
     await expect(el.open).to.equal(true);
-    el.addEventListener('gs-before-close', (e) => e.preventDefault(), { once: true });
+    el.addEventListener('sta-before-close', (e) => e.preventDefault(), { once: true });
     await expect(await keys(el, ['Escape'])).to.equal('ap|open|∅');
   });
 
@@ -893,10 +893,10 @@ describe('gs-combobox focus, pointer, and events', () => {
 
   it('in a horizontal toolbar: Down stays in the combobox; Right at the end of the text moves on', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-toolbar label="Tools">${LIST('value="Apple"')}<gs-button id="b2">Two</gs-button></gs-toolbar>`;
-    const el = wrapper.querySelector('gs-combobox')!;
+    wrapper.innerHTML = `<sta-toolbar label="Tools">${LIST('value="Apple"')}<sta-button id="b2">Two</sta-button></sta-toolbar>`;
+    const el = wrapper.querySelector('sta-combobox')!;
     await el.updateComplete;
-    await wrapper.querySelector('gs-toolbar')!.updateComplete;
+    await wrapper.querySelector('sta-toolbar')!.updateComplete;
     await focusField(el);
     (part(el, 'input') as HTMLInputElement).setSelectionRange(5, 5);
     await keys(el, ['ArrowDown']);
@@ -907,7 +907,7 @@ describe('gs-combobox focus, pointer, and events', () => {
   });
 });
 
-describe('gs-combobox styling', () => {
+describe('sta-combobox styling', () => {
   afterEach(async () => {
     await emulateMedia({
       forcedColors: 'none',
@@ -945,9 +945,9 @@ describe('gs-combobox styling', () => {
     // The edge color eases; without motion it reads the new value at once (CLAUDE.md 5, testing).
     await emulateMedia({ reducedMotion: 'reduce' });
     const el = await combobox(LIST());
-    el.style.setProperty('--gs-input-border-color', 'rgb(1, 2, 3)');
+    el.style.setProperty('--sta-input-border-color', 'rgb(1, 2, 3)');
     await expect(getComputedStyle(part(el, 'field')).borderTopColor).to.equal('rgb(1, 2, 3)');
-    el.style.setProperty('--gs-combobox-border-color', 'rgb(4, 5, 6)');
+    el.style.setProperty('--sta-combobox-border-color', 'rgb(4, 5, 6)');
     await expect(getComputedStyle(part(el, 'field')).borderTopColor).to.equal('rgb(4, 5, 6)');
   });
 
@@ -959,19 +959,19 @@ describe('gs-combobox styling', () => {
       'true true',
     );
     await expect(getComputedStyle(part(el, 'button')).color).to.equal(
-      resolveColor('var(--gs-color-text)'),
+      resolveColor('var(--sta-color-text)'),
     );
   });
 
   it('open: the field edge in the hover color; the list raised, as wide as the field, capped at the popup height', async () => {
     const el = await combobox(
-      `<gs-combobox label="N">${Array.from({ length: 40 }, (_, i) => `<gs-option>Item ${i + 1}</gs-option>`).join('')}</gs-combobox>`,
+      `<sta-combobox label="N">${Array.from({ length: 40 }, (_, i) => `<sta-option>Item ${i + 1}</sta-option>`).join('')}</sta-combobox>`,
     );
     el.show();
     await el.updateComplete;
     const lb = part(el, 'listbox');
     await expect(getComputedStyle(part(el, 'field')).borderTopColor).to.equal(
-      resolveColor('var(--gs-color-action-bg)'),
+      resolveColor('var(--sta-color-action-bg)'),
     );
     await expect(getComputedStyle(lb).boxShadow !== 'none').to.equal(true);
     const field = part(el, 'field').getBoundingClientRect();
@@ -992,7 +992,7 @@ describe('gs-combobox styling', () => {
       }
       const active = parts(el, 'option-active')[0];
       const cs = getComputedStyle(active);
-      await expect(cs.backgroundColor, scheme).to.equal(resolveColor('var(--gs-color-action-bg)'));
+      await expect(cs.backgroundColor, scheme).to.equal(resolveColor('var(--sta-color-action-bg)'));
       await expect(contrast(cs.color, cs.backgroundColor) >= 4.5, scheme).to.equal(true);
       const listBg = getComputedStyle(part(el, 'listbox')).backgroundColor;
       await expect(contrast(cs.backgroundColor, listBg) >= 3, scheme).to.equal(true);
@@ -1004,15 +1004,15 @@ describe('gs-combobox styling', () => {
 
   it('disabled options use the disabled color; group headings are small and subtle', async () => {
     const el = await combobox(
-      STATES.replace('<gs-option value="AK">', '<gs-option value="AK" disabled>'),
+      STATES.replace('<sta-option value="AK">', '<sta-option value="AK" disabled>'),
     );
     el.show();
     await el.updateComplete;
     await expect(getComputedStyle(parts(el, 'option-disabled')[0]).color).to.equal(
-      resolveColor('var(--gs-color-disabled-fg)'),
+      resolveColor('var(--sta-color-disabled-fg)'),
     );
     const heading = getComputedStyle(part(el, 'group-label'));
-    await expect(heading.color).to.equal(resolveColor('var(--gs-color-text-subtle)'));
+    await expect(heading.color).to.equal(resolveColor('var(--sta-color-text-subtle)'));
   });
 
   it('the results status is visually hidden but present', async () => {
@@ -1069,7 +1069,7 @@ describe('gs-combobox styling', () => {
   });
 });
 
-describe('gs-combobox properties, variants, and edges (Stage 7)', () => {
+describe('sta-combobox properties, variants, and edges (Stage 7)', () => {
   it('defaults, and which properties reflect', async () => {
     const el = await combobox(LIST());
     el.completion = 'both';
@@ -1126,7 +1126,7 @@ describe('gs-combobox properties, variants, and edges (Stage 7)', () => {
   it('form-associated API: form, labels, willValidate, checkValidity firing invalid, setCustomValidity, error', async () => {
     const form = await fixture<HTMLFormElement>(html`<form></form>`);
     form.innerHTML = `<label for="c">Outside</label>${LIST('id="c" required')}`;
-    const el = form.querySelector('gs-combobox')!;
+    const el = form.querySelector('sta-combobox')!;
     await el.updateComplete;
     await expect(
       `${el.form === form} ${Array.from(el.labels)
@@ -1154,7 +1154,7 @@ describe('gs-combobox properties, variants, and edges (Stage 7)', () => {
   it('a <label for> focuses the input; select() selects the text', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<label for="c">Outside</label>${LIST('id="c" value="Cherry"')}`;
-    const el = wrapper.querySelector('gs-combobox')!;
+    const el = wrapper.querySelector('sta-combobox')!;
     await el.updateComplete;
     wrapper.querySelector('label')!.click();
     const input = part(el, 'input') as HTMLInputElement;
@@ -1163,10 +1163,10 @@ describe('gs-combobox properties, variants, and edges (Stage 7)', () => {
     await expect(`${input.selectionStart} ${input.selectionEnd}`).to.equal('0 6');
   });
 
-  it('events: input and change are plain Events (input composed, change not); gs-select a composed CustomEvent', async () => {
+  it('events: input and change are plain Events (input composed, change not); sta-select a composed CustomEvent', async () => {
     const el = await combobox(LIST());
     const seen: string[] = [];
-    for (const type of ['input', 'change', 'gs-select']) {
+    for (const type of ['input', 'change', 'sta-select']) {
       el.addEventListener(type, (e) => {
         if (e.target === el)
           seen.push(
@@ -1177,11 +1177,11 @@ describe('gs-combobox properties, variants, and edges (Stage 7)', () => {
     await focusField(el);
     await keys(el, ['ArrowDown', 'Enter']);
     await expect(seen.join(' ')).to.equal(
-      'input:false:true:true:false change:false:true:false:false gs-select:true:true:true:false',
+      'input:false:true:true:false change:false:true:false:false sta-select:true:true:true:false',
     );
   });
 
-  it('accepting the option already in the field fires only gs-select', async () => {
+  it('accepting the option already in the field fires only sta-select', async () => {
     const el = await combobox(LIST('value="Apple"'));
     await focusField(el);
     const events = log(el);
@@ -1220,14 +1220,14 @@ describe('gs-combobox properties, variants, and edges (Stage 7)', () => {
   });
 
   it('filter = null: the page supplies the options as the user types (server results)', async () => {
-    const el = await combobox('<gs-combobox label="City"></gs-combobox>');
+    const el = await combobox('<sta-combobox label="City"></sta-combobox>');
     el.filter = null;
     const all = ['Paris', 'Parma', 'Perth'];
     el.addEventListener('input', () => {
       el.replaceChildren(
         ...all
           .filter((c) => c.toLowerCase().startsWith(el.value.toLowerCase()))
-          .map((c) => Object.assign(document.createElement('gs-option'), { textContent: c })),
+          .map((c) => Object.assign(document.createElement('sta-option'), { textContent: c })),
       );
     });
     await focusField(el);
@@ -1238,14 +1238,14 @@ describe('gs-combobox properties, variants, and edges (Stage 7)', () => {
   });
 
   it('options that arrive after typing (an async reply) open the list; an empty reply closes it', async () => {
-    const el = await combobox('<gs-combobox label="City"></gs-combobox>');
+    const el = await combobox('<sta-combobox label="City"></sta-combobox>');
     el.filter = null;
     await focusField(el);
     await keys(el, ['type:pa']);
     await expect(el.open).to.equal(false);
     el.replaceChildren(
       ...['Paris', 'Parma'].map((c) =>
-        Object.assign(document.createElement('gs-option'), { textContent: c }),
+        Object.assign(document.createElement('sta-option'), { textContent: c }),
       ),
     );
     await new Promise((r) => setTimeout(r));
@@ -1260,7 +1260,7 @@ describe('gs-combobox properties, variants, and edges (Stage 7)', () => {
   it('restrict: leaving with text that matches no option keeps it, invalid, with the message shown', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `${LIST('restrict')}<input id="after" aria-label="after" />`;
-    const el = wrapper.querySelector('gs-combobox')!;
+    const el = wrapper.querySelector('sta-combobox')!;
     await el.updateComplete;
     await focusField(el);
     await keys(el, ['type:kiwi']);
@@ -1274,7 +1274,7 @@ describe('gs-combobox properties, variants, and edges (Stage 7)', () => {
   it('the status isn’t spoken after focus has left', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `${LIST()}<input id="after" aria-label="after" />`;
-    const el = wrapper.querySelector('gs-combobox')!;
+    const el = wrapper.querySelector('sta-combobox')!;
     await el.updateComplete;
     await focusField(el);
     await keys(el, ['type:b']);
@@ -1288,7 +1288,7 @@ describe('gs-combobox properties, variants, and edges (Stage 7)', () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<dialog>${LIST()}</dialog>`;
     const dialog = wrapper.querySelector('dialog')!;
-    const el = wrapper.querySelector('gs-combobox')!;
+    const el = wrapper.querySelector('sta-combobox')!;
     await el.updateComplete;
     dialog.showModal();
     await focusField(el);
@@ -1304,8 +1304,8 @@ describe('gs-combobox properties, variants, and edges (Stage 7)', () => {
   it('start slot and placeholder render; a disabled combobox ignores keys and the Open button', async () => {
     const el = await combobox(
       LIST('placeholder="Search fruit"').replace(
-        '<gs-option>Apple',
-        '<span slot="start">🔍</span><gs-option>Apple',
+        '<sta-option>Apple',
+        '<span slot="start">🔍</span><sta-option>Apple',
       ),
     );
     await expect(
@@ -1321,7 +1321,7 @@ describe('gs-combobox properties, variants, and edges (Stage 7)', () => {
   });
 });
 
-describe('gs-combobox motion (2026-12-14)', () => {
+describe('sta-combobox motion (2026-12-14)', () => {
   // What is transitioning on the element right now (after a style read starts it).
   const moving = (part: Element): string => {
     void getComputedStyle(part).opacity;
@@ -1340,10 +1340,10 @@ describe('gs-combobox motion (2026-12-14)', () => {
   it('fades and scales in as it opens, and out as it closes where the engine can', async () => {
     noMotion.disabled = true;
     try {
-      const el = await fixture<GsCombobox>(
-        html`<gs-combobox label="Fruit"
-          ><gs-option value="a">Apple</gs-option
-          ><gs-option value="b">Banana</gs-option></gs-combobox
+      const el = await fixture<StaCombobox>(
+        html`<sta-combobox label="Fruit"
+          ><sta-option value="a">Apple</sta-option
+          ><sta-option value="b">Banana</sta-option></sta-combobox
         >`,
       );
       const part = el.shadowRoot!.querySelector('[part="listbox"]')!;
@@ -1381,10 +1381,10 @@ describe('gs-combobox motion (2026-12-14)', () => {
     noMotion.disabled = true;
     try {
       await emulateMedia({ reducedMotion: 'reduce' });
-      const el = await fixture<GsCombobox>(
-        html`<gs-combobox label="Fruit"
-          ><gs-option value="a">Apple</gs-option
-          ><gs-option value="b">Banana</gs-option></gs-combobox
+      const el = await fixture<StaCombobox>(
+        html`<sta-combobox label="Fruit"
+          ><sta-option value="a">Apple</sta-option
+          ><sta-option value="b">Banana</sta-option></sta-combobox
         >`,
       );
       const part = el.shadowRoot!.querySelector('[part="listbox"]')!;

@@ -9,11 +9,11 @@ import { clampWhole, pageRange, type PageRangeItem } from '../../internal/page-r
 import { styles } from './pagination.styles.js';
 
 /**
- * Detail of the pagination's `gs-before-select` and `gs-select`. Tabs declares both event
+ * Detail of the pagination's `sta-before-select` and `sta-select`. Tabs declares both event
  * names in `HTMLElementEventMap`, so only the detail type is exported here (CLAUDE.md section 5,
  * All (event typing)).
  */
-export interface GsPaginationSelectEventDetail {
+export interface StaPaginationSelectEventDetail {
   /** The page chosen. */
   page: number;
   /** The page before the choice. */
@@ -23,13 +23,13 @@ export interface GsPaginationSelectEventDetail {
 }
 
 /** Builds a page's URL from its number (link mode). */
-export type GsPaginationHrefFormatter = (page: number) => string;
+export type StaPaginationHrefFormatter = (page: number) => string;
 
 /** Builds a page's accessible name from its formatted number ("Page 3"). */
-export type GsPaginationPageFormatter = (page: string) => string;
+export type StaPaginationPageFormatter = (page: string) => string;
 
 /** Builds the compact summary and the status from the formatted page and total ("Page 3 of 20"). */
-export type GsPaginationSummaryFormatter = (page: string, total: string) => string;
+export type StaPaginationSummaryFormatter = (page: string, total: string) => string;
 
 /**
  * A string attribute that reads `undefined` once removed (Lit's default gives `null`), so a
@@ -52,15 +52,15 @@ type Side = 'previous' | 'next';
  */
 function dispatchSelect(
   host: HTMLElement,
-  type: 'gs-before-select' | 'gs-select',
-  detail: GsPaginationSelectEventDetail,
+  type: 'sta-before-select' | 'sta-select',
+  detail: StaPaginationSelectEventDetail,
 ): boolean {
   return host.dispatchEvent(
-    new CustomEvent<GsPaginationSelectEventDetail>(type, {
+    new CustomEvent<StaPaginationSelectEventDetail>(type, {
       detail,
       bubbles: true,
       composed: true,
-      cancelable: type === 'gs-before-select',
+      cancelable: type === 'sta-before-select',
     }),
   );
 }
@@ -94,8 +94,8 @@ function isModified(event: MouseEvent): boolean {
  * @attr {string} next-label - Next's name. Default: the locale's `nextPage` term ("Next page").
  * @attr {boolean} quiet - Button mode: no "Page 3 of 20" status after the user changes the page, for pages that move focus to the results themselves.
  *
- * @fires {CustomEvent<GsPaginationSelectEventDetail>} gs-before-select - The user chose a page other than the current one, before anything changes. Cancelable: in link mode, canceling stops the navigation (a router takes over); in button mode, it keeps `page`. `detail: { page, previousPage, href }`.
- * @fires {CustomEvent<GsPaginationSelectEventDetail>} gs-select - Button mode: `page` changed and rendered. Link mode: just before the browser follows the link. `detail: { page, previousPage, href }`.
+ * @fires {CustomEvent<StaPaginationSelectEventDetail>} sta-before-select - The user chose a page other than the current one, before anything changes. Cancelable: in link mode, canceling stops the navigation (a router takes over); in button mode, it keeps `page`. `detail: { page, previousPage, href }`.
+ * @fires {CustomEvent<StaPaginationSelectEventDetail>} sta-select - Button mode: `page` changed and rendered. Link mode: just before the browser follows the link. `detail: { page, previousPage, href }`.
  *
  * @csspart base - The `<nav>` landmark.
  * @csspart list - The `<ul>` of pages.
@@ -109,32 +109,32 @@ function isModified(event: MouseEvent): boolean {
  * @csspart summary - "Page 3 of 20" in the compact layout.
  * @csspart status - The visually hidden status (button mode).
  *
- * @cssprop --gs-pagination-gap - Space between items. Falls back to `--gs-space-1`.
- * @cssprop --gs-pagination-item-size - Items' minimum block and inline size. Falls back to `--gs-size-control-min`.
- * @cssprop --gs-pagination-item-padding-inline - Item padding. Falls back to `--gs-space-2`.
- * @cssprop --gs-pagination-item-radius - Item corners. Falls back to `--gs-radius-control`.
- * @cssprop --gs-pagination-item-color - Item text and chevrons. Falls back to `--gs-color-text`; `LinkText` (link mode) or `ButtonText` in forced colors.
- * @cssprop --gs-pagination-item-bg - Item fill at rest. Falls back to `transparent`.
- * @cssprop --gs-pagination-item-bg-hover - Hovered and pressed items. Falls back to `--gs-color-surface-hover`.
- * @cssprop --gs-pagination-current-bg - Current page fill. Falls back to `--gs-color-action-bg`; `Highlight` in forced colors.
- * @cssprop --gs-pagination-current-bg-hover - Hovered current page. Falls back to `--gs-color-action-bg-hover`.
- * @cssprop --gs-pagination-current-bg-pressed - Pressed current page. Falls back to `--gs-color-action-bg-pressed`.
- * @cssprop --gs-pagination-current-color - Current page text. Falls back to `--gs-color-action-fg`; `HighlightText` in forced colors.
- * @cssprop --gs-pagination-current-border-color - Current page edge. Falls back to `--gs-color-action-bg`; `HighlightText` in forced colors.
- * @cssprop --gs-pagination-current-font-weight - Current page weight. Falls back to `--gs-font-weight-strong`.
- * @cssprop --gs-pagination-ellipsis-color - The ellipsis. Falls back to `--gs-color-text-subtle`; `CanvasText` in forced colors.
- * @cssprop --gs-pagination-summary-color - The compact summary's text. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-pagination-summary-font-size - The compact summary's size. Falls back to `--gs-type-label-md-font-size`.
- * @cssprop --gs-pagination-line-height - Item text line height. Falls back to `--gs-type-label-md-line-height`.
- * @cssprop --gs-pagination-font-weight - Item text weight. Falls back to `--gs-type-label-md-font-weight`.
- * @cssprop --gs-pagination-min-inline-size - Narrowest width in a shrink-to-fit parent, capped at 100%. Falls back to `--gs-size-pagination`.
- * @cssprop --gs-pagination-focus-ring-color - Keyboard focus ring. Falls back to `--gs-focus-ring-color`; `CanvasText` in forced colors.
- * @cssprop --gs-pagination-focus-ring-width - Its width. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-pagination-focus-ring-offset - Its distance from the item (keep at least 1px). Falls back to `--gs-focus-ring-offset`.
- * @cssprop --gs-pagination-motion-duration - Hover color ease. Falls back to `--gs-motion-duration-short`; 0s under reduced motion.
+ * @cssprop --sta-pagination-gap - Space between items. Falls back to `--sta-space-1`.
+ * @cssprop --sta-pagination-item-size - Items' minimum block and inline size. Falls back to `--sta-size-control-min`.
+ * @cssprop --sta-pagination-item-padding-inline - Item padding. Falls back to `--sta-space-2`.
+ * @cssprop --sta-pagination-item-radius - Item corners. Falls back to `--sta-radius-control`.
+ * @cssprop --sta-pagination-item-color - Item text and chevrons. Falls back to `--sta-color-text`; `LinkText` (link mode) or `ButtonText` in forced colors.
+ * @cssprop --sta-pagination-item-bg - Item fill at rest. Falls back to `transparent`.
+ * @cssprop --sta-pagination-item-bg-hover - Hovered and pressed items. Falls back to `--sta-color-surface-hover`.
+ * @cssprop --sta-pagination-current-bg - Current page fill. Falls back to `--sta-color-action-bg`; `Highlight` in forced colors.
+ * @cssprop --sta-pagination-current-bg-hover - Hovered current page. Falls back to `--sta-color-action-bg-hover`.
+ * @cssprop --sta-pagination-current-bg-pressed - Pressed current page. Falls back to `--sta-color-action-bg-pressed`.
+ * @cssprop --sta-pagination-current-color - Current page text. Falls back to `--sta-color-action-fg`; `HighlightText` in forced colors.
+ * @cssprop --sta-pagination-current-border-color - Current page edge. Falls back to `--sta-color-action-bg`; `HighlightText` in forced colors.
+ * @cssprop --sta-pagination-current-font-weight - Current page weight. Falls back to `--sta-font-weight-strong`.
+ * @cssprop --sta-pagination-ellipsis-color - The ellipsis. Falls back to `--sta-color-text-subtle`; `CanvasText` in forced colors.
+ * @cssprop --sta-pagination-summary-color - The compact summary's text. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-pagination-summary-font-size - The compact summary's size. Falls back to `--sta-type-label-md-font-size`.
+ * @cssprop --sta-pagination-line-height - Item text line height. Falls back to `--sta-type-label-md-line-height`.
+ * @cssprop --sta-pagination-font-weight - Item text weight. Falls back to `--sta-type-label-md-font-weight`.
+ * @cssprop --sta-pagination-min-inline-size - Narrowest width in a shrink-to-fit parent, capped at 100%. Falls back to `--sta-size-pagination`.
+ * @cssprop --sta-pagination-focus-ring-color - Keyboard focus ring. Falls back to `--sta-focus-ring-color`; `CanvasText` in forced colors.
+ * @cssprop --sta-pagination-focus-ring-width - Its width. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-pagination-focus-ring-offset - Its distance from the item (keep at least 1px). Falls back to `--sta-focus-ring-offset`.
+ * @cssprop --sta-pagination-motion-duration - Hover color ease. Falls back to `--sta-motion-duration-short`; 0s under reduced motion.
  */
-@customElement('gs-pagination')
-export class GsPagination extends LitElement {
+@customElement('sta-pagination')
+export class StaPagination extends LitElement {
   static override styles = styles;
 
   /** The current page, 1-based. Default 1. */
@@ -153,7 +153,7 @@ export class GsPagination extends LitElement {
   @property({ converter: optionalString }) href: string | undefined;
 
   /** Builds each page's URL; wins over `href`. Set → link mode. `undefined` until set. */
-  @property({ attribute: false }) hrefFormatter: GsPaginationHrefFormatter | undefined;
+  @property({ attribute: false }) hrefFormatter: StaPaginationHrefFormatter | undefined;
 
   /** The landmark's name; else the `pagination` term ("Pagination"). `undefined` until set. */
   @property({ converter: optionalString }) label: string | undefined;
@@ -169,10 +169,10 @@ export class GsPagination extends LitElement {
   @property({ attribute: 'next-label', converter: optionalString }) nextLabel: string | undefined;
 
   /** Each page's name from its formatted number; else the `page` term ("Page 3"). */
-  @property({ attribute: false }) pageFormatter: GsPaginationPageFormatter | undefined;
+  @property({ attribute: false }) pageFormatter: StaPaginationPageFormatter | undefined;
 
   /** The compact text and the status; else the `pageOf` term ("Page 3 of 20"). */
-  @property({ attribute: false }) summaryFormatter: GsPaginationSummaryFormatter | undefined;
+  @property({ attribute: false }) summaryFormatter: StaPaginationSummaryFormatter | undefined;
 
   /** Button mode: no status after the user changes the page. */
   @property({ type: Boolean }) quiet = false;
@@ -210,7 +210,7 @@ export class GsPagination extends LitElement {
     if (!template.includes('{page}') && !warned.template) {
       warned.template = true;
       console.warn(
-        'gs-pagination: `href` has no `{page}`, so every page links to the same URL. Add `{page}` where the number goes, or set `hrefFormatter`.',
+        'sta-pagination: `href` has no `{page}`, so every page links to the same URL. Add `{page}` where the number goes, or set `hrefFormatter`.',
       );
     }
     return template.replaceAll('{page}', String(page));
@@ -343,13 +343,13 @@ export class GsPagination extends LitElement {
       // A click whose propagation a page stopped settles after dispatch, when the browser is
       // already following the link and can't be stopped: as a native link, choose nothing.
       if (link && event.eventPhase === Event.NONE) return;
-      const detail: GsPaginationSelectEventDetail = { page, previousPage, href };
-      if (!dispatchSelect(this, 'gs-before-select', detail)) {
+      const detail: StaPaginationSelectEventDetail = { page, previousPage, href };
+      if (!dispatchSelect(this, 'sta-before-select', detail)) {
         if (link) event.preventDefault();
         return;
       }
       if (link) {
-        dispatchSelect(this, 'gs-select', detail);
+        dispatchSelect(this, 'sta-select', detail);
         return;
       }
       this.userChange = true;
@@ -359,7 +359,7 @@ export class GsPagination extends LitElement {
       } finally {
         this.userChange = false;
       }
-      dispatchSelect(this, 'gs-select', detail);
+      dispatchSelect(this, 'sta-select', detail);
       this.announce();
     });
   }
@@ -420,6 +420,6 @@ export class GsPagination extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-pagination': GsPagination;
+    'sta-pagination': StaPagination;
   }
 }

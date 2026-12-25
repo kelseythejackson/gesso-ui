@@ -1,4 +1,4 @@
-# `gs-radio-group` specification
+# `sta-radio-group` specification
 
 **Status:** Stage 8 done 2026-11-30 (documentation); Stage 9 plan and test page written 2026-11-30, manual pass pending (human tester)
 **Approval:** Kelsey Jackson, 2026-11-30, in chat: "Approve as drafted" (decisions A–J, each the
@@ -55,8 +55,8 @@ roving `tabindex`). Script: the session scratchpad (`radio-probe.mjs`).
 | Deviation                                               | Reason                                                                                                                                        | Source / evidence                    |
 | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | Arrows wrap in every engine                             | APG asks for wrapping; WebKit's native radios don't wrap (**measured**)                                                                       | **measured**                         |
-| Toolbar keys only inside a `<gs-toolbar>`               | Added with Toolbar on 2026-11-30 (toolbar.spec.md, decision C): the toolbar turns the group's toolbar mode on through a package-internal hook | APG toolbar example; toolbar.spec.md |
-| Enter clicks the form's submit button (not in APG)      | Native radios do this in Chromium, Firefox, and WebKit; a shadow radio has no form owner, so Gesso supplies it                                | **measured** (Stage 5)               |
+| Toolbar keys only inside a `<sta-toolbar>`              | Added with Toolbar on 2026-11-30 (toolbar.spec.md, decision C): the toolbar turns the group's toolbar mode on through a package-internal hook | APG toolbar example; toolbar.spec.md |
+| Enter clicks the form's submit button (not in APG)      | Native radios do this in Chromium, Firefox, and WebKit; a shadow radio has no form owner, so Staple supplies it                               | **measured** (Stage 5)               |
 | Left / Right follow the writing direction in WebKit too | Chromium and Firefox flip them in right-to-left; WebKit doesn't; one rule everywhere                                                          | **measured** (Stage 5)               |
 | Control, Alt, Meta + arrow left to the engine           | Chromium and Firefox ignore them, WebKit moves (without wrapping); screen reader commands use them                                            | **measured** (Stage 5)               |
 | A radio's `value` defaults to `''` (native: `on`)       | As approved in the API table; the docs say to always set it                                                                                   | API (Stage 2)                        |
@@ -86,7 +86,7 @@ roving `tabindex`). Script: the session scratchpad (`radio-probe.mjs`).
 | Enter (not in APG)       | Clicks the form's default button; the radio stays as it was                 | Yes, in all three (measured, Stage 5)                                  | "Enter" block (4 tests)                                                                                      |
 
 In right-to-left, Right moves to the previous radio and Left to the next, as Chromium and
-Firefox's native radios do (measured; WebKit's don't flip, and Gesso flips them there too).
+Firefox's native radios do (measured; WebKit's don't flip, and Staple flips them there too).
 Disabled radios are skipped by the arrows. Control, Alt, and Meta + arrow are left to the engine
 (Stage 5 results).
 
@@ -100,52 +100,52 @@ Disabled radios are skipped by the arrows. Control, Alt, and Meta + arrow are le
 
 ## Flagged risks
 
-| Source (section 5 row or "new")                  | Difficulty                                                                                                                                                                            | Mitigation                                                                                                                                                                                                                                                                                                              | Status                                                                                             |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| new: the component's shape                       | Native radios group only within one tree (**measured**), so a `<gs-radio>` with its own shadow `<input type="radio">` can't group with its siblings                                   | Stage 2: (A) the group renders every native radio in its own shadow root, with each option's label slotted in (Select's `gs-option` and Breadcrumb's slots as models); (B) `<gs-radio>` hosts with the `radio` role through `ElementInternals` and a `radiogroup` host, every key in script (Switch and Tabs as models) | Done (shape A, decision B; Stage 4)                                                                |
-| new: WebKit doesn't wrap                         | Native arrows stop at the ends in WebKit (**measured**)                                                                                                                               | Handle the arrows in script in every engine (Slider's precedent for engine differences), or at least at the ends                                                                                                                                                                                                        | Done (Stage 5, tested in three engines)                                                            |
-| Button-based widgets (WebKit)                    | With Safari's defaults a radio is not a Tab stop (**measured**: Tab skipped the group)                                                                                                | Native shape (A): match native, tests compare with a native radio; host-role shape (B): keep the host focusable everywhere (as Switch, WCAG 2.1.1) and document the difference                                                                                                                                          | Done (shape A; tests compare with a native radio)                                                  |
-| Checkbox (form, label association)               | An external `<label for>` focuses but doesn't name; clicks forwarded from the host; `change` isn't composed                                                                           | Reuse Checkbox's machinery where it fits (`checked-state.ts`, the click forwarding, re-dispatched `change`); the group is the form-associated host that submits `name=value`                                                                                                                                            | Done (`<label for>` focuses the checked radio; `change` re-dispatched; no click forwarding needed) |
-| Tabs (roving tabindex)                           | One Tab stop across slotted items                                                                                                                                                     | `src/internal/roving-tabindex.ts` (`nextRovingIndex`, `setRovingStop`) for the host-role shape                                                                                                                                                                                                                          | Not needed (shape A: native grouping gives one Tab stop)                                           |
-| All (child upgrade order), All (slotted content) | Radios inserted with the group upgrade later; `slotchange` runs after the first render                                                                                                | `customElements.upgrade(this)` in `connectedCallback`; read children in `willUpdate`                                                                                                                                                                                                                                    | Done (Stage 4, tested)                                                                             |
-| new: none checked                                | APG allows a group with none checked; `required` then blocks the form                                                                                                                 | Value `''` until chosen; `required` validity from a hidden native radio group or computed                                                                                                                                                                                                                               | Done (Stage 4, tested)                                                                             |
-| new: position in the set                         | Native radios in one tree get "2 of 3" from the platform; host-role radios need `ariaPosInSet` / `ariaSetSize` (CDP doesn't report either; Feed found the same)                       | Shape A: native; shape B: set both from the group; Stage 9 records what is read                                                                                                                                                                                                                                         | Verify (Stage 9; CDP can't show it)                                                                |
-| new: toolbar variant                             | APG's keys differ inside a toolbar                                                                                                                                                    | Out of scope until Toolbar (backlog 25); leave a seam (a property the toolbar can set)                                                                                                                                                                                                                                  | Done with Toolbar (2026-11-30): a package-internal toolbar mode (toolbar.spec.md, Stage 5)         |
-| Form-associated hosts                            | Chromium exposes a form-associated host as invalid before interaction                                                                                                                 | `internals.ariaInvalid = 'false'` until user-invalid (as Input and Switch)                                                                                                                                                                                                                                              | Done (Stage 4, CDP and tests)                                                                      |
-| All (testing)                                    | CDP shows no position in set                                                                                                                                                          | Assert in the DOM; confirm in Stage 9                                                                                                                                                                                                                                                                                   | Done (DOM assertions; Stage 9 for the announcement)                                                |
-| Forced colors (Card row)                         | Drawn circles must stay visible                                                                                                                                                       | System colors; `box-shadow: none` directly                                                                                                                                                                                                                                                                              | Done (Stage 6, tested and screenshots)                                                             |
-| Labels and hints (CLAUDE.md section 6)           | The group has a visible label and a hint; each radio has a label                                                                                                                      | The group: `label` attribute or `label` slot, `hint`; each radio: its text content or a `label` attribute                                                                                                                                                                                                               | Done (Stage 4, tested)                                                                             |
-| new: `delegatesFocus` (Stage 5)                  | With it, a click on the shadow legend or hint focused the first radio in Chromium and Firefox (a native fieldset focuses nothing), and it can't pick the checked radio (**measured**) | Not used: `focus()` picks the radio, and a click aimed at the host focuses it                                                                                                                                                                                                                                           | Done                                                                                               |
-| new: showing each radio's content (Stage 4)      | Each `<gs-radio>`'s content must appear in its own shadow `<label>` without writing `slot` attributes on the author's elements                                                        | Manual slot assignment (`slotAssignment: 'manual'`); `<gs-radio>` has no shadow root                                                                                                                                                                                                                                    | Done                                                                                               |
+| Source (section 5 row or "new")                  | Difficulty                                                                                                                                                                            | Mitigation                                                                                                                                                                                                                                                                                                                | Status                                                                                             |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| new: the component's shape                       | Native radios group only within one tree (**measured**), so a `<sta-radio>` with its own shadow `<input type="radio">` can't group with its siblings                                  | Stage 2: (A) the group renders every native radio in its own shadow root, with each option's label slotted in (Select's `sta-option` and Breadcrumb's slots as models); (B) `<sta-radio>` hosts with the `radio` role through `ElementInternals` and a `radiogroup` host, every key in script (Switch and Tabs as models) | Done (shape A, decision B; Stage 4)                                                                |
+| new: WebKit doesn't wrap                         | Native arrows stop at the ends in WebKit (**measured**)                                                                                                                               | Handle the arrows in script in every engine (Slider's precedent for engine differences), or at least at the ends                                                                                                                                                                                                          | Done (Stage 5, tested in three engines)                                                            |
+| Button-based widgets (WebKit)                    | With Safari's defaults a radio is not a Tab stop (**measured**: Tab skipped the group)                                                                                                | Native shape (A): match native, tests compare with a native radio; host-role shape (B): keep the host focusable everywhere (as Switch, WCAG 2.1.1) and document the difference                                                                                                                                            | Done (shape A; tests compare with a native radio)                                                  |
+| Checkbox (form, label association)               | An external `<label for>` focuses but doesn't name; clicks forwarded from the host; `change` isn't composed                                                                           | Reuse Checkbox's machinery where it fits (`checked-state.ts`, the click forwarding, re-dispatched `change`); the group is the form-associated host that submits `name=value`                                                                                                                                              | Done (`<label for>` focuses the checked radio; `change` re-dispatched; no click forwarding needed) |
+| Tabs (roving tabindex)                           | One Tab stop across slotted items                                                                                                                                                     | `src/internal/roving-tabindex.ts` (`nextRovingIndex`, `setRovingStop`) for the host-role shape                                                                                                                                                                                                                            | Not needed (shape A: native grouping gives one Tab stop)                                           |
+| All (child upgrade order), All (slotted content) | Radios inserted with the group upgrade later; `slotchange` runs after the first render                                                                                                | `customElements.upgrade(this)` in `connectedCallback`; read children in `willUpdate`                                                                                                                                                                                                                                      | Done (Stage 4, tested)                                                                             |
+| new: none checked                                | APG allows a group with none checked; `required` then blocks the form                                                                                                                 | Value `''` until chosen; `required` validity from a hidden native radio group or computed                                                                                                                                                                                                                                 | Done (Stage 4, tested)                                                                             |
+| new: position in the set                         | Native radios in one tree get "2 of 3" from the platform; host-role radios need `ariaPosInSet` / `ariaSetSize` (CDP doesn't report either; Feed found the same)                       | Shape A: native; shape B: set both from the group; Stage 9 records what is read                                                                                                                                                                                                                                           | Verify (Stage 9; CDP can't show it)                                                                |
+| new: toolbar variant                             | APG's keys differ inside a toolbar                                                                                                                                                    | Out of scope until Toolbar (backlog 25); leave a seam (a property the toolbar can set)                                                                                                                                                                                                                                    | Done with Toolbar (2026-11-30): a package-internal toolbar mode (toolbar.spec.md, Stage 5)         |
+| Form-associated hosts                            | Chromium exposes a form-associated host as invalid before interaction                                                                                                                 | `internals.ariaInvalid = 'false'` until user-invalid (as Input and Switch)                                                                                                                                                                                                                                                | Done (Stage 4, CDP and tests)                                                                      |
+| All (testing)                                    | CDP shows no position in set                                                                                                                                                          | Assert in the DOM; confirm in Stage 9                                                                                                                                                                                                                                                                                     | Done (DOM assertions; Stage 9 for the announcement)                                                |
+| Forced colors (Card row)                         | Drawn circles must stay visible                                                                                                                                                       | System colors; `box-shadow: none` directly                                                                                                                                                                                                                                                                                | Done (Stage 6, tested and screenshots)                                                             |
+| Labels and hints (CLAUDE.md section 6)           | The group has a visible label and a hint; each radio has a label                                                                                                                      | The group: `label` attribute or `label` slot, `hint`; each radio: its text content or a `label` attribute                                                                                                                                                                                                                 | Done (Stage 4, tested)                                                                             |
+| new: `delegatesFocus` (Stage 5)                  | With it, a click on the shadow legend or hint focused the first radio in Chromium and Firefox (a native fieldset focuses nothing), and it can't pick the checked radio (**measured**) | Not used: `focus()` picks the radio, and a click aimed at the host focuses it                                                                                                                                                                                                                                             | Done                                                                                               |
+| new: showing each radio's content (Stage 4)      | Each `<sta-radio>`'s content must appear in its own shadow `<label>` without writing `slot` attributes on the author's elements                                                       | Manual slot assignment (`slotAssignment: 'manual'`); `<sta-radio>` has no shadow root                                                                                                                                                                                                                                     | Done                                                                                               |
 
 ## Semantics placement decision (shape A chosen, decision B)
 
 - Shape A (native radios in the group's shadow root): branch A of CLAUDE.md 3.3 for the radios
   (native role, checked state, grouping, Space, and arrows except WebKit's wrap), and a shadow
   `<fieldset>` with the label in its `<legend>` for the group (Multi-Thumb Slider's precedent).
-  The options are light-DOM `<gs-radio>` data elements whose content is slotted into the shadow
+  The options are light-DOM `<sta-radio>` data elements whose content is slotted into the shadow
   labels.
-- Shape B (host-role radios): no native element can group across trees, so each `<gs-radio>` is
+- Shape B (host-role radios): no native element can group across trees, so each `<sta-radio>` is
   a radio through `ElementInternals` (as Switch) and the group a `radiogroup` (as Tabs' tablist),
   with a roving `tabindex` and every key in script.
 - Either way: nothing on the hosts as `role` / `aria-*` attributes.
 
 ## API (approved 2026-11-30)
 
-`<gs-radio-group>` (class `GsRadioGroup`) with `<gs-radio>` (class `GsRadio`)
+`<sta-radio-group>` (class `StaRadioGroup`) with `<sta-radio>` (class `StaRadio`)
 children (decision A). The group renders every native radio in its own shadow root (decision B):
-each `<gs-radio>` is a light-DOM data element whose content is slotted into the matching
+each `<sta-radio>` is a light-DOM data element whose content is slotted into the matching
 shadow `<label>`. The group is the form-associated control.
 
 ```html
-<gs-radio-group name="size" label="Size" hint="Fits like your usual size.">
-  <gs-radio value="s">Small</gs-radio>
-  <gs-radio value="m" checked>Medium</gs-radio>
-  <gs-radio value="l" disabled hint="Back next week.">Large</gs-radio>
-</gs-radio-group>
+<sta-radio-group name="size" label="Size" hint="Fits like your usual size.">
+  <sta-radio value="s">Small</sta-radio>
+  <sta-radio value="m" checked>Medium</sta-radio>
+  <sta-radio value="l" disabled hint="Back next week.">Large</sta-radio>
+</sta-radio-group>
 ```
 
-### `<gs-radio-group>` properties and attributes
+### `<sta-radio-group>` properties and attributes
 
 | Property                                                          | Attribute     | Type                         | Default      | Reflects | Native equivalent     | Description                                                                                                                                                                   |
 | ----------------------------------------------------------------- | ------------- | ---------------------------- | ------------ | -------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -160,7 +160,7 @@ shadow `<label>`. The group is the form-associated control.
 Methods: `checkValidity()`, `reportValidity()`, `setCustomValidity()`; `focus()` goes to the
 checked radio, or the first enabled one.
 
-### `<gs-radio>` properties and attributes
+### `<sta-radio>` properties and attributes
 
 | Property   | Attribute  | Type      | Default | Reflects | Native equivalent | Description                                                                                                    |
 | ---------- | ---------- | --------- | ------- | -------- | ----------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -170,8 +170,8 @@ checked radio, or the first enabled one.
 | `label`    | `label`    | `string`  | none    | No       | none              | The radio's label as plain text when it has no content (CLAUDE.md section 6, Labels)                           |
 | `hint`     | `hint`     | `string`  | none    | No       | none              | A line under this radio's label that describes it (decision E)                                                 |
 
-A `<gs-radio>` has no shadow root, styles, or behavior of its own: it's data for the group, as
-`<gs-option>` is for Select.
+A `<sta-radio>` has no shadow root, styles, or behavior of its own: it's data for the group, as
+`<sta-option>` is for Select.
 
 ### Events (on the group)
 
@@ -186,7 +186,7 @@ Read the group's `value`. None for changes in code.
 
 | Slot      | On        | Purpose                                                                |
 | --------- | --------- | ---------------------------------------------------------------------- |
-| (default) | the group | The `<gs-radio>` elements; each one's content is shown as its label    |
+| (default) | the group | The `<sta-radio>` elements; each one's content is shown as its label   |
 | `label`   | the group | The group's visible label, for markup; wins over the `label` attribute |
 | `hint`    | the group | The group's hint, for markup; wins over the `hint` attribute           |
 
@@ -207,12 +207,12 @@ Read the group's `value`. None for changes in code.
 
 ### Tokens
 
-Each `--gs-radio-group-*` token falls back to the matching `--gs-checkbox-*` token, then
+Each `--sta-radio-group-*` token falls back to the matching `--sta-checkbox-*` token, then
 Checkbox's semantic fallback, so a theme for Checkbox covers radios too (decision J): control size,
 border width and colors (also hover), background (also checked, checked hover, disabled),
 indicator color, label color, disabled colors, gap, minimum size (24px), focus ring. New:
-`--gs-radio-group-indicator-size` (the dot) and `--gs-radio-group-row-gap` (between radios),
-with semantic fallbacks. The circle's corners are `--gs-radius-full`.
+`--sta-radio-group-indicator-size` (the dot) and `--sta-radio-group-row-gap` (between radios),
+with semantic fallbacks. The circle's corners are `--sta-radius-full`.
 
 ### Form behavior
 
@@ -229,7 +229,7 @@ with semantic fallbacks. The circle's corners are `--gs-radius-full`.
 
 - A shadow `<fieldset part="base">` with `<legend part="label">` (the group's name, from the
   `label` attribute as the `label` slot's fallback) holds one `<label part="radio">` per
-  `<gs-radio>`, each wrapping a native `<input type="radio" part="control">` (one shadow `name`,
+  `<sta-radio>`, each wrapping a native `<input type="radio" part="control">` (one shadow `name`,
   so the platform groups them, checks one at a time, and gives "2 of 3") and a named slot carrying
   that radio's content.
 - The group's hint and error describe the fieldset (a group description; **verify** that screen
@@ -238,19 +238,19 @@ with semantic fallbacks. The circle's corners are `--gs-radius-full`.
 
 ## Stage 3 results (2026-11-30)
 
-- **Files:** `radio-group.ts` (`GsRadioGroup`, registered as `gs-radio-group`), `radio.ts`
-  (`GsRadio`, registered as `gs-radio`, a data element that renders nothing, as
-  `gs-option`), `radio-group.styles.ts` (host display and `[hidden]` only),
+- **Files:** `radio-group.ts` (`StaRadioGroup`, registered as `sta-radio-group`), `radio.ts`
+  (`StaRadio`, registered as `sta-radio`, a data element that renders nothing, as
+  `sta-option`), `radio-group.styles.ts` (host display and `[hidden]` only),
   `radio-group.test.ts` (one smoke test). Exported from `src/index.ts` (both classes and
-  `GsRadioGroupOrientation`) and as `gesso-ui/radio-group` in `package.json`; importing the group
-  registers `gs-radio` too.
+  `StaRadioGroupOrientation`) and as `staple-ui/radio-group` in `package.json`; importing the group
+  registers `sta-radio` too.
 - **Group class:** every property in the API table, typed, with JSDoc for the manifest (`@attr`,
   `@slot`, `@fires`, `@csspart`; `@cssprop` comes with the tokens in Stage 6). Form-associated
   through `FormControlMixin(LitElement)` with `delegatesFocus`. Not `TextFieldMixin`: its
   `readonly`, `placeholder`, and `autocomplete` don't apply to radios, so `label`, `hint`,
   `hide-label`, and `error` are declared on the group (the shared label, hint, and error markup is
   wired in Stage 4). `value`: the live value once the user or code sets it, else the first
-  `<gs-radio checked>` child's value, else `''`. Render: `<fieldset part="base">` around the
+  `<sta-radio checked>` child's value, else `''`. Render: `<fieldset part="base">` around the
   default slot.
 - **Radio class:** `value`, `checked`, `disabled` (reflected), `label`, `hint`.
 - **Checks:** `npm run typecheck` clean; ESLint and Prettier clean; `npm run build` emits
@@ -262,7 +262,7 @@ with semantic fallbacks. The circle's corners are `--gs-radius-full`.
 
 - **Structure:** a shadow `<fieldset part="base" role="radiogroup">` with `<legend part="label">`
   first (the `label` slot, the `label` attribute as its fallback; `hide-label` hides the text
-  visually), the hint, `<div part="radios">` with one `<label part="radio">` per `<gs-radio>`
+  visually), the hint, `<div part="radios">` with one `<label part="radio">` per `<sta-radio>`
   (a native `<input type="radio" part="control">`, the decorative `indicator`, the `radio-label`
   span, and the radio's `radio-hint` when it has one), then the error (Input's markup and icon).
   All the native radios share one shadow `name`, so the platform groups them.
@@ -270,11 +270,11 @@ with semantic fallbacks. The circle's corners are `--gs-radius-full`.
   `group`, and ARIA gives `aria-required` and `aria-invalid` to `radiogroup`, not `group`; APG names
   `radiogroup`; ARIA in HTML allows it on `<fieldset>`. The legend still names it (CDP).
 - **Showing each radio's content: manual slot assignment.** The shadow root uses
-  `slotAssignment: 'manual'`; after each render the group assigns each `<gs-radio>` to its own
+  `slotAssignment: 'manual'`; after each render the group assigns each `<sta-radio>` to its own
   radio's slot, and `slot="label"` / `slot="hint"` children to theirs. A radio with no content
   isn't assigned, so the slot shows its `label` attribute. No attributes are written on the
   author's elements. Other children aren't shown.
-- **`<gs-radio>` has no shadow root**: it extends `ReactiveElement` with
+- **`<sta-radio>` has no shadow root**: it extends `ReactiveElement` with
   `createRenderRoot()` returning itself, so it has properties and reflection but renders nothing
   and its content shows where the group assigns it (the API's "no shadow root"). A property change
   notifies the group with a package-internal event (as Select's option); a `MutationObserver` on
@@ -329,7 +329,7 @@ with semantic fallbacks. The circle's corners are `--gs-radius-full`.
     focused radio.
   - A click aimed at the host itself (an external `<label for>`, `host.click()`) focuses that radio
     without checking it.
-- **Arrows (decision F):** Gesso handles Down / Right (next) and Up / Left (previous) in every
+- **Arrows (decision F):** Staple handles Down / Right (next) and Up / Left (previous) in every
   engine: the next enabled radio, wrapping, focused and then `click()`ed, so it is checked and
   fires `click`, `input`, `change` as a native arrow does; the key's default is canceled. Left and
   Right follow the computed direction (Chromium and Firefox's rule, now in WebKit too). With one
@@ -339,7 +339,7 @@ with semantic fallbacks. The circle's corners are `--gs-radius-full`.
   Screen reader commands use these modifiers. Shift + arrow moves, as native.
 - **Space and Tab** stay native: one Tab stop, on the checked radio, else the first enabled one;
   with Safari's defaults radios aren't Tab stops (tests compare with a native radio).
-- **Enter:** clicks the form's default button (counting `<gs-button type="submit">`), decided
+- **Enter:** clicks the form's default button (counting `<sta-button type="submit">`), decided
   after the event reaches every listener, so a page's `preventDefault()` wins; nothing without
   one. Not in APG's table: it matches native radios in all three engines (a shadow radio has no
   form owner). The group doesn't block implicit submission for other fields.
@@ -354,16 +354,16 @@ with semantic fallbacks. The circle's corners are `--gs-radius-full`.
 
 ## Stage 6 results (2026-11-30)
 
-- **Tokens:** every value is a `--gs-radio-group-*` token falling back to the matching
-  `--gs-checkbox-*` token, then Checkbox's semantic fallback (decision J), each read once into
-  a private `--_*` property on `:host`. Checkbox's `--gs-checkbox-size` maps to
-  `--gs-radio-group-control-size` (a group's own "size" would be ambiguous).
+- **Tokens:** every value is a `--sta-radio-group-*` token falling back to the matching
+  `--sta-checkbox-*` token, then Checkbox's semantic fallback (decision J), each read once into
+  a private `--_*` property on `:host`. Checkbox's `--sta-checkbox-size` maps to
+  `--sta-radio-group-control-size` (a group's own "size" would be ambiguous).
   - New, as approved: `indicator-size` (falls back to half the circle) and `row-gap`
-    (`--gs-space-2`).
+    (`--sta-space-2`).
   - **Added beyond the approved list** (reviewer sign-off at Stage 10): `hint-fg`
-    (`--gs-color-text-subtle`) and `error-fg` (`--gs-color-danger-icon`), Input's names
+    (`--sta-color-text-subtle`) and `error-fg` (`--sta-color-danger-icon`), Input's names
     and fallbacks, since Checkbox has no hint or error. The circle's corners use
-    `--gs-radius-full` directly, as the API says (no token: a radio is a circle).
+    `--sta-radius-full` directly, as the API says (no token: a radio is a circle).
 - **Look:** the shadow fieldset is reset; the label, hint, radios, and error stack with `--_gap`.
   Each row (`part="radio"`) is a grid, the circle in a 24px column and the label beside it, the
   radio's hint under the label; rows are at least 24px tall (WCAG 2.5.8). The circle is the
@@ -378,7 +378,7 @@ with semantic fallbacks. The circle's corners are `--gs-radius-full`.
 - **Forced colors:** circles Canvas with a ButtonText edge, checked or not; the dot CanvasText
   (it opts out of the adjustment, which would paint its background Canvas); disabled GrayText;
   hover edge and focus ring Highlight; hint and error CanvasText. No `box-shadow` is used.
-- **Motion:** the circle's fill and edge ease over `--gs-motion-duration-short` (0s under
+- **Motion:** the circle's fill and edge ease over `--sta-motion-duration-short` (0s under
   reduced motion).
 - **RTL, reflow:** logical properties only; the circle is at the inline start in both directions.
   At 320 CSS px (400% zoom) the horizontal group wraps and long labels wrap beside the circle
@@ -415,7 +415,7 @@ with semantic fallbacks. The circle's corners are `--gs-radius-full`.
 - **Role/state table → tests:**
   - Group role: "a fieldset with the radiogroup role…" (plus CDP, Stage 4).
   - Group name: "the label attribute is the legend text…", "hide-label hides the label text…".
-  - Radio role: "one native radio per gs-radio…".
+  - Radio role: "one native radio per sta-radio…".
   - Checked: "none checked…", "the last radio marked checked…", "setting value checks…",
     "a click checks the radio…", the keyboard tests.
   - Radio name: "markup in a radio names it…", "a radio's hint … is not part of its name".
@@ -425,7 +425,7 @@ with semantic fallbacks. The circle's corners are `--gs-radius-full`.
     invalid before interaction".
   - Description: "the hint (attribute or slot) describes the group…", "a radio's hint describes
     that radio only…", "error shows at once, describes the group after the hint…".
-  - Position in set: "one native radio per gs-radio, in one shadow group" asserts the one
+  - Position in set: "one native radio per sta-radio, in one shadow group" asserts the one
     shared `name` that groups them; CDP doesn't report it (CLAUDE.md 5): Stage 9.
 - **Keyboard table → tests:** listed in the Keyboard section's Test column (Stage 5), plus the
   Enter block and "a page canceling the click…" (arrow).
@@ -436,7 +436,7 @@ with semantic fallbacks. The circle's corners are `--gs-radius-full`.
 
 - **JSDoc:** both classes document every attribute, property, slot, event, part, and token
   (`@attr`, `@prop`, `@slot`, `@fires`, `@csspart`, `@cssprop`); the manifest lists
-  `gs-radio-group` (8 attributes, 2 events, 3 slots, 11 parts, 21 tokens) and `gs-radio`
+  `sta-radio-group` (8 attributes, 2 events, 3 slots, 11 parts, 21 tokens) and `sta-radio`
   (5 attributes, its default slot).
 - **`radio-group.docs.md`:** usage (bundler import, the group and radio roles of `label` and
   `checked`), when to use a radio group rather than Select, Checkbox, or Switch, and 13 runnable
@@ -444,8 +444,8 @@ with semantic fallbacks. The circle's corners are `--gs-radius-full`.
   markup in labels and the `label` attribute; horizontal; `hide-label`; disabled radio and group;
   `error`; in a form (submit, reset, output); `change`; right-to-left; tokens; parts. Then the
   keyboard table, the API (both elements, events, slots, parts, tokens), accessibility notes, form
-  notes and known limits, and do / don't. Examples use the layout utilities (`gs-stack`,
-  `gs-cluster`).
+  notes and known limits, and do / don't. Examples use the layout utilities (`sta-stack`,
+  `sta-cluster`).
 - **Wording held to what's measured:** the docs say the browser exposes the name, state, position,
   and required state for screen readers to announce; what they announce is Stage 9.
 - **Site:** a Form controls entry after Switch in `site/src/data/components.mjs` (summary, keys,
@@ -482,8 +482,8 @@ skipped (background tab); `npm run typecheck` clean; `npm run lint` clean; `npm 
 
 **Also open for the reviewer to accept:** `role="radiogroup"` on the shadow fieldset (Stage 4);
 the `hint-fg` and `error-fg` tokens beyond the approved list (Stage 6); the four deviations added
-above; the shared Enter helpers in `text-field.ts` (Stage 5). The element name `gs-radio`
-follows section 2 the way `gs-tab` does for `gs-tabs` (decision A).
+above; the shared Enter helpers in `text-field.ts` (Stage 5). The element name `sta-radio`
+follows section 2 the way `sta-tab` does for `sta-tabs` (decision A).
 
 ## Screen reader results
 
@@ -633,13 +633,13 @@ Defects and workarounds: <list, or "none">
 
 Approved as drafted on 2026-11-30: each decision below is the recommended option (bold).
 
-- **A. Names.** **`<gs-radio-group>` and `<gs-radio>`**: the radio is a child of the group
-  (as `gs-tab` is of `gs-tabs`).
-- **B. Shape.** **Native radios rendered in the group's shadow root, with each `<gs-radio>`'s
+- **A. Names.** **`<sta-radio-group>` and `<sta-radio>`**: the radio is a child of the group
+  (as `sta-tab` is of `sta-tabs`).
+- **B. Shape.** **Native radios rendered in the group's shadow root, with each `<sta-radio>`'s
   content slotted into its label**: native role, checked state, grouping, position in the set,
   Space, and form validity; touch screen readers handle them as radios. Alternative: host-role
   radios through `ElementInternals` with a roving `tabindex` (every key and the position in the set
-  in script, but each `<gs-radio>` is a real element authors can lay out anywhere, such as radio
+  in script, but each `<sta-radio>` is a real element authors can lay out anywhere, such as radio
   cards).
 - **C. Checked state.** **The group's `value` is the live state; `checked` on a radio marks the
   default** (as `selected` on Select's options and `defaultChecked` on native radios).
@@ -647,7 +647,7 @@ Approved as drafted on 2026-11-30: each decision below is the recommended option
   work the same in both, as native radios do.
 - **E. Labels, hints, errors.** **The group: `label` / `label` slot, `hide-label`, `hint` / `hint`
   slot, `error`, as Input. Each radio: its content (or `label`) and an optional `hint`.**
-- **F. Keys.** **Gesso handles the arrows in every engine**: the next or previous enabled radio,
+- **F. Keys.** **Staple handles the arrows in every engine**: the next or previous enabled radio,
   checked, wrapping (WebKit's native radios don't wrap), skipping disabled ones; Space and Tab stay
   native. Alternative: only fix WebKit's wrap at the ends.
 - **G. Events.** **Native-shaped `input` and `change` on the group**, as Checkbox and Select.
@@ -667,26 +667,26 @@ the mark kept a disabled checked segment distinct, that segment is drawn as a Gr
 Canvas label instead (V11).
 
 Requested by Kelsey Jackson on 2026-12-14: draw the radios as a row of joined buttons (a segmented control)
-without adding a component. A separate `gs-radio-button` element would put each radio in its own
+without adding a component. A separate `sta-radio-button` element would put each radio in its own
 shadow root, where native radios don't group, submit, or validate (**measured**, Stage 1), and it
 would duplicate this component. The look changes and the behavior doesn't, so under CLAUDE.md
 section 6 (Variants) it is a `variant`. This amends the approved API (decision D's layout rules and
 decision J's tokens).
 
-| #   | Question             | Proposed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Alternative                                                                                                                      |
-| --- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| V1  | Attribute and values | **`variant`: `default` \| `segmented`**, on the group. Reflects, default unattributed (`useDefault: true`), unknown values read as `default` and warn once (`variantConverter()` in `src/internal/variant.ts`). Types: `RADIO_GROUP_VARIANTS` and `GsRadioGroupVariant`, exported. `segmented` is a new word in the section 6 vocabulary, a container style of its own; `default` follows Button                                                                                                                                                                                                      | `variant="buttons"`; or a separate `appearance` attribute (a second name for the same axis, which section 6 rules out)           |
-| V2  | Semantics            | **Unchanged.** The same shadow `<fieldset>`, `<legend>`, and native `<input type="radio">` in each `<label part="radio">`. The input is visually hidden (CLAUDE.md section 5, visually hidden native controls: `appearance: none` and no margin, padding, or border) and stays the focused, checked, and submitted control. Name, role, "2 of 3", keys, Tab stop, form value, and validity are all as they are today                                                                                                                                                                                  | Keep the circle visible inside each segment (looks like radios, but busier and wider)                                            |
-| V3  | Keys and focus       | **Unchanged** (Keyboard table; decisions F and I). The focus ring is drawn outside the segment (`part="radio"`, `--gs-focus-ring-offset`), the offset filled by a `--gs-color-surface` halo of the same width (a `box-shadow`, removed in forced colors), and the segment sits above its neighbors (`z-index` on `:focus-within`). Amended at Stage 2b: an inset ring matched the checked fill (1.00:1)                                                                                                                                                                                               | n/a                                                                                                                              |
-| V4  | Checked state shown  | **Fill only** (amended 2026-12-14, above). The checked segment takes `--_bg-checked` / `--_indicator` (Checkbox's checked colors, as the circle does today). It differs from an unchecked segment in lightness, not only hue (6.16:1 light, 7.27:1 dark), and its text flips between dark and light, so it doesn't rely on hue (WCAG 1.4.1); the fill and the edge meet 3:1 against an unchecked segment (WCAG 1.4.11)                                                                                                                                                                                | Fill plus a check mark before the label (the first draft; dropped 2026-12-14)                                                    |
-| V5  | Orientation          | **Both.** `horizontal`: one joined row; the first and last segments get the outer corners (logical, so they mirror in right-to-left). `vertical` (still the default): a joined column, top and bottom corners. Segments share a border (each draws its block-start or inline-start edge only, except the first)                                                                                                                                                                                                                                                                                       | `segmented` is horizontal only, and `orientation` is ignored with it                                                             |
-| V6  | Narrow screens       | **A joined column when the joined row doesn't fit**: a `ResizeObserver` on the `radios` part and the segments measures, in the next frame (Toolbar's overflow rule, CLAUDE.md section 5), whether the row fits, and sets a `stacked` custom state; `:state(stacked)` draws the column, filling the width. It follows the content, so long labels and zoom switch sooner. No sideways scroll at 320px (WCAG 1.4.10). Amended at Stage 2b: a container query's condition can't read a custom property, so the width token couldn't set the switch point                                                 | Let the joined row wrap as is (corners and shared edges break); or scroll it sideways inside the group                           |
-| V7  | Size and hints       | **Segments are `--gs-size-control-min` (40px) tall at least**, as Button's `m`, with Button's inline padding and `--gs-space-2` block padding (no token; Stage 2b). No `size` attribute (section 6). A radio's `hint` shows under its label inside the segment, and still describes its input; the docs advise short labels and no hints in a row                                                                                                                                                                                                                                                     | Hide per-radio hints in `segmented` (the description would still be read, but not seen: a mismatch)                              |
-| V8  | Tokens               | **New:** `--gs-radio-group-segment-bg` (→ `--gs-color-surface`), `-segment-fg` (→ `--gs-color-text`), `-segment-bg-hover` (→ `--gs-color-surface-raised`), `-segment-radius` (→ `--gs-radius-button`), `-segment-padding-inline` (→ `--gs-space-4`); `-segmented-min-inline-size` was dropped at Stage 2b (V6). The block padding is `--gs-space-2` with no token of its own (V7). **Reused:** the checked fill, indicator, border, disabled, read-only, and focus-ring tokens the circle already reads, so a Checkbox theme still covers both looks (decision J). The variant block sets tokens only | Fall back to Button's tokens for the segment (it would look like a row of Buttons, but a Button theme would then restyle radios) |
-| V9  | Tabs or radios       | **Radios only.** The docs say: use `segmented` for a choice that is submitted or that filters (shipping method, a sort order, list or grid view of the same content); use `gs-tabs` when each choice shows a different panel. A segmented look on radios that swap panels is announced as radios, not tabs                                                                                                                                                                                                                                                                                            | n/a                                                                                                                              |
-| V10 | Toolbar              | **Unchanged.** Inside `gs-toolbar` the toolbar mode applies as now (each radio a stop, the other arrows move without checking). A segmented group is the usual "align left / center / right" toolbar control, so the docs show one                                                                                                                                                                                                                                                                                                                                                                    | n/a                                                                                                                              |
-| V11 | Forced colors        | **Segments: Canvas with a ButtonText edge; checked: Highlight fill, HighlightText label, with `forced-color-adjust: none` on the segment** (section 5, forced colors row: Chromium's text backplate hides HighlightText on a Highlight background); disabled GrayText; a disabled checked segment GrayText fill with a Canvas label (so it differs from a disabled unchecked one); focus ring Highlight, outside the fill                                                                                                                                                                             | Leave the segment adjustable (the backplate defect above)                                                                        |
-| V12 | Changelog            | **Minor**: a new value, and the default look is unchanged (text-field-type-variant.plan.md, section 3.6)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | n/a                                                                                                                              |
+| #   | Question             | Proposed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Alternative                                                                                                                      |
+| --- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| V1  | Attribute and values | **`variant`: `default` \| `segmented`**, on the group. Reflects, default unattributed (`useDefault: true`), unknown values read as `default` and warn once (`variantConverter()` in `src/internal/variant.ts`). Types: `RADIO_GROUP_VARIANTS` and `StaRadioGroupVariant`, exported. `segmented` is a new word in the section 6 vocabulary, a container style of its own; `default` follows Button                                                                                                                                                                                                            | `variant="buttons"`; or a separate `appearance` attribute (a second name for the same axis, which section 6 rules out)           |
+| V2  | Semantics            | **Unchanged.** The same shadow `<fieldset>`, `<legend>`, and native `<input type="radio">` in each `<label part="radio">`. The input is visually hidden (CLAUDE.md section 5, visually hidden native controls: `appearance: none` and no margin, padding, or border) and stays the focused, checked, and submitted control. Name, role, "2 of 3", keys, Tab stop, form value, and validity are all as they are today                                                                                                                                                                                         | Keep the circle visible inside each segment (looks like radios, but busier and wider)                                            |
+| V3  | Keys and focus       | **Unchanged** (Keyboard table; decisions F and I). The focus ring is drawn outside the segment (`part="radio"`, `--sta-focus-ring-offset`), the offset filled by a `--sta-color-surface` halo of the same width (a `box-shadow`, removed in forced colors), and the segment sits above its neighbors (`z-index` on `:focus-within`). Amended at Stage 2b: an inset ring matched the checked fill (1.00:1)                                                                                                                                                                                                    | n/a                                                                                                                              |
+| V4  | Checked state shown  | **Fill only** (amended 2026-12-14, above). The checked segment takes `--_bg-checked` / `--_indicator` (Checkbox's checked colors, as the circle does today). It differs from an unchecked segment in lightness, not only hue (6.16:1 light, 7.27:1 dark), and its text flips between dark and light, so it doesn't rely on hue (WCAG 1.4.1); the fill and the edge meet 3:1 against an unchecked segment (WCAG 1.4.11)                                                                                                                                                                                       | Fill plus a check mark before the label (the first draft; dropped 2026-12-14)                                                    |
+| V5  | Orientation          | **Both.** `horizontal`: one joined row; the first and last segments get the outer corners (logical, so they mirror in right-to-left). `vertical` (still the default): a joined column, top and bottom corners. Segments share a border (each draws its block-start or inline-start edge only, except the first)                                                                                                                                                                                                                                                                                              | `segmented` is horizontal only, and `orientation` is ignored with it                                                             |
+| V6  | Narrow screens       | **A joined column when the joined row doesn't fit**: a `ResizeObserver` on the `radios` part and the segments measures, in the next frame (Toolbar's overflow rule, CLAUDE.md section 5), whether the row fits, and sets a `stacked` custom state; `:state(stacked)` draws the column, filling the width. It follows the content, so long labels and zoom switch sooner. No sideways scroll at 320px (WCAG 1.4.10). Amended at Stage 2b: a container query's condition can't read a custom property, so the width token couldn't set the switch point                                                        | Let the joined row wrap as is (corners and shared edges break); or scroll it sideways inside the group                           |
+| V7  | Size and hints       | **Segments are `--sta-size-control-min` (40px) tall at least**, as Button's `m`, with Button's inline padding and `--sta-space-2` block padding (no token; Stage 2b). No `size` attribute (section 6). A radio's `hint` shows under its label inside the segment, and still describes its input; the docs advise short labels and no hints in a row                                                                                                                                                                                                                                                          | Hide per-radio hints in `segmented` (the description would still be read, but not seen: a mismatch)                              |
+| V8  | Tokens               | **New:** `--sta-radio-group-segment-bg` (→ `--sta-color-surface`), `-segment-fg` (→ `--sta-color-text`), `-segment-bg-hover` (→ `--sta-color-surface-raised`), `-segment-radius` (→ `--sta-radius-button`), `-segment-padding-inline` (→ `--sta-space-4`); `-segmented-min-inline-size` was dropped at Stage 2b (V6). The block padding is `--sta-space-2` with no token of its own (V7). **Reused:** the checked fill, indicator, border, disabled, read-only, and focus-ring tokens the circle already reads, so a Checkbox theme still covers both looks (decision J). The variant block sets tokens only | Fall back to Button's tokens for the segment (it would look like a row of Buttons, but a Button theme would then restyle radios) |
+| V9  | Tabs or radios       | **Radios only.** The docs say: use `segmented` for a choice that is submitted or that filters (shipping method, a sort order, list or grid view of the same content); use `sta-tabs` when each choice shows a different panel. A segmented look on radios that swap panels is announced as radios, not tabs                                                                                                                                                                                                                                                                                                  | n/a                                                                                                                              |
+| V10 | Toolbar              | **Unchanged.** Inside `sta-toolbar` the toolbar mode applies as now (each radio a stop, the other arrows move without checking). A segmented group is the usual "align left / center / right" toolbar control, so the docs show one                                                                                                                                                                                                                                                                                                                                                                          | n/a                                                                                                                              |
+| V11 | Forced colors        | **Segments: Canvas with a ButtonText edge; checked: Highlight fill, HighlightText label, with `forced-color-adjust: none` on the segment** (section 5, forced colors row: Chromium's text backplate hides HighlightText on a Highlight background); disabled GrayText; a disabled checked segment GrayText fill with a Canvas label (so it differs from a disabled unchecked one); focus ring Highlight, outside the fill                                                                                                                                                                                    | Leave the segment adjustable (the backplate defect above)                                                                        |
+| V12 | Changelog            | **Minor**: a new value, and the default look is unchanged (text-field-type-variant.plan.md, section 3.6)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | n/a                                                                                                                              |
 
 Also, if approved:
 
@@ -700,7 +700,7 @@ Also, if approved:
   change the behavior.
 - **Stage 6:** the variant block, the joined edges and corners in both orientations and both
   directions, the `stacked` measurement, forced colors, reduced motion (the fill eases
-  over `--gs-motion-duration-short`, as now), and 200% zoom.
+  over `--sta-motion-duration-short`, as now), and 200% zoom.
 - **Stage 7 (all three engines):** the attribute reflects, defaults, and warns on unknown values;
   axe for every state in `segmented`, both themes; the checked segment's fill; contrast
   between checked and unchecked segments (3:1); the minimum 40px block size and 24px target; the
@@ -714,15 +714,15 @@ Also, if approved:
 
 ### V1 Stage 3 results (2026-12-14)
 
-- `variant` on `GsRadioGroup`: `reflect`, `useDefault: true`, and `variantConverter()` with
+- `variant` on `StaRadioGroup`: `reflect`, `useDefault: true`, and `variantConverter()` with
   `RADIO_GROUP_VARIANTS` (`default`, `segmented`), so the default writes no attribute, an
   author's value is kept as written, and removing the attribute restores `default`. Exported
-  from `src/index.ts` with `GsRadioGroupVariant`; `@attr` JSDoc added and the manifest
+  from `src/index.ts` with `StaRadioGroupVariant`; `@attr` JSDoc added and the manifest
   regenerated (it lists `variant`, the type, and the constant, nothing else changed).
 - No styles or behavior yet: `variant="segmented"` looks like `default` until Stage 6. Its
   tokens' `@cssprop` entries and `:state(stacked)` are added with the styles, so the manifest
   never lists API that does nothing.
-- Tests (`gs-radio-group variant (amendment V1, Stage 3)`, 5 tests): the exported values;
+- Tests (`sta-radio-group variant (amendment V1, Stage 3)`, 5 tests): the exported values;
   default, reflection, and removal; an author's attribute kept; an unknown value read as
   `default` with one warning per page; segmented renders the same radios, checked state, and
   form value as default. The whole file passes in Chromium, Firefox, and WebKit (144 tests);
@@ -739,7 +739,7 @@ Also, if approved:
   "5-7 days"), `radio "Express"` (`checked=true`), `radio "Overnight"` (`disabled=true`). Firefox's
   and WebKit's trees can't be read automatically (CLAUDE.md section 5, All (testing)); the
   DOM-level tests below run in all three, and the screen readers are checked in Stage 9.
-- **Tests** (`gs-radio-group variant: semantics (amendment V2, Stage 4)`, 11 tests): in five
+- **Tests** (`sta-radio-group variant: semantics (amendment V2, Stage 4)`, 11 tests): in five
   states (checked and horizontal; none checked with label and hint slots and a radio hint;
   required with a disabled radio and label attributes; error with `hide-label`; disabled and
   read-only), the segmented group's role, name, description, required, invalid, and disabled,
@@ -754,7 +754,7 @@ Also, if approved:
   `tabindex`, so every row of the keyboard table and every focus rule holds in the segmented
   look. The ring's new place (outside the segment, with a halo) is a style, built in Stage 6.
 - **Tests run in both looks.** The keyboard, Enter, and focus suites now run once per look
-  (`gs-radio-group keys and focus, <look> look`), each checking first that its groups are in that
+  (`sta-radio-group keys and focus, <look> look`), each checking first that its groups are in that
   look: Tab's one stop (checked radio, or the first enabled), Space, the four arrows with
   wrapping, skipping disabled radios, and canceling their default, right-to-left, horizontal,
   modified arrows left to the engine, Home and End, Enter and the default button, `focus()`, an
@@ -767,10 +767,10 @@ Also, if approved:
 ### V1 Stage 6 results (2026-12-14)
 
 - **Styles** (`radio-group.styles.ts`, "Segmented"): each radio row is a segment, 40px tall at
-  least (`--gs-size-control-min`), `--gs-space-2` block and `--gs-radio-group-segment-padding-inline`
+  least (`--sta-size-control-min`), `--sta-space-2` block and `--sta-radio-group-segment-padding-inline`
   inline padding, the label role's line height (a page's tall line height doesn't grow it), a
-  `--gs-radio-group-border-width` edge. Neighbors overlap by one edge, so they share a line; the
-  outer corners take `--gs-radio-group-segment-radius` (the row's inline ends, the column's block
+  `--sta-radio-group-border-width` edge. Neighbors overlap by one edge, so they share a line; the
+  outer corners take `--sta-radio-group-segment-radius` (the row's inline ends, the column's block
   ends, logical, so right-to-left mirrors). The native radio covers its segment (`inset: 0`,
   `inline-size` and `block-size` 100%: an absolutely positioned form control otherwise keeps its
   own size, measured 0px wide in Chromium) at `opacity: 0`, so it stays the focus, pointer, and
@@ -779,10 +779,10 @@ Also, if approved:
   both looks (V8): checked `bg-checked` with the `indicator-color` text and hint, raised above its
   neighbors; hover `segment-bg-hover` (unchecked) or `bg-checked-hover`; read-only `bg-readonly`
   and `bg-checked-readonly` with the surface text; disabled `bg-disabled` and `fg-disabled`, and a
-  disabled checked segment the two swapped. Colors ease over `--gs-motion-duration-short` (0s with
+  disabled checked segment the two swapped. Colors ease over `--sta-motion-duration-short` (0s with
   reduced motion).
-- **Focus (V3 as amended):** the group's existing outline (`--gs-radio-group-focus-ring-*`, outside
-  at the offset) plus a `box-shadow` halo of `--gs-color-surface` filling the offset; the focused
+- **Focus (V3 as amended):** the group's existing outline (`--sta-radio-group-focus-ring-*`, outside
+  at the offset) plus a `box-shadow` halo of `--sta-color-surface` filling the offset; the focused
   segment is above every neighbor. Forced colors: `box-shadow: none`, set directly.
 - **`stacked` (V6 as amended):** while segmented and horizontal, a `ResizeObserver` on the row and
   each segment measures in the next frame: the joined row is drawn, each segment's box is compared
@@ -802,7 +802,7 @@ Also, if approved:
 - **Checked against the visual spec** in Chromium, light and dark: every state's fill, text, and
   edge, the 40px height, the corners, the focus ring and halo, the stacked column at 343px, and
   right-to-left match. No difference to record.
-- **Tests** (`gs-radio-group segmented styling (amendment V1, Stage 6)`, 22 tests): size, padding,
+- **Tests** (`sta-radio-group segmented styling (amendment V1, Stage 6)`, 22 tests): size, padding,
   edge, and no dot; line height; the joined row and its corners; right-to-left; the vertical
   column; stacking and unstacking with width and label length, with no errors; stacked only while
   segmented and horizontal; measured again after a move; a centered flex column; every state's
@@ -812,7 +812,7 @@ Also, if approved:
   now removes its tokens link and motion override when it ends, which had zeroed every later
   suite's motion. `radio-group.test.ts` passes in Chromium, Firefox, and WebKit (201 tests),
   `toolbar.test.ts` too (99).
-- **JSDoc and manifest:** the five `--gs-radio-group-segment-*` tokens, `@cssstate stacked`, and
+- **JSDoc and manifest:** the five `--sta-radio-group-segment-*` tokens, `@cssstate stacked`, and
   the `radio` and `indicator` parts' segmented notes.
 
 ### V1 Stage 7 results (2026-12-14)
@@ -955,7 +955,7 @@ Compare with `radio-group.visual.md` and the Figma page "Radio Group – segment
 
 | #   | Check                                                                                                                                                                       | Chrome | Edge | Firefox | Safari | iOS |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---- | ------- | ------ | --- |
-| X1  | Light and dark (`data-gs-theme`, or the OS setting): fills, text, edges, and corners match the visual spec; no gap or double line between segments                          |        |      |         |        | n/a |
+| X1  | Light and dark (`data-sta-theme`, or the OS setting): fills, text, edges, and corners match the visual spec; no gap or double line between segments                         |        |      |         |        | n/a |
 | X2  | Hover (pointer): an unchecked segment rises, a checked one darkens; no hover color stays after a tap on touch                                                               |        |      |         |        |     |
 | X3  | Keyboard focus: the ring outside the segment with the page-colored gap, above its neighbors, on the checked segment and the one beside it ("Plan", read-only)               |        |      |         |        | n/a |
 | X4  | Click or tap anywhere on a segment, including its corners and padding, checks it (one click)                                                                                |        |      |         |        |     |

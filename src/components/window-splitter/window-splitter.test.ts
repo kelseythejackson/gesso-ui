@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse, resetMouse } from '@web/test-runner-commands';
-import { GsWindowSplitter } from './window-splitter.js';
+import { StaWindowSplitter } from './window-splitter.js';
 
 // Sizes come from tokens (the splitter's 24px hit area): loaded once for the whole file.
 before(async () => {
@@ -23,27 +23,27 @@ const frames = (n = 2) =>
   });
 
 /** Renders markup in a wrapper and waits for every splitter in it. */
-async function splitter(markup: string): Promise<GsWindowSplitter> {
+async function splitter(markup: string): Promise<StaWindowSplitter> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const els = [...wrapper.querySelectorAll('gs-window-splitter')];
+  const els = [...wrapper.querySelectorAll('sta-window-splitter')];
   await Promise.all(els.map((e) => e.updateComplete));
   return els[0];
 }
 
-const part = (el: GsWindowSplitter, name: string) =>
+const part = (el: StaWindowSplitter, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
-const sep = (el: GsWindowSplitter) => part(el, 'splitter');
-const attr = (el: GsWindowSplitter, name: string) => sep(el).getAttribute(name);
+const sep = (el: StaWindowSplitter) => part(el, 'splitter');
+const attr = (el: StaWindowSplitter, name: string) => sep(el).getAttribute(name);
 
 const PANES = `<nav slot="primary" id="toc"><h2 id="toc-h">Table of contents</h2></nav>
   <article slot="secondary"><h2>Chapter 1</h2></article>`;
 
-describe('gs-window-splitter', () => {
+describe('sta-window-splitter', () => {
   it('registers, renders, and starts at 50%, vertical, primary at the start', async () => {
-    const el = await fixture<GsWindowSplitter>(html`<gs-window-splitter></gs-window-splitter>`);
-    await expect(el instanceof GsWindowSplitter).to.equal(true);
-    await expect(customElements.get('gs-window-splitter') === GsWindowSplitter).to.equal(true);
+    const el = await fixture<StaWindowSplitter>(html`<sta-window-splitter></sta-window-splitter>`);
+    await expect(el instanceof StaWindowSplitter).to.equal(true);
+    await expect(customElements.get('sta-window-splitter') === StaWindowSplitter).to.equal(true);
     await expect(el.shadowRoot?.querySelector('[part="base"]') !== null).to.equal(true);
     await expect([el.value, el.orientation, el.primaryPosition, el.collapsed].join()).to.equal(
       '50,vertical,start,false',
@@ -51,9 +51,11 @@ describe('gs-window-splitter', () => {
   });
 });
 
-describe('gs-window-splitter semantics', () => {
+describe('sta-window-splitter semantics', () => {
   it('a focusable separator between the panes, in reading order', async () => {
-    const el = await splitter(`<gs-window-splitter label="Contents">${PANES}</gs-window-splitter>`);
+    const el = await splitter(
+      `<sta-window-splitter label="Contents">${PANES}</sta-window-splitter>`,
+    );
     const order = [...part(el, 'base').children].map((c) => c.getAttribute('part')).join('>');
     await expect(
       [
@@ -67,7 +69,7 @@ describe('gs-window-splitter semantics', () => {
 
   it('value, minimum, maximum, and orientation', async () => {
     const el = await splitter(
-      `<gs-window-splitter label="A" value="30" min="10" max="80">${PANES}</gs-window-splitter>`,
+      `<sta-window-splitter label="A" value="30" min="10" max="80">${PANES}</sta-window-splitter>`,
     );
     await expect(
       ['aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-orientation']
@@ -84,14 +86,14 @@ describe('gs-window-splitter semantics', () => {
 
   it('the minimum reported is 0 (the pane can always collapse); the value keeps within min and max', async () => {
     const el = await splitter(
-      `<gs-window-splitter label="A" min="20" value="5">${PANES}</gs-window-splitter>`,
+      `<sta-window-splitter label="A" min="20" value="5">${PANES}</sta-window-splitter>`,
     );
     await expect([el.value, attr(el, 'aria-valuemin')].join()).to.equal('20,0');
   });
 
   it('named by the primary pane’s heading (labelledby), else by label', async () => {
     const el = await splitter(
-      `<gs-window-splitter labelledby="toc-h" label="Ignored">${PANES}</gs-window-splitter>`,
+      `<sta-window-splitter labelledby="toc-h" label="Ignored">${PANES}</sta-window-splitter>`,
     );
     await expect(
       [
@@ -100,7 +102,7 @@ describe('gs-window-splitter semantics', () => {
       ].join(),
     ).to.equal('toc-h,false');
     const labeled = await splitter(
-      `<gs-window-splitter label="Sidebar">${PANES}</gs-window-splitter>`,
+      `<sta-window-splitter label="Sidebar">${PANES}</sta-window-splitter>`,
     );
     await expect(
       [attr(labeled, 'aria-label'), (sep(labeled).ariaLabelledByElements ?? []).length].join(),
@@ -109,13 +111,13 @@ describe('gs-window-splitter semantics', () => {
 
   it('a labelledby ID that isn’t found falls back to label', async () => {
     const el = await splitter(
-      `<gs-window-splitter labelledby="nope" label="Sidebar">${PANES}</gs-window-splitter>`,
+      `<sta-window-splitter labelledby="nope" label="Sidebar">${PANES}</sta-window-splitter>`,
     );
     await expect(attr(el, 'aria-label')).to.equal('Sidebar');
   });
 
   it('controls the primary pane (element reflection to the slotted element)', async () => {
-    const el = await splitter(`<gs-window-splitter label="A">${PANES}</gs-window-splitter>`);
+    const el = await splitter(`<sta-window-splitter label="A">${PANES}</sta-window-splitter>`);
     await expect((sep(el).ariaControlsElements ?? []).map((e) => e.id).join()).to.equal('toc');
     const other = document.createElement('aside');
     other.id = 'side';
@@ -129,7 +131,7 @@ describe('gs-window-splitter semantics', () => {
 
   it('valueFormatter gives aria-valuetext, with the collapse', async () => {
     const el = await splitter(
-      `<gs-window-splitter label="A" value="30">${PANES}</gs-window-splitter>`,
+      `<sta-window-splitter label="A" value="30">${PANES}</sta-window-splitter>`,
     );
     await expect(sep(el).hasAttribute('aria-valuetext')).to.equal(false);
     el.valueFormatter = (v, collapsed) => (collapsed ? 'Collapsed' : `${v}%`);
@@ -144,7 +146,7 @@ describe('gs-window-splitter semantics', () => {
 
   it('collapsed: the primary pane is hidden and inert; expand() restores the size', async () => {
     const el = await splitter(
-      `<gs-window-splitter label="A" value="35">${PANES}</gs-window-splitter>`,
+      `<sta-window-splitter label="A" value="35">${PANES}</sta-window-splitter>`,
     );
     el.collapse();
     await el.updateComplete;
@@ -162,7 +164,7 @@ describe('gs-window-splitter semantics', () => {
 
   it('primary-position end: the primary pane comes after the splitter', async () => {
     const el = await splitter(
-      `<gs-window-splitter label="A" primary-position="end">${PANES}</gs-window-splitter>`,
+      `<sta-window-splitter label="A" primary-position="end">${PANES}</sta-window-splitter>`,
     );
     const order = [...part(el, 'base').children].map((c) => c.getAttribute('part')).join('>');
     await expect(order).to.equal('secondary>splitter>primary');
@@ -170,7 +172,7 @@ describe('gs-window-splitter semantics', () => {
 
   it('disabled: not focusable, aria-disabled', async () => {
     const el = await splitter(
-      `<gs-window-splitter label="A" disabled>${PANES}</gs-window-splitter>`,
+      `<sta-window-splitter label="A" disabled>${PANES}</sta-window-splitter>`,
     );
     await expect([sep(el).hasAttribute('tabindex'), attr(el, 'aria-disabled')].join()).to.equal(
       'false,true',
@@ -184,24 +186,24 @@ describe('gs-window-splitter semantics', () => {
 
   it('no role or aria on the host', async () => {
     const el = await splitter(
-      `<gs-window-splitter label="A" collapsed disabled orientation="horizontal">${PANES}</gs-window-splitter>`,
+      `<sta-window-splitter label="A" collapsed disabled orientation="horizontal">${PANES}</sta-window-splitter>`,
     );
     const attrs = el.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-'));
     await expect(attrs.join()).to.equal('');
   });
 });
 
-describe('gs-window-splitter values', () => {
+describe('sta-window-splitter values', () => {
   it('number attributes: bad values fall back to the defaults', async () => {
     const el = await splitter(
-      `<gs-window-splitter label="A" value="x" min="" max="nope" step="?">${PANES}</gs-window-splitter>`,
+      `<sta-window-splitter label="A" value="x" min="" max="nope" step="?">${PANES}</sta-window-splitter>`,
     );
     await expect([el.value, el.min, el.max, el.step].join()).to.equal('50,0,100,5');
   });
 
   it('value keeps within min and max, in any step; until set, it follows the default', async () => {
     const el = await splitter(
-      `<gs-window-splitter label="A" min="10" max="90">${PANES}</gs-window-splitter>`,
+      `<sta-window-splitter label="A" min="10" max="90">${PANES}</sta-window-splitter>`,
     );
     el.defaultValue = 33.3;
     await el.updateComplete;
@@ -215,9 +217,9 @@ describe('gs-window-splitter values', () => {
   });
 
   it('changes made in code fire no events', async () => {
-    const el = await splitter(`<gs-window-splitter label="A">${PANES}</gs-window-splitter>`);
+    const el = await splitter(`<sta-window-splitter label="A">${PANES}</sta-window-splitter>`);
     let events = 0;
-    el.addEventListener('gs-resize', () => events++);
+    el.addEventListener('sta-resize', () => events++);
     el.value = 20;
     el.collapse();
     el.expand();
@@ -227,18 +229,18 @@ describe('gs-window-splitter values', () => {
   });
 });
 
-describe('gs-window-splitter axe', () => {
+describe('sta-window-splitter axe', () => {
   const variants: Array<[string, string]> = [
     [
       'labelledby a heading',
-      `<gs-window-splitter labelledby="toc-h">${PANES}</gs-window-splitter>`,
+      `<sta-window-splitter labelledby="toc-h">${PANES}</sta-window-splitter>`,
     ],
     [
       'label, horizontal, primary at the end',
-      `<gs-window-splitter label="Files" orientation="horizontal" primary-position="end">${PANES}</gs-window-splitter>`,
+      `<sta-window-splitter label="Files" orientation="horizontal" primary-position="end">${PANES}</sta-window-splitter>`,
     ],
-    ['collapsed', `<gs-window-splitter label="Contents" collapsed>${PANES}</gs-window-splitter>`],
-    ['disabled', `<gs-window-splitter label="Contents" disabled>${PANES}</gs-window-splitter>`],
+    ['collapsed', `<sta-window-splitter label="Contents" collapsed>${PANES}</sta-window-splitter>`],
+    ['disabled', `<sta-window-splitter label="Contents" disabled>${PANES}</sta-window-splitter>`],
   ];
   for (const [name, markup] of variants) {
     it(`passes: ${name}`, async () => {
@@ -249,29 +251,29 @@ describe('gs-window-splitter axe', () => {
 });
 
 /** A splitter in a 424 × 200 box: 400px of travel for the primary pane (24px splitter). */
-async function sized(attrs: string, dir = 'ltr'): Promise<GsWindowSplitter> {
+async function sized(attrs: string, dir = 'ltr'): Promise<StaWindowSplitter> {
   const wrapper = await fixture<HTMLDivElement>(
     html`<div style="inline-size: 424px; block-size: 224px"></div>`,
   );
   wrapper.dir = dir;
-  wrapper.innerHTML = `<gs-window-splitter ${attrs}>${PANES}</gs-window-splitter>`;
-  const el = wrapper.querySelector('gs-window-splitter')!;
+  wrapper.innerHTML = `<sta-window-splitter ${attrs}>${PANES}</sta-window-splitter>`;
+  const el = wrapper.querySelector('sta-window-splitter')!;
   await el.updateComplete;
   el.scrollIntoView({ block: 'center' });
   await frames();
   return el;
 }
 
-/** Records gs-resize details as "value/collapsed". */
-function record(el: GsWindowSplitter): string[] {
+/** Records sta-resize details as "value/collapsed". */
+function record(el: StaWindowSplitter): string[] {
   const events: string[] = [];
-  el.addEventListener('gs-resize', (e) => {
+  el.addEventListener('sta-resize', (e) => {
     events.push(`${e.detail.value}${e.detail.collapsed ? 'c' : ''}`);
   });
   return events;
 }
 
-async function press(el: GsWindowSplitter, keys: string[]) {
+async function press(el: StaWindowSplitter, keys: string[]) {
   sep(el).focus();
   const values: string[] = [];
   for (const key of keys) {
@@ -282,8 +284,8 @@ async function press(el: GsWindowSplitter, keys: string[]) {
   return values.join(' ');
 }
 
-describe('gs-window-splitter keyboard', () => {
-  it('vertical, primary on the left: Right grows it, Left shrinks it; each fires gs-resize', async () => {
+describe('sta-window-splitter keyboard', () => {
+  it('vertical, primary on the left: Right grows it, Left shrinks it; each fires sta-resize', async () => {
     const el = await sized('label="A" value="50"');
     const events = record(el);
     await expect(await press(el, ['ArrowRight', 'ArrowRight', 'ArrowLeft'])).to.equal('55 60 55');
@@ -350,8 +352,8 @@ describe('gs-window-splitter keyboard', () => {
 
   it('disabled: not a Tab stop; keys do nothing', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<button id="b">Before</button><gs-window-splitter label="A" disabled>${PANES}</gs-window-splitter><button id="a">After</button>`;
-    const el = wrapper.querySelector('gs-window-splitter')!;
+    wrapper.innerHTML = `<button id="b">Before</button><sta-window-splitter label="A" disabled>${PANES}</sta-window-splitter><button id="a">After</button>`;
+    const el = wrapper.querySelector('sta-window-splitter')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLButtonElement>('#b')!.focus();
     // The pane's link comes before the splitter; the splitter isn't a stop.
@@ -361,15 +363,15 @@ describe('gs-window-splitter keyboard', () => {
       const a = document.activeElement;
       stops.push(a?.id || a?.localName || '');
     }
-    await expect(stops.includes('gs-window-splitter')).to.equal(false);
+    await expect(stops.includes('sta-window-splitter')).to.equal(false);
     sep(el).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await expect(el.collapsed).to.equal(false);
   });
 
   it('Tab reaches the splitter between the panes’ contents', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-window-splitter label="A"><nav slot="primary"><input id="p" aria-label="P" /></nav><article slot="secondary"><input id="s" aria-label="S" /></article></gs-window-splitter>`;
-    const el = wrapper.querySelector('gs-window-splitter')!;
+    wrapper.innerHTML = `<sta-window-splitter label="A"><nav slot="primary"><input id="p" aria-label="P" /></nav><article slot="secondary"><input id="s" aria-label="S" /></article></sta-window-splitter>`;
+    const el = wrapper.querySelector('sta-window-splitter')!;
     await el.updateComplete;
     // Text fields, not links: Safari's defaults leave links out of the Tab order.
     wrapper.querySelector<HTMLInputElement>('#p')!.focus();
@@ -389,13 +391,13 @@ describe('gs-window-splitter keyboard', () => {
   });
 });
 
-describe('gs-window-splitter pointer', () => {
+describe('sta-window-splitter pointer', () => {
   afterEach(async () => {
     await resetMouse();
   });
 
   /** The splitter's center in viewport pixels. */
-  const center = (el: GsWindowSplitter): [number, number] => {
+  const center = (el: StaWindowSplitter): [number, number] => {
     const r = sep(el).getBoundingClientRect();
     return [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)];
   };
@@ -428,7 +430,7 @@ describe('gs-window-splitter pointer', () => {
     ).to.equal('100,24');
   });
 
-  it('dragging moves the splitter with the pointer, fires gs-resize, and focuses it', async () => {
+  it('dragging moves the splitter with the pointer, fires sta-resize, and focuses it', async () => {
     const el = await sized('label="A" value="25"');
     const events = record(el);
     const [x, y] = center(el);
@@ -501,9 +503,9 @@ describe('gs-window-splitter pointer', () => {
   });
 });
 
-describe('gs-window-splitter styling', () => {
+describe('sta-window-splitter styling', () => {
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-gs-theme');
+    document.documentElement.removeAttribute('data-sta-theme');
     await emulateMedia({ forcedColors: 'none' }).catch(() => undefined);
     await resetMouse();
   });
@@ -534,7 +536,7 @@ describe('gs-window-splitter styling', () => {
     return computed;
   }
 
-  const line = (el: GsWindowSplitter, horizontal = false) => {
+  const line = (el: StaWindowSplitter, horizontal = false) => {
     const cs = getComputedStyle(part(el, 'handle'));
     return horizontal
       ? { color: cs.borderTopColor, width: cs.borderTopWidth }
@@ -561,14 +563,14 @@ describe('gs-window-splitter styling', () => {
   it('meets contrast in light and dark: the line, the active line, and the focus ring on the page', async () => {
     const results: string[] = [];
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-gs-theme', theme);
+      document.documentElement.setAttribute('data-sta-theme', theme);
       const el = await sized('label="A"');
-      const page = resolve('var(--gs-color-surface)');
+      const page = resolve('var(--sta-color-surface)');
       const check = (name: string, fg: string, min: number) =>
         results.push(`${theme} ${name} ${contrast(fg, page).toFixed(2)}/${min}`);
       check('line', line(el).color, 3);
-      check('active line', resolve('var(--gs-color-action-bg)'), 3);
-      check('focus ring', resolve('var(--gs-focus-ring-color)'), 3);
+      check('active line', resolve('var(--sta-color-action-bg)'), 3);
+      check('focus ring', resolve('var(--sta-focus-ring-color)'), 3);
     }
     const failing = results.filter((r) => {
       const [value, min] = r.split(' ').pop()!.split('/').map(Number);
@@ -581,8 +583,8 @@ describe('gs-window-splitter styling', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div style="inline-size: 424px; block-size: 224px"></div>`,
     );
-    wrapper.innerHTML = `<gs-window-splitter label="A"><div slot="primary"><input aria-label="P" /></div><div slot="secondary"></div></gs-window-splitter>`;
-    const el = wrapper.querySelector('gs-window-splitter')!;
+    wrapper.innerHTML = `<sta-window-splitter label="A"><div slot="primary"><input aria-label="P" /></div><div slot="secondary"></div></sta-window-splitter>`;
+    const el = wrapper.querySelector('sta-window-splitter')!;
     await el.updateComplete;
     wrapper.querySelector('input')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -592,7 +594,7 @@ describe('gs-window-splitter styling', () => {
         sep(el).matches(':focus-visible'),
         cs.outlineStyle,
         parseFloat(cs.outlineWidth) >= 2,
-        line(el).color === resolve('var(--gs-color-action-bg)'),
+        line(el).color === resolve('var(--sta-color-action-bg)'),
       ].join(),
     ).to.equal('true,solid,true,true');
   });
@@ -610,7 +612,7 @@ describe('gs-window-splitter styling', () => {
     await frames();
     const dragging = line(el).color;
     await sendMouse({ type: 'up' });
-    const active = resolve('var(--gs-color-action-bg)');
+    const active = resolve('var(--sta-color-action-bg)');
     const supportsHover = matchMedia('(hover: hover)').matches;
     await expect([!supportsHover || hover === active, dragging === active].join()).to.equal(
       'true,true',
@@ -620,7 +622,7 @@ describe('gs-window-splitter styling', () => {
   it('disabled: the line takes the disabled color, and the cursor is the default', async () => {
     const el = await sized('label="A" disabled');
     await expect([line(el).color, getComputedStyle(sep(el)).cursor].join('|')).to.equal(
-      [resolve('var(--gs-color-disabled-fg)'), 'default'].join('|'),
+      [resolve('var(--sta-color-disabled-fg)'), 'default'].join('|'),
     );
   });
 
@@ -635,7 +637,7 @@ describe('gs-window-splitter styling', () => {
 
   it('takes its line from its tokens', async () => {
     const el = await sized(
-      'label="A" style="--gs-window-splitter-line-color: rgb(1, 2, 3); --gs-window-splitter-line-width: 3px; --gs-window-splitter-size: 32px"',
+      'label="A" style="--sta-window-splitter-line-color: rgb(1, 2, 3); --sta-window-splitter-line-width: 3px; --sta-window-splitter-size: 32px"',
     );
     await expect(
       [line(el).color, line(el).width, Math.round(sep(el).getBoundingClientRect().width)].join(),
@@ -656,24 +658,24 @@ describe('gs-window-splitter styling', () => {
   });
 
   it('passes axe in the dark theme', async () => {
-    document.documentElement.setAttribute('data-gs-theme', 'dark');
+    document.documentElement.setAttribute('data-sta-theme', 'dark');
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div style="background: var(--gs-color-surface); block-size: 200px"></div>`,
+      html`<div style="background: var(--sta-color-surface); block-size: 200px"></div>`,
     );
-    wrapper.innerHTML = `<gs-window-splitter labelledby="toc-h">${PANES}</gs-window-splitter>`;
-    await wrapper.querySelector('gs-window-splitter')!.updateComplete;
+    wrapper.innerHTML = `<sta-window-splitter labelledby="toc-h">${PANES}</sta-window-splitter>`;
+    await wrapper.querySelector('sta-window-splitter')!.updateComplete;
     await expect(wrapper).to.be.accessible();
   });
 });
 
-describe('gs-window-splitter API (Stage 7)', () => {
-  it('gs-resize: a CustomEvent from the host that bubbles, is composed, and isn’t cancelable', async () => {
+describe('sta-window-splitter API (Stage 7)', () => {
+  it('sta-resize: a CustomEvent from the host that bubbles, is composed, and isn’t cancelable', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div style="block-size: 200px"></div>`);
-    wrapper.innerHTML = `<gs-window-splitter label="A">${PANES}</gs-window-splitter>`;
-    const el = wrapper.querySelector('gs-window-splitter')!;
+    wrapper.innerHTML = `<sta-window-splitter label="A">${PANES}</sta-window-splitter>`;
+    const el = wrapper.querySelector('sta-window-splitter')!;
     await el.updateComplete;
     const seen: string[] = [];
-    wrapper.addEventListener('gs-resize', (e) =>
+    wrapper.addEventListener('sta-resize', (e) =>
       seen.push(
         [e.target === el, e.bubbles, e.composed, e.cancelable, JSON.stringify(e.detail)].join(),
       ),
@@ -692,14 +694,14 @@ describe('gs-window-splitter API (Stage 7)', () => {
 
   it('min above max: max is min (as the shared range model)', async () => {
     const el = await splitter(
-      `<gs-window-splitter label="A" min="60" max="40" value="10">${PANES}</gs-window-splitter>`,
+      `<sta-window-splitter label="A" min="60" max="40" value="10">${PANES}</sta-window-splitter>`,
     );
     await expect([el.value, attr(el, 'aria-valuemax')].join()).to.equal('60,60');
   });
 
   it('min and max changes re-clamp the value', async () => {
     const el = await splitter(
-      `<gs-window-splitter label="A" value="50">${PANES}</gs-window-splitter>`,
+      `<sta-window-splitter label="A" value="50">${PANES}</sta-window-splitter>`,
     );
     el.max = 30;
     await el.updateComplete;
@@ -707,7 +709,7 @@ describe('gs-window-splitter API (Stage 7)', () => {
   });
 
   it('label and labelledby changes update the name', async () => {
-    const el = await splitter(`<gs-window-splitter label="A">${PANES}</gs-window-splitter>`);
+    const el = await splitter(`<sta-window-splitter label="A">${PANES}</sta-window-splitter>`);
     el.label = 'B';
     await el.updateComplete;
     const byLabel = attr(el, 'aria-label');
@@ -759,14 +761,14 @@ describe('gs-window-splitter API (Stage 7)', () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div style="inline-size: 600px; block-size: 300px"></div>`,
     );
-    wrapper.innerHTML = `<gs-window-splitter id="outer" label="Outer" value="40">
+    wrapper.innerHTML = `<sta-window-splitter id="outer" label="Outer" value="40">
       <nav slot="primary">Nav</nav>
-      <gs-window-splitter slot="secondary" id="inner" label="Inner" orientation="horizontal" value="50">
+      <sta-window-splitter slot="secondary" id="inner" label="Inner" orientation="horizontal" value="50">
         <section slot="primary">Top</section><section slot="secondary">Bottom</section>
-      </gs-window-splitter>
-    </gs-window-splitter>`;
-    const outer = wrapper.querySelector<GsWindowSplitter>('#outer')!;
-    const inner = wrapper.querySelector<GsWindowSplitter>('#inner')!;
+      </sta-window-splitter>
+    </sta-window-splitter>`;
+    const outer = wrapper.querySelector<StaWindowSplitter>('#outer')!;
+    const inner = wrapper.querySelector<StaWindowSplitter>('#inner')!;
     await outer.updateComplete;
     await inner.updateComplete;
     sep(inner).focus();
@@ -778,8 +780,8 @@ describe('gs-window-splitter API (Stage 7)', () => {
 
   it('collapsed from code with focus elsewhere doesn’t move focus', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<input id="out" aria-label="Out" /><gs-window-splitter label="A">${PANES}</gs-window-splitter>`;
-    const el = wrapper.querySelector('gs-window-splitter')!;
+    wrapper.innerHTML = `<input id="out" aria-label="Out" /><sta-window-splitter label="A">${PANES}</sta-window-splitter>`;
+    const el = wrapper.querySelector('sta-window-splitter')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#out')!.focus();
     el.collapse();
@@ -788,31 +790,31 @@ describe('gs-window-splitter API (Stage 7)', () => {
   });
 });
 
-describe('gs-window-splitter axe (Stage 7 variants)', () => {
+describe('sta-window-splitter axe (Stage 7 variants)', () => {
   it('passes with a value formatter, fixed, and nested', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div style="block-size: 300px"></div>`);
-    wrapper.innerHTML = `<gs-window-splitter id="o" label="Sidebar" fixed>
+    wrapper.innerHTML = `<sta-window-splitter id="o" label="Sidebar" fixed>
       <nav slot="primary"><h2 id="nav-h">Navigation</h2></nav>
-      <gs-window-splitter slot="secondary" labelledby="files-h" orientation="horizontal">
+      <sta-window-splitter slot="secondary" labelledby="files-h" orientation="horizontal">
         <section slot="primary"><h2 id="files-h">Files</h2></section><section slot="secondary">Editor</section>
-      </gs-window-splitter>
-    </gs-window-splitter>`;
-    const els = [...wrapper.querySelectorAll('gs-window-splitter')];
+      </sta-window-splitter>
+    </sta-window-splitter>`;
+    const els = [...wrapper.querySelectorAll('sta-window-splitter')];
     els[0].valueFormatter = (v, c) => (c ? 'Collapsed' : `${v} percent`);
     await Promise.all(els.map((e) => e.updateComplete));
     await expect(wrapper).to.be.accessible();
   });
 });
 
-describe('gs-window-splitter scrolling panes', () => {
+describe('sta-window-splitter scrolling panes', () => {
   const tall = '<p style="block-size: 600px; margin: 0">Long</p>';
 
   async function inBox(primary: string, secondary = '<div>Short</div>') {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div style="inline-size: 424px; block-size: 200px"></div>`,
     );
-    wrapper.innerHTML = `<gs-window-splitter label="A"><div slot="primary">${primary}</div><div slot="secondary">${secondary}</div></gs-window-splitter>`;
-    const el = wrapper.querySelector('gs-window-splitter')!;
+    wrapper.innerHTML = `<sta-window-splitter label="A"><div slot="primary">${primary}</div><div slot="secondary">${secondary}</div></sta-window-splitter>`;
+    const el = wrapper.querySelector('sta-window-splitter')!;
     await el.updateComplete;
     await frames(3);
     return el;

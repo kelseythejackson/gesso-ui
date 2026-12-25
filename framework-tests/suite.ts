@@ -1,7 +1,7 @@
 // The framework suite: one set of tests, run against every app in apps/ (contract.ts). Each test
 // drives the app through its framework (App.set) or as a user would (clicks and keys), then reads
-// the Gesso elements and the framework's state, so it shows whether the framework and the element
-// agree. Imports no Gesso code: the app's bundle defines the elements, once per page.
+// the Staple elements and the framework's state, so it shows whether the framework and the element
+// agree. Imports no Staple code: the app's bundle defines the elements, once per page.
 
 // Chai alone: @open-wc/testing loads its own Lit, which would put two Lits on the page.
 import { expect } from '@esm-bundle/chai';
@@ -18,7 +18,7 @@ const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
  * Loaded by name, so this file type-checks before the bundles exist.
  */
 export function runSuite(name: string): void {
-  describe(`${name}: Gesso in a framework`, () => {
+  describe(`${name}: Staple in a framework`, () => {
     let mount: Mount;
     let container: HTMLElement;
     let app: App;
@@ -35,12 +35,12 @@ export function runSuite(name: string): void {
       if (!el) throw new Error(`${host.localName} has no ${selector}`);
       return el;
     };
-    /** Lets the framework and every Gesso element finish rendering. */
+    /** Lets the framework and every Staple element finish rendering. */
     const settle = async () => {
       await app.flush();
       await nextFrame();
       const hosts = [...container.querySelectorAll<Updatable>('*')].filter((el) =>
-        el.localName.startsWith('gs-'),
+        el.localName.startsWith('sta-'),
       );
       await Promise.all(hosts.flatMap((el) => (el.updateComplete ? [el.updateComplete] : [])));
       await nextFrame();
@@ -87,28 +87,28 @@ export function runSuite(name: string): void {
     });
 
     it('renders every element, defined, with its attributes and children', () => {
-      for (const tag of ['gs-input', 'gs-checkbox', 'gs-select', 'gs-slider', 'gs-button']) {
+      for (const tag of ['sta-input', 'sta-checkbox', 'sta-select', 'sta-slider', 'sta-button']) {
         expect($(tag).matches(':defined'), `${tag} is defined`).to.equal(true);
       }
-      expect($<HTMLElement & { label: string }>('gs-input').label).to.equal('Email');
-      expect($('gs-checkbox').textContent?.trim()).to.equal('Terms');
-      const options = [...container.querySelectorAll<Valued>('gs-option')];
+      expect($<HTMLElement & { label: string }>('sta-input').label).to.equal('Email');
+      expect($('sta-checkbox').textContent?.trim()).to.equal('Terms');
+      const options = [...container.querySelectorAll<Valued>('sta-option')];
       expect(options.map((o) => String(o.value)).join()).to.equal('s,m,l');
       expect(options.map((o) => o.textContent?.trim()).join()).to.equal('S,M,L');
     });
 
     it('sets strings, numbers, and booleans from state', () => {
-      expect($<Valued>('gs-input').value).to.equal('ada@example.com');
-      expect($<Valued>('gs-select').value).to.equal('m');
-      expect($<Valued>('gs-slider').value).to.equal(40);
-      expect($<HTMLElement & { checked: boolean }>('gs-checkbox').checked).to.equal(false);
-      expect($<HTMLElement & { disabled: boolean }>('gs-button').disabled).to.equal(false);
-      expect($('gs-button').hasAttribute('disabled'), 'no disabled attribute').to.equal(false);
-      expect($<HTMLElement & { open: boolean }>('gs-disclosure').open).to.equal(false);
+      expect($<Valued>('sta-input').value).to.equal('ada@example.com');
+      expect($<Valued>('sta-select').value).to.equal('m');
+      expect($<Valued>('sta-slider').value).to.equal(40);
+      expect($<HTMLElement & { checked: boolean }>('sta-checkbox').checked).to.equal(false);
+      expect($<HTMLElement & { disabled: boolean }>('sta-button').disabled).to.equal(false);
+      expect($('sta-button').hasAttribute('disabled'), 'no disabled attribute').to.equal(false);
+      expect($<HTMLElement & { open: boolean }>('sta-disclosure').open).to.equal(false);
     });
 
     it('sets a function as a property, not an attribute', () => {
-      const slider = $<HTMLElement & { valueFormatter?: unknown }>('gs-slider');
+      const slider = $<HTMLElement & { valueFormatter?: unknown }>('sta-slider');
       expect(typeof slider.valueFormatter).to.equal('function');
       expect(shadow(slider, '[part="input"]').getAttribute('aria-valuetext')).to.equal(
         formatVolume(40),
@@ -119,37 +119,37 @@ export function runSuite(name: string): void {
 
     it('follows state changes made through the framework', async () => {
       await set({ email: 'grace@example.com', size: 'l', volume: 70, disabled: true });
-      expect($<Valued>('gs-input').value).to.equal('grace@example.com');
-      expect($<Valued>('gs-select').value).to.equal('l');
-      expect($<Valued>('gs-slider').value).to.equal(70);
-      expect(shadow($('gs-slider'), '[part="input"]').getAttribute('aria-valuetext')).to.equal(
+      expect($<Valued>('sta-input').value).to.equal('grace@example.com');
+      expect($<Valued>('sta-select').value).to.equal('l');
+      expect($<Valued>('sta-slider').value).to.equal(70);
+      expect(shadow($('sta-slider'), '[part="input"]').getAttribute('aria-valuetext')).to.equal(
         formatVolume(70),
       );
-      expect($<HTMLElement & { disabled: boolean }>('gs-button').disabled).to.equal(true);
+      expect($<HTMLElement & { disabled: boolean }>('sta-button').disabled).to.equal(true);
 
       // false must remove a boolean, not write disabled="false" (which would still disable it).
       await set({ disabled: false });
-      expect($<HTMLElement & { disabled: boolean }>('gs-button').disabled).to.equal(false);
-      expect($('gs-button').hasAttribute('disabled'), 'no disabled attribute').to.equal(false);
+      expect($<HTMLElement & { disabled: boolean }>('sta-button').disabled).to.equal(false);
+      expect($('sta-button').hasAttribute('disabled'), 'no disabled attribute').to.equal(false);
     });
 
-    it('hears gs-open and gs-close when the user toggles a disclosure', async () => {
-      const disclosure = $<HTMLElement & { open: boolean }>('gs-disclosure');
+    it('hears sta-open and sta-close when the user toggles a disclosure', async () => {
+      const disclosure = $<HTMLElement & { open: boolean }>('sta-disclosure');
       shadow<HTMLButtonElement>(disclosure, '[part="button"]').click();
       await settle();
-      expect(events.join()).to.equal('gs-open');
-      expect(app.state().open, 'state after gs-open').to.equal(true);
+      expect(events.join()).to.equal('sta-open');
+      expect(app.state().open, 'state after sta-open').to.equal(true);
       expect(disclosure.open).to.equal(true);
 
       shadow<HTMLButtonElement>(disclosure, '[part="button"]').click();
       await settle();
-      expect(events.join()).to.equal('gs-open,gs-close');
-      expect(app.state().open, 'state after gs-close').to.equal(false);
+      expect(events.join()).to.equal('sta-open,sta-close');
+      expect(app.state().open, 'state after sta-close').to.equal(false);
       expect(disclosure.open).to.equal(false);
     });
 
     it('opens and closes a disclosure from state, with no events', async () => {
-      const disclosure = $<HTMLElement & { open: boolean }>('gs-disclosure');
+      const disclosure = $<HTMLElement & { open: boolean }>('sta-disclosure');
       await set({ open: true });
       expect(disclosure.open).to.equal(true);
       await set({ open: false });
@@ -158,7 +158,7 @@ export function runSuite(name: string): void {
     });
 
     it('hears change from a checkbox click, and state still controls it afterwards', async () => {
-      const checkbox = $<HTMLElement & { checked: boolean }>('gs-checkbox');
+      const checkbox = $<HTMLElement & { checked: boolean }>('sta-checkbox');
       checkbox.click();
       await settle();
       expect(events.join()).to.equal('change:terms');
@@ -173,7 +173,7 @@ export function runSuite(name: string): void {
     });
 
     it('hears input as the user types', async () => {
-      const input = $<Valued>('gs-input');
+      const input = $<Valued>('sta-input');
       input.focus();
       // Chromium selects a text field's content when focus is delegated to it from the host.
       await sendKeys({ press: 'End' });
@@ -189,7 +189,7 @@ export function runSuite(name: string): void {
     });
 
     it('hears change when the user chooses an option', async () => {
-      const select = $<Valued & { open: boolean }>('gs-select');
+      const select = $<Valued & { open: boolean }>('sta-select');
       select.focus();
       await sendKeys({ press: 'ArrowDown' });
       await settle();
@@ -203,7 +203,7 @@ export function runSuite(name: string): void {
     });
 
     it("keeps an element's own state through an unrelated re-render", async () => {
-      const select = $<Valued & { open: boolean }>('gs-select');
+      const select = $<Valued & { open: boolean }>('sta-select');
       select.focus();
       await sendKeys({ press: 'ArrowDown' });
       await settle();
@@ -216,10 +216,10 @@ export function runSuite(name: string): void {
     });
 
     it('follows options added and reordered by the framework', async () => {
-      const select = $<Valued>('gs-select');
+      const select = $<Valued>('sta-select');
       await set({ sizes: ['xl', 'l', 'm', 's'] });
       const values = () =>
-        [...container.querySelectorAll<Valued>('gs-option')].map((o) => String(o.value)).join();
+        [...container.querySelectorAll<Valued>('sta-option')].map((o) => String(o.value)).join();
       expect(values()).to.equal('xl,l,m,s');
       expect(select.value, 'value kept').to.equal('m');
       await set({ size: 'xl' });
@@ -247,19 +247,19 @@ export function runSuite(name: string): void {
         },
         { once: true },
       );
-      $('gs-button').click();
+      $('sta-button').click();
       await settle();
       expect(submitted).to.equal('email=ada@example.com&terms=on&size=m&volume=40');
     });
 
     it('opens a dialog it renders, and removes it cleanly', async () => {
       await set({ dialog: true });
-      const dialog = $('gs-dialog');
+      const dialog = $('sta-dialog');
       expect(shadow<HTMLDialogElement>(dialog, 'dialog').open, 'shown').to.equal(true);
-      expect(document.querySelector('gs-dialog')?.matches(':defined')).to.equal(true);
+      expect(document.querySelector('sta-dialog')?.matches(':defined')).to.equal(true);
 
       await set({ dialog: false });
-      expect(container.querySelector('gs-dialog'), 'removed').to.equal(null);
+      expect(container.querySelector('sta-dialog'), 'removed').to.equal(null);
       expect(document.querySelector(':modal'), 'nothing modal left').to.equal(null);
     });
 
@@ -272,9 +272,9 @@ export function runSuite(name: string): void {
       // Mount a fresh app into the same container: the same elements upgrade and render again.
       app = await mount(container, events);
       await settle();
-      expect($<Valued>('gs-input').value).to.equal('ada@example.com');
+      expect($<Valued>('sta-input').value).to.equal('ada@example.com');
       await set({ disabled: true });
-      expect($<HTMLElement & { disabled: boolean }>('gs-button').disabled).to.equal(true);
+      expect($<HTMLElement & { disabled: boolean }>('sta-button').disabled).to.equal(true);
     });
   });
 }

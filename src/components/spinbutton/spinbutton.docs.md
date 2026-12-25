@@ -1,10 +1,10 @@
 # Spinbutton
 
-`<gs-spinbutton>` is a number field with − and + buttons: guests, nights, quantities, a
+`<sta-spinbutton>` is a number field with − and + buttons: guests, nights, quantities, a
 font size. It implements the
 [WAI-ARIA APG Spinbutton pattern](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/) with a
 native `<input type="number">` underneath, in the same field as [Input](/components/input/):
-label, hint, error, and adornments. Gesso adds Home, End, Page Up, and Page Down, named
+label, hint, error, and adornments. Staple adds Home, End, Page Up, and Page Down, named
 buttons, words for the value, and a field the mouse wheel doesn't change.
 
 Specification and design decisions: [`spinbutton.spec.md`](./spinbutton.spec.md).
@@ -12,18 +12,18 @@ Specification and design decisions: [`spinbutton.spec.md`](./spinbutton.spec.md)
 ```html
 <!-- example: hero -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Your basket</strong>
-  <ul id="basket-lines" class="gs-reset-list gs-stack gs-gap--3">
-    <li class="gs-split gs-align--center">
-      <div class="gs-stack gs-gap--1">
+  <ul id="basket-lines" class="sta-reset-list sta-stack sta-gap--3">
+    <li class="sta-split sta-align--center">
+      <div class="sta-stack sta-gap--1">
         <strong>Mooring line, 12 m</strong>
-        <span class="gs-fg--subtle gs-text--sm">$48.00 each</span>
+        <span class="sta-fg--subtle sta-text--sm">$48.00 each</span>
       </div>
-      <div class="gs-cluster gs-align--center gs-gap--4">
-        <gs-spinbutton
+      <div class="sta-cluster sta-align--center sta-gap--4">
+        <sta-spinbutton
           class="qty"
           data-price="48"
           name="qty-1"
@@ -34,17 +34,17 @@ Specification and design decisions: [`spinbutton.spec.md`](./spinbutton.spec.md)
           increment-label="Add one"
           label="Quantity, Mooring line, 12 m"
           hide-label
-        ></gs-spinbutton>
+        ></sta-spinbutton>
         <span class="line-total" style="min-inline-size: 4rem; text-align: end">$96.00</span>
       </div>
     </li>
-    <li class="gs-split gs-align--center">
-      <div class="gs-stack gs-gap--1">
+    <li class="sta-split sta-align--center">
+      <div class="sta-stack sta-gap--1">
         <strong>Fender, cylinder</strong>
-        <span class="gs-fg--subtle gs-text--sm">$24.00 each</span>
+        <span class="sta-fg--subtle sta-text--sm">$24.00 each</span>
       </div>
-      <div class="gs-cluster gs-align--center gs-gap--4">
-        <gs-spinbutton
+      <div class="sta-cluster sta-align--center sta-gap--4">
+        <sta-spinbutton
           class="qty"
           data-price="24"
           name="qty-2"
@@ -55,13 +55,13 @@ Specification and design decisions: [`spinbutton.spec.md`](./spinbutton.spec.md)
           increment-label="Add one"
           label="Quantity, Fender, cylinder"
           hide-label
-        ></gs-spinbutton>
+        ></sta-spinbutton>
         <span class="line-total" style="min-inline-size: 4rem; text-align: end">$24.00</span>
       </div>
     </li>
   </ul>
   <div
-    class="gs-split gs-border"
+    class="sta-split sta-border"
     style="border-inline: 0; border-block-end: 0; padding-block-start: 0.75rem"
   >
     <span>Subtotal</span>
@@ -90,11 +90,11 @@ Specification and design decisions: [`spinbutton.spec.md`](./spinbutton.spec.md)
 With a bundler:
 
 ```js
-import 'gesso-ui/spinbutton'; // registers <gs-spinbutton>
+import 'staple-ui/spinbutton'; // registers <sta-spinbutton>
 ```
 
 ```html
-<gs-spinbutton name="adults" min="1" max="8" value="2" label="Adults"> </gs-spinbutton>
+<sta-spinbutton name="adults" min="1" max="8" value="2" label="Adults"> </sta-spinbutton>
 ```
 
 Without `min` and `max` the number has no limits; with them, Home and End go to the limits and
@@ -121,14 +121,14 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: default -->
 <form
-  class="gs-stack gs-gap--3 gs-align--stretch gs-nowrap gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-align--stretch sta-nowrap sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
   onsubmit="event.preventDefault()"
 >
   <strong>Book a stay</strong>
-  <div class="gs-cluster gs-align--start">
-    <gs-input name="dates" value="12 – 15 Dec" label="Dates"></gs-input>
-    <gs-spinbutton
+  <div class="sta-cluster sta-align--start">
+    <sta-input name="dates" value="12 – 15 Dec" label="Dates"></sta-input>
+    <sta-spinbutton
       name="adults"
       min="1"
       max="8"
@@ -136,8 +136,8 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
       decrement-label="Remove adult"
       increment-label="Add adult"
       label="Adults"
-    ></gs-spinbutton>
-    <gs-spinbutton
+    ></sta-spinbutton>
+    <sta-spinbutton
       name="children"
       min="0"
       max="8"
@@ -146,9 +146,9 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
       increment-label="Add child"
       hint="Under 12"
       label="Children"
-    ></gs-spinbutton>
+    ></sta-spinbutton>
   </div>
-  <div><gs-button variant="primary" type="submit">Search</gs-button></div>
+  <div><sta-button variant="primary" type="submit">Search</sta-button></div>
 </form>
 ```
 
@@ -162,8 +162,8 @@ unavailable but stays reachable.
 
 ```html
 <!-- example: no-buttons -->
-<gs-spinbutton name="year" min="1900" max="2100" value="2026" no-buttons label="Year">
-</gs-spinbutton>
+<sta-spinbutton name="year" min="1900" max="2100" value="2026" no-buttons label="Year">
+</sta-spinbutton>
 ```
 
 ### Words for the value
@@ -173,9 +173,9 @@ number. Put a unit people need to see in the `end` slot.
 
 ```html
 <!-- example: words -->
-<gs-spinbutton id="stay-length" min="1" max="30" value="3" label="Length of stay">
+<sta-spinbutton id="stay-length" min="1" max="30" value="3" label="Length of stay">
   <span slot="end">nights</span>
-</gs-spinbutton>
+</sta-spinbutton>
 
 <script>
   document.querySelector('#stay-length').valueFormatter = (value) =>
@@ -191,7 +191,7 @@ fraction brings up a keyboard with a decimal point on phones.
 
 ```html
 <!-- example: decimals -->
-<gs-spinbutton
+<sta-spinbutton
   name="weight"
   min="0"
   max="50"
@@ -202,7 +202,7 @@ fraction brings up a keyboard with a decimal point on phones.
   label="Parcel weight"
 >
   <span slot="end">kg</span>
-</gs-spinbutton>
+</sta-spinbutton>
 ```
 
 Type a dot for the decimal point. Browsers handle a comma differently (some drop it, Firefox
@@ -217,18 +217,18 @@ when the field is empty or doesn't hold a number.
 ```html
 <!-- example: events -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-stack gs-gap--1">
+  <div class="sta-stack sta-gap--1">
     <strong>Harbour fireworks</strong>
-    <span class="gs-fg--subtle gs-text--sm">31 December, 23:30 · $25 each</span>
+    <span class="sta-fg--subtle sta-text--sm">31 December, 23:30 · $25 each</span>
   </div>
-  <div class="gs-cluster gs-align--end">
-    <gs-spinbutton id="ticket-count" min="1" max="10" value="2" label="Tickets"></gs-spinbutton>
+  <div class="sta-cluster sta-align--end">
+    <sta-spinbutton id="ticket-count" min="1" max="10" value="2" label="Tickets"></sta-spinbutton>
     <p id="ticket-total" style="margin: 0; padding-block-end: 0.6rem">Total: $50</p>
   </div>
-  <div><gs-button variant="primary">Buy tickets</gs-button></div>
+  <div><sta-button variant="primary">Buy tickets</sta-button></div>
 </div>
 <script>
   {
@@ -248,8 +248,8 @@ shows under the field once the user has left it or tried to submit; `error` show
 
 ```html
 <!-- example: form -->
-<form class="gs-stack gs-align--start" id="rooms-form">
-  <gs-spinbutton
+<form class="sta-stack sta-align--start" id="rooms-form">
+  <sta-spinbutton
     name="rooms"
     min="1"
     max="4"
@@ -257,8 +257,8 @@ shows under the field once the user has left it or tried to submit; `error` show
     hint="1 to 4 rooms per booking."
     label="Rooms"
   >
-  </gs-spinbutton>
-  <gs-button type="submit">Check availability</gs-button>
+  </sta-spinbutton>
+  <sta-button type="submit">Check availability</sta-button>
   <output id="rooms-output"></output>
 </form>
 
@@ -277,10 +277,11 @@ Enter in the field submits the form, as in a native field.
 
 ```html
 <!-- example: states -->
-<div class="gs-stack">
-  <gs-spinbutton value="2" readonly hint="Part of your fare." label="Included bags">
-  </gs-spinbutton>
-  <gs-spinbutton value="0" disabled hint="Choose a seat first." label="Extra bags"> </gs-spinbutton>
+<div class="sta-stack">
+  <sta-spinbutton value="2" readonly hint="Part of your fare." label="Included bags">
+  </sta-spinbutton>
+  <sta-spinbutton value="0" disabled hint="Choose a seat first." label="Extra bags">
+  </sta-spinbutton>
 </div>
 ```
 
@@ -289,20 +290,20 @@ skipped and not submitted.
 
 ### Theming with tokens
 
-Each `--gs-spinbutton-*` token falls back to the matching `--gs-input-*` token, so a theme
+Each `--sta-spinbutton-*` token falls back to the matching `--sta-input-*` token, so a theme
 for Input covers the spinbutton's field too.
 
 ```html
 <!-- example: theming -->
 <style>
   .roomy-spinbutton {
-    --gs-spinbutton-inline-size: 12rem;
-    --gs-spinbutton-radius: var(--gs-radius-full);
-    --gs-spinbutton-button-fg: var(--gs-color-blue-600);
+    --sta-spinbutton-inline-size: 12rem;
+    --sta-spinbutton-radius: var(--sta-radius-full);
+    --sta-spinbutton-button-fg: var(--sta-color-blue-600);
   }
 </style>
-<gs-spinbutton class="roomy-spinbutton" min="0" max="99" value="12" label="Quantity">
-</gs-spinbutton>
+<sta-spinbutton class="roomy-spinbutton" min="0" max="99" value="12" label="Quantity">
+</sta-spinbutton>
 ```
 
 Keep the buttons at 3:1 and the field's edge at 3:1 against the page.

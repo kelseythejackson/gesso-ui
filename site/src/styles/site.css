@@ -1,8 +1,8 @@
 /*
- * Docs site styles. The site wears Gesso's own Ink palette and type, so the docs show what the
- * components look like. Starlight's color scale is mapped onto Gesso's global grays; live
- * examples sit on Gesso's semantic surface tokens, which Head.astro switches to the dark theme
- * with the site (`data-gs-theme`).
+ * Docs site styles. The site wears Staple's own Ink palette and type, so the docs show what the
+ * components look like. Starlight's color scale is mapped onto Staple's global grays; live
+ * examples sit on Staple's semantic surface tokens, which Head.astro switches to the dark theme
+ * with the site (`data-sta-theme`).
  *
  * The header, sidebar, and component page header follow Figma ("Chosen: Search first, offset
  * fill"); the sidebar's current page has a filled background.
@@ -14,45 +14,45 @@
   --sl-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   /* Headings: Young Serif, which has one weight, so headings are never synthesized bold. */
   --docs-font-heading: 'Young Serif', Georgia, serif;
-  --sl-color-white: var(--gs-color-gray-50);
-  --sl-color-gray-1: var(--gs-color-gray-100);
-  --sl-color-gray-2: var(--gs-color-gray-200);
-  --sl-color-gray-3: var(--gs-color-gray-300);
-  --sl-color-gray-4: var(--gs-color-gray-400);
-  --sl-color-gray-5: var(--gs-color-gray-700);
-  --sl-color-gray-6: var(--gs-color-gray-900);
-  --sl-color-black: var(--gs-color-gray-950);
-  --sl-color-accent-low: var(--gs-color-gray-800);
-  --sl-color-accent: var(--gs-color-gray-50);
-  --sl-color-accent-high: var(--gs-color-gray-0);
-  --sl-color-text-accent: var(--gs-color-gray-0);
-  --sl-color-bg-nav: var(--gs-color-gray-950);
-  --sl-color-bg-sidebar: var(--gs-color-gray-950);
-  --sl-color-hairline: var(--gs-color-gray-800);
-  --sl-color-hairline-light: var(--gs-color-gray-800);
+  --sl-color-white: var(--sta-color-gray-50);
+  --sl-color-gray-1: var(--sta-color-gray-100);
+  --sl-color-gray-2: var(--sta-color-gray-200);
+  --sl-color-gray-3: var(--sta-color-gray-300);
+  --sl-color-gray-4: var(--sta-color-gray-400);
+  --sl-color-gray-5: var(--sta-color-gray-700);
+  --sl-color-gray-6: var(--sta-color-gray-900);
+  --sl-color-black: var(--sta-color-gray-950);
+  --sl-color-accent-low: var(--sta-color-gray-800);
+  --sl-color-accent: var(--sta-color-gray-50);
+  --sl-color-accent-high: var(--sta-color-gray-0);
+  --sl-color-text-accent: var(--sta-color-gray-0);
+  --sl-color-bg-nav: var(--sta-color-gray-950);
+  --sl-color-bg-sidebar: var(--sta-color-gray-950);
+  --sl-color-hairline: var(--sta-color-gray-800);
+  --sl-color-hairline-light: var(--sta-color-gray-800);
   --sl-line-height: 1.65;
   --sl-content-width: 48rem;
 }
 
 /* ---------- Starlight theme: light ---------- */
 :root[data-theme='light'] {
-  --sl-color-white: var(--gs-color-gray-950);
-  --sl-color-gray-1: var(--gs-color-gray-900);
-  --sl-color-gray-2: var(--gs-color-gray-800);
-  --sl-color-gray-3: var(--gs-color-gray-600);
-  --sl-color-gray-4: var(--gs-color-gray-500);
-  --sl-color-gray-5: var(--gs-color-gray-200);
-  --sl-color-gray-6: var(--gs-color-gray-100);
-  --sl-color-gray-7: var(--gs-color-gray-50);
-  --sl-color-black: var(--gs-color-gray-0);
-  --sl-color-accent-low: var(--gs-color-gray-100);
-  --sl-color-accent: var(--gs-color-gray-950);
-  --sl-color-accent-high: var(--gs-color-gray-950);
-  --sl-color-text-accent: var(--gs-color-gray-950);
-  --sl-color-bg-nav: var(--gs-color-gray-0);
-  --sl-color-bg-sidebar: var(--gs-color-gray-0);
-  --sl-color-hairline: var(--gs-color-gray-200);
-  --sl-color-hairline-light: var(--gs-color-gray-200);
+  --sl-color-white: var(--sta-color-gray-950);
+  --sl-color-gray-1: var(--sta-color-gray-900);
+  --sl-color-gray-2: var(--sta-color-gray-800);
+  --sl-color-gray-3: var(--sta-color-gray-600);
+  --sl-color-gray-4: var(--sta-color-gray-500);
+  --sl-color-gray-5: var(--sta-color-gray-200);
+  --sl-color-gray-6: var(--sta-color-gray-100);
+  --sl-color-gray-7: var(--sta-color-gray-50);
+  --sl-color-black: var(--sta-color-gray-0);
+  --sl-color-accent-low: var(--sta-color-gray-100);
+  --sl-color-accent: var(--sta-color-gray-950);
+  --sl-color-accent-high: var(--sta-color-gray-950);
+  --sl-color-text-accent: var(--sta-color-gray-950);
+  --sl-color-bg-nav: var(--sta-color-gray-0);
+  --sl-color-bg-sidebar: var(--sta-color-gray-0);
+  --sl-color-hairline: var(--sta-color-gray-200);
+  --sl-color-hairline-light: var(--sta-color-gray-200);
 }
 
 /* ---------- Type ---------- */
@@ -83,7 +83,7 @@ h1#_top {
 }
 
 .sl-markdown-content :not(pre) > code {
-  border-radius: var(--gs-radius-box);
+  border-radius: var(--sta-radius-box);
   padding-inline: 0.3em;
 }
 
@@ -92,11 +92,11 @@ kbd {
   min-inline-size: 1.75em;
   padding-block: 0.05em 0.15em;
   padding-inline: 0.45em;
-  border: 1px solid var(--gs-color-border);
+  border: 1px solid var(--sta-color-border);
   border-block-end-width: 2px;
-  border-radius: var(--gs-radius-box);
-  background-color: var(--gs-color-surface);
-  color: var(--gs-color-text);
+  border-radius: var(--sta-radius-box);
+  background-color: var(--sta-color-surface);
+  color: var(--sta-color-text);
   font-family: var(--__sl-font-mono);
   font-size: 0.85em;
   line-height: 1.4;
@@ -104,24 +104,24 @@ kbd {
   white-space: nowrap;
 }
 
-/* Starlight's link buttons take Gesso's control corners, so they match <gs-button>. */
+/* Starlight's link buttons take Staple's control corners, so they match <sta-button>. */
 .sl-link-button {
-  border-radius: var(--gs-radius-control);
+  border-radius: var(--sta-radius-control);
 }
 
 /* ---------- Illustrations (offset fill) ---------- */
-/* Site-level, not library tokens: they fall back to Gesso's grays and follow the site theme. */
+/* Site-level, not library tokens: they fall back to Staple's grays and follow the site theme. */
 :root {
-  --docs-illustration-ink: var(--gs-color-text);
-  --docs-illustration-fill: var(--gs-color-gray-100);
-  --docs-illustration-fill-strong: var(--gs-color-gray-300);
-  --docs-dot: var(--gs-color-gray-200);
+  --docs-illustration-ink: var(--sta-color-text);
+  --docs-illustration-fill: var(--sta-color-gray-100);
+  --docs-illustration-fill-strong: var(--sta-color-gray-300);
+  --docs-dot: var(--sta-color-gray-200);
 }
 
-[data-gs-theme='dark'] {
-  --docs-illustration-fill: var(--gs-color-gray-800);
-  --docs-illustration-fill-strong: var(--gs-color-gray-600);
-  --docs-dot: var(--gs-color-gray-800);
+[data-sta-theme='dark'] {
+  --docs-illustration-fill: var(--sta-color-gray-800);
+  --docs-illustration-fill-strong: var(--sta-color-gray-600);
+  --docs-dot: var(--sta-color-gray-800);
 }
 
 .docs-illustration {
@@ -160,7 +160,7 @@ kbd {
   align-items: center;
   gap: 1.5rem;
   padding: 1.5rem;
-  background-color: var(--gs-color-surface-raised);
+  background-color: var(--sta-color-surface-raised);
 }
 
 .docs-card-art .docs-illustration {
@@ -227,11 +227,11 @@ kbd {
   margin-block-start: 0.75rem;
   padding-block: 1rem;
   padding-inline: 1.5rem 1rem;
-  border: 1px solid var(--gs-color-border-subtle);
-  border-radius: var(--gs-radius-full);
-  background-color: var(--gs-color-surface);
+  border: 1px solid var(--sta-color-border-subtle);
+  border-radius: var(--sta-radius-full);
+  background-color: var(--sta-color-surface);
   box-shadow:
-    0 0 0 6px var(--gs-color-surface-hover),
+    0 0 0 6px var(--sta-color-surface-hover),
     0 8px 28px rgb(18 18 18 / 0.08);
   color: var(--sl-color-gray-3);
   font: inherit;
@@ -241,12 +241,12 @@ kbd {
 }
 
 .docs-search-trigger:hover {
-  border-color: var(--gs-color-border);
+  border-color: var(--sta-color-border);
 }
 
 .docs-search-trigger:focus-visible {
-  outline: var(--gs-focus-ring-width) solid var(--gs-focus-ring-color);
-  outline-offset: var(--gs-focus-ring-offset);
+  outline: var(--sta-focus-ring-width) solid var(--sta-focus-ring-color);
+  outline-offset: var(--sta-focus-ring-offset);
 }
 
 .docs-search-trigger svg {
@@ -266,9 +266,9 @@ kbd {
 .docs-search-trigger__keys {
   flex: none;
   padding-inline: 0.5em;
-  border: 1px solid var(--gs-color-border-subtle);
-  border-radius: var(--gs-radius-box);
-  background-color: var(--gs-color-surface-raised);
+  border: 1px solid var(--sta-color-border-subtle);
+  border-radius: var(--sta-radius-box);
+  background-color: var(--sta-color-surface-raised);
   font-family: system-ui, sans-serif; /* the mono face has no ⌘ */
   font-size: var(--sl-text-sm);
 }
@@ -287,9 +287,9 @@ kbd {
   display: inline-block;
   padding-block: 0.375rem 0.45rem;
   padding-inline: 0.875rem;
-  border: 1px solid var(--gs-color-border-subtle);
-  border-radius: var(--gs-radius-full);
-  background-color: var(--gs-color-surface);
+  border: 1px solid var(--sta-color-border-subtle);
+  border-radius: var(--sta-radius-full);
+  background-color: var(--sta-color-surface);
   color: var(--sl-color-white);
   font-size: var(--sl-text-sm);
   font-weight: 500;
@@ -297,7 +297,7 @@ kbd {
 }
 
 .docs-hero__tasks a:hover {
-  border-color: var(--gs-color-border);
+  border-color: var(--sta-color-border);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -318,7 +318,7 @@ kbd {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: var(--gs-card-radius, var(--gs-radius-popup));
+  border-radius: var(--sta-card-radius, var(--sta-radius-popup));
 }
 
 .docs-linked-card > :not([slot='heading'], [slot='media']) {
@@ -327,7 +327,7 @@ kbd {
 }
 
 .docs-linked-card:has([slot='heading'] a:hover) {
-  --gs-card-border-color: var(--gs-card-border-color-hover, var(--gs-color-border));
+  --sta-card-border-color: var(--sta-card-border-color-hover, var(--sta-color-border));
 }
 
 .docs-linked-card [slot='heading'] a:hover {
@@ -340,8 +340,8 @@ kbd {
 }
 
 .docs-linked-card [slot='heading'] a:focus-visible::after {
-  outline: var(--gs-focus-ring-width) solid var(--gs-focus-ring-color);
-  outline-offset: var(--gs-focus-ring-offset);
+  outline: var(--sta-focus-ring-width) solid var(--sta-focus-ring-color);
+  outline-offset: var(--sta-focus-ring-offset);
 }
 
 .docs-linked-card p {
@@ -413,17 +413,17 @@ kbd {
   padding: 0;
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
 }
 
 .docs-index-filters__count {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
 }
 
 .docs-planned-card {
-  --gs-card-bg: var(--gs-color-surface-raised);
+  --sta-card-bg: var(--sta-color-surface-raised);
 }
 
 .docs-planned-card::part(base) {
@@ -437,9 +437,9 @@ kbd {
   gap: 0.5rem 0.75rem;
   padding-block: 0.375rem;
   padding-inline: 1rem 0.375rem;
-  border: 1px solid var(--gs-color-border-subtle);
-  border-radius: var(--gs-radius-full);
-  background-color: var(--gs-color-surface-raised);
+  border: 1px solid var(--sta-color-border-subtle);
+  border-radius: var(--sta-radius-full);
+  background-color: var(--sta-color-surface-raised);
 }
 
 .docs-copy code {
@@ -447,9 +447,9 @@ kbd {
   font-size: var(--sl-text-sm);
 }
 
-.docs-copy gs-copy-button {
-  --gs-copy-button-radius: var(--gs-radius-full);
-  --gs-copy-button-padding-inline: var(--gs-space-3);
+.docs-copy sta-copy-button {
+  --sta-copy-button-radius: var(--sta-radius-full);
+  --sta-copy-button-padding-inline: var(--sta-space-3);
   font-size: var(--sl-text-sm);
   font-weight: 500;
 }
@@ -463,8 +463,8 @@ kbd {
   margin-block: 4rem 2rem;
   padding: 2.5rem;
   border-radius: 1.25rem;
-  background-color: var(--gs-color-surface-inverse);
-  color: var(--gs-color-text-inverse);
+  background-color: var(--sta-color-surface-inverse);
+  color: var(--sta-color-text-inverse);
 }
 
 .docs-code-band h2 {
@@ -483,16 +483,16 @@ kbd {
   display: inline-block;
   padding-block: 0.6rem;
   padding-inline: 1.1rem;
-  border-radius: var(--gs-radius-control);
-  background-color: var(--gs-color-surface);
-  color: var(--gs-color-text);
+  border-radius: var(--sta-radius-control);
+  background-color: var(--sta-color-surface);
+  color: var(--sta-color-text);
   font-weight: 600;
   text-decoration: none;
 }
 
 .docs-code-band__link:focus-visible {
-  outline: var(--gs-focus-ring-width) solid var(--gs-color-text-inverse);
-  outline-offset: var(--gs-focus-ring-offset);
+  outline: var(--sta-focus-ring-width) solid var(--sta-color-text-inverse);
+  outline-offset: var(--sta-focus-ring-offset);
 }
 
 .docs-code-band__code {
@@ -500,8 +500,8 @@ kbd {
   padding: 1.25rem 1.5rem;
   overflow-x: auto;
   border-radius: 0.875rem;
-  background-color: var(--gs-color-surface);
-  color: var(--gs-color-text);
+  background-color: var(--sta-color-surface);
+  color: var(--sta-color-text);
   font-family: var(--__sl-font-mono);
   font-size: var(--sl-text-sm);
   line-height: 1.7;
@@ -547,7 +547,7 @@ kbd {
 
 /* ---------- Header, sidebar, and component page header ----------
    Figma: Explorations, "Chosen: Search first, offset fill", Component page: Card. Sizes are the
-   frame's px values in rem (16px base); colors are Gesso's semantic tokens. */
+   frame's px values in rem (16px base); colors are Staple's semantic tokens. */
 :root {
   --sl-nav-height: 3.875rem;
   --sl-nav-pad-x: 2.5rem;
@@ -623,19 +623,19 @@ kbd {
   font-weight: 400;
   line-height: 1.5;
   letter-spacing: 0;
-  color: var(--gs-color-text);
+  color: var(--sta-color-text);
   text-decoration: none;
   white-space: nowrap;
 }
 
-/* A <gs-badge>, themed through its tokens to keep the header's outlined look. */
+/* A <sta-badge>, themed through its tokens to keep the header's outlined look. */
 .docs-header__badge {
-  --gs-badge-bg: var(--gs-color-surface);
-  --gs-badge-fg: var(--gs-color-text-subtle);
-  --gs-badge-border-color: var(--gs-color-border-subtle);
-  --gs-badge-radius: var(--gs-radius-control);
-  --gs-badge-padding-inline: var(--gs-space-2);
-  --gs-badge-font-weight: 400;
+  --sta-badge-bg: var(--sta-color-surface);
+  --sta-badge-fg: var(--sta-color-text-subtle);
+  --sta-badge-border-color: var(--sta-color-border-subtle);
+  --sta-badge-radius: var(--sta-radius-control);
+  --sta-badge-padding-inline: var(--sta-space-2);
+  --sta-badge-font-weight: 400;
 }
 
 .docs-header__nav {
@@ -655,27 +655,27 @@ kbd {
 .docs-sidebar__sections a {
   font-size: 0.9375rem;
   line-height: 1.5;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
   text-decoration: none;
   white-space: nowrap;
 }
 
 .docs-header__nav a:hover,
 .docs-sidebar__sections a:hover {
-  color: var(--gs-color-text);
+  color: var(--sta-color-text);
   text-decoration: underline;
 }
 
 .docs-header__nav a[aria-current],
 .docs-sidebar__sections a[aria-current] {
   font-weight: 600;
-  color: var(--gs-color-text);
+  color: var(--sta-color-text);
 }
 
 .docs-header__theme {
   display: flex;
   padding-inline-start: 1.25rem;
-  border-inline-start: 1px solid var(--gs-color-border-subtle);
+  border-inline-start: 1px solid var(--sta-color-border-subtle);
 }
 
 /* Below 50rem the links and theme picker live in the sidebar menu; leave room for its toggle. */
@@ -688,7 +688,7 @@ kbd {
 
 /* The sidebar: a hairline at its inline end, the frame's 24px padding. */
 .sidebar-pane {
-  border-inline-end: 1px solid var(--gs-color-border-subtle);
+  border-inline-end: 1px solid var(--sta-color-border-subtle);
 }
 
 .docs-sidebar {
@@ -719,17 +719,17 @@ kbd {
   max-inline-size: none;
   block-size: auto;
   padding: 0.5rem 0.5rem 0.5rem 0.75rem;
-  border: 1px solid var(--gs-color-border-subtle);
-  border-radius: var(--gs-radius-full);
-  background-color: var(--gs-color-surface);
+  border: 1px solid var(--sta-color-border-subtle);
+  border-radius: var(--sta-radius-full);
+  background-color: var(--sta-color-surface);
   font-size: 0.875rem;
   line-height: 1.5;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
 }
 
 .docs-sidebar site-search > button[data-open-modal]:hover {
-  border-color: var(--gs-color-border);
-  color: var(--gs-color-text);
+  border-color: var(--sta-color-border);
+  color: var(--sta-color-text);
 }
 
 /* Starlight's magnifier is swapped for the Figma search icon (src/assets/nav/search.svg). */
@@ -755,14 +755,14 @@ kbd {
   gap: 0;
   margin-inline-start: auto;
   padding: 0.1875rem 0.5rem 0.25rem;
-  border: 1px solid var(--gs-color-border-subtle);
-  border-radius: var(--gs-radius-control);
-  background-color: var(--gs-color-surface-raised);
+  border: 1px solid var(--sta-color-border-subtle);
+  border-radius: var(--sta-radius-control);
+  background-color: var(--sta-color-surface-raised);
   font-family: inherit;
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.5;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
 }
 
 .docs-sidebar site-search > button[data-open-modal] > kbd kbd {
@@ -802,7 +802,7 @@ kbd {
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.5;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
 }
 
 .docs-sidebar__icon {
@@ -821,15 +821,15 @@ kbd {
   align-items: center;
   gap: 0.625rem;
   padding: 0.375rem 0.5rem;
-  border-radius: var(--gs-radius-lg);
+  border-radius: var(--sta-radius-lg);
   font-size: 0.9375rem;
   line-height: 1.5;
-  color: var(--gs-color-text);
+  color: var(--sta-color-text);
   text-decoration: none;
 }
 
 .docs-sidebar__item:hover {
-  background-color: var(--gs-color-surface-hover);
+  background-color: var(--sta-color-surface-hover);
 }
 
 /* Pages inside a group are indented to the label's text, past its icon (8 + 16 + 8px). */
@@ -845,22 +845,22 @@ kbd {
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0.02em;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
 }
 
 .docs-sidebar__item[aria-current='page'] {
-  background-color: var(--gs-color-surface-hover);
+  background-color: var(--sta-color-surface-hover);
   font-weight: 600;
 }
 
-.docs-sidebar__item gs-badge {
+.docs-sidebar__item sta-badge {
   margin-inline-start: auto;
 }
 
 .docs-sidebar__rule {
   margin-block: 0.5rem;
   border: 0;
-  border-block-start: 1px solid var(--gs-color-border-subtle);
+  border-block-start: 1px solid var(--sta-color-border-subtle);
 }
 
 @media (forced-colors: active) {
@@ -885,7 +885,7 @@ kbd {
 .docs-page-header__crumb {
   font-size: 0.875rem;
   line-height: 1.5;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
 }
 
 .docs-page-header h1#_top {
@@ -894,7 +894,7 @@ kbd {
   font-weight: 400;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  color: var(--gs-color-text);
+  color: var(--sta-color-text);
 }
 
 .docs-page-header__meta {
@@ -904,14 +904,14 @@ kbd {
   gap: 0.5rem;
   font-size: 0.875rem;
   line-height: 1.5;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
 }
 
 .docs-page-header__tag {
   padding: 0;
   background: none;
   font-size: 0.9375rem;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
 }
 
 .docs-page-header__pill {
@@ -919,76 +919,76 @@ kbd {
   align-items: center;
   min-block-size: 1.5rem;
   padding-inline: 0.625rem;
-  border: 1px solid var(--gs-color-border-subtle);
-  border-radius: var(--gs-radius-full);
-  font-weight: var(--gs-font-weight-medium);
-  color: var(--gs-color-text);
+  border: 1px solid var(--sta-color-border-subtle);
+  border-radius: var(--sta-radius-full);
+  font-weight: var(--sta-font-weight-medium);
+  color: var(--sta-color-text);
 }
 
 .docs-page-header__summary {
   max-inline-size: 48rem;
   font-size: 1.25rem;
   line-height: 1.5;
-  color: var(--gs-color-text);
+  color: var(--sta-color-text);
 }
 
 .docs-page-header__aliases {
   font-size: 0.875rem;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
 }
 
 /* The status pill: a link to what each status means (Get started, Component status), around a
-   <gs-badge> whose `variant` gives the tone. The badge's text isn't underlined by the link
+   <sta-badge> whose `variant` gives the tone. The badge's text isn't underlined by the link
    (it's in a shadow root inside an inline-flex box), so hover underlines it through its part. */
 .docs-status {
   display: inline-flex;
-  border-radius: var(--gs-radius-full);
+  border-radius: var(--sta-radius-full);
   text-decoration: none;
 }
 
-.docs-status gs-badge {
-  --gs-badge-font-size: 1em;
+.docs-status sta-badge {
+  --sta-badge-font-size: 1em;
   /* 22px of text inside the 1px edge: a 24px pill, the old minimum (WCAG 2.5.8). */
-  --gs-badge-line-height: 1.375rem;
-  --gs-badge-font-weight: 600;
-  --gs-badge-padding-inline: 0.625rem;
+  --sta-badge-line-height: 1.375rem;
+  --sta-badge-font-weight: 600;
+  --sta-badge-padding-inline: 0.625rem;
 }
 
-.docs-status gs-badge[variant='success'] {
-  --gs-badge-border-color: var(--gs-color-success-border);
+.docs-status sta-badge[variant='success'] {
+  --sta-badge-border-color: var(--sta-color-success-border);
 }
 
-.docs-status gs-badge[variant='info'] {
-  --gs-badge-border-color: var(--gs-color-info-border);
+.docs-status sta-badge[variant='info'] {
+  --sta-badge-border-color: var(--sta-color-info-border);
 }
 
-.docs-status gs-badge[variant='warning'] {
-  --gs-badge-border-color: var(--gs-color-warning-border);
+.docs-status sta-badge[variant='warning'] {
+  --sta-badge-border-color: var(--sta-color-warning-border);
 }
 
-.docs-status gs-badge[variant='danger'] {
-  --gs-badge-border-color: var(--gs-color-danger-border);
+.docs-status sta-badge[variant='danger'] {
+  --sta-badge-border-color: var(--sta-color-danger-border);
 }
 
-.docs-status:hover gs-badge::part(base) {
+.docs-status:hover sta-badge::part(base) {
   text-decoration: underline;
 }
 
 /* Component page sections (sync-content.mjs): the contract table, closed "more" rows, API tables
    with one set of column widths, and the history line. */
 .sl-markdown-content .docs-more-list {
-  border-block-start: 1px solid var(--gs-color-border-subtle);
+  border-block-start: 1px solid var(--sta-color-border-subtle);
 }
 
 .sl-markdown-content .docs-more {
   display: block;
   margin: 0;
-  border-block-end: 1px solid var(--gs-color-border-subtle);
-  --gs-disclosure-button-inline-size: 100%;
-  --gs-disclosure-radius: 0;
-  --gs-disclosure-padding-block: var(--gs-space-3);
-  --gs-disclosure-padding-inline: 0;
-  --gs-disclosure-content-padding: 0 0 var(--gs-space-4);
+  border-block-end: 1px solid var(--sta-color-border-subtle);
+  --sta-disclosure-button-inline-size: 100%;
+  --sta-disclosure-radius: 0;
+  --sta-disclosure-padding-block: var(--sta-space-3);
+  --sta-disclosure-padding-inline: 0;
+  --sta-disclosure-content-padding: 0 0 var(--sta-space-4);
 }
 
 .sl-markdown-content .docs-more > :not([slot]) {
@@ -1022,20 +1022,20 @@ kbd {
 
 .docs-api__fact {
   font-size: 0.8125rem;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
 }
 
 .sl-markdown-content .docs-import {
   margin-block-start: 0.75rem;
-  --gs-tab-panel-padding: 0;
+  --sta-tab-panel-padding: 0;
 }
 
 /* Starlight spaces each element after another; the tabs sit in one row, so none of them is. */
-.sl-markdown-content .docs-import > gs-tab {
+.sl-markdown-content .docs-import > sta-tab {
   margin-block-start: 0;
 }
 
-.sl-markdown-content .docs-import gs-tab-panel > * {
+.sl-markdown-content .docs-import sta-tab-panel > * {
   margin-block-start: 0.75rem;
 }
 
@@ -1045,8 +1045,8 @@ kbd {
   gap: 0.25rem 0.75rem;
   margin-block-start: 3rem;
   padding: 1rem 1.25rem;
-  border-radius: var(--gs-radius-lg);
-  background-color: var(--gs-color-surface-raised);
+  border-radius: var(--sta-radius-lg);
+  background-color: var(--sta-color-surface-raised);
   font-size: 0.9375rem;
 }
 
@@ -1062,14 +1062,14 @@ kbd {
   padding-block: 0.6rem;
   padding-inline: 0 1rem;
   border: 0;
-  border-block-end: 1px solid var(--gs-color-border-subtle);
+  border-block-end: 1px solid var(--sta-color-border-subtle);
   background: none;
   text-align: start;
   vertical-align: top;
 }
 
 .sl-markdown-content thead th {
-  border-block-end-color: var(--gs-color-border);
+  border-block-end-color: var(--sta-color-border);
   font-weight: 600;
   color: var(--sl-color-gray-3);
 }
@@ -1084,36 +1084,36 @@ kbd {
   overflow-wrap: anywhere;
 }
 
-/* <gs-table> (SupportMatrix, TokenTable) is the scroll container. Starlight makes every
+/* <sta-table> (SupportMatrix, TokenTable) is the scroll container. Starlight makes every
    content table a block-level scroller of its own, which would leave the component's container
    nothing to scroll, so give the table its table layout back. Starlight's cell padding and
    borders still win over the component's zero-specificity styles. */
-.sl-markdown-content gs-table > table {
+.sl-markdown-content sta-table > table {
   display: table;
   overflow: visible;
 }
 
-.gs-matrix td[data-recorded='false'] {
+.sta-matrix td[data-recorded='false'] {
   color: var(--sl-color-gray-3);
 }
 
-.gs-keymap h2 {
+.sta-keymap h2 {
   font-size: var(--sl-text-h4);
 }
 
 /* ---------- Token reference ---------- */
-.gs-swatch {
+.sta-swatch {
   display: inline-block;
   inline-size: 1rem;
   block-size: 1rem;
   margin-inline-end: 0.5rem;
   vertical-align: -0.15em;
-  border: 1px solid var(--gs-color-border);
-  border-radius: var(--gs-radius-box);
+  border: 1px solid var(--sta-color-border);
+  border-radius: var(--sta-radius-box);
 }
 
 /* ---------- Planned list ---------- */
-.gs-planned li {
+.sta-planned li {
   display: grid;
   grid-template-columns: 8rem 1fr;
   align-items: center;
@@ -1121,127 +1121,127 @@ kbd {
   margin-block-end: 1rem;
 }
 
-.gs-planned__art {
+.sta-planned__art {
   display: flex;
   justify-content: center;
   padding: 0.75rem;
-  border-radius: var(--gs-radius-box);
-  background-color: var(--gs-color-surface-raised);
+  border-radius: var(--sta-radius-box);
+  background-color: var(--sta-color-surface-raised);
 }
 
-.gs-planned__text {
+.sta-planned__text {
   display: grid;
   gap: 0.1rem;
 }
 
-.gs-planned span {
+.sta-planned span {
   color: var(--sl-color-gray-3);
 }
 
 /* ---------- Live examples: the canvas, then a bar with Code, right to left, and Copy ---------- */
-.sl-markdown-content .gs-example {
+.sl-markdown-content .sta-example {
   margin-block: 1.5rem 0;
-  border: 1px solid var(--gs-color-border-subtle);
-  border-radius: var(--gs-radius-popup);
+  border: 1px solid var(--sta-color-border-subtle);
+  border-radius: var(--sta-radius-popup);
   overflow: hidden;
-  background-color: var(--gs-color-surface);
+  background-color: var(--sta-color-surface);
 }
 
 /* The bar's items in one row: the disclosure's button, the tools, then (when open) the code on
    a row of its own. The disclosure and its base part are display: contents so its button and
    content are the row's items. */
-.sl-markdown-content .gs-example__bar {
+.sl-markdown-content .sta-example__bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   margin: 0;
-  padding: var(--gs-space-1) var(--gs-space-2);
-  border-block-start: 1px solid var(--gs-color-border-subtle);
+  padding: var(--sta-space-1) var(--sta-space-2);
+  border-block-start: 1px solid var(--sta-color-border-subtle);
 }
 
-.gs-example__code,
-.gs-example__code::part(base) {
+.sta-example__code,
+.sta-example__code::part(base) {
   display: contents;
 }
 
-.gs-example__code {
-  --gs-disclosure-radius: var(--gs-radius-control);
-  --gs-disclosure-padding-block: var(--gs-space-1);
-  --gs-disclosure-padding-inline: var(--gs-space-2);
-  --gs-disclosure-content-padding: 0;
-  --gs-disclosure-icon-size: 1rem;
+.sta-example__code {
+  --sta-disclosure-radius: var(--sta-radius-control);
+  --sta-disclosure-padding-block: var(--sta-space-1);
+  --sta-disclosure-padding-inline: var(--sta-space-2);
+  --sta-disclosure-content-padding: 0;
+  --sta-disclosure-icon-size: 1rem;
 }
 
-.gs-example__code::part(content) {
+.sta-example__code::part(content) {
   order: 2;
   /* Edge to edge: the bar's inline padding is pulled back on both sides. */
-  flex-basis: calc(100% + 2 * var(--gs-space-2));
-  margin-inline: calc(-1 * var(--gs-space-2));
-  margin-block-end: calc(-1 * var(--gs-space-1));
+  flex-basis: calc(100% + 2 * var(--sta-space-2));
+  margin-inline: calc(-1 * var(--sta-space-2));
+  margin-block-end: calc(-1 * var(--sta-space-1));
 }
 
-.sl-markdown-content .gs-example__code .expressive-code {
-  margin: var(--gs-space-1) 0 0;
+.sl-markdown-content .sta-example__code .expressive-code {
+  margin: var(--sta-space-1) 0 0;
 }
 
-.gs-example__code .expressive-code .frame pre {
+.sta-example__code .expressive-code .frame pre {
   border: 0;
-  border-block-start: 1px solid var(--gs-color-border-subtle);
+  border-block-start: 1px solid var(--sta-color-border-subtle);
   border-radius: 0;
 }
 
-.gs-example__tools {
+.sta-example__tools {
   order: 1;
   display: flex;
   align-items: center;
-  gap: var(--gs-space-1);
+  gap: var(--sta-space-1);
 }
 
 /* Quiet tools: no fill until hovered; the pressed switch keeps Button's pressed look. */
-.gs-example__tool {
-  --gs-button-bg: transparent;
-  --gs-button-fg: var(--gs-color-text);
-  --gs-button-bg-hover: var(--gs-color-surface-hover);
-  --gs-button-bg-active: var(--gs-color-surface-hover);
-  --gs-copy-button-bg: transparent;
-  --gs-copy-button-bg-hover: var(--gs-color-surface-hover);
-  --gs-copy-button-fg: var(--gs-color-text);
+.sta-example__tool {
+  --sta-button-bg: transparent;
+  --sta-button-fg: var(--sta-color-text);
+  --sta-button-bg-hover: var(--sta-color-surface-hover);
+  --sta-button-bg-active: var(--sta-color-surface-hover);
+  --sta-copy-button-bg: transparent;
+  --sta-copy-button-bg-hover: var(--sta-color-surface-hover);
+  --sta-copy-button-fg: var(--sta-color-text);
 }
 
 /* Every top-level item in an example gets its own full-width row (stacked, stretched). */
-.gs-example__canvas {
+.sta-example__canvas {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--gs-space-4);
-  padding: var(--gs-space-8) var(--gs-space-6);
-  color: var(--gs-color-text);
-  background-color: var(--gs-color-surface);
+  gap: var(--sta-space-4);
+  padding: var(--sta-space-8) var(--sta-space-6);
+  color: var(--sta-color-text);
+  background-color: var(--sta-color-surface);
   /* Example forms and fields keep a visible boundary (WCAG 1.4.11). Element rules sit in
-     :where() so a utility class on the same element (gs-reset-fieldset) wins. */
+     :where() so a utility class on the same element (sta-reset-fieldset) wins. */
   & :where(form, fieldset) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--gs-space-4);
+    gap: var(--sta-space-4);
   }
   & :where(fieldset) {
-    border: 1px solid var(--gs-color-border);
-    border-radius: var(--gs-radius-control);
-    padding: var(--gs-space-4);
+    border: 1px solid var(--sta-color-border);
+    border-radius: var(--sta-radius-control);
+    padding: var(--sta-space-4);
   }
   & :where(input) {
-    border: 1px solid var(--gs-color-border);
-    border-radius: var(--gs-radius-control);
-    padding: var(--gs-space-1) var(--gs-space-2);
-    color: var(--gs-color-text);
-    background-color: var(--gs-color-surface);
+    border: 1px solid var(--sta-color-border);
+    border-radius: var(--sta-radius-control);
+    padding: var(--sta-space-1) var(--sta-space-2);
+    color: var(--sta-color-text);
+    background-color: var(--sta-color-surface);
     font: inherit;
   }
   & :where(label) {
     display: inline-flex;
-    gap: var(--gs-space-2);
+    gap: var(--sta-space-2);
     align-items: center;
   }
   & :where(p, output) {
@@ -1250,7 +1250,7 @@ kbd {
 }
 
 /* Utility examples are layouts themselves, so they get normal block flow. */
-.gs-example__canvas--block {
+.sta-example__canvas--block {
   display: block;
 }
 
@@ -1266,9 +1266,9 @@ kbd {
   inset-block-start: calc(var(--docs-code-header, 0px) + 0.5rem);
   inset-inline-end: 0.5rem;
   z-index: 1;
-  --gs-copy-button-bg: var(--gs-color-surface);
-  --gs-copy-button-icon-size: 1rem;
-  --gs-copy-button-padding-block: var(--gs-space-2);
+  --sta-copy-button-bg: var(--sta-color-surface);
+  --sta-copy-button-icon-size: 1rem;
+  --sta-copy-button-padding-block: var(--sta-space-2);
 }
 
 .expressive-code .ec-line .code {
@@ -1276,7 +1276,7 @@ kbd {
 }
 
 /* The tall fast-path card gives its extra height to the drawings, not to empty space. */
-.docs-fastpath__main gs-card::part(media) {
+.docs-fastpath__main sta-card::part(media) {
   display: grid;
   flex: 1 1 auto;
 }
@@ -1298,7 +1298,7 @@ kbd {
 
 /* ---------- Page outline: no visible "On this page" heading ----------
    The heading stays for screen readers, since it names the outline's navigation landmark
-   (aria-labelledby); the same technique as gs-visually-hidden. */
+   (aria-labelledby); the same technique as sta-visually-hidden. */
 #starlight__on-this-page {
   position: absolute;
   inline-size: 1px;
@@ -1324,16 +1324,16 @@ kbd {
   align-items: center;
   gap: 0.5rem 1.25rem;
   padding: 0.625rem 1rem;
-  border: 1px solid var(--gs-color-border-subtle);
-  border-radius: var(--gs-radius-md);
+  border: 1px solid var(--sta-color-border-subtle);
+  border-radius: var(--sta-radius-md);
   font-size: 0.8125rem;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
 }
 
 .docs-cl-key__title {
   margin: 0;
-  font-weight: var(--gs-font-weight-strong);
-  color: var(--gs-color-text);
+  font-weight: var(--sta-font-weight-strong);
+  color: var(--sta-color-text);
 }
 
 .docs-cl-key ul {
@@ -1397,45 +1397,45 @@ kbd {
   gap: 0.375rem;
   min-block-size: 2.25rem;
   padding-inline: 0.75rem;
-  border: 1px solid var(--gs-color-border);
+  border: 1px solid var(--sta-color-border);
   margin-inline-start: -1px;
   font-size: 0.875rem;
-  font-weight: var(--gs-font-weight-medium);
-  color: var(--gs-color-text);
-  background: var(--gs-color-surface);
+  font-weight: var(--sta-font-weight-medium);
+  color: var(--sta-color-text);
+  background: var(--sta-color-surface);
 }
 
 .docs-cl-segmented label:first-of-type > span {
   margin-inline-start: 0;
-  border-start-start-radius: var(--gs-radius-control);
-  border-end-start-radius: var(--gs-radius-control);
+  border-start-start-radius: var(--sta-radius-control);
+  border-end-start-radius: var(--sta-radius-control);
 }
 
 .docs-cl-segmented label:last-of-type > span {
-  border-start-end-radius: var(--gs-radius-control);
-  border-end-end-radius: var(--gs-radius-control);
+  border-start-end-radius: var(--sta-radius-control);
+  border-end-end-radius: var(--sta-radius-control);
 }
 
 .docs-cl-segmented input:hover + span {
-  background: var(--gs-color-surface-hover);
+  background: var(--sta-color-surface-hover);
 }
 
 .docs-cl-segmented input:checked + span {
   position: relative;
-  border-color: var(--gs-color-surface-inverse);
-  background: var(--gs-color-surface-inverse);
-  color: var(--gs-color-text-inverse);
+  border-color: var(--sta-color-surface-inverse);
+  background: var(--sta-color-surface-inverse);
+  color: var(--sta-color-text-inverse);
 }
 
 .docs-cl-segmented input:focus-visible + span {
   position: relative;
   z-index: 1;
-  outline: var(--gs-focus-ring-width) solid var(--gs-focus-ring-color);
-  outline-offset: var(--gs-focus-ring-offset);
+  outline: var(--sta-focus-ring-width) solid var(--sta-focus-ring-color);
+  outline-offset: var(--sta-focus-ring-offset);
 }
 
 .docs-cl-segmented__count {
-  font-weight: var(--gs-font-weight-normal);
+  font-weight: var(--sta-font-weight-normal);
   opacity: 0.75;
 }
 
@@ -1445,7 +1445,7 @@ kbd {
 
 .docs-cl-empty {
   margin: 0;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
 }
 
 /* A version: its heading, a count line, then one section per type. */
@@ -1456,7 +1456,7 @@ kbd {
 .sl-markdown-content .docs-cl-version-meta {
   margin-block-start: 0.375rem;
   font-size: 0.875rem;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
 }
 
 .docs-cl-group {
@@ -1466,7 +1466,7 @@ kbd {
   column-gap: 0.625rem;
   margin-block-start: 2rem;
   padding-block-start: 1.5rem;
-  border-block-start: 1px solid var(--gs-color-border-subtle);
+  border-block-start: 1px solid var(--sta-color-border-subtle);
 }
 
 .docs-cl-group > * {
@@ -1478,17 +1478,17 @@ kbd {
   align-items: center;
   min-inline-size: 1.5rem;
   padding: 0 0.5rem;
-  border-radius: var(--gs-radius-full);
-  background: var(--gs-color-surface-raised);
+  border-radius: var(--sta-radius-full);
+  background: var(--sta-color-surface-raised);
   font-size: 0.75rem;
   line-height: 1.5rem;
   justify-content: center;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
 }
 
 .sl-markdown-content .docs-cl-note {
   font-size: 0.8125rem;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
 }
 
 .sl-markdown-content .docs-cl-list {
@@ -1503,9 +1503,9 @@ kbd {
 /* Breaking changes sit in a box, open, so nobody upgrades past them. */
 .docs-cl-group--breaking {
   padding: 1.25rem 1.5rem 1.5rem;
-  border: 1px solid var(--gs-color-text);
-  border-radius: var(--gs-radius-lg);
-  background: var(--gs-color-surface-raised);
+  border: 1px solid var(--sta-color-text);
+  border-radius: var(--sta-radius-lg);
+  background: var(--sta-color-surface-raised);
 }
 
 .sl-markdown-content .docs-cl-entry {
@@ -1521,16 +1521,16 @@ kbd {
 
 .sl-markdown-content .docs-cl-entry > .docs-cl-icon {
   margin-block-start: 0.3rem;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
 }
 
 .docs-cl-group--breaking .docs-cl-icon {
-  color: var(--gs-color-text);
+  color: var(--sta-color-text);
 }
 
 .sl-markdown-content .docs-cl-summary {
   margin: 0;
-  color: var(--gs-color-text);
+  color: var(--sta-color-text);
 }
 
 .sl-markdown-content .docs-cl-meta {
@@ -1559,24 +1559,24 @@ kbd {
   align-items: center;
   min-block-size: 1.5rem;
   padding-inline: 0.5rem;
-  border: 1px solid var(--gs-color-border);
-  border-radius: var(--gs-radius-full);
-  background: var(--gs-color-surface);
+  border: 1px solid var(--sta-color-border);
+  border-radius: var(--sta-radius-full);
+  background: var(--sta-color-surface);
   font: inherit;
   font-size: 0.75rem;
-  font-weight: var(--gs-font-weight-medium);
-  color: var(--gs-color-text);
+  font-weight: var(--sta-font-weight-medium);
+  color: var(--sta-color-text);
   text-decoration: none;
   cursor: pointer;
 }
 
 .sl-markdown-content .docs-cl-chip:hover {
-  background: var(--gs-color-surface-hover);
+  background: var(--sta-color-surface-hover);
 }
 
 .sl-markdown-content .docs-cl-chip:focus-visible {
-  outline: var(--gs-focus-ring-width) solid var(--gs-focus-ring-color);
-  outline-offset: var(--gs-focus-ring-offset);
+  outline: var(--sta-focus-ring-width) solid var(--sta-focus-ring-color);
+  outline-offset: var(--sta-focus-ring-offset);
 }
 
 /* The disclosure's button sits in the row after the chips; its content takes a row of its own. */
@@ -1586,13 +1586,13 @@ kbd {
 }
 
 .docs-cl-details {
-  --gs-disclosure-font-weight: var(--gs-font-weight-normal);
-  --gs-disclosure-padding-inline: 0.375rem;
-  --gs-disclosure-padding-block: 0;
-  --gs-disclosure-gap: 0.25rem;
-  --gs-disclosure-icon-size: 0.875rem;
-  --gs-disclosure-content-padding: 0;
-  --gs-disclosure-fg: var(--gs-color-text-subtle);
+  --sta-disclosure-font-weight: var(--sta-font-weight-normal);
+  --sta-disclosure-padding-inline: 0.375rem;
+  --sta-disclosure-padding-block: 0;
+  --sta-disclosure-gap: 0.25rem;
+  --sta-disclosure-icon-size: 0.875rem;
+  --sta-disclosure-content-padding: 0;
+  --sta-disclosure-fg: var(--sta-color-text-subtle);
 }
 
 .docs-cl-details::part(button) {
@@ -1606,7 +1606,7 @@ kbd {
 .sl-markdown-content .docs-cl-details-body {
   margin-block-start: 0.5rem;
   font-size: 0.875rem;
-  color: var(--gs-color-text-subtle);
+  color: var(--sta-color-text-subtle);
 }
 
 .docs-cl-details-body > :first-child {

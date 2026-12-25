@@ -1,4 +1,4 @@
-# `gs-progress` specification
+# `sta-progress` specification
 
 **Status:** Stage 8 done 2026-12-02 (documentation); Stage 9 plan written and Stage 10 dry run done
 2026-12-02; the manual pass is next
@@ -27,7 +27,7 @@ Items marked **verify** were not confirmed by a source or a test.
   point `aria-describedby` at the progress bar. (Fetched through summaries of long pages: **verify**
   the exact wording before quoting.)
 - **Related pattern:** [APG Meter](https://www.w3.org/WAI/ARIA/apg/patterns/meter/): "should not be
-  used to indicate progress"; use `progressbar`. Gesso's Meter (`meter.spec.md`) is the sibling
+  used to indicate progress"; use `progressbar`. Staple's Meter (`meter.spec.md`) is the sibling
   this component follows.
 - **References:** [MDN, `<progress>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/progress)
   (last modified 10 November 2026) and [MDN, progressbar role](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/progressbar_role)
@@ -40,7 +40,7 @@ Items marked **verify** were not confirmed by a source or a test.
 - **Not fetched:** ARIA in HTML's `progress` row (the fetch was refused). What it governs, author
   `aria-value*` on a native `<progress>`, was measured instead (below).
 
-## What exists (measured, and in Gesso)
+## What exists (measured, and in Staple)
 
 - **A native `<progress>` already has** the `progressbar` role (no other role allowed), `value`
   and `max` (default 1; no `min`), labelability (`<label>` names it, **measured**), and the
@@ -65,20 +65,20 @@ Items marked **verify** were not confirmed by a source or a test.
   `::-moz-progress-bar`); there is no standard pseudo-element for the indeterminate animation, and
   the native animation isn't under the page's `prefers-reduced-motion` control (**verify** per
   engine).
-- **In Gesso already:** Meter's structure (visually hidden native element, drawn `aria-hidden`
+- **In Staple already:** Meter's structure (visually hidden native element, drawn `aria-hidden`
   track and fill, `label` attribute and slot, `hide-label`, `value-text`), the locale registry for
   built-in text (`src/internal/localize.ts`), and Alert for announcing completion.
 
 ## The gap over a native progress
 
-| Gap                           | Native                                                                                                | What Gesso adds                                                                                                     |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| A consistent, themeable look  | Different size, colors, and indeterminate animation per engine; pseudo-elements differ by engine      | A drawn bar (and ring) from tokens, the same in every engine, in light, dark, and forced colors                     |
-| Indeterminate motion          | Each engine's own animation; no token, and reduced motion not consistently honored (**verify**)       | One animation from motion tokens, replaced by a gentle non-moving cue under `prefers-reduced-motion`                |
-| A spinner                     | None: authors draw a ring and add `role="progressbar"` and a name by hand (and often forget the name) | `shape="ring"`: the same element and semantics, drawn as a ring for inline and button use                           |
-| A name that's never missing   | A nameless `<progress>` passes axe (measured), yet ARIA requires a name                               | A visible label (attribute or slot), or the built-in "Loading" name from the locale registry (decision D)           |
-| Value text, seen and heard    | `aria-valuetext` by hand; nothing visible                                                             | `value-text`, read instead of a percentage and shown beside the bar, as Meter                                       |
-| Author ARIA overriding values | Author `aria-value*` silently override the native values (measured)                                   | Gesso writes only `value`, `max`, and `aria-valuetext` on its own shadow `<progress>`; the host carries no `aria-*` |
+| Gap                           | Native                                                                                                | What Staple adds                                                                                                     |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| A consistent, themeable look  | Different size, colors, and indeterminate animation per engine; pseudo-elements differ by engine      | A drawn bar (and ring) from tokens, the same in every engine, in light, dark, and forced colors                      |
+| Indeterminate motion          | Each engine's own animation; no token, and reduced motion not consistently honored (**verify**)       | One animation from motion tokens, replaced by a gentle non-moving cue under `prefers-reduced-motion`                 |
+| A spinner                     | None: authors draw a ring and add `role="progressbar"` and a name by hand (and often forget the name) | `shape="ring"`: the same element and semantics, drawn as a ring for inline and button use                            |
+| A name that's never missing   | A nameless `<progress>` passes axe (measured), yet ARIA requires a name                               | A visible label (attribute or slot), or the built-in "Loading" name from the locale registry (decision D)            |
+| Value text, seen and heard    | `aria-valuetext` by hand; nothing visible                                                             | `value-text`, read instead of a percentage and shown beside the bar, as Meter                                        |
+| Author ARIA overriding values | Author `aria-value*` silently override the native values (measured)                                   | Staple writes only `value`, `max`, and `aria-valuetext` on its own shadow `<progress>`; the host carries no `aria-*` |
 
 Without the ring and the motion rules this is Meter with a different native element, which is
 still worth having so the two look and behave alike; with them, it fills a gap every product hits
@@ -112,8 +112,8 @@ Not applicable: a progress bar isn't focusable and has no keys (ARIA: read-only 
 | --------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | Meter (row)     | A visually hidden native control stays larger than 1px in WebKit                                               | Meter's rule: `appearance: none`, zero margin, padding, border (measured 1×1 here)                                                                                         | Designed   |
 | new (measured)  | axe passes a nameless native `<progress>`                                                                      | Decision D always gives a name; a test asserts axe's blind spot so a fix in axe is noticed (CLAUDE.md section 5 practice)                                                  | Designed   |
-| new (measured)  | Author `aria-value*` on a native `<progress>` override its values                                              | Gesso writes none of them; values come only from `value` and `max`                                                                                                         | Designed   |
-| new             | Screen readers handle `progressbar` updates differently (NVDA may beep or speak on change; others say nothing) | No live region of Gesso's own (decision G); Stage 9 records what each pairing does when the value changes; the docs show `aria-busy` and an Alert for completion           | **verify** |
+| new (measured)  | Author `aria-value*` on a native `<progress>` override its values                                              | Staple writes none of them; values come only from `value` and `max`                                                                                                        | Designed   |
+| new             | Screen readers handle `progressbar` updates differently (NVDA may beep or speak on change; others say nothing) | No live region of Staple's own (decision G); Stage 9 records what each pairing does when the value changes; the docs show `aria-busy` and an Alert for completion          | **verify** |
 | new             | `aria-valuetext` on a native `<progress>`: allowed by ARIA in HTML and read?                                   | Not reported by CDP (known); the DOM attribute is tested and Stage 9 listens for it. Meter's `aria-valuetext` on `<meter>` is the same question, still open in its Stage 9 | **verify** |
 | WCAG 2.2.2      | An indeterminate animation that runs for more than 5 seconds beside other content                              | Decision H: reduced motion stops the movement; the docs cite note 4 (essential while loading) and tell authors to remove the indicator when loading ends                   | Designed   |
 | new             | The indeterminate animation and right-to-left: the sweep should run from the inline start                      | Logical keyframes (`inset-inline-start`) or a direction-aware transform; tested in RTL                                                                                     | Designed   |
@@ -153,7 +153,7 @@ Approved as drafted on 2026-12-02: each decision below is the recommended option
 - **C. Indeterminate.**
   - **Recommended:** mirror native: no `value` means indeterminate. `value` is `number | undefined`
     (removing the attribute, or setting `undefined`, makes it indeterminate), and a read-only
-    `indeterminate` getter says which. `<gs-progress>` alone is a spinner-like busy bar, as
+    `indeterminate` getter says which. `<sta-progress>` alone is a spinner-like busy bar, as
     `<progress>` alone is.
   - Alternative: a boolean `indeterminate` attribute that wins over `value`:
     explicit, but two ways to say one thing and unlike the native element.
@@ -171,7 +171,7 @@ Approved as drafted on 2026-12-02: each decision below is the recommended option
   - Alternative: a `show-value` boolean that shows a locale-formatted percentage (`Intl`) when no
     `value-text` is set.
 - **F. Defaults.**
-  - **Recommended:** mirror native and Meter decision F: `max` 1, so `<gs-progress value="0.4">`
+  - **Recommended:** mirror native and Meter decision F: `max` 1, so `<sta-progress value="0.4">`
     behaves like `<progress value="0.4">`; the docs show `max="100"` for percentages. Value clamped
     to 0–`max`; an invalid or non-positive `max` reads 1 (measured native rule).
   - Alternative: `max` defaults to 100.
@@ -186,21 +186,21 @@ Approved as drafted on 2026-12-02: each decision below is the recommended option
     ring rotates an arc. Determinate fills ease with the motion tokens, as Meter. Under
     `prefers-reduced-motion: reduce` nothing moves: the indeterminate bar and ring show a static
     partial fill that slowly fades in and out (opacity only), so it still reads as busy. One loop
-    duration token, `--gs-progress-duration` → a new semantic `--gs-motion-duration-loop`
+    duration token, `--sta-progress-duration` → a new semantic `--sta-motion-duration-loop`
     (1.5s), since the existing durations are for transitions.
   - Alternative: under reduced motion, a fully static indicator (no opacity change).
 - **I. Look and tokens.**
   - **Recommended:** the bar is Meter's track (surface-hover background, a 3:1 border, full radius,
-    `--gs-space-2` thick) with an **action-colored** fill (`--gs-color-action-bg`, Loft's
+    `--sta-space-2` thick) with an **action-colored** fill (`--sta-color-action-bg`, Loft's
     green), since progress is the product's own activity, not a measured quantity. The ring is an
-    SVG circle pair sized from `--gs-control-size` with a stroke from `--gs-border-width-strong`.
+    SVG circle pair sized from `--sta-control-size` with a stroke from `--sta-border-width-strong`.
     Forced colors: `CanvasText` edge and fill (as Meter).
   - Alternative: the text-colored fill (Meter's neutral fill), for a quieter look.
 - **J. Name and files.**
-  - **Recommended:** `gs-progress` in `src/components/progress/`, one element, `shape` attribute
+  - **Recommended:** `sta-progress` in `src/components/progress/`, one element, `shape` attribute
     (`bar` | `ring`, default `bar`, reflects). `shape` is its own attribute, not a `variant` value
     (section 6, Variants: one attribute per axis; `variant` stays free for emphasis or tone later).
-  - Alternative: two elements, `gs-progress` and `gs-spinner` (as Spectrum does).
+  - Alternative: two elements, `sta-progress` and `sta-spinner` (as Spectrum does).
 
 ### Deviations
 
@@ -226,7 +226,7 @@ Approved as drafted on 2026-12-02: each decision below is the recommended option
 | `valueText`     | `value-text` | `string \| undefined` | `undefined` | No       | `aria-valuetext`  | Words for the value, read instead of a percentage and shown beside the bar (decision E)    |
 
 No methods, no events (a progress bar changes only when the author sets it; section 6, events fire
-on user action). Types exported: `GsProgressShape` (a `const` array and a union, as variants).
+on user action). Types exported: `StaProgressShape` (a `const` array and a union, as variants).
 
 ### Built-in text
 
@@ -234,7 +234,7 @@ on user action). Types exported: `GsProgressShape` (a `const` array and a union,
 | --------- | --------- | ------------------------------------------- | --------------------------- |
 | `loading` | "Loading" | The name when there's no label (decision D) | `label` (with `hide-label`) |
 
-Added to `GsTranslationTerms`, the built-in English, and `docs/localization.spec.md`.
+Added to `StaTranslationTerms`, the built-in English, and `docs/localization.spec.md`.
 
 ### Slots
 
@@ -257,18 +257,18 @@ States: `:state(indeterminate)` on the host, for author styling.
 
 ### Tokens
 
-| Component token                 | Semantic fallback                       | Used for                                 |
-| ------------------------------- | --------------------------------------- | ---------------------------------------- |
-| `--gs-progress-track-bg`        | `--gs-color-surface-hover`              | Track                                    |
-| `--gs-progress-track-border`    | `--gs-color-border`                     | Track edge (3:1 against the page)        |
-| `--gs-progress-fill`            | `--gs-color-action-bg`                  | Fill (3:1 against the track)             |
-| `--gs-progress-block-size`      | `--gs-space-2`                          | Bar thickness                            |
-| `--gs-progress-min-inline-size` | `--gs-size-meter`                       | Bar's shortest width (Meter's fix)       |
-| `--gs-progress-radius`          | `--gs-radius-full`                      | Bar corners                              |
-| `--gs-progress-ring-size`       | `--gs-control-size`                     | Ring diameter                            |
-| `--gs-progress-ring-width`      | `--gs-border-width-strong`              | Ring stroke                              |
-| `--gs-progress-gap`             | `--gs-space-1`                          | Label, indicator, and value text spacing |
-| `--gs-progress-duration`        | `--gs-motion-duration-loop` (new, 1.5s) | One indeterminate loop                   |
+| Component token                  | Semantic fallback                        | Used for                                 |
+| -------------------------------- | ---------------------------------------- | ---------------------------------------- |
+| `--sta-progress-track-bg`        | `--sta-color-surface-hover`              | Track                                    |
+| `--sta-progress-track-border`    | `--sta-color-border`                     | Track edge (3:1 against the page)        |
+| `--sta-progress-fill`            | `--sta-color-action-bg`                  | Fill (3:1 against the track)             |
+| `--sta-progress-block-size`      | `--sta-space-2`                          | Bar thickness                            |
+| `--sta-progress-min-inline-size` | `--sta-size-meter`                       | Bar's shortest width (Meter's fix)       |
+| `--sta-progress-radius`          | `--sta-radius-full`                      | Bar corners                              |
+| `--sta-progress-ring-size`       | `--sta-control-size`                     | Ring diameter                            |
+| `--sta-progress-ring-width`      | `--sta-border-width-strong`              | Ring stroke                              |
+| `--sta-progress-gap`             | `--sta-space-1`                          | Label, indicator, and value text spacing |
+| `--sta-progress-duration`        | `--sta-motion-duration-loop` (new, 1.5s) | One indeterminate loop                   |
 
 - **Forced colors:** `CanvasText` track edge and fill; the ring's strokes the same.
 - **RTL:** the fill grows, and the indeterminate segment sweeps, from the inline start.
@@ -283,15 +283,15 @@ States: `:state(indeterminate)` on the host, for author styling.
 ### Stage 3: scaffold (2026-12-02)
 
 - **Files:** `progress.ts`, `progress.styles.ts`, `progress.test.ts`, this spec, and
-  `progress.docs.md`. `src/index.ts` exports `GsProgress`, `PROGRESS_SHAPES`, and
-  `GsProgressShape`; `package.json` has a `./progress` export.
+  `progress.docs.md`. `src/index.ts` exports `StaProgress`, `PROGRESS_SHAPES`, and
+  `StaProgressShape`; `package.json` has a `./progress` export.
 - **Class:** `value` (`number | undefined`, a converter so a removed attribute reads `undefined`,
   never `null`: CLAUDE.md section 5, reflected properties), `max` (1), `shape` (reflects; a
   converter reads unknown values as `bar` and warns once per page), `label`, `hideLabel`
   (reflects), `valueText`, and the read-only `indeterminate` getter.
-- **Locale:** the `loading` term ("Loading") in `GsTranslationTerms`, the built-in English,
+- **Locale:** the `loading` term ("Loading") in `StaTranslationTerms`, the built-in English,
   the French test translation, the docs' term table, and `docs/localization.spec.md`.
-- **Token:** `--gs-motion-duration-loop` (1.5s) over a new global `--gs-scale-duration-1500`;
+- **Token:** `--sta-motion-duration-loop` (1.5s) over a new global `--sta-scale-duration-1500`;
   not zeroed under reduced motion (decision H). Recorded in `docs/guides/theming.md`, section 5.
 
 ### Stage 4: semantics (2026-12-02)
@@ -329,7 +329,7 @@ change nothing.
 
 ### Stage 6: styling and tokens (2026-12-02)
 
-- **Bar:** Meter's grid and track; the fill is `--gs-color-action-bg` (Loft's green), its
+- **Bar:** Meter's grid and track; the fill is `--sta-color-action-bg` (Loft's green), its
   width `calc(var(--_value) * 1%)` from a `--_value` custom property the element sets. Contrast,
   measured in tests: fill against track 3:1 or more and track edge against page 3:1 or more, light
   and dark; the ring's fill 3:1 against the page.
@@ -338,7 +338,7 @@ change nothing.
   the fill's `stroke-opacity` is 0, so the round cap doesn't draw a dot.
 - **Indeterminate (decision H):** the bar's fill is a 40% segment translated from −100% to 250% of
   its own width (just before the start to just past the end), flipped by `--_dir` in right-to-left;
-  the ring shows a quarter arc and turns. One loop per `--gs-progress-duration` (1.5s).
+  the ring shows a quarter arc and turns. One loop per `--sta-progress-duration` (1.5s).
 - **Reduced motion:** determinate fills change instantly (the transition tokens are 0s); the
   indeterminate segment and arc stay at the start and fade between full and 0.4 opacity.
 - **Forced colors:** `CanvasText` bar edge and fill (the fill opts out of the adjustment, as

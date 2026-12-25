@@ -1,4 +1,4 @@
-# `gs-tabs` specification
+# `sta-tabs` specification
 
 **Status:** Stage 8 done; Stage 9 test plan written (screen reader and cross-browser tables below), waiting for the manual runs
 **Approval:** Kelsey Jackson, 2026-11-29, in chat ("Approve as drafted"): all eight Reviewer
@@ -72,28 +72,28 @@ Items marked **verify** were not confirmed by fetching the source or testing for
 | Decision                                                                | Reason                                                                                                                                                                                                                          | Source                              |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | No Delete key and no closable tabs                                      | Optional in the APG and only "if deletion is allowed". Closable tabs need their own close button, confirmation, and focus design; they can be added later without a breaking change                                             | APG keyboard (Delete optional)      |
-| No `aria-haspopup` / Shift+F10                                          | Only for tabs with popup menus, which Gesso doesn't offer                                                                                                                                                                       | APG                                 |
+| No `aria-haspopup` / Shift+F10                                          | Only for tabs with popup menus, which Staple doesn't offer                                                                                                                                                                      | APG                                 |
 | Panels always get `tabindex="0"`                                        | The APG asks for it when a panel's first content isn't focusable, and advises consistency across panels. Detecting "first meaningful content" reliably isn't possible, so every panel is focusable, as in the automatic example | APG note 4; manual example          |
 | Arrow keys follow reading direction: in RTL, Left moves to the next tab | Decision F. The APG describes LTR only. Mirroring keeps "next" pointing the way the tabs read                                                                                                                                   | **verify** against APG RTL guidance |
 | Unselected panels are not found by find-in-page                         | Decision G. A `hidden="until-found"` panel stays in Chromium's tree, so it would be exposed as an empty tabpanel (measured for regions in Accordion, 2026-11-29). Panels use `display: none`                                    | accordion.spec.md, region fix       |
 
 ## Roles, states, and properties
 
-| Item            | Value(s)                                                                                      | Set on                                                                             | Driven by                                                                                                           | Requirement                                                       |
-| --------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Tablist         | role `tablist`                                                                                | Shadow `<div part="tablist" role="tablist">` in `gs-tabs`, wrapping the `tab` slot | Always. The host also holds the panels, so it can't be the tablist (a tablist owns only tabs)                       | APG                                                               |
-| Tablist name    | `aria-label` from `label`, or `aria-labelledby` an author element                             | The shadow tablist                                                                 | `label`, or `labelledby` (an ID in the host's tree, linked by element reflection, shadow → outer tree) (decision D) | APG                                                               |
-| Orientation     | `aria-orientation="vertical"` only when vertical                                              | The shadow tablist                                                                 | `orientation`                                                                                                       | APG                                                               |
-| Tab             | role `tab`                                                                                    | `gs-tab` host, `internals.role`                                                    | Always                                                                                                              | APG                                                               |
-| Tab name        | Its text content; or `label` → `internals.ariaLabel`                                          | `gs-tab` host                                                                      | Author                                                                                                              | APG                                                               |
-| Selected        | `aria-selected` `true` / `false`                                                              | `gs-tab`, `internals.ariaSelected`                                                 | `selected` (decision B)                                                                                             | APG                                                               |
-| Controls        | its panel                                                                                     | `gs-tab`, `internals.ariaControlsElements`                                         | Pairing (decision C)                                                                                                | APG; section 5                                                    |
-| Disabled tab    | `aria-disabled="true"`; still focusable by arrows; can't be selected                          | `gs-tab`, `internals.ariaDisabled`                                                 | `disabled` (decision E)                                                                                             | APG Practices (focusable disabled items in composites) **verify** |
-| Roving tabindex | `tabindex="0"` on one tab (the selected one when the tablist isn't focused), `-1` on the rest | `gs-tab` hosts, managed by Gesso, as Switch manages its host `tabindex`            | Roving controller                                                                                                   | APG                                                               |
-| Tabpanel        | role `tabpanel`; `tabindex="0"`                                                               | `gs-tab-panel` host, `internals.role`; host `tabindex` managed by Gesso            | Always                                                                                                              | APG                                                               |
-| Panel name      | its tab                                                                                       | `gs-tab-panel`, `internals.ariaLabelledByElements`                                 | Pairing                                                                                                             | APG; section 5                                                    |
-| Hidden panels   | Not rendered (`display: none`), so out of the tree and Tab order                              | `gs-tab-panel` host, through a custom state                                        | The paired tab's `selected`                                                                                         | APG                                                               |
-| Host semantics  | No `role` / `aria-*` attributes on any host                                                   | All hosts                                                                          | CLAUDE.md 3.3                                                                                                       |                                                                   |
+| Item            | Value(s)                                                                                      | Set on                                                                              | Driven by                                                                                                           | Requirement                                                       |
+| --------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Tablist         | role `tablist`                                                                                | Shadow `<div part="tablist" role="tablist">` in `sta-tabs`, wrapping the `tab` slot | Always. The host also holds the panels, so it can't be the tablist (a tablist owns only tabs)                       | APG                                                               |
+| Tablist name    | `aria-label` from `label`, or `aria-labelledby` an author element                             | The shadow tablist                                                                  | `label`, or `labelledby` (an ID in the host's tree, linked by element reflection, shadow → outer tree) (decision D) | APG                                                               |
+| Orientation     | `aria-orientation="vertical"` only when vertical                                              | The shadow tablist                                                                  | `orientation`                                                                                                       | APG                                                               |
+| Tab             | role `tab`                                                                                    | `sta-tab` host, `internals.role`                                                    | Always                                                                                                              | APG                                                               |
+| Tab name        | Its text content; or `label` → `internals.ariaLabel`                                          | `sta-tab` host                                                                      | Author                                                                                                              | APG                                                               |
+| Selected        | `aria-selected` `true` / `false`                                                              | `sta-tab`, `internals.ariaSelected`                                                 | `selected` (decision B)                                                                                             | APG                                                               |
+| Controls        | its panel                                                                                     | `sta-tab`, `internals.ariaControlsElements`                                         | Pairing (decision C)                                                                                                | APG; section 5                                                    |
+| Disabled tab    | `aria-disabled="true"`; still focusable by arrows; can't be selected                          | `sta-tab`, `internals.ariaDisabled`                                                 | `disabled` (decision E)                                                                                             | APG Practices (focusable disabled items in composites) **verify** |
+| Roving tabindex | `tabindex="0"` on one tab (the selected one when the tablist isn't focused), `-1` on the rest | `sta-tab` hosts, managed by Staple, as Switch manages its host `tabindex`           | Roving controller                                                                                                   | APG                                                               |
+| Tabpanel        | role `tabpanel`; `tabindex="0"`                                                               | `sta-tab-panel` host, `internals.role`; host `tabindex` managed by Staple           | Always                                                                                                              | APG                                                               |
+| Panel name      | its tab                                                                                       | `sta-tab-panel`, `internals.ariaLabelledByElements`                                 | Pairing                                                                                                             | APG; section 5                                                    |
+| Hidden panels   | Not rendered (`display: none`), so out of the tree and Tab order                              | `sta-tab-panel` host, through a custom state                                        | The paired tab's `selected`                                                                                         | APG                                                               |
+| Host semantics  | No `role` / `aria-*` attributes on any host                                                   | All hosts                                                                           | CLAUDE.md 3.3                                                                                                       |                                                                   |
 
 All element references are between light-DOM siblings (tab ↔ panel), or from the shadow tablist
 outward to an author's label, so every reference stays in one tree or points to an ancestor tree.
@@ -146,7 +146,7 @@ outward to an author's label, so every reference stays in one tree or points to 
 
 ## Semantics placement decision
 
-- **Tablist:** a shadow `div` in `gs-tabs` with `role="tablist"`, around the `tab` slot.
+- **Tablist:** a shadow `div` in `sta-tabs` with `role="tablist"`, around the `tab` slot.
   This is section 3.3's composite-widget branch: the widget's ARIA element in the shadow root.
   The host can't be the tablist, because it also holds the panels.
 - **Tabs and panels:** host roles through `ElementInternals` (`tab`, `tabpanel`). HTML has no
@@ -163,7 +163,7 @@ outward to an author's label, so every reference stays in one tree or points to 
 
 ## API
 
-### `gs-tabs`
+### `sta-tabs`
 
 | Property        | Attribute     | Type                         | Default        | Reflects | Description                                                                                    |
 | --------------- | ------------- | ---------------------------- | -------------- | -------- | ---------------------------------------------------------------------------------------------- |
@@ -173,10 +173,10 @@ outward to an author's label, so every reference stays in one tree or points to 
 | `labelledby`    | `labelledby`  | `string \| undefined`        | `undefined`    | No       | ID of a visible element in the same tree that names the tablist (decision D)                   |
 | `selectedIndex` | none          | `number`                     | read-only      | n/a      | Index of the selected tab, or -1. Read-only: select by setting a tab's `selected` (decision B) |
 
-Slots: `tab` (the `<gs-tab>`s, in order) and the default slot (the `<gs-tab-panel>`s, in
+Slots: `tab` (the `<sta-tab>`s, in order) and the default slot (the `<sta-tab-panel>`s, in
 the same order). Parts: `base`, `tablist`, `panels`.
 
-### `gs-tab`
+### `sta-tab`
 
 | Property   | Attribute  | Type                  | Default     | Reflects | Description                                                                 |
 | ---------- | ---------- | --------------------- | ----------- | -------- | --------------------------------------------------------------------------- |
@@ -187,18 +187,18 @@ the same order). Parts: `base`, `tablist`, `panels`.
 Slot: default (the label), plus `start` / `end` for icons and counts (CLAUDE.md section 6).
 Part: `base`.
 
-### `gs-tab-panel`
+### `sta-tab-panel`
 
 No properties. Slot: default (the content). Part: `base`.
 
 ### Events (decision B)
 
-| Event              | Detail                          | Cancelable | Fired when                                                                                                                                                      |
-| ------------------ | ------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gs-before-select` | `{ tab: GsTab, index: number }` | Yes        | A user action is about to select a tab: a click, Enter / Space, or an arrow / Home / End in automatic mode. Canceling keeps the current tab (focus still moves) |
-| `gs-select`        | `{ tab: GsTab, index: number }` | No         | After the selection has rendered: the new tab is selected and its panel shown                                                                                   |
+| Event               | Detail                           | Cancelable | Fired when                                                                                                                                                      |
+| ------------------- | -------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sta-before-select` | `{ tab: StaTab, index: number }` | Yes        | A user action is about to select a tab: a click, Enter / Space, or an arrow / Home / End in automatic mode. Canceling keeps the current tab (focus still moves) |
+| `sta-select`        | `{ tab: StaTab, index: number }` | No         | After the selection has rendered: the new tab is selected and its panel shown                                                                                   |
 
-Both bubble and are composed, and fire on `gs-tabs`. Setting `selected` in code fires
+Both bubble and are composed, and fire on `sta-tabs`. Setting `selected` in code fires
 nothing (CLAUDE.md section 6).
 
 Since 2026-12-05 (decision I), a click selects only once it has reached the page's listeners,
@@ -207,28 +207,28 @@ one with a modifier (Shift included), is left alone.
 
 ### Tokens
 
-| Component token             | Semantic fallback                       | Used for                                                                |
-| --------------------------- | --------------------------------------- | ----------------------------------------------------------------------- |
-| `--gs-tabs-gap`             | `--gs-space-1`                          | Space between tabs                                                      |
-| `--gs-tabs-bg`              | `--gs-color-surface-raised`             | The track behind the tabs (added 2026-12-02)                            |
-| `--gs-tabs-padding`         | `--gs-space-1`                          | Space between the track's edge and the tabs (added 2026-12-02)          |
-| `--gs-tabs-radius`          | `--gs-tab-radius` + `--gs-tabs-padding` | The track's corners, concentric with the tabs (added 2026-12-02)        |
-| `--gs-tabs-border-width`    | `--gs-border-width`                     | The track's edge (was the baseline until 2026-12-02)                    |
-| `--gs-tabs-border-color`    | `--gs-color-border-subtle`              | The track's edge; `CanvasText` in forced colors                         |
-| `--gs-tab-fg`               | `--gs-color-text-subtle`                | Unselected tab text                                                     |
-| `--gs-tab-fg-selected`      | `--gs-color-text`                       | Selected tab text                                                       |
-| `--gs-tab-bg-hover`         | `--gs-color-surface-hover`              | Unselected tab background on hover                                      |
-| `--gs-tab-bg-selected`      | `--gs-color-surface-key`                | The selected tab's key (added 2026-12-02)                               |
-| `--gs-tab-shadow-selected`  | `--gs-shadow-control`                   | The selected tab's key shadow (added 2026-12-02)                        |
-| `--gs-tab-indicator-color`  | `--gs-color-border`                     | The selected tab's edge, 3:1 on the track; `Highlight` in forced colors |
-| `--gs-tab-indicator-width`  | `--gs-border-width`                     | Every tab's edge width (transparent unless selected)                    |
-| `--gs-tab-padding-block`    | `--gs-space-0`                          | Tab block padding                                                       |
-| `--gs-tab-padding-inline`   | `--gs-space-3`                          | Tab inline padding                                                      |
-| `--gs-tab-radius`           | `--gs-radius-control`                   | Tab corners (all four)                                                  |
-| `--gs-tab-fg-disabled`      | `--gs-color-disabled-fg`                | Disabled tab text                                                       |
-| `--gs-tab-min-size`         | `--gs-target-size-min`                  | 24×24 CSS px minimum target                                             |
-| `--gs-tab-focus-ring-color` | `--gs-focus-ring-color`                 | Focus outline color                                                     |
-| `--gs-tab-panel-padding`    | `--gs-space-4`                          | Panel padding                                                           |
+| Component token              | Semantic fallback                         | Used for                                                                |
+| ---------------------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
+| `--sta-tabs-gap`             | `--sta-space-1`                           | Space between tabs                                                      |
+| `--sta-tabs-bg`              | `--sta-color-surface-raised`              | The track behind the tabs (added 2026-12-02)                            |
+| `--sta-tabs-padding`         | `--sta-space-1`                           | Space between the track's edge and the tabs (added 2026-12-02)          |
+| `--sta-tabs-radius`          | `--sta-tab-radius` + `--sta-tabs-padding` | The track's corners, concentric with the tabs (added 2026-12-02)        |
+| `--sta-tabs-border-width`    | `--sta-border-width`                      | The track's edge (was the baseline until 2026-12-02)                    |
+| `--sta-tabs-border-color`    | `--sta-color-border-subtle`               | The track's edge; `CanvasText` in forced colors                         |
+| `--sta-tab-fg`               | `--sta-color-text-subtle`                 | Unselected tab text                                                     |
+| `--sta-tab-fg-selected`      | `--sta-color-text`                        | Selected tab text                                                       |
+| `--sta-tab-bg-hover`         | `--sta-color-surface-hover`               | Unselected tab background on hover                                      |
+| `--sta-tab-bg-selected`      | `--sta-color-surface-key`                 | The selected tab's key (added 2026-12-02)                               |
+| `--sta-tab-shadow-selected`  | `--sta-shadow-control`                    | The selected tab's key shadow (added 2026-12-02)                        |
+| `--sta-tab-indicator-color`  | `--sta-color-border`                      | The selected tab's edge, 3:1 on the track; `Highlight` in forced colors |
+| `--sta-tab-indicator-width`  | `--sta-border-width`                      | Every tab's edge width (transparent unless selected)                    |
+| `--sta-tab-padding-block`    | `--sta-space-0`                           | Tab block padding                                                       |
+| `--sta-tab-padding-inline`   | `--sta-space-3`                           | Tab inline padding                                                      |
+| `--sta-tab-radius`           | `--sta-radius-control`                    | Tab corners (all four)                                                  |
+| `--sta-tab-fg-disabled`      | `--sta-color-disabled-fg`                 | Disabled tab text                                                       |
+| `--sta-tab-min-size`         | `--sta-target-size-min`                   | 24×24 CSS px minimum target                                             |
+| `--sta-tab-focus-ring-color` | `--sta-focus-ring-color`                  | Focus outline color                                                     |
+| `--sta-tab-panel-padding`    | `--sta-space-4`                           | Panel padding                                                           |
 
 - **Selected state:** shown by a raised key with a 3:1 edge and stronger text, not color alone;
   in forced colors, the edge is 2px `Highlight` (until 2026-12-02 an indicator bar; see the
@@ -245,18 +245,18 @@ one with a modifier (Shift included), is left alone.
 ## Stage 3 results (2026-11-29)
 
 - **`tabs.ts`:**
-  - `GsTabs` with `activation` (`'automatic'`, reflects), `orientation` (`'horizontal'`,
+  - `StaTabs` with `activation` (`'automatic'`, reflects), `orientation` (`'horizontal'`,
     reflects), `label`, `labelledby`, and a read-only `selectedIndex` (-1 until Stage 4 selects
     a default).
   - JSDoc for its slots (`tab`, default) and parts (`base`, `tablist`, `panels`).
   - It imports both sub-elements, so one import registers all three.
-- **`tab.ts`:** `GsTab` with `selected` and `disabled` (both reflect) and `label`; JSDoc for
+- **`tab.ts`:** `StaTab` with `selected` and `disabled` (both reflect) and `label`; JSDoc for
   its default, `start`, and `end` slots and `base` part.
-- **`tab-panel.ts`:** `GsTabPanel`, with no properties.
+- **`tab-panel.ts`:** `StaTabPanel`, with no properties.
 - **`tabs.styles.ts`:** each host's `display` and `[hidden]` only. Renders are empty; roles,
   links, and the roving controller arrive in Stage 4.
-- **Package:** the `gesso-ui/tabs` export; the three classes and the `GsTabsActivation` and
-  `GsTabsOrientation` types are exported from `src/index.ts`. The manifest lists exactly the
+- **Package:** the `staple-ui/tabs` export; the three classes and the `StaTabsActivation` and
+  `StaTabsOrientation` types are exported from `src/index.ts`. The manifest lists exactly the
   approved attributes, slots, parts, and public fields for each element.
 - **Smoke tests (2):** registration of all three, the approved defaults, attribute parsing and
   reflection, `selectedIndex`, and no `role` / `aria-*` attributes on any host. They pass in
@@ -302,16 +302,16 @@ not exposed because their panels are `display: none`, which is expected.
   - `setRovingStop()`: exactly one `tabindex="0"`.
   - `deepActiveElement()`.
   - 6 unit tests.
-- **`gs-tab`:**
+- **`sta-tab`:**
   - Role `tab` through `ElementInternals`, set in a module function.
   - `aria-selected`, `aria-disabled`, and `aria-label` (from `label`) on its internals, plus the
     `:state(selected)` and `:state(disabled)` custom states.
   - Renders `<span part="base">` with the `start`, default, and `end` slots.
-- **`gs-tab-panel`:**
+- **`sta-tab-panel`:**
   - Role `tabpanel`.
-  - While shown: `:state(selected)` and Gesso-managed `tabindex="0"`. Hidden:
+  - While shown: `:state(selected)` and Staple-managed `tabindex="0"`. Hidden:
     `display: none`, and no `tabindex`.
-- **`gs-tabs`:**
+- **`sta-tabs`:**
   - A shadow `<div part="tablist" role="tablist">` named by `aria-label` (`label`) or
     `ariaLabelledByElements` (`labelledby`, resolved in the host's tree), with
     `aria-orientation` only when vertical.
@@ -325,9 +325,9 @@ not exposed because their panels are `display: none`, which is expected.
     `disabled`; once-per-page warnings for a missing tablist name and a tab/panel count mismatch.
 - **Package-internal links:** `linkPanel`, `linkTab`, `showPanel`, and `applyTabState` are
   symbol-keyed methods, so each element's internals stay private and the manifest lists only the
-  approved API. `applyTabState` sets a tab's states right away, so `gs-select` listeners see
+  approved API. `applyTabState` sets a tab's states right away, so `sta-select` listeners see
   them (Lit's `performUpdate()` is protected).
-- **Behavior beyond the approved API (for the reviewer):** a `<gs-tab>` left out of the `tab`
+- **Behavior beyond the approved API (for the reviewer):** a `<sta-tab>` left out of the `tab`
   slot is given `slot="tab"`. Otherwise it would render among the panels and outside the
   tablist.
 
@@ -338,7 +338,7 @@ not exposed because their panels are `display: none`, which is expected.
   because of axe's blind spot for host roles); only the selected panel shown, and in the Tab
   order; one Tab stop; nothing on any host.
 - **Selection:** the default and multiple-marked rules; code selection silent; a click firing
-  `gs-before-select` then `gs-select` after rendering; canceling; a disabled tab;
+  `sta-before-select` then `sta-select` after rendering; canceling; a disabled tab;
   clicking the selected tab; automatic `slot="tab"`; removed selected tabs, and focus following a
   removed focused tab; re-pairing after a reorder; both warnings, once each.
 - **axe:** horizontal and vertical, disabled and icon-only tabs, and a labeling heading.
@@ -353,14 +353,14 @@ Firefox, and WebKit, twice in a row; the full suite is 657 in each engine.
 
 | Keyboard row / focus rule            | Test                                                                                                                                                                                              |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Right / Left (automatic)             | Move focus and select, wrapping both ways; `gs-before-select` then `gs-select`; the Tab stop follows                                                                                              |
+| Right / Left (automatic)             | Move focus and select, wrapping both ways; `sta-before-select` then `sta-select`; the Tab stop follows                                                                                            |
 | RTL                                  | Left moves to the next tab, Right to the previous (decision F)                                                                                                                                    |
 | Up / Down                            | Horizontal: not handled, default not prevented (the page scrolls). Vertical: Down / Up move and wrap; Left / Right ignored                                                                        |
 | Home / End                           | First / last tab                                                                                                                                                                                  |
 | Manual activation                    | Arrows move focus only, with no events; Enter selects                                                                                                                                             |
 | Space                                | Selects; its default (scrolling) is canceled. The test asserts `defaultPrevented`, because showing another panel changes the layout and Chromium's scroll anchoring then moves the page by itself |
 | Disabled tab                         | Arrows reach it without selecting; Enter does nothing; the next arrow selects past it                                                                                                             |
-| Canceled `gs-before-select`          | Focus still moves; the selection stays                                                                                                                                                            |
+| Canceled `sta-before-select`         | Focus still moves; the selection stays                                                                                                                                                            |
 | Tab / Shift+Tab                      | In at the selected tab, then the panel (`tabindex="0"`), then its content, and the reverse                                                                                                        |
 | Manual mode, leaving and coming back | After arrowing to an unselected tab and leaving, Tab back in lands on the selected tab; one Tab stop                                                                                              |
 | Code selection / `focus()`           | Selecting in code never moves focus; `host.focus()` focuses the tab                                                                                                                               |
@@ -368,7 +368,7 @@ Firefox, and WebKit, twice in a row; the full suite is 657 in each engine.
 What the Tab comparison saw:
 
 - **Chromium and Firefox:** selected tab, panel, the panel's link, and back in reverse.
-- **WebKit:** selected tab and panel, which Gesso keeps in the Tab order through `tabindex`
+- **WebKit:** selected tab and panel, which Staple keeps in the Tab order through `tabindex`
   (section 5, host-role controls), then not the link, which Safari's defaults skip, as for a
   native link. The test compares the link with a native link in the same engine.
 
@@ -377,29 +377,29 @@ What the Tab comparison saw:
 **Styles** (`tabs.styles.ts`): every value is a token with its semantic fallback. Logical
 properties only; no raw px, hex, or percentage values.
 
-- **Selected state:** a bar (`--gs-tab-indicator-width`, the 3px `--gs-indicator-width`)
-  plus the text changing from `--gs-color-text-subtle` to `--gs-color-text`. Never color
+- **Selected state:** a bar (`--sta-tab-indicator-width`, the 3px `--sta-indicator-width`)
+  plus the text changing from `--sta-color-text-subtle` to `--sta-color-text`. Never color
   alone, and no weight change, so a tab's width doesn't jump when selected (tested).
 - **The bar is a border, not a `box-shadow`.** Forced colors removes shadows (CLAUDE.md section
   5, Forced colors row), and borders follow logical sides.
-- **Horizontal:** the tablist has a `--gs-tabs-border-*` baseline. Each tab's bar sits on its
+- **Horizontal:** the tablist has a `--sta-tabs-border-*` baseline. Each tab's bar sits on its
   block-end edge, overlapping the baseline (a negative margin of the baseline's width). The top
   corners are rounded.
 - **Vertical:** the tablist is a column beside the panels, with the baseline on its inline-end
   edge. The bars face the panels, and the inline-start corners are rounded.
-- **Switching sides:** `gs-tabs` switches between these through private custom properties
-  on its slotted tabs (`--_gs-tab-indicator-block`, `--_gs-tab-indicator-inline`, and
-  `--_gs-tab-radius-*`; Select's `--_gs-` convention).
-- **Panels:** `--gs-tab-panel-padding`, and a `:focus-visible` ring drawn inside (they are
+- **Switching sides:** `sta-tabs` switches between these through private custom properties
+  on its slotted tabs (`--_sta-tab-indicator-block`, `--_sta-tab-indicator-inline`, and
+  `--_sta-tab-radius-*`; Select's `--_sta-` convention).
+- **Panels:** `--sta-tab-panel-padding`, and a `:focus-visible` ring drawn inside (they are
   in the Tab order).
 
-| State         | Light (Ink)                                    | Dark (Ink)                      | How it differs                                |
-| ------------- | ---------------------------------------------- | ------------------------------- | --------------------------------------------- |
-| Unselected    | `#525252` on `#ffffff`, 7.81:1                 | `#b4b4b4` on `#121212`, 9.04:1  | n/a                                           |
-| Selected      | `#121212`, 18.73:1, and the bar                | `#f6f6f6`, 17.33:1, and the bar | Bar and text color; width unchanged           |
-| Hover         | `--gs-color-surface-hover` background          | Same token                      | Background (devices that hover; not disabled) |
-| Focus-visible | 2px ring, 18.73:1                              | 17.33:1                         | Outline on tabs; inside the panel's edge      |
-| Disabled      | `--gs-color-disabled-fg`, `not-allowed` cursor | Same token                      | Text color; no hover                          |
+| State         | Light (Ink)                                     | Dark (Ink)                      | How it differs                                |
+| ------------- | ----------------------------------------------- | ------------------------------- | --------------------------------------------- |
+| Unselected    | `#525252` on `#ffffff`, 7.81:1                  | `#b4b4b4` on `#121212`, 9.04:1  | n/a                                           |
+| Selected      | `#121212`, 18.73:1, and the bar                 | `#f6f6f6`, 17.33:1, and the bar | Bar and text color; width unchanged           |
+| Hover         | `--sta-color-surface-hover` background          | Same token                      | Background (devices that hover; not disabled) |
+| Focus-visible | 2px ring, 18.73:1                               | 17.33:1                         | Outline on tabs; inside the panel's edge      |
+| Disabled      | `--sta-color-disabled-fg`, `not-allowed` cursor | Same token                      | Text color; no hover                          |
 
 ### Stage 6 amendment (2026-12-02): segmented look
 
@@ -408,24 +408,24 @@ control. This replaces the bar and baseline above; token names are unchanged, an
 baseline tokens now style the selected tab's edge and the track's edge.
 
 - **Track:** the tablist is as wide as its tabs (`fit-content`, capped at 100%), with
-  `--gs-tabs-bg` (`--gs-color-surface-raised`), a `--gs-tabs-border-*` edge, and
-  `--gs-tabs-padding`. Its radius is the tabs' radius plus the padding, so the corners are
+  `--sta-tabs-bg` (`--sta-color-surface-raised`), a `--sta-tabs-border-*` edge, and
+  `--sta-tabs-padding`. Its radius is the tabs' radius plus the padding, so the corners are
   concentric.
-- **Selected tab:** a raised key: `--gs-color-surface-key`, the key shadow
-  (`--gs-shadow-control`), and an edge in `--gs-color-border`, which meets 3:1 against the
+- **Selected tab:** a raised key: `--sta-color-surface-key`, the key shadow
+  (`--sta-shadow-control`), and an edge in `--sta-color-border`, which meets 3:1 against the
   track (light 3.14:1 on `#f3f4f4`; dark 3.74:1 on `#1d2120`, amended 2026-12-05 for the Loft border), so selection isn't color alone.
-  Text still changes from `--gs-color-text-subtle` to `--gs-color-text`.
+  Text still changes from `--sta-color-text-subtle` to `--sta-color-text`.
 - **No shift:** every tab has the same edge width, transparent unless selected, and weight doesn't
   change, so selecting a tab moves nothing (tested).
 - **Hover:** unselected tabs only; the selected key keeps its background.
 - **Vertical:** the same track as a column; no side-specific rules, so the private
-  `--_gs-tab-indicator-*` and `--_gs-tab-radius-*` properties are gone.
+  `--_sta-tab-indicator-*` and `--_sta-tab-radius-*` properties are gone.
 - **Forced colors:** the shadow is removed directly (CLAUDE.md section 5, Forced colors row);
-  every tab's edge becomes 2px (`--gs-border-width-strong`) and the selected one
+  every tab's edge becomes 2px (`--sta-border-width-strong`) and the selected one
   `Highlight`. Stage 9 should re-check this on a real Windows Contrast theme.
-- **Height:** the track's minimum block size is `--gs-size-control-min` (40px, the height of
+- **Height:** the track's minimum block size is `--sta-size-control-min` (40px, the height of
   a button or text field) and the tabs stretch to fill it, so tab block padding drops to
-  `--gs-space-0`.
+  `--sta-space-0`.
 
 **Checked:**
 
@@ -494,8 +494,8 @@ component code changed.
 | `label`, `labelledby`        | Above                                                                                                       |
 | `selectedIndex`              | Default 0, after code, after a click, -1 with no tabs                                                       |
 | `selected`, `disabled` (tab) | Attribute; reflects; code selection silent; disabling the selected tab                                      |
-| `gs-before-select`           | Detail `{ tab, index }`; bubbles; composed; cancelable; canceling keeps the tab (click and arrows)          |
-| `gs-select`                  | After rendering; not cancelable; not for code, for the selected tab, or for a disabled tab                  |
+| `sta-before-select`          | Detail `{ tab, index }`; bubbles; composed; cancelable; canceling keeps the tab (click and arrows)          |
+| `sta-select`                 | After rendering; not cancelable; not for code, for the selected tab, or for a disabled tab                  |
 | Slots and parts              | `tab` and default slots; automatic `slot="tab"`; tab `start` / `end`; parts styled through tokens (Stage 6) |
 | Nested tabs                  | Each coordinates and handles keys for its own tabs only                                                     |
 | Lifecycle                    | Removed and added again; tabs and panels added, removed, reordered                                          |
@@ -516,11 +516,11 @@ heading, the dark theme, right to left, manual activation, and nested tabs.
     and don't. The notes cover the Stage 7 items: tabs inherit the page's background and text
     color; fields in hidden panels are still submitted; and `labelledby` is read when it or the
     tabs change.
-- **Docs generator:** `## API`, `## API: gs-tab`, and `## API: gs-tab-panel` are all
+- **Docs generator:** `## API`, `## API: sta-tab`, and `## API: sta-tab-panel` are all
   generated from the manifest, using the sub-element support added for Accordion.
 - **JSDoc and manifest:** regenerated. Every public property, attribute, event, slot, part, and
-  token of the three elements is described. All 33 public items (14 for `gs-tabs`, 17 for
-  `gs-tab`, 2 for `gs-tab-panel`) appear on the built page; all 9 examples render live.
+  token of the three elements is described. All 33 public items (14 for `sta-tabs`, 17 for
+  `sta-tab`, 2 for `sta-tab-panel`) appear on the built page; all 9 examples render live.
   The package-internal symbols (`linkPanel`, `linkTab`, `showPanel`, `applyTabState`) stay out of
   the manifest.
 - **Site:**
@@ -708,11 +708,11 @@ Defects and workarounds: <list, or "none">
 
 ## Found later (2026-11-29, slotchange audit)
 
-Markup inserted in one go (`innerHTML`, a framework's template) connects `<gs-tabs>` before
+Markup inserted in one go (`innerHTML`, a framework's template) connects `<sta-tabs>` before
 its children are upgraded, so the `sync()` in `connectedCallback` found no tabs (they weren't
-`GsTab` instances yet) and `selectedIndex` read right after the insertion was -1 until
+`StaTab` instances yet) and `selectedIndex` read right after the insertion was -1 until
 `slotchange`. The first paint was already right. Fixed: `connectedCallback` calls
-`customElements.upgrade(this)` before syncing. Test: "gs-tabs inserted and painted"
+`customElements.upgrade(this)` before syncing. Test: "sta-tabs inserted and painted"
 (synchronous `selectedIndex`, the tab stop, and the shown panel in the first frame).
 
 ## Reviewer decisions
@@ -721,24 +721,24 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
 
 - **A. Activation.**
   - **Recommended:** an `activation` attribute, default `automatic`. The APG recommends automatic
-    when panels show without latency, and Gesso's panels are always in the page.
+    when panels show without latency, and Staple's panels are always in the page.
   - `manual` is there for panels that load or render slowly.
   - Alternative: manual by default.
 - **B. Selection API and events.**
   - **Recommended:**
-    - `selected` on `<gs-tab>` (reflects; markup-friendly: `<gs-tab selected>`) as the
-      source of truth, plus a read-only `selectedIndex` on `<gs-tabs>`.
-    - Events, for user actions only: cancelable `gs-before-select`, then `gs-select`
+    - `selected` on `<sta-tab>` (reflects; markup-friendly: `<sta-tab selected>`) as the
+      source of truth, plus a read-only `selectedIndex` on `<sta-tabs>`.
+    - Events, for user actions only: cancelable `sta-before-select`, then `sta-select`
       after rendering, mirroring the open contract.
     - With no tab marked `selected`, the first enabled tab is selected.
-  - Alternative: a writable `selected-index` / `value` on `<gs-tabs>` as the only selection
+  - Alternative: a writable `selected-index` / `value` on `<sta-tabs>` as the only selection
     API.
 - **C. Pairing tabs with panels.**
   - **Recommended:** by order, the nth tab with the nth panel. Re-pairing happens when tabs or
     panels are added, removed, or reordered. Extra tabs or panels without a partner are left
     unlinked, with a console warning, once per page.
-  - Alternative: explicit pairing, such as `<gs-tab panel="shipping">` with
-    `<gs-tab-panel name="shipping">`, which survives reordering but adds a name to keep in
+  - Alternative: explicit pairing, such as `<sta-tab panel="shipping">` with
+    `<sta-tab-panel name="shipping">`, which survives reordering but adds a name to keep in
     sync.
 - **D. Naming the tablist.**
   - **Recommended:** `label` (an `aria-label` string), or `labelledby` (the ID of a visible
@@ -746,7 +746,7 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
     when neither is set.
   - Alternative: `label` only.
 - **E. Disabled tabs.**
-  - **Recommended:** `disabled` on `<gs-tab>`. The tab stays focusable with the arrows (so
+  - **Recommended:** `disabled` on `<sta-tab>`. The tab stays focusable with the arrows (so
     people discover it), but can't be selected, and is shown as disabled with `aria-disabled`.
     Automatic activation skips selecting it.
   - Alternative: disabled tabs are skipped by the arrows.
@@ -761,7 +761,7 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
     exposure to solve first.
 - **H. Order and CLAUDE.md.**
   - **Recommended:** keep Tabs at backlog row 8.
-  - The section 2 naming already lists `gs-tab` and `gs-tab-panel`, so no change.
+  - The section 2 naming already lists `sta-tab` and `sta-tab-panel`, so no change.
   - Add a section 5 row only for what Stage 4 measures (for example, support for element
     reflection on `ElementInternals` per engine).
   - Show CLAUDE.md edits as a diff first.

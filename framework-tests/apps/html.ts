@@ -1,13 +1,13 @@
 // Plain HTML and DOM: markup for the attributes, properties and listeners from script, as the
 // docs examples do with no framework. The baseline the framework apps are compared with.
 
-import 'gesso-ui/input';
-import 'gesso-ui/checkbox';
-import 'gesso-ui/select';
-import 'gesso-ui/slider';
-import 'gesso-ui/button';
-import 'gesso-ui/disclosure';
-import 'gesso-ui/dialog';
+import 'staple-ui/input';
+import 'staple-ui/checkbox';
+import 'staple-ui/select';
+import 'staple-ui/slider';
+import 'staple-ui/button';
+import 'staple-ui/disclosure';
+import 'staple-ui/dialog';
 import { formatVolume, initialState, type Mount, type State } from '../contract.js';
 
 type Props = HTMLElement & Record<string, unknown>;
@@ -16,20 +16,20 @@ export const mount: Mount = (container, events) => {
   const state = initialState();
   container.innerHTML = `
     <form id="form">
-      <gs-input name="email" label="Email"></gs-input>
-      <gs-checkbox name="terms">Terms</gs-checkbox>
-      <gs-select name="size" label="Size"></gs-select>
-      <gs-slider name="volume" label="Volume"></gs-slider>
-      <gs-button type="submit">Save</gs-button>
+      <sta-input name="email" label="Email"></sta-input>
+      <sta-checkbox name="terms">Terms</sta-checkbox>
+      <sta-select name="size" label="Size"></sta-select>
+      <sta-slider name="volume" label="Volume"></sta-slider>
+      <sta-button type="submit">Save</sta-button>
     </form>
-    <gs-disclosure label="Details"><p>Body</p></gs-disclosure>`;
+    <sta-disclosure label="Details"><p>Body</p></sta-disclosure>`;
   const q = (selector: string) => container.querySelector(selector) as Props;
-  const input = q('gs-input');
-  const checkbox = q('gs-checkbox');
-  const select = q('gs-select');
-  const slider = q('gs-slider');
-  const button = q('gs-button');
-  const disclosure = q('gs-disclosure');
+  const input = q('sta-input');
+  const checkbox = q('sta-checkbox');
+  const select = q('sta-select');
+  const slider = q('sta-slider');
+  const button = q('sta-button');
+  const disclosure = q('sta-disclosure');
 
   input.addEventListener('input', () => {
     events.push('input:email');
@@ -47,8 +47,8 @@ export const mount: Mount = (container, events) => {
     events.push(event.type);
     state.open = (event as CustomEvent<{ open: boolean }>).detail.open;
   };
-  disclosure.addEventListener('gs-open', onOpen);
-  disclosure.addEventListener('gs-close', onOpen);
+  disclosure.addEventListener('sta-open', onOpen);
+  disclosure.addEventListener('sta-close', onOpen);
   slider.valueFormatter = formatVolume;
 
   const render = () => {
@@ -56,13 +56,13 @@ export const mount: Mount = (container, events) => {
     checkbox.checked = state.terms;
     // Keyed by value: reuse each option element, add new ones, drop the rest, in order.
     const existing = new Map(
-      [...select.querySelectorAll('gs-option')].map((o) => [o.value, o as unknown as Props]),
+      [...select.querySelectorAll('sta-option')].map((o) => [o.value, o as unknown as Props]),
     );
     const options = state.sizes.map((size) => {
       let option = existing.get(size);
       existing.delete(size);
       if (!option) {
-        option = document.createElement('gs-option') as unknown as Props;
+        option = document.createElement('sta-option') as unknown as Props;
         option.setAttribute('value', size);
         option.textContent = size.toUpperCase();
       }
@@ -74,11 +74,11 @@ export const mount: Mount = (container, events) => {
     slider.value = state.volume;
     button.disabled = state.disabled;
     disclosure.open = state.open;
-    const dialog = container.querySelector('gs-dialog');
+    const dialog = container.querySelector('sta-dialog');
     if (state.dialog && !dialog) {
       container.insertAdjacentHTML(
         'beforeend',
-        '<gs-dialog open label="Hello"><p>Dialog body</p></gs-dialog>',
+        '<sta-dialog open label="Hello"><p>Dialog body</p></sta-dialog>',
       );
     } else if (!state.dialog && dialog) {
       dialog.remove();

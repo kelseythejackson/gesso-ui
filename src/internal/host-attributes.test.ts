@@ -11,9 +11,9 @@ import '../index.js';
  */
 const BY_DESIGN: Record<string, Record<string, string>> = {
   // The host is the switch, so it is the Tab stop (CLAUDE.md section 5, Switch).
-  'gs-switch': { tabindex: 'the host is the focusable control' },
+  'sta-switch': { tabindex: 'the host is the focusable control' },
   // Each menu is a popover of its own (CLAUDE.md section 5, Menubar).
-  'gs-menu': { popover: 'a menu is a manual popover' },
+  'sta-menu': { popover: 'a menu is a manual popover' },
 };
 
 interface Manifest {

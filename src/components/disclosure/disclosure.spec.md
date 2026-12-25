@@ -1,4 +1,4 @@
-# `gs-disclosure` specification
+# `sta-disclosure` specification
 
 **Status:** Stages 3–8 done 2026-11-12. Stage 9 script written; manual results pending (human
 tester). Stage 10: checklist run, reviewer approval pending
@@ -85,19 +85,19 @@ open contract rules (E–I) now bind every open-state component. See "Reviewer d
   - Find-in-page and `hidden="until-found"` across a shadow boundary (content slotted into a
     shadow container): **verify** in Stage 5 for whichever approach decision B picks.
 
-### Should Gesso build this? (CLAUDE.md section 1 non-goals)
+### Should Staple build this? (CLAUDE.md section 1 non-goals)
 
 The non-goal is "re-implementing a native element that already behaves consistently and needs
 no extra features". `<details>` is robust and needs no script, but it does not behave
 consistently for assistive technology (no ARIA role; "disclosure triangle" on macOS versus a
-button elsewhere, while the APG specifies a button), and it lacks three things Gesso needs:
+button elsewhere, while the APG specifies a button), and it lacks three things Staple needs:
 
 1. **The open contract.** Six later components need the same `open` property, events, and
    rules. Native `toggle` is asynchronous, fires for script changes, and is not cancelable, so
    it cannot be that contract under CLAUDE.md section 6 (events on user action only).
 2. **Accordion's structure.** The APG Accordion puts the button inside a heading. `summary`
    cannot sit inside a heading; a heading inside `summary` inverts the structure.
-3. **Gesso's styling contract**: tokens, parts, forced-colors marker, focus ring, target size,
+3. **Staple's styling contract**: tokens, parts, forced-colors marker, focus ring, target size,
    like the other components.
 
 Decision A (approved): build it. The docs page will say plainly that a native `<details>`
@@ -131,11 +131,11 @@ The content container has no role (the pattern gives it none). Accordion may add
 
 ## Keyboard
 
-| Key   | Action                                                              | Provided natively? | Test                                                                    |
-| ----- | ------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------- |
-| Tab   | Moves focus to the button; then into the content when open          | Yes                | Tab order compared with a native `<button>` in the same engine (Safari) |
-| Enter | Activates the button: toggles `open`; fires `gs-open` or `gs-close` | Activation: yes    | Real Enter press: closed → open → closed; events fire once each         |
-| Space | Same as Enter                                                       | Activation: yes    | Real Space press, same; the page does not scroll                        |
+| Key   | Action                                                                | Provided natively? | Test                                                                    |
+| ----- | --------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------- |
+| Tab   | Moves focus to the button; then into the content when open            | Yes                | Tab order compared with a native `<button>` in the same engine (Safari) |
+| Enter | Activates the button: toggles `open`; fires `sta-open` or `sta-close` | Activation: yes    | Real Enter press: closed → open → closed; events fire once each         |
+| Space | Same as Enter                                                         | Activation: yes    | Real Space press, same; the page does not scroll                        |
 
 No other keys (Deviations).
 
@@ -158,17 +158,17 @@ No other keys (Deviations).
 
 ## Flagged risks
 
-| Source (section 5 row or "new")                                  | Difficulty                                                                                                                                                                   | Mitigation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Status                                         |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| All                                                              | IDREFs cannot cross shadow boundaries                                                                                                                                        | Button and content container are in the same shadow root, so `aria-controls` is a plain ID (decision C). The name comes from the `summary` slot inside the button, or `label`. An author's `aria-label` / `aria-labelledby` on the host is not forwarded                                                                                                                                                                                                                                                 | Designed                                       |
-| All (testing)                                                    | The accessibility tree cannot be checked automatically                                                                                                                       | DOM-level tests and axe (the button is native, so axe sees its role and state); Chromium tree via CDP; Firefox and WebKit in Stage 9                                                                                                                                                                                                                                                                                                                                                                     | Known                                          |
-| Tabs, Accordion                                                  | `aria-controls` / `aria-labelledby` between header and panel. The row says the Accordion header `<button>` references a **light-DOM panel** by element reflection            | Decision C: the content is slotted into a **shadow** container next to the button, so the reference stays in one tree and needs no reflection. If approved, the section 5 row's Accordion sentence is updated at Stage 10 (diff first)                                                                                                                                                                                                                                                                   | Decided (C); section 5 row updated 2026-11-12  |
-| Button, button-based widgets                                     | WebKit leaves buttons out of the Tab order and does not focus them on click or label                                                                                         | Match native `<button>`; tests compare with a native button                                                                                                                                                                                                                                                                                                                                                                                                                                              | Designed                                       |
-| New                                                              | Native `toggle` (if decision B picks `details`) is asynchronous and fires for script changes, so the open contract cannot reuse it                                           | Gesso dispatches its own events (open contract rule 2)                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Designed                                       |
-| New                                                              | Find-in-page and `hidden="until-found"` through a shadow boundary; Safari's support is partial (does not scroll to the match)                                                | Decision D. Measured in Stage 5 (2026-11-12) with `window.find()`, the only scriptable find: Firefox reveals native `<details>`, `hidden="until-found"`, and `gs-disclosure` (its `beforematch` fires on the shadow content container and opens it with the open-contract events). Chromium and WebKit reveal none of them through `window.find()`, native included, so real find-in-page (Ctrl+F / Cmd+F) there is a Stage 9 manual check. A test asserts parity with native `<details>` in each engine | Firefox verified; Chromium and WebKit: Stage 9 |
-| New                                                              | Closing with focus inside the content would drop focus to `<body>`                                                                                                           | Open contract rule 5: move focus to the button                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Designed                                       |
-| New                                                              | The open contract is used by six components, so a rule that fits Disclosure but not a modal dialog, a hover tooltip, or a select listbox would force a breaking change later | Each rule below says how it applies to all three, and flags misfits                                                                                                                                                                                                                                                                                                                                                                                                                                      | Decided (E–I)                                  |
-| Checkbox, Switch, Select, Combobox, Dialog, Tooltip, Menu Button | n/a                                                                                                                                                                          | Not this pattern; Dialog, Tooltip, Select, and Menu Button follow the open contract                                                                                                                                                                                                                                                                                                                                                                                                                      | n/a                                            |
+| Source (section 5 row or "new")                                  | Difficulty                                                                                                                                                                   | Mitigation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Status                                         |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| All                                                              | IDREFs cannot cross shadow boundaries                                                                                                                                        | Button and content container are in the same shadow root, so `aria-controls` is a plain ID (decision C). The name comes from the `summary` slot inside the button, or `label`. An author's `aria-label` / `aria-labelledby` on the host is not forwarded                                                                                                                                                                                                                                                  | Designed                                       |
+| All (testing)                                                    | The accessibility tree cannot be checked automatically                                                                                                                       | DOM-level tests and axe (the button is native, so axe sees its role and state); Chromium tree via CDP; Firefox and WebKit in Stage 9                                                                                                                                                                                                                                                                                                                                                                      | Known                                          |
+| Tabs, Accordion                                                  | `aria-controls` / `aria-labelledby` between header and panel. The row says the Accordion header `<button>` references a **light-DOM panel** by element reflection            | Decision C: the content is slotted into a **shadow** container next to the button, so the reference stays in one tree and needs no reflection. If approved, the section 5 row's Accordion sentence is updated at Stage 10 (diff first)                                                                                                                                                                                                                                                                    | Decided (C); section 5 row updated 2026-11-12  |
+| Button, button-based widgets                                     | WebKit leaves buttons out of the Tab order and does not focus them on click or label                                                                                         | Match native `<button>`; tests compare with a native button                                                                                                                                                                                                                                                                                                                                                                                                                                               | Designed                                       |
+| New                                                              | Native `toggle` (if decision B picks `details`) is asynchronous and fires for script changes, so the open contract cannot reuse it                                           | Staple dispatches its own events (open contract rule 2)                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Designed                                       |
+| New                                                              | Find-in-page and `hidden="until-found"` through a shadow boundary; Safari's support is partial (does not scroll to the match)                                                | Decision D. Measured in Stage 5 (2026-11-12) with `window.find()`, the only scriptable find: Firefox reveals native `<details>`, `hidden="until-found"`, and `sta-disclosure` (its `beforematch` fires on the shadow content container and opens it with the open-contract events). Chromium and WebKit reveal none of them through `window.find()`, native included, so real find-in-page (Ctrl+F / Cmd+F) there is a Stage 9 manual check. A test asserts parity with native `<details>` in each engine | Firefox verified; Chromium and WebKit: Stage 9 |
+| New                                                              | Closing with focus inside the content would drop focus to `<body>`                                                                                                           | Open contract rule 5: move focus to the button                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Designed                                       |
+| New                                                              | The open contract is used by six components, so a rule that fits Disclosure but not a modal dialog, a hover tooltip, or a select listbox would force a breaking change later | Each rule below says how it applies to all three, and flags misfits                                                                                                                                                                                                                                                                                                                                                                                                                                       | Decided (E–I)                                  |
+| Checkbox, Switch, Select, Combobox, Dialog, Tooltip, Menu Button | n/a                                                                                                                                                                          | Not this pattern; Dialog, Tooltip, Select, and Menu Button follow the open contract                                                                                                                                                                                                                                                                                                                                                                                                                       | n/a                                            |
 
 The Disclosure, open-state, and docs-tooling rows were added to CLAUDE.md section 5 and the open
 contract to section 6 on 2026-11-12 (Stage 10, diffs approved by Kelsey Jackson).
@@ -179,16 +179,16 @@ contract to section 6 on 2026-11-12 (Stage 10, diffs approved by Kelsey Jackson)
   `aria-controls`** (decision B, approved). A native element provides the button role, focus,
   and Enter / Space; ARIA adds only the state HTML cannot express on a button (CLAUDE.md 3.2).
 
-  | Criterion                       | Native `<button aria-expanded>` (default)                                  | Wrap a native `<details>` / `<summary>` in the shadow root                                             |
-  | ------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-  | Role announced                  | `button` + expanded, as the APG specifies, on every platform               | No ARIA role: button on Windows, toggle button on Linux, "disclosure triangle" on macOS                |
-  | Screen reader data              | ARIA-AT: 87–100% must-have (FAQ example)                                   | None                                                                                                   |
-  | Script                          | Gesso toggles `open` on click                                              | Native toggle; Gesso syncs `open` from the `toggle` event (asynchronous) and dispatches its own events |
-  | Find-in-page                    | `hidden="until-found"` + `beforematch` (decision D); Safari partial        | Native, but whether it reaches content slotted through a shadow `details`: verify                      |
-  | Accordion (button in a heading) | A heading wrapper around the shadow button is straightforward (decision J) | Not possible: `summary` cannot be inside a heading                                                     |
-  | Exclusive groups                | Coordinated by Accordion                                                   | Native `name`, but only within one tree: details in different shadow roots cannot share a group        |
-  | Styling                         | Gesso's button styling, `icon` part                                        | `::marker` / `list-style` marker; `::details-content`                                                  |
-  | Forced colors                   | Native button gets system colors; the icon uses `currentColor`             | Native; marker colors follow text                                                                      |
+  | Criterion                       | Native `<button aria-expanded>` (default)                                  | Wrap a native `<details>` / `<summary>` in the shadow root                                              |
+  | ------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+  | Role announced                  | `button` + expanded, as the APG specifies, on every platform               | No ARIA role: button on Windows, toggle button on Linux, "disclosure triangle" on macOS                 |
+  | Screen reader data              | ARIA-AT: 87–100% must-have (FAQ example)                                   | None                                                                                                    |
+  | Script                          | Staple toggles `open` on click                                             | Native toggle; Staple syncs `open` from the `toggle` event (asynchronous) and dispatches its own events |
+  | Find-in-page                    | `hidden="until-found"` + `beforematch` (decision D); Safari partial        | Native, but whether it reaches content slotted through a shadow `details`: verify                       |
+  | Accordion (button in a heading) | A heading wrapper around the shadow button is straightforward (decision J) | Not possible: `summary` cannot be inside a heading                                                      |
+  | Exclusive groups                | Coordinated by Accordion                                                   | Native `name`, but only within one tree: details in different shadow roots cannot share a group         |
+  | Styling                         | Staple's button styling, `icon` part                                       | `::marker` / `list-style` marker; `::details-content`                                                   |
+  | Forced colors                   | Native button gets system colors; the icon uses `currentColor`             | Native; marker colors follow text                                                                       |
 
 - Accessible name: `label` property → `aria-label` on the button (replaces the content name);
   else the `summary` slot content inside the button. Rich content belongs in the default slot,
@@ -210,32 +210,32 @@ marks a rule that does not fit one of them as stated.
      which shows a non-modal dialog without a top layer. The component maps it.
    - Tooltip: fits.
    - Select: fits (select.spec.md already uses it).
-2. **`gs-open` and `gs-close` events** (decision F). `CustomEvent`, bubbles,
+2. **`sta-open` and `sta-close` events** (decision F). `CustomEvent`, bubbles,
    composed, not cancelable, `detail: { open: boolean }` (state in detail, CLAUDE.md 6).
    Fired **after** the state has been applied and rendered (the content is visible and
    `aria-expanded` is updated), so listeners can measure or focus the content. Synchronous with
    the user action that caused it (not queued like native `toggle`).
-   - Dialog: fired after `showModal()` and initial focus; `gs-close` after `close()` and
+   - Dialog: fired after `showModal()` and initial focus; `sta-close` after `close()` and
      focus restoration. Fits.
    - Tooltip: fired after it is shown; hover with a delay counts as the user action. Fits.
    - Select: fits (listbox shown, active option set).
 3. **User action only** (decision F). The events fire for user actions (pointer, keyboard,
    find-in-page reveal, light dismiss, Escape) and **never** for `open` set in code or the
-   methods in rule 6 (CLAUDE.md 6). Native `toggle` fires for both; Gesso does not re-emit it.
+   methods in rule 6 (CLAUDE.md 6). Native `toggle` fires for both; Staple does not re-emit it.
    - Dialog: Escape and a close button are user actions; `hide()` after a save is not.
      **Misfit to watch**: code that wants "closed for any reason" must track its own calls.
      Whether Dialog also passes the native `dialog` `close` event through is for Dialog's
      Stage 1 (not checked here).
    - Tooltip: fits. Select: fits.
-4. **Cancelable `gs-before-open` / `gs-before-close`** (decision G). `CustomEvent`,
+4. **Cancelable `sta-before-open` / `sta-before-close`** (decision G). `CustomEvent`,
    bubbles, composed, **cancelable**, `detail: { open: boolean }` (the state about to be
    applied), fired synchronously **before** the state changes, for user actions only;
-   `preventDefault()` keeps the current state and skips `gs-open` / `gs-close`.
+   `preventDefault()` keeps the current state and skips `sta-open` / `sta-close`.
    - Dialog: "unsaved changes" confirmation. **Misfit**: a close request from Escape or the
      platform's back gesture is a native `cancel` event, and browsers may make it
      non-cancelable: the close watcher's `cancel` is cancelable only when `canPreventClose`, which
      depends on the page's history-action activation (HTML 6.10, read 2026-11-12), so
-     `gs-before-close` cannot always be honored for Escape. Dialog must document this.
+     `sta-before-close` cannot always be honored for Escape. Dialog must document this.
    - Tooltip: fits (rarely used). Select: fits.
 5. **Focus on close.** If focus is inside the content when it closes, move it to the
    documented target: the disclosure's button; the invoker for overlays (CLAUDE.md 3.5).
@@ -245,7 +245,7 @@ marks a rule that does not fit one of them as stated.
    setting `open` (no events, rule 3); `toggle` returns the new state, like
    `togglePopover()`.
    - Dialog: `show()` opens **modally**. **Misfit with native names**: native `dialog.show()`
-     is non-modal and `showModal()` is modal; Gesso's Dialog would make `show()` modal and
+     is non-modal and `showModal()` is modal; Staple's Dialog would make `show()` modal and
      not offer a non-modal mode, so the docs must say so.
    - Tooltip, Select: fit.
 
@@ -257,7 +257,7 @@ breaking change:
 | Need                                                                          | Plan                                                                                                                                                                                           | Breaking later?                     |
 | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | Header button inside a heading, with a level                                  | Add an optional `heading-level` property (1–6, default none) when Accordion is built; Disclosure renders `<div part="heading" role="heading" aria-level>` around the button in the shadow root | No (new optional property and part) |
-| Coordinate siblings (one open at a time)                                      | Accordion listens for `gs-before-open` / `gs-open` from its children and sets `open = false` on the others (no events, rule 3)                                                                 | No                                  |
+| Coordinate siblings (one open at a time)                                      | Accordion listens for `sta-before-open` / `sta-open` from its children and sets `open = false` on the others (no events, rule 3)                                                               | No                                  |
 | Style the header button                                                       | `button` part, public now                                                                                                                                                                      | No                                  |
 | Panel `region` labeled by the header                                          | Optional in the APG. A `region` role on the shadow content container with `aria-labelledby` to the button, both in one tree; added by Accordion if needed                                      | No                                  |
 | Header that cannot collapse its open panel (`aria-disabled`, still focusable) | A package-internal hook on Disclosure, not a public `disabled` (decision K)                                                                                                                    | No                                  |
@@ -273,7 +273,7 @@ Built as decision J planned, all additive:
   `aria-labelledby="button"`, a region landmark. Closed, it stays an unnamed `div`, because
   Chromium exposes a named `hidden="until-found"` container as an empty region. The button now
   has `id="button"`.
-- **The `heading` part** and the **`--gs-disclosure-button-inline-size`** token (default
+- **The `heading` part** and the **`--sta-disclosure-button-inline-size`** token (default
   `auto`; an accordion sets `100%`).
 - **`dispatchOpenEvent`** in `src/internal/open-contract.ts` is now exported, package-internal,
   for Accordion's exclusive close.
@@ -304,8 +304,8 @@ Not included: `disabled` (decision K), `name` grouping (Accordion coordinates; d
 
 | Event                                        | Detail type         | Cancelable | Fired when                                                                            |
 | -------------------------------------------- | ------------------- | ---------- | ------------------------------------------------------------------------------------- |
-| `gs-before-open` / `gs-before-close`         | `{ open: boolean }` | Yes        | Decision G. Before a user action opens / closes it; canceling keeps the current state |
-| `gs-open` / `gs-close`                       | `{ open: boolean }` | No         | Decision F. After a user action opened / closed it and the change has rendered        |
+| `sta-before-open` / `sta-before-close`       | `{ open: boolean }` | Yes        | Decision G. Before a user action opens / closes it; canceling keeps the current state |
+| `sta-open` / `sta-close`                     | `{ open: boolean }` | No         | Decision F. After a user action opened / closed it and the change has rendered        |
 | `click`, `focus`, `blur`, `keydown` (native) | n/a                 | n/a        | Pass through from the shadow button; not re-emitted                                   |
 
 No events for `open` set in code or for the methods (rule 3).
@@ -330,22 +330,22 @@ No events for `open` set in code or for the methods (rule 3).
 
 ### Tokens
 
-| Component token                     | Semantic fallback          | Used for                                               |
-| ----------------------------------- | -------------------------- | ------------------------------------------------------ |
-| `--gs-disclosure-fg`                | `--gs-color-text`          | Button text and icon                                   |
-| `--gs-disclosure-bg`                | none (`transparent`)       | Button background                                      |
-| `--gs-disclosure-bg-hover`          | `--gs-color-surface-hover` | Button background on hover                             |
-| `--gs-disclosure-radius`            | `--gs-radius-button`       | Button corners                                         |
-| `--gs-disclosure-font-weight`       | `--gs-font-weight-strong`  | Summary weight                                         |
-| `--gs-disclosure-padding-block`     | `--gs-space-2`             | Button block padding                                   |
-| `--gs-disclosure-padding-inline`    | `--gs-space-2`             | Button inline padding                                  |
-| `--gs-disclosure-gap`               | `--gs-space-2`             | Space between icon and summary                         |
-| `--gs-disclosure-icon-size`         | `--gs-control-size`        | Icon size                                              |
-| `--gs-disclosure-content-padding`   | `--gs-space-2`             | Content padding (block and inline)                     |
-| `--gs-disclosure-min-size`          | `--gs-target-size-min`     | Minimum block size of the button (24×24 CSS px target) |
-| `--gs-disclosure-focus-ring-color`  | `--gs-focus-ring-color`    | Focus outline color                                    |
-| `--gs-disclosure-focus-ring-width`  | `--gs-focus-ring-width`    | Focus outline width                                    |
-| `--gs-disclosure-focus-ring-offset` | `--gs-focus-ring-offset`   | Focus outline offset                                   |
+| Component token                      | Semantic fallback           | Used for                                               |
+| ------------------------------------ | --------------------------- | ------------------------------------------------------ |
+| `--sta-disclosure-fg`                | `--sta-color-text`          | Button text and icon                                   |
+| `--sta-disclosure-bg`                | none (`transparent`)        | Button background                                      |
+| `--sta-disclosure-bg-hover`          | `--sta-color-surface-hover` | Button background on hover                             |
+| `--sta-disclosure-radius`            | `--sta-radius-button`       | Button corners                                         |
+| `--sta-disclosure-font-weight`       | `--sta-font-weight-strong`  | Summary weight                                         |
+| `--sta-disclosure-padding-block`     | `--sta-space-2`             | Button block padding                                   |
+| `--sta-disclosure-padding-inline`    | `--sta-space-2`             | Button inline padding                                  |
+| `--sta-disclosure-gap`               | `--sta-space-2`             | Space between icon and summary                         |
+| `--sta-disclosure-icon-size`         | `--sta-control-size`        | Icon size                                              |
+| `--sta-disclosure-content-padding`   | `--sta-space-2`             | Content padding (block and inline)                     |
+| `--sta-disclosure-min-size`          | `--sta-target-size-min`     | Minimum block size of the button (24×24 CSS px target) |
+| `--sta-disclosure-focus-ring-color`  | `--sta-focus-ring-color`    | Focus outline color                                    |
+| `--sta-disclosure-focus-ring-width`  | `--sta-focus-ring-width`    | Focus outline width                                    |
+| `--sta-disclosure-focus-ring-offset` | `--sta-focus-ring-offset`   | Focus outline offset                                   |
 
 No new semantic tokens. State styling: `:host([open])`. Forced colors: the native button
 gets `ButtonText` / `ButtonFace`; the icon uses `currentColor` with `forced-color-adjust: auto`
@@ -369,7 +369,7 @@ flagged risks (Stage 10); docs/backlog.md (open contract established); later spe
 Tooltip, Select, Menu Button, Combobox) cite the open contract and document their misfits.
 
 - **A. Build it at all.** _Approved: default._ **Build it**, for the open contract, Accordion's structure, and
-  Gesso's styling contract (see "Should Gesso build this?"); the docs recommend native
+  Staple's styling contract (see "Should Staple build this?"); the docs recommend native
   `<details>` when none of those matter. Alternative: do not build Disclosure; establish the open
   contract in Dialog or Tooltip, and let Accordion wrap native `<details>`.
 - **B. Placement.** _Approved: default._ **A native `<button aria-expanded>` in the shadow root** (APG role on every
@@ -386,11 +386,11 @@ Tooltip, Select, Menu Button, Combobox) cite the open contract and document thei
   (find-in-page cannot see closed content).
 - **E. Contract rule 1: `open` reflects.** _Approved: default._ **Yes**, as native `details` / `dialog` / popovers.
   Alternative: property only, with `:state(open)` for styling.
-- **F. Contract rules 2–3: `gs-open` / `gs-close`.** _Approved: default._ **`detail: { open }`, fired after
+- **F. Contract rules 2–3: `sta-open` / `sta-close`.** _Approved: default._ **`detail: { open }`, fired after
   rendering, user action only.** Alternative: fire for every change, including code, like
   native `toggle` (conflicts with CLAUDE.md 6, which would need an exception).
 - **G. Contract rule 4: cancelable before-events.** _Approved: default._ **Define and implement
-  `gs-before-open` / `gs-before-close` now**, so Accordion and Dialog inherit a tested
+  `sta-before-open` / `sta-before-close` now**, so Accordion and Dialog inherit a tested
   contract (with Dialog's Escape misfit documented). Alternative: define the names now, and
   implement them first in Dialog.
 - **H. Contract rule 6: methods.** _Approved: default._ **`show()`, `hide()`, `toggle(force?)` on every
@@ -417,15 +417,15 @@ the docs site's "Code" bars were animated in `site.css`. The approved API listed
 under reduced motion and forced colors. That is the rule this spec already set for any
 animation added later ("API", Tokens).
 
-| #   | Question         | Proposed                                                                                                                                                                                                                                                                                                                                                                                      | Alternative                                                                                                                                           |
-| --- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M1  | On by default?   | **Yes.** Every disclosure and accordion animates. Authors turn it off by setting the duration token to `0s`. There's no attribute: motion is styling, and tokens are the theming route (CLAUDE.md section 4)                                                                                                                                                                                  | Off by default, with an `animated` attribute (a new behavior attribute)                                                                               |
-| M2  | What moves       | **The content's height (0 to `auto`) and its opacity.** The icon still switches at once, because its three drawn arrows are separate paths, not one rotated shape                                                                                                                                                                                                                             | Opacity only; or also rotate the icon, which means redrawing it as one path (the `icon` part looks the same)                                          |
-| M3  | Tokens           | **`--gs-disclosure-motion-duration`**, falling back to `--gs-motion-duration-medium` (200ms), and **`--gs-disclosure-motion-easing`**, falling back to `--gs-motion-easing`. No new semantic tokens. The global duration is 0s under `prefers-reduced-motion: reduce`, and the component also sets 0s there itself                                                                            | One token (duration only)                                                                                                                             |
-| M4  | Browsers         | **Progressive.** Height to and from `auto` needs `interpolate-size` (Chromium only, Stage 1 platform notes). Elsewhere the content only fades, if a discrete `content-visibility` transition works there; if not, it opens at once. Stage 7 measures each engine and records what it finds                                                                                                    | Animate height with JavaScript (measure, then set pixels): ruled out, because no component waits for `transitionend` (tokens.css)                     |
-| M5  | Events and focus | **Unchanged.** `gs-open` / `gs-close` still fire once the change has rendered, which is when the animation starts, not when it ends; the docs say so. Closing with focus inside still moves focus to the button first (`willUpdate`). While it closes, the content stays visible for the animation, but it is already `hidden="until-found"`: out of the accessibility tree and not focusable | Fire the after-events at `transitionend` (breaks the open contract's timing for every component)                                                      |
-| M6  | `region` content | **Opening animates (`@starting-style`); closing with `region` is instant.** On close the container is replaced (a `<section>` becomes an unnamed `<div>`, so that an empty region doesn't clutter the landmarks list), and a new element has nothing to animate from. Accordion items use `region` only when set                                                                              | Always render a `<div part="content">` with the `<section>` inside it. The `content` part would no longer be the section: a breaking change to a part |
-| M7  | Forced colors    | **No animation** (`transition: none`), as APG's Card example                                                                                                                                                                                                                                                                                                                                  | Keep it                                                                                                                                               |
+| #   | Question         | Proposed                                                                                                                                                                                                                                                                                                                                                                                        | Alternative                                                                                                                                           |
+| --- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1  | On by default?   | **Yes.** Every disclosure and accordion animates. Authors turn it off by setting the duration token to `0s`. There's no attribute: motion is styling, and tokens are the theming route (CLAUDE.md section 4)                                                                                                                                                                                    | Off by default, with an `animated` attribute (a new behavior attribute)                                                                               |
+| M2  | What moves       | **The content's height (0 to `auto`) and its opacity.** The icon still switches at once, because its three drawn arrows are separate paths, not one rotated shape                                                                                                                                                                                                                               | Opacity only; or also rotate the icon, which means redrawing it as one path (the `icon` part looks the same)                                          |
+| M3  | Tokens           | **`--sta-disclosure-motion-duration`**, falling back to `--sta-motion-duration-medium` (200ms), and **`--sta-disclosure-motion-easing`**, falling back to `--sta-motion-easing`. No new semantic tokens. The global duration is 0s under `prefers-reduced-motion: reduce`, and the component also sets 0s there itself                                                                          | One token (duration only)                                                                                                                             |
+| M4  | Browsers         | **Progressive.** Height to and from `auto` needs `interpolate-size` (Chromium only, Stage 1 platform notes). Elsewhere the content only fades, if a discrete `content-visibility` transition works there; if not, it opens at once. Stage 7 measures each engine and records what it finds                                                                                                      | Animate height with JavaScript (measure, then set pixels): ruled out, because no component waits for `transitionend` (tokens.css)                     |
+| M5  | Events and focus | **Unchanged.** `sta-open` / `sta-close` still fire once the change has rendered, which is when the animation starts, not when it ends; the docs say so. Closing with focus inside still moves focus to the button first (`willUpdate`). While it closes, the content stays visible for the animation, but it is already `hidden="until-found"`: out of the accessibility tree and not focusable | Fire the after-events at `transitionend` (breaks the open contract's timing for every component)                                                      |
+| M6  | `region` content | **Opening animates (`@starting-style`); closing with `region` is instant.** On close the container is replaced (a `<section>` becomes an unnamed `<div>`, so that an empty region doesn't clutter the landmarks list), and a new element has nothing to animate from. Accordion items use `region` only when set                                                                                | Always render a `<div part="content">` with the `<section>` inside it. The `content` part would no longer be the section: a breaking change to a part |
+| M7  | Forced colors    | **No animation** (`transition: none`), as APG's Card example                                                                                                                                                                                                                                                                                                                                    | Keep it                                                                                                                                               |
 
 Also, if approved:
 
@@ -447,7 +447,7 @@ Also, if approved:
 
 - Styles (`disclosure.styles.ts`): the content's opacity, padding, height, and
   `content-visibility` transition over `--_motion` (the duration token, else
-  `--gs-motion-duration-medium`) with `transition-behavior: allow-discrete`. The height part
+  `--sta-motion-duration-medium`) with `transition-behavior: allow-discrete`. The height part
   sits in `@supports (interpolate-size: allow-keywords)`, with `overflow: clip` and an
   `overflow-clip-margin` of the focus ring's width plus offset, so slotted controls keep their
   rings. Reduced motion sets `--_motion: 0s`; forced colors sets `transition: none`.
@@ -461,7 +461,7 @@ Also, if approved:
 - Tests (8 new or changed, three engines): the token values and fallbacks, the fade in every
   engine, closing content drawn while already `hidden="until-found"`, the height partway where
   `interpolate-size` exists (skipped in Firefox and WebKit), a region opened by the user animating
-  and one open at load not, `gs-open` before the animation ends, forced colors with no
+  and one open at load not, `sta-open` before the animation ends, forced colors with no
   transition, and reduced motion.
 - Found: in WebKit, once earlier tests in the file have run, the component's reduced-motion rule
   computed 2s although `matchMedia` reported reduce; alone, the same test computes 0s (cause
@@ -486,10 +486,10 @@ which cannot run screen readers. Every "Actual" and "Result" cell is for the hum
    closes it from script, so scenario S10 can check where focus goes):
 
    ```html
-   <gs-disclosure id="focus-test" open>
+   <sta-disclosure id="focus-test" open>
      <span slot="summary">Session options</span>
      <p><a href="#extend" id="extend">Extend session</a></p>
-   </gs-disclosure>
+   </sta-disclosure>
    <script>
      document.querySelector('#focus-test').addEventListener('keydown', (event) => {
        if (event.key === 'Escape') event.currentTarget.hide();

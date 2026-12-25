@@ -2,7 +2,7 @@
 
 **Status:** Approved 2026-12-14, for the approved amendment in `field-parity.spec.md` (decisions A–L).
 The six controls are built; this covers only what the amendment adds: a hint, an error, the
-user-invalid edge, and read-only. Mockup in Figma: Gesso, page "Field parity – spec mockup".
+user-invalid edge, and read-only. Mockup in Figma: Staple, page "Field parity – spec mockup".
 **Inputs:** `field-parity.spec.md` (Stage 2, approved 2026-12-14); `src/tokens/tokens.css` (values
 resolved in Chromium on 2026-12-14, light and dark); the controls' current styles, measured in
 Chromium the same day.
@@ -31,18 +31,18 @@ Chromium the same day.
 
 ### 2.1 Color (semantic tokens, light / dark)
 
-| Role                       | Token                       | Light                 | Dark                  | Used for                                            |
-| -------------------------- | --------------------------- | --------------------- | --------------------- | --------------------------------------------------- |
-| Page surface               | `--gs-color-surface`        | `#fffdf8`             | `#171524`             | Control fill, page                                  |
-| Raised surface             | `--gs-color-surface-raised` | `#f6f3f0`             | `#201d31`             | Read-only fill                                      |
-| Text                       | `--gs-color-text`           | `#262338`             | `#edeae8`             | Label, value                                        |
-| Subtle text                | `--gs-color-text-subtle`    | `#5b5867`             | `#aba9ae`             | Hint; read-only checked fill (open item 1)          |
-| Border                     | `--gs-color-border`         | `#8b8891`             | `#7a7782`             | Control edge                                        |
-| Danger icon                | `--gs-color-danger-icon`    | `#c93a31`             | `#ee6b62`             | Error text and icon                                 |
-| Danger border              | `--gs-color-danger-border`  | `#c93a31`             | `#ee6b62`             | User-invalid edge                                   |
-| Action                     | `--gs-color-action-bg`      | `#b0266f`             | `#f280b1`             | Checked fill (unchanged), focus ring                |
-| Action foreground          | `--gs-color-action-fg`      | `#ffffff`             | `#171524`             | Check mark, thumb on action                         |
-| Selected background / text | `--gs-color-selected-bg/fg` | `#f7e8ea` / `#821c52` | `#4c1e33` / `#f9c8da` | Listbox selection (unchanged, kept while read-only) |
+| Role                       | Token                        | Light                 | Dark                  | Used for                                            |
+| -------------------------- | ---------------------------- | --------------------- | --------------------- | --------------------------------------------------- |
+| Page surface               | `--sta-color-surface`        | `#fffdf8`             | `#171524`             | Control fill, page                                  |
+| Raised surface             | `--sta-color-surface-raised` | `#f6f3f0`             | `#201d31`             | Read-only fill                                      |
+| Text                       | `--sta-color-text`           | `#262338`             | `#edeae8`             | Label, value                                        |
+| Subtle text                | `--sta-color-text-subtle`    | `#5b5867`             | `#aba9ae`             | Hint; read-only checked fill (open item 1)          |
+| Border                     | `--sta-color-border`         | `#8b8891`             | `#7a7782`             | Control edge                                        |
+| Danger icon                | `--sta-color-danger-icon`    | `#c93a31`             | `#ee6b62`             | Error text and icon                                 |
+| Danger border              | `--sta-color-danger-border`  | `#c93a31`             | `#ee6b62`             | User-invalid edge                                   |
+| Action                     | `--sta-color-action-bg`      | `#b0266f`             | `#f280b1`             | Checked fill (unchanged), focus ring                |
+| Action foreground          | `--sta-color-action-fg`      | `#ffffff`             | `#171524`             | Check mark, thumb on action                         |
+| Selected background / text | `--sta-color-selected-bg/fg` | `#f7e8ea` / `#821c52` | `#4c1e33` / `#f9c8da` | Listbox selection (unchanged, kept while read-only) |
 
 ### 2.2 Typography
 
@@ -53,24 +53,24 @@ Chromium the same day.
 | Error | Inherited, as Input's error       | Regular | danger-icon |
 
 The hint and error never go below the page's size here (open item 3 asks whether they should
-take `--gs-type-body-sm-*` instead, for every field at once).
+take `--sta-type-body-sm-*` instead, for every field at once).
 
 ### 2.3 Spacing
 
-| Where                                                          | Value                               | Token                                        |
-| -------------------------------------------------------------- | ----------------------------------- | -------------------------------------------- |
-| Between label, control, hint, error (Select, Listbox, sliders) | 8px                                 | each control's existing gap (`--gs-space-2`) |
-| Checkbox and Switch: label → hint → error                      | 0 (lines stack in the label column) | none (Radio Group's `radio-hint` rule)       |
-| Control → label column (Checkbox, Switch)                      | 8px                                 | existing (`--gs-space-2`)                    |
-| Error icon → message                                           | 4px                                 | `--gs-space-1`                               |
+| Where                                                          | Value                               | Token                                         |
+| -------------------------------------------------------------- | ----------------------------------- | --------------------------------------------- |
+| Between label, control, hint, error (Select, Listbox, sliders) | 8px                                 | each control's existing gap (`--sta-space-2`) |
+| Checkbox and Switch: label → hint → error                      | 0 (lines stack in the label column) | none (Radio Group's `radio-hint` rule)        |
+| Control → label column (Checkbox, Switch)                      | 8px                                 | existing (`--sta-space-2`)                    |
+| Error icon → message                                           | 4px                                 | `--sta-space-1`                               |
 
 ### 2.4 Radius, borders, shadows, elevation
 
-| Item              | Value                           | Token                              |
-| ----------------- | ------------------------------- | ---------------------------------- |
-| User-invalid edge | 1px, danger-border, same radius | `--gs-<name>-border-color-invalid` |
-| Read-only fill    | surface-raised, edge unchanged  | `--gs-<name>-bg-readonly`          |
-| Shadows           | none added                      | —                                  |
+| Item              | Value                           | Token                               |
+| ----------------- | ------------------------------- | ----------------------------------- |
+| User-invalid edge | 1px, danger-border, same radius | `--sta-<name>-border-color-invalid` |
+| Read-only fill    | surface-raised, edge unchanged  | `--sta-<name>-bg-readonly`          |
+| Shadows           | none added                      | —                                   |
 
 ### 2.5 Iconography
 
@@ -104,7 +104,7 @@ message in reading order (at inline-start).
 
 ### 4.2 Variants
 
-No new variants. Light and dark are drawn; values follow `data-gs-theme`.
+No new variants. Light and dark are drawn; values follow `data-sta-theme`.
 
 ## 5. Wireframe
 
@@ -143,7 +143,7 @@ State is never shown by color alone: user-invalid adds the icon and message; rea
 
 ### 6.2 Focus indicator
 
-Unchanged: `--gs-focus-ring-width` (2px) in `--gs-focus-ring-color`, offset 2px. A read-only
+Unchanged: `--sta-focus-ring-width` (2px) in `--sta-focus-ring-color`, offset 2px. A read-only
 control keeps it, since it stays a Tab stop.
 
 ### 6.3 Targets
@@ -163,13 +163,13 @@ read-only one does nothing on click.
 
 ## 7. Theming hooks
 
-| Token                              | Fallback                    | On                                                                    |
-| ---------------------------------- | --------------------------- | --------------------------------------------------------------------- |
-| `--gs-<name>-hint-fg`              | `--gs-color-text-subtle`    | Select, Listbox, Checkbox, Switch                                     |
-| `--gs-<name>-error-fg`             | `--gs-color-danger-icon`    | Select, Listbox, Checkbox, Switch, Slider, Multi-Thumb Slider         |
-| `--gs-<name>-border-color-invalid` | `--gs-color-danger-border`  | Select, Listbox, Checkbox, Switch                                     |
-| `--gs-<name>-bg-readonly`          | `--gs-color-surface-raised` | Checkbox, Switch, Radio Group, Select, Listbox                        |
-| `--gs-<name>-bg-checked-readonly`  | `--gs-color-text-subtle`    | Checkbox, Switch, Radio Group. New, approved 2026-12-14 (open item 1) |
+| Token                               | Fallback                     | On                                                                    |
+| ----------------------------------- | ---------------------------- | --------------------------------------------------------------------- |
+| `--sta-<name>-hint-fg`              | `--sta-color-text-subtle`    | Select, Listbox, Checkbox, Switch                                     |
+| `--sta-<name>-error-fg`             | `--sta-color-danger-icon`    | Select, Listbox, Checkbox, Switch, Slider, Multi-Thumb Slider         |
+| `--sta-<name>-border-color-invalid` | `--sta-color-danger-border`  | Select, Listbox, Checkbox, Switch                                     |
+| `--sta-<name>-bg-readonly`          | `--sta-color-surface-raised` | Checkbox, Switch, Radio Group, Select, Listbox                        |
+| `--sta-<name>-bg-checked-readonly`  | `--sta-color-text-subtle`    | Checkbox, Switch, Radio Group. New, approved 2026-12-14 (open item 1) |
 
 Parts: `hint`, `error`, `error-icon` (new, decision K). States: `:state(user-invalid)`,
 `:host([readonly])`.
@@ -179,14 +179,14 @@ Parts: `hint`, `error`, `error-icon` (new, decision K). States: `:state(user-inv
 All four approved as recommended, 2026-12-14. The build applies 1 (new token), 2 (no chevron while read-only), 3 (page size), and 4 (docs say a read-only control carries a hint saying why).
 
 1. **Read-only checked color.** A checked box, an on switch, and a checked radio use text-subtle
-   instead of the action color while read-only, through a new `--gs-<name>-bg-checked-readonly`
+   instead of the action color while read-only, through a new `--sta-<name>-bg-checked-readonly`
    token. Recommendation: adopt, so read-only reads as fixed without looking disabled.
    Alternative: keep the action color and show read-only only through the raised fill of the
    unchecked state (a checked read-only control would then look editable).
 2. **Select's chevron while read-only.** Not drawn, since the list never opens (decision H).
    Recommendation: hide it. Alternative: keep it (it promises a list that won't open).
 3. **Hint and error type size.** Recommendation: the page's size, matching Input today; a move
-   to `--gs-type-body-sm-*` would be one change for every field, a separate decision.
+   to `--sta-type-body-sm-*` would be one change for every field, a separate decision.
    Alternative: body-sm (14 / 21) for the six controls now (they would then differ from Input).
 4. **Read-only in forced colors.** The fill can't show there. Recommendation: accept, and say in
    the docs that a read-only control should carry a hint saying why. Alternative: a dashed edge

@@ -44,10 +44,10 @@ for (const fw of ['react', 'preact', 'solid']) {
   // svelte-check has no expect-error marker: Good.svelte must be clean, Bad.svelte must have
   // exactly these errors (line:column and the start of the message).
   const expected = [
-    "5:10 Type '\"several\"' is not assignable to type 'GsTreeSelection",
-    "6:12 Type 'string' is not assignable to type 'number'",
-    "7:39 Property 'nope' does not exist on type 'GsOpenEventDetail'",
-    "8:31 Type 'boolean' is not assignable to type 'number'",
+    "5:11 Type '\"several\"' is not assignable to type 'StaTreeSelection",
+    "6:13 Type 'string' is not assignable to type 'number'",
+    "7:41 Property 'nope' does not exist on type 'StaOpenEventDetail'",
+    "8:33 Type 'boolean' is not assignable to type 'number'",
   ];
   const { out } = run(bin('svelte-check'), [
     '--workspace',
@@ -148,7 +148,7 @@ for (const d of decls) {
     const field = fields.find((f) => f.name === a.fieldName);
     if (!a.deprecated && !field?.deprecated) continue;
     deprecations++;
-    if (!jsdocBefore('GsElementAllAttributes', d.tagName, a.name).includes('@deprecated'))
+    if (!jsdocBefore('StaElementAllAttributes', d.tagName, a.name).includes('@deprecated'))
       notMarked.push(`${d.tagName} attribute ${a.name} (typings)`);
     if (!el.attributes.find((x) => x.name === a.name)?.deprecated)
       notMarked.push(`${d.tagName} attribute ${a.name} (web-types)`);
@@ -162,7 +162,7 @@ for (const d of decls) {
   for (const e of d.events ?? []) {
     if (!e.deprecated) continue;
     deprecations++;
-    if (!jsdocBefore('GsElementEvents', d.tagName, e.name).includes('@deprecated'))
+    if (!jsdocBefore('StaElementEvents', d.tagName, e.name).includes('@deprecated'))
       notMarked.push(`${d.tagName} event ${e.name} (typings)`);
     if (!el.events.find((x) => x.name === e.name)?.deprecated)
       notMarked.push(`${d.tagName} event ${e.name} (web-types)`);

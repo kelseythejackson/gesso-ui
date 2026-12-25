@@ -1,6 +1,6 @@
 /**
  * Locale-aware formatting in an element's language: numbers, sizes, dates, relative times,
- * durations, and lists. Also exported from `gesso-ui`.
+ * durations, and lists. Also exported from `staple-ui`.
  */
 export {
   formatNumber,
@@ -11,8 +11,8 @@ export {
   formatList,
 } from './internal/format.js';
 export type {
-  GsLanguage,
-  GsBytesFormatOptions,
-  GsDuration,
-  GsDurationFormatOptions,
+  StaLanguage,
+  StaBytesFormatOptions,
+  StaDuration,
+  StaDurationFormatOptions,
 } from './internal/format.js';

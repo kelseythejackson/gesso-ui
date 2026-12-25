@@ -1,8 +1,8 @@
 import { html } from 'lit';
 import { expect, fixture, waitUntil } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { GsDialog } from './dialog.js';
-// Registered for the tests that put a Gesso button or select inside a dialog.
+import { StaDialog } from './dialog.js';
+// Registered for the tests that put a Staple button or select inside a dialog.
 import '../button/button.js';
 import '../select/select.js';
 
@@ -10,8 +10,8 @@ import '../select/select.js';
 // dark color scheme as white on #c0c0c0 (1.81:1), which fails axe in the dark-theme tests;
 // macOS WebKit, Chromium, and Firefox don't (CLAUDE.md section 5, "All (testing, Linux)").
 const FILLER_BUTTONS = `button {
-  color: var(--gs-color-text, CanvasText);
-  background: var(--gs-color-surface, Canvas);
+  color: var(--sta-color-text, CanvasText);
+  background: var(--sta-color-surface, Canvas);
   border: 1px solid currentColor;
 }`;
 
@@ -26,20 +26,20 @@ function fillerButtonStyle(): HTMLStyleElement {
 // on (CLAUDE.md section 5, "All (testing)": a color that eases reads as the old value).
 const noMotion = document.createElement('style');
 noMotion.textContent =
-  ':root { --gs-motion-duration-short: 0s !important; --gs-motion-duration-medium: 0s !important; }';
+  ':root { --sta-motion-duration-short: 0s !important; --sta-motion-duration-medium: 0s !important; }';
 document.head.append(noMotion);
 
-describe('gs-dialog (scaffold)', () => {
+describe('sta-dialog (scaffold)', () => {
   it('registers, renders, and has the approved defaults', async () => {
-    const el = await fixture<GsDialog>(html`
-      <gs-dialog>
+    const el = await fixture<StaDialog>(html`
+      <sta-dialog>
         <h2 slot="heading">Delete file?</h2>
         <p>This can't be undone.</p>
-      </gs-dialog>
+      </sta-dialog>
     `);
 
-    await expect(customElements.get('gs-dialog') === GsDialog).to.equal(true);
-    expect(el).to.be.instanceOf(GsDialog);
+    await expect(customElements.get('sta-dialog') === StaDialog).to.equal(true);
+    expect(el).to.be.instanceOf(StaDialog);
     await expect(el.shadowRoot !== null).to.equal(true);
 
     await expect(el.open).to.equal(false);
@@ -60,8 +60,8 @@ describe('gs-dialog (scaffold)', () => {
   });
 
   it('reads and reflects its attributes', async () => {
-    const el = await fixture<GsDialog>(html`
-      <gs-dialog label="Settings" close-label="Fermer" no-close-button light-dismiss></gs-dialog>
+    const el = await fixture<StaDialog>(html`
+      <sta-dialog label="Settings" close-label="Fermer" no-close-button light-dismiss></sta-dialog>
     `);
     await expect(el.label).to.equal('Settings');
     await expect(el.closeLabel).to.equal('Fermer');
@@ -76,20 +76,20 @@ describe('gs-dialog (scaffold)', () => {
   });
 });
 
-const part = (el: GsDialog, name: string) =>
+const part = (el: StaDialog, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part~="${name}"]`);
-const nativeDialog = (el: GsDialog) => part(el, 'dialog') as HTMLDialogElement;
+const nativeDialog = (el: StaDialog) => part(el, 'dialog') as HTMLDialogElement;
 
 /** Lets queued native events (close) run and any render finish. */
-async function settle(el: GsDialog): Promise<void> {
+async function settle(el: StaDialog): Promise<void> {
   await new Promise((r) => setTimeout(r, 20));
   await el.updateComplete;
 }
 
 /** Records close events as "type:returnValue:cancelable". */
-function recordCloses(el: GsDialog): string[] {
+function recordCloses(el: StaDialog): string[] {
   const log: string[] = [];
-  for (const type of ['gs-before-close', 'gs-close'] as const) {
+  for (const type of ['sta-before-close', 'sta-close'] as const) {
     el.addEventListener(type, (e) => {
       const detail = (e as CustomEvent<{ open: boolean; returnValue: string }>).detail;
       log.push(`${type}:${detail.returnValue}:${String(e.cancelable)}`);
@@ -103,12 +103,12 @@ async function openDialog(attrs = '', body = "<p>This can't be undone.</p>") {
   wrapper.innerHTML = `
     <button id="opener">Open</button>
     <button id="outside">Outside</button>
-    <gs-dialog ${attrs}>
+    <sta-dialog ${attrs}>
       <h2 slot="heading">Delete file?</h2>
       ${body}
       <div slot="footer"><button id="cancel">Cancel</button></div>
-    </gs-dialog>`;
-  const el = wrapper.querySelector('gs-dialog')!;
+    </sta-dialog>`;
+  const el = wrapper.querySelector('sta-dialog')!;
   await el.updateComplete;
   wrapper.querySelector<HTMLButtonElement>('#opener')!.focus();
   el.show();
@@ -116,7 +116,7 @@ async function openDialog(attrs = '', body = "<p>This can't be undone.</p>") {
   return { wrapper, el };
 }
 
-describe('gs-dialog semantics', () => {
+describe('sta-dialog semantics', () => {
   it('renders a native dialog with header, heading, close button, body, and footer', async () => {
     const { el } = await openDialog();
     const dialog = nativeDialog(el);
@@ -134,9 +134,9 @@ describe('gs-dialog semantics', () => {
 
   it('opens modally from open or show(), and closes from hide(), with no events', async () => {
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div><gs-dialog label="Settings"></gs-dialog></div>`,
+      html`<div><sta-dialog label="Settings"></sta-dialog></div>`,
     );
-    const el = wrapper.querySelector('gs-dialog')!;
+    const el = wrapper.querySelector('sta-dialog')!;
     await el.updateComplete;
     const log = recordCloses(el);
     el.open = true;
@@ -152,9 +152,9 @@ describe('gs-dialog semantics', () => {
     // The native close event is queued; reopened in the same task, the event for the hide()
     // arrived with the dialog open again and closed it (found 2026-12-14 in Command Palette).
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div><gs-dialog label="Settings"></gs-dialog></div>`,
+      html`<div><sta-dialog label="Settings"></sta-dialog></div>`,
     );
-    const el = wrapper.querySelector('gs-dialog')!;
+    const el = wrapper.querySelector('sta-dialog')!;
     el.show();
     await settle(el);
     const log = recordCloses(el);
@@ -174,7 +174,7 @@ describe('gs-dialog semantics', () => {
   });
 
   it('opens modally when open is set in markup', async () => {
-    const el = await fixture<GsDialog>(html`<gs-dialog open label="Hello"></gs-dialog>`);
+    const el = await fixture<StaDialog>(html`<sta-dialog open label="Hello"></sta-dialog>`);
     await settle(el);
     await expect(nativeDialog(el).matches(':modal')).to.equal(true);
     el.hide();
@@ -206,7 +206,7 @@ describe('gs-dialog semantics', () => {
   });
 
   it('hides an empty footer', async () => {
-    const el = await fixture<GsDialog>(html`<gs-dialog label="x"><p>Body</p></gs-dialog>`);
+    const el = await fixture<StaDialog>(html`<sta-dialog label="x"><p>Body</p></sta-dialog>`);
     await el.updateComplete;
     await expect(part(el, 'footer')!.hidden).to.equal(true);
   });
@@ -238,7 +238,7 @@ describe('gs-dialog semantics', () => {
     const original = console.warn;
     console.warn = (...args: unknown[]) => warnings.push(args);
     try {
-      await fixture(html`<div><gs-dialog></gs-dialog><gs-dialog></gs-dialog></div>`);
+      await fixture(html`<div><sta-dialog></sta-dialog><sta-dialog></sta-dialog></div>`);
       await new Promise((r) => setTimeout(r, 50));
       await expect(warnings.filter((w) => String(w[0]).includes('no name')).length).to.equal(1);
     } finally {
@@ -247,21 +247,21 @@ describe('gs-dialog semantics', () => {
   });
 });
 
-describe('gs-dialog closing', () => {
-  it('the close button closes, with gs-before-close then gs-close', async () => {
+describe('sta-dialog closing', () => {
+  it('the close button closes, with sta-before-close then sta-close', async () => {
     const { el } = await openDialog();
     const log = recordCloses(el);
     part(el, 'close-button')!.click();
     await expect(el.open).to.equal(false);
     await expect(nativeDialog(el).open).to.equal(false);
-    await expect(log.join()).to.equal('gs-before-close::true,gs-close::false');
+    await expect(log.join()).to.equal('sta-before-close::true,sta-close::false');
     await settle(el);
     await expect(log.length).to.equal(2); // the native close event adds nothing
   });
 
-  it('canceling gs-before-close keeps it open', async () => {
+  it('canceling sta-before-close keeps it open', async () => {
     const { el } = await openDialog();
-    el.addEventListener('gs-before-close', (e) => e.preventDefault());
+    el.addEventListener('sta-before-close', (e) => e.preventDefault());
     part(el, 'close-button')!.click();
     el.requestClose('x');
     await settle(el);
@@ -275,21 +275,21 @@ describe('gs-dialog closing', () => {
     const log = recordCloses(el);
     el.requestClose('later');
     await expect(el.returnValue).to.equal('later');
-    await expect(log.join()).to.equal('gs-before-close:later:true,gs-close:later:false');
+    await expect(log.join()).to.equal('sta-before-close:later:true,sta-close:later:false');
   });
 
   // Open contract rule 4's misfit (dialog.spec.md): the browser lets Escape's cancel be
   // canceled only after a real user interaction since the dialog opened; the Escape key itself
-  // doesn't count. Without one, Escape always closes and gs-before-close says so.
+  // doesn't count. Without one, Escape always closes and sta-before-close says so.
   it('Escape closes as a user action; without prior interaction it cannot be canceled', async () => {
     const { wrapper, el } = await openDialog();
     wrapper.querySelector<HTMLButtonElement>('#cancel')!.focus();
     const log = recordCloses(el);
-    el.addEventListener('gs-before-close', (e) => e.preventDefault());
+    el.addEventListener('sta-before-close', (e) => e.preventDefault());
     await sendKeys({ press: 'Escape' });
     await settle(el);
     await expect(el.open || nativeDialog(el).open).to.equal(false);
-    await expect(log.join()).to.equal('gs-before-close::false,gs-close::false');
+    await expect(log.join()).to.equal('sta-before-close::false,sta-close::false');
   });
 
   it('after a click inside, canceling Escape keeps it open', async () => {
@@ -298,12 +298,12 @@ describe('gs-dialog closing', () => {
     await sendMouse({ type: 'click', position: [Math.round(body.x + 4), Math.round(body.y + 4)] });
     const log = recordCloses(el);
     const stop = (e: Event) => e.preventDefault();
-    el.addEventListener('gs-before-close', stop);
+    el.addEventListener('sta-before-close', stop);
     await sendKeys({ press: 'Escape' });
     await settle(el);
     await expect(el.open && nativeDialog(el).open).to.equal(true);
-    await expect(log.join()).to.equal('gs-before-close::true');
-    el.removeEventListener('gs-before-close', stop);
+    await expect(log.join()).to.equal('sta-before-close::true');
+    el.removeEventListener('sta-before-close', stop);
     await sendKeys({ press: 'Escape' });
     await settle(el);
     await expect(el.open).to.equal(false);
@@ -339,7 +339,7 @@ describe('gs-dialog closing', () => {
     await settle(el);
     await expect(el.open).to.equal(false);
     await expect(el.returnValue).to.equal('discard');
-    await expect(log.join()).to.equal('gs-before-close:discard:true,gs-close:discard:false');
+    await expect(log.join()).to.equal('sta-before-close:discard:true,sta-close:discard:false');
   });
 
   it('formmethod="dialog" on a submitter closes it; other forms submit normally', async () => {
@@ -392,8 +392,8 @@ function focused(): string {
 async function dialogWith(content: string, attrs = '') {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = `<button id="opener">Open</button><button id="outside">Outside</button>
-    <gs-dialog ${attrs}><h2 slot="heading">Title</h2>${content}</gs-dialog>`;
-  const el = wrapper.querySelector('gs-dialog')!;
+    <sta-dialog ${attrs}><h2 slot="heading">Title</h2>${content}</sta-dialog>`;
+  const el = wrapper.querySelector('sta-dialog')!;
   await el.updateComplete;
   wrapper.querySelector<HTMLButtonElement>('#opener')!.focus();
   el.show();
@@ -401,7 +401,7 @@ async function dialogWith(content: string, attrs = '') {
   return { wrapper, el };
 }
 
-describe('gs-dialog initial focus (decision F)', () => {
+describe('sta-dialog initial focus (decision F)', () => {
   const cases: [string, string, string, string][] = [
     ['an autofocus element wins', '<p><input id="a" /><input id="b" autofocus /></p>', '', 'b'],
     [
@@ -417,8 +417,8 @@ describe('gs-dialog initial focus (decision F)', () => {
       'i',
     ],
     [
-      'a Gesso button counts (it delegates focus)',
-      '<gs-button id="mb">Act</gs-button>',
+      'a Staple button counts (it delegates focus)',
+      '<sta-button id="mb">Act</sta-button>',
       '',
       'base',
     ],
@@ -447,7 +447,7 @@ describe('gs-dialog initial focus (decision F)', () => {
   }
 });
 
-describe('gs-dialog keyboard and focus rules', () => {
+describe('sta-dialog keyboard and focus rules', () => {
   // Native modal dialogs don't wrap Tab inside the dialog: past the last control, focus visits
   // the browser's own UI (measured in all three engines, Stage 5), then comes back. What
   // matters is that it never reaches the inert page behind.
@@ -477,11 +477,11 @@ describe('gs-dialog keyboard and focus rules', () => {
     await expect(focused()).to.equal('opener');
   });
 
-  it('returns focus to a Gesso button invoker, inside its shadow root', async () => {
+  it('returns focus to a Staple button invoker, inside its shadow root', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-button id="mb">Open</gs-button>
-      <gs-dialog label="x"><p><input /></p></gs-dialog>`;
-    const el = wrapper.querySelector('gs-dialog')!;
+    wrapper.innerHTML = `<sta-button id="mb">Open</sta-button>
+      <sta-dialog label="x"><p><input /></p></sta-dialog>`;
+    const el = wrapper.querySelector('sta-dialog')!;
     const invoker = wrapper.querySelector<HTMLElement>('#mb')!;
     await el.updateComplete;
     invoker.focus();
@@ -490,7 +490,7 @@ describe('gs-dialog keyboard and focus rules', () => {
     el.requestClose();
     await settle(el);
     await expect(document.activeElement === invoker).to.equal(true);
-    await expect(focused()).to.equal('base'); // gs-button's inner <button part="base">
+    await expect(focused()).to.equal('base'); // sta-button's inner <button part="base">
   });
 
   it('with the invoker removed, focus goes to the body (documented)', async () => {
@@ -504,10 +504,10 @@ describe('gs-dialog keyboard and focus rules', () => {
   it('stacked dialogs: Escape closes the top one, and focus returns inside the one below', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<button id="opener">Open</button>
-      <gs-dialog id="a" label="A"><p><button id="open-b">Open B</button></p></gs-dialog>
-      <gs-dialog id="b" label="B"><p><input id="in-b" /></p></gs-dialog>`;
-    const a = wrapper.querySelector<GsDialog>('#a')!;
-    const b = wrapper.querySelector<GsDialog>('#b')!;
+      <sta-dialog id="a" label="A"><p><button id="open-b">Open B</button></p></sta-dialog>
+      <sta-dialog id="b" label="B"><p><input id="in-b" /></p></sta-dialog>`;
+    const a = wrapper.querySelector<StaDialog>('#a')!;
+    const b = wrapper.querySelector<StaDialog>('#b')!;
     await Promise.all([a.updateComplete, b.updateComplete]);
     wrapper.querySelector<HTMLButtonElement>('#opener')!.focus();
     a.show();
@@ -527,10 +527,10 @@ describe('gs-dialog keyboard and focus rules', () => {
 
   it('a Select inside consumes the first Escape; the second closes the dialog', async () => {
     const { el } = await dialogWith(`
-      <gs-select id="sel" label="Size">
-        <gs-option value="s">Small</gs-option>
-        <gs-option value="m">Medium</gs-option>
-      </gs-select>`);
+      <sta-select id="sel" label="Size">
+        <sta-option value="s">Small</sta-option>
+        <sta-option value="m">Medium</sta-option>
+      </sta-select>`);
     const select = el.querySelector<HTMLElement & { open: boolean; show(): void }>('#sel')!;
     await (select as unknown as { updateComplete: Promise<boolean> }).updateComplete;
     await expect(focused()).to.not.equal('body');
@@ -547,7 +547,7 @@ describe('gs-dialog keyboard and focus rules', () => {
   });
 });
 
-describe('gs-dialog axe', () => {
+describe('sta-dialog axe', () => {
   it('passes open, with a heading, with label, and without a close button', async () => {
     const variants = ['', 'label="Settings"', 'no-close-button light-dismiss'];
     for (const attrs of variants) {
@@ -559,7 +559,7 @@ describe('gs-dialog axe', () => {
   });
 });
 
-describe('gs-dialog styling', () => {
+describe('sta-dialog styling', () => {
   before(async () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -570,14 +570,14 @@ describe('gs-dialog styling', () => {
     const still = document.createElement('style');
     still.id = 'dlg-still';
     still.textContent =
-      ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+      ':root { --sta-motion-duration-short: 0s; --sta-motion-duration-medium: 0s; }';
     document.head.append(still);
   });
 
   after(() => document.getElementById('dlg-still')?.remove());
 
   afterEach(async () => {
-    for (const d of document.querySelectorAll('gs-dialog')) d.hide();
+    for (const d of document.querySelectorAll('sta-dialog')) d.hide();
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
       () => undefined,
     );
@@ -613,21 +613,21 @@ describe('gs-dialog styling', () => {
     return computed;
   }
 
-  const style = (el: GsDialog, name: string) => getComputedStyle(part(el, name)!);
+  const style = (el: StaDialog, name: string) => getComputedStyle(part(el, name)!);
 
   it('draws the box on the surface with the text color; component tokens win', async () => {
     const { el } = await openDialog();
     await expect(style(el, 'dialog').backgroundColor).to.equal(
-      resolve('color', 'var(--gs-color-surface)'),
+      resolve('color', 'var(--sta-color-surface)'),
     );
-    await expect(style(el, 'dialog').color).to.equal(resolve('color', 'var(--gs-color-text)'));
-    el.style.setProperty('--gs-dialog-bg', 'rgb(1, 2, 3)');
+    await expect(style(el, 'dialog').color).to.equal(resolve('color', 'var(--sta-color-text)'));
+    el.style.setProperty('--sta-dialog-bg', 'rgb(1, 2, 3)');
     await expect(style(el, 'dialog').backgroundColor).to.equal('rgb(1, 2, 3)');
   });
 
   for (const theme of ['light', 'dark']) {
     it(`text meets 4.5:1 on the dialog in the ${theme} theme`, async () => {
-      const { el } = await openDialog(`data-gs-theme="${theme}"`);
+      const { el } = await openDialog(`data-sta-theme="${theme}"`);
       const s = style(el, 'dialog');
       await expect(contrast(s.color, s.backgroundColor) >= 4.5).to.equal(true);
     });
@@ -635,9 +635,9 @@ describe('gs-dialog styling', () => {
 
   it('is the dialog size by default, and never wider than the viewport minus a margin', async () => {
     const { el } = await openDialog();
-    await expect(style(el, 'dialog').width).to.equal(resolve('width', 'var(--gs-size-dialog)'));
-    el.style.setProperty('--gs-dialog-inline-size', '5000px');
-    const margin = parseFloat(resolve('paddingTop', 'var(--gs-space-4)'));
+    await expect(style(el, 'dialog').width).to.equal(resolve('width', 'var(--sta-size-dialog)'));
+    el.style.setProperty('--sta-dialog-inline-size', '5000px');
+    const margin = parseFloat(resolve('paddingTop', 'var(--sta-space-4)'));
     const width = part(el, 'dialog')!.getBoundingClientRect().width;
     await expect(
       Math.abs(width - (document.documentElement.clientWidth - 2 * margin)) < 2,
@@ -660,7 +660,7 @@ describe('gs-dialog styling', () => {
     const { el } = await openDialog();
     const backdrop = () => getComputedStyle(part(el, 'dialog')!, '::backdrop').backgroundColor;
     await expect(backdrop() !== 'rgba(0, 0, 0, 0)').to.equal(true);
-    el.style.setProperty('--gs-dialog-backdrop', 'rgb(9, 8, 7)');
+    el.style.setProperty('--sta-dialog-backdrop', 'rgb(9, 8, 7)');
     await expect(backdrop()).to.equal('rgb(9, 8, 7)');
   });
 
@@ -689,13 +689,13 @@ describe('gs-dialog styling', () => {
 
   it('drops an empty header, and the body takes the full padding there', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-dialog label="x" no-close-button><p>Body</p></gs-dialog>`;
-    const el = wrapper.querySelector('gs-dialog')!;
+    wrapper.innerHTML = `<sta-dialog label="x" no-close-button><p>Body</p></sta-dialog>`;
+    const el = wrapper.querySelector('sta-dialog')!;
     await el.updateComplete;
     el.show();
     await settle(el);
     await expect(part(el, 'header')!.hidden).to.equal(true);
-    const full = resolve('paddingTop', 'var(--gs-space-6)');
+    const full = resolve('paddingTop', 'var(--sta-space-6)');
     await expect(style(el, 'body').paddingTop).to.equal(full);
     await expect(style(el, 'body').paddingBottom).to.equal(full);
   });
@@ -711,7 +711,7 @@ describe('gs-dialog styling', () => {
       const still = document.createElement('style');
       still.id = 'dlg-still';
       still.textContent =
-        ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+        ':root { --sta-motion-duration-short: 0s; --sta-motion-duration-medium: 0s; }';
       document.head.append(still);
     }
   });
@@ -731,12 +731,12 @@ describe('gs-dialog styling', () => {
   });
 });
 
-describe('gs-dialog properties, events, and edge cases', () => {
+describe('sta-dialog properties, events, and edge cases', () => {
   it('toggle() and toggle(force) open and close silently, returning the new state', async () => {
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div><gs-dialog label="T"></gs-dialog></div>`,
+      html`<div><sta-dialog label="T"></sta-dialog></div>`,
     );
-    const el = wrapper.querySelector('gs-dialog')!;
+    const el = wrapper.querySelector('sta-dialog')!;
     await el.updateComplete;
     const log = recordCloses(el);
     await expect(el.toggle()).to.equal(true);
@@ -750,7 +750,7 @@ describe('gs-dialog properties, events, and edge cases', () => {
   });
 
   it('requestClose() on a closed dialog does nothing', async () => {
-    const el = await fixture<GsDialog>(html`<gs-dialog label="T"></gs-dialog>`);
+    const el = await fixture<StaDialog>(html`<sta-dialog label="T"></sta-dialog>`);
     const log = recordCloses(el);
     el.requestClose('x');
     await settle(el);
@@ -760,12 +760,12 @@ describe('gs-dialog properties, events, and edge cases', () => {
 
   it('fires no open events, even when opened from a user click on the page', async () => {
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div><button id="b">Open</button><gs-dialog label="T"></gs-dialog></div>`,
+      html`<div><button id="b">Open</button><sta-dialog label="T"></sta-dialog></div>`,
     );
-    const el = wrapper.querySelector('gs-dialog')!;
+    const el = wrapper.querySelector('sta-dialog')!;
     await el.updateComplete;
     const opens: string[] = [];
-    for (const type of ['gs-before-open', 'gs-open'])
+    for (const type of ['sta-before-open', 'sta-open'])
       el.addEventListener(type, () => opens.push(type));
     const button = wrapper.querySelector('button')!;
     button.addEventListener('click', () => el.show());
@@ -780,14 +780,14 @@ describe('gs-dialog properties, events, and edge cases', () => {
   it('close events bubble and are composed; only the before-event is cancelable', async () => {
     const { wrapper, el } = await openDialog();
     const events: Event[] = [];
-    for (const type of ['gs-before-close', 'gs-close'])
+    for (const type of ['sta-before-close', 'sta-close'])
       wrapper.addEventListener(type, (e) => events.push(e));
     el.requestClose('ok');
     await expect(
       events
         .map((e) => `${e.type}:${String(e.bubbles && e.composed)}:${String(e.cancelable)}`)
         .join(),
-    ).to.equal('gs-before-close:true:true,gs-close:true:false');
+    ).to.equal('sta-before-close:true:true,sta-close:true:false');
   });
 
   it('light-dismiss set while open takes effect; a click inside never closes', async () => {
@@ -807,10 +807,10 @@ describe('gs-dialog properties, events, and edge cases', () => {
   it('a heading or footer added while open names the dialog and shows', async () => {
     const wrapper = await fixture<HTMLDivElement>(
       html`<div>
-        <gs-dialog><p>Body</p></gs-dialog>
+        <sta-dialog><p>Body</p></sta-dialog>
       </div>`,
     );
-    const el = wrapper.querySelector('gs-dialog')!;
+    const el = wrapper.querySelector('sta-dialog')!;
     await el.updateComplete;
     el.show();
     await settle(el);
@@ -839,8 +839,8 @@ describe('gs-dialog properties, events, and edge cases', () => {
     const host = await fixture<HTMLDivElement>(html`<div></div>`);
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `<button id="inner-opener">Open</button>
-      <gs-dialog label="Nested"><p><input id="field" /></p></gs-dialog>`;
-    const el = root.querySelector('gs-dialog')!;
+      <sta-dialog label="Nested"><p><input id="field" /></p></sta-dialog>`;
+    const el = root.querySelector('sta-dialog')!;
     await el.updateComplete;
     root.querySelector<HTMLButtonElement>('#inner-opener')!.focus();
     el.show();
@@ -853,7 +853,7 @@ describe('gs-dialog properties, events, and edge cases', () => {
   });
 });
 
-describe('gs-dialog scrolling body', () => {
+describe('sta-dialog scrolling body', () => {
   const tall = Array.from({ length: 40 }, (_, i) => `<p>Line ${i}.</p>`).join('');
 
   it('is a Tab stop only while its content overflows, and is not the initial focus', async () => {
@@ -896,10 +896,10 @@ describe('gs-dialog scrolling body', () => {
   });
 });
 
-describe('gs-dialog axe, more variants', () => {
+describe('sta-dialog axe, more variants', () => {
   it('passes in the dark theme, right to left, with a form, and with tall scrolling content', async () => {
     const tall = Array.from({ length: 40 }, (_, i) => `<p>Line ${i}.</p>`).join('');
-    const variants = ['data-gs-theme="dark"', 'dir="rtl" lang="ar"'];
+    const variants = ['data-sta-theme="dark"', 'dir="rtl" lang="ar"'];
     for (const attrs of variants) {
       const { wrapper, el } = await openDialog(attrs);
       wrapper.append(fillerButtonStyle());
@@ -921,7 +921,7 @@ describe('gs-dialog axe, more variants', () => {
   });
 });
 
-describe('gs-dialog motion (2026-12-14)', () => {
+describe('sta-dialog motion (2026-12-14)', () => {
   // What is transitioning on the element right now (after a style read starts it).
   const moving = (part: Element): string => {
     void getComputedStyle(part).opacity;
@@ -940,7 +940,9 @@ describe('gs-dialog motion (2026-12-14)', () => {
   it('fades and scales in as it opens, and out as it closes where the engine can', async () => {
     noMotion.disabled = true;
     try {
-      const el = await fixture<GsDialog>(html`<gs-dialog label="Settings"><p>Body</p></gs-dialog>`);
+      const el = await fixture<StaDialog>(
+        html`<sta-dialog label="Settings"><p>Body</p></sta-dialog>`,
+      );
       const part = el.shadowRoot!.querySelector('[part="dialog"]')!;
       const open = async () => {
         el.show();
@@ -976,7 +978,9 @@ describe('gs-dialog motion (2026-12-14)', () => {
     noMotion.disabled = true;
     try {
       await emulateMedia({ reducedMotion: 'reduce' });
-      const el = await fixture<GsDialog>(html`<gs-dialog label="Settings"><p>Body</p></gs-dialog>`);
+      const el = await fixture<StaDialog>(
+        html`<sta-dialog label="Settings"><p>Body</p></sta-dialog>`,
+      );
       const part = el.shadowRoot!.querySelector('[part="dialog"]')!;
       const open = async () => {
         el.show();

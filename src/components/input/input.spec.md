@@ -1,4 +1,4 @@
-# `gs-input` specification
+# `sta-input` specification
 
 **Status:** Stage 8 done 2026-11-29; Stage 9 plan and test page ready (`demos/input-example.html`), manual pass next
 **Approval:** Kelsey Jackson, 2026-11-29, in chat: "Approve as drafted" (decisions A–M, each
@@ -11,7 +11,7 @@ WebKit (a form-associated test element with a shadow `<input>`, `delegatesFocus`
 
 ## Scope
 
-One element, `<gs-input>`, for single-line text entry: `type` of `text` (default), `email`,
+One element, `<sta-input>`, for single-line text entry: `type` of `text` (default), `email`,
 `url`, `tel`, `password`, or `search`. Out of scope (decided in chat, 2026-11-29):
 
 - `number`: Spinbutton (backlog 22) owns numeric entry and its keys.
@@ -60,7 +60,7 @@ One element, `<gs-input>`, for single-line text entry: `type` of `text` (default
 
 ## The gap over native `<input>` (required by the CLAUDE.md section 1 exception)
 
-A plain `<input>` already has the semantics and keys. Gesso's Input earns its place only by
+A plain `<input>` already has the semantics and keys. Staple's Input earns its place only by
 what an author must otherwise wire up by hand, every time:
 
 1. **Label, hint, and error wired up.** One element takes a visible label, hint text, and an
@@ -171,9 +171,9 @@ has a single field that blocks implicit submission. It never fires while composi
 | new: **autofill and password managers** | Browsers and password managers find fields by walking the document; an `<input>` in a shadow root may not be offered autofill, may not trigger "save password", and may not be filled **verify** | Can't be tested in Playwright. Stage 9 checks Chrome, Safari, and Firefox autofill (name, email, address) and two password managers. If it fails for `password`, docs recommend a native `<input>` for sign-in forms, or the component is reconsidered (exception gate) | **Decides the exception** |
 | new: autocomplete and restore           | Back/forward cache and session restore refill native fields; a custom element needs `formStateRestoreCallback`                                                                                   | Implement restore through `form-control.ts`; tested with a reload in Stage 7 where the runner allows                                                                                                                                                                    | Planned                   |
 | new: iOS zoom                           | Safari on iOS zooms in when a field's font is under 16px **verify**                                                                                                                              | The field's font size token never goes below `1rem`; Stage 9 on iOS                                                                                                                                                                                                     | Planned                   |
-| new: engine chrome                      | Search clear (×), Edge's password reveal, and autofill colors differ by engine **verify**                                                                                                        | Decide in Stage 2 whether to hide engine buttons and offer Gesso's own (decisions E and F); autofill color left to the engine, with the field's border still visible                                                                                                    | Open                      |
+| new: engine chrome                      | Search clear (×), Edge's password reveal, and autofill colors differ by engine **verify**                                                                                                        | Decide in Stage 2 whether to hide engine buttons and offer Staple's own (decisions E and F); autofill color left to the engine, with the field's border still visible                                                                                                   | Open                      |
 | new: error announcements                | A message that appears under the field isn't announced on its own; `aria-describedby` is read on the next focus                                                                                  | On submit, focus the first invalid field (the browser does this for native fields) so its description, with the error, is read; no live region by default **verify** behavior per screen reader in Stage 9                                                              | Planned                   |
-| Description controller                  | `<gs-tooltip for>` on the input needs the `[ariaTarget]()` hook                                                                                                                                  | Add the hook returning the shadow `<input>` (Button, Checkbox, Select have it)                                                                                                                                                                                          | Planned                   |
+| Description controller                  | `<sta-tooltip for>` on the input needs the `[ariaTarget]()` hook                                                                                                                                 | Add the hook returning the shadow `<input>` (Button, Checkbox, Select have it)                                                                                                                                                                                          | Planned                   |
 
 ## Semantics placement decision
 
@@ -190,7 +190,7 @@ has a single field that blocks implicit submission. It never fires while composi
 - Description: the input's `ariaDescribedByElements` lists, in order, the shadow hint wrapper
   (around the `hint` slot) and the shadow error element, each only while it has content.
   Element reflection, not an `aria-describedby` string, because the description controller
-  (`<gs-tooltip for>`) appends to the same list (CLAUDE.md section 5, description controller
+  (`<sta-tooltip for>`) appends to the same list (CLAUDE.md section 5, description controller
   row); Input sets its own entries through the controller's read-append-remove rule.
 - Cross-tree relationships: none. Label, hint, error, and input share the shadow root; a tooltip
   reaches the input through the `[ariaTarget]()` hook (shadow → ancestor tree, allowed).
@@ -240,7 +240,7 @@ Not in this version: `size`, `list`, `multiple` (`email`), `min` / `max` / `step
 | `invalid` (native)                                                      | none           | Yes        | Fired on the host by the platform when validation fails                                                                                                              |
 | `select`, `focus`, `blur`, `keydown`, `beforeinput`, composition events | as native      | as native  | Pass through or retarget to the host; not re-emitted                                                                                                                 |
 
-No `gs-` events: nothing here lacks a native event. No event fires for programmatic
+No `sta-` events: nothing here lacks a native event. No event fires for programmatic
 changes.
 
 ### Slots
@@ -270,28 +270,28 @@ changes.
 
 ### Tokens
 
-| Component token                                      | Semantic fallback           | Used for                                                                    |
-| ---------------------------------------------------- | --------------------------- | --------------------------------------------------------------------------- |
-| `--gs-input-bg`                                      | `--gs-color-surface`        | Field background                                                            |
-| `--gs-input-fg`                                      | `--gs-color-text`           | Typed text, label                                                           |
-| `--gs-input-placeholder-fg`                          | `--gs-color-text-subtle`    | Placeholder (7.23:1 light, 8.22:1 dark on surface-raised; check on surface) |
-| `--gs-input-border-color`                            | `--gs-color-border`         | Field edge (3:1 non-text)                                                   |
-| `--gs-input-border-color-hover`                      | `--gs-color-action-bg`      | Edge on hover                                                               |
-| `--gs-input-border-color-invalid`                    | `--gs-color-danger-border`  | Edge while an error is shown (plus the message and icon)                    |
-| `--gs-input-border-width`                            | `--gs-border-width`         | Field edge                                                                  |
-| `--gs-input-radius`                                  | `--gs-radius-control`       | Field corners                                                               |
-| `--gs-input-padding-inline`                          | `--gs-space-3`              | Field inline padding                                                        |
-| `--gs-input-padding-block`                           | `--gs-space-2`              | Field block padding                                                         |
-| `--gs-input-gap`                                     | `--gs-space-2`              | Between label, field, hint, and error; between adornments                   |
-| `--gs-input-min-size`                                | `--gs-target-size-min`      | Minimum field height and button size (24 × 24)                              |
-| `--gs-input-font-size`                               | `--gs-font-size-md`         | Typed text; 1rem, never smaller (iOS zoom)                                  |
-| `--gs-input-icon-size`                               | `--gs-control-size`         | Clear, reveal, and error icons                                              |
-| `--gs-input-hint-fg`                                 | `--gs-color-text-subtle`    | Hint text                                                                   |
-| `--gs-input-error-fg`                                | `--gs-color-danger-icon`    | Error text and icon (4.5:1 on surface, tested for utilities)                |
-| `--gs-input-bg-disabled`                             | `--gs-color-disabled-bg`    | Disabled field                                                              |
-| `--gs-input-fg-disabled`                             | `--gs-color-disabled-fg`    | Disabled text and edge                                                      |
-| `--gs-input-bg-readonly`                             | `--gs-color-surface-raised` | Read-only field (looks fixed, still readable)                               |
-| `--gs-input-focus-ring-color` / `-width` / `-offset` | `--gs-focus-ring-*`         | Focus ring on the field                                                     |
+| Component token                                       | Semantic fallback            | Used for                                                                    |
+| ----------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------- |
+| `--sta-input-bg`                                      | `--sta-color-surface`        | Field background                                                            |
+| `--sta-input-fg`                                      | `--sta-color-text`           | Typed text, label                                                           |
+| `--sta-input-placeholder-fg`                          | `--sta-color-text-subtle`    | Placeholder (7.23:1 light, 8.22:1 dark on surface-raised; check on surface) |
+| `--sta-input-border-color`                            | `--sta-color-border`         | Field edge (3:1 non-text)                                                   |
+| `--sta-input-border-color-hover`                      | `--sta-color-action-bg`      | Edge on hover                                                               |
+| `--sta-input-border-color-invalid`                    | `--sta-color-danger-border`  | Edge while an error is shown (plus the message and icon)                    |
+| `--sta-input-border-width`                            | `--sta-border-width`         | Field edge                                                                  |
+| `--sta-input-radius`                                  | `--sta-radius-control`       | Field corners                                                               |
+| `--sta-input-padding-inline`                          | `--sta-space-3`              | Field inline padding                                                        |
+| `--sta-input-padding-block`                           | `--sta-space-2`              | Field block padding                                                         |
+| `--sta-input-gap`                                     | `--sta-space-2`              | Between label, field, hint, and error; between adornments                   |
+| `--sta-input-min-size`                                | `--sta-target-size-min`      | Minimum field height and button size (24 × 24)                              |
+| `--sta-input-font-size`                               | `--sta-font-size-md`         | Typed text; 1rem, never smaller (iOS zoom)                                  |
+| `--sta-input-icon-size`                               | `--sta-control-size`         | Clear, reveal, and error icons                                              |
+| `--sta-input-hint-fg`                                 | `--sta-color-text-subtle`    | Hint text                                                                   |
+| `--sta-input-error-fg`                                | `--sta-color-danger-icon`    | Error text and icon (4.5:1 on surface, tested for utilities)                |
+| `--sta-input-bg-disabled`                             | `--sta-color-disabled-bg`    | Disabled field                                                              |
+| `--sta-input-fg-disabled`                             | `--sta-color-disabled-fg`    | Disabled text and edge                                                      |
+| `--sta-input-bg-readonly`                             | `--sta-color-surface-raised` | Read-only field (looks fixed, still readable)                               |
+| `--sta-input-focus-ring-color` / `-width` / `-offset` | `--sta-focus-ring-*`         | Focus ring on the field                                                     |
 
 State styling: `:host(:state(disabled))`, `:host([readonly])`, `:host(:state(user-invalid))`
 (new custom state, decision D), `[part='field']:focus-within`. Forced colors: field edge
@@ -322,7 +322,7 @@ eases, over the short duration (0s under reduced motion).
   text as the description; "Show password" is a toggle button (`pressed` false); "Clear" a
   button. Matches the role and state table.
 - **Tests:** 25 in Chromium, Firefox, and WebKit: every row of the role and state table, the
-  hint and error order with a `<gs-tooltip>` description kept after them, a disabled
+  hint and error order with a `<sta-tooltip>` description kept after them, a disabled
   fieldset, the forwarded global attributes, and axe for eight variants (label slot, label
   attribute, hint and error, disabled, read-only, password, search with a value, adornments).
 - **Found:** Firefox's `autocomplete` property reads `''` for `address-level2` while the
@@ -345,7 +345,7 @@ keep focus in the field, and showing the password keeps the caret where it was.
 
 Implementation notes: Enter is decided after the event has reached every listener (a one-time
 `window` listener, as in Menu Button), so a page's `preventDefault()` or `stopPropagation()`
-keeps the form from submitting. The default button includes `<gs-button type="submit">`,
+keeps the form from submitting. The default button includes `<sta-button type="submit">`,
 which HTML's rule (native submit buttons only) would miss **verify** against native behavior
 with a form-associated button in Stage 9.
 
@@ -366,15 +366,15 @@ Contrast, measured in the browser on the docs site's surface (minimum in bracket
 - **Tests (10 new, 51 in the file):** the contrast pairs above in both themes; the field and the
   show-password button at least 24 × 24; the focus ring on the field while the input has focus;
   read-only, disabled, and user-invalid each look different and return to the default; typed
-  text never below 16px even when `--gs-input-font-size` is set smaller; colors come from
+  text never below 16px even when `--sta-input-font-size` is set smaller; colors come from
   the component tokens; RTL puts the `start` adornment on the right; a 10rem container (reflow)
   keeps the field, error, and clear button inside the host; reduced motion stops the edge
   easing; forced colors keep a solid edge, a Highlight ring, and a CanvasText error icon.
 - **Looked at** in the browser in light and dark: default with placeholder and hint, error,
   password, search with an icon and a value, price with `$` and `USD`, read-only, disabled.
 - **Departure from the approved token list (for reviewer sign-off):** one new component token,
-  `--gs-input-button-bg-hover` → `--gs-color-surface-hover`, for the clear and
-  show-password buttons on hover. The adornments use `--gs-input-hint-fg` (subtle text).
+  `--sta-input-button-bg-hover` → `--sta-color-surface-hover`, for the clear and
+  show-password buttons on hover. The adornments use `--sta-input-hint-fg` (subtle text).
 - **Found:** the edge color eases, so a test reading it right after a state change sees the old
   color; the state test sets the motion duration to 0s (the same issue would hit any
   component test that reads an eased color).
@@ -426,8 +426,8 @@ Contrast, measured in the browser on the docs site's surface (minimum in bracket
   The public API is unchanged (the manifest lists the same attributes); the 67 tests pass in all
   three engines.
 - **Implicit submission** now counts any field marked as blocking it (Input and Spinbutton), as a
-  native text or number field does, instead of only `<gs-input>`.
-- **Fixed:** Enter clicked a `<gs-button type="submit">` default button's host, which does
+  native text or number field does, instead of only `<sta-input>`.
+- **Fixed:** Enter clicked a `<sta-button type="submit">` default button's host, which does
   nothing (the button acts on its inner `<button>`), so the form didn't submit. It now clicks the
   inner button; a new test covers it (68 tests).
 - **Styles:** the clear and show-password buttons share the field-button rule (`.field-button`);
@@ -439,26 +439,26 @@ Contrast, measured in the browser on the docs site's surface (minimum in bracket
 This is not the Stage 10 review: Stage 9 is not done, so Stage 10 cannot start (CLAUDE.md
 section 7). It runs the section 8 checklist early, to find gaps before the review.
 
-| Checklist item (CLAUDE.md section 8)                                                | Status      | Evidence or gap                                                                                                                                                                                                                                                   |
-| ----------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spec links the APG pattern; deviations listed with reasons                          | Met         | No APG pattern (like Card); the spec links the `textbox` role, HTML-AAM, the WAI Forms tutorial, and the WCAG criteria, and lists five decisions about what Input does not do. The section 1 exception's gap over native `<input>` is named (five points)         |
-| Semantics follow the placement rule; no unnecessary ARIA                            | Met         | Branch A: a native `<input>` in the shadow root; name, description, and states on it; nothing on the host except `internals.ariaInvalid = 'false'` until user-invalid (section 5 rule). Chromium's tree via CDP matches the role and state table                  |
-| Every APG key is implemented and tested                                             | Met         | No APG table. The native keys are untouched; Enter (implicit submission, lost in a shadow root) and Escape (search, missing in WebKit) are implemented; one real-key test per row, Stage 5                                                                        |
-| Focus is visible, never lost, and restored where required                           | Met         | The field draws the ring while the input has focus; the buttons have their own; the clear button and the show-password button keep focus in the field; disabled while focused behaves like native (docs)                                                          |
-| axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met         | 13 axe tests (every type, label slot and attribute, hint and error, a browser error, disabled, read-only, adornments, dark, RTL); axe on the ten docs examples in light and dark: no violations                                                                   |
-| Screen reader results recorded for the full matrix                                  | **Open**    | Stage 9: the plan, autofill table, and `demos/input-example.html` are ready; every result cell is empty                                                                                                                                                           |
-| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | Tokens throughout; the 16px floor uses the global `--gs-scale-font-16` on purpose (iOS zoom). Eleven parts and 23 tokens documented; forced colors, RTL, reduced motion, and reflow tested. One new token (`--gs-input-button-bg-hover`) awaits reviewer sign-off |
-| Works in plain HTML with no framework; form behavior tested                         | Partly      | Form behavior: 16 tests (submit, reset, restore, validity, Enter). The plain-HTML test page is run in Stage 9                                                                                                                                                     |
-| JSDoc complete; manifest regenerated; docs page has examples for all states         | Met         | Every public item in `custom-elements.json` (regenerates identically); ten examples cover every type, adornments, hint, browser and custom errors, read-only, disabled, RTL, and tokens                                                                           |
-| No breaking change without a changelog entry                                        | Met         | New component; `.changeset/input.md` (minor); no shared API changed                                                                                                                                                                                               |
-| Section 5 updated with any new difficulty                                           | Met (fixed) | Applied 2026-11-29 after the diff was approved: a new Input row and an addition to the All (testing) row                                                                                                                                                          |
+| Checklist item (CLAUDE.md section 8)                                                | Status      | Evidence or gap                                                                                                                                                                                                                                                     |
+| ----------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spec links the APG pattern; deviations listed with reasons                          | Met         | No APG pattern (like Card); the spec links the `textbox` role, HTML-AAM, the WAI Forms tutorial, and the WCAG criteria, and lists five decisions about what Input does not do. The section 1 exception's gap over native `<input>` is named (five points)           |
+| Semantics follow the placement rule; no unnecessary ARIA                            | Met         | Branch A: a native `<input>` in the shadow root; name, description, and states on it; nothing on the host except `internals.ariaInvalid = 'false'` until user-invalid (section 5 rule). Chromium's tree via CDP matches the role and state table                    |
+| Every APG key is implemented and tested                                             | Met         | No APG table. The native keys are untouched; Enter (implicit submission, lost in a shadow root) and Escape (search, missing in WebKit) are implemented; one real-key test per row, Stage 5                                                                          |
+| Focus is visible, never lost, and restored where required                           | Met         | The field draws the ring while the input has focus; the buttons have their own; the clear button and the show-password button keep focus in the field; disabled while focused behaves like native (docs)                                                            |
+| axe passes for every state and variant in Chromium, Firefox, WebKit                 | Met         | 13 axe tests (every type, label slot and attribute, hint and error, a browser error, disabled, read-only, adornments, dark, RTL); axe on the ten docs examples in light and dark: no violations                                                                     |
+| Screen reader results recorded for the full matrix                                  | **Open**    | Stage 9: the plan, autofill table, and `demos/input-example.html` are ready; every result cell is empty                                                                                                                                                             |
+| Only tokens in styles; parts documented; forced colors, RTL, reduced motion checked | Met         | Tokens throughout; the 16px floor uses the global `--sta-scale-font-16` on purpose (iOS zoom). Eleven parts and 23 tokens documented; forced colors, RTL, reduced motion, and reflow tested. One new token (`--sta-input-button-bg-hover`) awaits reviewer sign-off |
+| Works in plain HTML with no framework; form behavior tested                         | Partly      | Form behavior: 16 tests (submit, reset, restore, validity, Enter). The plain-HTML test page is run in Stage 9                                                                                                                                                       |
+| JSDoc complete; manifest regenerated; docs page has examples for all states         | Met         | Every public item in `custom-elements.json` (regenerates identically); ten examples cover every type, adornments, hint, browser and custom errors, read-only, disabled, RTL, and tokens                                                                             |
+| No breaking change without a changelog entry                                        | Met         | New component; `.changeset/input.md` (minor); no shared API changed                                                                                                                                                                                                 |
+| Section 5 updated with any new difficulty                                           | Met (fixed) | Applied 2026-11-29 after the diff was approved: a new Input row and an addition to the All (testing) row                                                                                                                                                            |
 
 **Section 5 rows found by this build** (applied 2026-11-29): a new Input row (implicit
 submission, Escape in search fields, engine buttons, autofill) and an addition to the All
 (testing) row (eased colors read mid-transition; Firefox's `autocomplete` property).
 
 **Also open for the reviewer to accept:** the new hover token (Stage 6), and counting
-`<gs-button type="submit">` as the default button for Enter (Stage 5, beyond HTML's rule).
+`<sta-button type="submit">` as the default button for Enter (Stage 5, beyond HTML's rule).
 **Decides the exception:** the autofill table in Stage 9.
 
 ## Screen reader results
@@ -601,7 +601,7 @@ browser or manager does with the Input forms, next to what it does with the nati
 | Input sign-in form: offers to save a new login after "Sign in"                                                               |        |      |         |                |              |           |               |
 | Input password field: suggests a strong password (Chrome, Safari) when `autocomplete` is `new-password` ("password" example) |        |      |         |                |              |           |               |
 | Contact form: browser offers saved name, email, phone, address, and fills every field                                        |        |      |         |                |              |           |               |
-| Filled fields keep the Gesso look (edge visible, text readable) in the engine's autofill color                               |        |      |         |                |              |           |               |
+| Filled fields keep the Staple look (edge visible, text readable) in the engine's autofill color                              |        |      |         |                |              |           |               |
 
 Decision rule: if Input fails a check that the native form passes for passwords, the docs keep
 recommending native fields for sign-in (Known limits) and the reviewer decides whether that is
@@ -615,7 +615,7 @@ enough for the exception or the component is reconsidered.
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---- | ------- | -------------- | ------------ |
 | Rendering          | Each field: label above, a bordered box, hint below; the same height and padding in every browser; light and dark themes                                      |        |      |         |                |              |
 | Focus ring         | Tabbing into a field draws a ring around the whole box; the show-password button has its own ring                                                             |        |      |         |                |              |
-| Engine buttons     | Only Gesso's clear (×) and show-password buttons appear: no second × in Chrome or Safari, no extra eye in Edge                                                |        |      |         |                |              |
+| Engine buttons     | Only Staple's clear (×) and show-password buttons appear: no second × in Chrome or Safari, no extra eye in Edge                                               |        |      |         |                |              |
 | Escape             | Escape empties "Search the docs" in every browser, Safari included                                                                                            |        |      |         |                |              |
 | Errors             | Submitting empty shows both messages with a red edge and icon; fixing a field clears its message as you type                                                  |        |      |         |                |              |
 | Enter              | Enter in a filled "ZIP code" submits ("Submitted."); in the sign-in form, Enter clicks "Sign in"                                                              |        |      |         |                |              |
@@ -665,18 +665,18 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
   off**: a toggle button after the text (`aria-pressed`, named by `reveal-label`), which keeps
   focus and caret; Edge's own reveal button is hidden so there is one. Helps WCAG 3.3.8.
   Alternative: opt-in (`reveal`).
-- **F. Search clear.** **For `type="search"`: hide the engines' ×, show Gesso's clear button
+- **F. Search clear.** **For `type="search"`: hide the engines' ×, show Staple's clear button
   while there's a value, and make Escape clear in every engine (only when not empty).** Clearing
   fires `input` then `change` and keeps focus in the field. Alternative: keep native chrome
   (no × in Firefox, Escape does nothing in WebKit).
 - **G. Character count.** **Later**, as an addition. Alternative: now, with a polite live count.
-- **H. Sizes.** **One size**, like every Gesso component; tokens adjust it. Alternative:
+- **H. Sizes.** **One size**, like every Staple component; tokens adjust it. Alternative:
   `size="small|medium|large"`.
 - **I. Implicit submission.** **Follow the HTML rules: the form's default button, else submit
   when it is the only field; never during IME composition.** Alternative: always
   `requestSubmit()` on Enter.
 - **J. Events.** **Native `input` passes through; `change` is re-dispatched on the host; no
-  `gs-` events.** (Checkbox row.)
+  `sta-` events.** (Checkbox row.)
 - **K. Value attribute.** **`value` attribute = `defaultValue` (native), `value` property =
   live value, not reflected.** Alternative: reflect the live value (breaks reset semantics).
 - **L. Selection API.** **Mirror `select()`, `setSelectionRange()`, `setRangeText()`, and the
@@ -691,13 +691,13 @@ Approved as drafted on 2026-11-29: each decision below is the recommended option
 From `docs/text-field-type-variant.plan.md` (approved 2026-12-01), phase 1.
 
 - **API:** `variant` attribute and property, `'outlined' | 'filled' | 'underlined'` (type
-  `GsFieldVariant`, exported), default `outlined`, reflects. An unknown value reads as
+  `StaFieldVariant`, exported), default `outlined`, reflects. An unknown value reads as
   `outlined`, matches no variant rule, and logs one warning per page
   (`src/internal/variant.ts`). Appearance only: no change to roles, names, descriptions, keys,
   or events.
-- **Tokens:** `--gs-input-filled-bg` (→ `--gs-color-surface-raised`) and
-  `--gs-input-underline-width` (→ new semantic `--gs-border-width-strong`, 2px). The
-  plan's `--gs-input-underline-color` wasn't added: the bottom edge is the field's border, so
+- **Tokens:** `--sta-input-filled-bg` (→ `--sta-color-surface-raised`) and
+  `--sta-input-underline-width` (→ new semantic `--sta-border-width-strong`, 2px). The
+  plan's `--sta-input-underline-color` wasn't added: the bottom edge is the field's border, so
   the existing border color tokens (rest, hover, invalid, disabled) already color it.
 - **Styles:** the shared field (`src/internal/text-field.styles.ts`) now draws its edges,
   background, corners, and inline padding through `--_field-*` properties;

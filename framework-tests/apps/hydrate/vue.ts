@@ -2,54 +2,54 @@
 // vue/server-renderer (scripts/build-framework-tests.mjs), and `hydrate` mounts a `createSSRApp`
 // over that markup. The template is compiled at run time with `isCustomElement`, as in vue.ts.
 
-import 'gesso-ui/input';
-import 'gesso-ui/textarea';
-import 'gesso-ui/slider';
-import 'gesso-ui/progress';
-import 'gesso-ui/checkbox';
-import 'gesso-ui/timeline';
-import 'gesso-ui/tabs';
-import 'gesso-ui/link';
-import 'gesso-ui/icon';
-import 'gesso-ui/button';
-import type {} from 'gesso-ui/vue';
+import 'staple-ui/input';
+import 'staple-ui/textarea';
+import 'staple-ui/slider';
+import 'staple-ui/progress';
+import 'staple-ui/checkbox';
+import 'staple-ui/timeline';
+import 'staple-ui/tabs';
+import 'staple-ui/link';
+import 'staple-ui/icon';
+import 'staple-ui/button';
+import type {} from 'staple-ui/vue';
 import { createSSRApp, nextTick, ref } from 'vue';
 import type { Hydrate } from '../../hydration.js';
 
 export const Page = {
   template: `
   <main id="page">
-    <gs-input name="email" label="Email" value="ada@example.com"></gs-input>
-    <gs-textarea name="notes" label="Notes"></gs-textarea>
-    <gs-slider name="volume" label="Volume" :value="40"></gs-slider>
-    <gs-progress label="Upload" :value="30"></gs-progress>
-    <gs-checkbox name="terms">Terms</gs-checkbox>
-    <gs-timeline label="History">
-      <gs-timeline-item variant="success" status="Done"><time slot="opposite">Dec 1</time>Ordered</gs-timeline-item>
-      <gs-timeline-item>Delivered</gs-timeline-item>
-    </gs-timeline>
-    <gs-steps label="Checkout" current="1">
-      <gs-step href="#cart">Cart</gs-step>
-      <gs-step hint="Optional">Shipping</gs-step>
-    </gs-steps>
-    <gs-tabs label="Sections">
-      <gs-tab slot="tab">One</gs-tab>
-      <gs-tab slot="tab">Two</gs-tab>
-      <gs-tab-panel>First</gs-tab-panel>
-      <gs-tab-panel>Second</gs-tab-panel>
-    </gs-tabs>
-    <p>Read the <gs-link><a href="https://example.com/notes" target="_blank">release notes<span data-gs-link-hint="" class="gs-link-hint"><gs-icon name="new-tab"></gs-icon><span class="gs-visually-hidden"> (opens in a new tab)</span></span></a></gs-link>.</p>
-    <gs-button id="count" @click="count++">Clicked {{ count }}</gs-button>
+    <sta-input name="email" label="Email" value="ada@example.com"></sta-input>
+    <sta-textarea name="notes" label="Notes"></sta-textarea>
+    <sta-slider name="volume" label="Volume" :value="40"></sta-slider>
+    <sta-progress label="Upload" :value="30"></sta-progress>
+    <sta-checkbox name="terms">Terms</sta-checkbox>
+    <sta-timeline label="History">
+      <sta-timeline-item variant="success" status="Done"><time slot="opposite">Dec 1</time>Ordered</sta-timeline-item>
+      <sta-timeline-item>Delivered</sta-timeline-item>
+    </sta-timeline>
+    <sta-steps label="Checkout" current="1">
+      <sta-step href="#cart">Cart</sta-step>
+      <sta-step hint="Optional">Shipping</sta-step>
+    </sta-steps>
+    <sta-tabs label="Sections">
+      <sta-tab slot="tab">One</sta-tab>
+      <sta-tab slot="tab">Two</sta-tab>
+      <sta-tab-panel>First</sta-tab-panel>
+      <sta-tab-panel>Second</sta-tab-panel>
+    </sta-tabs>
+    <p>Read the <sta-link><a href="https://example.com/notes" target="_blank">release notes<span data-sta-link-hint="" class="sta-link-hint"><sta-icon name="new-tab"></sta-icon><span class="sta-visually-hidden"> (opens in a new tab)</span></span></a></sta-link>.</p>
+    <sta-button id="count" @click="count++">Clicked {{ count }}</sta-button>
   </main>`,
   setup() {
     return { count: ref(0) };
   },
 };
 
-/** The app, as a Vite project's @vitejs/plugin-vue would configure it for Gesso's tags. */
+/** The app, as a Vite project's @vitejs/plugin-vue would configure it for Staple's tags. */
 export function createPage() {
   const app = createSSRApp(Page);
-  app.config.compilerOptions.isCustomElement = (tag) => tag.startsWith('gs-');
+  app.config.compilerOptions.isCustomElement = (tag) => tag.startsWith('sta-');
   return app;
 }
 

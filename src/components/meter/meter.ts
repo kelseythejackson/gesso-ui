@@ -4,7 +4,7 @@ import { customElement } from '../../internal/define.js';
 import { styles } from './meter.styles.js';
 
 /** How good the value is, by the native `<meter>` rules for `low`, `high`, and `optimum`. */
-export type GsMeterRegion = 'none' | 'good' | 'fair' | 'poor';
+export type StaMeterRegion = 'none' | 'good' | 'fair' | 'poor';
 
 /**
  * A value within a known range, such as disk use or battery level. Implements the WAI-ARIA APG
@@ -27,19 +27,19 @@ export type GsMeterRegion = 'none' | 'good' | 'fair' | 'poor';
  * @csspart fill-poor - Also on the fill when the value is in the region farthest from the optimum.
  * @csspart value - The visible value text, when `value-text` is set; hidden from screen readers, which get it from `aria-valuetext`.
  *
- * @cssprop --gs-meter-track-bg - The track. Falls back to `--gs-color-surface-hover`.
- * @cssprop --gs-meter-track-border - The track's edge, 3:1 against the page. Falls back to `--gs-color-border`; `CanvasText` in forced colors.
- * @cssprop --gs-meter-fill - The fill when no region applies. Falls back to `--gs-color-text`; `CanvasText` in forced colors.
- * @cssprop --gs-meter-fill-good - The fill in the optimum region. Falls back to `--gs-color-success-border`.
- * @cssprop --gs-meter-fill-fair - The fill in the region next to the optimum. Falls back to `--gs-color-warning-border`.
- * @cssprop --gs-meter-fill-poor - The fill in the region farthest from the optimum. Falls back to `--gs-color-danger-border`.
- * @cssprop --gs-meter-min-inline-size - The bar's shortest width, when nothing else sizes it. Falls back to `--gs-size-meter` (10rem).
- * @cssprop --gs-meter-block-size - The bar's thickness. Falls back to `--gs-space-2`.
- * @cssprop --gs-meter-radius - The bar's corners. Falls back to `--gs-radius-full`.
- * @cssprop --gs-meter-gap - Space between the label, the bar, and the value text. Falls back to `--gs-space-1` (rows) and `--gs-space-2` (bar to text).
+ * @cssprop --sta-meter-track-bg - The track. Falls back to `--sta-color-surface-hover`.
+ * @cssprop --sta-meter-track-border - The track's edge, 3:1 against the page. Falls back to `--sta-color-border`; `CanvasText` in forced colors.
+ * @cssprop --sta-meter-fill - The fill when no region applies. Falls back to `--sta-color-text`; `CanvasText` in forced colors.
+ * @cssprop --sta-meter-fill-good - The fill in the optimum region. Falls back to `--sta-color-success-border`.
+ * @cssprop --sta-meter-fill-fair - The fill in the region next to the optimum. Falls back to `--sta-color-warning-border`.
+ * @cssprop --sta-meter-fill-poor - The fill in the region farthest from the optimum. Falls back to `--sta-color-danger-border`.
+ * @cssprop --sta-meter-min-inline-size - The bar's shortest width, when nothing else sizes it. Falls back to `--sta-size-meter` (10rem).
+ * @cssprop --sta-meter-block-size - The bar's thickness. Falls back to `--sta-space-2`.
+ * @cssprop --sta-meter-radius - The bar's corners. Falls back to `--sta-radius-full`.
+ * @cssprop --sta-meter-gap - Space between the label, the bar, and the value text. Falls back to `--sta-space-1` (rows) and `--sta-space-2` (bar to text).
  */
-@customElement('gs-meter')
-export class GsMeter extends LitElement {
+@customElement('sta-meter')
+export class StaMeter extends LitElement {
   static override styles = styles;
 
   /** The value, clamped to `min`–`max`. */
@@ -98,7 +98,7 @@ export class GsMeter extends LitElement {
    * is good, the one next to it fair, the far one poor. With none of `low`, `high`, or `optimum`
    * set, no region applies and the fill is neutral (a native meter would draw it as good).
    */
-  get region(): GsMeterRegion {
+  get region(): StaMeterRegion {
     if (this.low === undefined && this.high === undefined && this.optimum === undefined) {
       return 'none';
     }
@@ -161,6 +161,6 @@ export class GsMeter extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-meter': GsMeter;
+    'sta-meter': StaMeter;
   }
 }

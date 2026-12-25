@@ -14,7 +14,7 @@
 //
 // The working tree is copied in as it is, committed or not, without ignored files (node_modules,
 // dist): the container runs `npm ci` itself, since the Mac's node_modules hold macOS binaries.
-// npm's cache is kept in the Docker volume `gesso-ci-npm`, so later runs install faster.
+// npm's cache is kept in the Docker volume `staple-ci-npm`, so later runs install faster.
 // Differences from CI: the image's Node (CI uses Node 22), a Docker VM's timing, and on Apple
 // silicon the processor (arm64) unless `--amd64` is given.
 
@@ -76,7 +76,7 @@ if (listed.status !== 0) {
 const files = [...new Set(listed.stdout.split('\0').filter(Boolean))].filter((f) =>
   existsSync(join(root, f)),
 );
-const work = mkdtempSync(join(tmpdir(), 'gesso-ci-local-'));
+const work = mkdtempSync(join(tmpdir(), 'staple-ci-local-'));
 const fileList = join(work, 'files');
 writeFileSync(fileList, files.join('\0'));
 
@@ -149,7 +149,7 @@ const docker = spawn(
     `--cpuset-cpus=0-${cpus - 1}`,
     '--ipc=host',
     '-v',
-    'gesso-ci-npm:/root/.npm',
+    'staple-ci-npm:/root/.npm',
     image,
     'bash',
     '-c',

@@ -1,27 +1,27 @@
 # Treegrid
 
-`<gs-treegrid>` shows rows of cells, such as messages, files, or tasks, where any row can
+`<sta-treegrid>` shows rows of cells, such as messages, files, or tasks, where any row can
 open to show child rows. People move through it by row and by cell, open and close rows, and use
 links or buttons inside cells. It implements the
 [WAI-ARIA APG Treegrid pattern](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/), following
 its [e-mail inbox example](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/examples/treegrid-1/)
 with rows focused first.
 
-Rows are `<gs-treegrid-row>` elements, nested the way the hierarchy is: a row holds its
-`<gs-treegrid-cell>`s, then its child rows. The columns line up at every level.
+Rows are `<sta-treegrid-row>` elements, nested the way the hierarchy is: a row holds its
+`<sta-treegrid-cell>`s, then its child rows. The columns line up at every level.
 
 Specification and design decisions: [`treegrid.spec.md`](./treegrid.spec.md).
 
 ```html
 <!-- example: hero -->
-<gs-treegrid label="Harbour office drive" selection="single">
-  <gs-treegrid-row header>
-    <gs-treegrid-cell>Name</gs-treegrid-cell>
-    <gs-treegrid-cell>Size</gs-treegrid-cell>
-    <gs-treegrid-cell>Edited</gs-treegrid-cell>
-  </gs-treegrid-row>
-  <gs-treegrid-row open>
-    <gs-treegrid-cell row-header
+<sta-treegrid label="Harbour office drive" selection="single">
+  <sta-treegrid-row header>
+    <sta-treegrid-cell>Name</sta-treegrid-cell>
+    <sta-treegrid-cell>Size</sta-treegrid-cell>
+    <sta-treegrid-cell>Edited</sta-treegrid-cell>
+  </sta-treegrid-row>
+  <sta-treegrid-row open>
+    <sta-treegrid-cell row-header
       ><svg
         aria-hidden="true"
         width="16"
@@ -34,12 +34,12 @@ Specification and design decisions: [`treegrid.spec.md`](./treegrid.spec.md).
       >
         <path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
       </svg>
-      Bookings</gs-treegrid-cell
+      Bookings</sta-treegrid-cell
     >
-    <gs-treegrid-cell>3 files</gs-treegrid-cell>
-    <gs-treegrid-cell>Today</gs-treegrid-cell>
-    <gs-treegrid-row selected>
-      <gs-treegrid-cell row-header
+    <sta-treegrid-cell>3 files</sta-treegrid-cell>
+    <sta-treegrid-cell>Today</sta-treegrid-cell>
+    <sta-treegrid-row selected>
+      <sta-treegrid-cell row-header
         ><svg
           aria-hidden="true"
           width="16"
@@ -53,13 +53,13 @@ Specification and design decisions: [`treegrid.spec.md`](./treegrid.spec.md).
           <path d="M6 3h8l4 4v14H6z" />
           <path d="M14 3v4h4" />
         </svg>
-        Berth plan.pdf</gs-treegrid-cell
+        Berth plan.pdf</sta-treegrid-cell
       >
-      <gs-treegrid-cell>1.4 MB</gs-treegrid-cell>
-      <gs-treegrid-cell>Today, Grace Hopper</gs-treegrid-cell>
-    </gs-treegrid-row>
-    <gs-treegrid-row>
-      <gs-treegrid-cell row-header
+      <sta-treegrid-cell>1.4 MB</sta-treegrid-cell>
+      <sta-treegrid-cell>Today, Grace Hopper</sta-treegrid-cell>
+    </sta-treegrid-row>
+    <sta-treegrid-row>
+      <sta-treegrid-cell row-header
         ><svg
           aria-hidden="true"
           width="16"
@@ -73,13 +73,13 @@ Specification and design decisions: [`treegrid.spec.md`](./treegrid.spec.md).
           <path d="M6 3h8l4 4v14H6z" />
           <path d="M14 3v4h4" />
         </svg>
-        Waiting list.xlsx</gs-treegrid-cell
+        Waiting list.xlsx</sta-treegrid-cell
       >
-      <gs-treegrid-cell>220 KB</gs-treegrid-cell>
-      <gs-treegrid-cell>Monday, Sam Rivera</gs-treegrid-cell>
-    </gs-treegrid-row>
-    <gs-treegrid-row>
-      <gs-treegrid-cell row-header
+      <sta-treegrid-cell>220 KB</sta-treegrid-cell>
+      <sta-treegrid-cell>Monday, Sam Rivera</sta-treegrid-cell>
+    </sta-treegrid-row>
+    <sta-treegrid-row>
+      <sta-treegrid-cell row-header
         ><svg
           aria-hidden="true"
           width="16"
@@ -93,14 +93,14 @@ Specification and design decisions: [`treegrid.spec.md`](./treegrid.spec.md).
           <path d="M6 3h8l4 4v14H6z" />
           <path d="M14 3v4h4" />
         </svg>
-        Visitor form.pdf</gs-treegrid-cell
+        Visitor form.pdf</sta-treegrid-cell
       >
-      <gs-treegrid-cell>96 KB</gs-treegrid-cell>
-      <gs-treegrid-cell>2 December</gs-treegrid-cell>
-    </gs-treegrid-row>
-  </gs-treegrid-row>
-  <gs-treegrid-row>
-    <gs-treegrid-cell row-header
+      <sta-treegrid-cell>96 KB</sta-treegrid-cell>
+      <sta-treegrid-cell>2 December</sta-treegrid-cell>
+    </sta-treegrid-row>
+  </sta-treegrid-row>
+  <sta-treegrid-row>
+    <sta-treegrid-cell row-header
       ><svg
         aria-hidden="true"
         width="16"
@@ -113,12 +113,12 @@ Specification and design decisions: [`treegrid.spec.md`](./treegrid.spec.md).
       >
         <path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
       </svg>
-      Invoices</gs-treegrid-cell
+      Invoices</sta-treegrid-cell
     >
-    <gs-treegrid-cell>48 files</gs-treegrid-cell>
-    <gs-treegrid-cell>Yesterday</gs-treegrid-cell>
-    <gs-treegrid-row>
-      <gs-treegrid-cell row-header
+    <sta-treegrid-cell>48 files</sta-treegrid-cell>
+    <sta-treegrid-cell>Yesterday</sta-treegrid-cell>
+    <sta-treegrid-row>
+      <sta-treegrid-cell row-header
         ><svg
           aria-hidden="true"
           width="16"
@@ -132,13 +132,13 @@ Specification and design decisions: [`treegrid.spec.md`](./treegrid.spec.md).
           <path d="M6 3h8l4 4v14H6z" />
           <path d="M14 3v4h4" />
         </svg>
-        November.pdf</gs-treegrid-cell
+        November.pdf</sta-treegrid-cell
       >
-      <gs-treegrid-cell>310 KB</gs-treegrid-cell>
-      <gs-treegrid-cell>Yesterday, Ada Moreno</gs-treegrid-cell>
-    </gs-treegrid-row>
-  </gs-treegrid-row>
-</gs-treegrid>
+      <sta-treegrid-cell>310 KB</sta-treegrid-cell>
+      <sta-treegrid-cell>Yesterday, Ada Moreno</sta-treegrid-cell>
+    </sta-treegrid-row>
+  </sta-treegrid-row>
+</sta-treegrid>
 ```
 
 ## Usage
@@ -146,24 +146,24 @@ Specification and design decisions: [`treegrid.spec.md`](./treegrid.spec.md).
 With a bundler:
 
 ```js
-import 'gesso-ui/treegrid'; // registers <gs-treegrid>, <gs-treegrid-row>, <gs-treegrid-cell>
+import 'staple-ui/treegrid'; // registers <sta-treegrid>, <sta-treegrid-row>, <sta-treegrid-cell>
 ```
 
 ```html
-<gs-treegrid label="Inbox">
-  <gs-treegrid-row header>
-    <gs-treegrid-cell>Subject</gs-treegrid-cell>
-    <gs-treegrid-cell>From</gs-treegrid-cell>
-  </gs-treegrid-row>
-  <gs-treegrid-row open>
-    <gs-treegrid-cell row-header>Launch plan</gs-treegrid-cell>
-    <gs-treegrid-cell>Ana</gs-treegrid-cell>
-    <gs-treegrid-row>
-      <gs-treegrid-cell row-header>Re: Launch plan</gs-treegrid-cell>
-      <gs-treegrid-cell>Ben</gs-treegrid-cell>
-    </gs-treegrid-row>
-  </gs-treegrid-row>
-</gs-treegrid>
+<sta-treegrid label="Inbox">
+  <sta-treegrid-row header>
+    <sta-treegrid-cell>Subject</sta-treegrid-cell>
+    <sta-treegrid-cell>From</sta-treegrid-cell>
+  </sta-treegrid-row>
+  <sta-treegrid-row open>
+    <sta-treegrid-cell row-header>Launch plan</sta-treegrid-cell>
+    <sta-treegrid-cell>Ana</sta-treegrid-cell>
+    <sta-treegrid-row>
+      <sta-treegrid-cell row-header>Re: Launch plan</sta-treegrid-cell>
+      <sta-treegrid-cell>Ben</sta-treegrid-cell>
+    </sta-treegrid-row>
+  </sta-treegrid-row>
+</sta-treegrid>
 ```
 
 - Name the treegrid with `label`, or point `labelledby` at a visible heading.
@@ -191,45 +191,45 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 
 Tab moves to the first row. Down and Up move between rows; Right opens a closed row, and on an
 open row (or one with no children) moves into its cells; Left closes a row, and from the first
-cell goes back to the row. Enter on a row with no children fires `gs-activate`.
+cell goes back to the row. Enter on a row with no children fires `sta-activate`.
 
 ```html
 <!-- example: default -->
-<gs-treegrid id="tg-default" label="Inbox">
-  <gs-treegrid-row header>
-    <gs-treegrid-cell>Subject</gs-treegrid-cell>
-    <gs-treegrid-cell>From</gs-treegrid-cell>
-    <gs-treegrid-cell>Received</gs-treegrid-cell>
-  </gs-treegrid-row>
-  <gs-treegrid-row open>
-    <gs-treegrid-cell row-header>Lamp posts on pontoon C</gs-treegrid-cell>
-    <gs-treegrid-cell><a href="mailto:grace@example.com">Grace Hopper</a></gs-treegrid-cell>
-    <gs-treegrid-cell>Today</gs-treegrid-cell>
-    <gs-treegrid-row>
-      <gs-treegrid-cell row-header>Re: Lamp posts on pontoon C</gs-treegrid-cell>
-      <gs-treegrid-cell><a href="mailto:sam@example.com">Sam Rivera</a></gs-treegrid-cell>
-      <gs-treegrid-cell>Today</gs-treegrid-cell>
-    </gs-treegrid-row>
-    <gs-treegrid-row>
-      <gs-treegrid-cell row-header>Re: Lamp posts on pontoon C</gs-treegrid-cell>
-      <gs-treegrid-cell><a href="mailto:kai@example.com">Kai Tanaka</a></gs-treegrid-cell>
-      <gs-treegrid-cell>Today</gs-treegrid-cell>
-    </gs-treegrid-row>
-  </gs-treegrid-row>
-  <gs-treegrid-row>
-    <gs-treegrid-cell row-header>Winter rates</gs-treegrid-cell>
-    <gs-treegrid-cell><a href="mailto:ada@example.com">Ada Moreno</a></gs-treegrid-cell>
-    <gs-treegrid-cell>Monday</gs-treegrid-cell>
-    <gs-treegrid-row>
-      <gs-treegrid-cell row-header>Re: Winter rates</gs-treegrid-cell>
-      <gs-treegrid-cell><a href="mailto:grace@example.com">Grace Hopper</a></gs-treegrid-cell>
-      <gs-treegrid-cell>Tuesday</gs-treegrid-cell>
-    </gs-treegrid-row>
-  </gs-treegrid-row>
-</gs-treegrid>
+<sta-treegrid id="tg-default" label="Inbox">
+  <sta-treegrid-row header>
+    <sta-treegrid-cell>Subject</sta-treegrid-cell>
+    <sta-treegrid-cell>From</sta-treegrid-cell>
+    <sta-treegrid-cell>Received</sta-treegrid-cell>
+  </sta-treegrid-row>
+  <sta-treegrid-row open>
+    <sta-treegrid-cell row-header>Lamp posts on pontoon C</sta-treegrid-cell>
+    <sta-treegrid-cell><a href="mailto:grace@example.com">Grace Hopper</a></sta-treegrid-cell>
+    <sta-treegrid-cell>Today</sta-treegrid-cell>
+    <sta-treegrid-row>
+      <sta-treegrid-cell row-header>Re: Lamp posts on pontoon C</sta-treegrid-cell>
+      <sta-treegrid-cell><a href="mailto:sam@example.com">Sam Rivera</a></sta-treegrid-cell>
+      <sta-treegrid-cell>Today</sta-treegrid-cell>
+    </sta-treegrid-row>
+    <sta-treegrid-row>
+      <sta-treegrid-cell row-header>Re: Lamp posts on pontoon C</sta-treegrid-cell>
+      <sta-treegrid-cell><a href="mailto:kai@example.com">Kai Tanaka</a></sta-treegrid-cell>
+      <sta-treegrid-cell>Today</sta-treegrid-cell>
+    </sta-treegrid-row>
+  </sta-treegrid-row>
+  <sta-treegrid-row>
+    <sta-treegrid-cell row-header>Winter rates</sta-treegrid-cell>
+    <sta-treegrid-cell><a href="mailto:ada@example.com">Ada Moreno</a></sta-treegrid-cell>
+    <sta-treegrid-cell>Monday</sta-treegrid-cell>
+    <sta-treegrid-row>
+      <sta-treegrid-cell row-header>Re: Winter rates</sta-treegrid-cell>
+      <sta-treegrid-cell><a href="mailto:grace@example.com">Grace Hopper</a></sta-treegrid-cell>
+      <sta-treegrid-cell>Tuesday</sta-treegrid-cell>
+    </sta-treegrid-row>
+  </sta-treegrid-row>
+</sta-treegrid>
 <p id="tg-default-out">Press Enter on a reply.</p>
 <script>
-  document.querySelector('#tg-default').addEventListener('gs-activate', (event) => {
+  document.querySelector('#tg-default').addEventListener('sta-activate', (event) => {
     const [subject, from] = event.detail.row.cells;
     document.querySelector('#tg-default-out').textContent =
       `Opened "${subject.textContent.trim()}" from ${from.textContent.trim()}.`;
@@ -242,43 +242,43 @@ A cell holding one link or button passes focus to it, so Enter follows the link.
 ### Single selection
 
 With `selection="single"`, Space, Enter on a row with no children, or a click selects a row.
-Moving with the arrow keys doesn't change the selection. `gs-select` tells you a row was
+Moving with the arrow keys doesn't change the selection. `sta-select` tells you a row was
 chosen; `selectedRows` lists it.
 
 ```html
 <!-- example: single -->
-<gs-treegrid id="tg-single" label="Winter works" selection="single">
-  <gs-treegrid-row header>
-    <gs-treegrid-cell>Task</gs-treegrid-cell>
-    <gs-treegrid-cell>Owner</gs-treegrid-cell>
-    <gs-treegrid-cell>Due</gs-treegrid-cell>
-  </gs-treegrid-row>
-  <gs-treegrid-row open>
-    <gs-treegrid-cell row-header>Pontoon C repairs</gs-treegrid-cell>
-    <gs-treegrid-cell>Grace Hopper</gs-treegrid-cell>
-    <gs-treegrid-cell>January</gs-treegrid-cell>
-    <gs-treegrid-row selected>
-      <gs-treegrid-cell row-header>Replace decking</gs-treegrid-cell>
-      <gs-treegrid-cell>Sam Rivera</gs-treegrid-cell>
-      <gs-treegrid-cell>12 January</gs-treegrid-cell>
-    </gs-treegrid-row>
-    <gs-treegrid-row>
-      <gs-treegrid-cell row-header>New lamp posts</gs-treegrid-cell>
-      <gs-treegrid-cell>Kai Tanaka</gs-treegrid-cell>
-      <gs-treegrid-cell>20 January</gs-treegrid-cell>
-    </gs-treegrid-row>
-  </gs-treegrid-row>
-  <gs-treegrid-row>
-    <gs-treegrid-cell row-header>Dredge the channel</gs-treegrid-cell>
-    <gs-treegrid-cell>Ada Moreno</gs-treegrid-cell>
-    <gs-treegrid-cell>February</gs-treegrid-cell>
-  </gs-treegrid-row>
-</gs-treegrid>
+<sta-treegrid id="tg-single" label="Winter works" selection="single">
+  <sta-treegrid-row header>
+    <sta-treegrid-cell>Task</sta-treegrid-cell>
+    <sta-treegrid-cell>Owner</sta-treegrid-cell>
+    <sta-treegrid-cell>Due</sta-treegrid-cell>
+  </sta-treegrid-row>
+  <sta-treegrid-row open>
+    <sta-treegrid-cell row-header>Pontoon C repairs</sta-treegrid-cell>
+    <sta-treegrid-cell>Grace Hopper</sta-treegrid-cell>
+    <sta-treegrid-cell>January</sta-treegrid-cell>
+    <sta-treegrid-row selected>
+      <sta-treegrid-cell row-header>Replace decking</sta-treegrid-cell>
+      <sta-treegrid-cell>Sam Rivera</sta-treegrid-cell>
+      <sta-treegrid-cell>12 January</sta-treegrid-cell>
+    </sta-treegrid-row>
+    <sta-treegrid-row>
+      <sta-treegrid-cell row-header>New lamp posts</sta-treegrid-cell>
+      <sta-treegrid-cell>Kai Tanaka</sta-treegrid-cell>
+      <sta-treegrid-cell>20 January</sta-treegrid-cell>
+    </sta-treegrid-row>
+  </sta-treegrid-row>
+  <sta-treegrid-row>
+    <sta-treegrid-cell row-header>Dredge the channel</sta-treegrid-cell>
+    <sta-treegrid-cell>Ada Moreno</sta-treegrid-cell>
+    <sta-treegrid-cell>February</sta-treegrid-cell>
+  </sta-treegrid-row>
+</sta-treegrid>
 <p id="tg-single-out">Selected: Replace decking</p>
 <script>
   {
     const grid = document.querySelector('#tg-single');
-    grid.addEventListener('gs-select', () => {
+    grid.addEventListener('sta-select', () => {
       document.querySelector('#tg-single-out').textContent =
         `Selected: ${grid.selectedRows.map((row) => row.cells[0].textContent.trim()).join(', ')}`;
     });
@@ -295,45 +295,45 @@ selects everything, or clears it. On a cell, Shift + Space selects its row.
 ```html
 <!-- example: multiple -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Share files with the auditor</strong>
-  <gs-treegrid id="tg-share" label="Files to share" selection="multiple">
-    <gs-treegrid-row header>
-      <gs-treegrid-cell>Name</gs-treegrid-cell>
-      <gs-treegrid-cell>Size</gs-treegrid-cell>
-    </gs-treegrid-row>
-    <gs-treegrid-row open>
-      <gs-treegrid-cell row-header>Reports</gs-treegrid-cell>
-      <gs-treegrid-cell>3 files</gs-treegrid-cell>
-      <gs-treegrid-row selected>
-        <gs-treegrid-cell row-header>Accounts 2025.pdf</gs-treegrid-cell>
-        <gs-treegrid-cell>2 MB</gs-treegrid-cell>
-      </gs-treegrid-row>
-      <gs-treegrid-row selected>
-        <gs-treegrid-cell row-header>Berth income.xlsx</gs-treegrid-cell>
-        <gs-treegrid-cell>640 KB</gs-treegrid-cell>
-      </gs-treegrid-row>
-      <gs-treegrid-row disabled>
-        <gs-treegrid-cell row-header>Salaries.pdf (restricted)</gs-treegrid-cell>
-        <gs-treegrid-cell>1 MB</gs-treegrid-cell>
-      </gs-treegrid-row>
-    </gs-treegrid-row>
-    <gs-treegrid-row>
-      <gs-treegrid-cell row-header>Notes.txt</gs-treegrid-cell>
-      <gs-treegrid-cell>4 KB</gs-treegrid-cell>
-    </gs-treegrid-row>
-  </gs-treegrid>
-  <div class="gs-cluster gs-gap--2">
-    <gs-button id="tg-share-button" variant="primary">Share 2 files</gs-button>
-    <gs-button>Cancel</gs-button>
+  <sta-treegrid id="tg-share" label="Files to share" selection="multiple">
+    <sta-treegrid-row header>
+      <sta-treegrid-cell>Name</sta-treegrid-cell>
+      <sta-treegrid-cell>Size</sta-treegrid-cell>
+    </sta-treegrid-row>
+    <sta-treegrid-row open>
+      <sta-treegrid-cell row-header>Reports</sta-treegrid-cell>
+      <sta-treegrid-cell>3 files</sta-treegrid-cell>
+      <sta-treegrid-row selected>
+        <sta-treegrid-cell row-header>Accounts 2025.pdf</sta-treegrid-cell>
+        <sta-treegrid-cell>2 MB</sta-treegrid-cell>
+      </sta-treegrid-row>
+      <sta-treegrid-row selected>
+        <sta-treegrid-cell row-header>Berth income.xlsx</sta-treegrid-cell>
+        <sta-treegrid-cell>640 KB</sta-treegrid-cell>
+      </sta-treegrid-row>
+      <sta-treegrid-row disabled>
+        <sta-treegrid-cell row-header>Salaries.pdf (restricted)</sta-treegrid-cell>
+        <sta-treegrid-cell>1 MB</sta-treegrid-cell>
+      </sta-treegrid-row>
+    </sta-treegrid-row>
+    <sta-treegrid-row>
+      <sta-treegrid-cell row-header>Notes.txt</sta-treegrid-cell>
+      <sta-treegrid-cell>4 KB</sta-treegrid-cell>
+    </sta-treegrid-row>
+  </sta-treegrid>
+  <div class="sta-cluster sta-gap--2">
+    <sta-button id="tg-share-button" variant="primary">Share 2 files</sta-button>
+    <sta-button>Cancel</sta-button>
   </div>
 </section>
 <script>
   {
     const grid = document.querySelector('#tg-share');
-    grid.addEventListener('gs-select', () => {
+    grid.addEventListener('sta-select', () => {
       const count = grid.selectedRows.length;
       document.querySelector('#tg-share-button').textContent =
         count === 1 ? 'Share 1 file' : `Share ${count} files`;
@@ -354,40 +354,42 @@ focused, so Tab doesn't walk the whole grid.
 
 ```html
 <!-- example: widgets -->
-<gs-treegrid id="tg-widgets" label="Pontoon alerts">
-  <gs-treegrid-row header>
-    <gs-treegrid-cell>Pontoon</gs-treegrid-cell>
-    <gs-treegrid-cell>Notify</gs-treegrid-cell>
-    <gs-treegrid-cell>Actions</gs-treegrid-cell>
-  </gs-treegrid-row>
-  <gs-treegrid-row open>
-    <gs-treegrid-cell row-header>Pontoon C</gs-treegrid-cell>
-    <gs-treegrid-cell
-      ><gs-switch label="Notify about Pontoon C" checked></gs-switch
-    ></gs-treegrid-cell>
-    <gs-treegrid-cell>
-      <gs-button>Open</gs-button>
-      <gs-button>Archive</gs-button>
-    </gs-treegrid-cell>
-    <gs-treegrid-row>
-      <gs-treegrid-cell row-header>Berth C12</gs-treegrid-cell>
-      <gs-treegrid-cell
-        ><gs-switch label="Notify about Berth C12" checked></gs-switch
-      ></gs-treegrid-cell>
-      <gs-treegrid-cell><gs-button>Open</gs-button></gs-treegrid-cell>
-    </gs-treegrid-row>
-    <gs-treegrid-row>
-      <gs-treegrid-cell row-header>Berth C14</gs-treegrid-cell>
-      <gs-treegrid-cell><gs-switch label="Notify about Berth C14"></gs-switch></gs-treegrid-cell>
-      <gs-treegrid-cell><gs-button>Open</gs-button></gs-treegrid-cell>
-    </gs-treegrid-row>
-  </gs-treegrid-row>
-  <gs-treegrid-row>
-    <gs-treegrid-cell row-header>Pontoon D</gs-treegrid-cell>
-    <gs-treegrid-cell><gs-switch label="Notify about Pontoon D"></gs-switch></gs-treegrid-cell>
-    <gs-treegrid-cell><gs-button>Open</gs-button></gs-treegrid-cell>
-  </gs-treegrid-row>
-</gs-treegrid>
+<sta-treegrid id="tg-widgets" label="Pontoon alerts">
+  <sta-treegrid-row header>
+    <sta-treegrid-cell>Pontoon</sta-treegrid-cell>
+    <sta-treegrid-cell>Notify</sta-treegrid-cell>
+    <sta-treegrid-cell>Actions</sta-treegrid-cell>
+  </sta-treegrid-row>
+  <sta-treegrid-row open>
+    <sta-treegrid-cell row-header>Pontoon C</sta-treegrid-cell>
+    <sta-treegrid-cell
+      ><sta-switch label="Notify about Pontoon C" checked></sta-switch
+    ></sta-treegrid-cell>
+    <sta-treegrid-cell>
+      <sta-button>Open</sta-button>
+      <sta-button>Archive</sta-button>
+    </sta-treegrid-cell>
+    <sta-treegrid-row>
+      <sta-treegrid-cell row-header>Berth C12</sta-treegrid-cell>
+      <sta-treegrid-cell
+        ><sta-switch label="Notify about Berth C12" checked></sta-switch
+      ></sta-treegrid-cell>
+      <sta-treegrid-cell><sta-button>Open</sta-button></sta-treegrid-cell>
+    </sta-treegrid-row>
+    <sta-treegrid-row>
+      <sta-treegrid-cell row-header>Berth C14</sta-treegrid-cell>
+      <sta-treegrid-cell
+        ><sta-switch label="Notify about Berth C14"></sta-switch
+      ></sta-treegrid-cell>
+      <sta-treegrid-cell><sta-button>Open</sta-button></sta-treegrid-cell>
+    </sta-treegrid-row>
+  </sta-treegrid-row>
+  <sta-treegrid-row>
+    <sta-treegrid-cell row-header>Pontoon D</sta-treegrid-cell>
+    <sta-treegrid-cell><sta-switch label="Notify about Pontoon D"></sta-switch></sta-treegrid-cell>
+    <sta-treegrid-cell><sta-button>Open</sta-button></sta-treegrid-cell>
+  </sta-treegrid-row>
+</sta-treegrid>
 ```
 
 Give each widget a name that makes sense on its own ("Notify about Tokens", not "Notify"), since
@@ -396,32 +398,32 @@ fields, selects, sliders, menu buttons) aren't supported in cells.
 
 ### Loading child rows when a row opens
 
-Mark a row `branch` when its children aren't there yet. When it opens (`gs-open`), set `busy`,
+Mark a row `branch` when its children aren't there yet. When it opens (`sta-open`), set `busy`,
 add the rows, then clear `busy`. Screen readers hear it as collapsed before it loads, and as busy
 while it loads.
 
 ```html
 <!-- example: lazy -->
-<gs-treegrid id="tg-lazy" label="Chandlery orders">
-  <gs-treegrid-row header>
-    <gs-treegrid-cell>Order</gs-treegrid-cell>
-    <gs-treegrid-cell>Total</gs-treegrid-cell>
-  </gs-treegrid-row>
-  <gs-treegrid-row branch data-lines="Mooring line, 12 m × 2|$96;Fender, cylinder|$24">
-    <gs-treegrid-cell row-header>Order 1042 · Sam Rivera</gs-treegrid-cell>
-    <gs-treegrid-cell>$120</gs-treegrid-cell>
-  </gs-treegrid-row>
-  <gs-treegrid-row branch data-lines="Boat hook|$32;Throw line|$16">
-    <gs-treegrid-cell row-header>Order 1043 · Ada Moreno</gs-treegrid-cell>
-    <gs-treegrid-cell>$48</gs-treegrid-cell>
-  </gs-treegrid-row>
-  <gs-treegrid-row branch data-lines="Boat hook|$32">
-    <gs-treegrid-cell row-header>Order 1044 · Kai Tanaka</gs-treegrid-cell>
-    <gs-treegrid-cell>$32</gs-treegrid-cell>
-  </gs-treegrid-row>
-</gs-treegrid>
+<sta-treegrid id="tg-lazy" label="Chandlery orders">
+  <sta-treegrid-row header>
+    <sta-treegrid-cell>Order</sta-treegrid-cell>
+    <sta-treegrid-cell>Total</sta-treegrid-cell>
+  </sta-treegrid-row>
+  <sta-treegrid-row branch data-lines="Mooring line, 12 m × 2|$96;Fender, cylinder|$24">
+    <sta-treegrid-cell row-header>Order 1042 · Sam Rivera</sta-treegrid-cell>
+    <sta-treegrid-cell>$120</sta-treegrid-cell>
+  </sta-treegrid-row>
+  <sta-treegrid-row branch data-lines="Boat hook|$32;Throw line|$16">
+    <sta-treegrid-cell row-header>Order 1043 · Ada Moreno</sta-treegrid-cell>
+    <sta-treegrid-cell>$48</sta-treegrid-cell>
+  </sta-treegrid-row>
+  <sta-treegrid-row branch data-lines="Boat hook|$32">
+    <sta-treegrid-cell row-header>Order 1044 · Kai Tanaka</sta-treegrid-cell>
+    <sta-treegrid-cell>$32</sta-treegrid-cell>
+  </sta-treegrid-row>
+</sta-treegrid>
 <script>
-  document.querySelector('#tg-lazy').addEventListener('gs-open', (event) => {
+  document.querySelector('#tg-lazy').addEventListener('sta-open', (event) => {
     const row = event.target;
     if (row.rows.length > 0) return; // already loaded
     row.busy = true;
@@ -429,8 +431,8 @@ while it loads.
       // A stand-in for fetch(): each order's lines are in its data-lines attribute.
       for (const line of row.dataset.lines.split(';')) {
         const [item, price] = line.split('|');
-        const child = document.createElement('gs-treegrid-row');
-        child.innerHTML = `<gs-treegrid-cell row-header>${item}</gs-treegrid-cell><gs-treegrid-cell>${price}</gs-treegrid-cell>`;
+        const child = document.createElement('sta-treegrid-row');
+        child.innerHTML = `<sta-treegrid-cell row-header>${item}</sta-treegrid-cell><sta-treegrid-cell>${price}</sta-treegrid-cell>`;
         row.append(child);
       }
       row.busy = false;
@@ -441,67 +443,67 @@ while it loads.
 
 ### Column sizes, scrolling, and opening everything
 
-Columns size to their content by default. Set `--gs-treegrid-columns` to any grid column
-template to size them yourself, and `--gs-treegrid-max-block-size` to make the treegrid
+Columns size to their content by default. Set `--sta-treegrid-columns` to any grid column
+template to size them yourself, and `--sta-treegrid-max-block-size` to make the treegrid
 scroll; Page Down and Page Up then move a screenful. `expandAll()` and `collapseAll()` open or
 close every row, without events. A heading names this one through `labelledby`, and the
-`gs-width--full` utility class lets it fill the width its `fr` columns share.
+`sta-width--full` utility class lets it fill the width its `fr` columns share.
 
 ```html
 <!-- example: controlled -->
 <style>
   #tg-outline {
-    --gs-treegrid-columns: minmax(12rem, 2fr) 1fr 6rem;
-    --gs-treegrid-max-block-size: 16rem;
+    --sta-treegrid-columns: minmax(12rem, 2fr) 1fr 6rem;
+    --sta-treegrid-max-block-size: 16rem;
   }
 </style>
 <p>
-  <gs-button id="tg-open-all">Open all</gs-button>
-  <gs-button id="tg-close-all">Close all</gs-button>
+  <sta-button id="tg-open-all">Open all</sta-button>
+  <sta-button id="tg-close-all">Close all</sta-button>
 </p>
 <h3 id="tg-outline-heading">Budget</h3>
-<gs-treegrid id="tg-outline" class="gs-width--full" labelledby="tg-outline-heading">
-  <gs-treegrid-row header>
-    <gs-treegrid-cell>Line</gs-treegrid-cell>
-    <gs-treegrid-cell>Team</gs-treegrid-cell>
-    <gs-treegrid-cell>Amount</gs-treegrid-cell>
-  </gs-treegrid-row>
-  <gs-treegrid-row>
-    <gs-treegrid-cell row-header>People</gs-treegrid-cell>
-    <gs-treegrid-cell>All</gs-treegrid-cell>
-    <gs-treegrid-cell>€640k</gs-treegrid-cell>
-    <gs-treegrid-row>
-      <gs-treegrid-cell row-header>Salaries</gs-treegrid-cell>
-      <gs-treegrid-cell>All</gs-treegrid-cell>
-      <gs-treegrid-cell>€580k</gs-treegrid-cell>
-    </gs-treegrid-row>
-    <gs-treegrid-row>
-      <gs-treegrid-cell row-header>Training</gs-treegrid-cell>
-      <gs-treegrid-cell>All</gs-treegrid-cell>
-      <gs-treegrid-cell>€60k</gs-treegrid-cell>
-    </gs-treegrid-row>
-  </gs-treegrid-row>
-  <gs-treegrid-row>
-    <gs-treegrid-cell row-header>Tools</gs-treegrid-cell>
-    <gs-treegrid-cell>Engineering</gs-treegrid-cell>
-    <gs-treegrid-cell>€90k</gs-treegrid-cell>
-    <gs-treegrid-row>
-      <gs-treegrid-cell row-header>Hosting</gs-treegrid-cell>
-      <gs-treegrid-cell>Engineering</gs-treegrid-cell>
-      <gs-treegrid-cell>€55k</gs-treegrid-cell>
-    </gs-treegrid-row>
-    <gs-treegrid-row>
-      <gs-treegrid-cell row-header>Licenses</gs-treegrid-cell>
-      <gs-treegrid-cell>Engineering</gs-treegrid-cell>
-      <gs-treegrid-cell>€35k</gs-treegrid-cell>
-    </gs-treegrid-row>
-  </gs-treegrid-row>
-  <gs-treegrid-row>
-    <gs-treegrid-cell row-header>Travel</gs-treegrid-cell>
-    <gs-treegrid-cell>Sales</gs-treegrid-cell>
-    <gs-treegrid-cell>€40k</gs-treegrid-cell>
-  </gs-treegrid-row>
-</gs-treegrid>
+<sta-treegrid id="tg-outline" class="sta-width--full" labelledby="tg-outline-heading">
+  <sta-treegrid-row header>
+    <sta-treegrid-cell>Line</sta-treegrid-cell>
+    <sta-treegrid-cell>Team</sta-treegrid-cell>
+    <sta-treegrid-cell>Amount</sta-treegrid-cell>
+  </sta-treegrid-row>
+  <sta-treegrid-row>
+    <sta-treegrid-cell row-header>People</sta-treegrid-cell>
+    <sta-treegrid-cell>All</sta-treegrid-cell>
+    <sta-treegrid-cell>€640k</sta-treegrid-cell>
+    <sta-treegrid-row>
+      <sta-treegrid-cell row-header>Salaries</sta-treegrid-cell>
+      <sta-treegrid-cell>All</sta-treegrid-cell>
+      <sta-treegrid-cell>€580k</sta-treegrid-cell>
+    </sta-treegrid-row>
+    <sta-treegrid-row>
+      <sta-treegrid-cell row-header>Training</sta-treegrid-cell>
+      <sta-treegrid-cell>All</sta-treegrid-cell>
+      <sta-treegrid-cell>€60k</sta-treegrid-cell>
+    </sta-treegrid-row>
+  </sta-treegrid-row>
+  <sta-treegrid-row>
+    <sta-treegrid-cell row-header>Tools</sta-treegrid-cell>
+    <sta-treegrid-cell>Engineering</sta-treegrid-cell>
+    <sta-treegrid-cell>€90k</sta-treegrid-cell>
+    <sta-treegrid-row>
+      <sta-treegrid-cell row-header>Hosting</sta-treegrid-cell>
+      <sta-treegrid-cell>Engineering</sta-treegrid-cell>
+      <sta-treegrid-cell>€55k</sta-treegrid-cell>
+    </sta-treegrid-row>
+    <sta-treegrid-row>
+      <sta-treegrid-cell row-header>Licenses</sta-treegrid-cell>
+      <sta-treegrid-cell>Engineering</sta-treegrid-cell>
+      <sta-treegrid-cell>€35k</sta-treegrid-cell>
+    </sta-treegrid-row>
+  </sta-treegrid-row>
+  <sta-treegrid-row>
+    <sta-treegrid-cell row-header>Travel</sta-treegrid-cell>
+    <sta-treegrid-cell>Sales</sta-treegrid-cell>
+    <sta-treegrid-cell>€40k</sta-treegrid-cell>
+  </sta-treegrid-row>
+</sta-treegrid>
 <script>
   {
     const grid = document.querySelector('#tg-outline');
@@ -522,33 +524,33 @@ Set component tokens on the treegrid or any ancestor; they reach every row and c
 <!-- example: themed -->
 <style>
   .tg-themed {
-    --gs-treegrid-header-bg: #111d45;
-    --gs-treegrid-header-fg: #ffffff;
-    --gs-treegrid-bg-selected: #1c43b3;
-    --gs-treegrid-fg-selected: #ffffff;
-    --gs-treegrid-cell-padding-block: 0.25rem;
-    --gs-treegrid-radius: 0;
+    --sta-treegrid-header-bg: #111d45;
+    --sta-treegrid-header-fg: #ffffff;
+    --sta-treegrid-bg-selected: #1c43b3;
+    --sta-treegrid-fg-selected: #ffffff;
+    --sta-treegrid-cell-padding-block: 0.25rem;
+    --sta-treegrid-radius: 0;
   }
 </style>
 <div class="tg-themed">
-  <gs-treegrid label="Departments" selection="single">
-    <gs-treegrid-row header>
-      <gs-treegrid-cell>Department</gs-treegrid-cell>
-      <gs-treegrid-cell>People</gs-treegrid-cell>
-    </gs-treegrid-row>
-    <gs-treegrid-row open>
-      <gs-treegrid-cell row-header>Engineering</gs-treegrid-cell>
-      <gs-treegrid-cell>42</gs-treegrid-cell>
-      <gs-treegrid-row selected>
-        <gs-treegrid-cell row-header>Platform</gs-treegrid-cell>
-        <gs-treegrid-cell>12</gs-treegrid-cell>
-      </gs-treegrid-row>
-    </gs-treegrid-row>
-    <gs-treegrid-row>
-      <gs-treegrid-cell row-header>Marketing</gs-treegrid-cell>
-      <gs-treegrid-cell>9</gs-treegrid-cell>
-    </gs-treegrid-row>
-  </gs-treegrid>
+  <sta-treegrid label="Departments" selection="single">
+    <sta-treegrid-row header>
+      <sta-treegrid-cell>Department</sta-treegrid-cell>
+      <sta-treegrid-cell>People</sta-treegrid-cell>
+    </sta-treegrid-row>
+    <sta-treegrid-row open>
+      <sta-treegrid-cell row-header>Engineering</sta-treegrid-cell>
+      <sta-treegrid-cell>42</sta-treegrid-cell>
+      <sta-treegrid-row selected>
+        <sta-treegrid-cell row-header>Platform</sta-treegrid-cell>
+        <sta-treegrid-cell>12</sta-treegrid-cell>
+      </sta-treegrid-row>
+    </sta-treegrid-row>
+    <sta-treegrid-row>
+      <sta-treegrid-cell row-header>Marketing</sta-treegrid-cell>
+      <sta-treegrid-cell>9</sta-treegrid-cell>
+    </sta-treegrid-row>
+  </sta-treegrid>
 </div>
 ```
 
@@ -559,20 +561,20 @@ outline 3:1.
 
 On a row:
 
-| Key                                         | Action                                                                                                 |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Tab / Shift + Tab                           | Into the treegrid (the selected row, else the first); the row's widgets; out                           |
-| Right                                       | Closed row: opens it. Open row, or no children: its first cell                                         |
-| Left                                        | Open row: closes it. Otherwise: its parent row                                                         |
-| Down / Up                                   | Next / previous visible row                                                                            |
-| Page Down / Page Up                         | A screenful of rows down / up                                                                          |
-| Home / End, Control + Home / End            | First / last visible row                                                                               |
-| Enter                                       | Row with children: opens or closes it. Otherwise: `gs-activate` (selects it first, with one selection) |
-| Space                                       | One selection: selects. Several: adds or removes                                                       |
-| Shift + Down / Up                           | Several: move and select                                                                               |
-| Shift + Space                               | Several: select from the last selected row to here                                                     |
-| Control + Shift + Home / End (Command, Mac) | Several: select to the first / last visible row                                                        |
-| Control + A (Command + A, Mac)              | Several: select all, or clear all                                                                      |
+| Key                                         | Action                                                                                                  |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Tab / Shift + Tab                           | Into the treegrid (the selected row, else the first); the row's widgets; out                            |
+| Right                                       | Closed row: opens it. Open row, or no children: its first cell                                          |
+| Left                                        | Open row: closes it. Otherwise: its parent row                                                          |
+| Down / Up                                   | Next / previous visible row                                                                             |
+| Page Down / Page Up                         | A screenful of rows down / up                                                                           |
+| Home / End, Control + Home / End            | First / last visible row                                                                                |
+| Enter                                       | Row with children: opens or closes it. Otherwise: `sta-activate` (selects it first, with one selection) |
+| Space                                       | One selection: selects. Several: adds or removes                                                        |
+| Shift + Down / Up                           | Several: move and select                                                                                |
+| Shift + Space                               | Several: select from the last selected row to here                                                      |
+| Control + Shift + Home / End (Command, Mac) | Several: select to the first / last visible row                                                         |
+| Control + A (Command + A, Mac)              | Several: select all, or clear all                                                                       |
 
 On a cell (or the widget in it):
 
@@ -593,84 +595,84 @@ In right-to-left, Left and Right swap, so they follow the screen.
 The Custom Elements Manifest (`custom-elements.json`, from `npm run docs:manifest`) is the complete
 reference. Summary:
 
-### `gs-treegrid`
+### `sta-treegrid`
 
 | Property       | Attribute    | Type                               | Default  | Description                                                |
 | -------------- | ------------ | ---------------------------------- | -------- | ---------------------------------------------------------- |
 | `label`        | `label`      | `string`                           | none     | The treegrid's name, when there's no visible heading.      |
 | `labelledby`   | `labelledby` | `string`                           | none     | The ID of a visible heading that names the treegrid; wins. |
 | `selection`    | `selection`  | `'none' \| 'single' \| 'multiple'` | `'none'` | Whether rows can be selected. Reflects.                    |
-| `rows`         | none         | `GsTreegridRow[]`                  | n/a      | Read-only: every row (not the header row), in order.       |
-| `visibleRows`  | none         | `GsTreegridRow[]`                  | n/a      | Read-only: the rows people can reach (inside open rows).   |
-| `selectedRows` | none         | `GsTreegridRow[]`                  | n/a      | Read-only: the selected rows, in order.                    |
+| `rows`         | none         | `StaTreegridRow[]`                 | n/a      | Read-only: every row (not the header row), in order.       |
+| `visibleRows`  | none         | `StaTreegridRow[]`                 | n/a      | Read-only: the rows people can reach (inside open rows).   |
+| `selectedRows` | none         | `StaTreegridRow[]`                 | n/a      | Read-only: the selected rows, in order.                    |
 
 Methods: `expandAll()` and `collapseAll()`, without events.
 
 ### Events
 
-| Event                                                         | On           | Detail          | Fired when                                                                                              |
-| ------------------------------------------------------------- | ------------ | --------------- | ------------------------------------------------------------------------------------------------------- |
-| `gs-before-open` / `gs-open` / `gs-before-close` / `gs-close` | the row      | `{ open }`      | People open or close a row (they bubble; listen on the treegrid). The before-events are cancelable.     |
-| `gs-select`                                                   | the treegrid | `{ row }`       | People change the selection.                                                                            |
-| `gs-activate`                                                 | the treegrid | `{ row, cell }` | Enter on a row with no children, or on one of its cells without a widget (`cell` is `null` on the row). |
+| Event                                                             | On           | Detail          | Fired when                                                                                              |
+| ----------------------------------------------------------------- | ------------ | --------------- | ------------------------------------------------------------------------------------------------------- |
+| `sta-before-open` / `sta-open` / `sta-before-close` / `sta-close` | the row      | `{ open }`      | People open or close a row (they bubble; listen on the treegrid). The before-events are cancelable.     |
+| `sta-select`                                                      | the treegrid | `{ row }`       | People change the selection.                                                                            |
+| `sta-activate`                                                    | the treegrid | `{ row, cell }` | Enter on a row with no children, or on one of its cells without a widget (`cell` is `null` on the row). |
 
 Nothing fires for changes made in code.
 
 ### Slots and parts
 
-- `gs-treegrid`: the default slot holds the top-level rows; part `base` (the grid, which
+- `sta-treegrid`: the default slot holds the top-level rows; part `base` (the grid, which
   scrolls).
-- `gs-treegrid-row`: its cells, then its child rows, go in directly (no `slot` attributes);
+- `sta-treegrid-row`: its cells, then its child rows, go in directly (no `slot` attributes);
   parts `base`, `row`, and `group`.
-- `gs-treegrid-cell`: its content goes in directly; parts `base`, `toggle` (the chevron),
+- `sta-treegrid-cell`: its content goes in directly; parts `base`, `toggle` (the chevron),
   `spacer`, `busy`, and `content`.
 
 ### CSS custom properties
 
-| Token                               | Falls back to               |
-| ----------------------------------- | --------------------------- |
-| `--gs-treegrid-columns`             | one `auto` column per cell  |
-| `--gs-treegrid-max-block-size`      | `none`                      |
-| `--gs-treegrid-radius`              | `--gs-radius-control`       |
-| `--gs-treegrid-fg`                  | `--gs-color-text`           |
-| `--gs-treegrid-bg`                  | `--gs-color-surface`        |
-| `--gs-treegrid-header-fg`           | `--gs-color-text`           |
-| `--gs-treegrid-header-bg`           | `--gs-color-surface-raised` |
-| `--gs-treegrid-border-color`        | `--gs-color-border-subtle`  |
-| `--gs-treegrid-border-width`        | `--gs-border-width`         |
-| `--gs-treegrid-bg-hover`            | `--gs-color-surface-hover`  |
-| `--gs-treegrid-bg-selected`         | `--gs-color-action-bg`      |
-| `--gs-treegrid-fg-selected`         | `--gs-color-action-fg`      |
-| `--gs-treegrid-fg-disabled`         | `--gs-color-disabled-fg`    |
-| `--gs-treegrid-indent`              | `--gs-space-6` (24px)       |
-| `--gs-treegrid-cell-padding-block`  | `--gs-space-2`              |
-| `--gs-treegrid-cell-padding-inline` | `--gs-space-3`              |
-| `--gs-treegrid-row-min-size`        | `--gs-target-size-min`      |
-| `--gs-treegrid-chevron-size`        | `--gs-control-size`         |
-| `--gs-treegrid-focus-ring-color`    | `--gs-focus-ring-color`     |
-| `--gs-treegrid-focus-ring-width`    | `--gs-focus-ring-width`     |
-| `--gs-treegrid-focus-ring-offset`   | `--gs-focus-ring-offset`    |
+| Token                                | Falls back to                |
+| ------------------------------------ | ---------------------------- |
+| `--sta-treegrid-columns`             | one `auto` column per cell   |
+| `--sta-treegrid-max-block-size`      | `none`                       |
+| `--sta-treegrid-radius`              | `--sta-radius-control`       |
+| `--sta-treegrid-fg`                  | `--sta-color-text`           |
+| `--sta-treegrid-bg`                  | `--sta-color-surface`        |
+| `--sta-treegrid-header-fg`           | `--sta-color-text`           |
+| `--sta-treegrid-header-bg`           | `--sta-color-surface-raised` |
+| `--sta-treegrid-border-color`        | `--sta-color-border-subtle`  |
+| `--sta-treegrid-border-width`        | `--sta-border-width`         |
+| `--sta-treegrid-bg-hover`            | `--sta-color-surface-hover`  |
+| `--sta-treegrid-bg-selected`         | `--sta-color-action-bg`      |
+| `--sta-treegrid-fg-selected`         | `--sta-color-action-fg`      |
+| `--sta-treegrid-fg-disabled`         | `--sta-color-disabled-fg`    |
+| `--sta-treegrid-indent`              | `--sta-space-6` (24px)       |
+| `--sta-treegrid-cell-padding-block`  | `--sta-space-2`              |
+| `--sta-treegrid-cell-padding-inline` | `--sta-space-3`              |
+| `--sta-treegrid-row-min-size`        | `--sta-target-size-min`      |
+| `--sta-treegrid-chevron-size`        | `--sta-control-size`         |
+| `--sta-treegrid-focus-ring-color`    | `--sta-focus-ring-color`     |
+| `--sta-treegrid-focus-ring-width`    | `--sta-focus-ring-width`     |
+| `--sta-treegrid-focus-ring-offset`   | `--sta-focus-ring-offset`    |
 
-## API: gs-treegrid-row
+## API: sta-treegrid-row
 
 The rows' own API (generated from the manifest on the docs site):
 
-| Property   | Attribute  | Type               | Default | Description                                             |
-| ---------- | ---------- | ------------------ | ------- | ------------------------------------------------------- |
-| `open`     | `open`     | `boolean`          | `false` | Its child rows are shown. Reflects.                     |
-| `selected` | `selected` | `boolean`          | `false` | Selected (when the treegrid has `selection`). Reflects. |
-| `disabled` | `disabled` | `boolean`          | `false` | Reachable, but can't be selected or activated.          |
-| `branch`   | `branch`   | `boolean`          | `false` | A row whose child rows aren't loaded yet.               |
-| `busy`     | `busy`     | `boolean`          | `false` | Its child rows are loading.                             |
-| `header`   | `header`   | `boolean`          | `false` | The column header row; counts on the first row only.    |
-| `level`    | none       | `number`           | n/a     | Read-only: 1 for top-level rows.                        |
-| `rows`     | none       | `GsTreegridRow[]`  | n/a     | Read-only: its child rows.                              |
-| `cells`    | none       | `GsTreegridCell[]` | n/a     | Read-only: its cells.                                   |
+| Property   | Attribute  | Type                | Default | Description                                             |
+| ---------- | ---------- | ------------------- | ------- | ------------------------------------------------------- |
+| `open`     | `open`     | `boolean`           | `false` | Its child rows are shown. Reflects.                     |
+| `selected` | `selected` | `boolean`           | `false` | Selected (when the treegrid has `selection`). Reflects. |
+| `disabled` | `disabled` | `boolean`           | `false` | Reachable, but can't be selected or activated.          |
+| `branch`   | `branch`   | `boolean`           | `false` | A row whose child rows aren't loaded yet.               |
+| `busy`     | `busy`     | `boolean`           | `false` | Its child rows are loading.                             |
+| `header`   | `header`   | `boolean`           | `false` | The column header row; counts on the first row only.    |
+| `level`    | none       | `number`            | n/a     | Read-only: 1 for top-level rows.                        |
+| `rows`     | none       | `StaTreegridRow[]`  | n/a     | Read-only: its child rows.                              |
+| `cells`    | none       | `StaTreegridCell[]` | n/a     | Read-only: its cells.                                   |
 
 Methods: `show()`, `hide()`, and `toggle(force?)` open and close it without events; `focus()`
 focuses the row.
 
-## API: gs-treegrid-cell
+## API: sta-treegrid-cell
 
 The cells' own API (generated from the manifest on the docs site):
 
@@ -690,7 +692,7 @@ The cells' own API (generated from the manifest on the docs site):
 - **Focus:** one Tab stop, which roves between rows and cells. Closing a row with focus inside it
   moves focus to the row; removing the focused row moves focus to the row now in its place.
 - **Widgets:** a cell's single widget takes the cell's focus. Tab reaches only the focused row's
-  widgets; Gesso sets `tabindex="-1"` on widgets in other rows and puts your own value back when
+  widgets; Staple sets `tabindex="-1"` on widgets in other rows and puts your own value back when
   their row is focused or when they leave the treegrid.
 - **Selection:** never follows focus. Selected rows have a solid background in the action
   color, at least 3:1 against the grid (not color alone). Links and buttons in a selected row
@@ -724,4 +726,4 @@ The cells' own API (generated from the manifest on the docs site):
 | Use a treegrid for rows with child rows, several columns, and actions.    | Use one when a Table or a Tree view would do.                 |
 | Put at most one widget in most cells, named so it makes sense on its own. | Put text fields, selects, or sliders in cells.                |
 | Use `branch` and `busy` for child rows that load later.                   | Leave a row that will have children looking like it has none. |
-| Listen for `gs-activate` and `gs-select`.                                 | Expect events when your code sets `open` or `selected`.       |
+| Listen for `sta-activate` and `sta-select`.                               | Expect events when your code sets `open` or `selected`.       |

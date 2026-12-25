@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for gs-select. Every value is a component token with a semantic fallback from
+ * Styles for sta-select. Every value is a component token with a semantic fallback from
  * src/tokens/tokens.css (CLAUDE.md section 4); system colors appear only as token values
  * inside the forced-colors block. Logical properties only. Positioning of the listbox comes
  * from `anchoredPopupStyles` (src/internal/anchored-popup.ts), applied before these styles,
@@ -19,7 +19,7 @@ import { css } from 'lit';
  * The active option is a solid highlight in the action colors, 3:1 or more against the list, so
  * it is not shown by color alone (amended 2026-12-08: it was a tint plus a bar at the start).
  *
- * Motion: only the combobox border eases, over `--gs-motion-duration-short` (0s under
+ * Motion: only the combobox border eases, over `--sta-motion-duration-short` (0s under
  * prefers-reduced-motion). Moving the active option is never animated, so keyboard movement
  * is instant.
  *
@@ -29,8 +29,8 @@ import { css } from 'lit';
 export const styles = css`
   :host {
     display: inline-block;
-    --_gs-field-hint-fg: var(--gs-select-hint-fg, var(--gs-color-text-subtle));
-    --_gs-field-error-fg: var(--gs-select-error-fg, var(--gs-color-danger-icon));
+    --_sta-field-hint-fg: var(--sta-select-hint-fg, var(--sta-color-text-subtle));
+    --_sta-field-error-fg: var(--sta-select-error-fg, var(--sta-color-danger-icon));
   }
 
   :host([hidden]) {
@@ -41,12 +41,12 @@ export const styles = css`
     display: inline-flex;
     flex-direction: column;
     align-items: stretch;
-    gap: var(--gs-select-gap, var(--gs-space-2));
-    color: var(--gs-select-fg, var(--gs-color-text));
+    gap: var(--sta-select-gap, var(--sta-space-2));
+    color: var(--sta-select-fg, var(--sta-color-text));
   }
 
   [part='label'] {
-    font-weight: var(--gs-font-weight-medium);
+    font-weight: var(--sta-font-weight-medium);
   }
 
   [part='label'][hidden] {
@@ -67,28 +67,28 @@ export const styles = css`
   [part='trigger'] {
     display: flex;
     align-items: center;
-    gap: var(--gs-select-gap, var(--gs-space-2));
+    gap: var(--sta-select-gap, var(--sta-space-2));
     box-sizing: border-box;
-    min-block-size: var(--gs-select-min-size, var(--gs-size-control-min));
-    min-inline-size: var(--gs-select-min-size, var(--gs-target-size-min));
-    padding-block: var(--gs-select-padding-block, var(--gs-space-1));
-    padding-inline: var(--gs-select-padding-inline, var(--gs-space-3));
+    min-block-size: var(--sta-select-min-size, var(--sta-size-control-min));
+    min-inline-size: var(--sta-select-min-size, var(--sta-target-size-min));
+    padding-block: var(--sta-select-padding-block, var(--sta-space-1));
+    padding-inline: var(--sta-select-padding-inline, var(--sta-space-3));
     border-style: solid;
-    border-width: var(--gs-select-border-width, var(--gs-border-width));
-    border-color: var(--gs-select-border-color, var(--gs-color-border));
-    border-radius: var(--gs-select-radius, var(--gs-radius-control));
-    background-color: var(--gs-select-bg, var(--gs-color-surface));
-    color: var(--gs-select-fg, var(--gs-color-text));
+    border-width: var(--sta-select-border-width, var(--sta-border-width));
+    border-color: var(--sta-select-border-color, var(--sta-color-border));
+    border-radius: var(--sta-select-radius, var(--sta-radius-control));
+    background-color: var(--sta-select-bg, var(--sta-color-surface));
+    color: var(--sta-select-fg, var(--sta-color-text));
     cursor: pointer;
     user-select: none;
     transition-property: border-color;
-    transition-duration: var(--gs-motion-duration-short);
-    transition-timing-function: var(--gs-motion-easing);
+    transition-duration: var(--sta-motion-duration-short);
+    transition-timing-function: var(--sta-motion-easing);
   }
 
   [part='value'] {
     flex: 1;
-    min-inline-size: var(--gs-space-0);
+    min-inline-size: var(--sta-space-0);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -97,8 +97,8 @@ export const styles = css`
   [part='icon'] {
     display: inline-flex;
     flex: none;
-    inline-size: var(--gs-select-icon-size, var(--gs-control-size));
-    block-size: var(--gs-select-icon-size, var(--gs-control-size));
+    inline-size: var(--sta-select-icon-size, var(--sta-control-size));
+    block-size: var(--sta-select-icon-size, var(--sta-control-size));
   }
 
   [part='icon'] svg {
@@ -110,27 +110,27 @@ export const styles = css`
   /* Hover only on devices that hover, so touch does not leave a sticky hover color. */
   @media (hover: hover) {
     :host(:not(:state(disabled)):not([readonly])) [part='trigger']:hover {
-      border-color: var(--gs-select-border-color-hover, var(--gs-color-action-bg));
+      border-color: var(--sta-select-border-color-hover, var(--sta-color-action-bg));
     }
 
     [part~='option']:not([part~='option-disabled']):hover {
       outline-style: solid;
-      outline-width: var(--gs-select-border-width, var(--gs-border-width));
-      outline-color: var(--gs-select-border-color-hover, var(--gs-color-action-bg));
-      outline-offset: calc(-1 * var(--gs-select-border-width, var(--gs-border-width)));
+      outline-width: var(--sta-select-border-width, var(--sta-border-width));
+      outline-color: var(--sta-select-border-color-hover, var(--sta-color-action-bg));
+      outline-offset: calc(-1 * var(--sta-select-border-width, var(--sta-border-width)));
     }
   }
 
   :host([open]) [part='trigger'] {
-    border-color: var(--gs-select-border-color-hover, var(--gs-color-action-bg));
+    border-color: var(--sta-select-border-color-hover, var(--sta-color-action-bg));
   }
 
   /* Focus: replace the UA ring only where a visible replacement is drawn (CLAUDE.md 3.5). */
   [part='trigger']:focus-visible {
     outline-style: solid;
-    outline-width: var(--gs-select-focus-ring-width, var(--gs-focus-ring-width));
-    outline-color: var(--gs-select-focus-ring-color, var(--gs-focus-ring-color));
-    outline-offset: var(--gs-select-focus-ring-offset, var(--gs-focus-ring-offset));
+    outline-width: var(--sta-select-focus-ring-width, var(--sta-focus-ring-width));
+    outline-color: var(--sta-select-focus-ring-color, var(--sta-focus-ring-color));
+    outline-offset: var(--sta-select-focus-ring-offset, var(--sta-focus-ring-offset));
   }
 
   [part='trigger']:focus:not(:focus-visible) {
@@ -142,7 +142,7 @@ export const styles = css`
    * chevron, since the list never opens. Disabled wins.
    */
   :host([readonly]:not(:state(disabled))) [part='trigger'] {
-    background-color: var(--gs-select-bg-readonly, var(--gs-color-surface-raised));
+    background-color: var(--sta-select-bg-readonly, var(--sta-color-surface-raised));
     cursor: default;
   }
 
@@ -152,37 +152,40 @@ export const styles = css`
 
   /* User-invalid: a danger edge on the trigger. */
   :host(:state(user-invalid)) [part='trigger'] {
-    border-color: var(--gs-select-border-color-invalid, var(--gs-color-danger-border));
+    border-color: var(--sta-select-border-color-invalid, var(--sta-color-danger-border));
   }
 
   :host(:state(disabled)) [part='trigger'] {
-    border-color: var(--gs-select-fg-disabled, var(--gs-color-disabled-fg));
-    background-color: var(--gs-select-bg-disabled, var(--gs-color-disabled-bg));
-    color: var(--gs-select-fg-disabled, var(--gs-color-disabled-fg));
+    border-color: var(--sta-select-fg-disabled, var(--sta-color-disabled-fg));
+    background-color: var(--sta-select-bg-disabled, var(--sta-color-disabled-bg));
+    color: var(--sta-select-fg-disabled, var(--sta-color-disabled-fg));
     cursor: default;
   }
 
   :host(:state(disabled)) [part='label'],
   :host(:state(disabled)) [part='hint'] {
-    color: var(--gs-select-fg-disabled, var(--gs-color-disabled-fg));
+    color: var(--sta-select-fg-disabled, var(--sta-color-disabled-fg));
   }
 
   [part='listbox'] {
-    --_gs-popup-motion-duration: var(--gs-select-motion-duration, var(--gs-motion-duration-short));
-    --_gs-popup-max-block-size: var(
-      --gs-select-listbox-max-block-size,
-      var(--gs-popup-max-block-size)
+    --_sta-popup-motion-duration: var(
+      --sta-select-motion-duration,
+      var(--sta-motion-duration-short)
+    );
+    --_sta-popup-max-block-size: var(
+      --sta-select-listbox-max-block-size,
+      var(--sta-popup-max-block-size)
     );
     box-sizing: border-box;
-    margin-block-start: var(--gs-select-listbox-offset, var(--gs-space-1));
-    padding: var(--gs-select-listbox-padding, var(--gs-space-1));
+    margin-block-start: var(--sta-select-listbox-offset, var(--sta-space-1));
+    padding: var(--sta-select-listbox-padding, var(--sta-space-1));
     border-style: solid;
-    border-width: var(--gs-select-border-width, var(--gs-border-width));
-    border-color: var(--gs-select-listbox-border-color, var(--gs-color-border-subtle));
-    border-radius: var(--gs-select-listbox-radius, var(--gs-radius-popup));
-    background-color: var(--gs-select-listbox-bg, var(--gs-color-surface));
-    color: var(--gs-select-fg, var(--gs-color-text));
-    box-shadow: var(--gs-select-listbox-shadow, var(--gs-shadow-raised));
+    border-width: var(--sta-select-border-width, var(--sta-border-width));
+    border-color: var(--sta-select-listbox-border-color, var(--sta-color-border-subtle));
+    border-radius: var(--sta-select-listbox-radius, var(--sta-radius-popup));
+    background-color: var(--sta-select-listbox-bg, var(--sta-color-surface));
+    color: var(--sta-select-fg, var(--sta-color-text));
+    box-shadow: var(--sta-select-listbox-shadow, var(--sta-shadow-raised));
     font: inherit;
     letter-spacing: inherit;
   }
@@ -192,12 +195,12 @@ export const styles = css`
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--gs-select-gap, var(--gs-space-2));
+    gap: var(--sta-select-gap, var(--sta-space-2));
     box-sizing: border-box;
-    min-block-size: var(--gs-select-min-size, var(--gs-target-size-min));
-    padding-block: var(--gs-select-padding-block, var(--gs-space-2));
-    padding-inline: var(--gs-select-padding-inline, var(--gs-space-3));
-    border-radius: var(--gs-select-option-radius, var(--gs-radius-control));
+    min-block-size: var(--sta-select-min-size, var(--sta-target-size-min));
+    padding-block: var(--sta-select-padding-block, var(--sta-space-2));
+    padding-inline: var(--sta-select-padding-inline, var(--sta-space-3));
+    border-radius: var(--sta-select-option-radius, var(--sta-radius-control));
     cursor: pointer;
   }
 
@@ -209,29 +212,29 @@ export const styles = css`
 
   /* The active option: a solid highlight in the action colors, 3:1 or more against the list. */
   [part~='option-active'] {
-    background-color: var(--gs-select-option-bg-active, var(--gs-color-action-bg));
-    color: var(--gs-select-option-fg-active, var(--gs-color-action-fg));
+    background-color: var(--sta-select-option-bg-active, var(--sta-color-action-bg));
+    color: var(--sta-select-option-fg-active, var(--sta-color-action-fg));
   }
 
   [part~='option-disabled'] {
-    color: var(--gs-select-fg-disabled, var(--gs-color-disabled-fg));
+    color: var(--sta-select-fg-disabled, var(--sta-color-disabled-fg));
     cursor: default;
   }
 
   /* System colors are set only as token values (CLAUDE.md section 4). */
   @media (forced-colors: active) {
     :host {
-      --gs-select-border-color: ButtonText;
-      --gs-select-border-color-hover: ButtonText;
-      --gs-select-option-bg-active: Highlight;
-      --gs-select-option-fg-active: HighlightText;
-      --gs-select-listbox-border-color: CanvasText;
-      --gs-select-fg-disabled: GrayText;
-      --gs-select-listbox-shadow: none;
-      --gs-select-bg-readonly: Canvas;
-      --gs-select-border-color-invalid: CanvasText;
-      --gs-select-hint-fg: CanvasText;
-      --gs-select-error-fg: CanvasText;
+      --sta-select-border-color: ButtonText;
+      --sta-select-border-color-hover: ButtonText;
+      --sta-select-option-bg-active: Highlight;
+      --sta-select-option-fg-active: HighlightText;
+      --sta-select-listbox-border-color: CanvasText;
+      --sta-select-fg-disabled: GrayText;
+      --sta-select-listbox-shadow: none;
+      --sta-select-bg-readonly: Canvas;
+      --sta-select-border-color-invalid: CanvasText;
+      --sta-select-hint-fg: CanvasText;
+      --sta-select-error-fg: CanvasText;
     }
   }
 `;

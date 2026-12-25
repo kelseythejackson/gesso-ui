@@ -1,5 +1,5 @@
 import { expect } from '@open-wc/testing';
-import { GsButton } from '../components/button/button.js';
+import { StaButton } from '../components/button/button.js';
 import { customElement, defineElement, resetDefineWarning } from './define.js';
 
 /** Captures console.warn while `run` runs. */
@@ -16,7 +16,7 @@ async function warnings(run: () => unknown): Promise<string[]> {
 }
 
 let count = 0;
-const uniqueTag = () => `gs-define-test-${++count}`;
+const uniqueTag = () => `sta-define-test-${++count}`;
 
 describe('defineElement (duplicate-define guard)', () => {
   beforeEach(() => resetDefineWarning());
@@ -80,7 +80,7 @@ describe('defineElement (duplicate-define guard)', () => {
       }
     });
     await expect(failure).to.equal('');
-    await expect(customElements.get('gs-button') === GsButton).to.equal(true);
-    expect(seen.join('\n')).to.include('<gs-button> is already defined');
+    await expect(customElements.get('sta-button') === StaButton).to.equal(true);
+    expect(seen.join('\n')).to.include('<sta-button> is already defined');
   });
 });

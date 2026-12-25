@@ -1,6 +1,6 @@
 # Badge
 
-`<gs-badge>` is a small, rounded label for a count or a short status: "3" on an inbox button,
+`<sta-badge>` is a small, rounded label for a count or a short status: "3" on an inbox button,
 "Beta" beside a heading, "Overdue" in a table cell, or a dot on an icon button meaning "new". It
 comes in the shared tones, soft or solid, and can draw attention to itself briefly.
 
@@ -13,67 +13,67 @@ Specification and design decisions: [`badge.spec.md`](./badge.spec.md). Visual s
 
 ```html
 <!-- example: hero -->
-<div class="gs-grid gs-grid--cols-3 gs-gap--4 gs-align--start gs-width--full">
+<div class="sta-grid sta-grid--cols-3 sta-gap--4 sta-align--start sta-width--full">
   <nav aria-label="App">
-    <ul class="gs-reset-list gs-stack gs-gap--2">
+    <ul class="sta-reset-list sta-stack sta-gap--2">
       <li>
-        <a href="#" class="gs-split gs-align--center">
+        <a href="#" class="sta-split sta-align--center">
           <span>Inbox</span>
-          <gs-badge variant="danger" solid count="12" label="12 unread"></gs-badge>
+          <sta-badge variant="danger" solid count="12" label="12 unread"></sta-badge>
         </a>
       </li>
       <li>
-        <a href="#" class="gs-split gs-align--center">
+        <a href="#" class="sta-split sta-align--center">
           <span>Bookings</span>
-          <gs-badge count="3" label="3 new"></gs-badge>
+          <sta-badge count="3" label="3 new"></sta-badge>
         </a>
       </li>
       <li>
-        <a href="#" class="gs-split gs-align--center">
+        <a href="#" class="sta-split sta-align--center">
           <span>Berths</span>
         </a>
       </li>
       <li>
-        <a href="#" class="gs-split gs-align--center">
+        <a href="#" class="sta-split sta-align--center">
           <span>Alerts</span>
-          <gs-badge dot variant="danger" label="new alerts"></gs-badge>
+          <sta-badge dot variant="danger" label="new alerts"></sta-badge>
         </a>
       </li>
     </ul>
   </nav>
-  <section class="gs-stack gs-gap--3" style="grid-column: span 2">
-    <div class="gs-cluster gs-gap--2 gs-align--center">
+  <section class="sta-stack sta-gap--3" style="grid-column: span 2">
+    <div class="sta-cluster sta-gap--2 sta-align--center">
       <h3>Invoices</h3>
-      <gs-badge variant="info">Beta</gs-badge>
+      <sta-badge variant="info">Beta</sta-badge>
     </div>
-    <ul class="gs-reset-list gs-stack gs-gap--2">
-      <li class="gs-split gs-align--center">
-        <div class="gs-stack gs-gap--1">
+    <ul class="sta-reset-list sta-stack sta-gap--2">
+      <li class="sta-split sta-align--center">
+        <div class="sta-stack sta-gap--1">
           <span>INV-301 · Sam Rivera</span>
-          <span class="gs-fg--subtle gs-text--sm">$120</span>
+          <span class="sta-fg--subtle sta-text--sm">$120</span>
         </div>
-        <gs-badge variant="success">Paid</gs-badge>
+        <sta-badge variant="success">Paid</sta-badge>
       </li>
-      <li class="gs-split gs-align--center">
-        <div class="gs-stack gs-gap--1">
+      <li class="sta-split sta-align--center">
+        <div class="sta-stack sta-gap--1">
           <span>INV-302 · Ada Moreno</span>
-          <span class="gs-fg--subtle gs-text--sm">$48</span>
+          <span class="sta-fg--subtle sta-text--sm">$48</span>
         </div>
-        <gs-badge variant="warning">Due soon</gs-badge>
+        <sta-badge variant="warning">Due soon</sta-badge>
       </li>
-      <li class="gs-split gs-align--center">
-        <div class="gs-stack gs-gap--1">
+      <li class="sta-split sta-align--center">
+        <div class="sta-stack sta-gap--1">
           <span>INV-303 · Kai Tanaka</span>
-          <span class="gs-fg--subtle gs-text--sm">$310</span>
+          <span class="sta-fg--subtle sta-text--sm">$310</span>
         </div>
-        <gs-badge variant="danger" solid>Overdue</gs-badge>
+        <sta-badge variant="danger" solid>Overdue</sta-badge>
       </li>
-      <li class="gs-split gs-align--center">
-        <div class="gs-stack gs-gap--1">
+      <li class="sta-split sta-align--center">
+        <div class="sta-stack sta-gap--1">
           <span>INV-304 · Tom Ellis</span>
-          <span class="gs-fg--subtle gs-text--sm">$90</span>
+          <span class="sta-fg--subtle sta-text--sm">$90</span>
         </div>
-        <gs-badge>Draft</gs-badge>
+        <sta-badge>Draft</sta-badge>
       </li>
     </ul>
   </section>
@@ -85,13 +85,13 @@ Specification and design decisions: [`badge.spec.md`](./badge.spec.md). Visual s
 With a bundler:
 
 ```js
-import 'gesso-ui/badge';
+import 'staple-ui/badge';
 ```
 
 ```html
-<h2>Reports <gs-badge variant="info">Beta</gs-badge></h2>
+<h2>Reports <sta-badge variant="info">Beta</sta-badge></h2>
 
-<gs-button> Inbox <gs-badge slot="end" count="125" label="125 unread"></gs-badge> </gs-button>
+<sta-button> Inbox <sta-badge slot="end" count="125" label="125 unread"></sta-badge> </sta-button>
 ```
 
 The button above shows "Inbox 99+" and is announced "Inbox 125 unread". Put a badge in a
@@ -117,25 +117,25 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: statuses -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Bookings</strong>
-  <ul class="gs-reset-list gs-stack gs-gap--2">
-    <li class="gs-split gs-align--center">
-      <span>Sea Otter · B12 · 12–14 Dec</span><gs-badge variant="success">Confirmed</gs-badge>
+  <ul class="sta-reset-list sta-stack sta-gap--2">
+    <li class="sta-split sta-align--center">
+      <span>Sea Otter · B12 · 12–14 Dec</span><sta-badge variant="success">Confirmed</sta-badge>
     </li>
-    <li class="gs-split gs-align--center">
-      <span>Kittiwake · D4 · 15 Dec</span><gs-badge variant="info">Pending</gs-badge>
+    <li class="sta-split sta-align--center">
+      <span>Kittiwake · D4 · 15 Dec</span><sta-badge variant="info">Pending</sta-badge>
     </li>
-    <li class="gs-split gs-align--center">
-      <span>Morwenna · C12 · 18–20 Dec</span><gs-badge variant="warning">Balance due</gs-badge>
+    <li class="sta-split sta-align--center">
+      <span>Morwenna · C12 · 18–20 Dec</span><sta-badge variant="warning">Balance due</sta-badge>
     </li>
-    <li class="gs-split gs-align--center">
-      <span>Tern · A3 · 2 Dec</span><gs-badge variant="danger">Cancelled</gs-badge>
+    <li class="sta-split sta-align--center">
+      <span>Tern · A3 · 2 Dec</span><sta-badge variant="danger">Cancelled</sta-badge>
     </li>
-    <li class="gs-split gs-align--center">
-      <span>Curlew · not yet placed</span><gs-badge>Draft</gs-badge>
+    <li class="sta-split sta-align--center">
+      <span>Curlew · not yet placed</span><sta-badge>Draft</sta-badge>
     </li>
   </ul>
 </section>
@@ -151,11 +151,11 @@ so the words must say the status.
 ```html
 <!-- example: solid -->
 <p>
-  <gs-badge solid>Draft</gs-badge>
-  <gs-badge variant="info" solid>Beta</gs-badge>
-  <gs-badge variant="success" solid>Paid</gs-badge>
-  <gs-badge variant="warning" solid>Due soon</gs-badge>
-  <gs-badge variant="danger" solid>Overdue</gs-badge>
+  <sta-badge solid>Draft</sta-badge>
+  <sta-badge variant="info" solid>Beta</sta-badge>
+  <sta-badge variant="success" solid>Paid</sta-badge>
+  <sta-badge variant="warning" solid>Due soon</sta-badge>
+  <sta-badge variant="danger" solid>Overdue</sta-badge>
 </p>
 ```
 
@@ -165,15 +165,15 @@ Put a decorative icon in the `start` or `end` slot and hide it from screen reade
 
 ```html
 <!-- example: with-an-icon -->
-<section class="gs-cluster gs-gap--3 gs-align--center gs-width--full">
-  <gs-avatar
+<section class="sta-cluster sta-gap--3 sta-align--center sta-width--full">
+  <sta-avatar
     src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23f4e3d0'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%238a4b2a'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23e8b896'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%239a9a9a'/%3E%3C/svg%3E"
-    style="--gs-avatar-size: 56px"
-  ></gs-avatar>
-  <div class="gs-stack gs-gap--1">
-    <div class="gs-cluster gs-gap--2 gs-align--center">
+    style="--sta-avatar-size: 56px"
+  ></sta-avatar>
+  <div class="sta-stack sta-gap--1">
+    <div class="sta-cluster sta-gap--2 sta-align--center">
       <strong>Grace Hopper</strong>
-      <gs-badge variant="success">
+      <sta-badge variant="success">
         <svg
           slot="start"
           aria-hidden="true"
@@ -188,9 +188,9 @@ Put a decorative icon in the `start` or `end` slot and hide it from screen reade
           <path d="M3 8.5l3 3 7-7" />
         </svg>
         Verified skipper
-      </gs-badge>
+      </sta-badge>
     </div>
-    <span class="gs-fg--subtle gs-text--sm">Morwenna · 14 m ketch · 31 visits</span>
+    <span class="sta-fg--subtle sta-text--sm">Morwenna · 14 m ketch · 31 visits</span>
   </div>
 </section>
 ```
@@ -202,12 +202,14 @@ Put a decorative icon in the `start` or `end` slot and hide it from screen reade
 
 ```html
 <!-- example: counts -->
-<nav aria-label="Sections" class="gs-cluster gs-gap--2 gs-width--full">
-  <gs-button>Inbox <gs-badge slot="end" count="3" label="3 unread"></gs-badge></gs-button>
-  <gs-button>Requests <gs-badge slot="end" count="125" label="125 unread"></gs-badge></gs-button>
-  <gs-button
-    >Tasks <gs-badge slot="end" count="1250" max="9999" variant="info"></gs-badge
-  ></gs-button>
+<nav aria-label="Sections" class="sta-cluster sta-gap--2 sta-width--full">
+  <sta-button>Inbox <sta-badge slot="end" count="3" label="3 unread"></sta-badge></sta-button>
+  <sta-button
+    >Requests <sta-badge slot="end" count="125" label="125 unread"></sta-badge
+  ></sta-button>
+  <sta-button
+    >Tasks <sta-badge slot="end" count="1250" max="9999" variant="info"></sta-badge
+  ></sta-button>
 </nav>
 ```
 
@@ -224,22 +226,22 @@ warning.
 ```html
 <!-- example: dots -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Crew online</strong>
-  <ul class="gs-reset-list gs-stack gs-gap--2">
-    <li class="gs-cluster gs-gap--2 gs-align--center">
-      <span>Grace Hopper</span> <gs-badge dot variant="success">Online</gs-badge>
-      <span class="gs-fg--subtle gs-text--sm" aria-hidden="true">Online</span>
+  <ul class="sta-reset-list sta-stack sta-gap--2">
+    <li class="sta-cluster sta-gap--2 sta-align--center">
+      <span>Grace Hopper</span> <sta-badge dot variant="success">Online</sta-badge>
+      <span class="sta-fg--subtle sta-text--sm" aria-hidden="true">Online</span>
     </li>
-    <li class="gs-cluster gs-gap--2 gs-align--center">
-      <span>Sam Rivera</span> <gs-badge dot variant="warning">Away</gs-badge>
-      <span class="gs-fg--subtle gs-text--sm" aria-hidden="true">Away</span>
+    <li class="sta-cluster sta-gap--2 sta-align--center">
+      <span>Sam Rivera</span> <sta-badge dot variant="warning">Away</sta-badge>
+      <span class="sta-fg--subtle sta-text--sm" aria-hidden="true">Away</span>
     </li>
-    <li class="gs-cluster gs-gap--2 gs-align--center">
-      <span>Kai Tanaka</span> <gs-badge dot label="Offline"></gs-badge>
-      <span class="gs-fg--subtle gs-text--sm" aria-hidden="true">Offline</span>
+    <li class="sta-cluster sta-gap--2 sta-align--center">
+      <span>Kai Tanaka</span> <sta-badge dot label="Offline"></sta-badge>
+      <span class="sta-fg--subtle sta-text--sm" aria-hidden="true">Offline</span>
     </li>
   </ul>
 </section>
@@ -255,19 +257,19 @@ no pointer events, so it never gets in the way of the control's own clicks.
 ```html
 <!-- example: on-a-corner -->
 <header
-  class="gs-split gs-align--center gs-border gs-rounded--md gs-width--full"
+  class="sta-split sta-align--center sta-border sta-rounded--md sta-width--full"
   style="padding: 0.75rem 1rem"
 >
   <strong>Harbourline</strong>
-  <div class="gs-cluster gs-gap--3 gs-align--center">
+  <div class="sta-cluster sta-gap--3 sta-align--center">
     <span style="position: relative; display: inline-block; inline-size: fit-content">
-      <gs-button>Alerts</gs-button>
-      <gs-badge corner variant="danger" solid count="3" label="3 new"></gs-badge>
+      <sta-button>Alerts</sta-button>
+      <sta-badge corner variant="danger" solid count="3" label="3 new"></sta-badge>
     </span>
-    <gs-avatar
+    <sta-avatar
       label="Account: Ada Moreno"
       src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23cfe5da'/%3E%3Cpath d='M12 80c0-17 12-26 28-26s28 9 28 26z' fill='%231f6f52'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%23c68863'/%3E%3Cpath d='M24 32c0-11 7-17 16-17s16 6 16 17c-5-6-11-8-16-8s-11 2-16 8z' fill='%233b2a20'/%3E%3C/svg%3E"
-    ></gs-avatar>
+    ></sta-avatar>
   </div>
 </header>
 ```
@@ -284,13 +286,13 @@ motion set, nothing moves: a ring fades in and out in place.
 ```html
 <!-- example: attention -->
 <p>
-  <gs-badge variant="danger" solid attention="pulse" count="1" label="1 new"></gs-badge>
-  <gs-badge variant="info" attention="bounce">Updated</gs-badge>
-  <gs-button id="replay">Show again</gs-button>
+  <sta-badge variant="danger" solid attention="pulse" count="1" label="1 new"></sta-badge>
+  <sta-badge variant="info" attention="bounce">Updated</sta-badge>
+  <sta-button id="replay">Show again</sta-button>
 </p>
 <script>
   document.querySelector('#replay').addEventListener('click', () => {
-    for (const badge of document.querySelectorAll('gs-badge[attention]')) badge.replayAttention();
+    for (const badge of document.querySelectorAll('sta-badge[attention]')) badge.replayAttention();
   });
 </script>
 ```
@@ -306,11 +308,11 @@ polite [Alert](/components/alert/) where the message should also be seen:
 
 ```html
 <!-- example: announcing-a-change -->
-<gs-button
-  >Inbox <gs-badge slot="end" id="inbox-count" count="3" label="3 unread"></gs-badge
-></gs-button>
-<gs-button id="new-mail">Get mail</gs-button>
-<div role="status" class="gs-visually-hidden" id="inbox-status"></div>
+<sta-button
+  >Inbox <sta-badge slot="end" id="inbox-count" count="3" label="3 unread"></sta-badge
+></sta-button>
+<sta-button id="new-mail">Get mail</sta-button>
+<div role="status" class="sta-visually-hidden" id="inbox-status"></div>
 <script>
   document.querySelector('#new-mail').addEventListener('click', () => {
     const badge = document.querySelector('#inbox-count');
@@ -328,12 +330,12 @@ A long status wraps inside the badge instead of running out of its container. Co
 ```html
 <!-- example: narrow-spaces -->
 <section
-  class="gs-stack gs-gap--2 gs-border gs-rounded--md"
+  class="sta-stack sta-gap--2 sta-border sta-rounded--md"
   style="inline-size: 12rem; max-inline-size: 100%; padding: 1rem"
 >
   <strong>Order 1045</strong>
-  <span class="gs-fg--subtle gs-text--sm">Mooring line, 12 m × 2</span>
-  <gs-badge variant="warning">Partly refunded, awaiting bank</gs-badge>
+  <span class="sta-fg--subtle sta-text--sm">Mooring line, 12 m × 2</span>
+  <sta-badge variant="warning">Partly refunded, awaiting bank</sta-badge>
 </section>
 ```
 
@@ -344,7 +346,7 @@ The overflow text comes from the `badgeOverflow` term ("99+"). Translate it for 
 
 ```html
 <!-- example: your-own-words -->
-<gs-badge count="250" id="mas"></gs-badge>
+<sta-badge count="250" id="mas"></sta-badge>
 <script type="module">
   document.querySelector('#mas').overflowFormatter = (max) => `más de ${max}`;
 </script>
@@ -356,12 +358,12 @@ The overflow text comes from the `badgeOverflow` term ("99+"). Translate it for 
 <!-- example: theming-with-tokens -->
 <style>
   .brand-badge {
-    --gs-badge-bg: var(--gs-color-action-bg);
-    --gs-badge-fg: var(--gs-color-action-fg);
-    --gs-badge-padding-inline: var(--gs-space-2);
+    --sta-badge-bg: var(--sta-color-action-bg);
+    --sta-badge-fg: var(--sta-color-action-fg);
+    --sta-badge-padding-inline: var(--sta-space-2);
   }
 </style>
-<gs-badge class="brand-badge">Pro</gs-badge>
+<sta-badge class="brand-badge">Pro</sta-badge>
 ```
 
 Check that your colors keep text at 4.5:1 and a dot at 3:1 against the page.
@@ -416,7 +418,7 @@ text), `start` and `end` (decorative icons). Parts: `base`, `ring`. Custom state
 - **No announcements** and no role: by design.
 - **A corner badge needs a positioned target** that doesn't clip.
 - **Before the script loads,** content shows as plain text and a `count` shows nothing. Hide
-  undefined badges with `gs-badge:not(:defined) { display: none; }` if that matters.
+  undefined badges with `sta-badge:not(:defined) { display: none; }` if that matters.
 
 ## Do and don't
 

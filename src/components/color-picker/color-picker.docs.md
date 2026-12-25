@@ -1,6 +1,6 @@
 # Color Picker
 
-`<gs-color-picker>` chooses a color, with or without transparency: by dragging across a square
+`<sta-color-picker>` chooses a color, with or without transparency: by dragging across a square
 of saturation and brightness, with hue and opacity sliders, by typing a value, from a set of
 swatches, or with an eyedropper. The value is always written out in a text field, so people can
 read it, copy it, and type their own. The controls open in a panel from a button inside the field,
@@ -18,20 +18,20 @@ Specification and design decisions: [`color-picker.spec.md`](./color-picker.spec
 
 ```html
 <!-- example: hero -->
-<div class="gs-cluster gs-gap--6 gs-align--start">
-  <gs-color-picker id="hero-accent" name="accent" value="#1e40af" label="Accent color">
-    <gs-option value="#1e40af">Harbor blue</gs-option>
-    <gs-option value="#b0266f">Berry</gs-option>
-    <gs-option value="#047857">Kelp</gs-option>
-    <gs-option value="#b45309">Rust</gs-option>
-  </gs-color-picker>
+<div class="sta-cluster sta-gap--6 sta-align--start">
+  <sta-color-picker id="hero-accent" name="accent" value="#1e40af" label="Accent color">
+    <sta-option value="#1e40af">Harbor blue</sta-option>
+    <sta-option value="#b0266f">Berry</sta-option>
+    <sta-option value="#047857">Kelp</sta-option>
+    <sta-option value="#b45309">Rust</sta-option>
+  </sta-color-picker>
   <div
     id="hero-preview"
-    class="gs-stack gs-gap--2 gs-rounded--md"
+    class="sta-stack sta-gap--2 sta-rounded--md"
     style="padding: 1rem 1.25rem; min-inline-size: 12rem; border: 2px solid #1e40af"
   >
     <strong>Westhaven Marina</strong>
-    <span class="gs-fg--subtle gs-text--sm">12 berths free this week</span>
+    <span class="sta-fg--subtle sta-text--sm">12 berths free this week</span>
   </div>
 </div>
 <script>
@@ -49,11 +49,11 @@ Specification and design decisions: [`color-picker.spec.md`](./color-picker.spec
 With a bundler:
 
 ```js
-import 'gesso-ui/color-picker'; // registers <gs-color-picker> and <gs-option>
+import 'staple-ui/color-picker'; // registers <sta-color-picker> and <sta-option>
 ```
 
 ```html
-<gs-color-picker name="accent" value="#1e40af" label="Accent color"></gs-color-picker>
+<sta-color-picker name="accent" value="#1e40af" label="Accent color"></sta-color-picker>
 ```
 
 The value is never empty: without `value` it starts as black (`#000000`), as a native color
@@ -83,12 +83,12 @@ Escape, a press outside, or Tab past the last control closes it.
 
 ```html
 <!-- example: default -->
-<gs-color-picker
+<sta-color-picker
   name="highlight"
   value="#f5c542"
   label="Highlight"
   hint="Used behind selected text."
-></gs-color-picker>
+></sta-color-picker>
 ```
 
 ### Inline
@@ -98,7 +98,7 @@ the color is the main task, in a theme editor or a drawing tool.
 
 ```html
 <!-- example: inline -->
-<gs-color-picker inline name="fill" value="#047857" label="Fill"></gs-color-picker>
+<sta-color-picker inline name="fill" value="#047857" label="Fill"></sta-color-picker>
 ```
 
 ### Transparency
@@ -108,13 +108,13 @@ opaque). Without `alpha`, every color is opaque: a value with transparency is re
 
 ```html
 <!-- example: alpha -->
-<gs-color-picker
+<sta-color-picker
   alpha
   name="overlay"
   value="#1e40af80"
   label="Overlay"
   hint="The photo shows through where the overlay is transparent."
-></gs-color-picker>
+></sta-color-picker>
 ```
 
 ### Formats
@@ -126,11 +126,11 @@ format when they press Enter or leave the field.
 
 ```html
 <!-- example: formats -->
-<div class="gs-stack gs-gap--4">
-  <gs-color-picker format="rgb" alpha name="shadow" value="#00000033" label="Shadow (rgb)">
-  </gs-color-picker>
-  <gs-color-picker format="oklch" name="brand" value="#b0266f" label="Brand (oklch)">
-  </gs-color-picker>
+<div class="sta-stack sta-gap--4">
+  <sta-color-picker format="rgb" alpha name="shadow" value="#00000033" label="Shadow (rgb)">
+  </sta-color-picker>
+  <sta-color-picker format="oklch" name="brand" value="#b0266f" label="Brand (oklch)">
+  </sta-color-picker>
 </div>
 ```
 
@@ -139,19 +139,19 @@ strings, and setting a value the picker gave you leaves it unchanged.
 
 ### Swatches
 
-Each `<gs-option>` child is a swatch: its `value` is the color, and its text is the name screen
+Each `<sta-option>` child is a swatch: its `value` is the color, and its text is the name screen
 readers read. A swatch is checked while the color matches it. Disable one with `disabled`.
 
 ```html
 <!-- example: swatches -->
-<gs-color-picker inline name="label-color" value="#b0266f" label="Label color">
-  <gs-option value="#1e40af">Harbor blue</gs-option>
-  <gs-option value="#b0266f">Berry</gs-option>
-  <gs-option value="#047857">Kelp</gs-option>
-  <gs-option value="#b45309">Rust</gs-option>
-  <gs-option value="#7b7b7b">Slate</gs-option>
-  <gs-option value="#ffffff">White</gs-option>
-</gs-color-picker>
+<sta-color-picker inline name="label-color" value="#b0266f" label="Label color">
+  <sta-option value="#1e40af">Harbor blue</sta-option>
+  <sta-option value="#b0266f">Berry</sta-option>
+  <sta-option value="#047857">Kelp</sta-option>
+  <sta-option value="#b45309">Rust</sta-option>
+  <sta-option value="#7b7b7b">Slate</sta-option>
+  <sta-option value="#ffffff">White</sta-option>
+</sta-color-picker>
 ```
 
 Name swatches for what they are to people ("Berry", "Brand blue"), not their value: the value is
@@ -164,13 +164,13 @@ can do this, so in other browsers the button isn't shown; nothing else changes.
 
 ```html
 <!-- example: eyedropper -->
-<gs-color-picker
+<sta-color-picker
   eyedropper
   inline
   name="sampled"
   value="#1e40af"
   label="Sampled color"
-></gs-color-picker>
+></sta-color-picker>
 ```
 
 ### Errors
@@ -182,13 +182,13 @@ with the field.
 
 ```html
 <!-- example: error -->
-<gs-color-picker
+<sta-color-picker
   name="text-color"
   value="#d4d4d4"
   label="Text color"
   hint="Text is shown on white."
   error="This color is too light to read on white. Choose a darker one."
-></gs-color-picker>
+></sta-color-picker>
 ```
 
 ### Read-only and disabled
@@ -198,21 +198,21 @@ doesn't open. `disabled` takes it out of the Tab order and the form.
 
 ```html
 <!-- example: states -->
-<div class="gs-stack gs-gap--4">
-  <gs-color-picker
+<div class="sta-stack sta-gap--4">
+  <sta-color-picker
     readonly
     name="locked"
     value="#1e40af"
     label="Brand color"
     hint="Set by your organization."
-  ></gs-color-picker>
-  <gs-color-picker
+  ></sta-color-picker>
+  <sta-color-picker
     disabled
     name="off"
     value="#047857"
     label="Accent color"
     hint="Turn on custom colors to change this."
-  ></gs-color-picker>
+  ></sta-color-picker>
 </div>
 ```
 
@@ -223,9 +223,9 @@ row in a table of theme colors. The label stays the name every part is read by.
 
 ```html
 <!-- example: hidden-label -->
-<div class="gs-cluster gs-gap--4 gs-align--center">
+<div class="sta-cluster sta-gap--4 sta-align--center">
   <span id="row-name">Link color</span>
-  <gs-color-picker hide-label name="link" value="#1e40af" label="Link color"></gs-color-picker>
+  <sta-color-picker hide-label name="link" value="#1e40af" label="Link color"></sta-color-picker>
 </div>
 ```
 
@@ -236,14 +236,14 @@ typed, then submits the form, as a native field does.
 
 ```html
 <!-- example: form -->
-<form id="theme-form" class="gs-stack gs-gap--4">
-  <gs-color-picker name="background" value="#fffdf8" label="Background"></gs-color-picker>
-  <gs-color-picker name="text" value="#171524" label="Text"></gs-color-picker>
-  <div class="gs-cluster">
-    <gs-button type="submit" variant="primary">Save theme</gs-button>
-    <gs-button type="reset">Reset</gs-button>
+<form id="theme-form" class="sta-stack sta-gap--4">
+  <sta-color-picker name="background" value="#fffdf8" label="Background"></sta-color-picker>
+  <sta-color-picker name="text" value="#171524" label="Text"></sta-color-picker>
+  <div class="sta-cluster">
+    <sta-button type="submit" variant="primary">Save theme</sta-button>
+    <sta-button type="reset">Reset</sta-button>
   </div>
-  <output id="theme-output" class="gs-fg--subtle gs-text--sm"></output>
+  <output id="theme-output" class="sta-fg--subtle sta-text--sm"></output>
 </form>
 <script>
   {
@@ -279,8 +279,8 @@ dark, so text drawn on it can follow.
     color: #171524;
   }
 </style>
-<div class="gs-stack gs-gap--3">
-  <gs-color-picker id="tag-color" value="#b0266f" label="Tag color"></gs-color-picker>
+<div class="sta-stack sta-gap--3">
+  <sta-color-picker id="tag-color" value="#b0266f" label="Tag color"></sta-color-picker>
   <span class="tag-preview" style="background: #b0266f; align-self: flex-start">Urgent</span>
 </div>
 <script>
@@ -295,24 +295,24 @@ dark, so text drawn on it can follow.
 
 ### Theming with tokens
 
-The field reads Input's tokens, so a page that themes `<gs-input>` themes this field too. The
+The field reads Input's tokens, so a page that themes `<sta-input>` themes this field too. The
 square, sliders, swatches, and panel have their own.
 
 ```html
 <!-- example: theming -->
 <style>
   .roomy-picker {
-    --gs-color-picker-area-inline-size: 18rem;
-    --gs-color-picker-area-block-size: 12rem;
-    --gs-color-picker-swatch-radius: var(--gs-radius-full);
-    --gs-color-picker-swatch-checked-color: var(--gs-color-text);
+    --sta-color-picker-area-inline-size: 18rem;
+    --sta-color-picker-area-block-size: 12rem;
+    --sta-color-picker-swatch-radius: var(--sta-radius-full);
+    --sta-color-picker-swatch-checked-color: var(--sta-color-text);
   }
 </style>
-<gs-color-picker class="roomy-picker" inline name="paint" value="#b45309" label="Paint">
-  <gs-option value="#b45309">Rust</gs-option>
-  <gs-option value="#047857">Kelp</gs-option>
-  <gs-option value="#1e40af">Harbor blue</gs-option>
-</gs-color-picker>
+<sta-color-picker class="roomy-picker" inline name="paint" value="#b45309" label="Paint">
+  <sta-option value="#b45309">Rust</sta-option>
+  <sta-option value="#047857">Kelp</sta-option>
+  <sta-option value="#1e40af">Harbor blue</sta-option>
+</sta-color-picker>
 ```
 
 Keep the swatch edges and the checked ring at 3:1 against the page, and swatches at least 24px.
@@ -356,7 +356,7 @@ Keep the swatch edges and the checked ring at 3:1 against the page, and swatches
 - **sRGB only.** Colors outside it, such as a vivid `oklch()`, are brought into sRGB.
 - **No eyedropper in Firefox or Safari**, which don't offer one to pages.
 - **Before the script loads,** the swatches' names show as text. Wrap the picker in the
-  `gs-defined` utility to keep it hidden until it's ready, and give pages that must work without
+  `sta-defined` utility to keep it hidden until it's ready, and give pages that must work without
   JavaScript a native `<input type="color">` instead.
 - **No color names** are read for a color ("dark blue"): screen readers hear the slider values
   and the value in the field.
@@ -395,5 +395,5 @@ Built-in names (`trigger-label`, `saturation-label`, `brightness-label`, `hue-la
 `alpha-label`, `swatches-label`, `eyedropper-label`) override the locale's words for one picker.
 Methods: `show()`, `hide()`, `toggle(force?)`, `focus()`, `blur()`, `checkValidity()`,
 `reportValidity()`, `setCustomValidity()`. Events: `input` and `change`, shaped like a native
-field's; `gs-before-open`, `gs-open`, `gs-before-close`, and `gs-close` for the panel. Slots:
-`label`, `hint`; `<gs-option>` children are the swatches.
+field's; `sta-before-open`, `sta-open`, `sta-before-close`, and `sta-close` for the panel. Slots:
+`label`, `hint`; `<sta-option>` children are the swatches.

@@ -11,8 +11,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -21,7 +21,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1rem;
@@ -54,15 +54,15 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: confirm</h2>
-        <gs-button id="discard-open">Discard notes</gs-button>
+        <sta-button id="discard-open">Discard notes</sta-button>
         <p id="discard-result" role="status"></p>
 
-        <gs-alert-dialog id="discard-dialog" no-close-button>
+        <sta-alert-dialog id="discard-dialog" no-close-button>
           <h2 slot="heading">Discard notes?</h2>
           <p>Your notes will be deleted. You can't undo this.</p>
-          <gs-button slot="footer" data-value="cancel">Cancel</gs-button>
-          <gs-button slot="footer" data-value="discard">Discard</gs-button>
-        </gs-alert-dialog>
+          <sta-button slot="footer" data-value="cancel">Cancel</sta-button>
+          <sta-button slot="footer" data-value="discard">Discard</sta-button>
+        </sta-alert-dialog>
 
         <script>
           const discardDialog = document.querySelector('#discard-dialog');
@@ -74,7 +74,7 @@
               discardDialog.requestClose(button.dataset.value),
             );
           }
-          discardDialog.addEventListener('gs-close', (event) => {
+          discardDialog.addEventListener('sta-close', (event) => {
             const value = event.detail.returnValue || 'cancel';
             document.querySelector('#discard-result').textContent = `You chose: ${value}`;
           });
@@ -82,13 +82,13 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: error</h2>
-        <gs-button id="upload-open">Upload report</gs-button>
+        <sta-button id="upload-open">Upload report</sta-button>
 
-        <gs-alert-dialog id="upload-dialog" no-close-button>
+        <sta-alert-dialog id="upload-dialog" no-close-button>
           <h2 slot="heading">Couldn't upload</h2>
           <p>“Report.pdf” is larger than 20 MB. Choose a smaller file and try again.</p>
-          <gs-button slot="footer" id="upload-ok">OK</gs-button>
-        </gs-alert-dialog>
+          <sta-button slot="footer" id="upload-ok">OK</sta-button>
+        </sta-alert-dialog>
 
         <script>
           const uploadDialog = document.querySelector('#upload-dialog');
@@ -102,26 +102,26 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: form</h2>
-        <gs-button id="project-open">Delete project</gs-button>
+        <sta-button id="project-open">Delete project</sta-button>
         <p id="project-result" role="status"></p>
 
-        <gs-alert-dialog id="project-dialog" no-close-button>
+        <sta-alert-dialog id="project-dialog" no-close-button>
           <h2 slot="heading">Delete “Atlas”?</h2>
           <form method="dialog" id="project-form">
             <p>
               This deletes the project and its 128 files. Type <strong>Atlas</strong> to confirm.
             </p>
-            <gs-input
+            <sta-input
               name="name"
               required
               pattern="Atlas"
               autocomplete="off"
               label="Project name"
-            ></gs-input>
+            ></sta-input>
           </form>
           <button slot="footer" form="project-form" value="cancel" formnovalidate>Cancel</button>
           <button slot="footer" form="project-form" value="delete">Delete project</button>
-        </gs-alert-dialog>
+        </sta-alert-dialog>
 
         <script>
           const projectDialog = document.querySelector('#project-dialog');
@@ -129,7 +129,7 @@
             document.querySelector('#project-form').reset();
             projectDialog.show();
           });
-          projectDialog.addEventListener('gs-close', (event) => {
+          projectDialog.addEventListener('sta-close', (event) => {
             document.querySelector('#project-result').textContent =
               event.detail.returnValue === 'delete' ? 'Project deleted.' : 'Kept the project.';
           });
@@ -137,18 +137,18 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: menu</h2>
-        <gs-menu-button>
+        <sta-menu-button>
           <span slot="button">File</span>
-          <gs-menu-item>Rename…</gs-menu-item>
-          <gs-menu-item id="menu-delete">Delete…</gs-menu-item>
-        </gs-menu-button>
+          <sta-menu-item>Rename…</sta-menu-item>
+          <sta-menu-item id="menu-delete">Delete…</sta-menu-item>
+        </sta-menu-button>
 
-        <gs-alert-dialog id="menu-dialog" no-close-button>
+        <sta-alert-dialog id="menu-dialog" no-close-button>
           <h2 slot="heading">Delete “Report.pdf”?</h2>
           <p>It will be moved to the trash.</p>
-          <gs-button slot="footer" id="menu-cancel">Cancel</gs-button>
-          <gs-button slot="footer" id="menu-confirm">Delete</gs-button>
-        </gs-alert-dialog>
+          <sta-button slot="footer" id="menu-cancel">Cancel</sta-button>
+          <sta-button slot="footer" id="menu-confirm">Delete</sta-button>
+        </sta-alert-dialog>
 
         <script>
           const menuDialog = document.querySelector('#menu-dialog');
@@ -163,13 +163,13 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: label</h2>
-        <gs-button id="leave-open">Leave page</gs-button>
+        <sta-button id="leave-open">Leave page</sta-button>
 
-        <gs-alert-dialog id="leave-dialog" label="Leave page?" no-close-button>
+        <sta-alert-dialog id="leave-dialog" label="Leave page?" no-close-button>
           <p>You have unsaved changes. Leave anyway?</p>
-          <gs-button slot="footer" id="leave-stay">Stay</gs-button>
-          <gs-button slot="footer" id="leave-go">Leave</gs-button>
-        </gs-alert-dialog>
+          <sta-button slot="footer" id="leave-stay">Stay</sta-button>
+          <sta-button slot="footer" id="leave-go">Leave</sta-button>
+        </sta-alert-dialog>
 
         <script>
           const leaveDialog = document.querySelector('#leave-dialog');
@@ -185,12 +185,12 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <gs-button id="rtl-open">حذف</gs-button>
-          <gs-alert-dialog id="rtl-dialog" close-label="إغلاق">
+          <sta-button id="rtl-open">حذف</sta-button>
+          <sta-alert-dialog id="rtl-dialog" close-label="إغلاق">
             <h2 slot="heading">حذف الملف؟</h2>
             <p>لا يمكن التراجع عن هذا الإجراء.</p>
-            <gs-button slot="footer" id="rtl-cancel">إلغاء</gs-button>
-          </gs-alert-dialog>
+            <sta-button slot="footer" id="rtl-cancel">إلغاء</sta-button>
+          </sta-alert-dialog>
         </div>
 
         <script>
@@ -205,17 +205,17 @@
         <h2 class="stage9-label">Example: theming</h2>
         <style>
           .narrow-alert {
-            --gs-dialog-inline-size: 22rem;
-            --gs-dialog-radius: 4px;
+            --sta-dialog-inline-size: 22rem;
+            --sta-dialog-radius: 4px;
           }
         </style>
-        <gs-button id="narrow-open">Sign out</gs-button>
-        <gs-alert-dialog id="narrow-dialog" class="narrow-alert" no-close-button>
+        <sta-button id="narrow-open">Sign out</sta-button>
+        <sta-alert-dialog id="narrow-dialog" class="narrow-alert" no-close-button>
           <h2 slot="heading">Sign out?</h2>
           <p>You'll need your password to sign in again.</p>
-          <gs-button slot="footer" id="narrow-cancel">Cancel</gs-button>
-          <gs-button slot="footer" id="narrow-ok">Sign out</gs-button>
-        </gs-alert-dialog>
+          <sta-button slot="footer" id="narrow-cancel">Cancel</sta-button>
+          <sta-button slot="footer" id="narrow-ok">Sign out</sta-button>
+        </sta-alert-dialog>
         <script>
           const narrowDialog = document.querySelector('#narrow-dialog');
           document

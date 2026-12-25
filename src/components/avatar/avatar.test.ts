@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, fixture, oneEvent } from '@open-wc/testing';
 import { emulateMedia, sendKeys } from '@web/test-runner-commands';
-import { GsAvatar, deriveInitials } from './avatar.js';
+import { StaAvatar, deriveInitials } from './avatar.js';
 import { resetVariantWarnings } from '../../internal/variant.js';
 import '../badge/badge.js';
 import '../button/button.js';
@@ -14,7 +14,7 @@ const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 const BROKEN = 'data:image/png;base64,AAAA';
 
-const part = (el: GsAvatar, name: string): HTMLElement | null =>
+const part = (el: StaAvatar, name: string): HTMLElement | null =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`);
 const attr = (node: Element | null, name: string): string => node?.getAttribute(name) ?? '(none)';
 const hostAria = (el: Element): string =>
@@ -37,13 +37,13 @@ async function warnings(run: () => Promise<void>): Promise<string[]> {
 }
 
 /** The parts in the shadow root, in order. */
-const partNames = (el: GsAvatar): string =>
+const partNames = (el: StaAvatar): string =>
   [...el.shadowRoot!.querySelectorAll('[part]')].map((n) => n.getAttribute('part')).join();
 
-describe('gs-avatar', () => {
+describe('sta-avatar', () => {
   it('registers and starts with the approved defaults, writing nothing on the host', async () => {
-    const el = await fixture<GsAvatar>(html`<gs-avatar></gs-avatar>`);
-    await expect(customElements.get('gs-avatar') === GsAvatar).to.equal(true);
+    const el = await fixture<StaAvatar>(html`<sta-avatar></sta-avatar>`);
+    await expect(customElements.get('sta-avatar') === StaAvatar).to.equal(true);
     await expect(el.getAttributeNames().join()).to.equal('');
     await expect(el.label).to.equal(undefined);
     await expect(el.src).to.equal(undefined);
@@ -58,7 +58,7 @@ describe('gs-avatar', () => {
 
   describe('semantics (decision B)', () => {
     it('named: role img and aria-label on the shadow base; nothing on the host', async () => {
-      const el = await fixture<GsAvatar>(html`<gs-avatar label="Kelsey Jackson"></gs-avatar>`);
+      const el = await fixture<StaAvatar>(html`<sta-avatar label="Kelsey Jackson"></sta-avatar>`);
       await expect(attr(part(el, 'base'), 'role')).to.equal('img');
       await expect(attr(part(el, 'base'), 'aria-label')).to.equal('Kelsey Jackson');
       await expect(attr(part(el, 'initials'), 'aria-hidden')).to.equal('true');
@@ -66,17 +66,19 @@ describe('gs-avatar', () => {
     });
 
     it('the name is trimmed', async () => {
-      const el = await fixture<GsAvatar>(html`<gs-avatar label="  Kelsey Jackson "></gs-avatar>`);
+      const el = await fixture<StaAvatar>(
+        html`<sta-avatar label="  Kelsey Jackson "></sta-avatar>`,
+      );
       await expect(attr(part(el, 'base'), 'aria-label')).to.equal('Kelsey Jackson');
     });
 
     for (const [what, template] of [
-      ['no label', html`<gs-avatar></gs-avatar>`],
-      ['an empty label', html`<gs-avatar label=""></gs-avatar>`],
-      ['a blank label', html`<gs-avatar label="   " initials="KJ"></gs-avatar>`],
+      ['no label', html`<sta-avatar></sta-avatar>`],
+      ['an empty label', html`<sta-avatar label=""></sta-avatar>`],
+      ['a blank label', html`<sta-avatar label="   " initials="KJ"></sta-avatar>`],
     ] as const) {
       it(`decorative with ${what}: no role, no name, children hidden`, async () => {
-        const el = await fixture<GsAvatar>(template);
+        const el = await fixture<StaAvatar>(template);
         await expect(attr(part(el, 'base'), 'role')).to.equal('(none)');
         await expect(attr(part(el, 'base'), 'aria-label')).to.equal('(none)');
         const fallback = part(el, 'initials') ?? part(el, 'icon');
@@ -85,16 +87,16 @@ describe('gs-avatar', () => {
     }
 
     it('the image is presentational (alt="") and named only through base', async () => {
-      const el = await fixture<GsAvatar>(
-        html`<gs-avatar label="Kelsey Jackson" src=${PNG}></gs-avatar>`,
+      const el = await fixture<StaAvatar>(
+        html`<sta-avatar label="Kelsey Jackson" src=${PNG}></sta-avatar>`,
       );
       await expect(attr(part(el, 'image'), 'alt')).to.equal('');
       await expect(attr(part(el, 'base'), 'aria-label')).to.equal('Kelsey Jackson');
     });
 
     it('the name stays the same through loading, loaded, error, and a new src', async () => {
-      const el = await fixture<GsAvatar>(
-        html`<gs-avatar label="Kelsey Jackson" src=${PNG}></gs-avatar>`,
+      const el = await fixture<StaAvatar>(
+        html`<sta-avatar label="Kelsey Jackson" src=${PNG}></sta-avatar>`,
       );
       const names: string[] = [attr(part(el, 'base'), 'aria-label')];
       if (el.status !== 'loaded') await oneEvent(el, 'load');
@@ -108,10 +110,10 @@ describe('gs-avatar', () => {
     });
 
     it('the badge slot sits outside base, so role="img" does not swallow its text', async () => {
-      const el = await fixture<GsAvatar>(
-        html`<gs-avatar label="Kelsey Jackson"
-          ><gs-badge slot="badge" dot variant="success" label="Online"></gs-badge
-        ></gs-avatar>`,
+      const el = await fixture<StaAvatar>(
+        html`<sta-avatar label="Kelsey Jackson"
+          ><sta-badge slot="badge" dot variant="success" label="Online"></sta-badge
+        ></sta-avatar>`,
       );
       const slot = el.shadowRoot!.querySelector('slot[name="badge"]')!;
       await expect(part(el, 'base')!.contains(slot)).to.equal(false);
@@ -119,9 +121,9 @@ describe('gs-avatar', () => {
     });
 
     it('the badge wrapper is hidden with no badge, and follows a badge added later', async () => {
-      const el = await fixture<GsAvatar>(html`<gs-avatar label="K"></gs-avatar>`);
+      const el = await fixture<StaAvatar>(html`<sta-avatar label="K"></sta-avatar>`);
       await expect(part(el, 'badge')!.hidden).to.equal(true);
-      const badge = document.createElement('gs-badge');
+      const badge = document.createElement('sta-badge');
       badge.slot = 'badge';
       badge.dot = true;
       badge.label = 'Online';
@@ -134,19 +136,21 @@ describe('gs-avatar', () => {
 
   describe('fallback (decision C)', () => {
     it('initials: derived from label, or as given', async () => {
-      const derived = await fixture<GsAvatar>(html`<gs-avatar label="Kelsey Jackson"></gs-avatar>`);
-      const given = await fixture<GsAvatar>(
-        html`<gs-avatar label="3 more people" initials="+3"></gs-avatar>`,
+      const derived = await fixture<StaAvatar>(
+        html`<sta-avatar label="Kelsey Jackson"></sta-avatar>`,
+      );
+      const given = await fixture<StaAvatar>(
+        html`<sta-avatar label="3 more people" initials="+3"></sta-avatar>`,
       );
       await expect(part(derived, 'initials')!.textContent).to.equal('KJ');
       await expect(part(given, 'initials')!.textContent).to.equal('+3');
     });
 
     it('the built-in icon when there are no initials, replaced by the icon slot', async () => {
-      const builtIn = await fixture<GsAvatar>(html`<gs-avatar></gs-avatar>`);
+      const builtIn = await fixture<StaAvatar>(html`<sta-avatar></sta-avatar>`);
       await expect(part(builtIn, 'icon')!.querySelector('svg') !== null).to.equal(true);
-      const slotted = await fixture<GsAvatar>(
-        html`<gs-avatar><span slot="icon" aria-hidden="true">★</span></gs-avatar>`,
+      const slotted = await fixture<StaAvatar>(
+        html`<sta-avatar><span slot="icon" aria-hidden="true">★</span></sta-avatar>`,
       );
       const slot = part(slotted, 'icon')!.querySelector('slot')!;
       await expect(slot.assignedElements().length).to.equal(1);
@@ -155,8 +159,8 @@ describe('gs-avatar', () => {
     it('a slotted icon replaces initials from the label; initials given still win (amendment J1)', async () => {
       const ICON = '<svg slot="icon" aria-hidden="true" viewBox="0 0 16 16"></svg>';
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-      wrapper.innerHTML = `<gs-avatar label="Build bot">${ICON}</gs-avatar><gs-avatar label="Build bot" initials="BB">${ICON}</gs-avatar>`;
-      const [named, given] = [...wrapper.querySelectorAll('gs-avatar')];
+      wrapper.innerHTML = `<sta-avatar label="Build bot">${ICON}</sta-avatar><sta-avatar label="Build bot" initials="BB">${ICON}</sta-avatar>`;
+      const [named, given] = [...wrapper.querySelectorAll('sta-avatar')];
       await Promise.all([named.updateComplete, given.updateComplete]);
       await expect(partNames(named)).to.equal('base,icon,badge');
       await expect(part(named, 'icon')!.querySelector('slot')!.assignedElements().length).to.equal(
@@ -170,7 +174,7 @@ describe('gs-avatar', () => {
     });
 
     it('an icon added or removed later switches between the icon and the initials', async () => {
-      const el = await fixture<GsAvatar>(html`<gs-avatar label="Build bot"></gs-avatar>`);
+      const el = await fixture<StaAvatar>(html`<sta-avatar label="Build bot"></sta-avatar>`);
       await expect(part(el, 'initials')!.textContent).to.equal('BB');
       const icon = document.createElement('span');
       icon.setAttribute('aria-hidden', 'true');
@@ -210,8 +214,8 @@ describe('gs-avatar', () => {
     }
 
     it('uses the element language for upper case', async () => {
-      const el = await fixture<GsAvatar>(
-        html`<gs-avatar lang="tr" label="ilkay irmak"></gs-avatar>`,
+      const el = await fixture<StaAvatar>(
+        html`<sta-avatar lang="tr" label="ilkay irmak"></sta-avatar>`,
       );
       await expect(part(el, 'initials')!.textContent).to.equal('İİ');
     });
@@ -219,7 +223,7 @@ describe('gs-avatar', () => {
 
   describe('load states and events (decisions E, F)', () => {
     it('loading, then loaded, with a native-shaped load event on the host', async () => {
-      const el = document.createElement('gs-avatar');
+      const el = document.createElement('sta-avatar');
       el.src = PNG;
       const fired = oneEvent(el, 'load');
       document.body.append(el);
@@ -237,7 +241,7 @@ describe('gs-avatar', () => {
     });
 
     it('error: an error event, the image removed, the fallback kept', async () => {
-      const el = document.createElement('gs-avatar');
+      const el = document.createElement('sta-avatar');
       el.label = 'Kelsey Jackson';
       el.src = BROKEN;
       const fired = oneEvent(el, 'error');
@@ -253,9 +257,9 @@ describe('gs-avatar', () => {
     });
 
     it('a cached image still reports load', async () => {
-      const first = await fixture<GsAvatar>(html`<gs-avatar src=${PNG}></gs-avatar>`);
+      const first = await fixture<StaAvatar>(html`<sta-avatar src=${PNG}></sta-avatar>`);
       if (first.status !== 'loaded') await oneEvent(first, 'load');
-      const el = document.createElement('gs-avatar');
+      const el = document.createElement('sta-avatar');
       el.src = PNG;
       const fired = oneEvent(el, 'load');
       document.body.append(el);
@@ -266,7 +270,7 @@ describe('gs-avatar', () => {
     });
 
     it("a new src goes back to loading, and the old image's late events are ignored", async () => {
-      const el = await fixture<GsAvatar>(html`<gs-avatar src=${PNG}></gs-avatar>`);
+      const el = await fixture<StaAvatar>(html`<sta-avatar src=${PNG}></sta-avatar>`);
       if (el.status !== 'loaded') await oneEvent(el, 'load');
       await el.updateComplete;
       const old = part(el, 'image')!;
@@ -282,7 +286,7 @@ describe('gs-avatar', () => {
     });
 
     it('removing src returns to empty; the image is gone', async () => {
-      const el = await fixture<GsAvatar>(html`<gs-avatar src=${PNG}></gs-avatar>`);
+      const el = await fixture<StaAvatar>(html`<sta-avatar src=${PNG}></sta-avatar>`);
       el.src = undefined;
       await el.updateComplete;
       await expect(el.status).to.equal('empty');
@@ -291,13 +295,13 @@ describe('gs-avatar', () => {
     });
 
     it('forwards srcset, loading, and referrerpolicy to the image', async () => {
-      const el = await fixture<GsAvatar>(
-        html`<gs-avatar
+      const el = await fixture<StaAvatar>(
+        html`<sta-avatar
           src=${PNG}
           srcset="${PNG} 1x, ${PNG} 2x"
           loading="lazy"
           referrerpolicy="no-referrer"
-        ></gs-avatar>`,
+        ></sta-avatar>`,
       );
       const img = part(el, 'image') as HTMLImageElement;
       await expect(img.srcset).to.equal(`${PNG} 1x, ${PNG} 2x`);
@@ -306,7 +310,9 @@ describe('gs-avatar', () => {
     });
 
     it('a lazy image waits at opacity 0, not display: none, so it still loads', async () => {
-      const el = await fixture<GsAvatar>(html`<gs-avatar loading="lazy" src=${PNG}></gs-avatar>`);
+      const el = await fixture<StaAvatar>(
+        html`<sta-avatar loading="lazy" src=${PNG}></sta-avatar>`,
+      );
       const img = part(el, 'image')!;
       await expect(getComputedStyle(img).display === 'none').to.equal(false);
       if (el.status !== 'loaded') await oneEvent(el, 'load');
@@ -332,12 +338,12 @@ describe('gs-avatar', () => {
       const root = await fixture<HTMLDivElement>(
         html`<div>
           <input id="start" aria-label="start" />
-          <gs-avatar label="Kelsey Jackson"></gs-avatar>
-          <gs-avatar></gs-avatar>
-          <gs-avatar label="Ana" src=${PNG}></gs-avatar>
-          <gs-avatar label="Bo"
-            ><gs-badge slot="badge" dot variant="success" label="Online"></gs-badge
-          ></gs-avatar>
+          <sta-avatar label="Kelsey Jackson"></sta-avatar>
+          <sta-avatar></sta-avatar>
+          <sta-avatar label="Ana" src=${PNG}></sta-avatar>
+          <sta-avatar label="Bo"
+            ><sta-badge slot="badge" dot variant="success" label="Online"></sta-badge
+          ></sta-avatar>
           <input id="end" aria-label="end" />
         </div>`,
       );
@@ -348,13 +354,13 @@ describe('gs-avatar', () => {
       const root = await fixture<HTMLDivElement>(
         html`<div>
           <input id="start" aria-label="start" />
-          <gs-avatar label="Kelsey Jackson"></gs-avatar>
+          <sta-avatar label="Kelsey Jackson"></sta-avatar>
         </div>`,
       );
       root.querySelector<HTMLElement>('#start')!.focus();
-      root.querySelector('gs-avatar')!.focus();
+      root.querySelector('sta-avatar')!.focus();
       await expect(document.activeElement?.id).to.equal('start');
-      await expect(root.querySelector('gs-avatar')!.shadowRoot!.activeElement === null).to.equal(
+      await expect(root.querySelector('sta-avatar')!.shadowRoot!.activeElement === null).to.equal(
         true,
       );
     });
@@ -373,7 +379,7 @@ describe('gs-avatar', () => {
       const avatar = await fixture<HTMLDivElement>(
         html`<div>
           <input id="start" aria-label="start" />
-          <a id="link" href="#a"><gs-avatar label="Kelsey Jackson"></gs-avatar></a>
+          <a id="link" href="#a"><sta-avatar label="Kelsey Jackson"></sta-avatar></a>
           <input id="end" aria-label="end" />
         </div>`,
       );
@@ -385,7 +391,7 @@ describe('gs-avatar', () => {
     it('leaves a wrapping button its keys: Enter and Space still click it', async () => {
       const root = await fixture<HTMLDivElement>(
         html`<div>
-          <button id="b" type="button"><gs-avatar label="Account"></gs-avatar></button>
+          <button id="b" type="button"><sta-avatar label="Account"></sta-avatar></button>
         </div>`,
       );
       const button = root.querySelector<HTMLButtonElement>('#b')!;
@@ -402,7 +408,7 @@ describe('gs-avatar', () => {
   // Styling (avatar.visual.md, sections 2–6; amendments V1–V3).
   describe('properties, attributes, and lifecycle (Stage 7)', () => {
     it('src, srcset, loading, referrerPolicy, and shape reflect; label and initials do not', async () => {
-      const el = await fixture<GsAvatar>(html`<gs-avatar></gs-avatar>`);
+      const el = await fixture<StaAvatar>(html`<sta-avatar></sta-avatar>`);
       el.src = PNG;
       el.srcset = `${PNG} 2x`;
       el.loading = 'lazy';
@@ -422,15 +428,15 @@ describe('gs-avatar', () => {
     });
 
     it('attributes set the properties and are left as the author wrote them', async () => {
-      const el = await fixture<GsAvatar>(
-        html`<gs-avatar
+      const el = await fixture<StaAvatar>(
+        html`<sta-avatar
           label="Ana"
           initials="A"
           src=${PNG}
           loading="eager"
           shape="circle"
           referrerpolicy="origin"
-        ></gs-avatar>`,
+        ></sta-avatar>`,
       );
       await expect(
         [el.label, el.initials, el.loading, el.shape, el.referrerPolicy, el.src === PNG].join(),
@@ -449,15 +455,15 @@ describe('gs-avatar', () => {
 
     it('an unknown shape or loading reads as the default, keeps the attribute, and warns once per page', async () => {
       resetVariantWarnings();
-      let els: GsAvatar[] = [];
+      let els: StaAvatar[] = [];
       const seen = await warnings(async () => {
         const wrapper = await fixture<HTMLDivElement>(
           html`<div>
-            <gs-avatar shape="hexagon" loading="later"></gs-avatar>
-            <gs-avatar shape="hexagon" loading="later"></gs-avatar>
+            <sta-avatar shape="hexagon" loading="later"></sta-avatar>
+            <sta-avatar shape="hexagon" loading="later"></sta-avatar>
           </div>`,
         );
-        els = [...wrapper.querySelectorAll('gs-avatar')];
+        els = [...wrapper.querySelectorAll('sta-avatar')];
         await Promise.all(els.map((e) => e.updateComplete));
       });
       await expect(els.map((e) => `${e.shape} ${e.loading}`).join()).to.equal(
@@ -470,14 +476,14 @@ describe('gs-avatar', () => {
     });
 
     it('a blank initials attribute falls back to initials from the label', async () => {
-      const el = await fixture<GsAvatar>(
-        html`<gs-avatar label="Kelsey Jackson" initials="  "></gs-avatar>`,
+      const el = await fixture<StaAvatar>(
+        html`<sta-avatar label="Kelsey Jackson" initials="  "></sta-avatar>`,
       );
       await expect(part(el, 'initials')!.textContent).to.equal('KJ');
     });
 
     it('changing label updates the name and the derived initials', async () => {
-      const el = await fixture<GsAvatar>(html`<gs-avatar label="Ana"></gs-avatar>`);
+      const el = await fixture<StaAvatar>(html`<sta-avatar label="Ana"></sta-avatar>`);
       el.label = 'Bo Li';
       await el.updateComplete;
       await expect(
@@ -491,13 +497,15 @@ describe('gs-avatar', () => {
     });
 
     it('every documented part, in each state', async () => {
-      const named = await fixture<GsAvatar>(html`<gs-avatar label="Ana"></gs-avatar>`);
-      const decorative = await fixture<GsAvatar>(html`<gs-avatar></gs-avatar>`);
-      const loading = await fixture<GsAvatar>(html`<gs-avatar label="Ana" src=${PNG}></gs-avatar>`);
+      const named = await fixture<StaAvatar>(html`<sta-avatar label="Ana"></sta-avatar>`);
+      const decorative = await fixture<StaAvatar>(html`<sta-avatar></sta-avatar>`);
+      const loading = await fixture<StaAvatar>(
+        html`<sta-avatar label="Ana" src=${PNG}></sta-avatar>`,
+      );
       const loadingParts = partNames(loading);
       if (loading.status !== 'loaded') await oneEvent(loading, 'load');
-      const broken = await fixture<GsAvatar>(
-        html`<gs-avatar label="Bo" src=${BROKEN}></gs-avatar>`,
+      const broken = await fixture<StaAvatar>(
+        html`<sta-avatar label="Bo" src=${BROKEN}></sta-avatar>`,
       );
       if (broken.status !== 'error') await oneEvent(broken, 'error');
       await broken.updateComplete;
@@ -515,7 +523,7 @@ describe('gs-avatar', () => {
     });
 
     it('keeps its state when moved, and loads a src set while disconnected', async () => {
-      const el = await fixture<GsAvatar>(html`<gs-avatar label="Ana" src=${PNG}></gs-avatar>`);
+      const el = await fixture<StaAvatar>(html`<sta-avatar label="Ana" src=${PNG}></sta-avatar>`);
       if (el.status !== 'loaded') await oneEvent(el, 'load');
       const other = document.createElement('div');
       document.body.append(other);
@@ -536,7 +544,7 @@ describe('gs-avatar', () => {
     // One avatar stays connected for the whole block, so WebKit re-evaluates the shared sheet's
     // media queries (CLAUDE.md section 5, shadow stylesheet media). tokens.css is loaded for the
     // whole block: sizes come from tokens.
-    let keeper: GsAvatar;
+    let keeper: StaAvatar;
     before(async () => {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
@@ -544,7 +552,7 @@ describe('gs-avatar', () => {
       const loaded = new Promise((resolve) => link.addEventListener('load', resolve));
       document.head.append(link);
       await loaded;
-      keeper = document.createElement('gs-avatar');
+      keeper = document.createElement('sta-avatar');
       document.body.append(keeper);
     });
 
@@ -579,19 +587,19 @@ describe('gs-avatar', () => {
       return (hi + 0.05) / (lo + 0.05);
     }
 
-    const styleOf = (el: GsAvatar, name = 'base') => getComputedStyle(part(el, name)!);
+    const styleOf = (el: StaAvatar, name = 'base') => getComputedStyle(part(el, name)!);
 
-    async function avatars(markup: string, attrs = ''): Promise<GsAvatar[]> {
+    async function avatars(markup: string, attrs = ''): Promise<StaAvatar[]> {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
       wrapper.innerHTML = `<div ${attrs}>${markup}</div>`;
-      const els = [...wrapper.querySelectorAll('gs-avatar')];
+      const els = [...wrapper.querySelectorAll('sta-avatar')];
       await Promise.all(els.map((e) => e.updateComplete));
       return els;
     }
 
-    it('40px by default, from --gs-size-avatar; the host does not shrink in a flex row', async () => {
+    it('40px by default, from --sta-size-avatar; the host does not shrink in a flex row', async () => {
       const [el] = await avatars(
-        '<gs-avatar label="Kelsey Jackson"></gs-avatar><span>a long name that wants all the room in a narrow row</span>',
+        '<sta-avatar label="Kelsey Jackson"></sta-avatar><span>a long name that wants all the room in a narrow row</span>',
         'style="display: flex; inline-size: 120px"',
       );
       const box = el.getBoundingClientRect();
@@ -606,7 +614,7 @@ describe('gs-avatar', () => {
     ] as const) {
       it(`initials at ${size} are ${font} (0.4 × size, at least 12px: amendment V2), weight 500`, async () => {
         const [el] = await avatars(
-          `<gs-avatar label="Kelsey Jackson" style="--gs-avatar-size: ${size}"></gs-avatar>`,
+          `<sta-avatar label="Kelsey Jackson" style="--sta-avatar-size: ${size}"></sta-avatar>`,
         );
         await expect(styleOf(el, 'initials').fontSize).to.equal(font);
         await expect(styleOf(el, 'initials').fontWeight).to.equal('500');
@@ -614,13 +622,13 @@ describe('gs-avatar', () => {
     }
 
     it('the icon is 0.6 × the size', async () => {
-      const [el] = await avatars('<gs-avatar></gs-avatar>');
+      const [el] = await avatars('<sta-avatar></sta-avatar>');
       await expect(part(el, 'icon')!.getBoundingClientRect().width).to.equal(24);
     });
 
-    it('circle by default; square uses --gs-radius-box (4px)', async () => {
+    it('circle by default; square uses --sta-radius-box (4px)', async () => {
       const [circle, square] = await avatars(
-        '<gs-avatar></gs-avatar><gs-avatar shape="square"></gs-avatar>',
+        '<sta-avatar></sta-avatar><sta-avatar shape="square"></sta-avatar>',
       );
       await expect(styleOf(circle).borderTopLeftRadius).to.equal('9999px');
       await expect(styleOf(square).borderTopLeftRadius).to.equal('4px');
@@ -629,20 +637,20 @@ describe('gs-avatar', () => {
     for (const theme of ['light', 'dark']) {
       it(`${theme}: fill and initials from the semantic tokens, at least 4.5:1`, async () => {
         const [el] = await avatars(
-          '<gs-avatar label="Kelsey Jackson"></gs-avatar>',
-          `data-gs-theme="${theme}"`,
+          '<sta-avatar label="Kelsey Jackson"></sta-avatar>',
+          `data-sta-theme="${theme}"`,
         );
         const ctx = el.parentElement!;
         const bg = styleOf(el).backgroundColor;
         const fg = styleOf(el, 'initials').color;
-        await expect(bg).to.equal(resolveColor('var(--gs-color-surface-hover)', ctx));
-        await expect(fg).to.equal(resolveColor('var(--gs-color-text)', ctx));
+        await expect(bg).to.equal(resolveColor('var(--sta-color-surface-hover)', ctx));
+        await expect(fg).to.equal(resolveColor('var(--sta-color-text)', ctx));
         await expect(contrast(fg, bg) >= 4.5).to.equal(true);
       });
     }
 
     it('the edge is a 1px transparent outline drawn inside the shape; no shadow', async () => {
-      const [el] = await avatars('<gs-avatar></gs-avatar>');
+      const [el] = await avatars('<sta-avatar></sta-avatar>');
       await expect(styleOf(el).outlineWidth).to.equal('1px');
       await expect(styleOf(el).outlineOffset).to.equal('-1px');
       await expect(styleOf(el).outlineColor).to.equal('rgba(0, 0, 0, 0)');
@@ -651,7 +659,7 @@ describe('gs-avatar', () => {
 
     it('component tokens win over the defaults', async () => {
       const [el] = await avatars(
-        '<gs-avatar label="K" style="--gs-avatar-bg: rgb(1, 2, 3); --gs-avatar-fg: rgb(4, 5, 6); --gs-avatar-size: 64px"></gs-avatar>',
+        '<sta-avatar label="K" style="--sta-avatar-bg: rgb(1, 2, 3); --sta-avatar-fg: rgb(4, 5, 6); --sta-avatar-size: 64px"></sta-avatar>',
       );
       await expect(styleOf(el).backgroundColor).to.equal('rgb(1, 2, 3)');
       await expect(styleOf(el, 'initials').color).to.equal('rgb(4, 5, 6)');
@@ -659,35 +667,38 @@ describe('gs-avatar', () => {
     });
 
     /** The badge wrapper's center, relative to the avatar's box. */
-    const badgeCenter = (el: GsAvatar): string => {
+    const badgeCenter = (el: StaAvatar): string => {
       const a = el.getBoundingClientRect();
       const b = part(el, 'badge')!.getBoundingClientRect();
       const x = b.left + b.width / 2 - a.left;
       const y = b.top + b.height / 2 - a.top;
       return `${Math.round(x)},${Math.round(y)}`;
     };
-    const DOT = '<gs-badge slot="badge" dot variant="success" label="Online"></gs-badge>';
+    const DOT = '<sta-badge slot="badge" dot variant="success" label="Online"></sta-badge>';
 
     it("the badge is centered on the shape's edge at 45° (amendment V3), mirrored in right-to-left", async () => {
       const [circle, square] = await avatars(
-        `<gs-avatar label="A">${DOT}</gs-avatar><gs-avatar label="B" shape="square">${DOT}</gs-avatar>`,
+        `<sta-avatar label="A">${DOT}</sta-avatar><sta-avatar label="B" shape="square">${DOT}</sta-avatar>`,
       );
-      const [rtl] = await avatars(`<gs-avatar label="A">${DOT}</gs-avatar>`, 'dir="rtl"');
+      const [rtl] = await avatars(`<sta-avatar label="A">${DOT}</sta-avatar>`, 'dir="rtl"');
       await expect(badgeCenter(circle)).to.equal('34,34');
       await expect(badgeCenter(square)).to.equal('39,39');
       await expect(badgeCenter(rtl)).to.equal('6,34');
     });
 
     it('the badge has a 2px outline in the page color (amendment V1)', async () => {
-      const [el] = await avatars(`<gs-avatar label="A">${DOT}</gs-avatar>`, 'data-gs-theme="dark"');
+      const [el] = await avatars(
+        `<sta-avatar label="A">${DOT}</sta-avatar>`,
+        'data-sta-theme="dark"',
+      );
       await expect(styleOf(el, 'badge').outlineWidth).to.equal('2px');
       await expect(styleOf(el, 'badge').outlineColor).to.equal(
-        resolveColor('var(--gs-color-surface)', el.parentElement!),
+        resolveColor('var(--sta-color-surface)', el.parentElement!),
       );
     });
 
     it('the image fades in over 120ms; reduced motion makes it instant', async () => {
-      const [el] = await avatars(`<gs-avatar src="${PNG}"></gs-avatar>`);
+      const [el] = await avatars(`<sta-avatar src="${PNG}"></sta-avatar>`);
       await expect(styleOf(el, 'image').transitionDuration).to.equal('0.12s');
       await emulateMedia({ reducedMotion: 'reduce' });
       await expect(styleOf(el, 'image').transitionDuration).to.equal('0s');
@@ -696,7 +707,7 @@ describe('gs-avatar', () => {
     it('forced colors: Canvas fill, CanvasText initials and edge, Canvas badge outline', async function () {
       await emulateMedia({ forcedColors: 'active' }).catch(() => undefined);
       if (!matchMedia('(forced-colors: active)').matches) this.skip();
-      const [el] = await avatars(`<gs-avatar label="Kelsey Jackson">${DOT}</gs-avatar>`);
+      const [el] = await avatars(`<sta-avatar label="Kelsey Jackson">${DOT}</sta-avatar>`);
       // WebKit's emulation keeps author colors (CLAUDE.md section 5, forced colors).
       if (styleOf(el, 'initials').color !== resolveColor('CanvasText')) this.skip();
       await expect(styleOf(el).backgroundColor).to.equal(resolveColor('Canvas'));
@@ -707,7 +718,7 @@ describe('gs-avatar', () => {
 
     it('every component token applies (Stage 7)', async () => {
       const [el, icon, square] = await avatars(
-        `<gs-avatar label="K" src="${PNG}" style="--gs-avatar-border-color: rgb(1, 2, 3); --gs-avatar-border-width: 3px; --gs-avatar-radius: 4px; --gs-avatar-font-size: 20px; --gs-avatar-font-weight: 700; --gs-avatar-motion-duration: 1s; --gs-avatar-badge-outline-color: rgb(7, 8, 9); --gs-avatar-badge-outline-width: 5px">${DOT}</gs-avatar><gs-avatar style="--gs-avatar-icon-size: 10px"></gs-avatar><gs-avatar shape="square" style="--gs-avatar-radius: 2px"></gs-avatar>`,
+        `<sta-avatar label="K" src="${PNG}" style="--sta-avatar-border-color: rgb(1, 2, 3); --sta-avatar-border-width: 3px; --sta-avatar-radius: 4px; --sta-avatar-font-size: 20px; --sta-avatar-font-weight: 700; --sta-avatar-motion-duration: 1s; --sta-avatar-badge-outline-color: rgb(7, 8, 9); --sta-avatar-badge-outline-width: 5px">${DOT}</sta-avatar><sta-avatar style="--sta-avatar-icon-size: 10px"></sta-avatar><sta-avatar shape="square" style="--sta-avatar-radius: 2px"></sta-avatar>`,
       );
       const base = styleOf(el);
       await expect(
@@ -724,7 +735,7 @@ describe('gs-avatar', () => {
       await expect(styleOf(square).borderTopLeftRadius).to.equal('2px');
     });
 
-    it('in a button: 40px makes the smaller sizes taller; --gs-avatar-size: 1.5em keeps every size (flagged risk)', async () => {
+    it('in a button: 40px makes the smaller sizes taller; --sta-avatar-size: 1.5em keeps every size (flagged risk)', async () => {
       const sizes = ['xs', 's', 'm', 'l', 'xl'];
       const wrapper = await fixture<HTMLDivElement>(
         html`<div style="line-height: 2; font-size: 16px"></div>`,
@@ -733,12 +744,12 @@ describe('gs-avatar', () => {
         wrapper.innerHTML = sizes
           .map(
             (size) =>
-              `<gs-button size="${size}"><gs-avatar label="Kelsey Jackson" style="${avatarStyle}"></gs-avatar> Kelsey</gs-button>`,
+              `<sta-button size="${size}"><sta-avatar label="Kelsey Jackson" style="${avatarStyle}"></sta-avatar> Kelsey</sta-button>`,
           )
           .join('');
         const buttons = [
           ...wrapper.querySelectorAll<HTMLElement & { updateComplete: Promise<unknown> }>(
-            'gs-button',
+            'sta-button',
           ),
         ];
         await Promise.all(buttons.map((b) => b.updateComplete));
@@ -746,7 +757,7 @@ describe('gs-avatar', () => {
           (b) => b.shadowRoot!.querySelector('[part="base"]')!.getBoundingClientRect().height,
         );
       };
-      const fitted = await heights('--gs-avatar-size: 1.5em');
+      const fitted = await heights('--sta-avatar-size: 1.5em');
       await expect(fitted.join()).to.equal('24,32,40,48,56');
       const unfitted = await heights('');
       await expect(unfitted[0] > 24 && unfitted[1] > 32).to.equal(true);
@@ -756,8 +767,8 @@ describe('gs-avatar', () => {
       this.timeout(10000);
       await emulateMedia({ reducedMotion: 'reduce' });
       const els = await avatars(
-        `<p><gs-avatar label="كلسي جاكسون"></gs-avatar> <gs-avatar><svg slot="icon" aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="currentColor"></circle></svg></gs-avatar> <gs-avatar label="Acme Co" shape="square">${DOT}</gs-avatar></p>`,
-        'dir="rtl" lang="ar" style="background: var(--gs-color-surface); color: var(--gs-color-text); padding: 16px"',
+        `<p><sta-avatar label="كلسي جاكسون"></sta-avatar> <sta-avatar><svg slot="icon" aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="currentColor"></circle></svg></sta-avatar> <sta-avatar label="Acme Co" shape="square">${DOT}</sta-avatar></p>`,
+        'dir="rtl" lang="ar" style="background: var(--sta-color-surface); color: var(--sta-color-text); padding: 16px"',
       );
       await expect(els[0].parentElement!.parentElement!).to.be.accessible();
     });
@@ -767,8 +778,8 @@ describe('gs-avatar', () => {
         this.timeout(10000);
         await emulateMedia({ reducedMotion: 'reduce' });
         const els = await avatars(
-          `<p><gs-avatar label="Kelsey Jackson"></gs-avatar> <gs-avatar></gs-avatar> <gs-avatar label="Ana" src="${PNG}"></gs-avatar> <gs-avatar label="Bo Li" src="${BROKEN}"></gs-avatar> <gs-avatar label="Acme Co" shape="square"></gs-avatar> <gs-avatar label="Kelsey Jackson">${DOT}</gs-avatar> <a href="#a"><gs-avatar label="Account: Kelsey Jackson"><gs-badge slot="badge" variant="danger" solid count="125" label="125 unread"></gs-badge></gs-avatar></a></p>`,
-          `data-gs-theme="${theme}" style="background: var(--gs-color-surface); color: var(--gs-color-text); padding: 16px"`,
+          `<p><sta-avatar label="Kelsey Jackson"></sta-avatar> <sta-avatar></sta-avatar> <sta-avatar label="Ana" src="${PNG}"></sta-avatar> <sta-avatar label="Bo Li" src="${BROKEN}"></sta-avatar> <sta-avatar label="Acme Co" shape="square"></sta-avatar> <sta-avatar label="Kelsey Jackson">${DOT}</sta-avatar> <a href="#a"><sta-avatar label="Account: Kelsey Jackson"><sta-badge slot="badge" variant="danger" solid count="125" label="125 unread"></sta-badge></sta-avatar></a></p>`,
+          `data-sta-theme="${theme}" style="background: var(--sta-color-surface); color: var(--sta-color-text); padding: 16px"`,
         );
         await new Promise((r) => setTimeout(r, 50));
         await expect(els[0].parentElement!.parentElement!).to.be.accessible();
@@ -781,19 +792,19 @@ describe('gs-avatar', () => {
       this.timeout(10000);
       const wrapper = await fixture<HTMLDivElement>(
         html`<div>
-          <gs-avatar label="Kelsey Jackson"></gs-avatar>
-          <p><gs-avatar></gs-avatar> María Ortega</p>
-          <gs-avatar label="Ana" src=${PNG}></gs-avatar>
-          <gs-avatar label="Bo Li" src=${BROKEN}></gs-avatar>
-          <a href="#account"><gs-avatar label="Account: Kelsey Jackson"></gs-avatar></a>
+          <sta-avatar label="Kelsey Jackson"></sta-avatar>
+          <p><sta-avatar></sta-avatar> María Ortega</p>
+          <sta-avatar label="Ana" src=${PNG}></sta-avatar>
+          <sta-avatar label="Bo Li" src=${BROKEN}></sta-avatar>
+          <a href="#account"><sta-avatar label="Account: Kelsey Jackson"></sta-avatar></a>
           <button type="button">
-            <gs-avatar label="Kelsey Jackson"
-              ><gs-badge slot="badge" dot variant="success" label="Online"></gs-badge
-            ></gs-avatar>
+            <sta-avatar label="Kelsey Jackson"
+              ><sta-badge slot="badge" dot variant="success" label="Online"></sta-badge
+            ></sta-avatar>
           </button>
         </div>`,
       );
-      const avatars = [...wrapper.querySelectorAll('gs-avatar')];
+      const avatars = [...wrapper.querySelectorAll('sta-avatar')];
       await Promise.all(avatars.map((a) => a.updateComplete));
       await new Promise((r) => setTimeout(r, 50));
       await expect(wrapper).to.be.accessible();

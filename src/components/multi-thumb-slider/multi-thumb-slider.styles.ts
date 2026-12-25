@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for gs-multi-thumb-slider. Every value is a component token falling back to the
+ * Styles for sta-multi-thumb-slider. Every value is a component token falling back to the
  * matching Slider token, then Slider's semantic fallback (spec, decision L; CLAUDE.md section 4).
  *
  * Geometry (spec, Stage 1, measured): the two native ranges are stacked on the rail, each sized
@@ -34,43 +34,43 @@ import { css } from 'lit';
 export const styles = css`
   :host {
     display: block;
-    --_gs-field-error-fg: var(--gs-multi-thumb-slider-error-fg, var(--gs-color-danger-icon));
+    --_sta-field-error-fg: var(--sta-multi-thumb-slider-error-fg, var(--sta-color-danger-icon));
     --_thumb: var(
-      --gs-multi-thumb-slider-thumb-size,
-      var(--gs-slider-thumb-size, var(--gs-control-size))
+      --sta-multi-thumb-slider-thumb-size,
+      var(--sta-slider-thumb-size, var(--sta-control-size))
     );
     --_track: var(
-      --gs-multi-thumb-slider-track-size,
-      var(--gs-slider-track-size, var(--gs-space-1))
+      --sta-multi-thumb-slider-track-size,
+      var(--sta-slider-track-size, var(--sta-space-1))
     );
     --_size: var(
-      --gs-multi-thumb-slider-min-size,
-      var(--gs-slider-min-size, var(--gs-target-size-min))
+      --sta-multi-thumb-slider-min-size,
+      var(--sta-slider-min-size, var(--sta-target-size-min))
     );
-    --_gap: var(--gs-multi-thumb-slider-gap, var(--gs-slider-gap, var(--gs-space-2)));
+    --_gap: var(--sta-multi-thumb-slider-gap, var(--sta-slider-gap, var(--sta-space-2)));
     --_fill-color: var(
-      --gs-multi-thumb-slider-fill,
-      var(--gs-slider-fill, var(--gs-color-action-bg))
+      --sta-multi-thumb-slider-fill,
+      var(--sta-slider-fill, var(--sta-color-action-bg))
     );
     --_track-color: var(
-      --gs-multi-thumb-slider-track-bg,
-      var(--gs-slider-track-bg, var(--gs-color-surface-hover))
+      --sta-multi-thumb-slider-track-bg,
+      var(--sta-slider-track-bg, var(--sta-color-surface-hover))
     );
     --_edge: var(
-      --gs-multi-thumb-slider-track-border-color,
-      var(--gs-slider-track-border-color, var(--gs-color-border))
+      --sta-multi-thumb-slider-track-border-color,
+      var(--sta-slider-track-border-color, var(--sta-color-border))
     );
     --_thumb-bg: var(
-      --gs-multi-thumb-slider-thumb-bg,
-      var(--gs-slider-thumb-bg, var(--gs-color-surface))
+      --sta-multi-thumb-slider-thumb-bg,
+      var(--sta-slider-thumb-bg, var(--sta-color-surface))
     );
     --_thumb-edge: var(
-      --gs-multi-thumb-slider-thumb-border-color,
-      var(--gs-slider-thumb-border-color, var(--gs-color-action-bg))
+      --sta-multi-thumb-slider-thumb-border-color,
+      var(--sta-slider-thumb-border-color, var(--sta-color-action-bg))
     );
     --_thumb-edge-width: var(
-      --gs-multi-thumb-slider-thumb-border-width,
-      var(--gs-slider-thumb-border-width, var(--gs-scale-border-width-2))
+      --sta-multi-thumb-slider-thumb-border-width,
+      var(--sta-slider-thumb-border-width, var(--sta-scale-border-width-2))
     );
     --_fill-direction: to right;
   }
@@ -94,8 +94,8 @@ export const styles = css`
     flex-direction: column;
     gap: var(--_gap);
     min-inline-size: 0;
-    margin: var(--gs-space-0);
-    padding: var(--gs-space-0);
+    margin: var(--sta-space-0);
+    padding: var(--sta-space-0);
     border: 0;
   }
 
@@ -103,17 +103,20 @@ export const styles = css`
   [part='label'] {
     display: flex;
     align-items: baseline;
-    font-weight: var(--gs-font-weight-medium);
+    font-weight: var(--sta-font-weight-medium);
     justify-content: space-between;
     gap: var(--_gap);
     box-sizing: border-box;
     inline-size: 100%;
-    padding: var(--gs-space-0);
+    padding: var(--sta-space-0);
   }
 
   [part='value'] {
     margin-inline-start: auto;
-    color: var(--gs-multi-thumb-slider-value-fg, var(--gs-slider-value-fg, var(--gs-color-text)));
+    color: var(
+      --sta-multi-thumb-slider-value-fg,
+      var(--sta-slider-value-fg, var(--sta-color-text))
+    );
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -122,8 +125,8 @@ export const styles = css`
   [part='start'],
   [part='end'] {
     color: var(
-      --gs-multi-thumb-slider-hint-fg,
-      var(--gs-slider-hint-fg, var(--gs-color-text-subtle))
+      --sta-multi-thumb-slider-hint-fg,
+      var(--sta-slider-hint-fg, var(--sta-color-text-subtle))
     );
   }
 
@@ -159,8 +162,8 @@ export const styles = css`
     position: relative;
     flex: 1;
     min-inline-size: var(
-      --gs-multi-thumb-slider-min-inline-size,
-      var(--gs-slider-min-inline-size, var(--gs-size-meter))
+      --sta-multi-thumb-slider-min-inline-size,
+      var(--sta-slider-min-inline-size, var(--sta-size-meter))
     );
     block-size: var(--_size);
     touch-action: pan-y;
@@ -175,8 +178,8 @@ export const styles = css`
     inset-block-start: calc((var(--_size) - var(--_track)) / 2);
     box-sizing: border-box;
     block-size: var(--_track);
-    border: var(--gs-border-width) solid var(--_edge);
-    border-radius: var(--gs-radius-full);
+    border: var(--sta-border-width) solid var(--_edge);
+    border-radius: var(--sta-radius-full);
     background: linear-gradient(
       var(--_fill-direction),
       var(--_track-color) calc(var(--_thumb) / 2 + (100% - var(--_thumb)) * var(--_lo)),
@@ -201,8 +204,8 @@ export const styles = css`
     inset-block-start: 0;
     box-sizing: border-box;
     block-size: var(--_size);
-    margin: var(--gs-space-0);
-    padding: var(--gs-space-0);
+    margin: var(--sta-space-0);
+    padding: var(--sta-space-0);
     background: none;
     pointer-events: none;
     appearance: none;
@@ -241,7 +244,7 @@ export const styles = css`
     block-size: var(--_thumb);
     margin-block-start: calc((var(--_track) - var(--_thumb)) / 2);
     border: var(--_thumb-edge-width) solid var(--_thumb-edge);
-    border-radius: var(--gs-radius-full);
+    border-radius: var(--sta-radius-full);
     background: var(--_thumb-bg);
     pointer-events: auto;
     cursor: pointer;
@@ -255,7 +258,7 @@ export const styles = css`
     inline-size: var(--_thumb);
     block-size: var(--_thumb);
     border: var(--_thumb-edge-width) solid var(--_thumb-edge);
-    border-radius: var(--gs-radius-full);
+    border-radius: var(--sta-radius-full);
     background: var(--_thumb-bg);
     pointer-events: auto;
     cursor: pointer;
@@ -267,16 +270,16 @@ export const styles = css`
   [part='upper'] {
     outline: none;
     --_ring-width: var(
-      --gs-multi-thumb-slider-focus-ring-width,
-      var(--gs-slider-focus-ring-width, var(--gs-focus-ring-width))
+      --sta-multi-thumb-slider-focus-ring-width,
+      var(--sta-slider-focus-ring-width, var(--sta-focus-ring-width))
     );
     --_ring-color: var(
-      --gs-multi-thumb-slider-focus-ring-color,
-      var(--gs-slider-focus-ring-color, var(--gs-focus-ring-color))
+      --sta-multi-thumb-slider-focus-ring-color,
+      var(--sta-slider-focus-ring-color, var(--sta-focus-ring-color))
     );
     --_ring-offset: var(
-      --gs-multi-thumb-slider-focus-ring-offset,
-      var(--gs-slider-focus-ring-offset, var(--gs-focus-ring-offset))
+      --sta-multi-thumb-slider-focus-ring-offset,
+      var(--sta-slider-focus-ring-offset, var(--sta-focus-ring-offset))
     );
   }
 
@@ -301,8 +304,8 @@ export const styles = css`
   /* Disabled (the shared mixin's state). */
   :host(:state(disabled)) {
     --_disabled: var(
-      --gs-multi-thumb-slider-fg-disabled,
-      var(--gs-slider-fg-disabled, var(--gs-color-disabled-fg))
+      --sta-multi-thumb-slider-fg-disabled,
+      var(--sta-slider-fg-disabled, var(--sta-color-disabled-fg))
     );
     --_fill-color: var(--_disabled);
     --_edge: var(--_disabled);
@@ -335,9 +338,9 @@ export const styles = css`
       --_fill-color: Highlight;
       --_thumb-bg: Highlight;
       --_thumb-edge: CanvasText;
-      --gs-multi-thumb-slider-focus-ring-color: Highlight;
-      --gs-multi-thumb-slider-error-fg: CanvasText;
-      --gs-multi-thumb-slider-hint-fg: CanvasText;
+      --sta-multi-thumb-slider-focus-ring-color: Highlight;
+      --sta-multi-thumb-slider-error-fg: CanvasText;
+      --sta-multi-thumb-slider-hint-fg: CanvasText;
     }
 
     :host(:state(disabled)) {

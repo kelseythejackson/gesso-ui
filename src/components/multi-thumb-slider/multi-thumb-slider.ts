@@ -22,16 +22,16 @@ import { styles } from './multi-thumb-slider.styles.js';
 import { fieldMessageStyles } from '../../internal/field.styles.js';
 
 /** Which thumb: the low value or the high value. */
-export type GsMultiThumbSliderThumb = 'lower' | 'upper';
+export type StaMultiThumbSliderThumb = 'lower' | 'upper';
 
 /**
  * A slider with two thumbs for choosing a range (a minimum and a maximum), that takes part in
  * forms. Implements the WAI-ARIA APG Slider (Multi-Thumb) pattern with two native
  * `<input type="range">` in a shadow `<fieldset>`: each thumb's bounds follow the other thumb,
  * and the thumbs never pass each other. Keys, value words, and the look work as in
- * `<gs-slider>`.
+ * `<sta-slider>`.
  *
- * Each `--gs-*` token falls back to the matching `--gs-slider-*` token, then to Slider's semantic fallback, so theming Slider themes this slider too.
+ * Each `--sta-*` token falls back to the matching `--sta-slider-*` token, then to Slider's semantic fallback, so theming Slider themes this slider too.
  *
  * @summary Multi-Thumb Slider. Spec: src/components/multi-thumb-slider/multi-thumb-slider.spec.md
  *
@@ -77,27 +77,27 @@ export type GsMultiThumbSliderThumb = 'lower' | 'upper';
  * @csspart error - The error message, under the hint; hidden while there is no error.
  * @csspart error-icon - The icon before the error message, so the error isn't shown by color alone.
  *
- * @cssprop --gs-multi-thumb-slider-track-size - Track thickness. Falls back to `--gs-slider-track-size`, then `--gs-space-1`.
- * @cssprop --gs-multi-thumb-slider-track-bg - Track outside the selected range. Falls back to `--gs-slider-track-bg`, then `--gs-color-surface-hover`.
- * @cssprop --gs-multi-thumb-slider-track-border-color - Track edge (3:1 against the page). Falls back to `--gs-slider-track-border-color`, then `--gs-color-border`.
- * @cssprop --gs-multi-thumb-slider-fill - The selected range, between the thumbs (3:1 against the track). Falls back to `--gs-slider-fill`, then `--gs-color-action-bg`.
- * @cssprop --gs-multi-thumb-slider-thumb-size - Thumb diameter. Falls back to `--gs-slider-thumb-size`, then `--gs-control-size`.
- * @cssprop --gs-multi-thumb-slider-thumb-bg - Thumbs. Falls back to `--gs-slider-thumb-bg`, then `--gs-color-surface`.
- * @cssprop --gs-multi-thumb-slider-thumb-border-color - Thumb edges (3:1). Falls back to `--gs-slider-thumb-border-color`, then `--gs-color-action-bg`.
- * @cssprop --gs-multi-thumb-slider-thumb-border-width - Thumb edge width. Falls back to `--gs-slider-thumb-border-width`, then `--gs-scale-border-width-2`.
- * @cssprop --gs-multi-thumb-slider-min-size - The rail's block size: a 24px target around each thumb. Falls back to `--gs-slider-min-size`, then `--gs-target-size-min`.
- * @cssprop --gs-multi-thumb-slider-min-inline-size - Shortest track. Falls back to `--gs-slider-min-inline-size`, then `--gs-size-meter`.
- * @cssprop --gs-multi-thumb-slider-gap - Space between the rows, and between the adornments and the track. Falls back to `--gs-slider-gap`, then `--gs-space-2`.
- * @cssprop --gs-multi-thumb-slider-value-fg - Visible values. Falls back to `--gs-slider-value-fg`, then `--gs-color-text`.
- * @cssprop --gs-multi-thumb-slider-hint-fg - Hint and adornments. Falls back to `--gs-slider-hint-fg`, then `--gs-color-text-subtle`.
- * @cssprop --gs-multi-thumb-slider-fg-disabled - Disabled track edge, fill, thumb edges, and text. Falls back to `--gs-slider-fg-disabled`, then `--gs-color-disabled-fg`.
- * @cssprop --gs-multi-thumb-slider-focus-ring-color - Focus ring color. Falls back to `--gs-slider-focus-ring-color`, then `--gs-focus-ring-color`.
- * @cssprop --gs-multi-thumb-slider-focus-ring-width - Focus ring width. Falls back to `--gs-slider-focus-ring-width`, then `--gs-focus-ring-width`.
- * @cssprop --gs-multi-thumb-slider-focus-ring-offset - Focus ring offset. Falls back to `--gs-slider-focus-ring-offset`, then `--gs-focus-ring-offset`.
- * @cssprop --gs-multi-thumb-slider-error-fg - The error message and its icon. Falls back to `--gs-color-danger-icon`.
+ * @cssprop --sta-multi-thumb-slider-track-size - Track thickness. Falls back to `--sta-slider-track-size`, then `--sta-space-1`.
+ * @cssprop --sta-multi-thumb-slider-track-bg - Track outside the selected range. Falls back to `--sta-slider-track-bg`, then `--sta-color-surface-hover`.
+ * @cssprop --sta-multi-thumb-slider-track-border-color - Track edge (3:1 against the page). Falls back to `--sta-slider-track-border-color`, then `--sta-color-border`.
+ * @cssprop --sta-multi-thumb-slider-fill - The selected range, between the thumbs (3:1 against the track). Falls back to `--sta-slider-fill`, then `--sta-color-action-bg`.
+ * @cssprop --sta-multi-thumb-slider-thumb-size - Thumb diameter. Falls back to `--sta-slider-thumb-size`, then `--sta-control-size`.
+ * @cssprop --sta-multi-thumb-slider-thumb-bg - Thumbs. Falls back to `--sta-slider-thumb-bg`, then `--sta-color-surface`.
+ * @cssprop --sta-multi-thumb-slider-thumb-border-color - Thumb edges (3:1). Falls back to `--sta-slider-thumb-border-color`, then `--sta-color-action-bg`.
+ * @cssprop --sta-multi-thumb-slider-thumb-border-width - Thumb edge width. Falls back to `--sta-slider-thumb-border-width`, then `--sta-scale-border-width-2`.
+ * @cssprop --sta-multi-thumb-slider-min-size - The rail's block size: a 24px target around each thumb. Falls back to `--sta-slider-min-size`, then `--sta-target-size-min`.
+ * @cssprop --sta-multi-thumb-slider-min-inline-size - Shortest track. Falls back to `--sta-slider-min-inline-size`, then `--sta-size-meter`.
+ * @cssprop --sta-multi-thumb-slider-gap - Space between the rows, and between the adornments and the track. Falls back to `--sta-slider-gap`, then `--sta-space-2`.
+ * @cssprop --sta-multi-thumb-slider-value-fg - Visible values. Falls back to `--sta-slider-value-fg`, then `--sta-color-text`.
+ * @cssprop --sta-multi-thumb-slider-hint-fg - Hint and adornments. Falls back to `--sta-slider-hint-fg`, then `--sta-color-text-subtle`.
+ * @cssprop --sta-multi-thumb-slider-fg-disabled - Disabled track edge, fill, thumb edges, and text. Falls back to `--sta-slider-fg-disabled`, then `--sta-color-disabled-fg`.
+ * @cssprop --sta-multi-thumb-slider-focus-ring-color - Focus ring color. Falls back to `--sta-slider-focus-ring-color`, then `--sta-focus-ring-color`.
+ * @cssprop --sta-multi-thumb-slider-focus-ring-width - Focus ring width. Falls back to `--sta-slider-focus-ring-width`, then `--sta-focus-ring-width`.
+ * @cssprop --sta-multi-thumb-slider-focus-ring-offset - Focus ring offset. Falls back to `--sta-slider-focus-ring-offset`, then `--sta-focus-ring-offset`.
+ * @cssprop --sta-multi-thumb-slider-error-fg - The error message and its icon. Falls back to `--sta-color-danger-icon`.
  */
-@customElement('gs-multi-thumb-slider')
-export class GsMultiThumbSlider extends FieldMixin(FormControlMixin(LitElement)) {
+@customElement('sta-multi-thumb-slider')
+export class StaMultiThumbSlider extends FieldMixin(FormControlMixin(LitElement)) {
   static override styles = [fieldMessageStyles, styles];
 
   /** Focus goes to the lower thumb (the first inner native input); no host `tabindex`. */
@@ -143,7 +143,7 @@ export class GsMultiThumbSlider extends FieldMixin(FormControlMixin(LitElement))
   /** Words for a value, spoken and shown (decision G). */
   @property({ attribute: false }) valueFormatter?: (
     value: number,
-    thumb: GsMultiThumbSliderThumb,
+    thumb: StaMultiThumbSliderThumb,
   ) => string;
 
   /** Hides the visible values (decision G). */
@@ -246,14 +246,14 @@ export class GsMultiThumbSlider extends FieldMixin(FormControlMixin(LitElement))
   }
 
   /** Moves a thumb up by `n` steps; no events. */
-  stepUp(thumb: GsMultiThumbSliderThumb, n = 1): void {
+  stepUp(thumb: StaMultiThumbSliderThumb, n = 1): void {
     const { step } = this.bounds;
     if (thumb === 'lower') this.lowerValue = this.lowerValue + n * step;
     else this.upperValue = this.upperValue + n * step;
   }
 
   /** Moves a thumb down by `n` steps; no events. */
-  stepDown(thumb: GsMultiThumbSliderThumb, n = 1): void {
+  stepDown(thumb: StaMultiThumbSliderThumb, n = 1): void {
     this.stepUp(thumb, -n);
   }
 
@@ -290,11 +290,11 @@ export class GsMultiThumbSlider extends FieldMixin(FormControlMixin(LitElement))
   private hasEnd = false;
 
   /** A thumb's inner native range, once rendered. */
-  private thumbInput(thumb: GsMultiThumbSliderThumb): HTMLInputElement | null {
+  private thumbInput(thumb: StaMultiThumbSliderThumb): HTMLInputElement | null {
     return this.renderRoot?.querySelector<HTMLInputElement>(`[part="${thumb}"]`) ?? null;
   }
 
-  /** @internal Both thumbs carry a `<gs-tooltip>`'s description (decision K). */
+  /** @internal Both thumbs carry a `<sta-tooltip>`'s description (decision K). */
   [ariaTarget](): Element[] | null {
     const lower = this.thumbInput('lower');
     const upper = this.thumbInput('upper');
@@ -302,7 +302,7 @@ export class GsMultiThumbSlider extends FieldMixin(FormControlMixin(LitElement))
   }
 
   /** The words for a thumb's value from `valueFormatter`, or none (decision G). */
-  valueTextFor(thumb: GsMultiThumbSliderThumb): string | undefined {
+  valueTextFor(thumb: StaMultiThumbSliderThumb): string | undefined {
     const value = thumb === 'lower' ? this.lowerValue : this.upperValue;
     const text = this.valueFormatter?.(value, thumb);
     return text ? String(text) : undefined;
@@ -358,7 +358,7 @@ export class GsMultiThumbSlider extends FieldMixin(FormControlMixin(LitElement))
 
   /**
    * The inner `change` stops at the shadow root; re-dispatch it on the host (as Slider), only
-   * after an `input`: after Gesso sets a range's value, Firefox fires a native `change` with no
+   * after an `input`: after Staple sets a range's value, Firefox fires a native `change` with no
    * `input` on the next key that changes nothing (measured; CLAUDE.md section 5, Slider row).
    */
   private readonly handleChange = (event: Event): void => {
@@ -409,10 +409,10 @@ export class GsMultiThumbSlider extends FieldMixin(FormControlMixin(LitElement))
     }
   };
 
-  /** A press handled by Gesso: the thumb it moves (`null` until the first movement decides). */
+  /** A press handled by Staple: the thumb it moves (`null` until the first movement decides). */
   private drag: {
     pointerId: number;
-    thumb: GsMultiThumbSliderThumb | null;
+    thumb: StaMultiThumbSliderThumb | null;
     startValue: number;
     changed: boolean;
   } | null = null;
@@ -473,7 +473,7 @@ export class GsMultiThumbSlider extends FieldMixin(FormControlMixin(LitElement))
     const [lo, hi] = this.pair;
     const dLo = Math.abs(value - lo);
     const dHi = Math.abs(value - hi);
-    const thumb: GsMultiThumbSliderThumb =
+    const thumb: StaMultiThumbSliderThumb =
       dLo < dHi ? 'lower' : dHi < dLo ? 'upper' : value < lo ? 'lower' : 'upper';
     const input = this.thumbInput(thumb);
     if (!input) return;
@@ -518,7 +518,7 @@ export class GsMultiThumbSlider extends FieldMixin(FormControlMixin(LitElement))
     const shown = `${lowerText ?? lo} – ${upperText ?? hi}`;
     const named = this.label !== undefined && this.label !== '';
     const thumb = (
-      which: GsMultiThumbSliderThumb,
+      which: StaMultiThumbSliderThumb,
       value: number,
       floor: number,
       ceiling: number,
@@ -587,6 +587,6 @@ export class GsMultiThumbSlider extends FieldMixin(FormControlMixin(LitElement))
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-multi-thumb-slider': GsMultiThumbSlider;
+    'sta-multi-thumb-slider': StaMultiThumbSlider;
   }
 }

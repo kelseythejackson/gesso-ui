@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse, resetMouse } from '@web/test-runner-commands';
-import { GsMultiThumbSlider } from './multi-thumb-slider.js';
+import { StaMultiThumbSlider } from './multi-thumb-slider.js';
 import { rangeKeyDelta } from '../../internal/range.js';
 
 // Sizes come from tokens (as on a real page): without them the thumbs and the rail have no size
@@ -18,18 +18,18 @@ before(async () => {
 });
 
 /** Renders markup in a wrapper and waits for every slider in it. */
-async function slider(markup: string): Promise<GsMultiThumbSlider> {
+async function slider(markup: string): Promise<StaMultiThumbSlider> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const els = [...wrapper.querySelectorAll('gs-multi-thumb-slider')];
+  const els = [...wrapper.querySelectorAll('sta-multi-thumb-slider')];
   await Promise.all(els.map((e) => e.updateComplete));
   return els[0];
 }
 
-const part = (el: GsMultiThumbSlider, name: string) =>
+const part = (el: StaMultiThumbSlider, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
-const lower = (el: GsMultiThumbSlider) => part(el, 'lower') as HTMLInputElement;
-const upper = (el: GsMultiThumbSlider) => part(el, 'upper') as HTMLInputElement;
+const lower = (el: StaMultiThumbSlider) => part(el, 'lower') as HTMLInputElement;
+const upper = (el: StaMultiThumbSlider) => part(el, 'upper') as HTMLInputElement;
 
 /** A thumb's native bounds and value, as "min..max=value". */
 const thumbState = (input: HTMLInputElement) => `${input.min}..${input.max}=${input.value}`;
@@ -61,22 +61,24 @@ function labelledByText(input: HTMLInputElement): string {
 const describedBy = (input: HTMLInputElement) =>
   (input.ariaDescribedByElements ?? []).map((e) => e.getAttribute('part') ?? e.localName).join(',');
 
-describe('gs-multi-thumb-slider', () => {
+describe('sta-multi-thumb-slider', () => {
   it('registers, renders its group, and starts with the whole range selected', async () => {
-    const el = await fixture<GsMultiThumbSlider>(
-      html`<gs-multi-thumb-slider></gs-multi-thumb-slider>`,
+    const el = await fixture<StaMultiThumbSlider>(
+      html`<sta-multi-thumb-slider></sta-multi-thumb-slider>`,
     );
-    await expect(el instanceof GsMultiThumbSlider).to.equal(true);
-    await expect(customElements.get('gs-multi-thumb-slider') === GsMultiThumbSlider).to.equal(true);
+    await expect(el instanceof StaMultiThumbSlider).to.equal(true);
+    await expect(customElements.get('sta-multi-thumb-slider') === StaMultiThumbSlider).to.equal(
+      true,
+    );
     await expect(el.shadowRoot?.querySelector('fieldset[part="base"]') !== null).to.equal(true);
     await expect(`${el.lowerValue},${el.upperValue}`).to.equal('0,100');
   });
 });
 
-describe('gs-multi-thumb-slider semantics', () => {
+describe('sta-multi-thumb-slider semantics', () => {
   it('groups the thumbs in a fieldset named by the label slot in its legend', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider><span slot="label">Price</span></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider><span slot="label">Price</span></sta-multi-thumb-slider>`,
     );
     const base = part(el, 'base');
     const legend = part(el, 'label');
@@ -89,7 +91,7 @@ describe('gs-multi-thumb-slider semantics', () => {
 
   it('two native ranges, each named by the label and its own word', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider><span slot="label">Price</span></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider><span slot="label">Price</span></sta-multi-thumb-slider>`,
     );
     await expect([lower(el).type, upper(el).type].join()).to.equal('range,range');
     await expect([labelledByText(lower(el)), labelledByText(upper(el))].join('|')).to.equal(
@@ -99,7 +101,7 @@ describe('gs-multi-thumb-slider semantics', () => {
 
   it('lower-label and upper-label change the thumbs’ words', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider lower-label="Check-in" upper-label="Check-out"><span slot="label">Stay</span></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider lower-label="Check-in" upper-label="Check-out"><span slot="label">Stay</span></sta-multi-thumb-slider>`,
     );
     await expect([labelledByText(lower(el)), labelledByText(upper(el))].join('|')).to.equal(
       'Stay Check-in|Stay Check-out',
@@ -110,19 +112,19 @@ describe('gs-multi-thumb-slider semantics', () => {
   });
 
   it('the label attribute is the visible legend text; the label slot wins over it', async () => {
-    const el = await slider(`<gs-multi-thumb-slider label="Nights"></gs-multi-thumb-slider>`);
+    const el = await slider(`<sta-multi-thumb-slider label="Nights"></sta-multi-thumb-slider>`);
     await expect([part(el, 'label').hidden, labelledByText(lower(el))].join()).to.equal(
       'false,Nights Minimum',
     );
     const slotted = await slider(
-      `<gs-multi-thumb-slider label="Ignored"><span slot="label">Stay</span></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Ignored"><span slot="label">Stay</span></sta-multi-thumb-slider>`,
     );
     await expect(labelledByText(upper(slotted))).to.equal('Stay Maximum');
   });
 
   it('hide-label hides the label text, not the values; it still names the group and thumbs', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="Price" hide-label></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Price" hide-label></sta-multi-thumb-slider>`,
     );
     const text = el.shadowRoot!.querySelector('.label-text')!.getBoundingClientRect();
     const value = part(el, 'value').getBoundingClientRect();
@@ -132,7 +134,7 @@ describe('gs-multi-thumb-slider semantics', () => {
   });
 
   it('without any label, the legend holds only the values; hidden too with hide-value', async () => {
-    const el = await slider(`<gs-multi-thumb-slider></gs-multi-thumb-slider>`);
+    const el = await slider(`<sta-multi-thumb-slider></sta-multi-thumb-slider>`);
     await expect([part(el, 'label').hidden, labelledByText(upper(el))].join()).to.equal(
       'false,Maximum',
     );
@@ -142,14 +144,14 @@ describe('gs-multi-thumb-slider semantics', () => {
   });
 
   it('the thumbs’ words are hidden, so they are read only as part of the names', async () => {
-    const el = await slider(`<gs-multi-thumb-slider label="A"></gs-multi-thumb-slider>`);
+    const el = await slider(`<sta-multi-thumb-slider label="A"></sta-multi-thumb-slider>`);
     const words = [...el.shadowRoot!.querySelectorAll<HTMLElement>('#lower-word, #upper-word')];
     await expect(words.map((w) => w.hidden).join()).to.equal('true,true');
   });
 
   it('dependent bounds: each thumb’s native min and max follow the other thumb', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="Price" min="0" max="400" step="10" lower-value="100" upper-value="250"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Price" min="0" max="400" step="10" lower-value="100" upper-value="250"></sta-multi-thumb-slider>`,
     );
     await expect([thumbState(lower(el)), thumbState(upper(el))].join(' ')).to.equal(
       '0..250=100 100..400=250',
@@ -163,7 +165,7 @@ describe('gs-multi-thumb-slider semantics', () => {
 
   it('dependent bounds keep the minimum gap', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="Nights" min="1" max="14" min-gap="2" lower-value="3" upper-value="9"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Nights" min="1" max="14" min-gap="2" lower-value="3" upper-value="9"></sta-multi-thumb-slider>`,
     );
     await expect([thumbState(lower(el)), thumbState(upper(el))].join(' ')).to.equal(
       '1..7=3 5..14=9',
@@ -172,7 +174,7 @@ describe('gs-multi-thumb-slider semantics', () => {
 
   it('valueFormatter gives each thumb its aria-valuetext; none without it', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="Price" lower-value="10" upper-value="90"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Price" lower-value="10" upper-value="90"></sta-multi-thumb-slider>`,
     );
     await expect(lower(el).hasAttribute('aria-valuetext')).to.equal(false);
     el.valueFormatter = (value, thumb) => `${thumb} $${value}`;
@@ -186,7 +188,7 @@ describe('gs-multi-thumb-slider semantics', () => {
 
   it('shows the pair, hidden from screen readers; hide-value hides it', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="Price" lower-value="100" upper-value="250" max="400"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Price" lower-value="100" upper-value="250" max="400"></sta-multi-thumb-slider>`,
     );
     const value = part(el, 'value');
     await expect(
@@ -202,30 +204,30 @@ describe('gs-multi-thumb-slider semantics', () => {
 
   it('the hint describes both thumbs', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider><span slot="label">Price</span><span slot="hint">Per night</span></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider><span slot="label">Price</span><span slot="hint">Per night</span></sta-multi-thumb-slider>`,
     );
     await expect([describedBy(lower(el)), describedBy(upper(el))].join('|')).to.equal('hint|hint');
   });
 
   it('a tooltip describes both thumbs, after the hint, and lets go of both', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-multi-thumb-slider id="t-mts"><span slot="label">Price</span><span slot="hint">Per night</span></gs-multi-thumb-slider>
-      <gs-tooltip for="t-mts">Drag either end</gs-tooltip>`;
+    wrapper.innerHTML = `<sta-multi-thumb-slider id="t-mts"><span slot="label">Price</span><span slot="hint">Per night</span></sta-multi-thumb-slider>
+      <sta-tooltip for="t-mts">Drag either end</sta-tooltip>`;
     await import('../tooltip/tooltip.js');
-    const el = wrapper.querySelector('gs-multi-thumb-slider')!;
+    const el = wrapper.querySelector('sta-multi-thumb-slider')!;
     await el.updateComplete;
     await new Promise((r) => requestAnimationFrame(r));
     el.requestUpdate();
     await el.updateComplete;
     await expect([describedBy(lower(el)), describedBy(upper(el))].join('|')).to.equal(
-      'hint,gs-tooltip|hint,gs-tooltip',
+      'hint,sta-tooltip|hint,sta-tooltip',
     );
-    wrapper.querySelector('gs-tooltip')!.remove();
+    wrapper.querySelector('sta-tooltip')!.remove();
     await expect([describedBy(lower(el)), describedBy(upper(el))].join('|')).to.equal('hint|hint');
   });
 
   it('disabled: both thumbs and the group; a disabled fieldset around it too', async () => {
-    const el = await slider(`<gs-multi-thumb-slider disabled label="A"></gs-multi-thumb-slider>`);
+    const el = await slider(`<sta-multi-thumb-slider disabled label="A"></sta-multi-thumb-slider>`);
     await expect(
       [
         lower(el).disabled,
@@ -234,38 +236,38 @@ describe('gs-multi-thumb-slider semantics', () => {
       ].join(),
     ).to.equal('true,true,true');
     const f = await slider(
-      `<fieldset disabled><gs-multi-thumb-slider label="B"></gs-multi-thumb-slider></fieldset>`,
+      `<fieldset disabled><sta-multi-thumb-slider label="B"></sta-multi-thumb-slider></fieldset>`,
     );
     await expect([lower(f).disabled, upper(f).disabled].join()).to.equal('true,true');
   });
 
   it('no role or aria on the host', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="A" disabled hide-value></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="A" disabled hide-value></sta-multi-thumb-slider>`,
     );
     const attrs = el.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-'));
     await expect(attrs.join()).to.equal('');
   });
 });
 
-describe('gs-multi-thumb-slider values', () => {
+describe('sta-multi-thumb-slider values', () => {
   it('sanitizes like a native range and orders the pair', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="A" step="5" lower-value="83" upper-value="12"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="A" step="5" lower-value="83" upper-value="12"></sta-multi-thumb-slider>`,
     );
     await expect(`${el.lowerValue},${el.upperValue}`).to.equal('10,85');
   });
 
   it('defaults to the whole range; a max off the step stops at the last step', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="A" min="0" max="99" step="10"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="A" min="0" max="99" step="10"></sta-multi-thumb-slider>`,
     );
     await expect(`${el.lowerValue},${el.upperValue}`).to.equal('0,90');
   });
 
   it('setting one value stops it at the other (and at the gap)', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="A" lower-value="20" upper-value="60" min-gap="5"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="A" lower-value="20" upper-value="60" min-gap="5"></sta-multi-thumb-slider>`,
     );
     el.lowerValue = 90;
     await expect(`${el.lowerValue},${el.upperValue}`).to.equal('55,60');
@@ -278,7 +280,7 @@ describe('gs-multi-thumb-slider values', () => {
 
   it('setValues sets both first, so a new pair isn’t clamped against the old one', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="A" max="400" lower-value="0" upper-value="100"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="A" max="400" lower-value="0" upper-value="100"></sta-multi-thumb-slider>`,
     );
     el.setValues(200, 300);
     await expect(`${el.lowerValue},${el.upperValue}`).to.equal('200,300');
@@ -286,7 +288,7 @@ describe('gs-multi-thumb-slider values', () => {
 
   it('min-gap is snapped up to whole steps and never wider than the range', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="A" step="10" min-gap="15"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="A" step="10" min-gap="15"></sta-multi-thumb-slider>`,
     );
     await expect(el.effectiveGap).to.equal(20);
     el.minGap = 500;
@@ -297,7 +299,7 @@ describe('gs-multi-thumb-slider values', () => {
 
   it('a gap the values don’t meet moves the high value up, or both down at the top', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="A" lower-value="40" upper-value="42" min-gap="10"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="A" lower-value="40" upper-value="42" min-gap="10"></sta-multi-thumb-slider>`,
     );
     await expect(`${el.lowerValue},${el.upperValue}`).to.equal('40,50');
     el.setValues(98, 100);
@@ -306,7 +308,7 @@ describe('gs-multi-thumb-slider values', () => {
 
   it('stepUp and stepDown move one thumb by steps, clamped, without events', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="A" step="5" lower-value="20" upper-value="40"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="A" step="5" lower-value="20" upper-value="40"></sta-multi-thumb-slider>`,
     );
     let events = 0;
     el.addEventListener('input', () => events++);
@@ -318,12 +320,12 @@ describe('gs-multi-thumb-slider values', () => {
   });
 });
 
-describe('gs-multi-thumb-slider forms', () => {
+describe('sta-multi-thumb-slider forms', () => {
   async function inForm(markup: string) {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<form>${markup}</form>`;
     const form = wrapper.querySelector('form')!;
-    const el = form.querySelector('gs-multi-thumb-slider')!;
+    const el = form.querySelector('sta-multi-thumb-slider')!;
     await el.updateComplete;
     return { form, el };
   }
@@ -334,7 +336,7 @@ describe('gs-multi-thumb-slider forms', () => {
 
   it('submits both values under name, low first', async () => {
     const { form, el } = await inForm(
-      `<gs-multi-thumb-slider name="price" label="Price" lower-value="10" upper-value="90"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider name="price" label="Price" lower-value="10" upper-value="90"></sta-multi-thumb-slider>`,
     );
     await expect(entries(form)).to.equal('price=10&price=90');
     el.setValues(20, 30);
@@ -344,13 +346,15 @@ describe('gs-multi-thumb-slider forms', () => {
 
   it('lower-name and upper-name submit separate fields', async () => {
     const { form } = await inForm(
-      `<gs-multi-thumb-slider lower-name="min_price" upper-name="max_price" label="Price" lower-value="10" upper-value="90"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider lower-name="min_price" upper-name="max_price" label="Price" lower-value="10" upper-value="90"></sta-multi-thumb-slider>`,
     );
     await expect(entries(form)).to.equal('min_price=10&max_price=90');
   });
 
   it('submits nothing without a name, or while disabled', async () => {
-    const { form, el } = await inForm(`<gs-multi-thumb-slider label="A"></gs-multi-thumb-slider>`);
+    const { form, el } = await inForm(
+      `<sta-multi-thumb-slider label="A"></sta-multi-thumb-slider>`,
+    );
     await expect(entries(form)).to.equal('');
     el.name = 'r';
     el.disabled = true;
@@ -360,7 +364,7 @@ describe('gs-multi-thumb-slider forms', () => {
 
   it('reset restores the defaults; restore takes a saved pair', async () => {
     const { form, el } = await inForm(
-      `<gs-multi-thumb-slider name="r" label="A" lower-value="10" upper-value="90"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider name="r" label="A" lower-value="10" upper-value="90"></sta-multi-thumb-slider>`,
     );
     el.setValues(40, 50);
     await el.updateComplete;
@@ -372,24 +376,24 @@ describe('gs-multi-thumb-slider forms', () => {
   });
 });
 
-describe('gs-multi-thumb-slider axe', () => {
+describe('sta-multi-thumb-slider axe', () => {
   const variants: Array<[string, string]> = [
     [
       'label slot',
-      `<gs-multi-thumb-slider><span slot="label">Price</span></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider><span slot="label">Price</span></sta-multi-thumb-slider>`,
     ],
-    ['label attribute', `<gs-multi-thumb-slider label="Nights"></gs-multi-thumb-slider>`],
+    ['label attribute', `<sta-multi-thumb-slider label="Nights"></sta-multi-thumb-slider>`],
     [
       'hint and gap',
-      `<gs-multi-thumb-slider min-gap="10"><span slot="label">Price</span><span slot="hint">Per night</span></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider min-gap="10"><span slot="label">Price</span><span slot="hint">Per night</span></sta-multi-thumb-slider>`,
     ],
     [
       'thumbs together',
-      `<gs-multi-thumb-slider lower-value="50" upper-value="50"><span slot="label">Price</span></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider lower-value="50" upper-value="50"><span slot="label">Price</span></sta-multi-thumb-slider>`,
     ],
     [
       'disabled',
-      `<gs-multi-thumb-slider disabled><span slot="label">Price</span></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider disabled><span slot="label">Price</span></sta-multi-thumb-slider>`,
     ],
   ];
   for (const [name, markup] of variants) {
@@ -415,7 +419,7 @@ const frames = (n = 2) =>
   });
 
 /** Records the host's input and change events as "i<lo>-<hi>" / "c<lo>-<hi>". */
-function record(el: GsMultiThumbSlider): string[] {
+function record(el: StaMultiThumbSlider): string[] {
   const events: string[] = [];
   el.addEventListener('input', () => events.push(`i${el.lowerValue}-${el.upperValue}`));
   el.addEventListener('change', (e) =>
@@ -425,7 +429,7 @@ function record(el: GsMultiThumbSlider): string[] {
 }
 
 /** Focuses a thumb and presses each key, recording the pair after each. */
-async function press(el: GsMultiThumbSlider, thumb: 'lower' | 'upper', keys: string[]) {
+async function press(el: StaMultiThumbSlider, thumb: 'lower' | 'upper', keys: string[]) {
   (thumb === 'lower' ? lower(el) : upper(el)).focus();
   const pairs: string[] = [];
   for (const key of keys) {
@@ -451,7 +455,7 @@ async function rangeTabbable(): Promise<boolean> {
   return tabbable;
 }
 
-describe('gs-multi-thumb-slider keyboard', () => {
+describe('sta-multi-thumb-slider keyboard', () => {
   it('shares the key rules with Slider (rangeKeyDelta)', async () => {
     const c = { step: 2, pageStep: 10, rightToLeft: false };
     const keys = ['PageUp', 'PageDown', 'ArrowRight', 'ArrowLeft', 'ArrowUp', 'Home'];
@@ -463,7 +467,7 @@ describe('gs-multi-thumb-slider keyboard', () => {
 
   it('Right and Up increase, Left and Down decrease, one step; each fires input then change', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="Price" step="5" lower-value="20" upper-value="80"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Price" step="5" lower-value="20" upper-value="80"></sta-multi-thumb-slider>`,
     );
     const events = record(el);
     await expect(
@@ -477,20 +481,20 @@ describe('gs-multi-thumb-slider keyboard', () => {
 
   it('a thumb stops at the other thumb, and a key there changes and fires nothing', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="Price" lower-value="49" upper-value="50"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Price" lower-value="49" upper-value="50"></sta-multi-thumb-slider>`,
     );
     const events = record(el);
     await expect(await press(el, 'lower', ['ArrowRight', 'ArrowRight', 'ArrowUp'])).to.equal(
       '50-50 50-50 50-50',
     );
     await expect(await press(el, 'upper', ['ArrowLeft', 'ArrowDown'])).to.equal('50-50 50-50');
-    // Firefox fired a native change for the Up Arrow after Gesso set the value (measured).
+    // Firefox fired a native change for the Up Arrow after Staple set the value (measured).
     await expect(events.join(' ')).to.equal('i50-50 c50-50');
   });
 
   it('Home and End go to the thumb’s own bounds: the range’s ends or the other thumb', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="Price" lower-value="30" upper-value="70"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Price" lower-value="30" upper-value="70"></sta-multi-thumb-slider>`,
     );
     await expect(await press(el, 'lower', ['End', 'Home'])).to.equal('70-70 0-70');
     await expect(await press(el, 'upper', ['Home', 'End'])).to.equal('0-0 0-100');
@@ -498,7 +502,7 @@ describe('gs-multi-thumb-slider keyboard', () => {
 
   it('Page Up and Page Down move by the page step and stop at the other thumb', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="Price" lower-value="10" upper-value="35"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Price" lower-value="10" upper-value="35"></sta-multi-thumb-slider>`,
     );
     await expect(await press(el, 'lower', ['PageUp', 'PageUp', 'PageUp', 'PageDown'])).to.equal(
       '20-35 30-35 35-35 25-35',
@@ -510,7 +514,7 @@ describe('gs-multi-thumb-slider keyboard', () => {
 
   it('the minimum gap holds for keys', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="Nights" min="1" max="14" min-gap="2" lower-value="3" upper-value="6"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Nights" min="1" max="14" min-gap="2" lower-value="3" upper-value="6"></sta-multi-thumb-slider>`,
     );
     await expect(await press(el, 'lower', ['ArrowRight', 'ArrowRight', 'End'])).to.equal(
       '4-6 4-6 4-6',
@@ -520,7 +524,7 @@ describe('gs-multi-thumb-slider keyboard', () => {
 
   it('right-to-left: Right Arrow decreases, Left increases (they follow the track)', async () => {
     const el = await slider(
-      `<div dir="rtl"><gs-multi-thumb-slider label="Price" lower-value="20" upper-value="80"></gs-multi-thumb-slider></div>`,
+      `<div dir="rtl"><sta-multi-thumb-slider label="Price" lower-value="20" upper-value="80"></sta-multi-thumb-slider></div>`,
     );
     await expect(await press(el, 'lower', ['ArrowRight', 'ArrowLeft', 'ArrowLeft'])).to.equal(
       '19-80 20-80 21-80',
@@ -529,7 +533,7 @@ describe('gs-multi-thumb-slider keyboard', () => {
 
   it('modifier keys are left alone', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="Price" lower-value="20" upper-value="80"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Price" lower-value="20" upper-value="80"></sta-multi-thumb-slider>`,
     );
     lower(el).focus();
     const event = new KeyboardEvent('keydown', {
@@ -545,8 +549,8 @@ describe('gs-multi-thumb-slider keyboard', () => {
   it('Tab: the low thumb, then the high thumb, whatever their values (where a range is a stop)', async () => {
     const tabbable = await rangeTabbable();
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<input id="before" /><gs-multi-thumb-slider label="Price" lower-value="50" upper-value="50"></gs-multi-thumb-slider><input id="after" />`;
-    const el = wrapper.querySelector('gs-multi-thumb-slider')!;
+    wrapper.innerHTML = `<input id="before" /><sta-multi-thumb-slider label="Price" lower-value="50" upper-value="50"></sta-multi-thumb-slider><input id="after" />`;
+    const el = wrapper.querySelector('sta-multi-thumb-slider')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     const stops: string[] = [];
@@ -558,7 +562,7 @@ describe('gs-multi-thumb-slider keyboard', () => {
   });
 
   it('focus() goes to the low thumb; disabled thumbs are not focusable', async () => {
-    const el = await slider(`<gs-multi-thumb-slider label="Price"></gs-multi-thumb-slider>`);
+    const el = await slider(`<sta-multi-thumb-slider label="Price"></sta-multi-thumb-slider>`);
     el.focus();
     await expect(focusedPart()).to.equal('lower');
     el.disabled = true;
@@ -568,7 +572,7 @@ describe('gs-multi-thumb-slider keyboard', () => {
 });
 
 /** Where a value's thumb center is on the rail, in viewport pixels. */
-function thumbPoint(el: GsMultiThumbSlider, value: number): [number, number] {
+function thumbPoint(el: StaMultiThumbSlider, value: number): [number, number] {
   const rail = part(el, 'rail').getBoundingClientRect();
   const thumb = el.shadowRoot!.querySelector('.thumb-size')!.getBoundingClientRect().width;
   const rtl = getComputedStyle(part(el, 'rail')).direction === 'rtl';
@@ -579,7 +583,7 @@ function thumbPoint(el: GsMultiThumbSlider, value: number): [number, number] {
 }
 
 /** Presses at `from`, moves through `to` in steps, and lets go. Returns whether pointerdown reached the thumbs or rail. */
-async function drag(el: GsMultiThumbSlider, from: [number, number], to: [number, number]) {
+async function drag(el: StaMultiThumbSlider, from: [number, number], to: [number, number]) {
   let down = false;
   part(el, 'rail').addEventListener('pointerdown', () => (down = true), { once: true });
   await sendMouse({ type: 'move', position: from });
@@ -596,7 +600,7 @@ async function drag(el: GsMultiThumbSlider, from: [number, number], to: [number,
   return down;
 }
 
-describe('gs-multi-thumb-slider pointer', () => {
+describe('sta-multi-thumb-slider pointer', () => {
   afterEach(async () => {
     await resetMouse();
   });
@@ -613,7 +617,7 @@ describe('gs-multi-thumb-slider pointer', () => {
 
   it('pressing the track moves the nearer thumb there, focuses it, and fires input and change', async () => {
     const el = await wide(
-      `<gs-multi-thumb-slider label="Price" lower-value="20" upper-value="60"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Price" lower-value="20" upper-value="60"></sta-multi-thumb-slider>`,
     );
     const events = record(el);
     await sendMouse({ type: 'click', position: thumbPoint(el, 90) });
@@ -630,7 +634,7 @@ describe('gs-multi-thumb-slider pointer', () => {
 
   it('a thumb pressed on its own drags natively: input as it moves, change once', async function () {
     const el = await wide(
-      `<gs-multi-thumb-slider label="Price" lower-value="20" upper-value="80"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Price" lower-value="20" upper-value="80"></sta-multi-thumb-slider>`,
     );
     const events = record(el);
     await drag(el, thumbPoint(el, 20), thumbPoint(el, 45));
@@ -638,7 +642,7 @@ describe('gs-multi-thumb-slider pointer', () => {
     // runs when files run side by side (CLAUDE.md section 5, testing row; as Slider's test).
     // There the drag never commits, and sometimes even the pointerdown doesn't arrive.
     if (navigator.userAgent.includes('Firefox') && !events.some((e) => e.startsWith('c'))) {
-      console.warn('gs-multi-thumb-slider drag test skipped: background tab (runner concurrency)');
+      console.warn('sta-multi-thumb-slider drag test skipped: background tab (runner concurrency)');
       this.skip();
     }
     await expect(
@@ -653,7 +657,7 @@ describe('gs-multi-thumb-slider pointer', () => {
 
   it('a press on the track keeps dragging that thumb, and fires change once at the end', async () => {
     const el = await wide(
-      `<gs-multi-thumb-slider label="Price" lower-value="20" upper-value="60"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Price" lower-value="20" upper-value="60"></sta-multi-thumb-slider>`,
     );
     const events = record(el);
     await drag(el, thumbPoint(el, 80), thumbPoint(el, 95));
@@ -668,7 +672,7 @@ describe('gs-multi-thumb-slider pointer', () => {
 
   it('a thumb dragged toward the other stops at it', async () => {
     const el = await wide(
-      `<gs-multi-thumb-slider label="Price" lower-value="70" upper-value="80"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Price" lower-value="70" upper-value="80"></sta-multi-thumb-slider>`,
     );
     await drag(el, thumbPoint(el, 72), thumbPoint(el, 30)); // grabs the track near 72: low thumb
     await drag(el, thumbPoint(el, 50), thumbPoint(el, 98)); // the low thumb, toward the high one
@@ -677,7 +681,7 @@ describe('gs-multi-thumb-slider pointer', () => {
 
   it('thumbs together: dragging toward the minimum moves the low thumb', async () => {
     const el = await wide(
-      `<gs-multi-thumb-slider label="Price" lower-value="50" upper-value="50"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Price" lower-value="50" upper-value="50"></sta-multi-thumb-slider>`,
     );
     await drag(el, thumbPoint(el, 50), thumbPoint(el, 30));
     await expect([Math.abs(el.lowerValue - 30) <= 1, el.upperValue, focusedPart()].join()).to.equal(
@@ -687,7 +691,7 @@ describe('gs-multi-thumb-slider pointer', () => {
 
   it('thumbs together: dragging toward the maximum moves the high thumb', async () => {
     const el = await wide(
-      `<gs-multi-thumb-slider label="Price" lower-value="50" upper-value="50"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Price" lower-value="50" upper-value="50"></sta-multi-thumb-slider>`,
     );
     await drag(el, thumbPoint(el, 50), thumbPoint(el, 70));
     await expect([el.lowerValue, Math.abs(el.upperValue - 70) <= 1, focusedPart()].join()).to.equal(
@@ -697,7 +701,7 @@ describe('gs-multi-thumb-slider pointer', () => {
 
   it('thumbs together at the top of the range: dragging down moves the low thumb', async () => {
     const el = await wide(
-      `<gs-multi-thumb-slider label="Price" lower-value="100" upper-value="100"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Price" lower-value="100" upper-value="100"></sta-multi-thumb-slider>`,
     );
     await drag(el, thumbPoint(el, 100), thumbPoint(el, 80));
     await expect([Math.abs(el.lowerValue - 80) <= 1, el.upperValue].join()).to.equal('true,100');
@@ -705,8 +709,8 @@ describe('gs-multi-thumb-slider pointer', () => {
 
   it('right-to-left: the track runs from the right, and the nearer thumb moves', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div dir="rtl"></div>`);
-    wrapper.innerHTML = `<gs-multi-thumb-slider label="Price" lower-value="20" upper-value="60" style="inline-size: 400px"></gs-multi-thumb-slider>`;
-    const el = wrapper.querySelector('gs-multi-thumb-slider')!;
+    wrapper.innerHTML = `<sta-multi-thumb-slider label="Price" lower-value="20" upper-value="60" style="inline-size: 400px"></sta-multi-thumb-slider>`;
+    const el = wrapper.querySelector('sta-multi-thumb-slider')!;
     await el.updateComplete;
     el.scrollIntoView({ block: 'center' });
     await frames();
@@ -720,7 +724,7 @@ describe('gs-multi-thumb-slider pointer', () => {
 
   it('a disabled slider ignores the pointer', async () => {
     const el = await wide(
-      `<gs-multi-thumb-slider label="Price" disabled lower-value="20" upper-value="60"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Price" disabled lower-value="20" upper-value="60"></sta-multi-thumb-slider>`,
     );
     await sendMouse({ type: 'click', position: thumbPoint(el, 90) });
     await frames();
@@ -728,9 +732,9 @@ describe('gs-multi-thumb-slider pointer', () => {
   });
 });
 
-describe('gs-multi-thumb-slider styling', () => {
+describe('sta-multi-thumb-slider styling', () => {
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-gs-theme');
+    document.documentElement.removeAttribute('data-sta-theme');
     await emulateMedia({ forcedColors: 'none' }).catch(() => undefined);
   });
 
@@ -761,17 +765,17 @@ describe('gs-multi-thumb-slider styling', () => {
   }
 
   /** A private custom property on the host, resolved to rgb(). */
-  const hostColor = (el: GsMultiThumbSlider, name: string) =>
+  const hostColor = (el: StaMultiThumbSlider, name: string) =>
     resolve(getComputedStyle(el).getPropertyValue(name).trim());
 
   it('meets contrast in light and dark: fill on track, edges and thumbs on the page, text', async () => {
     const results: string[] = [];
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-gs-theme', theme);
+      document.documentElement.setAttribute('data-sta-theme', theme);
       const el = await slider(
-        `<gs-multi-thumb-slider lower-value="20" upper-value="70"><span slot="label">Price</span><span slot="hint">Per night</span></gs-multi-thumb-slider>`,
+        `<sta-multi-thumb-slider lower-value="20" upper-value="70"><span slot="label">Price</span><span slot="hint">Per night</span></sta-multi-thumb-slider>`,
       );
-      const page = resolve('var(--gs-color-surface)');
+      const page = resolve('var(--sta-color-surface)');
       const track = hostColor(el, '--_track-color');
       const check = (name: string, fg: string, bg: string, min: number) =>
         results.push(`${theme} ${name} ${contrast(fg, bg).toFixed(2)}/${min}`);
@@ -788,7 +792,7 @@ describe('gs-multi-thumb-slider styling', () => {
       check('label', getComputedStyle(part(el, 'label')).color, page, 4.5);
       check('value', getComputedStyle(part(el, 'value')).color, page, 4.5);
       check('hint', getComputedStyle(part(el, 'hint')).color, page, 4.5);
-      check('focus ring', resolve('var(--gs-focus-ring-color)'), page, 3);
+      check('focus ring', resolve('var(--sta-focus-ring-color)'), page, 3);
     }
     const failing = results.filter((r) => {
       const [value, min] = r.split(' ').pop()!.split('/').map(Number);
@@ -799,7 +803,7 @@ describe('gs-multi-thumb-slider styling', () => {
 
   it('the values sit at the end of the label row', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider lower-value="20" upper-value="70" style="inline-size: 400px"><span slot="label">Price</span></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider lower-value="20" upper-value="70" style="inline-size: 400px"><span slot="label">Price</span></sta-multi-thumb-slider>`,
     );
     const label = el.shadowRoot!.querySelector('.label-text')!.getBoundingClientRect();
     const value = part(el, 'value').getBoundingClientRect();
@@ -815,8 +819,8 @@ describe('gs-multi-thumb-slider styling', () => {
 
   it('is a 24px target, and keeps a minimum width in a shrink-to-fit row', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div style="display: inline-flex"></div>`);
-    wrapper.innerHTML = `<gs-multi-thumb-slider label="Price" hide-value></gs-multi-thumb-slider>`;
-    const el = wrapper.querySelector('gs-multi-thumb-slider')!;
+    wrapper.innerHTML = `<sta-multi-thumb-slider label="Price" hide-value></sta-multi-thumb-slider>`;
+    const el = wrapper.querySelector('sta-multi-thumb-slider')!;
     await el.updateComplete;
     const r = part(el, 'rail').getBoundingClientRect();
     const thumb = el.shadowRoot!.querySelector('.thumb-size')!.getBoundingClientRect().width;
@@ -825,7 +829,7 @@ describe('gs-multi-thumb-slider styling', () => {
 
   it('each input covers its own sub-range, so its thumb sits on the whole rail', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="Price" min="0" max="200" lower-value="50" upper-value="150" min-gap="20" style="inline-size: 420px"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Price" min="0" max="200" lower-value="50" upper-value="150" min-gap="20" style="inline-size: 420px"></sta-multi-thumb-slider>`,
     );
     const rail = part(el, 'rail').getBoundingClientRect();
     const thumb = el.shadowRoot!.querySelector('.thumb-size')!.getBoundingClientRect().width;
@@ -850,8 +854,8 @@ describe('gs-multi-thumb-slider styling', () => {
 
   it('draws a focus ring on the keyboard-focused thumb and raises it', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<input id="before" /><gs-multi-thumb-slider label="Price" lower-value="50" upper-value="50"></gs-multi-thumb-slider>`;
-    const el = wrapper.querySelector('gs-multi-thumb-slider')!;
+    wrapper.innerHTML = `<input id="before" /><sta-multi-thumb-slider label="Price" lower-value="50" upper-value="50"></sta-multi-thumb-slider>`;
+    const el = wrapper.querySelector('sta-multi-thumb-slider')!;
     await el.updateComplete;
     wrapper.querySelector<HTMLInputElement>('#before')!.focus();
     await sendKeys({ press: 'Tab' });
@@ -867,9 +871,9 @@ describe('gs-multi-thumb-slider styling', () => {
 
   it('disabled: the fill, edges, and text take the disabled color', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider disabled><span slot="label">Price</span></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider disabled><span slot="label">Price</span></sta-multi-thumb-slider>`,
     );
-    const disabled = resolve('var(--gs-color-disabled-fg)');
+    const disabled = resolve('var(--sta-color-disabled-fg)');
     await expect(
       [
         hostColor(el, '--_fill-color'),
@@ -883,8 +887,8 @@ describe('gs-multi-thumb-slider styling', () => {
 
   it('right-to-left: the fill and the low thumb start from the right', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div dir="rtl"></div>`);
-    wrapper.innerHTML = `<gs-multi-thumb-slider label="A" lower-value="20" upper-value="60" style="inline-size: 400px"></gs-multi-thumb-slider>`;
-    const el = wrapper.querySelector('gs-multi-thumb-slider')!;
+    wrapper.innerHTML = `<sta-multi-thumb-slider label="A" lower-value="20" upper-value="60" style="inline-size: 400px"></sta-multi-thumb-slider>`;
+    const el = wrapper.querySelector('sta-multi-thumb-slider')!;
     await el.updateComplete;
     const rail = part(el, 'rail').getBoundingClientRect();
     await expect(
@@ -897,7 +901,7 @@ describe('gs-multi-thumb-slider styling', () => {
 
   it('takes its colors from its tokens, then from Slider’s (decision L)', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="A" style="--gs-slider-fill: rgb(1, 2, 3); --gs-slider-thumb-border-color: rgb(4, 5, 6); --gs-multi-thumb-slider-thumb-border-color: rgb(7, 8, 9)"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="A" style="--sta-slider-fill: rgb(1, 2, 3); --sta-slider-thumb-border-color: rgb(4, 5, 6); --sta-multi-thumb-slider-thumb-border-color: rgb(7, 8, 9)"></sta-multi-thumb-slider>`,
     );
     await expect([hostColor(el, '--_fill-color'), hostColor(el, '--_thumb-edge')].join()).to.equal(
       'rgb(1, 2, 3),rgb(7, 8, 9)',
@@ -910,7 +914,7 @@ describe('gs-multi-thumb-slider styling', () => {
       () => false,
     );
     if (!supported || !matchMedia('(forced-colors: active)').matches) return;
-    const el = await slider(`<gs-multi-thumb-slider label="A"></gs-multi-thumb-slider>`);
+    const el = await slider(`<sta-multi-thumb-slider label="A"></sta-multi-thumb-slider>`);
     const adjust = CSS.supports('forced-color-adjust', 'none') ? 'none' : '';
     await expect(
       [
@@ -927,36 +931,36 @@ describe('gs-multi-thumb-slider styling', () => {
   });
 });
 
-describe('gs-multi-thumb-slider axe, more variants', () => {
-  afterEach(() => document.documentElement.removeAttribute('data-gs-theme'));
+describe('sta-multi-thumb-slider axe, more variants', () => {
+  afterEach(() => document.documentElement.removeAttribute('data-sta-theme'));
 
   const variants: Array<[string, string]> = [
     [
       'dark theme',
-      `<div style="background: var(--gs-color-surface); padding: 1rem"><gs-multi-thumb-slider lower-value="20" upper-value="70"><span slot="label">Price</span><span slot="hint">Per night</span></gs-multi-thumb-slider><gs-multi-thumb-slider disabled><span slot="label">Disabled</span></gs-multi-thumb-slider></div>`,
+      `<div style="background: var(--sta-color-surface); padding: 1rem"><sta-multi-thumb-slider lower-value="20" upper-value="70"><span slot="label">Price</span><span slot="hint">Per night</span></sta-multi-thumb-slider><sta-multi-thumb-slider disabled><span slot="label">Disabled</span></sta-multi-thumb-slider></div>`,
     ],
     [
       'right-to-left',
-      `<div dir="rtl" lang="ar"><gs-multi-thumb-slider label="السعر"></gs-multi-thumb-slider></div>`,
+      `<div dir="rtl" lang="ar"><sta-multi-thumb-slider label="السعر"></sta-multi-thumb-slider></div>`,
     ],
     [
       'adornments and hidden values',
-      `<gs-multi-thumb-slider hide-value><span slot="label">Price</span><span slot="start" aria-hidden="true">$</span><span slot="end" aria-hidden="true">$$$</span></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider hide-value><span slot="label">Price</span><span slot="start" aria-hidden="true">$</span><span slot="end" aria-hidden="true">$$$</span></sta-multi-thumb-slider>`,
     ],
   ];
   for (const [name, markup] of variants) {
     it(`passes: ${name}`, async () => {
-      if (name === 'dark theme') document.documentElement.setAttribute('data-gs-theme', 'dark');
+      if (name === 'dark theme') document.documentElement.setAttribute('data-sta-theme', 'dark');
       const el = await slider(markup);
       await expect(el.closest('div')).to.be.accessible();
     });
   }
 });
 
-describe('gs-multi-thumb-slider API (Stage 7)', () => {
+describe('sta-multi-thumb-slider API (Stage 7)', () => {
   it('number attributes: bad or missing values fall back to the defaults; a max below min is min', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="A" min="x" max="" step="-1" min-gap="nope"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="A" min="x" max="" step="-1" min-gap="nope"></sta-multi-thumb-slider>`,
     );
     await expect([el.min, el.max, el.step, el.minGap].join()).to.equal('0,100,-1,0');
     await expect([el.lowerValue, el.upperValue, lower(el).step].join()).to.equal('0,100,1');
@@ -970,7 +974,7 @@ describe('gs-multi-thumb-slider API (Stage 7)', () => {
 
   it('min, max, and step changes re-sanitize the values and the thumbs’ bounds', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="A" lower-value="12" upper-value="88"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="A" lower-value="12" upper-value="88"></sta-multi-thumb-slider>`,
     );
     el.step = 10;
     el.max = 60;
@@ -982,7 +986,7 @@ describe('gs-multi-thumb-slider API (Stage 7)', () => {
 
   it('lower-value and upper-value reflect the defaults; live values don’t change them', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="A" lower-value="20" upper-value="80"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="A" lower-value="20" upper-value="80"></sta-multi-thumb-slider>`,
     );
     el.setValues(30, 40);
     el.defaultUpperValue = 90;
@@ -1001,7 +1005,7 @@ describe('gs-multi-thumb-slider API (Stage 7)', () => {
   });
 
   it('until the user or code sets them, the values follow the defaults', async () => {
-    const el = await slider(`<gs-multi-thumb-slider label="A"></gs-multi-thumb-slider>`);
+    const el = await slider(`<sta-multi-thumb-slider label="A"></sta-multi-thumb-slider>`);
     el.defaultLowerValue = 25;
     el.defaultUpperValue = 75;
     await el.updateComplete;
@@ -1010,7 +1014,7 @@ describe('gs-multi-thumb-slider API (Stage 7)', () => {
 
   it('min-gap changes move the high value up to keep the gap', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="A" lower-value="40" upper-value="45"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="A" lower-value="40" upper-value="45"></sta-multi-thumb-slider>`,
     );
     el.minGap = 20;
     await el.updateComplete;
@@ -1021,7 +1025,7 @@ describe('gs-multi-thumb-slider API (Stage 7)', () => {
 
   it('page-step: a tenth of the range by default, in whole steps; 0 means the default', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="A" max="1000" step="25"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="A" max="1000" step="25"></sta-multi-thumb-slider>`,
     );
     await expect(el.effectivePageStep).to.equal(100);
     el.pageStep = 7;
@@ -1031,7 +1035,7 @@ describe('gs-multi-thumb-slider API (Stage 7)', () => {
   });
 
   it('changes made in code fire no events', async () => {
-    const el = await slider(`<gs-multi-thumb-slider label="A"></gs-multi-thumb-slider>`);
+    const el = await slider(`<sta-multi-thumb-slider label="A"></sta-multi-thumb-slider>`);
     const events = record(el);
     el.lowerValue = 10;
     el.upperValue = 20;
@@ -1044,8 +1048,8 @@ describe('gs-multi-thumb-slider API (Stage 7)', () => {
 
   it('input is composed and bubbles; change bubbles and isn’t composed (native shapes)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-multi-thumb-slider label="A" lower-value="10" upper-value="90"></gs-multi-thumb-slider>`;
-    const el = wrapper.querySelector('gs-multi-thumb-slider')!;
+    wrapper.innerHTML = `<sta-multi-thumb-slider label="A" lower-value="10" upper-value="90"></sta-multi-thumb-slider>`;
+    const el = wrapper.querySelector('sta-multi-thumb-slider')!;
     await el.updateComplete;
     const seen: string[] = [];
     wrapper.addEventListener('input', (e) =>
@@ -1062,8 +1066,8 @@ describe('gs-multi-thumb-slider API (Stage 7)', () => {
   it('form and labels; an external <label for> focuses the low thumb where it focuses a native range', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<label for="native">N</label><input id="native" type="range" />
-      <form id="f"><label for="mts">Price</label><gs-multi-thumb-slider id="mts"></gs-multi-thumb-slider></form>`;
-    const el = wrapper.querySelector('gs-multi-thumb-slider')!;
+      <form id="f"><label for="mts">Price</label><sta-multi-thumb-slider id="mts"></sta-multi-thumb-slider></form>`;
+    const el = wrapper.querySelector('sta-multi-thumb-slider')!;
     await el.updateComplete;
     await expect([el.form?.id, el.labels.length].join()).to.equal('f,1');
     // Safari's defaults don't focus a range from its label (CLAUDE.md section 5, Button row).
@@ -1074,7 +1078,7 @@ describe('gs-multi-thumb-slider API (Stage 7)', () => {
   });
 
   it('is always valid; setCustomValidity blocks submission and is set on the low thumb', async () => {
-    const el = await slider(`<gs-multi-thumb-slider label="A" name="r"></gs-multi-thumb-slider>`);
+    const el = await slider(`<sta-multi-thumb-slider label="A" name="r"></sta-multi-thumb-slider>`);
     await expect([el.checkValidity(), el.validity.valid, el.willValidate].join()).to.equal(
       'true,true,true',
     );
@@ -1089,7 +1093,7 @@ describe('gs-multi-thumb-slider API (Stage 7)', () => {
 
   it('restore ignores a state that isn’t a pair of numbers', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="A" lower-value="10" upper-value="20"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="A" lower-value="10" upper-value="20"></sta-multi-thumb-slider>`,
     );
     el.formStateRestoreCallback('nope');
     el.formStateRestoreCallback('5');
@@ -1099,8 +1103,8 @@ describe('gs-multi-thumb-slider API (Stage 7)', () => {
 
   it('decimal steps work without floating-point noise, in the values and the form', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<form><gs-multi-thumb-slider name="g" label="Gain" min="0" max="1" step="0.1" lower-value="0.1" upper-value="0.2"></gs-multi-thumb-slider></form>`;
-    const el = wrapper.querySelector('gs-multi-thumb-slider')!;
+    wrapper.innerHTML = `<form><sta-multi-thumb-slider name="g" label="Gain" min="0" max="1" step="0.1" lower-value="0.1" upper-value="0.2"></sta-multi-thumb-slider></form>`;
+    const el = wrapper.querySelector('sta-multi-thumb-slider')!;
     await el.updateComplete;
     el.stepUp('upper', 1);
     el.stepUp('lower', 1);
@@ -1113,7 +1117,7 @@ describe('gs-multi-thumb-slider API (Stage 7)', () => {
 
   it('slots: start, end, and hint show only with content, added later too', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="A"><span slot="start" aria-hidden="true">$</span></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="A"><span slot="start" aria-hidden="true">$</span></sta-multi-thumb-slider>`,
     );
     await expect(
       [part(el, 'start').hidden, part(el, 'end').hidden, part(el, 'hint').hidden].join(),
@@ -1128,15 +1132,15 @@ describe('gs-multi-thumb-slider API (Stage 7)', () => {
   });
 });
 
-describe('gs-multi-thumb-slider axe (Stage 7 variants)', () => {
+describe('sta-multi-thumb-slider axe (Stage 7 variants)', () => {
   const variants: Array<[string, string]> = [
     [
       'label attribute with a hint',
-      `<gs-multi-thumb-slider label="Nights" min="1" max="14" min-gap="1"><span slot="hint">At least one night</span></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="Nights" min="1" max="14" min-gap="1"><span slot="hint">At least one night</span></sta-multi-thumb-slider>`,
     ],
     [
       'custom thumb words, at the ends of the range',
-      `<gs-multi-thumb-slider lower-label="From" upper-label="To" lower-value="0" upper-value="100"><span slot="label">Years</span></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider lower-label="From" upper-label="To" lower-value="0" upper-value="100"><span slot="label">Years</span></sta-multi-thumb-slider>`,
     ],
   ];
   for (const [name, markup] of variants) {
@@ -1148,7 +1152,7 @@ describe('gs-multi-thumb-slider axe (Stage 7 variants)', () => {
 
   it('passes with a value formatter and a focused thumb', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider max="400" lower-value="100" upper-value="250"><span slot="label">Price</span></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider max="400" lower-value="100" upper-value="250"><span slot="label">Price</span></sta-multi-thumb-slider>`,
     );
     el.valueFormatter = (v, thumb) => `${thumb === 'lower' ? 'from' : 'to'} ${v} dollars`;
     await el.updateComplete;
@@ -1157,10 +1161,10 @@ describe('gs-multi-thumb-slider axe (Stage 7 variants)', () => {
   });
 });
 
-describe('gs-multi-thumb-slider hint attribute', () => {
+describe('sta-multi-thumb-slider hint attribute', () => {
   it('the hint attribute is the visible hint (the slot’s fallback) and describes the control', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="A" hint="Use whole numbers"></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="A" hint="Use whole numbers"></sta-multi-thumb-slider>`,
     );
     await expect(
       [part(el, 'hint').hidden, part(el, 'hint').textContent?.trim(), describedBy(lower(el))].join(
@@ -1171,7 +1175,7 @@ describe('gs-multi-thumb-slider hint attribute', () => {
 
   it('the hint slot wins over the attribute; with neither, there is no hint', async () => {
     const el = await slider(
-      `<gs-multi-thumb-slider label="A" hint="Ignored"><span slot="hint">From the slot</span></gs-multi-thumb-slider>`,
+      `<sta-multi-thumb-slider label="A" hint="Ignored"><span slot="hint">From the slot</span></sta-multi-thumb-slider>`,
     );
     const slot = part(el, 'hint').querySelector('slot')!;
     await expect(
@@ -1180,12 +1184,12 @@ describe('gs-multi-thumb-slider hint attribute', () => {
         .map((n) => n.textContent)
         .join(),
     ).to.equal('From the slot');
-    const bare = await slider(`<gs-multi-thumb-slider label="B"></gs-multi-thumb-slider>`);
+    const bare = await slider(`<sta-multi-thumb-slider label="B"></sta-multi-thumb-slider>`);
     await expect([part(bare, 'hint').hidden, describedBy(lower(bare))].join('|')).to.equal('true|');
   });
 
   it('setting hint later adds the hint and its description; clearing it removes both', async () => {
-    const el = await slider(`<gs-multi-thumb-slider label="A"></gs-multi-thumb-slider>`);
+    const el = await slider(`<sta-multi-thumb-slider label="A"></sta-multi-thumb-slider>`);
     el.hint = 'Later';
     await el.updateComplete;
     const added = [part(el, 'hint').hidden, describedBy(lower(el))].join('|');
@@ -1199,10 +1203,10 @@ describe('gs-multi-thumb-slider hint attribute', () => {
 
 // Field parity (field-parity.spec.md), Stage 3: the shared field API is present. Behavior is
 // tested from Stage 4 on.
-describe('gs-multi-thumb-slider field parity: API', () => {
+describe('sta-multi-thumb-slider field parity: API', () => {
   it('has hint and error, and no readonly, with their defaults', async () => {
-    const el = await fixture<GsMultiThumbSlider>(
-      html`<gs-multi-thumb-slider></gs-multi-thumb-slider>`,
+    const el = await fixture<StaMultiThumbSlider>(
+      html`<sta-multi-thumb-slider></sta-multi-thumb-slider>`,
     );
     await expect(el.hint === undefined).to.equal(true);
     await expect(el.error).to.equal('');
@@ -1211,8 +1215,8 @@ describe('gs-multi-thumb-slider field parity: API', () => {
   });
 
   it('reads them from attributes; error reflect, hint does not', async () => {
-    const el = await fixture<GsMultiThumbSlider>(
-      html`<gs-multi-thumb-slider hint="Help" error="Wrong"></gs-multi-thumb-slider>`,
+    const el = await fixture<StaMultiThumbSlider>(
+      html`<sta-multi-thumb-slider hint="Help" error="Wrong"></sta-multi-thumb-slider>`,
     );
     await expect(el.hint).to.equal('Help');
     await expect(el.error).to.equal('Wrong');
@@ -1236,10 +1240,10 @@ const fpFlat = (node: Node): string => {
 const fpTexts = (els: readonly Element[] | null | undefined): string =>
   (els ?? []).map((e) => fpFlat(e).replace(/\s+/g, ' ').trim()).join(' | ');
 
-describe('gs-multi-thumb-slider field parity: semantics', () => {
+describe('sta-multi-thumb-slider field parity: semantics', () => {
   it('Description: the hint, then the error; nothing without them', async () => {
-    const el = await fixture<GsMultiThumbSlider>(
-      html`<gs-multi-thumb-slider label="Price"></gs-multi-thumb-slider>`,
+    const el = await fixture<StaMultiThumbSlider>(
+      html`<sta-multi-thumb-slider label="Price"></sta-multi-thumb-slider>`,
     );
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="upper"]')!;
     await expect(fpTexts(t.ariaDescribedByElements)).to.equal('');
@@ -1252,9 +1256,9 @@ describe('gs-multi-thumb-slider field parity: semantics', () => {
   });
 
   it('The hint slot wins over the attribute and describes the control', async () => {
-    const el = await fixture<GsMultiThumbSlider>(
-      html`<gs-multi-thumb-slider label="Price" hint="Plain"
-        ><span slot="hint">Rich <a href="#x">hint</a></span></gs-multi-thumb-slider
+    const el = await fixture<StaMultiThumbSlider>(
+      html`<sta-multi-thumb-slider label="Price" hint="Plain"
+        ><span slot="hint">Rich <a href="#x">hint</a></span></sta-multi-thumb-slider
       >`,
     );
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="upper"]')!;
@@ -1262,8 +1266,8 @@ describe('gs-multi-thumb-slider field parity: semantics', () => {
   });
 
   it('Invalid: false until there is an error, then true; the user-invalid state follows', async () => {
-    const el = await fixture<GsMultiThumbSlider>(
-      html`<gs-multi-thumb-slider label="Price"></gs-multi-thumb-slider>`,
+    const el = await fixture<StaMultiThumbSlider>(
+      html`<sta-multi-thumb-slider label="Price"></sta-multi-thumb-slider>`,
     );
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="upper"]')!;
     await expect(t.getAttribute('aria-invalid')).to.equal('false');
@@ -1275,8 +1279,8 @@ describe('gs-multi-thumb-slider field parity: semantics', () => {
   });
 
   it('The error is shown with its icon, and hidden without one', async () => {
-    const el = await fixture<GsMultiThumbSlider>(
-      html`<gs-multi-thumb-slider label="Price"></gs-multi-thumb-slider>`,
+    const el = await fixture<StaMultiThumbSlider>(
+      html`<sta-multi-thumb-slider label="Price"></sta-multi-thumb-slider>`,
     );
     const error = el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!;
     await expect(error.hidden).to.equal(true);
@@ -1292,25 +1296,25 @@ describe('gs-multi-thumb-slider field parity: semantics', () => {
   });
 
   it('axe: with a hint and an error', async () => {
-    const el = await fixture<GsMultiThumbSlider>(
-      html`<gs-multi-thumb-slider
+    const el = await fixture<StaMultiThumbSlider>(
+      html`<sta-multi-thumb-slider
         label="Price"
         hint="Help text"
         error="Something is wrong"
-      ></gs-multi-thumb-slider>`,
+      ></sta-multi-thumb-slider>`,
     );
     await expect(el).to.be.accessible();
   });
 });
 
-describe('gs-multi-thumb-slider field parity: both thumbs', () => {
+describe('sta-multi-thumb-slider field parity: both thumbs', () => {
   it('Both thumbs are described by the hint and the error, and both are invalid', async () => {
-    const el = await fixture<GsMultiThumbSlider>(
-      html`<gs-multi-thumb-slider
+    const el = await fixture<StaMultiThumbSlider>(
+      html`<sta-multi-thumb-slider
         label="Price"
         hint="Before taxes."
         error="No rooms"
-      ></gs-multi-thumb-slider>`,
+      ></sta-multi-thumb-slider>`,
     );
     const thumbs = ['lower', 'upper'].map((p) =>
       el.shadowRoot!.querySelector<HTMLElement>(`[part="${p}"]`)!,
@@ -1323,7 +1327,7 @@ describe('gs-multi-thumb-slider field parity: both thumbs', () => {
   });
 });
 
-describe('gs-multi-thumb-slider field parity: styling', () => {
+describe('sta-multi-thumb-slider field parity: styling', () => {
   before(async () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -1333,7 +1337,7 @@ describe('gs-multi-thumb-slider field parity: styling', () => {
     await loaded;
     const still = document.createElement('style');
     still.textContent =
-      ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+      ':root { --sta-motion-duration-short: 0s; --sta-motion-duration-medium: 0s; }';
     document.head.append(still);
   });
 
@@ -1346,9 +1350,9 @@ describe('gs-multi-thumb-slider field parity: styling', () => {
   /** Renders the control inside a box with the given theme and direction; returns the control. */
   const make = async (attrs: string, theme = 'light', dir = 'ltr', inner = INNER) => {
     const box = await fixture<HTMLElement>(
-      `<div data-gs-theme="${theme}" dir="${dir}" style="background: var(--gs-color-surface)"><gs-multi-thumb-slider label="Field" ${attrs}>${inner}</gs-multi-thumb-slider></div>`,
+      `<div data-sta-theme="${theme}" dir="${dir}" style="background: var(--sta-color-surface)"><sta-multi-thumb-slider label="Field" ${attrs}>${inner}</sta-multi-thumb-slider></div>`,
     );
-    const el = box.querySelector<GsMultiThumbSlider>('gs-multi-thumb-slider')!;
+    const el = box.querySelector<StaMultiThumbSlider>('sta-multi-thumb-slider')!;
     await el.updateComplete;
     return el;
   };
@@ -1382,9 +1386,9 @@ describe('gs-multi-thumb-slider field parity: styling', () => {
       const el = await make('error="Wrong"', theme);
       const error = partOf(el, 'error');
       await expect(cs(error).display).to.equal('flex');
-      await expect(cs(error).color).to.equal(resolve(el, 'var(--gs-color-danger-icon)'));
+      await expect(cs(error).color).to.equal(resolve(el, 'var(--sta-color-danger-icon)'));
       await expect(
-        contrast(cs(error).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+        contrast(cs(error).color, resolve(el, 'var(--sta-color-surface)')) >= 4.5,
       ).to.equal(true);
       const icon = partOf(el, 'error-icon').querySelector('svg')!;
       await expect(Math.round(icon.getBoundingClientRect().width)).to.equal(16);
@@ -1394,10 +1398,10 @@ describe('gs-multi-thumb-slider field parity: styling', () => {
     });
   }
 
-  it('error: hidden while there is none; --gs-multi-thumb-slider-error-fg themes it', async () => {
+  it('error: hidden while there is none; --sta-multi-thumb-slider-error-fg themes it', async () => {
     const none = await make('');
     await expect(cs(partOf(none, 'error')).display).to.equal('none');
-    const el = await make('error="Wrong" style="--gs-multi-thumb-slider-error-fg: rgb(1, 2, 3)"');
+    const el = await make('error="Wrong" style="--sta-multi-thumb-slider-error-fg: rgb(1, 2, 3)"');
     await expect(cs(partOf(el, 'error')).color).to.equal('rgb(1, 2, 3)');
   });
 
@@ -1431,18 +1435,18 @@ describe('gs-multi-thumb-slider field parity: styling', () => {
 });
 
 // Field parity (field-parity.spec.md), Stage 7: forms, events, the tooltip, and axe in every state.
-describe('gs-multi-thumb-slider field parity: forms, events, and every state', () => {
+describe('sta-multi-thumb-slider field parity: forms, events, and every state', () => {
   const internalsOf = (el: Element): ElementInternals =>
     (el as unknown as { internals: ElementInternals }).internals;
   const inForm = async (attrs: string, inner = '', theme = 'light') => {
     const form = await fixture<HTMLFormElement>(
-      `<form data-gs-theme="${theme}" style="background: var(--gs-color-surface); color: var(--gs-color-text)"><gs-multi-thumb-slider label="Field" ${attrs}>${inner}</gs-multi-thumb-slider></form>`,
+      `<form data-sta-theme="${theme}" style="background: var(--sta-color-surface); color: var(--sta-color-text)"><sta-multi-thumb-slider label="Field" ${attrs}>${inner}</sta-multi-thumb-slider></form>`,
     );
-    const el = form.querySelector<GsMultiThumbSlider>('gs-multi-thumb-slider')!;
+    const el = form.querySelector<StaMultiThumbSlider>('sta-multi-thumb-slider')!;
     await el.updateComplete;
     return { form, el };
   };
-  const errorText = (el: GsMultiThumbSlider) =>
+  const errorText = (el: StaMultiThumbSlider) =>
     el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!.hidden
       ? ''
       : el.shadowRoot!.querySelector('[part="error"]')!.textContent.trim();
@@ -1521,11 +1525,11 @@ describe('gs-multi-thumb-slider field parity: forms, events, and every state', (
   it('Description with a tooltip: the hint, then the error, then the tooltip', async () => {
     await import('../tooltip/tooltip.js');
     const wrap = await fixture<HTMLElement>(
-      `<div><gs-multi-thumb-slider id="fp-t" label="Field" hint="Help text" error="Wrong"></gs-multi-thumb-slider><gs-tooltip for="fp-t">Tip text</gs-tooltip></div>`,
+      `<div><sta-multi-thumb-slider id="fp-t" label="Field" hint="Help text" error="Wrong"></sta-multi-thumb-slider><sta-tooltip for="fp-t">Tip text</sta-tooltip></div>`,
     );
-    const el = wrap.querySelector<GsMultiThumbSlider>('gs-multi-thumb-slider')!;
+    const el = wrap.querySelector<StaMultiThumbSlider>('sta-multi-thumb-slider')!;
     await el.updateComplete;
-    await wrap.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>('gs-tooltip')!
+    await wrap.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>('sta-tooltip')!
       .updateComplete;
     await expect(
       fpTexts(el.shadowRoot!.querySelector<HTMLElement>('[part="upper"]')!.ariaDescribedByElements),

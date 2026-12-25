@@ -5,9 +5,9 @@ import { customElement } from '../../internal/define.js';
 import { menuItemStyles } from './menu-button.styles.js';
 
 /** An item's kind, which decides its role: `menuitem`, `menuitemcheckbox`, or `menuitemradio`. */
-export type GsMenuItemType = 'normal' | 'checkbox' | 'radio';
+export type StaMenuItemType = 'normal' | 'checkbox' | 'radio';
 
-const ROLES: Record<GsMenuItemType, string> = {
+const ROLES: Record<StaMenuItemType, string> = {
   normal: 'menuitem',
   checkbox: 'menuitemcheckbox',
   radio: 'menuitemradio',
@@ -18,7 +18,7 @@ const ROLES: Record<GsMenuItemType, string> = {
  * which the manifest analyzer would list as public fields (CLAUDE.md section 5). An unknown
  * `type` is treated as `normal`.
  */
-function applyItemSemantics(item: GsMenuItem, internals: ElementInternals): void {
+function applyItemSemantics(item: StaMenuItem, internals: ElementInternals): void {
   const type = ROLES[item.type] ? item.type : 'normal';
   internals.role = ROLES[type];
   internals.ariaChecked = type === 'normal' ? null : String(item.checked);
@@ -35,20 +35,20 @@ function applyItemSemantics(item: GsMenuItem, internals: ElementInternals): void
 
 /**
  * @internal
- * Package-internal hook (not public API) for `<gs-menubar>`: marks an item as one of the
+ * Package-internal hook (not public API) for `<sta-menubar>`: marks an item as one of the
  * menubar's own items, in a row (`'row'`) or a column (`'column'`), or neither (`null`), for its
  * look (`:state(in-bar)`, `:state(in-row)`): its focus bar under it, its chevron pointing down.
  */
-export const barPlacement = Symbol('gesso.barPlacement');
+export const barPlacement = Symbol('staple.barPlacement');
 
 /**
  * @internal
- * Package-internal hook (not public API) for `<gs-menu>` (menubar.spec.md, decision A): a
+ * Package-internal hook (not public API) for `<sta-menu>` (menubar.spec.md, decision A): a
  * menu tells the item just before it that it is its parent item, and whether the menu is open, or
  * `null` when it leaves. The item then has `aria-haspopup`, `aria-expanded`, and `aria-controls`,
  * and shows a chevron. As Card's `feedArticle`.
  */
-export const submenuLink = Symbol('gesso.submenuLink');
+export const submenuLink = Symbol('staple.submenuLink');
 
 /** The submenu an item opens, and whether it's open. */
 export interface SubmenuState {
@@ -56,10 +56,10 @@ export interface SubmenuState {
   open: boolean;
 }
 
-const submenuState = Symbol('gesso.submenuState');
+const submenuState = Symbol('staple.submenuState');
 
 /**
- * One item in a `<gs-menu-button>` menu. Shared with Menubar later, so it has no parent
+ * One item in a `<sta-menu-button>` menu. Shared with Menubar later, so it has no parent
  * name (menu-button.spec.md decision B). Its role and states are set through `ElementInternals`
  * (Stage 4); the menu button manages its focus.
  *
@@ -67,21 +67,21 @@ const submenuState = Symbol('gesso.submenuState');
  *
  * @slot - The item's text. Names the item.
  * @slot start - An icon before the text. Give decorative icons `aria-hidden="true"`. Checkbox and radio items show their check mark here instead.
- * @slot end - A shortcut hint, such as "Ctrl+S". Shown, but left out of the item's name; set `keyshortcuts` to announce a real shortcut. Gesso doesn't bind the key.
+ * @slot end - A shortcut hint, such as "Ctrl+S". Shown, but left out of the item's name; set `keyshortcuts` to announce a real shortcut. Staple doesn't bind the key.
  *
  * @csspart base - The row.
  * @csspart check - The check mark of a checkbox or radio item.
  * @csspart end - Wraps the `end` slot; hidden from screen readers.
- * @csspart submenu-indicator - The chevron of an item that opens a submenu (in a `<gs-menubar>`'s menus); hidden from screen readers.
+ * @csspart submenu-indicator - The chevron of an item that opens a submenu (in a `<sta-menubar>`'s menus); hidden from screen readers.
  */
-@customElement('gs-menu-item')
-export class GsMenuItem extends LitElement {
+@customElement('sta-menu-item')
+export class StaMenuItem extends LitElement {
   static override styles = menuItemStyles;
 
   private readonly internals: ElementInternals = this.attachInternals();
 
   /** The kind of item: `normal` (an action), `checkbox`, or `radio`. Reflects. */
-  @property({ reflect: true, useDefault: true }) type: GsMenuItemType = 'normal';
+  @property({ reflect: true, useDefault: true }) type: StaMenuItemType = 'normal';
 
   /** Checkbox and radio items: whether it is checked. Setting it in code fires nothing. Reflects. */
   @property({ type: Boolean, reflect: true }) checked = false;
@@ -89,12 +89,12 @@ export class GsMenuItem extends LitElement {
   /** Focusable but can't be activated (APG). Reflects. */
   @property({ type: Boolean, reflect: true }) disabled = false;
 
-  /** Identifies the item in `gs-select`'s detail. */
+  /** Identifies the item in `sta-select`'s detail. */
   @property() value = '';
 
   /**
    * The keyboard shortcut that really runs this item's action, in `aria-keyshortcuts` syntax
-   * (for example `Control+R`), so screen readers can announce it. Gesso doesn't bind the key.
+   * (for example `Control+R`), so screen readers can announce it. Staple doesn't bind the key.
    * Leave it empty when the `end` hint is only a reminder (spec, decision L).
    */
   @property() keyshortcuts = '';
@@ -186,6 +186,6 @@ export class GsMenuItem extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-menu-item': GsMenuItem;
+    'sta-menu-item': StaMenuItem;
   }
 }

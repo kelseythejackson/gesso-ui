@@ -1,21 +1,21 @@
 /*
- * The built-in look and seven example themes for Gesso, built only from its public tokens and shadow parts.
+ * The built-in look and seven example themes for Staple, built only from its public tokens and shadow parts.
  * Load after tokens.css, then set data-theme="default | hairline | concrete | playground |
  * broadsheet | voltage | meridian | loam" on <body> or any element inside it. Not on <html>:
  * Broadsheet and Loam set a font size there that would rescale every rem.
  * The page loads the fonts (demos/themes-example.html does); without them the fallbacks show.
- * Don't combine with data-gs-theme on the same element: both set the color tokens.
+ * Don't combine with data-sta-theme on the same element: both set the color tokens.
  */
 
 /*
  * Default is the library's built-in look (src/tokens/tokens.css), so it sets only the page: no
- * Gesso token is overridden.
+ * Staple token is overridden.
  */
 [data-theme='default'] {
   color-scheme: light;
   --page: #f7f7f8;
   background: #f7f7f8;
-  color: var(--gs-color-text);
+  color: var(--sta-color-text);
   font-family: system-ui, sans-serif;
   font-size: 1rem;
   font-weight: 400;
@@ -33,128 +33,128 @@
   color-scheme: light;
   --page: #ffffff;
   background: #ffffff;
-  color: var(--gs-color-text);
+  color: var(--sta-color-text);
   font-family: 'Hanken Grotesk', sans-serif;
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.6;
-  --gs-color-surface: #ffffff;
-  --gs-color-surface-raised: #ffffff;
-  --gs-color-surface-hover: #f3f3f3;
-  --gs-color-surface-inverse: #161616;
-  --gs-color-surface-key: #ffffff;
-  --gs-color-text: #161616;
-  --gs-color-text-subtle: #5f5f5f;
-  --gs-color-text-inverse: #ffffff;
-  --gs-color-border: #8a8a8a;
-  --gs-color-border-subtle: #dedede;
-  --gs-color-action-bg: #161616;
-  --gs-color-action-bg-hover: #3d3d3d;
-  --gs-color-action-bg-pressed: #5c5c5c;
-  --gs-color-action-fg: #ffffff;
-  --gs-color-selected-bg: #e8e8e8;
-  --gs-color-selected-fg: #161616;
-  --gs-color-disabled-bg: #f5f5f5;
-  --gs-color-disabled-fg: #6e6e6e;
-  --gs-color-neutral-solid-bg: #ffffff;
-  --gs-color-neutral-solid-bg-hover: #f0f0f0;
-  --gs-color-neutral-solid-bg-pressed: #dedede;
-  --gs-color-neutral-solid-fg: #161616;
-  --gs-color-link: #161616;
-  --gs-color-link-visited: #5f5f5f;
-  --gs-color-info-bg: #ffffff;
-  --gs-color-info-fg: #161616;
-  --gs-color-info-border: #8a8a8a;
-  --gs-color-info-icon: #161616;
-  --gs-color-success-bg: #ffffff;
-  --gs-color-success-fg: #1d5a35;
-  --gs-color-success-border: #2f7a4c;
-  --gs-color-success-icon: #2f7a4c;
-  --gs-color-warning-bg: #ffffff;
-  --gs-color-warning-fg: #694600;
-  --gs-color-warning-border: #8d6000;
-  --gs-color-warning-icon: #8d6000;
-  --gs-color-danger-bg: #ffffff;
-  --gs-color-danger-fg: #9c1f1f;
-  --gs-color-danger-border: #b52a2a;
-  --gs-color-danger-icon: #b52a2a;
-  --gs-color-success-solid-bg: #2f7a4c;
-  --gs-color-success-solid-bg-hover: #276640;
-  --gs-color-success-solid-bg-pressed: #205334;
-  --gs-color-success-solid-fg: #ffffff;
-  --gs-color-warning-solid-bg: #8d6000;
-  --gs-color-warning-solid-bg-hover: #765100;
-  --gs-color-warning-solid-bg-pressed: #604100;
-  --gs-color-warning-solid-fg: #ffffff;
-  --gs-color-danger-solid-bg: #b52a2a;
-  --gs-color-danger-solid-bg-hover: #982323;
-  --gs-color-danger-solid-bg-pressed: #7b1d1d;
-  --gs-color-danger-solid-fg: #ffffff;
-  --gs-focus-ring-color: #161616;
-  --gs-color-backdrop: rgb(22 22 22 / 0.4);
-  --gs-space-1: 0.25rem;
-  --gs-space-2: 0.625rem;
-  --gs-space-3: 1rem;
-  --gs-space-4: 1.25rem;
-  --gs-space-6: 2rem;
-  --gs-radius-box: 0;
-  --gs-radius-button: 0;
-  --gs-radius-control: 0;
-  --gs-radius-popup: 0;
-  --gs-radius-panel: 0;
-  --gs-radius-tab: 0;
-  --gs-size-control-min: 2.75rem;
-  --gs-size-check: 1rem;
-  --gs-font-size-md: 1rem;
-  --gs-border-width: 1px;
-  --gs-focus-ring-width: 1px;
-  --gs-focus-ring-offset: 3px;
-  --gs-font-weight-normal: 400;
-  --gs-font-weight-medium: 400;
-  --gs-font-weight-strong: 500;
-  --gs-shadow-raised: none;
-  --gs-shadow-control: none;
-  --gs-button-border-width: 1px;
-  --gs-checkbox-border-width: 1px;
-  --gs-switch-border-width: 1px;
-  --gs-slider-thumb-border-width: 1px;
-  --gs-accordion-border-width: 1px;
-  --gs-button-padding-inline: 1.5rem;
-  --gs-switch-track-inline-size: 2.5rem;
-  --gs-switch-track-block-size: 1.25rem;
-  --gs-switch-thumb-size: 0.75rem;
-  --gs-switch-radius: 9999px;
-  --gs-slider-track-size: 0.1875rem;
-  --gs-slider-thumb-size: 0.875rem;
-  --gs-tabs-gap: 0.25rem;
-  --gs-tabs-padding: 0;
-  --gs-tabs-radius: 0;
-  --gs-tab-padding-inline: 0.75rem;
-  --gs-tab-min-size: 2.625rem;
-  --gs-accordion-radius: 0;
-  --gs-card-padding: 2rem;
-  --gs-card-gap: 1rem;
-  --gs-dialog-padding: 2rem;
-  --gs-button-border-color: var(--gs-color-text);
-  --gs-button-shadow: none;
-  --gs-button-shadow-active: none;
-  --gs-input-border-color-hover: var(--gs-color-action-bg);
-  --gs-select-border-color-hover: var(--gs-color-action-bg);
-  --gs-slider-track-bg: var(--gs-color-border);
-  --gs-slider-track-border-color: transparent;
-  --gs-slider-thumb-bg: var(--gs-color-surface);
-  --gs-slider-thumb-border-color: var(--gs-color-action-bg);
-  --gs-tabs-bg: var(--gs-color-surface);
-  --gs-tabs-border-color: var(--gs-color-border-subtle);
-  --gs-tab-bg-selected: var(--gs-color-surface);
-  --gs-tab-fg-selected: var(--gs-color-text);
-  --gs-tab-indicator-color: transparent;
-  --gs-accordion-border-color: var(--gs-color-border-subtle);
-  --gs-card-border-color: var(--gs-color-border-subtle);
-  --gs-dialog-border-color: var(--gs-color-text);
-  --gs-switch-thumb-bg: var(--gs-color-border);
-  --gs-tab-shadow-selected: inset 0 -1px 0 #161616;
-  --gs-card-shadow: none;
+  --sta-color-surface: #ffffff;
+  --sta-color-surface-raised: #ffffff;
+  --sta-color-surface-hover: #f3f3f3;
+  --sta-color-surface-inverse: #161616;
+  --sta-color-surface-key: #ffffff;
+  --sta-color-text: #161616;
+  --sta-color-text-subtle: #5f5f5f;
+  --sta-color-text-inverse: #ffffff;
+  --sta-color-border: #8a8a8a;
+  --sta-color-border-subtle: #dedede;
+  --sta-color-action-bg: #161616;
+  --sta-color-action-bg-hover: #3d3d3d;
+  --sta-color-action-bg-pressed: #5c5c5c;
+  --sta-color-action-fg: #ffffff;
+  --sta-color-selected-bg: #e8e8e8;
+  --sta-color-selected-fg: #161616;
+  --sta-color-disabled-bg: #f5f5f5;
+  --sta-color-disabled-fg: #6e6e6e;
+  --sta-color-neutral-solid-bg: #ffffff;
+  --sta-color-neutral-solid-bg-hover: #f0f0f0;
+  --sta-color-neutral-solid-bg-pressed: #dedede;
+  --sta-color-neutral-solid-fg: #161616;
+  --sta-color-link: #161616;
+  --sta-color-link-visited: #5f5f5f;
+  --sta-color-info-bg: #ffffff;
+  --sta-color-info-fg: #161616;
+  --sta-color-info-border: #8a8a8a;
+  --sta-color-info-icon: #161616;
+  --sta-color-success-bg: #ffffff;
+  --sta-color-success-fg: #1d5a35;
+  --sta-color-success-border: #2f7a4c;
+  --sta-color-success-icon: #2f7a4c;
+  --sta-color-warning-bg: #ffffff;
+  --sta-color-warning-fg: #694600;
+  --sta-color-warning-border: #8d6000;
+  --sta-color-warning-icon: #8d6000;
+  --sta-color-danger-bg: #ffffff;
+  --sta-color-danger-fg: #9c1f1f;
+  --sta-color-danger-border: #b52a2a;
+  --sta-color-danger-icon: #b52a2a;
+  --sta-color-success-solid-bg: #2f7a4c;
+  --sta-color-success-solid-bg-hover: #276640;
+  --sta-color-success-solid-bg-pressed: #205334;
+  --sta-color-success-solid-fg: #ffffff;
+  --sta-color-warning-solid-bg: #8d6000;
+  --sta-color-warning-solid-bg-hover: #765100;
+  --sta-color-warning-solid-bg-pressed: #604100;
+  --sta-color-warning-solid-fg: #ffffff;
+  --sta-color-danger-solid-bg: #b52a2a;
+  --sta-color-danger-solid-bg-hover: #982323;
+  --sta-color-danger-solid-bg-pressed: #7b1d1d;
+  --sta-color-danger-solid-fg: #ffffff;
+  --sta-focus-ring-color: #161616;
+  --sta-color-backdrop: rgb(22 22 22 / 0.4);
+  --sta-space-1: 0.25rem;
+  --sta-space-2: 0.625rem;
+  --sta-space-3: 1rem;
+  --sta-space-4: 1.25rem;
+  --sta-space-6: 2rem;
+  --sta-radius-box: 0;
+  --sta-radius-button: 0;
+  --sta-radius-control: 0;
+  --sta-radius-popup: 0;
+  --sta-radius-panel: 0;
+  --sta-radius-tab: 0;
+  --sta-size-control-min: 2.75rem;
+  --sta-size-check: 1rem;
+  --sta-font-size-md: 1rem;
+  --sta-border-width: 1px;
+  --sta-focus-ring-width: 1px;
+  --sta-focus-ring-offset: 3px;
+  --sta-font-weight-normal: 400;
+  --sta-font-weight-medium: 400;
+  --sta-font-weight-strong: 500;
+  --sta-shadow-raised: none;
+  --sta-shadow-control: none;
+  --sta-button-border-width: 1px;
+  --sta-checkbox-border-width: 1px;
+  --sta-switch-border-width: 1px;
+  --sta-slider-thumb-border-width: 1px;
+  --sta-accordion-border-width: 1px;
+  --sta-button-padding-inline: 1.5rem;
+  --sta-switch-track-inline-size: 2.5rem;
+  --sta-switch-track-block-size: 1.25rem;
+  --sta-switch-thumb-size: 0.75rem;
+  --sta-switch-radius: 9999px;
+  --sta-slider-track-size: 0.1875rem;
+  --sta-slider-thumb-size: 0.875rem;
+  --sta-tabs-gap: 0.25rem;
+  --sta-tabs-padding: 0;
+  --sta-tabs-radius: 0;
+  --sta-tab-padding-inline: 0.75rem;
+  --sta-tab-min-size: 2.625rem;
+  --sta-accordion-radius: 0;
+  --sta-card-padding: 2rem;
+  --sta-card-gap: 1rem;
+  --sta-dialog-padding: 2rem;
+  --sta-button-border-color: var(--sta-color-text);
+  --sta-button-shadow: none;
+  --sta-button-shadow-active: none;
+  --sta-input-border-color-hover: var(--sta-color-action-bg);
+  --sta-select-border-color-hover: var(--sta-color-action-bg);
+  --sta-slider-track-bg: var(--sta-color-border);
+  --sta-slider-track-border-color: transparent;
+  --sta-slider-thumb-bg: var(--sta-color-surface);
+  --sta-slider-thumb-border-color: var(--sta-color-action-bg);
+  --sta-tabs-bg: var(--sta-color-surface);
+  --sta-tabs-border-color: var(--sta-color-border-subtle);
+  --sta-tab-bg-selected: var(--sta-color-surface);
+  --sta-tab-fg-selected: var(--sta-color-text);
+  --sta-tab-indicator-color: transparent;
+  --sta-accordion-border-color: var(--sta-color-border-subtle);
+  --sta-card-border-color: var(--sta-color-border-subtle);
+  --sta-dialog-border-color: var(--sta-color-text);
+  --sta-switch-thumb-bg: var(--sta-color-border);
+  --sta-tab-shadow-selected: inset 0 -1px 0 #161616;
+  --sta-card-shadow: none;
 }
 [data-theme='hairline'] :is(h2, h3) {
   font-family: inherit;
@@ -163,21 +163,21 @@
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
-[data-theme='hairline'] gs-button[variant='primary'] {
-  --gs-button-shadow: none;
-  --gs-button-shadow-active: none;
+[data-theme='hairline'] sta-button[variant='primary'] {
+  --sta-button-shadow: none;
+  --sta-button-shadow-active: none;
 }
-[data-theme='hairline'] gs-button[disabled] {
-  --gs-button-border-color: var(--gs-color-border-subtle);
+[data-theme='hairline'] sta-button[disabled] {
+  --sta-button-border-color: var(--sta-color-border-subtle);
 }
-[data-theme='hairline'] gs-input::part(field),
-[data-theme='hairline'] gs-select::part(trigger) {
+[data-theme='hairline'] sta-input::part(field),
+[data-theme='hairline'] sta-select::part(trigger) {
   border-width: 0 0 1px;
 }
-[data-theme='hairline'] gs-tabs::part(tablist) {
+[data-theme='hairline'] sta-tabs::part(tablist) {
   border-width: 0 0 1px;
 }
-[data-theme='hairline'] gs-accordion::part(base) {
+[data-theme='hairline'] sta-accordion::part(base) {
   border-width: 1px 0 1px;
 }
 
@@ -185,128 +185,128 @@
   color-scheme: light;
   --page: #cfcfca;
   background: #cfcfca;
-  color: var(--gs-color-text);
+  color: var(--sta-color-text);
   font-family: 'Archivo', sans-serif;
   font-size: 1rem;
   font-weight: 500;
   line-height: 1.4;
-  --gs-color-surface: #ffffff;
-  --gs-color-surface-raised: #e4e4de;
-  --gs-color-surface-hover: #d9d9d2;
-  --gs-color-surface-inverse: #0a0a0a;
-  --gs-color-surface-key: #ffffff;
-  --gs-color-text: #0a0a0a;
-  --gs-color-text-subtle: #3b3b38;
-  --gs-color-text-inverse: #ffffff;
-  --gs-color-border: #0a0a0a;
-  --gs-color-border-subtle: #0a0a0a;
-  --gs-color-action-bg: #ff5126;
-  --gs-color-action-bg-hover: #ff7a57;
-  --gs-color-action-bg-pressed: #ef3f12;
-  --gs-color-action-fg: #0a0a0a;
-  --gs-color-selected-bg: #ffd9cd;
-  --gs-color-selected-fg: #0a0a0a;
-  --gs-color-disabled-bg: #dcdcd6;
-  --gs-color-disabled-fg: #51514c;
-  --gs-color-neutral-solid-bg: #0a0a0a;
-  --gs-color-neutral-solid-bg-hover: #353533;
-  --gs-color-neutral-solid-bg-pressed: #54544f;
-  --gs-color-neutral-solid-fg: #ffffff;
-  --gs-color-link: #0a0a0a;
-  --gs-color-link-visited: #3b3b38;
-  --gs-color-info-bg: #bfd5ff;
-  --gs-color-info-fg: #0a0a0a;
-  --gs-color-info-border: #0a0a0a;
-  --gs-color-info-icon: #0a0a0a;
-  --gs-color-success-bg: #b6edbf;
-  --gs-color-success-fg: #0a0a0a;
-  --gs-color-success-border: #0a0a0a;
-  --gs-color-success-icon: #0f5a22;
-  --gs-color-warning-bg: #ffe27a;
-  --gs-color-warning-fg: #0a0a0a;
-  --gs-color-warning-border: #0a0a0a;
-  --gs-color-warning-icon: #5e4300;
-  --gs-color-danger-bg: #ffc4b8;
-  --gs-color-danger-fg: #0a0a0a;
-  --gs-color-danger-border: #a81400;
-  --gs-color-danger-icon: #a81400;
-  --gs-color-success-solid-bg: #0f5a22;
-  --gs-color-success-solid-bg-hover: #0d4c1d;
-  --gs-color-success-solid-bg-pressed: #0a3d17;
-  --gs-color-success-solid-fg: #ffffff;
-  --gs-color-warning-solid-bg: #5e4300;
-  --gs-color-warning-solid-bg-hover: #4f3800;
-  --gs-color-warning-solid-bg-pressed: #402e00;
-  --gs-color-warning-solid-fg: #ffffff;
-  --gs-color-danger-solid-bg: #a81400;
-  --gs-color-danger-solid-bg-hover: #8d1100;
-  --gs-color-danger-solid-bg-pressed: #720e00;
-  --gs-color-danger-solid-fg: #ffffff;
-  --gs-focus-ring-color: #0038ff;
-  --gs-color-backdrop: rgb(10 10 10 / 0.4);
-  --gs-space-1: 0.25rem;
-  --gs-space-2: 0.5rem;
-  --gs-space-3: 0.75rem;
-  --gs-space-4: 1rem;
-  --gs-space-6: 1.5rem;
-  --gs-radius-box: 0;
-  --gs-radius-button: 0;
-  --gs-radius-control: 0;
-  --gs-radius-popup: 0;
-  --gs-radius-panel: 0;
-  --gs-radius-tab: 0;
-  --gs-size-control-min: 3rem;
-  --gs-size-check: 1.5rem;
-  --gs-font-size-md: 1rem;
-  --gs-border-width: 3px;
-  --gs-focus-ring-width: 4px;
-  --gs-focus-ring-offset: 2px;
-  --gs-font-weight-normal: 500;
-  --gs-font-weight-medium: 700;
-  --gs-font-weight-strong: 800;
-  --gs-shadow-raised: 8px 8px 0 #0a0a0a;
-  --gs-shadow-control: none;
-  --gs-button-border-width: 3px;
-  --gs-checkbox-border-width: 3px;
-  --gs-switch-border-width: 3px;
-  --gs-slider-thumb-border-width: 3px;
-  --gs-accordion-border-width: 3px;
-  --gs-button-padding-inline: 1.25rem;
-  --gs-switch-track-inline-size: 3.25rem;
-  --gs-switch-track-block-size: 1.75rem;
-  --gs-switch-thumb-size: 1rem;
-  --gs-switch-radius: 0;
-  --gs-slider-track-size: 0.75rem;
-  --gs-slider-thumb-size: 1.5rem;
-  --gs-tabs-gap: 0;
-  --gs-tabs-padding: 0;
-  --gs-tabs-radius: 0;
-  --gs-tab-padding-inline: 0.8125rem;
-  --gs-tab-min-size: 2.625rem;
-  --gs-accordion-radius: 0;
-  --gs-card-padding: 1.5rem;
-  --gs-card-gap: 0.75rem;
-  --gs-dialog-padding: 1.5rem;
-  --gs-button-border-color: var(--gs-color-text);
-  --gs-button-shadow: 4px 4px 0 #0a0a0a;
-  --gs-button-shadow-active: 1px 1px 0 #0a0a0a;
-  --gs-input-border-color-hover: #c62f05;
-  --gs-select-border-color-hover: #c62f05;
-  --gs-slider-track-bg: var(--gs-color-surface);
-  --gs-slider-track-border-color: var(--gs-color-border);
-  --gs-slider-thumb-bg: var(--gs-color-action-bg);
-  --gs-slider-thumb-border-color: var(--gs-color-text);
-  --gs-tabs-bg: var(--gs-color-surface);
-  --gs-tabs-border-color: var(--gs-color-border-subtle);
-  --gs-tab-bg-selected: var(--gs-color-action-bg);
-  --gs-tab-fg-selected: var(--gs-color-action-fg);
-  --gs-tab-indicator-color: var(--gs-color-border);
-  --gs-accordion-border-color: var(--gs-color-border-subtle);
-  --gs-card-border-color: var(--gs-color-border-subtle);
-  --gs-dialog-border-color: var(--gs-color-text);
-  --gs-switch-thumb-bg: var(--gs-color-text);
-  --gs-tab-shadow-selected: none;
-  --gs-card-shadow: 8px 8px 0 #0a0a0a;
+  --sta-color-surface: #ffffff;
+  --sta-color-surface-raised: #e4e4de;
+  --sta-color-surface-hover: #d9d9d2;
+  --sta-color-surface-inverse: #0a0a0a;
+  --sta-color-surface-key: #ffffff;
+  --sta-color-text: #0a0a0a;
+  --sta-color-text-subtle: #3b3b38;
+  --sta-color-text-inverse: #ffffff;
+  --sta-color-border: #0a0a0a;
+  --sta-color-border-subtle: #0a0a0a;
+  --sta-color-action-bg: #ff5126;
+  --sta-color-action-bg-hover: #ff7a57;
+  --sta-color-action-bg-pressed: #ef3f12;
+  --sta-color-action-fg: #0a0a0a;
+  --sta-color-selected-bg: #ffd9cd;
+  --sta-color-selected-fg: #0a0a0a;
+  --sta-color-disabled-bg: #dcdcd6;
+  --sta-color-disabled-fg: #51514c;
+  --sta-color-neutral-solid-bg: #0a0a0a;
+  --sta-color-neutral-solid-bg-hover: #353533;
+  --sta-color-neutral-solid-bg-pressed: #54544f;
+  --sta-color-neutral-solid-fg: #ffffff;
+  --sta-color-link: #0a0a0a;
+  --sta-color-link-visited: #3b3b38;
+  --sta-color-info-bg: #bfd5ff;
+  --sta-color-info-fg: #0a0a0a;
+  --sta-color-info-border: #0a0a0a;
+  --sta-color-info-icon: #0a0a0a;
+  --sta-color-success-bg: #b6edbf;
+  --sta-color-success-fg: #0a0a0a;
+  --sta-color-success-border: #0a0a0a;
+  --sta-color-success-icon: #0f5a22;
+  --sta-color-warning-bg: #ffe27a;
+  --sta-color-warning-fg: #0a0a0a;
+  --sta-color-warning-border: #0a0a0a;
+  --sta-color-warning-icon: #5e4300;
+  --sta-color-danger-bg: #ffc4b8;
+  --sta-color-danger-fg: #0a0a0a;
+  --sta-color-danger-border: #a81400;
+  --sta-color-danger-icon: #a81400;
+  --sta-color-success-solid-bg: #0f5a22;
+  --sta-color-success-solid-bg-hover: #0d4c1d;
+  --sta-color-success-solid-bg-pressed: #0a3d17;
+  --sta-color-success-solid-fg: #ffffff;
+  --sta-color-warning-solid-bg: #5e4300;
+  --sta-color-warning-solid-bg-hover: #4f3800;
+  --sta-color-warning-solid-bg-pressed: #402e00;
+  --sta-color-warning-solid-fg: #ffffff;
+  --sta-color-danger-solid-bg: #a81400;
+  --sta-color-danger-solid-bg-hover: #8d1100;
+  --sta-color-danger-solid-bg-pressed: #720e00;
+  --sta-color-danger-solid-fg: #ffffff;
+  --sta-focus-ring-color: #0038ff;
+  --sta-color-backdrop: rgb(10 10 10 / 0.4);
+  --sta-space-1: 0.25rem;
+  --sta-space-2: 0.5rem;
+  --sta-space-3: 0.75rem;
+  --sta-space-4: 1rem;
+  --sta-space-6: 1.5rem;
+  --sta-radius-box: 0;
+  --sta-radius-button: 0;
+  --sta-radius-control: 0;
+  --sta-radius-popup: 0;
+  --sta-radius-panel: 0;
+  --sta-radius-tab: 0;
+  --sta-size-control-min: 3rem;
+  --sta-size-check: 1.5rem;
+  --sta-font-size-md: 1rem;
+  --sta-border-width: 3px;
+  --sta-focus-ring-width: 4px;
+  --sta-focus-ring-offset: 2px;
+  --sta-font-weight-normal: 500;
+  --sta-font-weight-medium: 700;
+  --sta-font-weight-strong: 800;
+  --sta-shadow-raised: 8px 8px 0 #0a0a0a;
+  --sta-shadow-control: none;
+  --sta-button-border-width: 3px;
+  --sta-checkbox-border-width: 3px;
+  --sta-switch-border-width: 3px;
+  --sta-slider-thumb-border-width: 3px;
+  --sta-accordion-border-width: 3px;
+  --sta-button-padding-inline: 1.25rem;
+  --sta-switch-track-inline-size: 3.25rem;
+  --sta-switch-track-block-size: 1.75rem;
+  --sta-switch-thumb-size: 1rem;
+  --sta-switch-radius: 0;
+  --sta-slider-track-size: 0.75rem;
+  --sta-slider-thumb-size: 1.5rem;
+  --sta-tabs-gap: 0;
+  --sta-tabs-padding: 0;
+  --sta-tabs-radius: 0;
+  --sta-tab-padding-inline: 0.8125rem;
+  --sta-tab-min-size: 2.625rem;
+  --sta-accordion-radius: 0;
+  --sta-card-padding: 1.5rem;
+  --sta-card-gap: 0.75rem;
+  --sta-dialog-padding: 1.5rem;
+  --sta-button-border-color: var(--sta-color-text);
+  --sta-button-shadow: 4px 4px 0 #0a0a0a;
+  --sta-button-shadow-active: 1px 1px 0 #0a0a0a;
+  --sta-input-border-color-hover: #c62f05;
+  --sta-select-border-color-hover: #c62f05;
+  --sta-slider-track-bg: var(--sta-color-surface);
+  --sta-slider-track-border-color: var(--sta-color-border);
+  --sta-slider-thumb-bg: var(--sta-color-action-bg);
+  --sta-slider-thumb-border-color: var(--sta-color-text);
+  --sta-tabs-bg: var(--sta-color-surface);
+  --sta-tabs-border-color: var(--sta-color-border-subtle);
+  --sta-tab-bg-selected: var(--sta-color-action-bg);
+  --sta-tab-fg-selected: var(--sta-color-action-fg);
+  --sta-tab-indicator-color: var(--sta-color-border);
+  --sta-accordion-border-color: var(--sta-color-border-subtle);
+  --sta-card-border-color: var(--sta-color-border-subtle);
+  --sta-dialog-border-color: var(--sta-color-text);
+  --sta-switch-thumb-bg: var(--sta-color-text);
+  --sta-tab-shadow-selected: none;
+  --sta-card-shadow: 8px 8px 0 #0a0a0a;
 }
 [data-theme='concrete'] :is(h2, h3) {
   font-family: inherit;
@@ -315,45 +315,45 @@
   line-height: 1.05;
   letter-spacing: -0.02em;
 }
-[data-theme='concrete'] gs-button[variant='primary'] {
-  --gs-button-shadow: 4px 4px 0 #0a0a0a;
-  --gs-button-shadow-active: 1px 1px 0 #0a0a0a;
+[data-theme='concrete'] sta-button[variant='primary'] {
+  --sta-button-shadow: 4px 4px 0 #0a0a0a;
+  --sta-button-shadow-active: 1px 1px 0 #0a0a0a;
 }
-[data-theme='concrete'] gs-button[disabled] {
-  --gs-button-border-color: var(--gs-color-disabled-fg);
+[data-theme='concrete'] sta-button[disabled] {
+  --sta-button-border-color: var(--sta-color-disabled-fg);
 }
-[data-theme='concrete'] gs-slider {
-  --gs-radius-full: 0;
+[data-theme='concrete'] sta-slider {
+  --sta-radius-full: 0;
 }
-[data-theme='concrete'] gs-input::part(field),
-[data-theme='concrete'] gs-select::part(trigger) {
+[data-theme='concrete'] sta-input::part(field),
+[data-theme='concrete'] sta-select::part(trigger) {
   border-width: 3px;
 }
-[data-theme='concrete'] gs-tabs::part(tablist) {
+[data-theme='concrete'] sta-tabs::part(tablist) {
   border-width: 3px;
 }
-[data-theme='concrete'] gs-card::part(base) {
+[data-theme='concrete'] sta-card::part(base) {
   border-width: 3px;
   padding-inline: 1.5rem;
 }
-[data-theme='concrete'] gs-dialog::part(dialog) {
+[data-theme='concrete'] sta-dialog::part(dialog) {
   border-width: 3px;
 }
-[data-theme='concrete'] gs-checkbox:not([disabled])::part(control),
-[data-theme='concrete'] gs-radio-group:not([disabled])::part(control),
-[data-theme='concrete'] gs-switch:not([disabled])::part(track) {
-  border-color: var(--gs-color-text);
+[data-theme='concrete'] sta-checkbox:not([disabled])::part(control),
+[data-theme='concrete'] sta-radio-group:not([disabled])::part(control),
+[data-theme='concrete'] sta-switch:not([disabled])::part(track) {
+  border-color: var(--sta-color-text);
 }
-[data-theme='concrete'] gs-checkbox:hover:not(:active, [disabled]),
-[data-theme='concrete'] gs-switch:hover:not(:active, [disabled]) {
-  --gs-checkbox-bg: var(--gs-color-surface-hover);
-  --gs-switch-track-bg: var(--gs-color-surface-hover);
+[data-theme='concrete'] sta-checkbox:hover:not(:active, [disabled]),
+[data-theme='concrete'] sta-switch:hover:not(:active, [disabled]) {
+  --sta-checkbox-bg: var(--sta-color-surface-hover);
+  --sta-switch-track-bg: var(--sta-color-surface-hover);
 }
-[data-theme='concrete'] gs-slider:active {
-  --gs-slider-thumb-border-color: var(--gs-color-text);
+[data-theme='concrete'] sta-slider:active {
+  --sta-slider-thumb-border-color: var(--sta-color-text);
 }
-[data-theme='concrete'] gs-button::part(label),
-[data-theme='concrete'] gs-tab::part(base) {
+[data-theme='concrete'] sta-button::part(label),
+[data-theme='concrete'] sta-tab::part(base) {
   text-transform: uppercase;
   letter-spacing: 0.02em;
 }
@@ -362,128 +362,128 @@
   color-scheme: light;
   --page: #dff1ff;
   background: #dff1ff;
-  color: var(--gs-color-text);
+  color: var(--sta-color-text);
   font-family: 'Nunito', sans-serif;
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.5;
-  --gs-color-surface: #ffffff;
-  --gs-color-surface-raised: #eef7ff;
-  --gs-color-surface-hover: #fff1bd;
-  --gs-color-surface-inverse: #231942;
-  --gs-color-surface-key: #ffffff;
-  --gs-color-text: #231942;
-  --gs-color-text-subtle: #584d7a;
-  --gs-color-text-inverse: #ffffff;
-  --gs-color-border: #7a6fa3;
-  --gs-color-border-subtle: #b9d6f2;
-  --gs-color-action-bg: #6c35de;
-  --gs-color-action-bg-hover: #5a26c4;
-  --gs-color-action-bg-pressed: #481ba3;
-  --gs-color-action-fg: #ffffff;
-  --gs-color-selected-bg: #e9dfff;
-  --gs-color-selected-fg: #481ba3;
-  --gs-color-disabled-bg: #e3e6f0;
-  --gs-color-disabled-fg: #625c7a;
-  --gs-color-neutral-solid-bg: #ffd23f;
-  --gs-color-neutral-solid-bg-hover: #ffc21a;
-  --gs-color-neutral-solid-bg-pressed: #f2ad00;
-  --gs-color-neutral-solid-fg: #231942;
-  --gs-color-link: #5a26c4;
-  --gs-color-link-visited: #8a1f6b;
-  --gs-color-info-bg: #e3e9ff;
-  --gs-color-info-fg: #26338f;
-  --gs-color-info-border: #4657d6;
-  --gs-color-info-icon: #4657d6;
-  --gs-color-success-bg: #dcf8e6;
-  --gs-color-success-fg: #0d5733;
-  --gs-color-success-border: #138a50;
-  --gs-color-success-icon: #107a46;
-  --gs-color-warning-bg: #fff1bd;
-  --gs-color-warning-fg: #664300;
-  --gs-color-warning-border: #a06a00;
-  --gs-color-warning-icon: #8f5c00;
-  --gs-color-danger-bg: #ffe3ea;
-  --gs-color-danger-fg: #96123c;
-  --gs-color-danger-border: #d4275a;
-  --gs-color-danger-icon: #c81f50;
-  --gs-color-success-solid-bg: #107a46;
-  --gs-color-success-solid-bg-hover: #0d663b;
-  --gs-color-success-solid-bg-pressed: #0b5330;
-  --gs-color-success-solid-fg: #ffffff;
-  --gs-color-warning-solid-bg: #8f5c00;
-  --gs-color-warning-solid-bg-hover: #784d00;
-  --gs-color-warning-solid-bg-pressed: #613f00;
-  --gs-color-warning-solid-fg: #ffffff;
-  --gs-color-danger-solid-bg: #c81f50;
-  --gs-color-danger-solid-bg-hover: #a81a43;
-  --gs-color-danger-solid-bg-pressed: #881536;
-  --gs-color-danger-solid-fg: #ffffff;
-  --gs-focus-ring-color: #d6006c;
-  --gs-color-backdrop: rgb(35 25 66 / 0.4);
-  --gs-space-1: 0.375rem;
-  --gs-space-2: 0.625rem;
-  --gs-space-3: 1rem;
-  --gs-space-4: 1.25rem;
-  --gs-space-6: 1.75rem;
-  --gs-radius-box: 0.5rem;
-  --gs-radius-button: 9999px;
-  --gs-radius-control: 1rem;
-  --gs-radius-popup: 1.25rem;
-  --gs-radius-panel: 1.5rem;
-  --gs-radius-tab: 9999px;
-  --gs-size-control-min: 3rem;
-  --gs-size-check: 1.625rem;
-  --gs-font-size-md: 1rem;
-  --gs-border-width: 2px;
-  --gs-focus-ring-width: 3px;
-  --gs-focus-ring-offset: 3px;
-  --gs-font-weight-normal: 600;
-  --gs-font-weight-medium: 800;
-  --gs-font-weight-strong: 800;
-  --gs-shadow-raised: 0 10px 0 rgb(35 25 66 / 0.18);
-  --gs-shadow-control: none;
-  --gs-button-border-width: 2px;
-  --gs-checkbox-border-width: 2px;
-  --gs-switch-border-width: 2px;
-  --gs-slider-thumb-border-width: 3px;
-  --gs-accordion-border-width: 2px;
-  --gs-button-padding-inline: 1.5rem;
-  --gs-switch-track-inline-size: 3.5rem;
-  --gs-switch-track-block-size: 2rem;
-  --gs-switch-thumb-size: 1.5rem;
-  --gs-switch-radius: 9999px;
-  --gs-slider-track-size: 0.875rem;
-  --gs-slider-thumb-size: 1.875rem;
-  --gs-tabs-gap: 0.125rem;
-  --gs-tabs-padding: 0.25rem;
-  --gs-tabs-radius: 9999px;
-  --gs-tab-padding-inline: 0.875rem;
-  --gs-tab-min-size: 2.375rem;
-  --gs-accordion-radius: 1.25rem;
-  --gs-card-padding: 1.75rem;
-  --gs-card-gap: 1rem;
-  --gs-dialog-padding: 1.75rem;
-  --gs-button-border-color: transparent;
-  --gs-button-shadow: 0 4px 0 #231942;
-  --gs-button-shadow-active: 0 1px 0 #231942;
-  --gs-input-border-color-hover: var(--gs-color-action-bg);
-  --gs-select-border-color-hover: var(--gs-color-action-bg);
-  --gs-slider-track-bg: var(--gs-color-surface);
-  --gs-slider-track-border-color: var(--gs-color-border);
-  --gs-slider-thumb-bg: var(--gs-color-neutral-solid-bg);
-  --gs-slider-thumb-border-color: var(--gs-color-text);
-  --gs-tabs-bg: var(--gs-color-surface);
-  --gs-tabs-border-color: var(--gs-color-border-subtle);
-  --gs-tab-bg-selected: var(--gs-color-action-bg);
-  --gs-tab-fg-selected: var(--gs-color-action-fg);
-  --gs-tab-indicator-color: var(--gs-color-action-bg);
-  --gs-accordion-border-color: var(--gs-color-border-subtle);
-  --gs-card-border-color: var(--gs-color-border-subtle);
-  --gs-dialog-border-color: transparent;
-  --gs-switch-thumb-bg: var(--gs-color-border);
-  --gs-tab-shadow-selected: none;
-  --gs-card-shadow: 0 6px 0 #b9d6f2;
+  --sta-color-surface: #ffffff;
+  --sta-color-surface-raised: #eef7ff;
+  --sta-color-surface-hover: #fff1bd;
+  --sta-color-surface-inverse: #231942;
+  --sta-color-surface-key: #ffffff;
+  --sta-color-text: #231942;
+  --sta-color-text-subtle: #584d7a;
+  --sta-color-text-inverse: #ffffff;
+  --sta-color-border: #7a6fa3;
+  --sta-color-border-subtle: #b9d6f2;
+  --sta-color-action-bg: #6c35de;
+  --sta-color-action-bg-hover: #5a26c4;
+  --sta-color-action-bg-pressed: #481ba3;
+  --sta-color-action-fg: #ffffff;
+  --sta-color-selected-bg: #e9dfff;
+  --sta-color-selected-fg: #481ba3;
+  --sta-color-disabled-bg: #e3e6f0;
+  --sta-color-disabled-fg: #625c7a;
+  --sta-color-neutral-solid-bg: #ffd23f;
+  --sta-color-neutral-solid-bg-hover: #ffc21a;
+  --sta-color-neutral-solid-bg-pressed: #f2ad00;
+  --sta-color-neutral-solid-fg: #231942;
+  --sta-color-link: #5a26c4;
+  --sta-color-link-visited: #8a1f6b;
+  --sta-color-info-bg: #e3e9ff;
+  --sta-color-info-fg: #26338f;
+  --sta-color-info-border: #4657d6;
+  --sta-color-info-icon: #4657d6;
+  --sta-color-success-bg: #dcf8e6;
+  --sta-color-success-fg: #0d5733;
+  --sta-color-success-border: #138a50;
+  --sta-color-success-icon: #107a46;
+  --sta-color-warning-bg: #fff1bd;
+  --sta-color-warning-fg: #664300;
+  --sta-color-warning-border: #a06a00;
+  --sta-color-warning-icon: #8f5c00;
+  --sta-color-danger-bg: #ffe3ea;
+  --sta-color-danger-fg: #96123c;
+  --sta-color-danger-border: #d4275a;
+  --sta-color-danger-icon: #c81f50;
+  --sta-color-success-solid-bg: #107a46;
+  --sta-color-success-solid-bg-hover: #0d663b;
+  --sta-color-success-solid-bg-pressed: #0b5330;
+  --sta-color-success-solid-fg: #ffffff;
+  --sta-color-warning-solid-bg: #8f5c00;
+  --sta-color-warning-solid-bg-hover: #784d00;
+  --sta-color-warning-solid-bg-pressed: #613f00;
+  --sta-color-warning-solid-fg: #ffffff;
+  --sta-color-danger-solid-bg: #c81f50;
+  --sta-color-danger-solid-bg-hover: #a81a43;
+  --sta-color-danger-solid-bg-pressed: #881536;
+  --sta-color-danger-solid-fg: #ffffff;
+  --sta-focus-ring-color: #d6006c;
+  --sta-color-backdrop: rgb(35 25 66 / 0.4);
+  --sta-space-1: 0.375rem;
+  --sta-space-2: 0.625rem;
+  --sta-space-3: 1rem;
+  --sta-space-4: 1.25rem;
+  --sta-space-6: 1.75rem;
+  --sta-radius-box: 0.5rem;
+  --sta-radius-button: 9999px;
+  --sta-radius-control: 1rem;
+  --sta-radius-popup: 1.25rem;
+  --sta-radius-panel: 1.5rem;
+  --sta-radius-tab: 9999px;
+  --sta-size-control-min: 3rem;
+  --sta-size-check: 1.625rem;
+  --sta-font-size-md: 1rem;
+  --sta-border-width: 2px;
+  --sta-focus-ring-width: 3px;
+  --sta-focus-ring-offset: 3px;
+  --sta-font-weight-normal: 600;
+  --sta-font-weight-medium: 800;
+  --sta-font-weight-strong: 800;
+  --sta-shadow-raised: 0 10px 0 rgb(35 25 66 / 0.18);
+  --sta-shadow-control: none;
+  --sta-button-border-width: 2px;
+  --sta-checkbox-border-width: 2px;
+  --sta-switch-border-width: 2px;
+  --sta-slider-thumb-border-width: 3px;
+  --sta-accordion-border-width: 2px;
+  --sta-button-padding-inline: 1.5rem;
+  --sta-switch-track-inline-size: 3.5rem;
+  --sta-switch-track-block-size: 2rem;
+  --sta-switch-thumb-size: 1.5rem;
+  --sta-switch-radius: 9999px;
+  --sta-slider-track-size: 0.875rem;
+  --sta-slider-thumb-size: 1.875rem;
+  --sta-tabs-gap: 0.125rem;
+  --sta-tabs-padding: 0.25rem;
+  --sta-tabs-radius: 9999px;
+  --sta-tab-padding-inline: 0.875rem;
+  --sta-tab-min-size: 2.375rem;
+  --sta-accordion-radius: 1.25rem;
+  --sta-card-padding: 1.75rem;
+  --sta-card-gap: 1rem;
+  --sta-dialog-padding: 1.75rem;
+  --sta-button-border-color: transparent;
+  --sta-button-shadow: 0 4px 0 #231942;
+  --sta-button-shadow-active: 0 1px 0 #231942;
+  --sta-input-border-color-hover: var(--sta-color-action-bg);
+  --sta-select-border-color-hover: var(--sta-color-action-bg);
+  --sta-slider-track-bg: var(--sta-color-surface);
+  --sta-slider-track-border-color: var(--sta-color-border);
+  --sta-slider-thumb-bg: var(--sta-color-neutral-solid-bg);
+  --sta-slider-thumb-border-color: var(--sta-color-text);
+  --sta-tabs-bg: var(--sta-color-surface);
+  --sta-tabs-border-color: var(--sta-color-border-subtle);
+  --sta-tab-bg-selected: var(--sta-color-action-bg);
+  --sta-tab-fg-selected: var(--sta-color-action-fg);
+  --sta-tab-indicator-color: var(--sta-color-action-bg);
+  --sta-accordion-border-color: var(--sta-color-border-subtle);
+  --sta-card-border-color: var(--sta-color-border-subtle);
+  --sta-dialog-border-color: transparent;
+  --sta-switch-thumb-bg: var(--sta-color-border);
+  --sta-tab-shadow-selected: none;
+  --sta-card-shadow: 0 6px 0 #b9d6f2;
 }
 [data-theme='playground'] :is(h2, h3) {
   font-family: 'Fredoka', sans-serif;
@@ -492,25 +492,25 @@
   line-height: 1.2;
   letter-spacing: 0;
 }
-[data-theme='playground'] gs-button[variant='primary'] {
-  --gs-button-shadow: 0 4px 0 #231942;
-  --gs-button-shadow-active: 0 1px 0 #231942;
+[data-theme='playground'] sta-button[variant='primary'] {
+  --sta-button-shadow: 0 4px 0 #231942;
+  --sta-button-shadow-active: 0 1px 0 #231942;
 }
-[data-theme='playground'] gs-button[disabled] {
-  --gs-button-border-color: transparent;
+[data-theme='playground'] sta-button[disabled] {
+  --sta-button-border-color: transparent;
 }
-[data-theme='playground'] gs-input::part(field),
-[data-theme='playground'] gs-select::part(trigger) {
+[data-theme='playground'] sta-input::part(field),
+[data-theme='playground'] sta-select::part(trigger) {
   border-width: 2px;
 }
-[data-theme='playground'] gs-tabs::part(tablist) {
+[data-theme='playground'] sta-tabs::part(tablist) {
   border-width: 2px;
 }
-[data-theme='playground'] gs-card::part(base) {
+[data-theme='playground'] sta-card::part(base) {
   border-width: 2px;
   padding-inline: 1.75rem;
 }
-[data-theme='playground'] gs-dialog::part(dialog) {
+[data-theme='playground'] sta-dialog::part(dialog) {
   border-width: 2px;
 }
 
@@ -518,128 +518,128 @@
   color-scheme: light;
   --page: #fbfbf9;
   background: #fbfbf9;
-  color: var(--gs-color-text);
+  color: var(--sta-color-text);
   font-family: 'Newsreader', serif;
   font-size: 1.125rem;
   font-weight: 400;
   line-height: 1.45;
-  --gs-color-surface: #fbfbf9;
-  --gs-color-surface-raised: #f1f1ec;
-  --gs-color-surface-hover: #ecece5;
-  --gs-color-surface-inverse: #17171a;
-  --gs-color-surface-key: #fbfbf9;
-  --gs-color-text: #17171a;
-  --gs-color-text-subtle: #56565c;
-  --gs-color-text-inverse: #fbfbf9;
-  --gs-color-border: #74747a;
-  --gs-color-border-subtle: #bdbdb6;
-  --gs-color-action-bg: #8a1c2c;
-  --gs-color-action-bg-hover: #701222;
-  --gs-color-action-bg-pressed: #560b18;
-  --gs-color-action-fg: #ffffff;
-  --gs-color-selected-bg: #f3e1e2;
-  --gs-color-selected-fg: #701222;
-  --gs-color-disabled-bg: #edede8;
-  --gs-color-disabled-fg: #67676c;
-  --gs-color-neutral-solid-bg: #17171a;
-  --gs-color-neutral-solid-bg-hover: #3b3b40;
-  --gs-color-neutral-solid-bg-pressed: #56565c;
-  --gs-color-neutral-solid-fg: #fbfbf9;
-  --gs-color-link: #8a1c2c;
-  --gs-color-link-visited: #5c3a5e;
-  --gs-color-info-bg: #fbfbf9;
-  --gs-color-info-fg: #233a66;
-  --gs-color-info-border: #3d5a94;
-  --gs-color-info-icon: #3d5a94;
-  --gs-color-success-bg: #fbfbf9;
-  --gs-color-success-fg: #24502f;
-  --gs-color-success-border: #3b7048;
-  --gs-color-success-icon: #3b7048;
-  --gs-color-warning-bg: #fbfbf9;
-  --gs-color-warning-fg: #634408;
-  --gs-color-warning-border: #8a6014;
-  --gs-color-warning-icon: #8a6014;
-  --gs-color-danger-bg: #fbfbf9;
-  --gs-color-danger-fg: #8f1d12;
-  --gs-color-danger-border: #b3281a;
-  --gs-color-danger-icon: #b3281a;
-  --gs-color-success-solid-bg: #3b7048;
-  --gs-color-success-solid-bg-hover: #325e3c;
-  --gs-color-success-solid-bg-pressed: #284c31;
-  --gs-color-success-solid-fg: #ffffff;
-  --gs-color-warning-solid-bg: #8a6014;
-  --gs-color-warning-solid-bg-hover: #745111;
-  --gs-color-warning-solid-bg-pressed: #5e410e;
-  --gs-color-warning-solid-fg: #ffffff;
-  --gs-color-danger-solid-bg: #b3281a;
-  --gs-color-danger-solid-bg-hover: #962216;
-  --gs-color-danger-solid-bg-pressed: #7a1b12;
-  --gs-color-danger-solid-fg: #ffffff;
-  --gs-focus-ring-color: #17171a;
-  --gs-color-backdrop: rgb(23 23 26 / 0.4);
-  --gs-space-1: 0.25rem;
-  --gs-space-2: 0.5rem;
-  --gs-space-3: 0.75rem;
-  --gs-space-4: 1.125rem;
-  --gs-space-6: 1.75rem;
-  --gs-radius-box: 0;
-  --gs-radius-button: 0;
-  --gs-radius-control: 0;
-  --gs-radius-popup: 0;
-  --gs-radius-panel: 0;
-  --gs-radius-tab: 0;
-  --gs-size-control-min: 2.625rem;
-  --gs-size-check: 1.125rem;
-  --gs-font-size-md: 1.125rem;
-  --gs-border-width: 1px;
-  --gs-focus-ring-width: 2px;
-  --gs-focus-ring-offset: 3px;
-  --gs-font-weight-normal: 400;
-  --gs-font-weight-medium: 500;
-  --gs-font-weight-strong: 600;
-  --gs-shadow-raised: none;
-  --gs-shadow-control: none;
-  --gs-button-border-width: 1px;
-  --gs-checkbox-border-width: 1px;
-  --gs-switch-border-width: 1px;
-  --gs-slider-thumb-border-width: 2px;
-  --gs-accordion-border-width: 1px;
-  --gs-button-padding-inline: 1.25rem;
-  --gs-switch-track-inline-size: 2.5rem;
-  --gs-switch-track-block-size: 1.375rem;
-  --gs-switch-thumb-size: 1rem;
-  --gs-switch-radius: 9999px;
-  --gs-slider-track-size: 0.25rem;
-  --gs-slider-thumb-size: 1rem;
-  --gs-tabs-gap: 0;
-  --gs-tabs-padding: 0;
-  --gs-tabs-radius: 0;
-  --gs-tab-padding-inline: 0.75rem;
-  --gs-tab-min-size: 2.625rem;
-  --gs-accordion-radius: 0;
-  --gs-card-padding: 1.25rem;
-  --gs-card-gap: 0.625rem;
-  --gs-dialog-padding: 1.75rem;
-  --gs-button-border-color: transparent;
-  --gs-button-shadow: none;
-  --gs-button-shadow-active: none;
-  --gs-input-border-color-hover: var(--gs-color-action-bg);
-  --gs-select-border-color-hover: var(--gs-color-action-bg);
-  --gs-slider-track-bg: var(--gs-color-border);
-  --gs-slider-track-border-color: transparent;
-  --gs-slider-thumb-bg: var(--gs-color-action-bg);
-  --gs-slider-thumb-border-color: var(--gs-color-action-bg);
-  --gs-tabs-bg: var(--gs-color-surface);
-  --gs-tabs-border-color: var(--gs-color-text);
-  --gs-tab-bg-selected: var(--gs-color-surface);
-  --gs-tab-fg-selected: var(--gs-color-action-bg);
-  --gs-tab-indicator-color: transparent;
-  --gs-accordion-border-color: var(--gs-color-text);
-  --gs-card-border-color: var(--gs-color-text);
-  --gs-dialog-border-color: var(--gs-color-text);
-  --gs-switch-thumb-bg: var(--gs-color-border);
-  --gs-tab-shadow-selected: inset 0 -3px 0 #8a1c2c;
-  --gs-card-shadow: none;
+  --sta-color-surface: #fbfbf9;
+  --sta-color-surface-raised: #f1f1ec;
+  --sta-color-surface-hover: #ecece5;
+  --sta-color-surface-inverse: #17171a;
+  --sta-color-surface-key: #fbfbf9;
+  --sta-color-text: #17171a;
+  --sta-color-text-subtle: #56565c;
+  --sta-color-text-inverse: #fbfbf9;
+  --sta-color-border: #74747a;
+  --sta-color-border-subtle: #bdbdb6;
+  --sta-color-action-bg: #8a1c2c;
+  --sta-color-action-bg-hover: #701222;
+  --sta-color-action-bg-pressed: #560b18;
+  --sta-color-action-fg: #ffffff;
+  --sta-color-selected-bg: #f3e1e2;
+  --sta-color-selected-fg: #701222;
+  --sta-color-disabled-bg: #edede8;
+  --sta-color-disabled-fg: #67676c;
+  --sta-color-neutral-solid-bg: #17171a;
+  --sta-color-neutral-solid-bg-hover: #3b3b40;
+  --sta-color-neutral-solid-bg-pressed: #56565c;
+  --sta-color-neutral-solid-fg: #fbfbf9;
+  --sta-color-link: #8a1c2c;
+  --sta-color-link-visited: #5c3a5e;
+  --sta-color-info-bg: #fbfbf9;
+  --sta-color-info-fg: #233a66;
+  --sta-color-info-border: #3d5a94;
+  --sta-color-info-icon: #3d5a94;
+  --sta-color-success-bg: #fbfbf9;
+  --sta-color-success-fg: #24502f;
+  --sta-color-success-border: #3b7048;
+  --sta-color-success-icon: #3b7048;
+  --sta-color-warning-bg: #fbfbf9;
+  --sta-color-warning-fg: #634408;
+  --sta-color-warning-border: #8a6014;
+  --sta-color-warning-icon: #8a6014;
+  --sta-color-danger-bg: #fbfbf9;
+  --sta-color-danger-fg: #8f1d12;
+  --sta-color-danger-border: #b3281a;
+  --sta-color-danger-icon: #b3281a;
+  --sta-color-success-solid-bg: #3b7048;
+  --sta-color-success-solid-bg-hover: #325e3c;
+  --sta-color-success-solid-bg-pressed: #284c31;
+  --sta-color-success-solid-fg: #ffffff;
+  --sta-color-warning-solid-bg: #8a6014;
+  --sta-color-warning-solid-bg-hover: #745111;
+  --sta-color-warning-solid-bg-pressed: #5e410e;
+  --sta-color-warning-solid-fg: #ffffff;
+  --sta-color-danger-solid-bg: #b3281a;
+  --sta-color-danger-solid-bg-hover: #962216;
+  --sta-color-danger-solid-bg-pressed: #7a1b12;
+  --sta-color-danger-solid-fg: #ffffff;
+  --sta-focus-ring-color: #17171a;
+  --sta-color-backdrop: rgb(23 23 26 / 0.4);
+  --sta-space-1: 0.25rem;
+  --sta-space-2: 0.5rem;
+  --sta-space-3: 0.75rem;
+  --sta-space-4: 1.125rem;
+  --sta-space-6: 1.75rem;
+  --sta-radius-box: 0;
+  --sta-radius-button: 0;
+  --sta-radius-control: 0;
+  --sta-radius-popup: 0;
+  --sta-radius-panel: 0;
+  --sta-radius-tab: 0;
+  --sta-size-control-min: 2.625rem;
+  --sta-size-check: 1.125rem;
+  --sta-font-size-md: 1.125rem;
+  --sta-border-width: 1px;
+  --sta-focus-ring-width: 2px;
+  --sta-focus-ring-offset: 3px;
+  --sta-font-weight-normal: 400;
+  --sta-font-weight-medium: 500;
+  --sta-font-weight-strong: 600;
+  --sta-shadow-raised: none;
+  --sta-shadow-control: none;
+  --sta-button-border-width: 1px;
+  --sta-checkbox-border-width: 1px;
+  --sta-switch-border-width: 1px;
+  --sta-slider-thumb-border-width: 2px;
+  --sta-accordion-border-width: 1px;
+  --sta-button-padding-inline: 1.25rem;
+  --sta-switch-track-inline-size: 2.5rem;
+  --sta-switch-track-block-size: 1.375rem;
+  --sta-switch-thumb-size: 1rem;
+  --sta-switch-radius: 9999px;
+  --sta-slider-track-size: 0.25rem;
+  --sta-slider-thumb-size: 1rem;
+  --sta-tabs-gap: 0;
+  --sta-tabs-padding: 0;
+  --sta-tabs-radius: 0;
+  --sta-tab-padding-inline: 0.75rem;
+  --sta-tab-min-size: 2.625rem;
+  --sta-accordion-radius: 0;
+  --sta-card-padding: 1.25rem;
+  --sta-card-gap: 0.625rem;
+  --sta-dialog-padding: 1.75rem;
+  --sta-button-border-color: transparent;
+  --sta-button-shadow: none;
+  --sta-button-shadow-active: none;
+  --sta-input-border-color-hover: var(--sta-color-action-bg);
+  --sta-select-border-color-hover: var(--sta-color-action-bg);
+  --sta-slider-track-bg: var(--sta-color-border);
+  --sta-slider-track-border-color: transparent;
+  --sta-slider-thumb-bg: var(--sta-color-action-bg);
+  --sta-slider-thumb-border-color: var(--sta-color-action-bg);
+  --sta-tabs-bg: var(--sta-color-surface);
+  --sta-tabs-border-color: var(--sta-color-text);
+  --sta-tab-bg-selected: var(--sta-color-surface);
+  --sta-tab-fg-selected: var(--sta-color-action-bg);
+  --sta-tab-indicator-color: transparent;
+  --sta-accordion-border-color: var(--sta-color-text);
+  --sta-card-border-color: var(--sta-color-text);
+  --sta-dialog-border-color: var(--sta-color-text);
+  --sta-switch-thumb-bg: var(--sta-color-border);
+  --sta-tab-shadow-selected: inset 0 -3px 0 #8a1c2c;
+  --sta-card-shadow: none;
 }
 [data-theme='broadsheet'] :is(h2, h3) {
   font-family: inherit;
@@ -648,28 +648,28 @@
   line-height: 1.1;
   letter-spacing: -0.015em;
 }
-[data-theme='broadsheet'] gs-button[variant='primary'] {
-  --gs-button-shadow: none;
-  --gs-button-shadow-active: none;
+[data-theme='broadsheet'] sta-button[variant='primary'] {
+  --sta-button-shadow: none;
+  --sta-button-shadow-active: none;
 }
-[data-theme='broadsheet'] gs-button[disabled] {
-  --gs-button-border-color: transparent;
+[data-theme='broadsheet'] sta-button[disabled] {
+  --sta-button-border-color: transparent;
 }
-[data-theme='broadsheet'] gs-input::part(field),
-[data-theme='broadsheet'] gs-select::part(trigger) {
+[data-theme='broadsheet'] sta-input::part(field),
+[data-theme='broadsheet'] sta-select::part(trigger) {
   border-width: 0 0 2px;
 }
-[data-theme='broadsheet'] gs-tabs::part(tablist) {
+[data-theme='broadsheet'] sta-tabs::part(tablist) {
   border-width: 0 0 1px;
 }
-[data-theme='broadsheet'] gs-accordion::part(base) {
+[data-theme='broadsheet'] sta-accordion::part(base) {
   border-width: 1px 0 1px;
 }
-[data-theme='broadsheet'] gs-card::part(base) {
+[data-theme='broadsheet'] sta-card::part(base) {
   border-width: 4px 0 1px;
   padding-inline: 0;
 }
-[data-theme='broadsheet'] gs-dialog::part(dialog) {
+[data-theme='broadsheet'] sta-dialog::part(dialog) {
   border-width: 6px 1px 1px;
 }
 
@@ -677,128 +677,128 @@
   color-scheme: dark;
   --page: #07090f;
   background: #07090f;
-  color: var(--gs-color-text);
+  color: var(--sta-color-text);
   font-family: 'Chakra Petch', sans-serif;
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.45;
-  --gs-color-surface: #0d111b;
-  --gs-color-surface-raised: #141a28;
-  --gs-color-surface-hover: #1e2738;
-  --gs-color-surface-inverse: #e6edf7;
-  --gs-color-surface-key: #1e2738;
-  --gs-color-text: #e6edf7;
-  --gs-color-text-subtle: #9dabc0;
-  --gs-color-text-inverse: #07090f;
-  --gs-color-border: #647592;
-  --gs-color-border-subtle: #2a354b;
-  --gs-color-action-bg: #2ce8d4;
-  --gs-color-action-bg-hover: #7df5e8;
-  --gs-color-action-bg-pressed: #1bb8a8;
-  --gs-color-action-fg: #04110f;
-  --gs-color-selected-bg: #0c3a3a;
-  --gs-color-selected-fg: #8cf7eb;
-  --gs-color-disabled-bg: #141a28;
-  --gs-color-disabled-fg: #7e8ba1;
-  --gs-color-neutral-solid-bg: #222c40;
-  --gs-color-neutral-solid-bg-hover: #2f3b54;
-  --gs-color-neutral-solid-bg-pressed: #3d4b69;
-  --gs-color-neutral-solid-fg: #e6edf7;
-  --gs-color-link: #2ce8d4;
-  --gs-color-link-visited: #b9a5ff;
-  --gs-color-info-bg: #0f1c33;
-  --gs-color-info-fg: #b4d2ff;
-  --gs-color-info-border: #5b9bff;
-  --gs-color-info-icon: #5b9bff;
-  --gs-color-success-bg: #0c2618;
-  --gs-color-success-fg: #a6f0c0;
-  --gs-color-success-border: #3ddc84;
-  --gs-color-success-icon: #3ddc84;
-  --gs-color-warning-bg: #2a2008;
-  --gs-color-warning-fg: #ffdf8a;
-  --gs-color-warning-border: #ffc233;
-  --gs-color-warning-icon: #ffc233;
-  --gs-color-danger-bg: #331019;
-  --gs-color-danger-fg: #ffb3c0;
-  --gs-color-danger-border: #ff5c77;
-  --gs-color-danger-icon: #ff5c77;
-  --gs-color-success-solid-bg: #3ddc84;
-  --gs-color-success-solid-bg-hover: #77e7a9;
-  --gs-color-success-solid-bg-pressed: #a8efc8;
-  --gs-color-success-solid-fg: #04110f;
-  --gs-color-warning-solid-bg: #ffc233;
-  --gs-color-warning-solid-bg-hover: #ffd470;
-  --gs-color-warning-solid-bg-pressed: #ffe4a3;
-  --gs-color-warning-solid-fg: #04110f;
-  --gs-color-danger-solid-bg: #ff5c77;
-  --gs-color-danger-solid-bg-hover: #ff8da0;
-  --gs-color-danger-solid-bg-pressed: #ffb6c2;
-  --gs-color-danger-solid-fg: #04110f;
-  --gs-focus-ring-color: #ff5fb0;
-  --gs-color-backdrop: rgb(0 0 0 / 0.7);
-  --gs-space-1: 0.25rem;
-  --gs-space-2: 0.5rem;
-  --gs-space-3: 0.75rem;
-  --gs-space-4: 1rem;
-  --gs-space-6: 1.375rem;
-  --gs-radius-box: 0.125rem;
-  --gs-radius-button: 0.125rem;
-  --gs-radius-control: 0.125rem;
-  --gs-radius-popup: 0.25rem;
-  --gs-radius-panel: 0.25rem;
-  --gs-radius-tab: 0;
-  --gs-size-control-min: 2.5rem;
-  --gs-size-check: 1.125rem;
-  --gs-font-size-md: 1rem;
-  --gs-border-width: 1px;
-  --gs-focus-ring-width: 2px;
-  --gs-focus-ring-offset: 2px;
-  --gs-font-weight-normal: 400;
-  --gs-font-weight-medium: 600;
-  --gs-font-weight-strong: 600;
-  --gs-shadow-raised: 0 0 32px rgb(44 232 212 / 0.25);
-  --gs-shadow-control: none;
-  --gs-button-border-width: 1px;
-  --gs-checkbox-border-width: 1px;
-  --gs-switch-border-width: 1px;
-  --gs-slider-thumb-border-width: 3px;
-  --gs-accordion-border-width: 1px;
-  --gs-button-padding-inline: 1.125rem;
-  --gs-switch-track-inline-size: 2.75rem;
-  --gs-switch-track-block-size: 1.25rem;
-  --gs-switch-thumb-size: 0.875rem;
-  --gs-switch-radius: 0.125rem;
-  --gs-slider-track-size: 0.25rem;
-  --gs-slider-thumb-size: 1rem;
-  --gs-tabs-gap: 0;
-  --gs-tabs-padding: 0;
-  --gs-tabs-radius: 0.125rem;
-  --gs-tab-padding-inline: 0.875rem;
-  --gs-tab-min-size: 2.375rem;
-  --gs-accordion-radius: 0.25rem;
-  --gs-card-padding: 1.375rem;
-  --gs-card-gap: 0.75rem;
-  --gs-dialog-padding: 1.375rem;
-  --gs-button-border-color: transparent;
-  --gs-button-shadow: none;
-  --gs-button-shadow-active: none;
-  --gs-input-border-color-hover: var(--gs-color-action-bg);
-  --gs-select-border-color-hover: var(--gs-color-action-bg);
-  --gs-slider-track-bg: var(--gs-color-surface-hover);
-  --gs-slider-track-border-color: var(--gs-color-border);
-  --gs-slider-thumb-bg: var(--page);
-  --gs-slider-thumb-border-color: var(--gs-color-action-bg);
-  --gs-tabs-bg: var(--gs-color-surface);
-  --gs-tabs-border-color: var(--gs-color-border-subtle);
-  --gs-tab-bg-selected: var(--gs-color-selected-bg);
-  --gs-tab-fg-selected: var(--gs-color-action-bg);
-  --gs-tab-indicator-color: transparent;
-  --gs-accordion-border-color: var(--gs-color-border-subtle);
-  --gs-card-border-color: var(--gs-color-border-subtle);
-  --gs-dialog-border-color: rgb(44 232 212 / 0.5);
-  --gs-switch-thumb-bg: var(--gs-color-text-subtle);
-  --gs-tab-shadow-selected: inset 0 -2px 0 #2ce8d4;
-  --gs-card-shadow: none;
+  --sta-color-surface: #0d111b;
+  --sta-color-surface-raised: #141a28;
+  --sta-color-surface-hover: #1e2738;
+  --sta-color-surface-inverse: #e6edf7;
+  --sta-color-surface-key: #1e2738;
+  --sta-color-text: #e6edf7;
+  --sta-color-text-subtle: #9dabc0;
+  --sta-color-text-inverse: #07090f;
+  --sta-color-border: #647592;
+  --sta-color-border-subtle: #2a354b;
+  --sta-color-action-bg: #2ce8d4;
+  --sta-color-action-bg-hover: #7df5e8;
+  --sta-color-action-bg-pressed: #1bb8a8;
+  --sta-color-action-fg: #04110f;
+  --sta-color-selected-bg: #0c3a3a;
+  --sta-color-selected-fg: #8cf7eb;
+  --sta-color-disabled-bg: #141a28;
+  --sta-color-disabled-fg: #7e8ba1;
+  --sta-color-neutral-solid-bg: #222c40;
+  --sta-color-neutral-solid-bg-hover: #2f3b54;
+  --sta-color-neutral-solid-bg-pressed: #3d4b69;
+  --sta-color-neutral-solid-fg: #e6edf7;
+  --sta-color-link: #2ce8d4;
+  --sta-color-link-visited: #b9a5ff;
+  --sta-color-info-bg: #0f1c33;
+  --sta-color-info-fg: #b4d2ff;
+  --sta-color-info-border: #5b9bff;
+  --sta-color-info-icon: #5b9bff;
+  --sta-color-success-bg: #0c2618;
+  --sta-color-success-fg: #a6f0c0;
+  --sta-color-success-border: #3ddc84;
+  --sta-color-success-icon: #3ddc84;
+  --sta-color-warning-bg: #2a2008;
+  --sta-color-warning-fg: #ffdf8a;
+  --sta-color-warning-border: #ffc233;
+  --sta-color-warning-icon: #ffc233;
+  --sta-color-danger-bg: #331019;
+  --sta-color-danger-fg: #ffb3c0;
+  --sta-color-danger-border: #ff5c77;
+  --sta-color-danger-icon: #ff5c77;
+  --sta-color-success-solid-bg: #3ddc84;
+  --sta-color-success-solid-bg-hover: #77e7a9;
+  --sta-color-success-solid-bg-pressed: #a8efc8;
+  --sta-color-success-solid-fg: #04110f;
+  --sta-color-warning-solid-bg: #ffc233;
+  --sta-color-warning-solid-bg-hover: #ffd470;
+  --sta-color-warning-solid-bg-pressed: #ffe4a3;
+  --sta-color-warning-solid-fg: #04110f;
+  --sta-color-danger-solid-bg: #ff5c77;
+  --sta-color-danger-solid-bg-hover: #ff8da0;
+  --sta-color-danger-solid-bg-pressed: #ffb6c2;
+  --sta-color-danger-solid-fg: #04110f;
+  --sta-focus-ring-color: #ff5fb0;
+  --sta-color-backdrop: rgb(0 0 0 / 0.7);
+  --sta-space-1: 0.25rem;
+  --sta-space-2: 0.5rem;
+  --sta-space-3: 0.75rem;
+  --sta-space-4: 1rem;
+  --sta-space-6: 1.375rem;
+  --sta-radius-box: 0.125rem;
+  --sta-radius-button: 0.125rem;
+  --sta-radius-control: 0.125rem;
+  --sta-radius-popup: 0.25rem;
+  --sta-radius-panel: 0.25rem;
+  --sta-radius-tab: 0;
+  --sta-size-control-min: 2.5rem;
+  --sta-size-check: 1.125rem;
+  --sta-font-size-md: 1rem;
+  --sta-border-width: 1px;
+  --sta-focus-ring-width: 2px;
+  --sta-focus-ring-offset: 2px;
+  --sta-font-weight-normal: 400;
+  --sta-font-weight-medium: 600;
+  --sta-font-weight-strong: 600;
+  --sta-shadow-raised: 0 0 32px rgb(44 232 212 / 0.25);
+  --sta-shadow-control: none;
+  --sta-button-border-width: 1px;
+  --sta-checkbox-border-width: 1px;
+  --sta-switch-border-width: 1px;
+  --sta-slider-thumb-border-width: 3px;
+  --sta-accordion-border-width: 1px;
+  --sta-button-padding-inline: 1.125rem;
+  --sta-switch-track-inline-size: 2.75rem;
+  --sta-switch-track-block-size: 1.25rem;
+  --sta-switch-thumb-size: 0.875rem;
+  --sta-switch-radius: 0.125rem;
+  --sta-slider-track-size: 0.25rem;
+  --sta-slider-thumb-size: 1rem;
+  --sta-tabs-gap: 0;
+  --sta-tabs-padding: 0;
+  --sta-tabs-radius: 0.125rem;
+  --sta-tab-padding-inline: 0.875rem;
+  --sta-tab-min-size: 2.375rem;
+  --sta-accordion-radius: 0.25rem;
+  --sta-card-padding: 1.375rem;
+  --sta-card-gap: 0.75rem;
+  --sta-dialog-padding: 1.375rem;
+  --sta-button-border-color: transparent;
+  --sta-button-shadow: none;
+  --sta-button-shadow-active: none;
+  --sta-input-border-color-hover: var(--sta-color-action-bg);
+  --sta-select-border-color-hover: var(--sta-color-action-bg);
+  --sta-slider-track-bg: var(--sta-color-surface-hover);
+  --sta-slider-track-border-color: var(--sta-color-border);
+  --sta-slider-thumb-bg: var(--page);
+  --sta-slider-thumb-border-color: var(--sta-color-action-bg);
+  --sta-tabs-bg: var(--sta-color-surface);
+  --sta-tabs-border-color: var(--sta-color-border-subtle);
+  --sta-tab-bg-selected: var(--sta-color-selected-bg);
+  --sta-tab-fg-selected: var(--sta-color-action-bg);
+  --sta-tab-indicator-color: transparent;
+  --sta-accordion-border-color: var(--sta-color-border-subtle);
+  --sta-card-border-color: var(--sta-color-border-subtle);
+  --sta-dialog-border-color: rgb(44 232 212 / 0.5);
+  --sta-switch-thumb-bg: var(--sta-color-text-subtle);
+  --sta-tab-shadow-selected: inset 0 -2px 0 #2ce8d4;
+  --sta-card-shadow: none;
 }
 [data-theme='voltage'] :is(h2, h3) {
   font-family: inherit;
@@ -807,15 +807,15 @@
   line-height: 1.3;
   letter-spacing: 0.02em;
 }
-[data-theme='voltage'] gs-button[variant='primary'] {
-  --gs-button-shadow: 0 0 16px rgb(44 232 212 / 0.45);
-  --gs-button-shadow-active: 0 0 6px rgb(44 232 212 / 0.6);
+[data-theme='voltage'] sta-button[variant='primary'] {
+  --sta-button-shadow: 0 0 16px rgb(44 232 212 / 0.45);
+  --sta-button-shadow-active: 0 0 6px rgb(44 232 212 / 0.6);
 }
-[data-theme='voltage'] gs-button[disabled] {
-  --gs-button-border-color: transparent;
+[data-theme='voltage'] sta-button[disabled] {
+  --sta-button-border-color: transparent;
 }
-[data-theme='voltage'] gs-button::part(label),
-[data-theme='voltage'] gs-tab::part(base) {
+[data-theme='voltage'] sta-button::part(label),
+[data-theme='voltage'] sta-tab::part(base) {
   text-transform: none;
   letter-spacing: 0.03em;
 }
@@ -824,128 +824,128 @@
   color-scheme: light;
   --page: #edf1f4;
   background: #edf1f4;
-  color: var(--gs-color-text);
+  color: var(--sta-color-text);
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.4;
-  --gs-color-surface: #ffffff;
-  --gs-color-surface-raised: #e6ecf0;
-  --gs-color-surface-hover: #d9e2e8;
-  --gs-color-surface-inverse: #1b2a36;
-  --gs-color-surface-key: #ffffff;
-  --gs-color-text: #15212b;
-  --gs-color-text-subtle: #4a5a68;
-  --gs-color-text-inverse: #ffffff;
-  --gs-color-border: #6b7c8a;
-  --gs-color-border-subtle: #c6d0d8;
-  --gs-color-action-bg: #0b5563;
-  --gs-color-action-bg-hover: #08434e;
-  --gs-color-action-bg-pressed: #05323b;
-  --gs-color-action-fg: #ffffff;
-  --gs-color-selected-bg: #d3e8eb;
-  --gs-color-selected-fg: #08434e;
-  --gs-color-disabled-bg: #e3e8ec;
-  --gs-color-disabled-fg: #596672;
-  --gs-color-neutral-solid-bg: #3a4d5f;
-  --gs-color-neutral-solid-bg-hover: #2d3d4c;
-  --gs-color-neutral-solid-bg-pressed: #1f2c38;
-  --gs-color-neutral-solid-fg: #ffffff;
-  --gs-color-link: #0b5563;
-  --gs-color-link-visited: #5a4482;
-  --gs-color-info-bg: #e2eef7;
-  --gs-color-info-fg: #143f63;
-  --gs-color-info-border: #22659c;
-  --gs-color-info-icon: #22659c;
-  --gs-color-success-bg: #e4f2e9;
-  --gs-color-success-fg: #174f31;
-  --gs-color-success-border: #25764a;
-  --gs-color-success-icon: #25764a;
-  --gs-color-warning-bg: #fbf0da;
-  --gs-color-warning-fg: #614100;
-  --gs-color-warning-border: #8f6000;
-  --gs-color-warning-icon: #8f6000;
-  --gs-color-danger-bg: #fbe9e7;
-  --gs-color-danger-fg: #8a1f17;
-  --gs-color-danger-border: #b8322a;
-  --gs-color-danger-icon: #b8322a;
-  --gs-color-success-solid-bg: #25764a;
-  --gs-color-success-solid-bg-hover: #1f633e;
-  --gs-color-success-solid-bg-pressed: #195032;
-  --gs-color-success-solid-fg: #ffffff;
-  --gs-color-warning-solid-bg: #8f6000;
-  --gs-color-warning-solid-bg-hover: #785100;
-  --gs-color-warning-solid-bg-pressed: #614100;
-  --gs-color-warning-solid-fg: #ffffff;
-  --gs-color-danger-solid-bg: #b8322a;
-  --gs-color-danger-solid-bg-hover: #9b2a23;
-  --gs-color-danger-solid-bg-pressed: #7d221d;
-  --gs-color-danger-solid-fg: #ffffff;
-  --gs-focus-ring-color: #0b5563;
-  --gs-color-backdrop: rgb(21 33 43 / 0.4);
-  --gs-space-1: 0.125rem;
-  --gs-space-2: 0.375rem;
-  --gs-space-3: 0.625rem;
-  --gs-space-4: 0.75rem;
-  --gs-space-6: 1rem;
-  --gs-radius-box: 0.125rem;
-  --gs-radius-button: 0.125rem;
-  --gs-radius-control: 0.125rem;
-  --gs-radius-popup: 0.125rem;
-  --gs-radius-panel: 0.125rem;
-  --gs-radius-tab: 0;
-  --gs-size-control-min: 2.25rem;
-  --gs-size-check: 1rem;
-  --gs-font-size-md: 1rem;
-  --gs-border-width: 1px;
-  --gs-focus-ring-width: 2px;
-  --gs-focus-ring-offset: 2px;
-  --gs-font-weight-normal: 400;
-  --gs-font-weight-medium: 500;
-  --gs-font-weight-strong: 600;
-  --gs-shadow-raised: 0 4px 12px rgb(21 33 43 / 0.2);
-  --gs-shadow-control: none;
-  --gs-button-border-width: 1px;
-  --gs-checkbox-border-width: 1px;
-  --gs-switch-border-width: 1px;
-  --gs-slider-thumb-border-width: 2px;
-  --gs-accordion-border-width: 1px;
-  --gs-button-padding-inline: 0.875rem;
-  --gs-switch-track-inline-size: 2.25rem;
-  --gs-switch-track-block-size: 1.25rem;
-  --gs-switch-thumb-size: 0.875rem;
-  --gs-switch-radius: 9999px;
-  --gs-slider-track-size: 0.25rem;
-  --gs-slider-thumb-size: 0.875rem;
-  --gs-tabs-gap: 0;
-  --gs-tabs-padding: 0;
-  --gs-tabs-radius: 0;
-  --gs-tab-padding-inline: 0.875rem;
-  --gs-tab-min-size: 2.125rem;
-  --gs-accordion-radius: 0.125rem;
-  --gs-card-padding: 1rem;
-  --gs-card-gap: 0.5rem;
-  --gs-dialog-padding: 1rem;
-  --gs-button-border-color: transparent;
-  --gs-button-shadow: none;
-  --gs-button-shadow-active: none;
-  --gs-input-border-color-hover: var(--gs-color-action-bg);
-  --gs-select-border-color-hover: var(--gs-color-action-bg);
-  --gs-slider-track-bg: var(--gs-color-border-subtle);
-  --gs-slider-track-border-color: var(--gs-color-border);
-  --gs-slider-thumb-bg: var(--gs-color-action-bg);
-  --gs-slider-thumb-border-color: var(--gs-color-action-bg);
-  --gs-tabs-bg: var(--gs-color-surface-raised);
-  --gs-tabs-border-color: var(--gs-color-border-subtle);
-  --gs-tab-bg-selected: var(--gs-color-surface-key);
-  --gs-tab-fg-selected: var(--gs-color-text);
-  --gs-tab-indicator-color: transparent;
-  --gs-accordion-border-color: var(--gs-color-border-subtle);
-  --gs-card-border-color: var(--gs-color-border-subtle);
-  --gs-dialog-border-color: transparent;
-  --gs-switch-thumb-bg: var(--gs-color-border);
-  --gs-tab-shadow-selected: inset 0 3px 0 #0b5563;
-  --gs-card-shadow: 0 1px 2px rgb(21 33 43 / 0.12);
+  --sta-color-surface: #ffffff;
+  --sta-color-surface-raised: #e6ecf0;
+  --sta-color-surface-hover: #d9e2e8;
+  --sta-color-surface-inverse: #1b2a36;
+  --sta-color-surface-key: #ffffff;
+  --sta-color-text: #15212b;
+  --sta-color-text-subtle: #4a5a68;
+  --sta-color-text-inverse: #ffffff;
+  --sta-color-border: #6b7c8a;
+  --sta-color-border-subtle: #c6d0d8;
+  --sta-color-action-bg: #0b5563;
+  --sta-color-action-bg-hover: #08434e;
+  --sta-color-action-bg-pressed: #05323b;
+  --sta-color-action-fg: #ffffff;
+  --sta-color-selected-bg: #d3e8eb;
+  --sta-color-selected-fg: #08434e;
+  --sta-color-disabled-bg: #e3e8ec;
+  --sta-color-disabled-fg: #596672;
+  --sta-color-neutral-solid-bg: #3a4d5f;
+  --sta-color-neutral-solid-bg-hover: #2d3d4c;
+  --sta-color-neutral-solid-bg-pressed: #1f2c38;
+  --sta-color-neutral-solid-fg: #ffffff;
+  --sta-color-link: #0b5563;
+  --sta-color-link-visited: #5a4482;
+  --sta-color-info-bg: #e2eef7;
+  --sta-color-info-fg: #143f63;
+  --sta-color-info-border: #22659c;
+  --sta-color-info-icon: #22659c;
+  --sta-color-success-bg: #e4f2e9;
+  --sta-color-success-fg: #174f31;
+  --sta-color-success-border: #25764a;
+  --sta-color-success-icon: #25764a;
+  --sta-color-warning-bg: #fbf0da;
+  --sta-color-warning-fg: #614100;
+  --sta-color-warning-border: #8f6000;
+  --sta-color-warning-icon: #8f6000;
+  --sta-color-danger-bg: #fbe9e7;
+  --sta-color-danger-fg: #8a1f17;
+  --sta-color-danger-border: #b8322a;
+  --sta-color-danger-icon: #b8322a;
+  --sta-color-success-solid-bg: #25764a;
+  --sta-color-success-solid-bg-hover: #1f633e;
+  --sta-color-success-solid-bg-pressed: #195032;
+  --sta-color-success-solid-fg: #ffffff;
+  --sta-color-warning-solid-bg: #8f6000;
+  --sta-color-warning-solid-bg-hover: #785100;
+  --sta-color-warning-solid-bg-pressed: #614100;
+  --sta-color-warning-solid-fg: #ffffff;
+  --sta-color-danger-solid-bg: #b8322a;
+  --sta-color-danger-solid-bg-hover: #9b2a23;
+  --sta-color-danger-solid-bg-pressed: #7d221d;
+  --sta-color-danger-solid-fg: #ffffff;
+  --sta-focus-ring-color: #0b5563;
+  --sta-color-backdrop: rgb(21 33 43 / 0.4);
+  --sta-space-1: 0.125rem;
+  --sta-space-2: 0.375rem;
+  --sta-space-3: 0.625rem;
+  --sta-space-4: 0.75rem;
+  --sta-space-6: 1rem;
+  --sta-radius-box: 0.125rem;
+  --sta-radius-button: 0.125rem;
+  --sta-radius-control: 0.125rem;
+  --sta-radius-popup: 0.125rem;
+  --sta-radius-panel: 0.125rem;
+  --sta-radius-tab: 0;
+  --sta-size-control-min: 2.25rem;
+  --sta-size-check: 1rem;
+  --sta-font-size-md: 1rem;
+  --sta-border-width: 1px;
+  --sta-focus-ring-width: 2px;
+  --sta-focus-ring-offset: 2px;
+  --sta-font-weight-normal: 400;
+  --sta-font-weight-medium: 500;
+  --sta-font-weight-strong: 600;
+  --sta-shadow-raised: 0 4px 12px rgb(21 33 43 / 0.2);
+  --sta-shadow-control: none;
+  --sta-button-border-width: 1px;
+  --sta-checkbox-border-width: 1px;
+  --sta-switch-border-width: 1px;
+  --sta-slider-thumb-border-width: 2px;
+  --sta-accordion-border-width: 1px;
+  --sta-button-padding-inline: 0.875rem;
+  --sta-switch-track-inline-size: 2.25rem;
+  --sta-switch-track-block-size: 1.25rem;
+  --sta-switch-thumb-size: 0.875rem;
+  --sta-switch-radius: 9999px;
+  --sta-slider-track-size: 0.25rem;
+  --sta-slider-thumb-size: 0.875rem;
+  --sta-tabs-gap: 0;
+  --sta-tabs-padding: 0;
+  --sta-tabs-radius: 0;
+  --sta-tab-padding-inline: 0.875rem;
+  --sta-tab-min-size: 2.125rem;
+  --sta-accordion-radius: 0.125rem;
+  --sta-card-padding: 1rem;
+  --sta-card-gap: 0.5rem;
+  --sta-dialog-padding: 1rem;
+  --sta-button-border-color: transparent;
+  --sta-button-shadow: none;
+  --sta-button-shadow-active: none;
+  --sta-input-border-color-hover: var(--sta-color-action-bg);
+  --sta-select-border-color-hover: var(--sta-color-action-bg);
+  --sta-slider-track-bg: var(--sta-color-border-subtle);
+  --sta-slider-track-border-color: var(--sta-color-border);
+  --sta-slider-thumb-bg: var(--sta-color-action-bg);
+  --sta-slider-thumb-border-color: var(--sta-color-action-bg);
+  --sta-tabs-bg: var(--sta-color-surface-raised);
+  --sta-tabs-border-color: var(--sta-color-border-subtle);
+  --sta-tab-bg-selected: var(--sta-color-surface-key);
+  --sta-tab-fg-selected: var(--sta-color-text);
+  --sta-tab-indicator-color: transparent;
+  --sta-accordion-border-color: var(--sta-color-border-subtle);
+  --sta-card-border-color: var(--sta-color-border-subtle);
+  --sta-dialog-border-color: transparent;
+  --sta-switch-thumb-bg: var(--sta-color-border);
+  --sta-tab-shadow-selected: inset 0 3px 0 #0b5563;
+  --sta-card-shadow: 0 1px 2px rgb(21 33 43 / 0.12);
 }
 [data-theme='meridian'] :is(h2, h3) {
   font-family: inherit;
@@ -954,15 +954,15 @@
   line-height: 1.3;
   letter-spacing: 0;
 }
-[data-theme='meridian'] gs-button[variant='primary'] {
-  --gs-button-shadow: none;
-  --gs-button-shadow-active: none;
+[data-theme='meridian'] sta-button[variant='primary'] {
+  --sta-button-shadow: none;
+  --sta-button-shadow-active: none;
 }
-[data-theme='meridian'] gs-button[disabled] {
-  --gs-button-border-color: transparent;
+[data-theme='meridian'] sta-button[disabled] {
+  --sta-button-border-color: transparent;
 }
-[data-theme='meridian'] gs-input::part(field),
-[data-theme='meridian'] gs-select::part(trigger) {
+[data-theme='meridian'] sta-input::part(field),
+[data-theme='meridian'] sta-select::part(trigger) {
   border-width: 0 0 2px;
 }
 
@@ -970,128 +970,128 @@
   color-scheme: light;
   --page: #e4e9d8;
   background: #e4e9d8;
-  color: var(--gs-color-text);
+  color: var(--sta-color-text);
   font-family: 'Karla', sans-serif;
   font-size: 1.0625rem;
   font-weight: 400;
   line-height: 1.55;
-  --gs-color-surface: #f9faf4;
-  --gs-color-surface-raised: #eef1e4;
-  --gs-color-surface-hover: #e0e7d0;
-  --gs-color-surface-inverse: #2a3324;
-  --gs-color-surface-key: #f9faf4;
-  --gs-color-text: #2a3324;
-  --gs-color-text-subtle: #525c48;
-  --gs-color-text-inverse: #f9faf4;
-  --gs-color-border: #7a886a;
-  --gs-color-border-subtle: #cfd7bf;
-  --gs-color-action-bg: #4c6b2f;
-  --gs-color-action-bg-hover: #3d5825;
-  --gs-color-action-bg-pressed: #2f461b;
-  --gs-color-action-fg: #ffffff;
-  --gs-color-selected-bg: #d6e3bf;
-  --gs-color-selected-fg: #2f461b;
-  --gs-color-disabled-bg: #dde2d1;
-  --gs-color-disabled-fg: #59624f;
-  --gs-color-neutral-solid-bg: #5b4636;
-  --gs-color-neutral-solid-bg-hover: #6d5543;
-  --gs-color-neutral-solid-bg-pressed: #7d6450;
-  --gs-color-neutral-solid-fg: #fffaf2;
-  --gs-color-link: #3d5825;
-  --gs-color-link-visited: #6d4a5f;
-  --gs-color-info-bg: #e0e9ea;
-  --gs-color-info-fg: #23474f;
-  --gs-color-info-border: #3f717c;
-  --gs-color-info-icon: #39666f;
-  --gs-color-success-bg: #dfeacb;
-  --gs-color-success-fg: #2f461b;
-  --gs-color-success-border: #5a7d3a;
-  --gs-color-success-icon: #4c6b2f;
-  --gs-color-warning-bg: #f6e8c8;
-  --gs-color-warning-fg: #604310;
-  --gs-color-warning-border: #94691c;
-  --gs-color-warning-icon: #855c14;
-  --gs-color-danger-bg: #f6ded3;
-  --gs-color-danger-fg: #80301b;
-  --gs-color-danger-border: #b04a2f;
-  --gs-color-danger-icon: #a33f25;
-  --gs-color-success-solid-bg: #4c6b2f;
-  --gs-color-success-solid-bg-hover: #405a27;
-  --gs-color-success-solid-bg-pressed: #344920;
-  --gs-color-success-solid-fg: #ffffff;
-  --gs-color-warning-solid-bg: #855c14;
-  --gs-color-warning-solid-bg-hover: #704d11;
-  --gs-color-warning-solid-bg-pressed: #5a3f0e;
-  --gs-color-warning-solid-fg: #ffffff;
-  --gs-color-danger-solid-bg: #a33f25;
-  --gs-color-danger-solid-bg-hover: #89351f;
-  --gs-color-danger-solid-bg-pressed: #6f2b19;
-  --gs-color-danger-solid-fg: #ffffff;
-  --gs-focus-ring-color: #7a3e0c;
-  --gs-color-backdrop: rgb(42 51 36 / 0.4);
-  --gs-space-1: 0.375rem;
-  --gs-space-2: 0.625rem;
-  --gs-space-3: 1rem;
-  --gs-space-4: 1.25rem;
-  --gs-space-6: 1.875rem;
-  --gs-radius-box: 0.5rem;
-  --gs-radius-button: 1.125rem;
-  --gs-radius-control: 1.125rem;
-  --gs-radius-popup: 1.375rem;
-  --gs-radius-panel: 1.75rem;
-  --gs-radius-tab: 0.875rem;
-  --gs-size-control-min: 2.875rem;
-  --gs-size-check: 1.375rem;
-  --gs-font-size-md: 1.0625rem;
-  --gs-border-width: 1px;
-  --gs-focus-ring-width: 2px;
-  --gs-focus-ring-offset: 3px;
-  --gs-font-weight-normal: 400;
-  --gs-font-weight-medium: 600;
-  --gs-font-weight-strong: 700;
-  --gs-shadow-raised: 0 16px 40px rgb(60 75 40 / 0.22);
-  --gs-shadow-control: none;
-  --gs-button-border-width: 1px;
-  --gs-checkbox-border-width: 1px;
-  --gs-switch-border-width: 1px;
-  --gs-slider-thumb-border-width: 3px;
-  --gs-accordion-border-width: 1px;
-  --gs-button-padding-inline: 1.375rem;
-  --gs-switch-track-inline-size: 3rem;
-  --gs-switch-track-block-size: 1.75rem;
-  --gs-switch-thumb-size: 1.25rem;
-  --gs-switch-radius: 9999px;
-  --gs-slider-track-size: 0.625rem;
-  --gs-slider-thumb-size: 1.5rem;
-  --gs-tabs-gap: 0.125rem;
-  --gs-tabs-padding: 0.25rem;
-  --gs-tabs-radius: 1.125rem;
-  --gs-tab-padding-inline: 0.875rem;
-  --gs-tab-min-size: 2.375rem;
-  --gs-accordion-radius: 1.5rem;
-  --gs-card-padding: 1.875rem;
-  --gs-card-gap: 0.875rem;
-  --gs-dialog-padding: 1.875rem;
-  --gs-button-border-color: transparent;
-  --gs-button-shadow: 0 4px 10px rgb(60 75 40 / 0.2);
-  --gs-button-shadow-active: 0 1px 3px rgb(60 75 40 / 0.2);
-  --gs-input-border-color-hover: var(--gs-color-action-bg);
-  --gs-select-border-color-hover: var(--gs-color-action-bg);
-  --gs-slider-track-bg: var(--gs-color-border-subtle);
-  --gs-slider-track-border-color: var(--gs-color-border);
-  --gs-slider-thumb-bg: var(--gs-color-surface);
-  --gs-slider-thumb-border-color: var(--gs-color-action-bg);
-  --gs-tabs-bg: var(--gs-color-border-subtle);
-  --gs-tabs-border-color: transparent;
-  --gs-tab-bg-selected: var(--gs-color-surface-key);
-  --gs-tab-fg-selected: var(--gs-color-text);
-  --gs-tab-indicator-color: transparent;
-  --gs-accordion-border-color: var(--gs-color-border-subtle);
-  --gs-card-border-color: transparent;
-  --gs-dialog-border-color: transparent;
-  --gs-switch-thumb-bg: var(--gs-color-border);
-  --gs-tab-shadow-selected: 0 2px 6px rgb(60 75 40 / 0.2);
-  --gs-card-shadow: 0 12px 32px rgb(60 75 40 / 0.16);
+  --sta-color-surface: #f9faf4;
+  --sta-color-surface-raised: #eef1e4;
+  --sta-color-surface-hover: #e0e7d0;
+  --sta-color-surface-inverse: #2a3324;
+  --sta-color-surface-key: #f9faf4;
+  --sta-color-text: #2a3324;
+  --sta-color-text-subtle: #525c48;
+  --sta-color-text-inverse: #f9faf4;
+  --sta-color-border: #7a886a;
+  --sta-color-border-subtle: #cfd7bf;
+  --sta-color-action-bg: #4c6b2f;
+  --sta-color-action-bg-hover: #3d5825;
+  --sta-color-action-bg-pressed: #2f461b;
+  --sta-color-action-fg: #ffffff;
+  --sta-color-selected-bg: #d6e3bf;
+  --sta-color-selected-fg: #2f461b;
+  --sta-color-disabled-bg: #dde2d1;
+  --sta-color-disabled-fg: #59624f;
+  --sta-color-neutral-solid-bg: #5b4636;
+  --sta-color-neutral-solid-bg-hover: #6d5543;
+  --sta-color-neutral-solid-bg-pressed: #7d6450;
+  --sta-color-neutral-solid-fg: #fffaf2;
+  --sta-color-link: #3d5825;
+  --sta-color-link-visited: #6d4a5f;
+  --sta-color-info-bg: #e0e9ea;
+  --sta-color-info-fg: #23474f;
+  --sta-color-info-border: #3f717c;
+  --sta-color-info-icon: #39666f;
+  --sta-color-success-bg: #dfeacb;
+  --sta-color-success-fg: #2f461b;
+  --sta-color-success-border: #5a7d3a;
+  --sta-color-success-icon: #4c6b2f;
+  --sta-color-warning-bg: #f6e8c8;
+  --sta-color-warning-fg: #604310;
+  --sta-color-warning-border: #94691c;
+  --sta-color-warning-icon: #855c14;
+  --sta-color-danger-bg: #f6ded3;
+  --sta-color-danger-fg: #80301b;
+  --sta-color-danger-border: #b04a2f;
+  --sta-color-danger-icon: #a33f25;
+  --sta-color-success-solid-bg: #4c6b2f;
+  --sta-color-success-solid-bg-hover: #405a27;
+  --sta-color-success-solid-bg-pressed: #344920;
+  --sta-color-success-solid-fg: #ffffff;
+  --sta-color-warning-solid-bg: #855c14;
+  --sta-color-warning-solid-bg-hover: #704d11;
+  --sta-color-warning-solid-bg-pressed: #5a3f0e;
+  --sta-color-warning-solid-fg: #ffffff;
+  --sta-color-danger-solid-bg: #a33f25;
+  --sta-color-danger-solid-bg-hover: #89351f;
+  --sta-color-danger-solid-bg-pressed: #6f2b19;
+  --sta-color-danger-solid-fg: #ffffff;
+  --sta-focus-ring-color: #7a3e0c;
+  --sta-color-backdrop: rgb(42 51 36 / 0.4);
+  --sta-space-1: 0.375rem;
+  --sta-space-2: 0.625rem;
+  --sta-space-3: 1rem;
+  --sta-space-4: 1.25rem;
+  --sta-space-6: 1.875rem;
+  --sta-radius-box: 0.5rem;
+  --sta-radius-button: 1.125rem;
+  --sta-radius-control: 1.125rem;
+  --sta-radius-popup: 1.375rem;
+  --sta-radius-panel: 1.75rem;
+  --sta-radius-tab: 0.875rem;
+  --sta-size-control-min: 2.875rem;
+  --sta-size-check: 1.375rem;
+  --sta-font-size-md: 1.0625rem;
+  --sta-border-width: 1px;
+  --sta-focus-ring-width: 2px;
+  --sta-focus-ring-offset: 3px;
+  --sta-font-weight-normal: 400;
+  --sta-font-weight-medium: 600;
+  --sta-font-weight-strong: 700;
+  --sta-shadow-raised: 0 16px 40px rgb(60 75 40 / 0.22);
+  --sta-shadow-control: none;
+  --sta-button-border-width: 1px;
+  --sta-checkbox-border-width: 1px;
+  --sta-switch-border-width: 1px;
+  --sta-slider-thumb-border-width: 3px;
+  --sta-accordion-border-width: 1px;
+  --sta-button-padding-inline: 1.375rem;
+  --sta-switch-track-inline-size: 3rem;
+  --sta-switch-track-block-size: 1.75rem;
+  --sta-switch-thumb-size: 1.25rem;
+  --sta-switch-radius: 9999px;
+  --sta-slider-track-size: 0.625rem;
+  --sta-slider-thumb-size: 1.5rem;
+  --sta-tabs-gap: 0.125rem;
+  --sta-tabs-padding: 0.25rem;
+  --sta-tabs-radius: 1.125rem;
+  --sta-tab-padding-inline: 0.875rem;
+  --sta-tab-min-size: 2.375rem;
+  --sta-accordion-radius: 1.5rem;
+  --sta-card-padding: 1.875rem;
+  --sta-card-gap: 0.875rem;
+  --sta-dialog-padding: 1.875rem;
+  --sta-button-border-color: transparent;
+  --sta-button-shadow: 0 4px 10px rgb(60 75 40 / 0.2);
+  --sta-button-shadow-active: 0 1px 3px rgb(60 75 40 / 0.2);
+  --sta-input-border-color-hover: var(--sta-color-action-bg);
+  --sta-select-border-color-hover: var(--sta-color-action-bg);
+  --sta-slider-track-bg: var(--sta-color-border-subtle);
+  --sta-slider-track-border-color: var(--sta-color-border);
+  --sta-slider-thumb-bg: var(--sta-color-surface);
+  --sta-slider-thumb-border-color: var(--sta-color-action-bg);
+  --sta-tabs-bg: var(--sta-color-border-subtle);
+  --sta-tabs-border-color: transparent;
+  --sta-tab-bg-selected: var(--sta-color-surface-key);
+  --sta-tab-fg-selected: var(--sta-color-text);
+  --sta-tab-indicator-color: transparent;
+  --sta-accordion-border-color: var(--sta-color-border-subtle);
+  --sta-card-border-color: transparent;
+  --sta-dialog-border-color: transparent;
+  --sta-switch-thumb-bg: var(--sta-color-border);
+  --sta-tab-shadow-selected: 0 2px 6px rgb(60 75 40 / 0.2);
+  --sta-card-shadow: 0 12px 32px rgb(60 75 40 / 0.16);
 }
 [data-theme='loam'] :is(h2, h3) {
   font-family: 'Lora', serif;
@@ -1100,49 +1100,49 @@
   line-height: 1.25;
   letter-spacing: 0;
 }
-[data-theme='loam'] gs-button[variant='primary'] {
-  --gs-button-shadow: 0 4px 10px rgb(60 75 40 / 0.2);
-  --gs-button-shadow-active: 0 1px 3px rgb(60 75 40 / 0.2);
+[data-theme='loam'] sta-button[variant='primary'] {
+  --sta-button-shadow: 0 4px 10px rgb(60 75 40 / 0.2);
+  --sta-button-shadow-active: 0 1px 3px rgb(60 75 40 / 0.2);
 }
-[data-theme='loam'] gs-button[disabled] {
-  --gs-button-border-color: transparent;
+[data-theme='loam'] sta-button[disabled] {
+  --sta-button-border-color: transparent;
 }
 
 /* Shared by every theme: pressed feedback, a faded disabled tab, a neutral disabled thumb,
    and a switch focus ring that follows the theme's radius. */
-gs-tab[disabled] {
+sta-tab[disabled] {
   opacity: 0.5;
 }
-gs-switch {
-  padding-inline-end: var(--gs-space-1);
-  border-radius: var(--gs-radius-control);
+sta-switch {
+  padding-inline-end: var(--sta-space-1);
+  border-radius: var(--sta-radius-control);
 }
-gs-checkbox:active {
-  --gs-checkbox-bg: var(--gs-color-selected-bg);
-  --gs-checkbox-border-color-hover: var(--gs-color-action-bg-pressed);
-  --gs-checkbox-bg-checked: var(--gs-color-action-bg-pressed);
-  --gs-checkbox-bg-checked-hover: var(--gs-color-action-bg-pressed);
+sta-checkbox:active {
+  --sta-checkbox-bg: var(--sta-color-selected-bg);
+  --sta-checkbox-border-color-hover: var(--sta-color-action-bg-pressed);
+  --sta-checkbox-bg-checked: var(--sta-color-action-bg-pressed);
+  --sta-checkbox-bg-checked-hover: var(--sta-color-action-bg-pressed);
 }
-gs-radio-group:active {
-  --gs-radio-group-border-color-hover: var(--gs-color-action-bg-pressed);
-  --gs-radio-group-bg-checked-hover: var(--gs-color-action-bg-pressed);
+sta-radio-group:active {
+  --sta-radio-group-border-color-hover: var(--sta-color-action-bg-pressed);
+  --sta-radio-group-bg-checked-hover: var(--sta-color-action-bg-pressed);
 }
-gs-switch:active {
-  --gs-switch-track-bg: var(--gs-color-selected-bg);
-  --gs-switch-border-color-hover: var(--gs-color-action-bg-pressed);
-  --gs-switch-track-bg-checked-hover: var(--gs-color-action-bg-pressed);
+sta-switch:active {
+  --sta-switch-track-bg: var(--sta-color-selected-bg);
+  --sta-switch-border-color-hover: var(--sta-color-action-bg-pressed);
+  --sta-switch-track-bg-checked-hover: var(--sta-color-action-bg-pressed);
 }
-gs-slider:active {
-  --gs-slider-fill: var(--gs-color-action-bg-pressed);
-  --gs-slider-thumb-border-color: var(--gs-color-action-bg-pressed);
+sta-slider:active {
+  --sta-slider-fill: var(--sta-color-action-bg-pressed);
+  --sta-slider-thumb-border-color: var(--sta-color-action-bg-pressed);
 }
-gs-slider[disabled] {
-  --gs-slider-thumb-bg: var(--gs-color-disabled-bg);
+sta-slider[disabled] {
+  --sta-slider-thumb-bg: var(--sta-color-disabled-bg);
 }
-gs-tab:active {
-  --gs-tab-bg-hover: var(--gs-color-selected-bg);
-  --gs-tab-fg: var(--gs-color-selected-fg);
+sta-tab:active {
+  --sta-tab-bg-hover: var(--sta-color-selected-bg);
+  --sta-tab-fg: var(--sta-color-selected-fg);
 }
-gs-accordion-item:active {
-  --gs-disclosure-bg-hover: var(--gs-color-selected-bg);
+sta-accordion-item:active {
+  --sta-disclosure-bg-hover: var(--sta-color-selected-bg);
 }

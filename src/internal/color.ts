@@ -1,5 +1,5 @@
 /**
- * The color model for `<gs-color-picker>` (color-picker.spec.md, decisions E, F, and I, and the
+ * The color model for `<sta-color-picker>` (color-picker.spec.md, decisions E, F, and I, and the
  * API's serialization rules). Package-internal: the picker's own parser, so typed text means the
  * same in every engine (a canvas's `fillStyle` keeps `oklch()` in Chromium and WebKit and converts
  * it in Firefox; spec, Flagged risks).

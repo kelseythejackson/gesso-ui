@@ -98,20 +98,20 @@ The rules this amendment follows:
 
 What this means:
 
-- Native `readonly` does nothing on these controls except bar a checkbox from validation. Gesso
+- Native `readonly` does nothing on these controls except bar a checkbox from validation. Staple
   can't inherit a read-only behavior from the platform. Any `readonly` it offers is its own and
   must block every way of changing the value.
 - `:read-only` can't tell a read-only control from an editable one, because it matches every one
   of them. A read-only style needs a host attribute (`:host([readonly])`), as Input has.
 
-### Gesso's controls today (Chromium, CDP)
+### Staple's controls today (Chromium, CDP)
 
 | Control, `required` and empty | At load             | After a failed submit |
 | ----------------------------- | ------------------- | --------------------- |
-| `gs-switch`                   | `invalid: false`    | `invalid: true`       |
-| `gs-select`                   | not invalid         | `invalid: true`       |
-| `gs-listbox`                  | not invalid         | `invalid: true`       |
-| `gs-checkbox`                 | **`invalid: true`** | `invalid: true`       |
+| `sta-switch`                  | `invalid: false`    | `invalid: true`       |
+| `sta-select`                  | not invalid         | `invalid: true`       |
+| `sta-listbox`                 | not invalid         | `invalid: true`       |
+| `sta-checkbox`                | **`invalid: true`** | `invalid: true`       |
 
 Checkbox is the one control that breaks the user-invalid rule. Its native input is exposed with
 Chromium's own state. A required checkbox ("I agree to the terms") is read as invalid before the
@@ -156,7 +156,7 @@ this spec (Flagged risks).
 
 | Deviation                                                                                                                                           | Reason                                                                                                                                                                                                                                        | Evidence                        |
 | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| Checkbox's inner input gets `aria-invalid="false"` until it is user-invalid, where Chromium exposes a native required checkbox as invalid from load | HTML-AAM's rule, and Gesso's rule for every other form control (section 5, form-associated hosts). A control read as invalid before the user has done anything misleads.                                                                      | Measured above                  |
+| Checkbox's inner input gets `aria-invalid="false"` until it is user-invalid, where Chromium exposes a native required checkbox as invalid from load | HTML-AAM's rule, and Staple's rule for every other form control (section 5, form-associated hosts). A control read as invalid before the user has done anything misleads.                                                                     | Measured above                  |
 | `readonly` on Checkbox, Switch, Radio Group, Select, and Listbox, where native HTML ignores it (adopted in Stage 2, decision G)                     | A read-only value that stays focusable and readable is a real need (a setting the user may see but not change; a summary page before submit). `disabled` takes the control out of the Tab order, dims it, and leaves it out of the form data. | Native baseline above; ARIA 1.2 |
 
 ## Roles, states, and properties
@@ -171,7 +171,7 @@ Nothing changes a control's role. The new items:
 | `aria-readonly`       | `true` while read-only (controls that adopt it) | Checkbox's inner input; Switch's host (`internals.ariaReadOnly`); Select's shadow combobox; Listbox's shadow listbox; Radio Group's shadow `<fieldset role="radiogroup">`                                                                                                             | `readonly`                                                        | ARIA 1.2 (read 2026-12-14)                 |
 | Error message element | `part="error"` with icon, hidden when empty     | Shadow root, after the hint                                                                                                                                                                                                                                                           | Shown error                                                       | WCAG 1.4.1, 3.3.1                          |
 
-`aria-errormessage` isn't used. The error is part of the description, as in every Gesso field
+`aria-errormessage` isn't used. The error is part of the description, as in every Staple field
 today. Support for `aria-errormessage` across screen readers is uneven (**verify**). Using it for
 these six controls alone would make them differ from the text fields.
 
@@ -232,7 +232,7 @@ that adopt it. Each row below becomes a test in Stage 7.
 - **A checkbox or switch group.** A hint or error for a set of checkboxes ("Choose at least
   one") belongs to the `<fieldset>` that holds them. No group element is added. A group
   component would be its own backlog row with its own Stage 1. The docs show the fieldset recipe.
-- **`aria-errormessage`.** The error stays in the description, as on every Gesso field.
+- **`aria-errormessage`.** The error stays in the description, as on every Staple field.
 - **Showing errors on blur.** The user-invalid rule decides when a browser message shows, as it
   does today. An author's `error` shows at once.
 - **New validation constraints.** Only the existing ones (`required`, custom messages) are
@@ -264,7 +264,7 @@ that adopt it. Each row below becomes a test in Stage 7.
    where `aria-invalid` goes (`internals.ariaInvalid` only, for a host-role control). Radio
    Group's copy and Slider's description sync are removed. `readonly` joins `FieldMixin` as
    opt-in, the way `TextFieldMixin` adds it today.
-7. **Hint and error together.** Recommendation: show both, the hint first, as every Gesso field
+7. **Hint and error together.** Recommendation: show both, the hint first, as every Staple field
    does now, so the instruction stays visible while the user fixes the error. Alternative: the
    error replaces the hint while it shows. That takes less space, but the instruction disappears
    just when it is needed.
@@ -340,7 +340,7 @@ gives a styling hook (`:host([readonly])`) that `:read-only` can't provide.
   - Alternative: move the role now, which changes a component already in use, before any evidence
     that this is needed.
 - **D. Hint and error together** (question 7). Both show, the hint first, then the error. The
-  error doesn't replace the hint. This is the order every Gesso field uses.
+  error doesn't replace the hint. This is the order every Staple field uses.
 - **E. Checkbox follows the user-invalid rule.** The inner input gets `aria-invalid="false"` until
   the user toggles the box or a submit fails, then `true` while it is invalid. Today Chromium reads
   a required checkbox as invalid at page load. This fix ships with the amendment, and Stage 7 tests
@@ -380,7 +380,7 @@ gives a styling hook (`:host([readonly])`) that `:read-only` can't provide.
 - **K. Tokens** (values confirmed in Stage 2b).
   - Each new part gets the color tokens the text fields have.
   - A drawn edge that shows an error gets an `-invalid` token.
-  - A read-only look gets a `-readonly` token falling back to `--gs-color-surface-raised`, as
+  - A read-only look gets a `-readonly` token falling back to `--sta-color-surface-raised`, as
     Input's does.
   - Hint and error text is drawn as the text fields draw it. Whether these parts read the type-role
     tokens of section 4 is decided in Stage 2b for all fields at once.
@@ -437,7 +437,7 @@ None added. Read-only controls fire nothing, because nothing changes.
 | `hint` | Select, Listbox, Checkbox, Switch | Instructions or context, for markup (a link is allowed) | The `hint` attribute's text | Not rendered, no gap |
 
 The error has no slot. It's plain text from `error`, `setCustomValidity()`, or the browser's
-message, as on every Gesso field.
+message, as on every Staple field.
 
 ### Parts
 
@@ -458,12 +458,12 @@ message, as on every Gesso field.
 
 All values are confirmed in Stage 2b. The names follow the text fields' tokens.
 
-| Component token                    | Semantic fallback           | Added to                                                  | Used for                           |
-| ---------------------------------- | --------------------------- | --------------------------------------------------------- | ---------------------------------- |
-| `--gs-<name>-hint-fg`              | `--gs-color-text-subtle`    | Select, Listbox, Checkbox, Switch                         | Hint text                          |
-| `--gs-<name>-error-fg`             | `--gs-color-danger-icon`    | all six (Multi-Thumb Slider falls back to Slider's first) | Error text and icon                |
-| `--gs-<name>-border-color-invalid` | `--gs-color-danger-border`  | Select, Listbox, Checkbox, Switch                         | The control's edge while invalid   |
-| `--gs-<name>-bg-readonly`          | `--gs-color-surface-raised` | Checkbox, Switch, Radio Group, Select, Listbox            | The control's fill while read-only |
+| Component token                     | Semantic fallback            | Added to                                                  | Used for                           |
+| ----------------------------------- | ---------------------------- | --------------------------------------------------------- | ---------------------------------- |
+| `--sta-<name>-hint-fg`              | `--sta-color-text-subtle`    | Select, Listbox, Checkbox, Switch                         | Hint text                          |
+| `--sta-<name>-error-fg`             | `--sta-color-danger-icon`    | all six (Multi-Thumb Slider falls back to Slider's first) | Error text and icon                |
+| `--sta-<name>-border-color-invalid` | `--sta-color-danger-border`  | Select, Listbox, Checkbox, Switch                         | The control's edge while invalid   |
+| `--sta-<name>-bg-readonly`          | `--sta-color-surface-raised` | Checkbox, Switch, Radio Group, Select, Listbox            | The control's fill while read-only |
 
 In forced colors, the error and hint are `CanvasText`. The invalid edge stays a system color, and
 the icon and text carry the meaning (as on Input).
@@ -511,19 +511,19 @@ keys to the toolbar.
 - Every feature used is already in use: `ElementInternals` role, `ariaReadOnly`,
   `ariaLabelledByElements`, `ariaDescribedByElements`, `ariaInvalid`, and custom states.
 - Before definition: an undefined element shows its light-DOM text, a slotted hint included, as
-  today. The `gs-defined` utility hides it if the page wants.
+  today. The `sta-defined` utility hides it if the page wants.
 
 ## Considered and left out
 
-| Feature                                                | Why not                                                                                                                            |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| An `error` slot                                        | No Gesso field has one: the message is plain text so the browser's own message and `setCustomValidity()` can fill the same element |
-| `aria-errormessage`                                    | The error is part of the description on every Gesso field; changing one family of controls alone would make them inconsistent      |
-| `readonly` on Slider and Multi-Thumb Slider            | A value nobody can change is what Meter shows; the docs say so (decision F)                                                        |
-| `readonly` on File Upload                              | Its control is a button; ARIA has no read-only button                                                                              |
-| A checkbox or switch group with its own hint and error | Out of scope (Non-goals): a `<fieldset>` and its legend do this; a group element would be its own backlog row                      |
-| The error replacing the hint                           | The instruction would disappear while the user is fixing the error (decision D)                                                    |
-| A `warning` message alongside `error`                  | Not asked for, and a warning that doesn't block submission is a hint with a tone, which a slotted hint can already carry           |
+| Feature                                                | Why not                                                                                                                             |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| An `error` slot                                        | No Staple field has one: the message is plain text so the browser's own message and `setCustomValidity()` can fill the same element |
+| `aria-errormessage`                                    | The error is part of the description on every Staple field; changing one family of controls alone would make them inconsistent      |
+| `readonly` on Slider and Multi-Thumb Slider            | A value nobody can change is what Meter shows; the docs say so (decision F)                                                         |
+| `readonly` on File Upload                              | Its control is a button; ARIA has no read-only button                                                                               |
+| A checkbox or switch group with its own hint and error | Out of scope (Non-goals): a `<fieldset>` and its legend do this; a group element would be its own backlog row                       |
+| The error replacing the hint                           | The instruction would disappear while the user is fixing the error (decision D)                                                     |
+| A `warning` message alongside `error`                  | Not asked for, and a warning that doesn't block submission is a hint with a tone, which a slotted hint can already carry            |
 
 ## Open questions for the reviewer
 
@@ -596,7 +596,7 @@ The scaffold changes structure only; no behavior changes until Stage 4.
 - Slider and Multi-Thumb Slider set the user-invalid flag on a committed `change`.
 
 **Changed behavior.** Select and Listbox now write `aria-invalid="false"` on the combobox and the
-listbox before the user acts, as every other Gesso field does, where they left it off. Both are
+listbox before the user acts, as every other Staple field does, where they left it off. Both are
 read as "not invalid". Four existing assertions were updated.
 
 **Chromium's tree (CDP, 2026-12-14, Chromium 158).** All seven controls with a hint, an error
@@ -626,7 +626,7 @@ change is noticed. Stage 9 checks VoiceOver with Safari; if the name or descript
 there, decision C's alternative (the role on a shadow element) applies. Recorded in CLAUDE.md
 section 5 (Switch, name and description).
 
-**From code, not yet measured.** A `<gs-tooltip>` on a switch sets the host's own
+**From code, not yet measured.** A `<sta-tooltip>` on a switch sets the host's own
 `ariaDescribedByElements`, which overrides the internals' description, so the hint and error
 would not be read while a tooltip describes the switch. Stage 9 checks it with a screen reader.
 
@@ -685,15 +685,15 @@ Toolbar).
 
 - `src/internal/field.styles.ts` (`fieldMessageStyles`): the hint, error, and error-icon rules
   for the six non-text controls, matching the text fields'. Each component sets
-  `--_gs-field-hint-fg` and `--_gs-field-error-fg` from its own `--gs-<name>-hint-fg` and
-  `--gs-<name>-error-fg`. Radio Group keeps its own error rules.
+  `--_sta-field-hint-fg` and `--_sta-field-error-fg` from its own `--sta-<name>-hint-fg` and
+  `--sta-<name>-error-fg`. Radio Group keeps its own error rules.
 - Checkbox and Switch: the label is a grid with `hint` and `error` rows in the label column.
-- User-invalid: a `--gs-<name>-border-color-invalid` edge on the box, track, trigger, or list. It
+- User-invalid: a `--sta-<name>-border-color-invalid` edge on the box, track, trigger, or list. It
   is drawn after the checked, hover, and read-only rules.
 - Read-only, never while disabled:
-  - a `--gs-<name>-bg-readonly` fill;
-  - `--gs-<name>-bg-checked-readonly` on a checked box, on switch, or checked radio, with a surface
-    mark (the existing indicator and thumb tokens, falling back to `--gs-color-surface`);
+  - a `--sta-<name>-bg-readonly` fill;
+  - `--sta-<name>-bg-checked-readonly` on a checked box, on switch, or checked radio, with a surface
+    mark (the existing indicator and thumb tokens, falling back to `--sta-color-surface`);
   - no hover change and the default cursor;
   - Select's chevron hidden.
 - Forced colors: hint and error `CanvasText`, invalid edge `CanvasText`, read-only fill `Canvas`.
@@ -725,7 +725,7 @@ documented), and WebKit (1320).
 **Found.**
 
 - The sliders' hint wasn't set to `CanvasText` in forced colors. WebKit's emulation kept
-  `text-subtle`. Fixed by adding `--gs-slider-hint-fg` and `--gs-multi-thumb-slider-hint-fg` to
+  `text-subtle`. Fixed by adding `--sta-slider-hint-fg` and `--sta-multi-thumb-slider-hint-fg` to
   their forced-colors blocks.
 - Radio Group's error icon is 18px, sized with its radios, where the others are 16px. It is kept
   as before (visual spec, section 3: "Existing").
@@ -817,20 +817,20 @@ the tooltip removes only its entry. The radios' own hints keep their ID referenc
 Run at the owner's request while Stage 9's manual passes are open, so Stage 10 itself hasn't
 started. CLAUDE.md section 8:
 
-| Item                                                                | Result                                                                                                                                                                                                                                                      |
-| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spec links the APG pattern; deviations listed with reasons          | Pass: each control's pattern is linked; two deviations (Checkbox's `aria-invalid` before interaction; `readonly` where native HTML ignores it). The second row said "if Stage 2 adopts it"; corrected to the five controls decision G adopted               |
-| Visual spec approved; styles match it                               | Pass: `field-parity.visual.md` approved (Stage 2b); Stage 6 screenshots matched it in light, dark, right to left at 320px, and forced colors                                                                                                                |
-| Semantics follow the placement rule; no unnecessary ARIA            | Pass: no `role` or `aria-*` written on a host (checked in the diff); Switch through internals; Radio Group's description by element reflection (Stage 7). A tooltip on an undefined Gesso trigger used to write `aria-describedby` on its host; fixed below |
-| Every APG key implemented and tested                                | Pass: read-only keys per control (Stage 5); Toolbar's kept keys (Stage 7)                                                                                                                                                                                   |
-| Focus visible, never lost, restored where required                  | Pass: read-only controls stay Tab stops (tested); nothing new moves focus                                                                                                                                                                                   |
-| axe passes for every state in Chromium, Firefox, WebKit             | Pass: every state and theme (Stage 7 tests); the test page in light, dark, and right to left (Stage 9 pre-pass)                                                                                                                                             |
-| Screen reader results recorded for the full matrix                  | **Open**: Stage 9's tables await a tester                                                                                                                                                                                                                   |
-| Only tokens in styles; parts documented; forced colors, RTL, motion | Pass: no raw values or physical properties in the changed styles (checked in the diff); parts and tokens documented (Stage 8). Forced colors: a checked checkbox lost its edge while hovered; fixed below                                                   |
-| Works in plain HTML; form behavior                                  | Pass: the test page uses no framework; form tests per control (Stage 7). Setting `readOnly` from code didn't change validity until the next render; fixed below                                                                                             |
-| JSDoc complete; manifest regenerated; docs examples                 | Pass: Stage 8                                                                                                                                                                                                                                               |
-| No breaking change without a changelog entry                        | **Fixed**: there were no changesets. Added `.changeset/field-parity.md` (minor), `overlay-motion.md` (minor), and `tooltip-layout.md` (patch). No public API removed or renamed                                                                             |
-| Section 5 updated                                                   | Pass: Checkbox (invalid at load), Switch (name and description, and the tooltip hook), Tooltip (layout and closing fade), Radio Group (Firefox's console note)                                                                                              |
+| Item                                                                | Result                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Spec links the APG pattern; deviations listed with reasons          | Pass: each control's pattern is linked; two deviations (Checkbox's `aria-invalid` before interaction; `readonly` where native HTML ignores it). The second row said "if Stage 2 adopts it"; corrected to the five controls decision G adopted                |
+| Visual spec approved; styles match it                               | Pass: `field-parity.visual.md` approved (Stage 2b); Stage 6 screenshots matched it in light, dark, right to left at 320px, and forced colors                                                                                                                 |
+| Semantics follow the placement rule; no unnecessary ARIA            | Pass: no `role` or `aria-*` written on a host (checked in the diff); Switch through internals; Radio Group's description by element reflection (Stage 7). A tooltip on an undefined Staple trigger used to write `aria-describedby` on its host; fixed below |
+| Every APG key implemented and tested                                | Pass: read-only keys per control (Stage 5); Toolbar's kept keys (Stage 7)                                                                                                                                                                                    |
+| Focus visible, never lost, restored where required                  | Pass: read-only controls stay Tab stops (tested); nothing new moves focus                                                                                                                                                                                    |
+| axe passes for every state in Chromium, Firefox, WebKit             | Pass: every state and theme (Stage 7 tests); the test page in light, dark, and right to left (Stage 9 pre-pass)                                                                                                                                              |
+| Screen reader results recorded for the full matrix                  | **Open**: Stage 9's tables await a tester                                                                                                                                                                                                                    |
+| Only tokens in styles; parts documented; forced colors, RTL, motion | Pass: no raw values or physical properties in the changed styles (checked in the diff); parts and tokens documented (Stage 8). Forced colors: a checked checkbox lost its edge while hovered; fixed below                                                    |
+| Works in plain HTML; form behavior                                  | Pass: the test page uses no framework; form tests per control (Stage 7). Setting `readOnly` from code didn't change validity until the next render; fixed below                                                                                              |
+| JSDoc complete; manifest regenerated; docs examples                 | Pass: Stage 8                                                                                                                                                                                                                                                |
+| No breaking change without a changelog entry                        | **Fixed**: there were no changesets. Added `.changeset/field-parity.md` (minor), `overlay-motion.md` (minor), and `tooltip-layout.md` (patch). No public API removed or renamed                                                                              |
+| Section 5 updated                                                   | Pass: Checkbox (invalid at load), Switch (name and description, and the tooltip hook), Tooltip (layout and closing fade), Radio Group (Firefox's console note)                                                                                               |
 
 **Found by an independent review of the diff, and fixed,** each with a test that failed before
 the fix:
@@ -839,9 +839,9 @@ the fix:
   a host from validation by the attribute: `el.readOnly = true; form.requestSubmit()` in one task
   still validated (and, the other way, `checkValidity()` passed an invalid control). `ReadOnlyMixin`
   now writes the attribute in the property's setter.
-- A tooltip linked to a Gesso trigger that wasn't defined yet (the tooltip's module loaded first)
+- A tooltip linked to a Staple trigger that wasn't defined yet (the tooltip's module loaded first)
   found none of the trigger's hooks, described the host for good, and wrote `aria-describedby` on
-  it. A switch defined later then lost its hint and error. Tooltip now waits for a `gs-` trigger's
+  it. A switch defined later then lost its hint and error. Tooltip now waits for a `sta-` trigger's
   definition before linking.
 - Forced colors: the checked hover rule outranked the rule that keeps a checked or indeterminate
   checkbox's edge, so the edge turned Canvas on Canvas while hovered, editable or read-only. The

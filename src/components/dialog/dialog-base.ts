@@ -4,17 +4,17 @@ import { property, state } from 'lit/decorators.js';
 import { enterModalLayer, leaveModalLayer } from '../../internal/modal-layer.js';
 import { isTabbable } from '../../internal/focusable.js';
 import { LocalizeController } from '../../internal/localize.js';
-import { OpenContractMixin, type GsOpenEventDetail } from '../../internal/open-contract.js';
+import { OpenContractMixin, type StaOpenEventDetail } from '../../internal/open-contract.js';
 import { styles } from './dialog.styles.js';
 
-/** Detail of a dialog's `gs-before-close` and `gs-close`. */
-export interface GsDialogCloseEventDetail extends GsOpenEventDetail {
+/** Detail of a dialog's `sta-before-close` and `sta-close`. */
+export interface StaDialogCloseEventDetail extends StaOpenEventDetail {
   /** The value of the button that closed it (from a `method="dialog"` form), or `''`. */
   returnValue: string;
 }
 
-/** Detail of a dialog's `gs-before-close` and `gs-close`. */
-export interface GsDialogCloseEventDetail extends GsOpenEventDetail {
+/** Detail of a dialog's `sta-before-close` and `sta-close`. */
+export interface StaDialogCloseEventDetail extends StaOpenEventDetail {
   /** The value of the button that closed it (from a `method="dialog"` form), or `''`. */
   returnValue: string;
 }
@@ -28,12 +28,12 @@ const warned = new Set<string>();
  */
 function dispatchClose(
   host: HTMLElement,
-  type: 'gs-before-close' | 'gs-close',
+  type: 'sta-before-close' | 'sta-close',
   returnValue: string,
   cancelable: boolean,
 ): boolean {
   return host.dispatchEvent(
-    new CustomEvent<GsDialogCloseEventDetail>(type, {
+    new CustomEvent<StaDialogCloseEventDetail>(type, {
       detail: { open: false, returnValue },
       bubbles: true,
       composed: true,
@@ -43,13 +43,13 @@ function dispatchClose(
 }
 
 /**
- * @internal The behavior `<gs-dialog>` and `<gs-alert-dialog>` share
+ * @internal The behavior `<sta-dialog>` and `<sta-alert-dialog>` share
  * (alert-dialog.spec.md decision A): a native `<dialog>` opened with `showModal()`, naming,
  * initial focus, user closes and their events, `method="dialog"` forms, removal, and the
  * scrolling body. Not registered and not exported from the package; each element documents its
  * own API. Subclasses adjust it through the protected hooks below.
  */
-export class GsDialogBase extends OpenContractMixin(LitElement) {
+export class StaDialogBase extends OpenContractMixin(LitElement) {
   static override styles: CSSResultGroup = styles;
 
   /** Which closes the native dialog allows: `closerequest` (Escape), or `any` (also the backdrop). */
@@ -223,7 +223,7 @@ export class GsDialogBase extends OpenContractMixin(LitElement) {
       if (this.focusIsInside(el)) return;
     }
     // Nothing took focus. A candidate may be a component that hasn't rendered its inner control
-    // yet (a gs-button inserted in the same task as the dialog was opened; found in Alert
+    // yet (a sta-button inserted in the same task as the dialog was opened; found in Alert
     // Dialog's Stage 6). Wait for those to render and try once more, unless focus has moved on
     // from the platform's choice (the dialog itself) in the meantime.
     if (retry) return;
@@ -255,8 +255,8 @@ export class GsDialogBase extends OpenContractMixin(LitElement) {
   }
 
   /**
-   * Closes the dialog as if the user asked: `gs-before-close` (cancelable), then
-   * `gs-close`. For an author's own Cancel button. Mirrors native `requestClose()`.
+   * Closes the dialog as if the user asked: `sta-before-close` (cancelable), then
+   * `sta-close`. For an author's own Cancel button. Mirrors native `requestClose()`.
    * Does nothing while closed.
    *
    * @param returnValue - Becomes `returnValue` and the events' `detail.returnValue`. Default `''`.
@@ -272,13 +272,13 @@ export class GsDialogBase extends OpenContractMixin(LitElement) {
    */
   private userClose(returnValue: string, cancelable: boolean): void {
     if (!this.open) return;
-    if (!dispatchClose(this, 'gs-before-close', returnValue, cancelable)) return;
+    if (!dispatchClose(this, 'sta-before-close', returnValue, cancelable)) return;
     this.returnValue = returnValue;
     this.open = false;
     // Render now: the native close() restores focus to the invoker in the same turn, so
-    // gs-close listeners see the dialog closed and focus back.
+    // sta-close listeners see the dialog closed and focus back.
     this.performUpdate();
-    dispatchClose(this, 'gs-close', returnValue, false);
+    dispatchClose(this, 'sta-close', returnValue, false);
   }
 
   /** Escape, or a backdrop click with `light-dismiss`, asks to close: the native `cancel`. */
@@ -300,10 +300,10 @@ export class GsDialogBase extends OpenContractMixin(LitElement) {
     // show() before it fired): it belongs to the earlier close, and the dialog stays open.
     if (!this.open || this.dialog?.open) return;
     // Closed by the browser without going through userClose (a non-cancelable close request
-    // that a gs-before-close listener tried to cancel).
+    // that a sta-before-close listener tried to cancel).
     this.returnValue = this.dialog?.returnValue ?? '';
     this.open = false;
-    dispatchClose(this, 'gs-close', this.returnValue, false);
+    dispatchClose(this, 'sta-close', this.returnValue, false);
   };
 
   /**

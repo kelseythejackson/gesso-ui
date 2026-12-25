@@ -1,6 +1,6 @@
 # Pagination
 
-`<gs-pagination>` lets people move between the pages of a long set of results: Previous, the
+`<sta-pagination>` lets people move between the pages of a long set of results: Previous, the
 first and last pages, the pages near the current one with "…" for the gaps, and Next. It builds a
 `<nav>` landmark named "Pagination" around a list of native links or buttons, marks the current
 page with `aria-current="page"`, and names each page "Page 3" while showing "3". There is no
@@ -12,30 +12,30 @@ Specification and design decisions: [`pagination.spec.md`](./pagination.spec.md)
 
 ```html
 <!-- example: hero -->
-<div class="gs-stack gs-gap--4 gs-width--full">
-  <ul class="gs-grid gs-grid--cols-4 gs-gap--2 gs-reset-list" role="list">
-    <li class="gs-stack gs-gap--1 gs-border gs-rounded--md" style="padding: 0.75rem">
+<div class="sta-stack sta-gap--4 sta-width--full">
+  <ul class="sta-grid sta-grid--cols-4 sta-gap--2 sta-reset-list" role="list">
+    <li class="sta-stack sta-gap--1 sta-border sta-rounded--md" style="padding: 0.75rem">
       <span>Coastal shell</span>
-      <span class="gs-fg--subtle gs-text--sm">$89</span>
+      <span class="sta-fg--subtle sta-text--sm">$89</span>
     </li>
-    <li class="gs-stack gs-gap--1 gs-border gs-rounded--md" style="padding: 0.75rem">
+    <li class="sta-stack sta-gap--1 sta-border sta-rounded--md" style="padding: 0.75rem">
       <span>Harbour parka</span>
-      <span class="gs-fg--subtle gs-text--sm">$140</span>
+      <span class="sta-fg--subtle sta-text--sm">$140</span>
     </li>
-    <li class="gs-stack gs-gap--1 gs-border gs-rounded--md" style="padding: 0.75rem">
+    <li class="sta-stack sta-gap--1 sta-border sta-rounded--md" style="padding: 0.75rem">
       <span>Deck smock</span>
-      <span class="gs-fg--subtle gs-text--sm">$65</span>
+      <span class="sta-fg--subtle sta-text--sm">$65</span>
     </li>
-    <li class="gs-stack gs-gap--1 gs-border gs-rounded--md" style="padding: 0.75rem">
+    <li class="sta-stack sta-gap--1 sta-border sta-rounded--md" style="padding: 0.75rem">
       <span>Light shell</span>
-      <span class="gs-fg--subtle gs-text--sm">$75</span>
+      <span class="sta-fg--subtle sta-text--sm">$75</span>
     </li>
   </ul>
-  <gs-pagination label="Products" page="4" total-pages="20"></gs-pagination>
-  <section class="gs-stack gs-gap--2">
+  <sta-pagination label="Products" page="4" total-pages="20"></sta-pagination>
+  <section class="sta-stack sta-gap--2">
     <strong>Reviews</strong>
     <p>★★★★☆ “Kept me dry in a force 6.” · Sam Rivera</p>
-    <gs-pagination label="Reviews" compact page="2" total-pages="6"></gs-pagination>
+    <sta-pagination label="Reviews" compact page="2" total-pages="6"></sta-pagination>
   </section>
 </div>
 ```
@@ -45,17 +45,17 @@ Specification and design decisions: [`pagination.spec.md`](./pagination.spec.md)
 With a bundler:
 
 ```js
-import 'gesso-ui/pagination'; // registers <gs-pagination>
+import 'staple-ui/pagination'; // registers <sta-pagination>
 ```
 
 **Links**, for pages the server renders: give `href` a URL with `{page}` where the number goes.
 Each page is a real link, and the next page load sets `page`.
 
 ```html
-<gs-pagination label="Search results" page="3" total-pages="20" href="/search?q=owls&page={page}">
+<sta-pagination label="Search results" page="3" total-pages="20" href="/search?q=owls&page={page}">
   <a href="/search?q=owls&page=2">Previous</a>
   <a href="/search?q=owls&page=4">Next</a>
-</gs-pagination>
+</sta-pagination>
 ```
 
 The two links inside are a fallback: they show until the script loads, and are all there is
@@ -63,13 +63,13 @@ without JavaScript. Once the element is defined they're hidden. Leave them out i
 them.
 
 **Buttons**, for results that change in place: leave out `href`. Choosing a page sets `page` and
-fires `gs-select`; load the page's results there.
+fires `sta-select`; load the page's results there.
 
 ```html
-<gs-pagination label="Orders" total-pages="12"></gs-pagination>
+<sta-pagination label="Orders" total-pages="12"></sta-pagination>
 <script type="module">
-  const pages = document.querySelector('gs-pagination');
-  pages.addEventListener('gs-select', (event) => loadOrders(event.detail.page));
+  const pages = document.querySelector('sta-pagination');
+  pages.addEventListener('sta-select', (event) => loadOrders(event.detail.page));
 </script>
 ```
 
@@ -98,32 +98,32 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: buttons -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Orders</strong>
-  <ul class="gs-reset-list gs-stack gs-gap--2">
-    <li class="gs-split gs-align--center">
+  <ul class="sta-reset-list sta-stack sta-gap--2">
+    <li class="sta-split sta-align--center">
       <span>Order 1042</span>
-      <span class="gs-fg--subtle gs-text--sm">Sam Rivera</span>
+      <span class="sta-fg--subtle sta-text--sm">Sam Rivera</span>
       <span>$120.00</span>
     </li>
-    <li class="gs-split gs-align--center">
+    <li class="sta-split sta-align--center">
       <span>Order 1041</span>
-      <span class="gs-fg--subtle gs-text--sm">Ada Moreno</span>
+      <span class="sta-fg--subtle sta-text--sm">Ada Moreno</span>
       <span>$48.00</span>
     </li>
-    <li class="gs-split gs-align--center">
+    <li class="sta-split sta-align--center">
       <span>Order 1040</span>
-      <span class="gs-fg--subtle gs-text--sm">Grace Hopper</span>
+      <span class="sta-fg--subtle sta-text--sm">Grace Hopper</span>
       <span>$310.00</span>
     </li>
   </ul>
-  <p id="orders-shown" class="gs-fg--subtle gs-text--sm">Showing orders 1 to 10 of 120</p>
-  <gs-pagination id="orders-pages" label="Orders" total-pages="12"></gs-pagination>
+  <p id="orders-shown" class="sta-fg--subtle sta-text--sm">Showing orders 1 to 10 of 120</p>
+  <sta-pagination id="orders-pages" label="Orders" total-pages="12"></sta-pagination>
 </section>
 <script>
-  document.querySelector('#orders-pages').addEventListener('gs-select', (event) => {
+  document.querySelector('#orders-pages').addEventListener('sta-select', (event) => {
     const first = (event.detail.page - 1) * 10 + 1;
     document.querySelector('#orders-shown').textContent =
       `Showing orders ${first} to ${first + 9} of 120`;
@@ -143,15 +143,20 @@ the number of items stays the same as the current page moves, so the controls do
 
 ```html
 <!-- example: range -->
-<div class="gs-stack gs-width--full">
-  <gs-pagination label="Default" page="10" total-pages="40"></gs-pagination>
-  <gs-pagination
+<div class="sta-stack sta-width--full">
+  <sta-pagination label="Default" page="10" total-pages="40"></sta-pagination>
+  <sta-pagination
     label="More pages around the current one"
     page="10"
     total-pages="40"
     sibling-count="2"
-  ></gs-pagination>
-  <gs-pagination label="Fewest items" page="10" total-pages="40" sibling-count="0"></gs-pagination>
+  ></sta-pagination>
+  <sta-pagination
+    label="Fewest items"
+    page="10"
+    total-pages="40"
+    sibling-count="0"
+  ></sta-pagination>
 </div>
 ```
 
@@ -162,10 +167,10 @@ numbers don't move. With fewer than two pages, nothing is shown at all.
 
 ```html
 <!-- example: ends -->
-<div class="gs-stack gs-width--full">
-  <gs-pagination label="First page" page="1" total-pages="20"></gs-pagination>
-  <gs-pagination label="Last page" page="20" total-pages="20"></gs-pagination>
-  <gs-pagination label="Few pages" page="2" total-pages="3"></gs-pagination>
+<div class="sta-stack sta-width--full">
+  <sta-pagination label="First page" page="1" total-pages="20"></sta-pagination>
+  <sta-pagination label="Last page" page="20" total-pages="20"></sta-pagination>
+  <sta-pagination label="Few pages" page="2" total-pages="3"></sta-pagination>
 </div>
 ```
 
@@ -177,26 +182,26 @@ phone.
 
 ```html
 <!-- example: compact -->
-<div class="gs-cluster gs-gap--4 gs-align--start gs-width--full">
+<div class="sta-cluster sta-gap--4 sta-align--start sta-width--full">
   <section
-    class="gs-stack gs-gap--3 gs-border gs-rounded--md"
+    class="sta-stack sta-gap--3 sta-border sta-rounded--md"
     style="inline-size: 20rem; max-inline-size: 100%; padding: 1rem"
   >
     <strong>Messages</strong>
-    <ul class="gs-reset-list gs-stack gs-gap--2">
-      <li class="gs-stack gs-gap--1">
+    <ul class="sta-reset-list sta-stack sta-gap--2">
+      <li class="sta-stack sta-gap--1">
         <span>Grace Hopper</span>
-        <span class="gs-fg--subtle gs-text--sm">Lamp posts on pontoon C</span>
+        <span class="sta-fg--subtle sta-text--sm">Lamp posts on pontoon C</span>
       </li>
-      <li class="gs-stack gs-gap--1">
+      <li class="sta-stack sta-gap--1">
         <span>Sam Rivera</span>
-        <span class="gs-fg--subtle gs-text--sm">Invoice for berth B12</span>
+        <span class="sta-fg--subtle sta-text--sm">Invoice for berth B12</span>
       </li>
     </ul>
-    <gs-pagination label="Messages" compact page="3" total-pages="20"></gs-pagination>
+    <sta-pagination label="Messages" compact page="3" total-pages="20"></sta-pagination>
   </section>
   <div style="inline-size: 20rem; max-inline-size: 100%">
-    <gs-pagination label="In a narrow box" page="3" total-pages="20"></gs-pagination>
+    <sta-pagination label="In a narrow box" page="3" total-pages="20"></sta-pagination>
   </div>
 </div>
 ```
@@ -208,8 +213,8 @@ second line only when it has to.
 
 ```html
 <!-- example: large -->
-<div class="gs-width--full">
-  <gs-pagination label="Archive" page="1500" total-pages="3000"></gs-pagination>
+<div class="sta-width--full">
+  <sta-pagination label="Archive" page="1500" total-pages="3000"></sta-pagination>
 </div>
 ```
 
@@ -217,27 +222,27 @@ second line only when it has to.
 
 ```html
 <!-- example: links -->
-<section class="gs-stack gs-gap--3 gs-width--full">
-  <div class="gs-stack gs-gap--1">
+<section class="sta-stack sta-gap--3 sta-width--full">
+  <div class="sta-stack sta-gap--1">
     <strong>winter berth</strong>
-    <span class="gs-fg--subtle gs-text--sm">Page 10 of 20 · 196 results</span>
+    <span class="sta-fg--subtle sta-text--sm">Page 10 of 20 · 196 results</span>
   </div>
-  <ul class="gs-reset-list gs-stack gs-gap--3">
-    <li class="gs-stack gs-gap--1">
+  <ul class="sta-reset-list sta-stack sta-gap--3">
+    <li class="sta-stack sta-gap--1">
       <a href="#">Winter berthing rates</a>
-      <span class="gs-fg--subtle gs-text--sm">harbourline.example/rates</span>
+      <span class="sta-fg--subtle sta-text--sm">harbourline.example/rates</span>
     </li>
-    <li class="gs-stack gs-gap--1">
+    <li class="sta-stack sta-gap--1">
       <a href="#">Lifting out for the winter</a>
-      <span class="gs-fg--subtle gs-text--sm">harbourline.example/lift-out</span>
+      <span class="sta-fg--subtle sta-text--sm">harbourline.example/lift-out</span>
     </li>
   </ul>
-  <gs-pagination
+  <sta-pagination
     label="Search results"
     page="10"
     total-pages="20"
     href="#search-page-{page}"
-  ></gs-pagination>
+  ></sta-pagination>
 </section>
 ```
 
@@ -247,25 +252,25 @@ page still links to itself.
 
 ### With a router
 
-In a single-page app, cancel `gs-before-select` and let the router go to `event.detail.href`.
+In a single-page app, cancel `sta-before-select` and let the router go to `event.detail.href`.
 Then set `page` yourself. Setting it in code fires nothing and announces nothing: show the new
 results and say so as your router does for any page change.
 
 ```html
 <!-- example: router -->
-<div class="gs-width--full">
-  <gs-pagination
+<div class="sta-width--full">
+  <sta-pagination
     id="article-pages"
     label="Articles"
     page="2"
     total-pages="8"
     href="#articles-{page}"
-  ></gs-pagination>
+  ></sta-pagination>
 </div>
 <script>
   {
     const pages = document.querySelector('#article-pages');
-    pages.addEventListener('gs-before-select', (event) => {
+    pages.addEventListener('sta-before-select', (event) => {
       event.preventDefault(); // the browser doesn't follow the link
       history.pushState(null, '', event.detail.href);
       pages.page = event.detail.page;
@@ -282,19 +287,19 @@ people can still open a page in a new tab.
 `label` names the landmark: give each pagination on a page its own ("Search results", "Comments").
 `previous-label` and `next-label` replace the names of Previous and Next. The `pageFormatter` and
 `summaryFormatter` properties word each page's name and the "Page 3 of 20" text. To translate
-every Gesso component at once, register a translation instead ([Localization](/localization/)).
+every Staple component at once, register a translation instead ([Localization](/localization/)).
 
 ```html
 <!-- example: words -->
-<div class="gs-width--full">
-  <gs-pagination
+<div class="sta-width--full">
+  <sta-pagination
     id="comment-pages"
     label="Comments"
     page="2"
     total-pages="6"
     previous-label="Previous: older comments"
     next-label="Next: newer comments"
-  ></gs-pagination>
+  ></sta-pagination>
 </div>
 <script>
   {
@@ -316,29 +321,32 @@ When choosing a page should take people to the new results, move focus there you
 
 ```html
 <!-- example: quiet -->
-<section class="gs-stack gs-gap--3 gs-width--full">
+<section class="sta-stack sta-gap--3 sta-width--full">
   <h3 id="photos-heading" tabindex="-1">Photos, page 1</h3>
-  <div class="gs-grid gs-grid--cols-4 gs-gap--2" aria-hidden="true">
-    <div class="gs-rounded--md" style="block-size: 4rem; background: var(--gs-color-info-bg)"></div>
+  <div class="sta-grid sta-grid--cols-4 sta-gap--2" aria-hidden="true">
     <div
-      class="gs-rounded--md"
-      style="block-size: 4rem; background: var(--gs-color-success-bg)"
+      class="sta-rounded--md"
+      style="block-size: 4rem; background: var(--sta-color-info-bg)"
     ></div>
     <div
-      class="gs-rounded--md"
-      style="block-size: 4rem; background: var(--gs-color-warning-bg)"
+      class="sta-rounded--md"
+      style="block-size: 4rem; background: var(--sta-color-success-bg)"
     ></div>
     <div
-      class="gs-rounded--md"
-      style="block-size: 4rem; background: var(--gs-color-border-subtle)"
+      class="sta-rounded--md"
+      style="block-size: 4rem; background: var(--sta-color-warning-bg)"
+    ></div>
+    <div
+      class="sta-rounded--md"
+      style="block-size: 4rem; background: var(--sta-color-border-subtle)"
     ></div>
   </div>
-  <gs-pagination id="photo-pages" label="Photos" total-pages="9" quiet></gs-pagination>
+  <sta-pagination id="photo-pages" label="Photos" total-pages="9" quiet></sta-pagination>
 </section>
 <script>
   {
     const heading = document.querySelector('#photos-heading');
-    document.querySelector('#photo-pages').addEventListener('gs-select', (event) => {
+    document.querySelector('#photo-pages').addEventListener('sta-select', (event) => {
       heading.textContent = `Photos, page ${event.detail.page}`;
       heading.focus();
     });
@@ -348,26 +356,26 @@ When choosing a page should take people to the new results, move focus there you
 
 ### Theming
 
-Set the `--gs-pagination-*` tokens on the element, or use `::part()` for anything they don't
+Set the `--sta-pagination-*` tokens on the element, or use `::part()` for anything they don't
 cover.
 
 ```html
 <!-- example: theming -->
 <style>
   .round-pages {
-    --gs-pagination-gap: var(--gs-space-2);
-    --gs-pagination-item-radius: var(--gs-radius-full);
-    --gs-pagination-current-bg: var(--gs-color-text);
-    --gs-pagination-current-border-color: var(--gs-color-text);
-    --gs-pagination-current-color: var(--gs-color-surface);
+    --sta-pagination-gap: var(--sta-space-2);
+    --sta-pagination-item-radius: var(--sta-radius-full);
+    --sta-pagination-current-bg: var(--sta-color-text);
+    --sta-pagination-current-border-color: var(--sta-color-text);
+    --sta-pagination-current-color: var(--sta-color-surface);
   }
   .round-pages::part(previous),
   .round-pages::part(next) {
     text-decoration-line: underline;
   }
 </style>
-<div class="gs-width--full">
-  <gs-pagination class="round-pages" label="Themed" page="5" total-pages="12"></gs-pagination>
+<div class="sta-width--full">
+  <sta-pagination class="round-pages" label="Themed" page="5" total-pages="12"></sta-pagination>
 </div>
 ```
 
@@ -409,7 +417,7 @@ complete reference. Summary:
 | `summaryFormatter` | none             | `(page: string, total: string) => string` | locale: `pageOf`       | The compact text and the status.                                            |
 | `quiet`            | `quiet`          | `boolean`                                 | `false`                | Button mode: no status after a page change.                                 |
 
-Events: `gs-before-select` (cancelable) and then `gs-select`, both with
+Events: `sta-before-select` (cancelable) and then `sta-select`, both with
 `detail: { page, previousPage, href }`, bubbling and composed, after a user's choice of another
 page; never for the current page, a modified click, a canceled `click`, or `page` set in code.
 No methods and no slots (light-DOM children are a no-script fallback). Parts: `base`, `list`,
@@ -444,7 +452,7 @@ states: `:state(link)`, `:state(first)`, `:state(last)`.
 - **The links are rendered inside the element**, so they aren't in `document.links`, and they
   need JavaScript; give server-rendered pages a fallback Previous and Next as children. Link
   features you'd add to your own `<a>` (`target`, `download`, a router's link element) aren't
-  available; use `gs-before-select` for a router.
+  available; use `sta-before-select` for a router.
 - **A link click whose propagation a page listener stopped** fires no events, because the browser
   is already following the link and it can't be canceled.
 - **No "jump to page" field and no page-size picker:** put an [Input](/components/input/) or a

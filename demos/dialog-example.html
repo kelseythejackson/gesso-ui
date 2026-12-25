@@ -11,8 +11,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -21,7 +21,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1rem;
@@ -54,15 +54,15 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <gs-button id="confirm-open">Delete file</gs-button>
+        <sta-button id="confirm-open">Delete file</sta-button>
         <p id="confirm-result" role="status"></p>
 
-        <gs-dialog id="confirm-dialog">
+        <sta-dialog id="confirm-dialog">
           <h2 slot="heading">Delete file?</h2>
           <p>“Report.pdf” will be deleted. You can't undo this.</p>
-          <gs-button slot="footer" data-value="cancel">Cancel</gs-button>
-          <gs-button slot="footer" data-value="delete">Delete</gs-button>
-        </gs-dialog>
+          <sta-button slot="footer" data-value="cancel">Cancel</sta-button>
+          <sta-button slot="footer" data-value="delete">Delete</sta-button>
+        </sta-dialog>
 
         <script>
           const confirmDialog = document.querySelector('#confirm-dialog');
@@ -74,7 +74,7 @@
               confirmDialog.requestClose(button.dataset.value),
             );
           }
-          confirmDialog.addEventListener('gs-close', (event) => {
+          confirmDialog.addEventListener('sta-close', (event) => {
             const value = event.detail.returnValue || 'dismissed';
             document.querySelector('#confirm-result').textContent = `Closed: ${value}`;
           });
@@ -82,14 +82,14 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: autofocus</h2>
-        <gs-button id="discard-open">Discard draft</gs-button>
+        <sta-button id="discard-open">Discard draft</sta-button>
 
-        <gs-dialog id="discard-dialog">
+        <sta-dialog id="discard-dialog">
           <h2 slot="heading">Discard draft?</h2>
           <p>Your changes since the last save will be lost.</p>
-          <gs-button slot="footer" autofocus id="discard-keep">Keep editing</gs-button>
-          <gs-button slot="footer" id="discard-yes">Discard</gs-button>
-        </gs-dialog>
+          <sta-button slot="footer" autofocus id="discard-keep">Keep editing</sta-button>
+          <sta-button slot="footer" id="discard-yes">Discard</sta-button>
+        </sta-dialog>
 
         <script>
           const discardDialog = document.querySelector('#discard-dialog');
@@ -106,17 +106,17 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: form</h2>
-        <gs-button id="rename-open">Rename</gs-button>
+        <sta-button id="rename-open">Rename</sta-button>
         <p id="rename-result" role="status"></p>
 
-        <gs-dialog id="rename-dialog">
+        <sta-dialog id="rename-dialog">
           <h2 slot="heading">Rename project</h2>
           <form method="dialog" id="rename-form">
-            <gs-input name="name" required autocomplete="off" label="New name"></gs-input>
+            <sta-input name="name" required autocomplete="off" label="New name"></sta-input>
           </form>
           <button slot="footer" form="rename-form" value="save">Save</button>
           <button slot="footer" form="rename-form" value="cancel" formnovalidate>Cancel</button>
-        </gs-dialog>
+        </sta-dialog>
 
         <script>
           const renameDialog = document.querySelector('#rename-dialog');
@@ -125,7 +125,7 @@
             renameForm.reset();
             renameDialog.show();
           });
-          renameDialog.addEventListener('gs-close', (event) => {
+          renameDialog.addEventListener('sta-close', (event) => {
             if (event.detail.returnValue !== 'save') return;
             const name = new FormData(renameForm).get('name');
             document.querySelector('#rename-result').textContent = `Renamed to ${name}`;
@@ -134,9 +134,9 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: long</h2>
-        <gs-button id="terms-open">Read the terms</gs-button>
+        <sta-button id="terms-open">Read the terms</sta-button>
 
-        <gs-dialog id="terms-dialog" style="--gs-dialog-max-block-size: 24rem">
+        <sta-dialog id="terms-dialog" style="--sta-dialog-max-block-size: 24rem">
           <h2 slot="heading" autofocus tabindex="-1">Terms of service</h2>
           <p>1. You may use the service for personal and business projects.</p>
           <p>2. You keep the rights to everything you upload.</p>
@@ -148,8 +148,8 @@
           <p>8. We may suspend accounts that send spam or malware.</p>
           <p>9. The service is provided as it is, without warranties.</p>
           <p>10. These terms are governed by the law of the country where you live.</p>
-          <gs-button slot="footer" id="terms-ok">I agree</gs-button>
-        </gs-dialog>
+          <sta-button slot="footer" id="terms-ok">I agree</sta-button>
+        </sta-dialog>
 
         <script>
           const termsDialog = document.querySelector('#terms-dialog');
@@ -161,9 +161,9 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: light-dismiss</h2>
-        <gs-button id="shortcuts-open">Keyboard shortcuts</gs-button>
+        <sta-button id="shortcuts-open">Keyboard shortcuts</sta-button>
 
-        <gs-dialog id="shortcuts-dialog" light-dismiss>
+        <sta-dialog id="shortcuts-dialog" light-dismiss>
           <h2 slot="heading">Keyboard shortcuts</h2>
           <dl>
             <dt>Ctrl+S</dt>
@@ -171,7 +171,7 @@
             <dt>Ctrl+Z</dt>
             <dd>Undo</dd>
           </dl>
-        </gs-dialog>
+        </sta-dialog>
 
         <script>
           document
@@ -181,13 +181,13 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: label</h2>
-        <gs-button id="signout-open">Sign out</gs-button>
+        <sta-button id="signout-open">Sign out</sta-button>
 
-        <gs-dialog id="signout-dialog" label="Sign out" no-close-button>
+        <sta-dialog id="signout-dialog" label="Sign out" no-close-button>
           <p>Sign out of all devices?</p>
-          <gs-button slot="footer" id="signout-cancel">Cancel</gs-button>
-          <gs-button slot="footer" id="signout-yes">Sign out</gs-button>
-        </gs-dialog>
+          <sta-button slot="footer" id="signout-cancel">Cancel</sta-button>
+          <sta-button slot="footer" id="signout-yes">Sign out</sta-button>
+        </sta-dialog>
 
         <script>
           const signoutDialog = document.querySelector('#signout-dialog');
@@ -205,12 +205,12 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <gs-button id="rtl-open">حذف الملف</gs-button>
-          <gs-dialog id="rtl-dialog" close-label="إغلاق">
+          <sta-button id="rtl-open">حذف الملف</sta-button>
+          <sta-dialog id="rtl-dialog" close-label="إغلاق">
             <h2 slot="heading">حذف الملف؟</h2>
             <p>لا يمكن التراجع عن هذا الإجراء.</p>
-            <gs-button slot="footer" id="rtl-cancel">إلغاء</gs-button>
-          </gs-dialog>
+            <sta-button slot="footer" id="rtl-cancel">إلغاء</sta-button>
+          </sta-dialog>
         </div>
 
         <script>
@@ -225,16 +225,16 @@
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .wide-dialog {
-            --gs-dialog-inline-size: 40rem;
-            --gs-dialog-radius: 4px;
-            --gs-dialog-padding: 2rem;
+            --sta-dialog-inline-size: 40rem;
+            --sta-dialog-radius: 4px;
+            --sta-dialog-padding: 2rem;
           }
         </style>
-        <gs-button id="wide-open">Open</gs-button>
-        <gs-dialog id="wide-dialog" class="wide-dialog">
+        <sta-button id="wide-open">Open</sta-button>
+        <sta-dialog id="wide-dialog" class="wide-dialog">
           <h2 slot="heading">Wider, squarer, roomier</h2>
           <p>This dialog sets three component tokens.</p>
-        </gs-dialog>
+        </sta-dialog>
         <script>
           document
             .querySelector('#wide-open')
@@ -245,16 +245,16 @@
         <h2 class="stage9-label">Example: theming-parts</h2>
         <style>
           .ruled-dialog::part(footer) {
-            border-block-start: 1px solid var(--gs-color-border-subtle);
+            border-block-start: 1px solid var(--sta-color-border-subtle);
             padding-block-start: 1rem;
           }
         </style>
-        <gs-button id="ruled-open">Open</gs-button>
-        <gs-dialog id="ruled-dialog" class="ruled-dialog">
+        <sta-button id="ruled-open">Open</sta-button>
+        <sta-dialog id="ruled-dialog" class="ruled-dialog">
           <h2 slot="heading">A ruled footer</h2>
           <p>The footer has a line above it.</p>
-          <gs-button slot="footer" id="ruled-ok">OK</gs-button>
-        </gs-dialog>
+          <sta-button slot="footer" id="ruled-ok">OK</sta-button>
+        </sta-dialog>
         <script>
           const ruledDialog = document.querySelector('#ruled-dialog');
           document.querySelector('#ruled-open').addEventListener('click', () => ruledDialog.show());

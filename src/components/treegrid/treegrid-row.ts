@@ -4,7 +4,7 @@ import { property } from 'lit/decorators.js';
 import { customElement } from '../../internal/define.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { OpenContractMixin } from '../../internal/open-contract.js';
-import { GsTreegridCell, treegridCellState } from './treegrid-cell.js';
+import { StaTreegridCell, treegridCellState } from './treegrid-cell.js';
 import { rowStyles } from './treegrid.styles.js';
 
 /** What a treegrid tells its row (see `treegridRowState`). */
@@ -21,32 +21,32 @@ export interface TreegridRowState {
 
 /**
  * @internal
- * Package-internal hook (not public API) for `<gs-treegrid>`, as Tree's `treeItemState`: the
+ * Package-internal hook (not public API) for `<sta-treegrid>`, as Tree's `treeItemState`: the
  * treegrid gives each body row its declared level, position, and set size and whether it is
  * selectable (decisions B, G).
  */
-export const treegridRowState = Symbol('gesso.treegridRowState');
+export const treegridRowState = Symbol('staple.treegridRowState');
 
 /**
  * @internal
  * Package-internal notification from a row to its treegrid: its `selected` was set, so a single-
  * selection treegrid can deselect the others. Dispatched on the row, bubbling, not composed.
  */
-export const TREEGRID_ROW_SELECT_EVENT = 'gs-internal-treegrid-row-select';
+export const TREEGRID_ROW_SELECT_EVENT = 'sta-internal-treegrid-row-select';
 
 /**
  * @internal
- * Package-internal hook for `<gs-treegrid>`: makes the row itself the treegrid's Tab stop
+ * Package-internal hook for `<sta-treegrid>`: makes the row itself the treegrid's Tab stop
  * (`tabindex="0"` on the shadow row) or not (`-1`), for its roving tabindex (decision C).
  */
-export const treegridRowStop = Symbol('gesso.treegridRowStop');
+export const treegridRowStop = Symbol('staple.treegridRowStop');
 
 /**
  * @internal
- * Package-internal hook for `<gs-treegrid>`: opens or closes the row's branch as a user
+ * Package-internal hook for `<sta-treegrid>`: opens or closes the row's branch as a user
  * action, through the open contract's cancelable events (decision E). Returns whether it changed.
  */
-export const treegridRowRequestOpen = Symbol('gesso.treegridRowRequestOpen');
+export const treegridRowRequestOpen = Symbol('staple.treegridRowRequestOpen');
 
 /** Tells the treegrid that `row` was selected. A module function, as the other internal events. */
 function notifySelected(row: HTMLElement): void {
@@ -54,8 +54,8 @@ function notifySelected(row: HTMLElement): void {
 }
 
 /**
- * One row of a `<gs-treegrid>` (treegrid.spec.md decisions A, B). Its `gs-treegrid-cell`s
- * are its cells, and its child `gs-treegrid-row`s are its children, shown while it is open.
+ * One row of a `<sta-treegrid>` (treegrid.spec.md decisions A, B). Its `sta-treegrid-cell`s
+ * are its cells, and its child `sta-treegrid-row`s are its children, shown while it is open.
  * Both are assigned to their slots by script (manual slot assignment), so the author writes no
  * `slot` attributes.
  *
@@ -64,7 +64,7 @@ function notifySelected(row: HTMLElement): void {
  *
  * @summary Treegrid row. Spec: src/components/treegrid/treegrid.spec.md
  *
- * @slot - Its `gs-treegrid-cell`s, then its child `gs-treegrid-row`s; the cells go to the row, the child rows to the group.
+ * @slot - Its `sta-treegrid-cell`s, then its child `sta-treegrid-row`s; the cells go to the row, the child rows to the group.
  *
  * @attr {boolean} open - Its branch is open. Reflects. Ignored on leaves.
  * @attr {boolean} selected - Selected, when the treegrid has `selection`. Reflects. Setting it fires nothing.
@@ -73,20 +73,20 @@ function notifySelected(row: HTMLElement): void {
  * @attr {boolean} busy - Its children are loading.
  * @attr {boolean} header - The column header row. Only on the treegrid's first row.
  * @prop {number} level - Its depth: 1 for root rows. Read-only.
- * @prop {GsTreegridRow[]} rows - Its child rows. Read-only.
- * @prop {GsTreegridCell[]} cells - Its cells. Read-only.
+ * @prop {StaTreegridRow[]} rows - Its child rows. Read-only.
+ * @prop {StaTreegridCell[]} cells - Its cells. Read-only.
  *
- * @fires {CustomEvent<GsOpenEventDetail>} gs-before-open - The user is about to open its branch. Cancelable. `detail: { open: true }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-before-close - The user is about to close its branch. Cancelable. `detail: { open: false }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-open - The user opened its branch. `detail: { open: true }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-close - The user closed its branch. `detail: { open: false }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-before-open - The user is about to open its branch. Cancelable. `detail: { open: true }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-before-close - The user is about to close its branch. Cancelable. `detail: { open: false }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-open - The user opened its branch. `detail: { open: true }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-close - The user closed its branch. `detail: { open: false }`.
  *
  * @csspart base - The row's wrapper (`display: contents`).
  * @csspart row - The row itself: its cells, focus, and selection styling.
  * @csspart group - The container of its child rows (`display: contents`).
  */
-@customElement('gs-treegrid-row')
-export class GsTreegridRow extends OpenContractMixin(LitElement) {
+@customElement('sta-treegrid-row')
+export class StaTreegridRow extends OpenContractMixin(LitElement) {
   static override styles = rowStyles;
 
   /** Cells and child rows are assigned to their slots by script (decision B). */
@@ -167,25 +167,27 @@ export class GsTreegridRow extends OpenContractMixin(LitElement) {
    * (decision J). A `header` attribute anywhere else is ignored.
    */
   get isHeader(): boolean {
-    if (!this.header || this.parentElement instanceof GsTreegridRow) return false;
-    const first = [...(this.parentElement?.children ?? [])].find((c) => c instanceof GsTreegridRow);
+    if (!this.header || this.parentElement instanceof StaTreegridRow) return false;
+    const first = [...(this.parentElement?.children ?? [])].find(
+      (c) => c instanceof StaTreegridRow,
+    );
     return first === this;
   }
 
   /** Its child rows. */
-  get rows(): GsTreegridRow[] {
-    return [...this.children].filter((c): c is GsTreegridRow => c instanceof GsTreegridRow);
+  get rows(): StaTreegridRow[] {
+    return [...this.children].filter((c): c is StaTreegridRow => c instanceof StaTreegridRow);
   }
 
   /** Its cells. */
-  get cells(): GsTreegridCell[] {
-    return [...this.children].filter((c): c is GsTreegridCell => c instanceof GsTreegridCell);
+  get cells(): StaTreegridCell[] {
+    return [...this.children].filter((c): c is StaTreegridCell => c instanceof StaTreegridCell);
   }
 
   /** Its depth: 1 for root rows. */
   get level(): number {
     let level = 1;
-    for (let p = this.parentElement; p instanceof GsTreegridRow; p = p.parentElement) level++;
+    for (let p = this.parentElement; p instanceof StaTreegridRow; p = p.parentElement) level++;
     return level;
   }
 
@@ -287,6 +289,6 @@ export class GsTreegridRow extends OpenContractMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-treegrid-row': GsTreegridRow;
+    'sta-treegrid-row': StaTreegridRow;
   }
 }

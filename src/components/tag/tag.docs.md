@@ -1,10 +1,10 @@
 # Tag
 
-`<gs-tag>` is a short label for a value: an applied filter, a keyword on a record, a recipient
-chosen in a form. A tag can have a "Remove" button. Put tags in a `<gs-tag-group>`, which makes
+`<sta-tag>` is a short label for a value: an applied filter, a keyword on a record, a recipient
+chosen in a form. A tag can have a "Remove" button. Put tags in a `<sta-tag-group>`, which makes
 them a named list, moves focus to a sensible place when one is removed, and says what was removed.
 
-The tag doesn't remove itself. Its remove button fires `gs-remove`, and your page removes the
+The tag doesn't remove itself. Its remove button fires `sta-remove`, and your page removes the
 tag, so it works with any framework that owns its own markup.
 
 Specification and design decisions: [`tag.spec.md`](./tag.spec.md). Visual specification:
@@ -13,25 +13,25 @@ Specification and design decisions: [`tag.spec.md`](./tag.spec.md). Visual speci
 ```html
 <!-- example: hero -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-stack gs-gap--1">
+  <div class="sta-stack sta-gap--1">
     <strong>Berth request #2041</strong>
-    <span class="gs-fg--subtle gs-text--sm">Sea Otter · 10 m · 12–14 December</span>
+    <span class="sta-fg--subtle sta-text--sm">Sea Otter · 10 m · 12–14 December</span>
   </div>
-  <gs-tag-group id="hero-tags" label="Labels">
-    <gs-tag removable value="review" variant="info">Needs review</gs-tag>
-    <gs-tag removable value="long" variant="warning">Over 12 m</gs-tag>
-    <gs-tag removable value="power">Power hookup</gs-tag>
-    <gs-tag removable value="paid" variant="success">Paid</gs-tag>
-    <gs-tag removable value="rejected" variant="danger">Rejected before</gs-tag>
-  </gs-tag-group>
+  <sta-tag-group id="hero-tags" label="Labels">
+    <sta-tag removable value="review" variant="info">Needs review</sta-tag>
+    <sta-tag removable value="long" variant="warning">Over 12 m</sta-tag>
+    <sta-tag removable value="power">Power hookup</sta-tag>
+    <sta-tag removable value="paid" variant="success">Paid</sta-tag>
+    <sta-tag removable value="rejected" variant="danger">Rejected before</sta-tag>
+  </sta-tag-group>
 </section>
 <script>
   document
     .querySelector('#hero-tags')
-    .addEventListener('gs-remove', (event) => event.target.remove());
+    .addEventListener('sta-remove', (event) => event.target.remove());
 </script>
 ```
 
@@ -40,37 +40,37 @@ Specification and design decisions: [`tag.spec.md`](./tag.spec.md). Visual speci
 With a bundler:
 
 ```js
-import 'gesso-ui/tag'; // registers <gs-tag> and <gs-tag-group>
+import 'staple-ui/tag'; // registers <sta-tag> and <sta-tag-group>
 ```
 
 ```html
 <h2 id="filters-heading">Filters</h2>
-<gs-tag-group aria-labelledby="filters-heading">
-  <gs-tag removable value="color-red">Color: red</gs-tag>
-  <gs-tag removable value="size-m">Size: M</gs-tag>
-</gs-tag-group>
+<sta-tag-group aria-labelledby="filters-heading">
+  <sta-tag removable value="color-red">Color: red</sta-tag>
+  <sta-tag removable value="size-m">Size: M</sta-tag>
+</sta-tag-group>
 <script>
   document
-    .querySelector('gs-tag-group')
-    .addEventListener('gs-remove', (event) => event.target.remove());
+    .querySelector('sta-tag-group')
+    .addEventListener('sta-remove', (event) => event.target.remove());
 </script>
 ```
 
 Name every group: point `aria-labelledby` at a visible heading, or give it a `label` when there is
 none. Screen reader users hear "Filters, list, 2 items".
 
-In a framework, remove the item from your data in the `gs-remove` handler, and let the
+In a framework, remove the item from your data in the `sta-remove` handler, and let the
 framework take the tag out. The group sees it leave and moves focus either way:
 
 ```jsx
 // React 19
-<gs-tag
+<sta-tag
   removable
   value={f.id}
-  ongs-remove={() => setFilters((all) => all.filter((x) => x.id !== f.id))}
+  onsta-remove={() => setFilters((all) => all.filter((x) => x.id !== f.id))}
 >
   {f.label}
-</gs-tag>
+</sta-tag>
 ```
 
 ### Tag or something else?
@@ -98,23 +98,23 @@ removable tag goes, focus moves to the group itself.
 
 ```html
 <!-- example: default -->
-<div class="gs-stack gs-gap--3 gs-width--full">
-  <gs-input type="search" label="Search berths" hide-label value="berth"></gs-input>
-  <div class="gs-stack gs-gap--2">
+<div class="sta-stack sta-gap--3 sta-width--full">
+  <sta-input type="search" label="Search berths" hide-label value="berth"></sta-input>
+  <div class="sta-stack sta-gap--2">
     <h3 id="applied">Applied filters</h3>
-    <gs-tag-group id="applied-filter-tags" aria-labelledby="applied">
-      <gs-tag removable value="pontoon-c">Pontoon: C</gs-tag>
-      <gs-tag removable value="length">Length: 10–12 m</gs-tag>
-      <gs-tag removable value="power">Shore power</gs-tag>
-      <gs-tag removable value="under-120">Under $120</gs-tag>
-    </gs-tag-group>
+    <sta-tag-group id="applied-filter-tags" aria-labelledby="applied">
+      <sta-tag removable value="pontoon-c">Pontoon: C</sta-tag>
+      <sta-tag removable value="length">Length: 10–12 m</sta-tag>
+      <sta-tag removable value="power">Shore power</sta-tag>
+      <sta-tag removable value="under-120">Under $120</sta-tag>
+    </sta-tag-group>
   </div>
-  <p class="gs-fg--subtle gs-text--sm">9 berths match</p>
+  <p class="sta-fg--subtle sta-text--sm">9 berths match</p>
 </div>
 <script>
   document
     .querySelector('#applied-filter-tags')
-    .addEventListener('gs-remove', (event) => event.target.remove());
+    .addEventListener('sta-remove', (event) => event.target.remove());
 </script>
 ```
 
@@ -128,16 +128,16 @@ group can mix fixed and removable tags; Tab skips the fixed ones.
 ```html
 <!-- example: fixed -->
 <article
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Arriving at night</strong>
   <p>Leading lights, the channel, and who to call after the office closes.</p>
-  <gs-tag-group label="Topics">
-    <gs-tag>Night arrival</gs-tag>
-    <gs-tag>Navigation</gs-tag>
-    <gs-tag>Safety</gs-tag>
-  </gs-tag-group>
+  <sta-tag-group label="Topics">
+    <sta-tag>Night arrival</sta-tag>
+    <sta-tag>Navigation</sta-tag>
+    <sta-tag>Safety</sta-tag>
+  </sta-tag-group>
 </article>
 ```
 
@@ -150,44 +150,44 @@ readers, so the text must say what the tone means (WCAG 1.4.1).
 ```html
 <!-- example: tones -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <ul class="gs-reset-list gs-stack gs-gap--2">
-    <li class="gs-split gs-align--center">
-      <div class="gs-stack gs-gap--1">
+  <ul class="sta-reset-list sta-stack sta-gap--2">
+    <li class="sta-split sta-align--center">
+      <div class="sta-stack sta-gap--1">
         <span>Order 1042</span>
-        <span class="gs-fg--subtle gs-text--sm">Sam Rivera</span>
+        <span class="sta-fg--subtle sta-text--sm">Sam Rivera</span>
       </div>
-      <gs-tag variant="success">Paid</gs-tag>
+      <sta-tag variant="success">Paid</sta-tag>
     </li>
-    <li class="gs-split gs-align--center">
-      <div class="gs-stack gs-gap--1">
+    <li class="sta-split sta-align--center">
+      <div class="sta-stack sta-gap--1">
         <span>Order 1043</span>
-        <span class="gs-fg--subtle gs-text--sm">Ada Moreno</span>
+        <span class="sta-fg--subtle sta-text--sm">Ada Moreno</span>
       </div>
-      <gs-tag variant="info">In review</gs-tag>
+      <sta-tag variant="info">In review</sta-tag>
     </li>
-    <li class="gs-split gs-align--center">
-      <div class="gs-stack gs-gap--1">
+    <li class="sta-split sta-align--center">
+      <div class="sta-stack sta-gap--1">
         <span>Order 1044</span>
-        <span class="gs-fg--subtle gs-text--sm">Kai Tanaka</span>
+        <span class="sta-fg--subtle sta-text--sm">Kai Tanaka</span>
       </div>
-      <gs-tag variant="warning">Ships late</gs-tag>
+      <sta-tag variant="warning">Ships late</sta-tag>
     </li>
-    <li class="gs-split gs-align--center">
-      <div class="gs-stack gs-gap--1">
+    <li class="sta-split sta-align--center">
+      <div class="sta-stack sta-gap--1">
         <span>Order 1045</span>
-        <span class="gs-fg--subtle gs-text--sm">Grace Hopper</span>
+        <span class="sta-fg--subtle sta-text--sm">Grace Hopper</span>
       </div>
-      <gs-tag variant="danger">Payment failed</gs-tag>
+      <sta-tag variant="danger">Payment failed</sta-tag>
     </li>
-    <li class="gs-split gs-align--center">
-      <div class="gs-stack gs-gap--1">
+    <li class="sta-split sta-align--center">
+      <div class="sta-stack sta-gap--1">
         <span>Order 1046</span>
-        <span class="gs-fg--subtle gs-text--sm">Tom Ellis</span>
+        <span class="sta-fg--subtle sta-text--sm">Tom Ellis</span>
       </div>
-      <gs-tag>Draft</gs-tag>
+      <sta-tag>Draft</sta-tag>
     </li>
   </ul>
 </section>
@@ -201,18 +201,18 @@ readers with `aria-hidden="true"`; it isn't part of the remove button's name eit
 ```html
 <!-- example: icon -->
 <form
-  class="gs-stack gs-gap--3 gs-align--stretch gs-nowrap gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-align--stretch sta-nowrap sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
   onsubmit="event.preventDefault()"
 >
-  <div class="gs-cluster gs-gap--2 gs-align--center">
+  <div class="sta-cluster sta-gap--2 sta-align--center">
     <span id="to-label">To</span>
-    <gs-tag-group aria-labelledby="to-label" id="recipients">
-      <gs-tag removable value="grace">
-        <gs-icon slot="start" name="person"></gs-icon>
+    <sta-tag-group aria-labelledby="to-label" id="recipients">
+      <sta-tag removable value="grace">
+        <sta-icon slot="start" name="person"></sta-icon>
         Grace Hopper
-      </gs-tag>
-      <gs-tag removable value="office" variant="info">
+      </sta-tag>
+      <sta-tag removable value="office" variant="info">
         <svg
           slot="start"
           aria-hidden="true"
@@ -226,17 +226,17 @@ readers with `aria-hidden="true"`; it isn't part of the remove button's name eit
           <path d="M1 14a4.5 4.5 0 0 1 9 0zM9.5 14a4 4 0 0 1 5.5-3.7V14z" />
         </svg>
         Harbour office
-      </gs-tag>
-    </gs-tag-group>
+      </sta-tag>
+    </sta-tag-group>
   </div>
-  <span class="gs-fg--subtle gs-text--sm">Subject: Late arrival, Sea Otter</span>
+  <span class="sta-fg--subtle sta-text--sm">Subject: Late arrival, Sea Otter</span>
   <p>We expect to reach the harbour around 23:00…</p>
-  <div><gs-button type="submit" variant="primary">Send</gs-button></div>
+  <div><sta-button type="submit" variant="primary">Send</sta-button></div>
 </form>
 <script>
   document
     .querySelector('#recipients')
-    .addEventListener('gs-remove', (event) => event.target.remove());
+    .addEventListener('sta-remove', (event) => event.target.remove());
 </script>
 ```
 
@@ -247,11 +247,11 @@ disabled button does. If a tag's button may be disabled while it has focus, move
 
 ```html
 <!-- example: disabled -->
-<gs-tag-group label="Team">
-  <gs-tag removable>Design</gs-tag>
-  <gs-tag removable disabled>Owner (can't be removed)</gs-tag>
-  <gs-tag removable>Engineering</gs-tag>
-</gs-tag-group>
+<sta-tag-group label="Team">
+  <sta-tag removable>Design</sta-tag>
+  <sta-tag removable disabled>Owner (can't be removed)</sta-tag>
+  <sta-tag removable>Engineering</sta-tag>
+</sta-tag-group>
 ```
 
 Say why it can't be removed in the text, as this example does, or leave `removable` off.
@@ -264,13 +264,13 @@ they've moved elsewhere, focus stays where they put it. The removal is announced
 
 ```html
 <!-- example: confirm -->
-<gs-tag-group label="Saved searches" id="saved">
-  <gs-tag removable value="1">Red shoes</gs-tag>
-  <gs-tag removable value="2">Garden chairs</gs-tag>
-  <gs-tag removable value="3">Desk lamps</gs-tag>
-</gs-tag-group>
+<sta-tag-group label="Saved searches" id="saved">
+  <sta-tag removable value="1">Red shoes</sta-tag>
+  <sta-tag removable value="2">Garden chairs</sta-tag>
+  <sta-tag removable value="3">Desk lamps</sta-tag>
+</sta-tag-group>
 <script>
-  document.querySelector('#saved').addEventListener('gs-remove', (event) => {
+  document.querySelector('#saved').addEventListener('sta-remove', (event) => {
     const tag = event.target;
     if (!confirm(`Delete the saved search “${tag.textContent.trim()}”?`)) return;
     // A pretend server call, half a second long.
@@ -288,15 +288,15 @@ translation instead ([Localization](/localization/)).
 
 ```html
 <!-- example: words -->
-<gs-tag-group label="Keywords" id="kw">
-  <gs-tag removable remove-label="Remove keyword Beta" value="beta">Beta</gs-tag>
-  <gs-tag removable remove-label="Remove keyword Release" value="release">Release</gs-tag>
-</gs-tag-group>
+<sta-tag-group label="Keywords" id="kw">
+  <sta-tag removable remove-label="Remove keyword Beta" value="beta">Beta</sta-tag>
+  <sta-tag removable remove-label="Remove keyword Release" value="release">Release</sta-tag>
+</sta-tag-group>
 <script>
   {
     const kw = document.querySelector('#kw');
     kw.statusFormatter = (label) => `Keyword ${label} removed`;
-    kw.addEventListener('gs-remove', (event) => event.target.remove());
+    kw.addEventListener('sta-remove', (event) => event.target.remove());
   }
 </script>
 ```
@@ -309,16 +309,16 @@ Keep tags short anyway: a few words.
 ```html
 <!-- example: narrow -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md"
   style="inline-size: 16rem; max-inline-size: 100%; padding: 1rem"
 >
   <strong>Filters</strong>
-  <gs-tag-group label="Categories">
-    <gs-tag removable>Mooring lines, fenders and deck fittings</gs-tag>
-    <gs-tag removable>Lighting</gs-tag>
-    <gs-tag>Sale</gs-tag>
-  </gs-tag-group>
-  <gs-button variant="primary">Show 24 products</gs-button>
+  <sta-tag-group label="Categories">
+    <sta-tag removable>Mooring lines, fenders and deck fittings</sta-tag>
+    <sta-tag removable>Lighting</sta-tag>
+    <sta-tag>Sale</sta-tag>
+  </sta-tag-group>
+  <sta-button variant="primary">Show 24 products</sta-button>
 </section>
 ```
 
@@ -326,26 +326,26 @@ Keep tags short anyway: a few words.
 
 Every color, size, and gap is a token. Tokens set on a tag win over its tone, so a theme can
 recolor one tag or all of them. The remove button never gets smaller than 24×24, whatever
-`--gs-tag-remove-size` says.
+`--sta-tag-remove-size` says.
 
 ```html
 <!-- example: theming-tokens -->
 <style>
   .roomy-tags {
-    --gs-tag-group-gap: var(--gs-space-3);
-    --gs-tag-padding-inline: var(--gs-space-3);
-    --gs-tag-radius: var(--gs-radius-box);
+    --sta-tag-group-gap: var(--sta-space-3);
+    --sta-tag-padding-inline: var(--sta-space-3);
+    --sta-tag-radius: var(--sta-radius-box);
   }
   .brand-tag {
-    --gs-tag-bg: var(--gs-color-action-bg);
-    --gs-tag-fg: var(--gs-color-action-fg);
-    --gs-tag-border-color: var(--gs-color-action-bg);
+    --sta-tag-bg: var(--sta-color-action-bg);
+    --sta-tag-fg: var(--sta-color-action-fg);
+    --sta-tag-border-color: var(--sta-color-action-bg);
   }
 </style>
-<gs-tag-group class="roomy-tags" label="Themed">
-  <gs-tag removable>Roomy</gs-tag>
-  <gs-tag removable class="brand-tag">Brand colors</gs-tag>
-</gs-tag-group>
+<sta-tag-group class="roomy-tags" label="Themed">
+  <sta-tag removable>Roomy</sta-tag>
+  <sta-tag removable class="brand-tag">Brand colors</sta-tag>
+</sta-tag-group>
 ```
 
 Check contrast when you change colors: text 4.5:1 against the tag's background, and the focus
@@ -356,10 +356,10 @@ ring 3:1.
 Each enabled remove button is one Tab stop; there are no arrow keys (the group is a list, not a
 widget). Fixed and disabled tags aren't Tab stops.
 
-| Key                        | Action                                                                 |
-| -------------------------- | ---------------------------------------------------------------------- |
-| Tab / Shift + Tab          | To the next or previous remove button                                  |
-| Enter or Space on a button | Fires `gs-remove`; once your page removes the tag, focus moves (above) |
+| Key                        | Action                                                                  |
+| -------------------------- | ----------------------------------------------------------------------- |
+| Tab / Shift + Tab          | To the next or previous remove button                                   |
+| Enter or Space on a button | Fires `sta-remove`; once your page removes the tag, focus moves (above) |
 
 Safari doesn't move to buttons with Tab unless "Press Tab to highlight each item on a webpage" is
 on (or Option + Tab is used); the remove buttons behave as native buttons do there.
@@ -369,27 +369,27 @@ on (or Option + Tab is used); the remove buttons behave as native buttons do the
 The Custom Elements Manifest (`custom-elements.json`, from `npm run docs:manifest`) is the
 complete reference. Summary:
 
-| Property      | Attribute      | Type                                           | Default | Description                                                   |
-| ------------- | -------------- | ---------------------------------------------- | ------- | ------------------------------------------------------------- |
-| `removable`   | `removable`    | `boolean`                                      | `false` | Shows the remove button. Reflects.                            |
-| `disabled`    | `disabled`     | `boolean`                                      | `false` | Turns off the remove button and dims the tag. Reflects.       |
-| `variant`     | `variant`      | `'info' \| 'success' \| 'warning' \| 'danger'` | none    | Tone, appearance only; none is neutral. Reflects.             |
-| `value`       | `value`        | `string`                                       | `''`    | Your identifier, sent in `gs-remove`. Not shown or announced. |
-| `removeLabel` | `remove-label` | `string`                                       | none    | The remove button's whole name, instead of "Remove <text>".   |
+| Property      | Attribute      | Type                                           | Default | Description                                                    |
+| ------------- | -------------- | ---------------------------------------------- | ------- | -------------------------------------------------------------- |
+| `removable`   | `removable`    | `boolean`                                      | `false` | Shows the remove button. Reflects.                             |
+| `disabled`    | `disabled`     | `boolean`                                      | `false` | Turns off the remove button and dims the tag. Reflects.        |
+| `variant`     | `variant`      | `'info' \| 'success' \| 'warning' \| 'danger'` | none    | Tone, appearance only; none is neutral. Reflects.              |
+| `value`       | `value`        | `string`                                       | `''`    | Your identifier, sent in `sta-remove`. Not shown or announced. |
+| `removeLabel` | `remove-label` | `string`                                       | none    | The remove button's whole name, instead of "Remove <text>".    |
 
-Method: `focus()` focuses the remove button (nothing on a fixed tag). Event: `gs-remove`
+Method: `focus()` focuses the remove button (nothing on a fixed tag). Event: `sta-remove`
 (`detail.value`; bubbles; not cancelable), after `click`, unless a `click` listener called
 `preventDefault()`. Slots: default (the text), `start` (an icon). Parts: `base`, `start`, `label`,
 `remove`, `remove-icon`. Custom state: `:state(in-group)`.
 
-## API: gs-tag-group
+## API: sta-tag-group
 
 | Property          | Attribute | Type                                     | Default | Description                                                     |
 | ----------------- | --------- | ---------------------------------------- | ------- | --------------------------------------------------------------- |
 | `label`           | `label`   | `string`                                 | `''`    | The list's name, not shown. Prefer `aria-labelledby` a heading. |
 | `statusFormatter` | none      | `(label: string) => string \| undefined` | none    | Words the "removed" announcement for this group.                |
 
-Slot: default (`<gs-tag>` elements). Part: `base`.
+Slot: default (`<sta-tag>` elements). Part: `base`.
 
 ## Accessibility notes
 
@@ -397,9 +397,9 @@ Slot: default (`<gs-tag>` elements). Part: `base`.
   A tag outside a group has no role of its own.
 - **Remove buttons** are native buttons named "Remove" and the tag's text ("Remove Color: red"),
   so several buttons are told apart. The × is hidden from screen readers.
-- **Focus is kept:** after a removal your page makes in response to `gs-remove`, focus moves to
+- **Focus is kept:** after a removal your page makes in response to `sta-remove`, focus moves to
   the next tag's remove button, else the previous one's, else the group. A tag removed by code
-  with no `gs-remove` moves nothing.
+  with no `sta-remove` moves nothing.
 - **The removal is announced** politely ("Color: red removed"), just after focus moves.
 - **Targets** are 24×24 or larger, with 8px between tags.
 - **Tones** aren't announced and disappear in forced colors: put the meaning in the text.
@@ -420,7 +420,7 @@ Slot: default (`<gs-tag>` elements). Part: `base`.
 ## Do and don't
 
 - **Do** name every group, with a visible heading where you can.
-- **Do** remove the tag (or its data) in your `gs-remove` handler; nothing happens otherwise.
+- **Do** remove the tag (or its data) in your `sta-remove` handler; nothing happens otherwise.
 - **Do** keep tag text short and unique within a group, so "Remove …" names are told apart.
 - **Do** say what a tone means in the text.
 - **Don't** put links, buttons, or other controls inside a tag.

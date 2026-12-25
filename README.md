@@ -1,4 +1,4 @@
-# Gesso
+# Staple
 
 Accessible web components built with [Lit](https://lit.dev). They're standard custom elements,
 so they work in plain HTML and in any framework. Each one follows a
@@ -10,10 +10,10 @@ See the [documentation](#documentation) for the full list of components.
 ## Install
 
 ```sh
-npm install gesso-ui
+npm install staple-ui
 ```
 
-Gesso's only runtime dependency is Lit, which npm installs with it.
+Staple's only runtime dependency is Lit, which npm installs with it.
 
 ## Use in plain HTML
 
@@ -26,17 +26,17 @@ and one script, and serve your project folder with any static server (`npx http-
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Gesso in plain HTML</title>
-    <link rel="stylesheet" href="/node_modules/gesso-ui/dist/cdn/tokens.css" />
+    <title>Staple in plain HTML</title>
+    <link rel="stylesheet" href="/node_modules/staple-ui/dist/cdn/tokens.css" />
     <!-- Every element, in one file: -->
-    <script type="module" src="/node_modules/gesso-ui/dist/cdn/gesso.js"></script>
+    <script type="module" src="/node_modules/staple-ui/dist/cdn/staple.js"></script>
   </head>
   <body>
     <main>
-      <h1>Gesso in plain HTML</h1>
+      <h1>Staple in plain HTML</h1>
       <form>
-        <gs-input name="name" label="Name"></gs-input>
-        <gs-button type="submit">Save</gs-button>
+        <sta-input name="name" label="Name"></sta-input>
+        <sta-button type="submit">Save</sta-button>
       </form>
     </main>
   </body>
@@ -47,7 +47,7 @@ Or load only what the page uses: `dist/cdn/autoloader.js` imports each element's
 first time its tag appears in the document, including elements added later:
 
 ```html
-<script type="module" src="/node_modules/gesso-ui/dist/cdn/autoloader.js"></script>
+<script type="module" src="/node_modules/staple-ui/dist/cdn/autoloader.js"></script>
 ```
 
 It exports `ready` (a promise for the elements on the page when it loaded) and `discover(root)`
@@ -60,14 +60,14 @@ Components still work without the tokens, but have no default styling.
 The same files come from any npm CDN, with nothing to install. Pin a version:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gesso-ui@0.1.0/dist/cdn/tokens.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/staple-ui@0.5.0/dist/cdn/tokens.css" />
 <script
   type="module"
-  src="https://cdn.jsdelivr.net/npm/gesso-ui@0.1.0/dist/cdn/autoloader.js"
+  src="https://cdn.jsdelivr.net/npm/staple-ui@0.5.0/dist/cdn/autoloader.js"
 ></script>
 ```
 
-`https://cdn.jsdelivr.net/npm/gesso-ui@0.1.0` on its own serves `dist/cdn/gesso.js` (the
+`https://cdn.jsdelivr.net/npm/staple-ui@0.5.0` on its own serves `dist/cdn/staple.js` (the
 `jsdelivr` and `unpkg` fields in `package.json`).
 
 ## Use with a bundler
@@ -76,16 +76,16 @@ With Vite, Rollup, webpack, esbuild, or any bundler that understands package `ex
 
 ```ts
 // Register every component:
-import 'gesso-ui';
+import 'staple-ui';
 
 // Or register only what you use:
-import 'gesso-ui/button';
+import 'staple-ui/button';
 
 // Types are included:
-import type { GsButton } from 'gesso-ui';
+import type { StaButton } from 'staple-ui';
 ```
 
-Include the tokens once in your CSS, for example `@import 'gesso-ui/tokens.css';`, or set your
+Include the tokens once in your CSS, for example `@import 'staple-ui/tokens.css';`, or set your
 own values for the same custom properties.
 
 Importing a component module registers its element, so these modules are listed in
@@ -94,16 +94,16 @@ Importing a component module registers its element, so these modules are listed 
 ## Package contents
 
 - `dist/`: ES modules and TypeScript declarations.
-- `dist/cdn/`: the no-build files: `gesso.js` (everything, with Lit), `autoloader.js`, one module
+- `dist/cdn/`: the no-build files: `staple.js` (everything, with Lit), `autoloader.js`, one module
   per element in `components/` with shared `chunks/`, and copies of the tokens and utility CSS.
-- `src/tokens/tokens.css`: design tokens (`gesso-ui/tokens.css`).
+- `src/tokens/tokens.css`: design tokens (`staple-ui/tokens.css`).
 - `custom-elements.json`: the [Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest),
   referenced by the `customElements` field for editors and documentation tools.
 
 ## Documentation
 
 The documentation site has usage, live examples, and the full API for every component:
-**https://kelseythejackson.github.io/gesso-ui/**
+**https://kelseythejackson.github.io/staple-ui/**
 
 In the repository, the same site runs locally with `npm run docs:dev`, and the guides are in
 [`docs/`](docs/): [Theming](docs/guides/theming.md) and

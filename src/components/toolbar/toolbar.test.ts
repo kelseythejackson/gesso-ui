@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys } from '@web/test-runner-commands';
-import { GsToolbar } from './toolbar.js';
+import { StaToolbar } from './toolbar.js';
 import '../button/button.js';
 import '../checkbox/checkbox.js';
 import '../switch/switch.js';
@@ -12,13 +12,13 @@ import '../input/input.js';
 import '../spinbutton/spinbutton.js';
 import '../slider/slider.js';
 import '../copy-button/copy-button.js';
-import type { GsRadioGroup } from '../radio-group/radio-group.js';
-import type { GsMenuButton } from '../menu-button/menu-button.js';
-import type { GsSelect } from '../select/select.js';
-import type { GsInput } from '../input/input.js';
-import type { GsSpinbutton } from '../spinbutton/spinbutton.js';
-import type { GsSlider } from '../slider/slider.js';
-import type { GsSwitch } from '../switch/switch.js';
+import type { StaRadioGroup } from '../radio-group/radio-group.js';
+import type { StaMenuButton } from '../menu-button/menu-button.js';
+import type { StaSelect } from '../select/select.js';
+import type { StaInput } from '../input/input.js';
+import type { StaSpinbutton } from '../spinbutton/spinbutton.js';
+import type { StaSlider } from '../slider/slider.js';
+import type { StaSwitch } from '../switch/switch.js';
 
 // Sizes come from tokens: without them some controls have no size (CLAUDE.md 5, testing row).
 before(async () => {
@@ -37,24 +37,24 @@ const internalsOf = (el: Element) => (el as unknown as WithInternals).internals;
 const ids = (els: readonly Element[] | null | undefined) => (els ?? []).map((e) => e.id).join();
 
 /** Renders markup in a wrapper and returns its first toolbar, rendered. */
-async function toolbar(markup: string): Promise<GsToolbar> {
+async function toolbar(markup: string): Promise<StaToolbar> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('gs-toolbar')!;
+  const el = wrapper.querySelector('sta-toolbar')!;
   await el.updateComplete;
   return el;
 }
 
-const THREE = `<gs-toolbar label="Format">
-  <gs-button toggle>Bold</gs-button>
-  <gs-button toggle>Italic</gs-button>
-  <gs-button toggle>Underline</gs-button>
-</gs-toolbar>`;
+const THREE = `<sta-toolbar label="Format">
+  <sta-button toggle>Bold</sta-button>
+  <sta-button toggle>Italic</sta-button>
+  <sta-button toggle>Underline</sta-button>
+</sta-toolbar>`;
 
-describe('gs-toolbar', () => {
+describe('sta-toolbar', () => {
   it('registers, renders its base, and starts horizontal with the toolbar role', async () => {
     const el = await toolbar(THREE);
-    await expect(customElements.get('gs-toolbar') === GsToolbar).to.equal(true);
+    await expect(customElements.get('sta-toolbar') === StaToolbar).to.equal(true);
     await expect(el.shadowRoot?.querySelector('[part="base"] slot') !== null).to.equal(true);
     // The default isn't written onto the host (CLAUDE.md section 5, "reflected properties").
     await expect(`${el.orientation} ${el.hasAttribute('orientation')}`).to.equal(
@@ -63,7 +63,7 @@ describe('gs-toolbar', () => {
   });
 });
 
-describe('gs-toolbar semantics', () => {
+describe('sta-toolbar semantics', () => {
   it('the toolbar role on the host, through ElementInternals', async () => {
     const el = await toolbar(THREE);
     await expect(internalsOf(el).role).to.equal('toolbar');
@@ -78,8 +78,8 @@ describe('gs-toolbar semantics', () => {
   it('labelledby names it by element reflection and wins over label', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<h2 id="tools">Drawing tools</h2>
-      <gs-toolbar labelledby="tools" label="Ignored"><button>Pen</button></gs-toolbar>`;
-    const el = wrapper.querySelector('gs-toolbar')!;
+      <sta-toolbar labelledby="tools" label="Ignored"><button>Pen</button></sta-toolbar>`;
+    const el = wrapper.querySelector('sta-toolbar')!;
     await el.updateComplete;
     const i = internalsOf(el);
     await expect(`${i.ariaLabel} [${ids(i.ariaLabelledByElements)}]`).to.equal('null [tools]');
@@ -92,14 +92,14 @@ describe('gs-toolbar semantics', () => {
   it('labelledby resolves in the toolbar’s own tree (a shadow root)', async () => {
     const host = await fixture<HTMLDivElement>(html`<div></div>`);
     const root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = `<span id="t">Inside</span><gs-toolbar labelledby="t"></gs-toolbar>`;
-    const el = root.querySelector('gs-toolbar')!;
+    root.innerHTML = `<span id="t">Inside</span><sta-toolbar labelledby="t"></sta-toolbar>`;
+    const el = root.querySelector('sta-toolbar')!;
     await el.updateComplete;
     await expect(ids(internalsOf(el).ariaLabelledByElements)).to.equal('t');
   });
 
   it('no name without label or labelledby', async () => {
-    const el = await toolbar(`<gs-toolbar><button>A</button></gs-toolbar>`);
+    const el = await toolbar(`<sta-toolbar><button>A</button></sta-toolbar>`);
     const i = internalsOf(el);
     await expect(`${i.ariaLabel} ${i.ariaLabelledByElements === null}`).to.equal('null true');
   });
@@ -132,29 +132,29 @@ describe('gs-toolbar semantics', () => {
       .filter((e) => e !== toggle && !toggle.contains(e))
       .flatMap((e) => e.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-')));
     await expect(`${shadowAria.join()}|${toggle.hidden}`).to.equal('|true');
-    const inner = el.querySelector('gs-button')!.shadowRoot!.querySelector('button')!;
+    const inner = el.querySelector('sta-button')!.shadowRoot!.querySelector('button')!;
     await expect(inner.getAttribute('aria-pressed')).to.equal('false');
   });
 });
 
-describe('gs-toolbar axe', () => {
+describe('sta-toolbar axe', () => {
   const variants: Array<[string, string]> = [
-    ['Gesso buttons, label', THREE],
+    ['Staple buttons, label', THREE],
     [
       'labelledby, native controls, separator',
-      `<h2 id="t">Editor</h2><gs-toolbar labelledby="t">
+      `<h2 id="t">Editor</h2><sta-toolbar labelledby="t">
         <button type="button" aria-pressed="false">Bold</button>
         <div role="separator"></div>
         <a href="#help">Help</a>
-        <gs-checkbox label="Spell check"></gs-checkbox>
-      </gs-toolbar>`,
+        <sta-checkbox label="Spell check"></sta-checkbox>
+      </sta-toolbar>`,
     ],
     [
       'vertical, grouped',
-      `<gs-toolbar label="Tools" orientation="vertical">
-        <div><gs-button>Pen</gs-button><gs-button>Brush</gs-button></div>
-        <div><gs-button>Erase</gs-button></div>
-      </gs-toolbar>`,
+      `<sta-toolbar label="Tools" orientation="vertical">
+        <div><sta-button>Pen</sta-button><sta-button>Brush</sta-button></div>
+        <div><sta-button>Erase</sta-button></div>
+      </sta-toolbar>`,
     ],
   ];
   for (const [name, markup] of variants) {
@@ -206,26 +206,26 @@ async function buttonTabbable(): Promise<boolean> {
 }
 
 const BUTTONS = `<input id="before" aria-label="before" />
-<gs-toolbar id="tb" label="Format">
-  <gs-button id="b1" toggle>Bold</gs-button>
+<sta-toolbar id="tb" label="Format">
+  <sta-button id="b1" toggle>Bold</sta-button>
   <button id="b2" type="button">Italic</button>
-  <gs-button id="b3">Underline</gs-button>
-</gs-toolbar>
+  <sta-button id="b3">Underline</sta-button>
+</sta-toolbar>
 <input id="after" aria-label="after" />`;
 
-const tabindexes = (el: GsToolbar) =>
+const tabindexes = (el: StaToolbar) =>
   el.items.map((i) => `${i.id}=${i.getAttribute('tabindex')}`).join(' ');
 
-describe('gs-toolbar roving tabindex', () => {
+describe('sta-toolbar roving tabindex', () => {
   it('items: every control at any depth, not separators, not inside another control', async () => {
-    const el = await toolbar(`<gs-toolbar label="T">
-      <div><gs-button id="a">A</gs-button><a id="l" href="#x">Link</a></div>
+    const el = await toolbar(`<sta-toolbar label="T">
+      <div><sta-button id="a">A</sta-button><a id="l" href="#x">Link</a></div>
       <div role="separator" tabindex="-1"></div>
-      <gs-menu-button id="m" label="More"><gs-menu-item>One</gs-menu-item></gs-menu-button>
-      <gs-radio-group id="r" label="R"><gs-radio value="1">1</gs-radio></gs-radio-group>
-      <gs-toolbar id="inner" label="Inner"><button id="nested">N</button></gs-toolbar>
+      <sta-menu-button id="m" label="More"><sta-menu-item>One</sta-menu-item></sta-menu-button>
+      <sta-radio-group id="r" label="R"><sta-radio value="1">1</sta-radio></sta-radio-group>
+      <sta-toolbar id="inner" label="Inner"><button id="nested">N</button></sta-toolbar>
       <input id="i" aria-label="i" />
-    </gs-toolbar>`);
+    </sta-toolbar>`);
     await expect(el.items.map((i) => i.id).join()).to.equal('a,l,m,r,i');
   });
 
@@ -237,7 +237,7 @@ describe('gs-toolbar roving tabindex', () => {
   it('Tab: into the first control, then out; Shift+Tab back to the last focused one', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = BUTTONS;
-    const el = wrapper.querySelector('gs-toolbar')!;
+    const el = wrapper.querySelector('sta-toolbar')!;
     await el.updateComplete;
     if (!(await buttonTabbable())) {
       // Safari's defaults: buttons aren't Tab stops, natively or here.
@@ -310,7 +310,7 @@ describe('gs-toolbar roving tabindex', () => {
     const b2 = document.getElementById('b2') as HTMLButtonElement;
     b2.disabled = true;
     await expect(await press('b1', ['ArrowRight'])).to.equal('b3');
-    const b1 = el.querySelector('gs-button')!;
+    const b1 = el.querySelector('sta-button')!;
     b1.focus();
     await sendKeys({ press: 'ArrowRight' }); // b3 is the stop now
     (document.getElementById('b3') as HTMLElement & { disabled: boolean }).disabled = true;
@@ -356,17 +356,17 @@ describe('gs-toolbar roving tabindex', () => {
   });
 
   it('separators and plain text are not stops', async () => {
-    await toolbar(`<gs-toolbar label="T"><button id="x1">A</button>
-      <span role="separator"></span><span>Text</span><button id="x2">B</button></gs-toolbar>`);
+    await toolbar(`<sta-toolbar label="T"><button id="x1">A</button>
+      <span role="separator"></span><span>Text</span><button id="x2">B</button></sta-toolbar>`);
     await expect(await press('x1', ['ArrowRight'])).to.equal('x2');
   });
 });
 
-describe('gs-toolbar with Gesso controls', () => {
+describe('sta-toolbar with Staple controls', () => {
   it('Switch: the toolbar sets its tabindex, and toggling doesn’t reset it', async () => {
-    const el = await toolbar(`<gs-toolbar label="T"><button id="s0">A</button>
-      <gs-switch id="sw" label="Wrap"></gs-switch></gs-toolbar>`);
-    const sw = el.querySelector<GsSwitch>('gs-switch')!;
+    const el = await toolbar(`<sta-toolbar label="T"><button id="s0">A</button>
+      <sta-switch id="sw" label="Wrap"></sta-switch></sta-toolbar>`);
+    const sw = el.querySelector<StaSwitch>('sta-switch')!;
     await expect(sw.getAttribute('tabindex')).to.equal('-1');
     sw.click();
     await sw.updateComplete;
@@ -379,32 +379,32 @@ describe('gs-toolbar with Gesso controls', () => {
     sw.remove();
   });
 
-  const ALIGN_MARKUP = `<gs-toolbar label="T">
+  const ALIGN_MARKUP = `<sta-toolbar label="T">
     <button id="bold">Bold</button>
-    <gs-radio-group id="rg" label="Align" hide-label orientation="horizontal">
-      <gs-radio value="l" checked>Left</gs-radio>
-      <gs-radio value="c">Center</gs-radio>
-      <gs-radio value="r" disabled>Right</gs-radio>
-      <gs-radio value="j">Justify</gs-radio>
-    </gs-radio-group>
+    <sta-radio-group id="rg" label="Align" hide-label orientation="horizontal">
+      <sta-radio value="l" checked>Left</sta-radio>
+      <sta-radio value="c">Center</sta-radio>
+      <sta-radio value="r" disabled>Right</sta-radio>
+      <sta-radio value="j">Justify</sta-radio>
+    </sta-radio-group>
     <button id="copy">Copy</button>
-  </gs-toolbar>`;
+  </sta-toolbar>`;
 
   // The segmented look keeps the toolbar's keys (radio-group.spec.md, amendment V1, V10).
   for (const look of ['default', 'segmented'] as const) {
     const ALIGN =
       look === 'segmented'
-        ? ALIGN_MARKUP.replace('<gs-radio-group', '<gs-radio-group variant="segmented"')
+        ? ALIGN_MARKUP.replace('<sta-radio-group', '<sta-radio-group variant="segmented"')
         : ALIGN_MARKUP;
 
     it(`Radio Group (${look}): runs in this look`, async () => {
       const el = await toolbar(ALIGN);
-      await expect(el.querySelector<GsRadioGroup>('gs-radio-group')!.variant).to.equal(look);
+      await expect(el.querySelector<StaRadioGroup>('sta-radio-group')!.variant).to.equal(look);
     });
 
     it(`Radio Group (${look}): Right goes through each radio (skipping disabled), then on`, async () => {
       const el = await toolbar(ALIGN);
-      const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
+      const rg = el.querySelector<StaRadioGroup>('sta-radio-group')!;
       await expect(
         await press('bold', ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft']),
       ).to.equal('rg:l rg:c rg:j copy rg:j');
@@ -413,7 +413,7 @@ describe('gs-toolbar with Gesso controls', () => {
 
     it(`Radio Group (${look}): Down and Up move between its radios without checking, wrapping`, async () => {
       const el = await toolbar(ALIGN);
-      const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
+      const rg = el.querySelector<StaRadioGroup>('sta-radio-group')!;
       await expect(await press('rg', ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp'])).to.equal(
         'rg:c rg:j rg:l rg:j',
       );
@@ -422,7 +422,7 @@ describe('gs-toolbar with Gesso controls', () => {
 
     it(`Radio Group (${look}): Space and Enter check the focused radio, with input and change`, async () => {
       const el = await toolbar(ALIGN);
-      const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
+      const rg = el.querySelector<StaRadioGroup>('sta-radio-group')!;
       const events: string[] = [];
       rg.addEventListener('input', () => events.push(`i${rg.value}`));
       rg.addEventListener('change', () => events.push(`c${rg.value}`));
@@ -434,7 +434,7 @@ describe('gs-toolbar with Gesso controls', () => {
 
     it(`Radio Group (${look}): the roving tabindex is on its radios, never on its host`, async () => {
       const el = await toolbar(ALIGN);
-      const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
+      const rg = el.querySelector<StaRadioGroup>('sta-radio-group')!;
       const radios = () =>
         [...rg.shadowRoot!.querySelectorAll('input')].map((i) => i.getAttribute('tabindex')).join();
       await expect(`${rg.hasAttribute('tabindex')} ${radios()}`).to.equal('false -1,-1,-1,-1');
@@ -446,7 +446,7 @@ describe('gs-toolbar with Gesso controls', () => {
 
     it(`Radio Group (${look}): back outside a toolbar, its own keys return (move and check)`, async () => {
       const el = await toolbar(ALIGN);
-      const rg = el.querySelector<GsRadioGroup>('gs-radio-group')!;
+      const rg = el.querySelector<StaRadioGroup>('sta-radio-group')!;
       const wrapper = el.parentElement!;
       wrapper.append(rg);
       await new Promise((r) => setTimeout(r));
@@ -457,11 +457,11 @@ describe('gs-toolbar with Gesso controls', () => {
   }
 
   it('Menu Button: Down opens its menu; the toolbar leaves the open menu’s keys alone', async () => {
-    const el = await toolbar(`<gs-toolbar label="T"><button id="m0">A</button>
-      <gs-menu-button id="mb" label="Font"><gs-menu-item id="serif">Serif</gs-menu-item>
-      <gs-menu-item id="sans">Sans</gs-menu-item></gs-menu-button>
-      <button id="m2">B</button></gs-toolbar>`);
-    const mb = el.querySelector<GsMenuButton>('gs-menu-button')!;
+    const el = await toolbar(`<sta-toolbar label="T"><button id="m0">A</button>
+      <sta-menu-button id="mb" label="Font"><sta-menu-item id="serif">Serif</sta-menu-item>
+      <sta-menu-item id="sans">Sans</sta-menu-item></sta-menu-button>
+      <button id="m2">B</button></sta-toolbar>`);
+    const mb = el.querySelector<StaMenuButton>('sta-menu-button')!;
     await expect(await press('mb', ['ArrowDown', 'ArrowRight', 'ArrowLeft'])).to.equal(
       'serif serif serif',
     );
@@ -472,19 +472,19 @@ describe('gs-toolbar with Gesso controls', () => {
   });
 
   it('Menu Button in a vertical toolbar: Down moves on instead of opening', async () => {
-    const el = await toolbar(`<gs-toolbar label="T" orientation="vertical">
-      <gs-menu-button id="mb" label="Font"><gs-menu-item>Serif</gs-menu-item></gs-menu-button>
-      <button id="m2">B</button></gs-toolbar>`);
-    const mb = el.querySelector<GsMenuButton>('gs-menu-button')!;
+    const el = await toolbar(`<sta-toolbar label="T" orientation="vertical">
+      <sta-menu-button id="mb" label="Font"><sta-menu-item>Serif</sta-menu-item></sta-menu-button>
+      <button id="m2">B</button></sta-toolbar>`);
+    const mb = el.querySelector<StaMenuButton>('sta-menu-button')!;
     await expect(await press('mb', ['ArrowDown'])).to.equal('m2');
     await expect(mb.open).to.equal(false);
   });
 
   it('Select: closed, Right moves on and Home stays (it opens the list)', async () => {
-    const el = await toolbar(`<gs-toolbar label="T"><button id="s1">A</button>
-      <gs-select id="se" label="Zoom" hide-label><gs-option>100%</gs-option>
-      <gs-option>200%</gs-option></gs-select><button id="s3">B</button></gs-toolbar>`);
-    const se = el.querySelector<GsSelect>('gs-select')!;
+    const el = await toolbar(`<sta-toolbar label="T"><button id="s1">A</button>
+      <sta-select id="se" label="Zoom" hide-label><sta-option>100%</sta-option>
+      <sta-option>200%</sta-option></sta-select><button id="s3">B</button></sta-toolbar>`);
+    const se = el.querySelector<StaSelect>('sta-select')!;
     await expect(await press('se', ['ArrowRight'])).to.equal('s3');
     await press('se', ['Home']);
     await expect(`${focused()} ${se.open}`).to.equal('se true');
@@ -494,19 +494,19 @@ describe('gs-toolbar with Gesso controls', () => {
   });
 
   it('Select in a vertical toolbar: Down moves on without opening', async () => {
-    const el = await toolbar(`<gs-toolbar label="T" orientation="vertical">
-      <gs-select id="se" label="Zoom" hide-label><gs-option>100%</gs-option></gs-select>
-      <button id="s3">B</button></gs-toolbar>`);
-    const se = el.querySelector<GsSelect>('gs-select')!;
+    const el = await toolbar(`<sta-toolbar label="T" orientation="vertical">
+      <sta-select id="se" label="Zoom" hide-label><sta-option>100%</sta-option></sta-select>
+      <button id="s3">B</button></sta-toolbar>`);
+    const se = el.querySelector<StaSelect>('sta-select')!;
     await expect(await press('se', ['ArrowDown'])).to.equal('s3');
     await expect(se.open).to.equal(false);
   });
 
   it('Input: Left and Right edit until the caret reaches an edge; Home and End stay', async () => {
-    const el = await toolbar(`<gs-toolbar label="T"><button id="i0">A</button>
-      <gs-input id="in" label="Find" hide-label value="ab"></gs-input>
-      <button id="i2">B</button></gs-toolbar>`);
-    const input = el.querySelector<GsInput>('gs-input')!;
+    const el = await toolbar(`<sta-toolbar label="T"><button id="i0">A</button>
+      <sta-input id="in" label="Find" hide-label value="ab"></sta-input>
+      <button id="i2">B</button></sta-toolbar>`);
+    const input = el.querySelector<StaInput>('sta-input')!;
     await press('in', ['End']);
     await expect(`${focused()} ${input.selectionStart}`).to.equal('in 2');
     await expect(await press('in', ['ArrowRight'])).to.equal('i2');
@@ -522,29 +522,29 @@ describe('gs-toolbar with Gesso controls', () => {
   });
 
   it('Spinbutton: Left and Right move on; Up steps; Home stays', async () => {
-    const el = await toolbar(`<gs-toolbar label="T"><button id="p0">A</button>
-      <gs-spinbutton id="sp" label="Size" hide-label value="5" min="1" max="9"></gs-spinbutton>
-      <button id="p2">B</button></gs-toolbar>`);
-    const sp = el.querySelector<GsSpinbutton>('gs-spinbutton')!;
+    const el = await toolbar(`<sta-toolbar label="T"><button id="p0">A</button>
+      <sta-spinbutton id="sp" label="Size" hide-label value="5" min="1" max="9"></sta-spinbutton>
+      <button id="p2">B</button></sta-toolbar>`);
+    const sp = el.querySelector<StaSpinbutton>('sta-spinbutton')!;
     await press('sp', ['ArrowUp', 'Home']);
     await expect(`${focused()} ${sp.value}`).to.equal('sp 1');
     await expect(await press('sp', ['ArrowRight'])).to.equal('p2');
   });
 
   it('Spinbutton in a vertical toolbar: Down moves on without stepping', async () => {
-    const el = await toolbar(`<gs-toolbar label="T" orientation="vertical">
-      <gs-spinbutton id="sp" label="Size" hide-label value="5"></gs-spinbutton>
-      <button id="p2">B</button></gs-toolbar>`);
-    const sp = el.querySelector<GsSpinbutton>('gs-spinbutton')!;
+    const el = await toolbar(`<sta-toolbar label="T" orientation="vertical">
+      <sta-spinbutton id="sp" label="Size" hide-label value="5"></sta-spinbutton>
+      <button id="p2">B</button></sta-toolbar>`);
+    const sp = el.querySelector<StaSpinbutton>('sta-spinbutton')!;
     await expect(await press('sp', ['ArrowDown'])).to.equal('p2');
     await expect(sp.value).to.equal(5);
   });
 
   it('Slider: keeps Left, Right, Home, End; in a vertical toolbar Down moves on', async () => {
-    const el = await toolbar(`<gs-toolbar label="T"><button id="l0">A</button>
-      <gs-slider id="sl" label="Opacity" hide-label value="50"></gs-slider>
-      <button id="l2">B</button></gs-toolbar>`);
-    const sl = el.querySelector<GsSlider>('gs-slider')!;
+    const el = await toolbar(`<sta-toolbar label="T"><button id="l0">A</button>
+      <sta-slider id="sl" label="Opacity" hide-label value="50"></sta-slider>
+      <button id="l2">B</button></sta-toolbar>`);
+    const sl = el.querySelector<StaSlider>('sta-slider')!;
     await press('sl', ['ArrowRight', 'End']);
     await expect(`${focused()} ${sl.value}`).to.equal('sl 100');
     el.orientation = 'vertical';
@@ -554,8 +554,8 @@ describe('gs-toolbar with Gesso controls', () => {
   });
 
   it('native text field: same edge rule; native checkbox: the toolbar’s keys', async () => {
-    await toolbar(`<gs-toolbar label="T"><input id="n0" type="checkbox" aria-label="c" />
-      <input id="n1" aria-label="t" value="x" /><button id="n2">B</button></gs-toolbar>`);
+    await toolbar(`<sta-toolbar label="T"><input id="n0" type="checkbox" aria-label="c" />
+      <input id="n1" aria-label="t" value="x" /><button id="n2">B</button></sta-toolbar>`);
     await expect(await press('n0', ['ArrowRight'])).to.equal('n1');
     const field = document.getElementById('n1') as HTMLInputElement;
     field.setSelectionRange(0, 0);
@@ -566,7 +566,7 @@ describe('gs-toolbar with Gesso controls', () => {
   });
 });
 
-describe('gs-toolbar styling', () => {
+describe('sta-toolbar styling', () => {
   afterEach(async () => {
     await emulateMedia({ forcedColors: 'none' }).catch(() => undefined);
   });
@@ -581,12 +581,12 @@ describe('gs-toolbar styling', () => {
     return computed;
   }
 
-  const base = (el: GsToolbar) =>
+  const base = (el: StaToolbar) =>
     getComputedStyle(el.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!);
 
-  const SEPARATED = `<gs-toolbar label="T">
+  const SEPARATED = `<sta-toolbar label="T">
     <button id="q1">A</button><div id="sep" role="separator"></div><button id="q2">B</button>
-  </gs-toolbar>`;
+  </sta-toolbar>`;
 
   it('a wrapping band: raised surface, 4px gap, 4px / 8px padding, no border, rounded (decision L)', async () => {
     const el = await toolbar(SEPARATED);
@@ -595,18 +595,18 @@ describe('gs-toolbar styling', () => {
       [s.display, s.flexDirection, s.flexWrap, s.columnGap, s.paddingTop, s.paddingLeft].join(),
     ).to.equal('flex,row,wrap,4px,4px,8px');
     await expect(`${s.borderTopWidth}|${s.backgroundColor}`).to.equal(
-      `0px|${resolveColor('var(--gs-color-surface-raised)')}`,
+      `0px|${resolveColor('var(--sta-color-surface-raised)')}`,
     );
     await expect(Number.parseFloat(s.borderTopLeftRadius) > 0).to.equal(true);
   });
 
   it('reads its own tokens', async () => {
     const el = await toolbar(SEPARATED);
-    el.style.setProperty('--gs-toolbar-gap', '13px');
-    el.style.setProperty('--gs-toolbar-bg', 'rgb(1, 2, 3)');
-    el.style.setProperty('--gs-toolbar-border-color', 'rgb(4, 5, 6)');
-    el.style.setProperty('--gs-toolbar-padding', '7px');
-    el.style.setProperty('--gs-toolbar-radius', '3px');
+    el.style.setProperty('--sta-toolbar-gap', '13px');
+    el.style.setProperty('--sta-toolbar-bg', 'rgb(1, 2, 3)');
+    el.style.setProperty('--sta-toolbar-border-color', 'rgb(4, 5, 6)');
+    el.style.setProperty('--sta-toolbar-padding', '7px');
+    el.style.setProperty('--sta-toolbar-radius', '3px');
     const s = base(el);
     await expect(
       [s.columnGap, s.backgroundColor, s.borderTopColor, s.paddingTop, s.borderTopLeftRadius].join(
@@ -617,7 +617,7 @@ describe('gs-toolbar styling', () => {
 
   it('a separator child is a vertical line across the row, drawn by its border', async () => {
     const el = await toolbar(SEPARATED);
-    el.style.setProperty('--gs-toolbar-separator-color', 'rgb(9, 8, 7)');
+    el.style.setProperty('--sta-toolbar-separator-color', 'rgb(9, 8, 7)');
     const sep = document.getElementById('sep')!;
     const s = getComputedStyle(sep);
     await expect(`${s.borderInlineStartStyle} ${s.borderInlineStartColor}`).to.equal(
@@ -674,9 +674,9 @@ describe('gs-toolbar styling', () => {
   });
 });
 
-describe('gs-toolbar properties and edges', () => {
+describe('sta-toolbar properties and edges', () => {
   it('defaults; only orientation reflects', async () => {
-    const el = await toolbar(`<gs-toolbar><button>A</button></gs-toolbar>`);
+    const el = await toolbar(`<sta-toolbar><button>A</button></sta-toolbar>`);
     await expect(`${el.label} ${el.labelledby} ${el.orientation}`).to.equal(
       'undefined undefined horizontal',
     );
@@ -698,7 +698,7 @@ describe('gs-toolbar properties and edges', () => {
   it('fires no events of its own; keydown still reaches the page', async () => {
     const el = await toolbar(BUTTONS);
     const seen: string[] = [];
-    for (const type of ['gs-select', 'gs-toggle', 'change', 'input']) {
+    for (const type of ['sta-select', 'sta-toggle', 'change', 'input']) {
       el.addEventListener(type, () => seen.push(type));
     }
     let keys = 0;
@@ -708,42 +708,42 @@ describe('gs-toolbar properties and edges', () => {
   });
 
   it('hidden and inert controls are skipped', async () => {
-    await toolbar(`<gs-toolbar label="T"><button id="h1">A</button>
+    await toolbar(`<sta-toolbar label="T"><button id="h1">A</button>
       <button id="h2" hidden>B</button><div inert><button id="h3">C</button></div>
-      <button id="h4">D</button></gs-toolbar>`);
+      <button id="h4">D</button></sta-toolbar>`);
     await expect(await press('h1', ['ArrowRight', 'ArrowRight'])).to.equal('h4 h1');
   });
 
   it('a disabled fieldset inside disables its controls for the arrows', async () => {
-    await toolbar(`<gs-toolbar label="T"><button id="f1">A</button>
-      <fieldset disabled><button id="f2">B</button><gs-button id="f3">C</gs-button></fieldset>
-      <button id="f4">D</button></gs-toolbar>`);
+    await toolbar(`<sta-toolbar label="T"><button id="f1">A</button>
+      <fieldset disabled><button id="f2">B</button><sta-button id="f3">C</sta-button></fieldset>
+      <button id="f4">D</button></sta-toolbar>`);
     await expect(await press('f1', ['ArrowRight'])).to.equal('f4');
   });
 
   it('a toolbar with one control, or none: the keys do nothing', async () => {
-    await toolbar(`<gs-toolbar label="T"><button id="o1">A</button></gs-toolbar>`);
+    await toolbar(`<sta-toolbar label="T"><button id="o1">A</button></sta-toolbar>`);
     await expect(await press('o1', ['ArrowRight', 'End'])).to.equal('o1 o1');
     (document.activeElement as HTMLElement).blur();
-    const none = await toolbar(`<gs-toolbar label="T"><span>Text</span></gs-toolbar>`);
+    const none = await toolbar(`<sta-toolbar label="T"><span>Text</span></sta-toolbar>`);
     none.focus();
     await expect(focused()).to.equal('body');
   });
 
   it('a nested toolbar moves among its own controls; the outer one skips them', async () => {
-    const el = await toolbar(`<gs-toolbar label="Outer"><button id="o1">A</button>
-      <gs-toolbar label="Inner"><button id="n1">X</button><button id="n2">Y</button></gs-toolbar>
-      <button id="o2">B</button></gs-toolbar>`);
+    const el = await toolbar(`<sta-toolbar label="Outer"><button id="o1">A</button>
+      <sta-toolbar label="Inner"><button id="n1">X</button><button id="n2">Y</button></sta-toolbar>
+      <button id="o2">B</button></sta-toolbar>`);
     await expect(el.items.map((i) => i.id).join()).to.equal('o1,o2');
     await expect(await press('n1', ['ArrowRight', 'ArrowRight'])).to.equal('n2 n1');
     await expect(await press('o1', ['ArrowRight'])).to.equal('o2');
   });
 
   it('changing orientation rejoins the controls with the new keys', async () => {
-    const el = await toolbar(`<gs-toolbar label="T">
-      <gs-menu-button id="mb" label="Font"><gs-menu-item>Serif</gs-menu-item></gs-menu-button>
-      <button id="z2">B</button></gs-toolbar>`);
-    const mb = el.querySelector<GsMenuButton>('gs-menu-button')!;
+    const el = await toolbar(`<sta-toolbar label="T">
+      <sta-menu-button id="mb" label="Font"><sta-menu-item>Serif</sta-menu-item></sta-menu-button>
+      <button id="z2">B</button></sta-toolbar>`);
+    const mb = el.querySelector<StaMenuButton>('sta-menu-button')!;
     el.orientation = 'vertical';
     await el.updateComplete;
     await expect(await press('mb', ['ArrowDown'])).to.equal('z2');
@@ -756,8 +756,8 @@ describe('gs-toolbar properties and edges', () => {
   });
 
   it('removed from the page: every control gets its own tabindex back', async () => {
-    const el = await toolbar(`<gs-toolbar label="T"><button id="r1">A</button>
-      <button id="r2" tabindex="3">B</button></gs-toolbar>`);
+    const el = await toolbar(`<sta-toolbar label="T"><button id="r1">A</button>
+      <button id="r2" tabindex="3">B</button></sta-toolbar>`);
     await expect(tabindexes(el)).to.equal('r1=0 r2=-1');
     el.remove();
     const r1 = el.querySelector('#r1')!;
@@ -768,8 +768,8 @@ describe('gs-toolbar properties and edges', () => {
   });
 
   it('Space and Enter still activate the focused control', async () => {
-    const el = await toolbar(`<gs-toolbar label="T"><gs-button id="t1" toggle>Bold</gs-button>
-      <gs-checkbox id="t2" label="Night"></gs-checkbox></gs-toolbar>`);
+    const el = await toolbar(`<sta-toolbar label="T"><sta-button id="t1" toggle>Bold</sta-button>
+      <sta-checkbox id="t2" label="Night"></sta-checkbox></sta-toolbar>`);
     const pressed = () => (el.querySelector('#t1') as HTMLElement & { pressed: boolean }).pressed;
     await press('t1', ['Space']);
     await expect(pressed()).to.equal(true);
@@ -783,13 +783,13 @@ describe('gs-toolbar properties and edges', () => {
 
   it('Radio Group: Tab back into the toolbar lands on its checked radio (deviation C)', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<input id="pre" aria-label="pre" /><gs-toolbar label="T">
-      <gs-radio-group id="rg2" label="Align" hide-label orientation="horizontal">
-        <gs-radio value="l" checked>Left</gs-radio><gs-radio value="c">Center</gs-radio>
-      </gs-radio-group></gs-toolbar><input id="post" aria-label="post" />`;
-    const el = wrapper.querySelector('gs-toolbar')!;
+    wrapper.innerHTML = `<input id="pre" aria-label="pre" /><sta-toolbar label="T">
+      <sta-radio-group id="rg2" label="Align" hide-label orientation="horizontal">
+        <sta-radio value="l" checked>Left</sta-radio><sta-radio value="c">Center</sta-radio>
+      </sta-radio-group></sta-toolbar><input id="post" aria-label="post" />`;
+    const el = wrapper.querySelector('sta-toolbar')!;
     await el.updateComplete;
-    const radios = document.querySelector<GsRadioGroup>('#rg2')!;
+    const radios = document.querySelector<StaRadioGroup>('#rg2')!;
     await radios.updateComplete;
     // Where radios aren't Tab stops (Safari's defaults), there's nothing to compare.
     const probe = await fixture<HTMLDivElement>(
@@ -808,27 +808,27 @@ describe('gs-toolbar properties and edges', () => {
   });
 });
 
-describe('gs-toolbar axe, every state', () => {
+describe('sta-toolbar axe, every state', () => {
   const variants: Array<[string, string]> = [
     [
-      'Gesso controls of every kind',
-      `<gs-toolbar label="Editor">
-        <gs-button toggle>Bold</gs-button>
+      'Staple controls of every kind',
+      `<sta-toolbar label="Editor">
+        <sta-button toggle>Bold</sta-button>
         <div role="separator" aria-orientation="vertical"></div>
-        <gs-radio-group label="Align" hide-label orientation="horizontal">
-          <gs-radio value="l" checked>Left</gs-radio><gs-radio value="c">Center</gs-radio>
-        </gs-radio-group>
-        <gs-menu-button label="Font"><gs-menu-item>Serif</gs-menu-item></gs-menu-button>
-        <gs-spinbutton label="Size" hide-label value="14"></gs-spinbutton>
-        <gs-select label="Zoom" hide-label><gs-option>100%</gs-option></gs-select>
-        <gs-switch label="Wrap"></gs-switch>
-        <gs-input label="Find" hide-label></gs-input>
-      </gs-toolbar>`,
+        <sta-radio-group label="Align" hide-label orientation="horizontal">
+          <sta-radio value="l" checked>Left</sta-radio><sta-radio value="c">Center</sta-radio>
+        </sta-radio-group>
+        <sta-menu-button label="Font"><sta-menu-item>Serif</sta-menu-item></sta-menu-button>
+        <sta-spinbutton label="Size" hide-label value="14"></sta-spinbutton>
+        <sta-select label="Zoom" hide-label><sta-option>100%</sta-option></sta-select>
+        <sta-switch label="Wrap"></sta-switch>
+        <sta-input label="Find" hide-label></sta-input>
+      </sta-toolbar>`,
     ],
     [
       'a disabled control and right-to-left',
-      `<div dir="rtl"><gs-toolbar label="أدوات"><gs-button>أ</gs-button>
-        <gs-button disabled>ب</gs-button><button>ج</button></gs-toolbar></div>`,
+      `<div dir="rtl"><sta-toolbar label="أدوات"><sta-button>أ</sta-button>
+        <sta-button disabled>ب</sta-button><button>ج</button></sta-toolbar></div>`,
     ],
   ];
   for (const [name, markup] of variants) {
@@ -845,10 +845,10 @@ describe('gs-toolbar axe, every state', () => {
   });
 
   it('passes with a radio focused but not checked inside the toolbar', async () => {
-    const el = await toolbar(`<gs-toolbar label="T"><button id="a1">A</button>
-      <gs-radio-group id="ax" label="Align" hide-label orientation="horizontal">
-        <gs-radio value="l" checked>Left</gs-radio><gs-radio value="c">Center</gs-radio>
-      </gs-radio-group></gs-toolbar>`);
+    const el = await toolbar(`<sta-toolbar label="T"><button id="a1">A</button>
+      <sta-radio-group id="ax" label="Align" hide-label orientation="horizontal">
+        <sta-radio value="l" checked>Left</sta-radio><sta-radio value="c">Center</sta-radio>
+      </sta-radio-group></sta-toolbar>`);
     await press('ax', ['ArrowDown']);
     await expect(el.parentElement).to.be.accessible();
   });
@@ -871,13 +871,13 @@ const frames = (count = 2) =>
     requestAnimationFrame(tick);
   });
 
-describe('gs-toolbar quiet buttons (decisions M and N)', () => {
-  const QUIET = `<gs-toolbar label="T" style="--gs-motion-duration-short: 0s">
-    <gs-button id="m1">Cut</gs-button>
-    <gs-button id="m2" toggle pressed>Bold<span slot="end" id="m2i">B</span></gs-button>
-    <gs-button id="m3" variant="primary">Publish</gs-button>
-    <gs-menu-button id="m4" label="Font"><gs-menu-item>Serif</gs-menu-item></gs-menu-button>
-  </gs-toolbar>`;
+describe('sta-toolbar quiet buttons (decisions M and N)', () => {
+  const QUIET = `<sta-toolbar label="T" style="--sta-motion-duration-short: 0s">
+    <sta-button id="m1">Cut</sta-button>
+    <sta-button id="m2" toggle pressed>Bold<span slot="end" id="m2i">B</span></sta-button>
+    <sta-button id="m3" variant="primary">Publish</sta-button>
+    <sta-menu-button id="m4" label="Font"><sta-menu-item>Serif</sta-menu-item></sta-menu-button>
+  </sta-toolbar>`;
   const inner = (id: string) =>
     getComputedStyle(document.getElementById(id)!.shadowRoot!.querySelector('[part="base"]')!);
 
@@ -886,15 +886,15 @@ describe('gs-toolbar quiet buttons (decisions M and N)', () => {
     const m1 = document.getElementById('m1')!;
     await expect(m1.matches(':state(in-toolbar)')).to.equal(true);
     await expect(`${inner('m1').backgroundColor}|${inner('m1').color}`).to.equal(
-      `rgba(0, 0, 0, 0)|${computedColor('var(--gs-color-text)')}`,
+      `rgba(0, 0, 0, 0)|${computedColor('var(--sta-color-text)')}`,
     );
-    await expect(inner('m3').backgroundColor).to.equal(computedColor('var(--gs-color-action-bg)'));
+    await expect(inner('m3').backgroundColor).to.equal(computedColor('var(--sta-color-action-bg)'));
   });
 
   it('a pressed toggle is the solid action color, with the action text color', async () => {
     await toolbar(QUIET);
     await expect(`${inner('m2').backgroundColor}|${inner('m2').color}`).to.equal(
-      `${computedColor('var(--gs-color-action-bg)')}|${computedColor('var(--gs-color-action-fg)')}`,
+      `${computedColor('var(--sta-color-action-bg)')}|${computedColor('var(--sta-color-action-fg)')}`,
     );
   });
 
@@ -902,15 +902,15 @@ describe('gs-toolbar quiet buttons (decisions M and N)', () => {
     await toolbar(QUIET);
     const m2 = document.getElementById('m2') as HTMLElement & { pressed: boolean };
     const end = () => getComputedStyle(m2.shadowRoot!.querySelector('[part="end"]')!).color;
-    await expect(end()).to.equal(computedColor('var(--gs-color-action-fg)'));
+    await expect(end()).to.equal(computedColor('var(--sta-color-action-fg)'));
     m2.pressed = false;
     await (m2 as unknown as { updateComplete: Promise<unknown> }).updateComplete;
-    await expect(end()).to.equal(computedColor('var(--gs-color-text-subtle)'));
+    await expect(end()).to.equal(computedColor('var(--sta-color-text-subtle)'));
   });
 
-  it('--gs-button-fg-pressed sets a pressed toggle text color', async () => {
+  it('--sta-button-fg-pressed sets a pressed toggle text color', async () => {
     const el = await toolbar(QUIET);
-    el.style.setProperty('--gs-button-fg-pressed', 'rgb(1, 2, 3)');
+    el.style.setProperty('--sta-button-fg-pressed', 'rgb(1, 2, 3)');
     await expect(inner('m2').color).to.equal('rgb(1, 2, 3)');
   });
 
@@ -927,37 +927,37 @@ describe('gs-toolbar quiet buttons (decisions M and N)', () => {
 
   it('outside a toolbar a button keeps its default fill', async () => {
     const wrapper = await fixture<HTMLDivElement>(
-      html`<div><gs-button id="m5">A</gs-button></div>`,
+      html`<div><sta-button id="m5">A</sta-button></div>`,
     );
     await expect(
       getComputedStyle(
-        wrapper.querySelector('gs-button')!.shadowRoot!.querySelector('[part="base"]')!,
+        wrapper.querySelector('sta-button')!.shadowRoot!.querySelector('[part="base"]')!,
       ).backgroundColor,
     ).to.not.equal('rgba(0, 0, 0, 0)');
   });
 });
 
 /** A toolbar in a box `width` px wide: 90px native buttons with a separator after the third. */
-async function expandBar(width: number, extra = ''): Promise<GsToolbar> {
+async function expandBar(width: number, extra = ''): Promise<StaToolbar> {
   const btn = (id: string) =>
     `<button id="${id}" type="button" style="inline-size: 90px">${id}</button>`;
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.style.inlineSize = `${width}px`;
-  wrapper.innerHTML = `<gs-toolbar id="xt" label="Editor" overflow="expand" ${extra}>
+  wrapper.innerHTML = `<sta-toolbar id="xt" label="Editor" overflow="expand" ${extra}>
     ${btn('x1')}${btn('x2')}${btn('x3')}<div id="xs" role="separator"></div>${btn('x4')}${btn('x5')}${btn('x6')}
-  </gs-toolbar><input id="xafter" aria-label="after" />`;
-  const el = wrapper.querySelector('gs-toolbar')!;
+  </sta-toolbar><input id="xafter" aria-label="after" />`;
+  const el = wrapper.querySelector('sta-toolbar')!;
   await el.updateComplete;
   await frames();
   return el;
 }
 
-const toggleOf = (el: GsToolbar) =>
+const toggleOf = (el: StaToolbar) =>
   el.shadowRoot!.querySelector<HTMLButtonElement>('[part="toggle"]')!;
 const shown = (id: string) => document.getElementById(id)!.getClientRects().length > 0;
 const shownIds = () => ['x1', 'x2', 'x3', 'xs', 'x4', 'x5', 'x6'].filter(shown).join();
 
-describe('gs-toolbar overflow="expand"', () => {
+describe('sta-toolbar overflow="expand"', () => {
   it('defaults: overflow wrap (not reflected), closed, the locale name', async () => {
     const el = await toolbar(THREE);
     await expect(
@@ -997,7 +997,7 @@ describe('gs-toolbar overflow="expand"', () => {
   it('pressing the toggle opens the overflow below the row, with the open contract events', async () => {
     const el = await expandBar(400);
     const seen: string[] = [];
-    for (const type of ['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close']) {
+    for (const type of ['sta-before-open', 'sta-open', 'sta-before-close', 'sta-close']) {
       el.addEventListener(type, (e) =>
         seen.push(`${type}:${(e as CustomEvent<{ open: boolean }>).detail.open}`),
       );
@@ -1013,14 +1013,14 @@ describe('gs-toolbar overflow="expand"', () => {
     toggleOf(el).click();
     await expect(`${el.open} ${shownIds()}`).to.equal('false x1,x2,x3');
     await expect(seen.join()).to.equal(
-      'gs-before-open:true,gs-open:true,gs-before-close:false,gs-close:false',
+      'sta-before-open:true,sta-open:true,sta-before-close:false,sta-close:false',
     );
   });
 
-  it('canceling gs-before-open keeps it closed; code changes fire nothing', async () => {
+  it('canceling sta-before-open keeps it closed; code changes fire nothing', async () => {
     const el = await expandBar(400);
     let fired = 0;
-    el.addEventListener('gs-before-open', (e) => {
+    el.addEventListener('sta-before-open', (e) => {
       fired++;
       e.preventDefault();
     });
@@ -1137,15 +1137,15 @@ describe('gs-toolbar overflow="expand"', () => {
   });
 });
 
-describe('gs-toolbar quiet Copy Button', () => {
+describe('sta-toolbar quiet Copy Button', () => {
   const part = (el: Element, name: string) =>
     el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
 
   it('in a toolbar: no fill or edge, 40px tall, the icon after the label in the subtle color', async () => {
-    await toolbar(`<gs-toolbar label="T" style="--gs-motion-duration-short: 0s">
-      <gs-button>Cut</gs-button>
-      <gs-copy-button id="cb" value="x">Copy link</gs-copy-button>
-    </gs-toolbar>`);
+    await toolbar(`<sta-toolbar label="T" style="--sta-motion-duration-short: 0s">
+      <sta-button>Cut</sta-button>
+      <sta-copy-button id="cb" value="x">Copy link</sta-copy-button>
+    </sta-toolbar>`);
     const cb = document.getElementById('cb')!;
     const base = getComputedStyle(part(cb, 'base'));
     await expect(cb.matches(':state(in-toolbar)')).to.equal(true);
@@ -1156,45 +1156,45 @@ describe('gs-toolbar quiet Copy Button', () => {
     const label = part(cb, 'label').getBoundingClientRect();
     await expect(icon.left > label.left).to.equal(true);
     await expect(getComputedStyle(part(cb, 'icon')).color).to.equal(
-      computedColor('var(--gs-color-text-subtle)'),
+      computedColor('var(--sta-color-text-subtle)'),
     );
   });
 
   it('its tokens still win, and outside a toolbar it keeps its key look', async () => {
-    const el = await toolbar(`<gs-toolbar label="T">
-      <gs-copy-button id="cb2" value="x" style="--gs-motion-duration-short: 0s"
-        >Copy</gs-copy-button
+    const el = await toolbar(`<sta-toolbar label="T">
+      <sta-copy-button id="cb2" value="x" style="--sta-motion-duration-short: 0s"
+        >Copy</sta-copy-button
       >
-    </gs-toolbar>`);
+    </sta-toolbar>`);
     const cb = document.getElementById('cb2')!;
-    cb.style.setProperty('--gs-copy-button-bg', 'rgb(1, 2, 3)');
+    cb.style.setProperty('--sta-copy-button-bg', 'rgb(1, 2, 3)');
     await expect(getComputedStyle(part(cb, 'base')).backgroundColor).to.equal('rgb(1, 2, 3)');
-    cb.style.removeProperty('--gs-copy-button-bg');
+    cb.style.removeProperty('--sta-copy-button-bg');
     el.after(cb);
     await frames(1);
     await expect(cb.matches(':state(in-toolbar)')).to.equal(false);
     await expect(getComputedStyle(part(cb, 'base')).backgroundColor).to.equal(
-      computedColor('var(--gs-color-surface-key)'),
+      computedColor('var(--sta-color-surface-key)'),
     );
   });
 });
 
 // Field parity (field-parity.spec.md), Stage 7: a read-only control keeps the same keys in a
 // toolbar (its `keeps()` answers don't change), so read-only never hands a key to the toolbar.
-describe('gs-toolbar with read-only controls (field parity)', () => {
-  const MIXED = `<gs-toolbar label="T">
+describe('sta-toolbar with read-only controls (field parity)', () => {
+  const MIXED = `<sta-toolbar label="T">
     <button id="b0">A</button>
-    <gs-checkbox id="cb" label="Bold" hide-label readonly></gs-checkbox>
-    <gs-switch id="sw" label="Wrap" hide-label readonly></gs-switch>
-    <gs-radio-group id="rg" label="Align" hide-label orientation="horizontal" readonly>
-      <gs-radio value="l" checked>Left</gs-radio>
-      <gs-radio value="c">Center</gs-radio>
-    </gs-radio-group>
-    <gs-select id="se" label="Zoom" hide-label readonly>
-      <gs-option>100%</gs-option><gs-option>200%</gs-option>
-    </gs-select>
+    <sta-checkbox id="cb" label="Bold" hide-label readonly></sta-checkbox>
+    <sta-switch id="sw" label="Wrap" hide-label readonly></sta-switch>
+    <sta-radio-group id="rg" label="Align" hide-label orientation="horizontal" readonly>
+      <sta-radio value="l" checked>Left</sta-radio>
+      <sta-radio value="c">Center</sta-radio>
+    </sta-radio-group>
+    <sta-select id="se" label="Zoom" hide-label readonly>
+      <sta-option>100%</sta-option><sta-option>200%</sta-option>
+    </sta-select>
     <button id="b5">B</button>
-  </gs-toolbar>`;
+  </sta-toolbar>`;
 
   it('Right goes through every read-only control as through editable ones', async () => {
     await toolbar(MIXED);
@@ -1218,8 +1218,8 @@ describe('gs-toolbar with read-only controls (field parity)', () => {
     await press('sw', ['Space', 'Enter']);
     await press('rg', ['ArrowRight', 'Space', 'Enter']);
     const cb = el.querySelector<HTMLElement & { checked: boolean }>('#cb')!;
-    const sw = el.querySelector<GsSwitch>('#sw')!;
-    const rg = el.querySelector<GsRadioGroup>('#rg')!;
+    const sw = el.querySelector<StaSwitch>('#sw')!;
+    const rg = el.querySelector<StaRadioGroup>('#rg')!;
     await expect([cb.checked, sw.checked, rg.value, events.join()]).to.deep.equal([
       false,
       false,
@@ -1230,7 +1230,7 @@ describe('gs-toolbar with read-only controls (field parity)', () => {
 
   it('Select keeps Home and End, as when editable, and the list stays closed', async () => {
     const el = await toolbar(MIXED);
-    const se = el.querySelector<GsSelect>('#se')!;
+    const se = el.querySelector<StaSelect>('#se')!;
     await expect(await press('se', ['Home', 'End'])).to.equal('se se');
     await expect(se.open).to.equal(false);
     await expect(await press('se', ['ArrowLeft'])).to.equal('rg:c');

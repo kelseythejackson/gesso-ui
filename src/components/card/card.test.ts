@@ -1,27 +1,27 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { GsCard } from './card.js';
+import { StaCard } from './card.js';
 
 // Plain buttons the tests use as filler content. WebKit on Linux draws a native button in a
 // dark color scheme as white on #c0c0c0 (1.81:1), which fails axe in the dark-theme tests;
 // macOS WebKit, Chromium, and Firefox don't (CLAUDE.md section 5, "All (testing, Linux)").
 const FILLER_BUTTONS = `button {
-  color: var(--gs-color-text, CanvasText);
-  background: var(--gs-color-surface, Canvas);
+  color: var(--sta-color-text, CanvasText);
+  background: var(--sta-color-surface, Canvas);
   border: 1px solid currentColor;
 }`;
 
 /** The host's ElementInternals, where the optional article role lives (private in the class). */
-function internalsOf(el: GsCard): ElementInternals {
+function internalsOf(el: StaCard): ElementInternals {
   return (el as unknown as { internals: ElementInternals }).internals;
 }
 
-const part = (el: GsCard, name: string) =>
+const part = (el: StaCard, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part~="${name}"]`);
 
 /** Waits for the content observer, the heading check, and any render they request. */
-async function settle(el: GsCard): Promise<void> {
+async function settle(el: StaCard): Promise<void> {
   await new Promise((r) => setTimeout(r));
   await new Promise((r) => setTimeout(r));
   await el.updateComplete;
@@ -53,17 +53,17 @@ const isWebKit =
 
 const PIXEL = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
 
-describe('gs-card', () => {
+describe('sta-card', () => {
   describe('scaffold', () => {
     it('registers, renders its base part, and has the documented defaults', async () => {
-      const el = await fixture<GsCard>(html`<gs-card></gs-card>`);
-      await expect(customElements.get('gs-card')).to.equal(GsCard);
+      const el = await fixture<StaCard>(html`<sta-card></sta-card>`);
+      await expect(customElements.get('sta-card')).to.equal(StaCard);
       await expect(part(el, 'base')).to.not.equal(null);
       await expect(el.article).to.equal(false);
     });
 
     it('reads the article attribute and reflects the property', async () => {
-      const el = await fixture<GsCard>(html`<gs-card article></gs-card>`);
+      const el = await fixture<StaCard>(html`<sta-card article></sta-card>`);
       await expect(el.article).to.equal(true);
       el.article = false;
       await el.updateComplete;
@@ -73,7 +73,7 @@ describe('gs-card', () => {
 
   describe('semantics', () => {
     it('Structure: heading, media, body, and actions slots, in that reading order', async () => {
-      const el = await fixture<GsCard>(html`<gs-card></gs-card>`);
+      const el = await fixture<StaCard>(html`<sta-card></sta-card>`);
       const order = [...part(el, 'base')!.children].map((c) => c.getAttribute('part'));
       await expect(order).to.deep.equal(['heading', 'media', 'body', 'actions']);
       await expect(
@@ -82,19 +82,19 @@ describe('gs-card', () => {
     });
 
     it('Plain container: renders no heading, link, or control of its own', async () => {
-      const el = await fixture<GsCard>(html`<gs-card></gs-card>`);
+      const el = await fixture<StaCard>(html`<sta-card></sta-card>`);
       await expect(
         el.shadowRoot!.querySelector('h1, h2, h3, h4, h5, h6, a, button, [tabindex], [role]'),
       ).to.equal(null);
     });
 
     it('Host role: none by default; article, named by its first heading, when article is set', async () => {
-      const el = await fixture<GsCard>(html`
-        <gs-card>
+      const el = await fixture<StaCard>(html`
+        <sta-card>
           <h3 slot="heading"><a href="#guide">Theming guide</a></h3>
           <p>Body text.</p>
           <h4>Not the first heading</h4>
-        </gs-card>
+        </sta-card>
       `);
       await settle(el);
       await expect([internalsOf(el).role, internalsOf(el).ariaLabelledByElements]).to.deep.equal([
@@ -114,8 +114,8 @@ describe('gs-card', () => {
     });
 
     it('Host name: follows the heading when the content changes', async () => {
-      const el = await fixture<GsCard>(html`
-        <gs-card article><h3 slot="heading">First</h3></gs-card>
+      const el = await fixture<StaCard>(html`
+        <sta-card article><h3 slot="heading">First</h3></sta-card>
       `);
       await settle(el);
       const replacement = document.createElement('h2');
@@ -130,21 +130,21 @@ describe('gs-card', () => {
     });
 
     it('Heading: an element with role="heading" counts, and so does a heading in the body', async () => {
-      const roleHeading = await fixture<GsCard>(html`
-        <gs-card article>
+      const roleHeading = await fixture<StaCard>(html`
+        <sta-card article>
           <div slot="heading" role="heading" aria-level="3">Role heading</div>
-        </gs-card>
+        </sta-card>
       `);
       await settle(roleHeading);
       await expect(internalsOf(roleHeading).ariaLabelledByElements).to.deep.equal([
         roleHeading.querySelector('[role="heading"]'),
       ]);
-      const inBody = await fixture<GsCard>(html`
-        <gs-card article
+      const inBody = await fixture<StaCard>(html`
+        <sta-card article
           ><div>
             <h3>Heading in the body</h3>
             <p>Text.</p>
-          </div></gs-card
+          </div></sta-card
         >
       `);
       await settle(inBody);
@@ -157,12 +157,12 @@ describe('gs-card', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <section id="a">
-            <gs-card article><h3 slot="heading">First</h3></gs-card>
+            <sta-card article><h3 slot="heading">First</h3></sta-card>
           </section>
           <section id="b"></section>
         </div>
       `);
-      const el = wrapper.querySelector<GsCard>('gs-card')!;
+      const el = wrapper.querySelector<StaCard>('sta-card')!;
       await settle(el);
       wrapper.querySelector('#b')!.append(el); // disconnect, then connect again
       await settle(el);
@@ -178,12 +178,12 @@ describe('gs-card', () => {
     });
 
     it("Link: only the author's link; the card never wraps its content in a link or button", async () => {
-      const el = await fixture<GsCard>(html`
-        <gs-card>
+      const el = await fixture<StaCard>(html`
+        <sta-card>
           <h3 slot="heading"><a href="#guide">Theming guide</a></h3>
           <p>Body text.</p>
           <button slot="actions" type="button">Save</button>
-        </gs-card>
+        </sta-card>
       `);
       await settle(el);
       const link = el.querySelector('a')!;
@@ -194,11 +194,11 @@ describe('gs-card', () => {
     });
 
     it('Media: slotted images, pictures, and video are shown and add no Tab stop', async () => {
-      const el = await fixture<GsCard>(html`
-        <gs-card>
+      const el = await fixture<StaCard>(html`
+        <sta-card>
           <h3 slot="heading">Media</h3>
           <picture slot="media"><img alt="" width="4" height="3" src=${PIXEL} /></picture>
-        </gs-card>
+        </sta-card>
       `);
       await settle(el);
       await expect(getComputedStyle(part(el, 'media')!).display).to.not.equal('none');
@@ -208,11 +208,11 @@ describe('gs-card', () => {
     });
 
     it('Events: none of its own; native events from the content pass through the host', async () => {
-      const el = await fixture<GsCard>(html`
-        <gs-card>
+      const el = await fixture<StaCard>(html`
+        <sta-card>
           <h3 slot="heading"><a href="#guide">Theming guide</a></h3>
           <button slot="actions" type="button">Save</button>
-        </gs-card>
+        </sta-card>
       `);
       const seen: string[] = [];
       for (const type of ['click', 'focusin', 'keydown']) {
@@ -226,8 +226,8 @@ describe('gs-card', () => {
     });
 
     it('Host semantics: no role or aria-* attributes on the host (CLAUDE.md 3.3)', async () => {
-      const el = await fixture<GsCard>(html`
-        <gs-card article><h3 slot="heading">Theming</h3></gs-card>
+      const el = await fixture<StaCard>(html`
+        <sta-card article><h3 slot="heading">Theming</h3></sta-card>
       `);
       await settle(el);
       await expect(
@@ -244,13 +244,13 @@ describe('gs-card', () => {
       try {
         const wrapper = await fixture<HTMLDivElement>(html`
           <div>
-            <gs-card><h2 slot="heading">Has a heading</h2></gs-card>
-            <gs-card></gs-card>
-            <gs-card><p>No heading</p></gs-card>
-            <gs-card><p>No heading either</p></gs-card>
+            <sta-card><h2 slot="heading">Has a heading</h2></sta-card>
+            <sta-card></sta-card>
+            <sta-card><p>No heading</p></sta-card>
+            <sta-card><p>No heading either</p></sta-card>
           </div>
         `);
-        for (const c of wrapper.querySelectorAll('gs-card')) await settle(c);
+        for (const c of wrapper.querySelectorAll('sta-card')) await settle(c);
         // The check runs a task after the content settles; WebKit can run it after the settles
         // above. Wait for it, then a little longer, so a second warning would also be caught.
         for (let i = 0; i < 40 && !calls.length; i++) await new Promise((r) => setTimeout(r, 25));
@@ -269,12 +269,12 @@ describe('gs-card', () => {
     const cardMarkup = () => html`
       <div>
         <input id="start" aria-label="start" />
-        <gs-card>
+        <sta-card>
           <img slot="media" alt="" width="4" height="3" src=${PIXEL} />
           <button slot="actions" type="button">Save</button>
           <p>Body with a <a href="#body">body link</a>.</p>
           <h2 slot="heading"><a href="#guide">Theming guide</a></h2>
-        </gs-card>
+        </sta-card>
         <input id="end" aria-label="end" />
       </div>
     `;
@@ -337,7 +337,7 @@ describe('gs-card', () => {
 
     it('The host is never focusable', async () => {
       const wrapper = await fixture<HTMLDivElement>(cardMarkup());
-      const card = wrapper.querySelector<GsCard>('gs-card')!;
+      const card = wrapper.querySelector<StaCard>('sta-card')!;
       card.focus();
       await expect(document.activeElement === card).to.equal(false);
       await expect([card.hasAttribute('tabindex'), card.shadowRoot!.delegatesFocus]).to.deep.equal([
@@ -350,9 +350,9 @@ describe('gs-card', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="start" aria-label="start" />
-          <gs-card
+          <sta-card
             ><h2 slot="heading">Plain</h2>
-            <p>Text only.</p></gs-card
+            <p>Text only.</p></sta-card
           >
           <input id="end" aria-label="end" />
         </div>
@@ -381,13 +381,13 @@ describe('gs-card', () => {
     });
 
     const full = () => html`
-      <gs-card style="inline-size: 320px">
+      <sta-card style="inline-size: 320px">
         <h2 slot="heading"><a href="#guide">Theming guide</a></h2>
         <img slot="media" alt="" width="320" height="120" src=${PIXEL} />
         <p>Change colors, corners, and spacing.</p>
         <button slot="actions" type="button">Save</button>
         <button slot="actions" type="button">Share</button>
-      </gs-card>
+      </sta-card>
     `;
 
     /** Resolves a CSS color keyword (e.g. a system color) to its computed value. */
@@ -403,7 +403,7 @@ describe('gs-card', () => {
     const rect = (el: Element) => el.getBoundingClientRect();
 
     it('reads its tokens with semantic fallbacks', async () => {
-      const el = await fixture<GsCard>(full());
+      const el = await fixture<StaCard>(full());
       await settle(el);
       const b = getComputedStyle(part(el, 'base')!);
       await expect([
@@ -429,10 +429,10 @@ describe('gs-card', () => {
     });
 
     it('component tokens override the defaults', async () => {
-      const el = await fixture<GsCard>(full());
-      el.style.setProperty('--gs-card-bg', 'rgb(1, 2, 3)');
-      el.style.setProperty('--gs-card-radius', '0px');
-      el.style.setProperty('--gs-card-shadow', '0 1px 2px rgb(0 0 0)');
+      const el = await fixture<StaCard>(full());
+      el.style.setProperty('--sta-card-bg', 'rgb(1, 2, 3)');
+      el.style.setProperty('--sta-card-radius', '0px');
+      el.style.setProperty('--sta-card-shadow', '0 1px 2px rgb(0 0 0)');
       const b = getComputedStyle(part(el, 'base')!);
       await expect([
         b.backgroundColor,
@@ -442,10 +442,10 @@ describe('gs-card', () => {
     });
 
     it('hides empty sections, including a default slot with only white space', async () => {
-      const el = await fixture<GsCard>(html`
-        <gs-card>
+      const el = await fixture<StaCard>(html`
+        <sta-card>
           <h2 slot="heading">Only a heading</h2>
-        </gs-card>
+        </sta-card>
       `);
       await settle(el);
       await expect(
@@ -454,7 +454,7 @@ describe('gs-card', () => {
     });
 
     it('shows media first and edge to edge, while the heading stays first in the DOM', async () => {
-      const el = await fixture<GsCard>(full());
+      const el = await fixture<StaCard>(full());
       await settle(el);
       const [base, media, heading] = ['base', 'media', 'heading'].map((p) => rect(part(el, p)!));
       await expect(media.top < heading.top).to.equal(true);
@@ -468,11 +468,11 @@ describe('gs-card', () => {
     });
 
     it('keeps actions at the bottom of a tall card, so cards in a row line up', async () => {
-      const el = await fixture<GsCard>(html`
-        <gs-card style="block-size: 400px">
+      const el = await fixture<StaCard>(html`
+        <sta-card style="block-size: 400px">
           <h2 slot="heading">Short</h2>
           <button slot="actions" type="button">Save</button>
-        </gs-card>
+        </sta-card>
       `);
       await settle(el);
       const base = rect(part(el, 'base')!);
@@ -482,7 +482,7 @@ describe('gs-card', () => {
 
     it('RTL: media bleeds to both edges and actions start on the right', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`<div dir="rtl">${full()}</div>`);
-      const el = wrapper.querySelector<GsCard>('gs-card')!;
+      const el = wrapper.querySelector<StaCard>('sta-card')!;
       await settle(el);
       const [save, share] = [...el.querySelectorAll('button')].map(rect);
       await expect(save.left > share.left).to.equal(true);
@@ -495,7 +495,7 @@ describe('gs-card', () => {
 
     it('reduced motion: no transitions or animations', async () => {
       await emulateMedia({ reducedMotion: 'reduce' });
-      const el = await fixture<GsCard>(full());
+      const el = await fixture<StaCard>(full());
       for (const name of ['base', 'heading', 'media', 'body', 'actions']) {
         const cs = getComputedStyle(part(el, name)!);
         await expect([cs.transitionDuration, cs.animationName]).to.deep.equal(['0s', 'none']);
@@ -508,8 +508,8 @@ describe('gs-card', () => {
         () => false,
       );
       if (!supported || !matchMedia('(forced-colors: active)').matches) return;
-      const el = await fixture<GsCard>(full());
-      el.style.setProperty('--gs-card-shadow', '0 1px 2px rgb(0 0 0)');
+      const el = await fixture<StaCard>(full());
+      el.style.setProperty('--sta-card-shadow', '0 1px 2px rgb(0 0 0)');
       const b = getComputedStyle(part(el, 'base')!);
       await expect([b.borderTopColor, b.boxShadow]).to.deep.equal([
         resolveColor('CanvasText'),
@@ -534,13 +534,13 @@ describe('gs-card', () => {
       }
 
       async function setup() {
-        const el = await fixture<GsCard>(html`
-          <gs-card class="linked" style="inline-size: 320px">
+        const el = await fixture<StaCard>(html`
+          <sta-card class="linked" style="inline-size: 320px">
             <h2 slot="heading"><a href="#guide">Theming guide</a></h2>
             <img slot="media" alt="" width="320" height="120" src=${PIXEL} />
             <p>Body text that can be selected.</p>
             <button slot="actions" type="button">Save</button>
-          </gs-card>
+          </sta-card>
         `);
         await settle(el);
         const counts = { link: 0, action: 0 };
@@ -585,30 +585,30 @@ describe('gs-card', () => {
 
     const variants = () => html`
       <ul>
-        <li><gs-card></gs-card></li>
+        <li><sta-card></sta-card></li>
         <li>
-          <gs-card><h2 slot="heading">Heading only</h2></gs-card>
+          <sta-card><h2 slot="heading">Heading only</h2></sta-card>
         </li>
         <li>
-          <gs-card class="linked">
+          <sta-card class="linked">
             <h2 slot="heading"><a href="#guide">Linked, with the recipe</a></h2>
             <img slot="media" alt="" width="40" height="30" src=${PIXEL} />
             <p>Body with a <a href="#body">body link</a>.</p>
             <button slot="actions" type="button">Save for later</button>
-          </gs-card>
+          </sta-card>
         </li>
         <li>
-          <gs-card article>
+          <sta-card article>
             <h2 slot="heading"><a href="#post">An article</a></h2>
             <p>Self-contained content.</p>
-          </gs-card>
+          </sta-card>
         </li>
       </ul>
     `;
 
     for (const [label, attrs] of [
       ['light theme', {}],
-      ['dark theme', { 'data-gs-theme': 'dark' }],
+      ['dark theme', { 'data-sta-theme': 'dark' }],
       ['right-to-left', { dir: 'rtl' }],
     ] as const) {
       it(`passes axe in every variant: ${label}`, async () => {
@@ -621,7 +621,7 @@ describe('gs-card', () => {
           ${FILLER_BUTTONS}
         `;
         wrapper.prepend(recipe);
-        for (const c of wrapper.querySelectorAll('gs-card')) await settle(c);
+        for (const c of wrapper.querySelectorAll('sta-card')) await settle(c);
         await expect(wrapper).to.be.accessible();
       });
     }
@@ -631,29 +631,29 @@ describe('gs-card', () => {
         <div>
           <ul>
             <li>
-              <gs-card>
+              <sta-card>
                 <h2 slot="heading"><a href="#guide">Theming guide</a></h2>
                 <p>Change colors, corners, and spacing for every component at once.</p>
                 <img slot="media" alt="" width="40" height="30" src=${PIXEL} />
                 <button slot="actions" type="button">Save for later</button>
-              </gs-card>
+              </sta-card>
             </li>
             <li>
-              <gs-card>
+              <sta-card>
                 <h2 slot="heading">No link</h2>
                 <p>A card without a link.</p>
-              </gs-card>
+              </sta-card>
             </li>
             <li>
-              <gs-card article>
+              <sta-card article>
                 <h2 slot="heading"><a href="#post">A post</a></h2>
                 <p>Self-contained content.</p>
-              </gs-card>
+              </sta-card>
             </li>
           </ul>
         </div>
       `);
-      for (const c of wrapper.querySelectorAll('gs-card')) await settle(c);
+      for (const c of wrapper.querySelectorAll('sta-card')) await settle(c);
       await expect(wrapper).to.be.accessible();
     });
   });
@@ -668,12 +668,12 @@ function beforeFirstPaint<T>(check: () => T): Promise<T> {
   return new Promise((resolve) => requestAnimationFrame(() => resolve(check())));
 }
 
-describe('gs-card inserted and painted (slotchange audit)', () => {
+describe('sta-card inserted and painted (slotchange audit)', () => {
   it('shows every filled region in the first paint', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-card><h3 slot="heading">Title</h3><img slot="media" alt="" />
-      <p>Body.</p><button slot="actions">Act</button></gs-card>`;
-    const el = wrapper.querySelector('gs-card')!;
+    wrapper.innerHTML = `<sta-card><h3 slot="heading">Title</h3><img slot="media" alt="" />
+      <p>Body.</p><button slot="actions">Act</button></sta-card>`;
+    const el = wrapper.querySelector('sta-card')!;
     const hidden = await beforeFirstPaint(() =>
       ['heading', 'media', 'body', 'actions'].map((p) =>
         String(el.shadowRoot!.querySelector<HTMLElement>(`[part="${p}"]`)!.hidden),

@@ -3,7 +3,7 @@ import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../internal/define.js';
 import { LocalizeController } from '../../internal/localize.js';
 import { breadcrumbStyles } from './breadcrumb.styles.js';
-import { GsBreadcrumbItem, setImpliedCurrent } from './breadcrumb-item.js';
+import { StaBreadcrumbItem, setImpliedCurrent } from './breadcrumb-item.js';
 
 /** The named slot each item is assigned to; its list item renders that slot (decision B). */
 const crumbSlot = (index: number) => `crumb-${index}`;
@@ -11,27 +11,27 @@ const crumbSlot = (index: number) => `crumb-${index}`;
 /**
  * A trail of links to the current page's parent pages. Implements the WAI-ARIA APG Breadcrumb
  * pattern with native elements: a `<nav>` landmark labeled "Breadcrumb" around an ordered list,
- * one item per `<gs-breadcrumb-item>`. The item marked `current`, or else the last one, is
+ * one item per `<sta-breadcrumb-item>`. The item marked `current`, or else the last one, is
  * the current page. Separators are drawn, never read.
  *
  * @summary Breadcrumb. Spec: src/components/breadcrumb/breadcrumb.spec.md
  *
- * @slot - The `<gs-breadcrumb-item>` elements, in order. Each is moved into its own list item.
+ * @slot - The `<sta-breadcrumb-item>` elements, in order. Each is moved into its own list item.
  *
  * @csspart base - The `<nav>` landmark.
  * @csspart list - The `<ol>`.
  * @csspart item - Each crumb's `<li>`.
  * @csspart separator - The drawn separator before each crumb after the first; hidden from screen readers.
  *
- * @cssprop --gs-breadcrumb-gap - Space on each side of a separator. Falls back to `--gs-space-2`.
- * @cssprop --gs-breadcrumb-separator-size - The chevron's box. Falls back to `--gs-space-2`.
- * @cssprop --gs-breadcrumb-separator-color - The chevron. Falls back to `--gs-color-text-subtle`; `CanvasText` in forced colors.
- * @cssprop --gs-breadcrumb-link-color - Links to parent pages. Falls back to `--gs-color-text`; `LinkText` in forced colors.
- * @cssprop --gs-breadcrumb-current-color - The current page. Falls back to `--gs-color-text-subtle`; `CanvasText` in forced colors.
- * @cssprop --gs-breadcrumb-focus-ring-color - Link focus outline. Falls back to `--gs-focus-ring-color`.
+ * @cssprop --sta-breadcrumb-gap - Space on each side of a separator. Falls back to `--sta-space-2`.
+ * @cssprop --sta-breadcrumb-separator-size - The chevron's box. Falls back to `--sta-space-2`.
+ * @cssprop --sta-breadcrumb-separator-color - The chevron. Falls back to `--sta-color-text-subtle`; `CanvasText` in forced colors.
+ * @cssprop --sta-breadcrumb-link-color - Links to parent pages. Falls back to `--sta-color-text`; `LinkText` in forced colors.
+ * @cssprop --sta-breadcrumb-current-color - The current page. Falls back to `--sta-color-text-subtle`; `CanvasText` in forced colors.
+ * @cssprop --sta-breadcrumb-focus-ring-color - Link focus outline. Falls back to `--sta-focus-ring-color`.
  */
-@customElement('gs-breadcrumb')
-export class GsBreadcrumb extends LitElement {
+@customElement('sta-breadcrumb')
+export class StaBreadcrumb extends LitElement {
   static override styles = breadcrumbStyles;
 
   /**
@@ -69,10 +69,10 @@ export class GsBreadcrumb extends LitElement {
     this.observer.disconnect();
   }
 
-  /** The items: `gs-breadcrumb-item` children, in order. */
-  private get items(): GsBreadcrumbItem[] {
+  /** The items: `sta-breadcrumb-item` children, in order. */
+  private get items(): StaBreadcrumbItem[] {
     return [...this.children].filter(
-      (child): child is GsBreadcrumbItem => child instanceof GsBreadcrumbItem,
+      (child): child is StaBreadcrumbItem => child instanceof StaBreadcrumbItem,
     );
   }
 
@@ -115,6 +115,6 @@ export class GsBreadcrumb extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-breadcrumb': GsBreadcrumb;
+    'sta-breadcrumb': StaBreadcrumb;
   }
 }

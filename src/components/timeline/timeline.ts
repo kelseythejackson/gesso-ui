@@ -4,32 +4,32 @@ import { customElement } from '../../internal/define.js';
 import { syncScrollStop } from '../../internal/scroll-region.js';
 import { variantConverter } from '../../internal/variant.js';
 import {
-  GsTimelineItem,
+  StaTimelineItem,
   TIMELINE_ITEM_VARIANTS,
   timelineItemState,
-  type GsTimelineItemVariant,
+  type StaTimelineItemVariant,
 } from './timeline-item.js';
 import { styles } from './timeline.styles.js';
 
-export { GsTimelineItem, TIMELINE_ITEM_VARIANTS, type GsTimelineItemVariant };
+export { StaTimelineItem, TIMELINE_ITEM_VARIANTS, type StaTimelineItemVariant };
 
 /** Axis directions (timeline.spec.md, API). */
 export const TIMELINE_ORIENTATIONS = ['vertical', 'horizontal'] as const;
 
 /** `vertical` (default) or `horizontal`. */
-export type GsTimelineOrientation = (typeof TIMELINE_ORIENTATIONS)[number];
+export type StaTimelineOrientation = (typeof TIMELINE_ORIENTATIONS)[number];
 
 /** Where a vertical axis sits (timeline.spec.md, API). */
 export const TIMELINE_LAYOUTS = ['start', 'end', 'alternate'] as const;
 
 /** `start` (default), `end`, or `alternate`. */
-export type GsTimelineLayout = (typeof TIMELINE_LAYOUTS)[number];
+export type StaTimelineLayout = (typeof TIMELINE_LAYOUTS)[number];
 
 /** Where a marker sits against its item (timeline.spec.md, API). */
 export const TIMELINE_MARKER_ALIGNMENTS = ['start', 'center'] as const;
 
 /** `start` (default: on the first line) or `center`. */
-export type GsTimelineMarkerAlignment = (typeof TIMELINE_MARKER_ALIGNMENTS)[number];
+export type StaTimelineMarkerAlignment = (typeof TIMELINE_MARKER_ALIGNMENTS)[number];
 
 /** Warnings already given on this page, so each is logged once (as Table's). */
 const warned = new Set<string>();
@@ -51,7 +51,7 @@ export function resetTimelineWarnings(): void {
  *
  * @summary Timeline. Spec: src/components/timeline/timeline.spec.md
  *
- * @slot - The `gs-timeline-item`s, in the order they are read. Other children aren't shown.
+ * @slot - The `sta-timeline-item`s, in the order they are read. Other children aren't shown.
  *
  * @attr {string} label - The list's accessible name; set it when a page has more than one timeline. Also names the scroller while it is a Tab stop.
  * @attr {'vertical' | 'horizontal'} orientation - The axis direction. Default `vertical`. A horizontal timeline in a container narrower than 30rem is drawn vertical. Reflects.
@@ -60,32 +60,32 @@ export function resetTimelineWarnings(): void {
  *
  * @csspart base - The scroller around the list. A Tab stop, named by `label`, only while a horizontal timeline overflows and holds nothing focusable.
  * @csspart list - The ordered list.
- * @csspart item - Each list item, holding one `gs-timeline-item`.
+ * @csspart item - Each list item, holding one `sta-timeline-item`.
  *
  * @cssstate stacked - Drawn as one vertical column because the timeline is narrower than 30rem: a horizontal timeline, and the `end` and `alternate` layouts, draw as vertical `start`.
  *
- * @cssprop --gs-timeline-gap - Space between items. Falls back to `--gs-space-6`.
- * @cssprop --gs-timeline-axis-gap - Space between the axis and the content and opposite columns. Falls back to `--gs-space-3`.
- * @cssprop --gs-timeline-marker-size - Dot diameter. Falls back to `--gs-space-3`.
- * @cssprop --gs-timeline-marker-icon-size - A marker holding an icon, and the axis column's width. Falls back to `--gs-size-icon` plus twice `--gs-space-1`.
- * @cssprop --gs-timeline-marker-bg - Marker fill. Falls back to `--gs-color-text-subtle`, or the item's `--gs-color-<tone>-icon`; `CanvasText` in forced colors.
- * @cssprop --gs-timeline-marker-fg - Icon color in a marker. Falls back to `--gs-color-text-inverse`; `Canvas` in forced colors.
- * @cssprop --gs-timeline-marker-offset - The marker's block offset from its item's first line. Falls back to half of one line minus the marker; set it when the first line is a larger heading.
- * @cssprop --gs-timeline-connector-color - The line between markers. Falls back to `--gs-color-border`; `CanvasText` in forced colors.
- * @cssprop --gs-timeline-connector-width - Line thickness. Falls back to `--gs-border-width-strong`.
- * @cssprop --gs-timeline-connector-gap - Space between a marker and the line leaving it. Falls back to `--gs-space-1`.
- * @cssprop --gs-timeline-status-fg - Status text. Falls back to `--gs-color-text`, or the item's `--gs-color-<tone>-fg`; `CanvasText` in forced colors.
- * @cssprop --gs-timeline-status-font-size - Status text size. Falls back to `--gs-type-label-sm-font-size`.
- * @cssprop --gs-timeline-status-line-height - Status line height. Falls back to `--gs-type-label-sm-line-height`.
- * @cssprop --gs-timeline-status-font-weight - Status weight. Falls back to `--gs-type-label-sm-font-weight`.
- * @cssprop --gs-timeline-status-letter-spacing - Status letter spacing. Falls back to `--gs-type-label-sm-letter-spacing`.
- * @cssprop --gs-timeline-opposite-fg - Opposite column text. Falls back to `--gs-color-text-subtle`; `CanvasText` in forced colors.
- * @cssprop --gs-timeline-opposite-inline-size - Opposite column width in the `start` and `end` layouts. Falls back to `auto` (the widest item's).
- * @cssprop --gs-timeline-item-min-inline-size - Minimum width of each horizontal item. Falls back to `--gs-size-timeline`.
- * @cssprop --gs-timeline-min-inline-size - The timeline's minimum width. Falls back to `--gs-size-timeline`.
+ * @cssprop --sta-timeline-gap - Space between items. Falls back to `--sta-space-6`.
+ * @cssprop --sta-timeline-axis-gap - Space between the axis and the content and opposite columns. Falls back to `--sta-space-3`.
+ * @cssprop --sta-timeline-marker-size - Dot diameter. Falls back to `--sta-space-3`.
+ * @cssprop --sta-timeline-marker-icon-size - A marker holding an icon, and the axis column's width. Falls back to `--sta-size-icon` plus twice `--sta-space-1`.
+ * @cssprop --sta-timeline-marker-bg - Marker fill. Falls back to `--sta-color-text-subtle`, or the item's `--sta-color-<tone>-icon`; `CanvasText` in forced colors.
+ * @cssprop --sta-timeline-marker-fg - Icon color in a marker. Falls back to `--sta-color-text-inverse`; `Canvas` in forced colors.
+ * @cssprop --sta-timeline-marker-offset - The marker's block offset from its item's first line. Falls back to half of one line minus the marker; set it when the first line is a larger heading.
+ * @cssprop --sta-timeline-connector-color - The line between markers. Falls back to `--sta-color-border`; `CanvasText` in forced colors.
+ * @cssprop --sta-timeline-connector-width - Line thickness. Falls back to `--sta-border-width-strong`.
+ * @cssprop --sta-timeline-connector-gap - Space between a marker and the line leaving it. Falls back to `--sta-space-1`.
+ * @cssprop --sta-timeline-status-fg - Status text. Falls back to `--sta-color-text`, or the item's `--sta-color-<tone>-fg`; `CanvasText` in forced colors.
+ * @cssprop --sta-timeline-status-font-size - Status text size. Falls back to `--sta-type-label-sm-font-size`.
+ * @cssprop --sta-timeline-status-line-height - Status line height. Falls back to `--sta-type-label-sm-line-height`.
+ * @cssprop --sta-timeline-status-font-weight - Status weight. Falls back to `--sta-type-label-sm-font-weight`.
+ * @cssprop --sta-timeline-status-letter-spacing - Status letter spacing. Falls back to `--sta-type-label-sm-letter-spacing`.
+ * @cssprop --sta-timeline-opposite-fg - Opposite column text. Falls back to `--sta-color-text-subtle`; `CanvasText` in forced colors.
+ * @cssprop --sta-timeline-opposite-inline-size - Opposite column width in the `start` and `end` layouts. Falls back to `auto` (the widest item's).
+ * @cssprop --sta-timeline-item-min-inline-size - Minimum width of each horizontal item. Falls back to `--sta-size-timeline`.
+ * @cssprop --sta-timeline-min-inline-size - The timeline's minimum width. Falls back to `--sta-size-timeline`.
  */
-@customElement('gs-timeline')
-export class GsTimeline extends LitElement {
+@customElement('sta-timeline')
+export class StaTimeline extends LitElement {
   static override styles = styles;
 
   // Items are assigned to their list items by script, so the author writes no `slot` attributes
@@ -102,17 +102,17 @@ export class GsTimeline extends LitElement {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('gs-timeline', TIMELINE_ORIENTATIONS, 'vertical', 'orientation'),
+    converter: variantConverter('sta-timeline', TIMELINE_ORIENTATIONS, 'vertical', 'orientation'),
   })
-  orientation: GsTimelineOrientation = 'vertical';
+  orientation: StaTimelineOrientation = 'vertical';
 
   /** Vertical only: where the axis sits. Below 30rem, `end` and `alternate` draw as `start`. */
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('gs-timeline', TIMELINE_LAYOUTS, 'start', 'layout'),
+    converter: variantConverter('sta-timeline', TIMELINE_LAYOUTS, 'start', 'layout'),
   })
-  layout: GsTimelineLayout = 'start';
+  layout: StaTimelineLayout = 'start';
 
   /** Each marker on its item's first line (`start`) or centered on the item (`center`). */
   @property({
@@ -120,13 +120,13 @@ export class GsTimeline extends LitElement {
     reflect: true,
     useDefault: true,
     converter: variantConverter(
-      'gs-timeline',
+      'sta-timeline',
       TIMELINE_MARKER_ALIGNMENTS,
       'start',
       'marker-alignment',
     ),
   })
-  markerAlignment: GsTimelineMarkerAlignment = 'start';
+  markerAlignment: StaTimelineMarkerAlignment = 'start';
 
   private readonly internals = this.attachInternals();
 
@@ -134,7 +134,7 @@ export class GsTimeline extends LitElement {
   private narrow = false;
 
   /** The items, in order; read from the light DOM before each render. */
-  private items: GsTimelineItem[] = [];
+  private items: StaTimelineItem[] = [];
 
   /**
    * Sees items added, removed, or reordered, and content added inside them (a link makes the
@@ -199,12 +199,12 @@ export class GsTimeline extends LitElement {
 
   protected override willUpdate(): void {
     this.items = Array.from(this.children).filter(
-      (child): child is GsTimelineItem => child instanceof GsTimelineItem,
+      (child): child is StaTimelineItem => child instanceof StaTimelineItem,
     );
     if (this.items.length < this.children.length) {
       warnOnce(
         'children',
-        '<gs-timeline>: only <gs-timeline-item> children are shown; other children are left out.',
+        '<sta-timeline>: only <sta-timeline-item> children are shown; other children are left out.',
       );
     }
     const { orientation, layout } = this.drawn();
@@ -226,7 +226,7 @@ export class GsTimeline extends LitElement {
    * The layout as drawn: below the breakpoint every timeline is vertical `start`, and a
    * horizontal timeline has no `layout` (decision E).
    */
-  private drawn(): { orientation: GsTimelineOrientation; layout: GsTimelineLayout } {
+  private drawn(): { orientation: StaTimelineOrientation; layout: StaTimelineLayout } {
     if (this.narrow) return { orientation: 'vertical', layout: 'start' };
     if (this.orientation === 'horizontal') return { orientation: 'horizontal', layout: 'start' };
     return { orientation: 'vertical', layout: this.layout };
@@ -282,7 +282,7 @@ export class GsTimeline extends LitElement {
       base.removeAttribute('aria-label');
       warnOnce(
         'scroller-name',
-        '<gs-timeline>: a scrolling horizontal timeline is a Tab stop; give it a label to name it.',
+        '<sta-timeline>: a scrolling horizontal timeline is a Tab stop; give it a label to name it.',
       );
     }
   }
@@ -290,6 +290,6 @@ export class GsTimeline extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-timeline': GsTimeline;
+    'sta-timeline': StaTimeline;
   }
 }

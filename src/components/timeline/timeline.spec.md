@@ -1,4 +1,4 @@
-# `gs-timeline` specification
+# `sta-timeline` specification
 
 **Status:** Approved 2026-12-16 (Stage 2), amended 2026-12-16 by Stage 2b (amendments V1–V2,
 below); Stage 2b done (`timeline.visual.md`); Stages 3 (scaffold), 4 (semantics), 5 (keyboard
@@ -13,7 +13,7 @@ results sections); Stage 9 next: its test page, scenarios, and result tables are
 - Backlog row 60 (`docs/robustness-backlog.plan.md` C9) leaves "component or utility classes" to
   this stage; decision A below makes that call and needs the reviewer's approval.
 - Format Date (row 53) and Icon (row 43) are soft dependencies: an item takes the author's own
-  `<time>` today and a `<gs-format-date>` once it exists; a marker takes any element, `<gs-icon>`
+  `<time>` today and a `<sta-format-date>` once it exists; a marker takes any element, `<sta-icon>`
   included.
 - Nothing here is measured yet. Claims about axe and the accessibility tree are carried over from
   measurements made for Tag and Breadcrumb (cited), and are re-measured in Stage 4.
@@ -22,8 +22,8 @@ results sections); Stage 9 next: its test page, scenarios, and result tables are
 
 |                 |                                                                                                                           |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Element         | `gs-timeline` (sub-element: `gs-timeline-item`)                                                                           |
-| Class           | `GsTimeline`, `GsTimelineItem`                                                                                            |
+| Element         | `sta-timeline` (sub-element: `sta-timeline-item`)                                                                         |
+| Class           | `StaTimeline`, `StaTimelineItem`                                                                                          |
 | APG pattern     | None: a static list. Parts follow no widget pattern; the horizontal scroller follows the section 5 scrolling-regions rule |
 | Native element  | `<ol>` / `<li>`, rendered in the shadow root (decision B); the gap it fills is below                                      |
 | Form-associated | no                                                                                                                        |
@@ -60,7 +60,7 @@ optional status, and the author's content.
 - Loading more events as the reader scrolls: that is a Feed of Cards (row 27).
 - Interactive items (selecting, expanding): items hold the author's own links, buttons, or a
   Disclosure; the timeline adds no keys.
-- Formatting dates: the author's `<time>` or a `<gs-format-date>` does that.
+- Formatting dates: the author's `<time>` or a `<sta-format-date>` does that.
 - Sorting: reading order is DOM order; the author puts events in the order they want read.
 
 ## APG pattern link
@@ -90,8 +90,8 @@ optional status, and the author's content.
 | --------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------- | ----------------------------------------------------------------- |
 | `list`                      | —                                                 | Shadow `<ol part="list">` (native, plus `role="list"` for WebKit)                               | Always                  | List semantics and item count                                     |
 | Accessible name of the list | `label` text                                      | `aria-label` on the shadow `<ol>`                                                               | `label`                 | Needed when a page has more than one timeline; optional otherwise |
-| `listitem`                  | —                                                 | Shadow `<li part="item">`, one per `gs-timeline-item`                                           | Each assigned item      | Position and count                                                |
-| Item host                   | generic (no role)                                 | `gs-timeline-item`                                                                              | —                       | The `<li>` carries the role; the host adds none                   |
+| `listitem`                  | —                                                 | Shadow `<li part="item">`, one per `sta-timeline-item`                                          | Each assigned item      | Position and count                                                |
+| Item host                   | generic (no role)                                 | `sta-timeline-item`                                                                             | —                       | The `<li>` carries the role; the host adds none                   |
 | Status text                 | the `status` text, or the `status` slot           | Shadow element in the item, before its content in DOM order; visually hidden with `hide-status` | `status`, `hide-status` | Status never by color alone (WCAG 1.4.1)                          |
 | Marker and connector        | `aria-hidden="true"`                              | Item's shadow `marker` / `connector` parts                                                      | Always                  | Decorative; meaning is in the status text                         |
 | Scroll stop                 | `tabindex="0"`, `role="region"`, named by `label` | Timeline's `base` part, only while horizontal, overflowing, and holding nothing focusable       | `scroll-region.ts`      | WCAG 2.1.1 (Safari)                                               |
@@ -114,27 +114,27 @@ The timeline adds no keys (no APG keyboard table applies).
   its order (no CSS `order`, no `flex-direction: *-reverse` on the list).
 - On removal of an item holding focus: the author's action, not the timeline's; nothing to restore
   (no overlay). Documented.
-- Indicator: the scroller's ring uses `--gs-focus-ring-*` at 3:1; items' controls draw their own.
+- Indicator: the scroller's ring uses `--sta-focus-ring-*` at 3:1; items' controls draw their own.
 
 ## Flagged risks
 
-| Source (section 5 row or "new")                  | Difficulty                                                                                                                                                                                                   | Mitigation                                                                                                                                                               | Status            |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
-| new: list semantics across the shadow boundary   | Tag measured that a shadow `<ul>` around one slot fails axe's `list` rule (tag.spec.md, Flagged risks). Breadcrumb's shadow `<ol>` with one `<li>` per item, each holding its own slot, is the passing shape | One shadow `<li>` per item, each holding a slot that item is assigned to (decision B); axe and Chromium's tree measured in Stage 4                                       | Planned           |
-| All (slotted content); All (child upgrade order) | `slotchange` fires after the first render; markup parsed in one go connects the timeline before its items upgrade                                                                                            | Count items from light-DOM children in `willUpdate`; `customElements.upgrade(this)` in `connectedCallback`; a `childList` `MutationObserver` requests an update          | Planned           |
-| Random Content (manual slots)                    | Writing `slot="…"` on the author's items is a light-DOM write                                                                                                                                                | Manual slot assignment (`slotAssignment: 'manual'`, `slot.assign()`), as Tree view and Random Content; nothing written on the author's elements                          | Planned           |
-| All (scrolling regions)                          | A horizontal scroller with nothing focusable can't be scrolled from the keyboard in Safari; axe `scrollable-region-focusable`                                                                                | `src/internal/scroll-region.ts` on `base`, re-checked by a `ResizeObserver`; named by `label` while it is a stop                                                         | Planned           |
-| All (inline-size containers)                     | The timeline is its own size container (for the narrow fallback), so a shrink-to-fit parent draws it 0px wide                                                                                                | `min-inline-size: min(var(--gs-timeline-min-inline-size, var(--gs-size-timeline)), 100%)` with a new `--gs-size-timeline` (decision F); tested in a centered flex column | Planned           |
-| All (server rendering)                           | Manual slot assignment and `ResizeObserver` need `document`; Lit SSR doesn't render it                                                                                                                       | Policy: imports in Node, renders in the browser; added to `host-attributes.test.ts` and the hydration suite                                                              | Planned           |
-| Forced colors                                    | WebKit keeps a token-supplied `box-shadow`; a tone shown only by marker color disappears in forced colors                                                                                                    | No shadows; in forced colors the marker and connector use `CanvasText`, and the status text carries the tone                                                             | Planned           |
-| new: WebKit list role with custom markers        | See Deviations                                                                                                                                                                                               | `role="list"` on the shadow `<ol>`                                                                                                                                       | Verify in Stage 4 |
-| All (testing)                                    | No accessibility tree outside Chromium; CDP doesn't report `aria-setsize` / item counts                                                                                                                      | Assert DOM and axe in all three; Chromium's tree via CDP for role and name; item counts heard in Stage 9                                                                 | Known             |
+| Source (section 5 row or "new")                  | Difficulty                                                                                                                                                                                                   | Mitigation                                                                                                                                                                  | Status            |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| new: list semantics across the shadow boundary   | Tag measured that a shadow `<ul>` around one slot fails axe's `list` rule (tag.spec.md, Flagged risks). Breadcrumb's shadow `<ol>` with one `<li>` per item, each holding its own slot, is the passing shape | One shadow `<li>` per item, each holding a slot that item is assigned to (decision B); axe and Chromium's tree measured in Stage 4                                          | Planned           |
+| All (slotted content); All (child upgrade order) | `slotchange` fires after the first render; markup parsed in one go connects the timeline before its items upgrade                                                                                            | Count items from light-DOM children in `willUpdate`; `customElements.upgrade(this)` in `connectedCallback`; a `childList` `MutationObserver` requests an update             | Planned           |
+| Random Content (manual slots)                    | Writing `slot="…"` on the author's items is a light-DOM write                                                                                                                                                | Manual slot assignment (`slotAssignment: 'manual'`, `slot.assign()`), as Tree view and Random Content; nothing written on the author's elements                             | Planned           |
+| All (scrolling regions)                          | A horizontal scroller with nothing focusable can't be scrolled from the keyboard in Safari; axe `scrollable-region-focusable`                                                                                | `src/internal/scroll-region.ts` on `base`, re-checked by a `ResizeObserver`; named by `label` while it is a stop                                                            | Planned           |
+| All (inline-size containers)                     | The timeline is its own size container (for the narrow fallback), so a shrink-to-fit parent draws it 0px wide                                                                                                | `min-inline-size: min(var(--sta-timeline-min-inline-size, var(--sta-size-timeline)), 100%)` with a new `--sta-size-timeline` (decision F); tested in a centered flex column | Planned           |
+| All (server rendering)                           | Manual slot assignment and `ResizeObserver` need `document`; Lit SSR doesn't render it                                                                                                                       | Policy: imports in Node, renders in the browser; added to `host-attributes.test.ts` and the hydration suite                                                                 | Planned           |
+| Forced colors                                    | WebKit keeps a token-supplied `box-shadow`; a tone shown only by marker color disappears in forced colors                                                                                                    | No shadows; in forced colors the marker and connector use `CanvasText`, and the status text carries the tone                                                                | Planned           |
+| new: WebKit list role with custom markers        | See Deviations                                                                                                                                                                                               | `role="list"` on the shadow `<ol>`                                                                                                                                          | Verify in Stage 4 |
+| All (testing)                                    | No accessibility tree outside Chromium; CDP doesn't report `aria-setsize` / item counts                                                                                                                      | Assert DOM and axe in all three; Chromium's tree via CDP for role and name; item counts heard in Stage 9                                                                    | Known             |
 
 ## Semantics placement decision
 
 - Branch: native element in the shadow root (section 3.3, first branch), in Breadcrumb's shape:
   `<div part="base">` → `<ol part="list" role="list">` → one `<li part="item">` per item → a
-  manually assigned `<slot>` holding that `gs-timeline-item`.
+  manually assigned `<slot>` holding that `sta-timeline-item`.
 - Why: an ordered list is exactly the semantics; the host-role alternative (Tag's
   `internals.role = 'list'` with `listitem` on each item) would set ARIA where a native element
   exists, which the placement rule allows only when the native element can't be used. Here it can.
@@ -145,7 +145,7 @@ The timeline adds no keys (no APG keyboard table applies).
 
 ## API
 
-### `gs-timeline` properties and attributes
+### `sta-timeline` properties and attributes
 
 | Property          | Attribute          | Type                              | Default                     | Reflects | Observed | Native equivalent               | Description                                                                                                                                                                                                                                         |
 | ----------------- | ------------------ | --------------------------------- | --------------------------- | -------- | -------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -158,7 +158,7 @@ Why these names: `orientation` uses the ARIA word and values. `layout` is not `v
 changes arrangement, which the variant rule keeps out of `variant` (section 6). `marker-alignment`
 names the thing aligned.
 
-### `gs-timeline-item` properties and attributes
+### `sta-timeline-item` properties and attributes
 
 | Property     | Attribute     | Type                                                        | Default               | Reflects | Observed | Native equivalent | Description                                                                                                                                           |
 | ------------ | ------------- | ----------------------------------------------------------- | --------------------- | -------- | -------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -166,8 +166,8 @@ names the thing aligned.
 | `status`     | `status`      | `string \| undefined`                                       | `undefined`           | no       | yes      | —                 | Status text ("Delivered", "Failed"), the `status` slot's fallback. Shown before the content                                                           |
 | `hideStatus` | `hide-status` | `boolean`                                                   | `false`               | yes      | yes      | —                 | Keeps the status text as read text and hides it visually (as `hide-label`)                                                                            |
 
-Exported types: `TIMELINE_ORIENTATIONS`, `GsTimelineOrientation`, `TIMELINE_LAYOUTS`,
-`GsTimelineLayout`, `TIMELINE_ITEM_VARIANTS`, `GsTimelineItemVariant`.
+Exported types: `TIMELINE_ORIENTATIONS`, `StaTimelineOrientation`, `TIMELINE_LAYOUTS`,
+`StaTimelineLayout`, `TIMELINE_ITEM_VARIANTS`, `StaTimelineItemVariant`.
 
 ### Methods
 
@@ -179,62 +179,62 @@ None. Native events from the author's content pass through.
 
 ### Slots
 
-`gs-timeline`:
+`sta-timeline`:
 
-| Slot      | Expected content            | Fallback | Empty behavior                                                                                                |
-| --------- | --------------------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
-| (default) | `gs-timeline-item` elements | —        | An empty list; the `base` keeps no size. Other children aren't assigned (not rendered) and warn once per page |
+| Slot      | Expected content             | Fallback | Empty behavior                                                                                                |
+| --------- | ---------------------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
+| (default) | `sta-timeline-item` elements | —        | An empty list; the `base` keeps no size. Other children aren't assigned (not rendered) and warn once per page |
 
-`gs-timeline-item`:
+`sta-timeline-item`:
 
-| Slot       | Expected content                                                      | Fallback                      | Empty behavior                                                            |
-| ---------- | --------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------- |
-| (default)  | The event: a heading, a `<time>`, text, links                         | —                             | —                                                                         |
-| `opposite` | Content across the axis from the event, usually its `<time>`          | —                             | The opposite column collapses; in `alternate` the item uses one side only |
-| `marker`   | An icon (`<gs-icon>`, an `<svg>`, an avatar) drawn in a larger marker | A dot                         | The dot                                                                   |
-| `status`   | Status markup, when plain text isn't enough                           | the `status` attribute's text | No status element rendered                                                |
+| Slot       | Expected content                                                       | Fallback                      | Empty behavior                                                            |
+| ---------- | ---------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------- |
+| (default)  | The event: a heading, a `<time>`, text, links                          | —                             | —                                                                         |
+| `opposite` | Content across the axis from the event, usually its `<time>`           | —                             | The opposite column collapses; in `alternate` the item uses one side only |
+| `marker`   | An icon (`<sta-icon>`, an `<svg>`, an avatar) drawn in a larger marker | A dot                         | The dot                                                                   |
+| `status`   | Status markup, when plain text isn't enough                            | the `status` attribute's text | No status element rendered                                                |
 
 The `marker` slot sits inside `aria-hidden` content: an icon there is never read. Meaning goes in
 `status` (documented; decision D).
 
 ### Parts
 
-`gs-timeline`: `base` (the scroller), `list` (the `<ol>`), `item` (each `<li>`).
+`sta-timeline`: `base` (the scroller), `list` (the `<ol>`), `item` (each `<li>`).
 
-`gs-timeline-item`: `base`, `axis` (the marker's column), `marker`, `connector`, `content`,
+`sta-timeline-item`: `base`, `axis` (the marker's column), `marker`, `connector`, `content`,
 `opposite`, `status`.
 
 ### Custom states and host selectors
 
-| Selector                                        | When it matches                                                                                      | Use                                         |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `gs-timeline:state(stacked)`                    | Horizontal fell back to vertical, or `alternate` / `end` fell back to `start`, in a narrow container | Page styles that depend on the drawn layout |
-| `gs-timeline-item:state(first)`, `:state(last)` | First / last assigned item                                                                           | The last item draws no connector            |
-| `gs-timeline-item:state(opposite-side)`         | Drawn on the other side in `alternate`                                                               | Page styles                                 |
+| Selector                                         | When it matches                                                                                      | Use                                         |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `sta-timeline:state(stacked)`                    | Horizontal fell back to vertical, or `alternate` / `end` fell back to `start`, in a narrow container | Page styles that depend on the drawn layout |
+| `sta-timeline-item:state(first)`, `:state(last)` | First / last assigned item                                                                           | The last item draws no connector            |
+| `sta-timeline-item:state(opposite-side)`         | Drawn on the other side in `alternate`                                                               | Page styles                                 |
 
 The timeline tells items their position and side through a package-internal symbol hook
 (`timelineItemState`), as Tree view's `treeItemState`; each item sets its own states.
 
 ### Tokens
 
-| Component token                                                                          | Semantic fallback                                         | Used for                                                                                     | Forced-colors value |
-| ---------------------------------------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------- |
-| `--gs-timeline-gap`                                                                      | `--gs-space-6`                                            | Space between items                                                                          | —                   |
-| `--gs-timeline-axis-gap`                                                                 | `--gs-space-3`                                            | Space between the axis and the content                                                       | —                   |
-| `--gs-timeline-marker-size`                                                              | `--gs-space-3`                                            | Dot diameter                                                                                 | —                   |
-| `--gs-timeline-marker-icon-size`                                                         | `--gs-size-icon` + padding (`--gs-space-1`)               | Marker holding a `marker` slot                                                               | —                   |
-| `--gs-timeline-marker-bg`                                                                | `--gs-color-text-subtle`; tones `--gs-color-<tone>-icon`  | Marker fill (3:1 against the surface)                                                        | `CanvasText`        |
-| `--gs-timeline-marker-fg`                                                                | `--gs-color-text-inverse`                                 | Icon color in a filled marker                                                                | `Canvas`            |
-| `--gs-timeline-connector-color`                                                          | `--gs-color-border`                                       | The line between markers                                                                     | `CanvasText`        |
-| `--gs-timeline-connector-width`                                                          | `--gs-border-width-strong`                                | Line thickness                                                                               | —                   |
-| `--gs-timeline-connector-gap`                                                            | `--gs-space-1`                                            | Space between a marker and the line leaving it, so the line doesn't touch the marker         | —                   |
-| `--gs-timeline-marker-offset`                                                            | half of (`1lh` − the marker's block size) (amendment V2)  | The marker's block offset from the item's first line, for a first line in a larger heading   | —                   |
-| `--gs-timeline-status-fg`                                                                | `--gs-color-text`; tones `--gs-color-<tone>-fg`           | Status text (4.5:1 on `--gs-color-surface`, both themes, checked in Stage 2b)                | `CanvasText`        |
-| `--gs-timeline-status-font-size` (and `-line-height`, `-font-weight`, `-letter-spacing`) | `--gs-type-label-sm-*`                                    | Status text type role (section 4)                                                            | —                   |
-| `--gs-timeline-opposite-fg`                                                              | `--gs-color-text-subtle`                                  | Opposite column text                                                                         | `CanvasText`        |
-| `--gs-timeline-opposite-inline-size`                                                     | `auto` (sized to its content), a keyword, not a raw value | Width of the opposite column in `start` and `end` layouts, so dates line up                  | —                   |
-| `--gs-timeline-item-min-inline-size`                                                     | `--gs-size-timeline` (amendment V1)                       | Minimum width of each horizontal item, so a long timeline scrolls instead of squeezing items | —                   |
-| `--gs-timeline-min-inline-size`                                                          | `--gs-size-timeline` (new global size token, decision F)  | Minimum width as its own size container                                                      | —                   |
+| Component token                                                                           | Semantic fallback                                          | Used for                                                                                     | Forced-colors value |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------- |
+| `--sta-timeline-gap`                                                                      | `--sta-space-6`                                            | Space between items                                                                          | —                   |
+| `--sta-timeline-axis-gap`                                                                 | `--sta-space-3`                                            | Space between the axis and the content                                                       | —                   |
+| `--sta-timeline-marker-size`                                                              | `--sta-space-3`                                            | Dot diameter                                                                                 | —                   |
+| `--sta-timeline-marker-icon-size`                                                         | `--sta-size-icon` + padding (`--sta-space-1`)              | Marker holding a `marker` slot                                                               | —                   |
+| `--sta-timeline-marker-bg`                                                                | `--sta-color-text-subtle`; tones `--sta-color-<tone>-icon` | Marker fill (3:1 against the surface)                                                        | `CanvasText`        |
+| `--sta-timeline-marker-fg`                                                                | `--sta-color-text-inverse`                                 | Icon color in a filled marker                                                                | `Canvas`            |
+| `--sta-timeline-connector-color`                                                          | `--sta-color-border`                                       | The line between markers                                                                     | `CanvasText`        |
+| `--sta-timeline-connector-width`                                                          | `--sta-border-width-strong`                                | Line thickness                                                                               | —                   |
+| `--sta-timeline-connector-gap`                                                            | `--sta-space-1`                                            | Space between a marker and the line leaving it, so the line doesn't touch the marker         | —                   |
+| `--sta-timeline-marker-offset`                                                            | half of (`1lh` − the marker's block size) (amendment V2)   | The marker's block offset from the item's first line, for a first line in a larger heading   | —                   |
+| `--sta-timeline-status-fg`                                                                | `--sta-color-text`; tones `--sta-color-<tone>-fg`          | Status text (4.5:1 on `--sta-color-surface`, both themes, checked in Stage 2b)               | `CanvasText`        |
+| `--sta-timeline-status-font-size` (and `-line-height`, `-font-weight`, `-letter-spacing`) | `--sta-type-label-sm-*`                                    | Status text type role (section 4)                                                            | —                   |
+| `--sta-timeline-opposite-fg`                                                              | `--sta-color-text-subtle`                                  | Opposite column text                                                                         | `CanvasText`        |
+| `--sta-timeline-opposite-inline-size`                                                     | `auto` (sized to its content), a keyword, not a raw value  | Width of the opposite column in `start` and `end` layouts, so dates line up                  | —                   |
+| `--sta-timeline-item-min-inline-size`                                                     | `--sta-size-timeline` (amendment V1)                       | Minimum width of each horizontal item, so a long timeline scrolls instead of squeezing items | —                   |
+| `--sta-timeline-min-inline-size`                                                          | `--sta-size-timeline` (new global size token, decision F)  | Minimum width as its own size container                                                      | —                   |
 
 ### Form behavior
 
@@ -242,12 +242,12 @@ Not form-associated: no value.
 
 ## Lifecycle and reactivity
 
-- Shadow root: open; `slotAssignment: 'manual'` on `gs-timeline`; `delegatesFocus`: no (nothing
+- Shadow root: open; `slotAssignment: 'manual'` on `sta-timeline`; `delegatesFocus`: no (nothing
   of its own to focus).
 - Constructor: `attachInternals()` (for custom states) and the observers; no child reads.
 - `connectedCallback`: `customElements.upgrade(this)`; observe `childList`.
 - `disconnectedCallback`: disconnect the `MutationObserver` and `ResizeObserver`.
-- `willUpdate`: read the `gs-timeline-item` children; compute the narrow fallback from the last
+- `willUpdate`: read the `sta-timeline-item` children; compute the narrow fallback from the last
   observed inline size; push position and side to each item through `timelineItemState`.
 - `updated`: `slot.assign(item)` for each `<li>`'s slot; `syncScrollStop()` on `base`.
 - Items added, removed, or reordered: the `MutationObserver` requests an update.
@@ -271,7 +271,7 @@ Not form-associated: no value.
 - Platform features: custom elements, shadow DOM, manual slot assignment, `ElementInternals`
   custom states, container queries, `ResizeObserver`: all in the supported engines (as used by Tree
   view, Random Content, Pagination, and File Upload).
-- Before definition: items show as plain blocks of content in order; the docs' `gs-defined` recipe
+- Before definition: items show as plain blocks of content in order; the docs' `sta-defined` recipe
   hides the flash.
 - Without JavaScript: the content is readable in order, but there is no list semantics (custom
   elements have none). An author who needs semantics without JavaScript writes a native `<ol>`
@@ -279,30 +279,30 @@ Not form-associated: no value.
 
 ## Considered and left out
 
-| Feature                                                   | Why not                                                                                                                                                                                     |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Utility classes on a native `<ol>` instead of a component | Decision A                                                                                                                                                                                  |
-| Host-role list (Tag's model)                              | A native `<ol>` is available in the shadow root (placement rule); decision B                                                                                                                |
-| `reversed` (newest first)                                 | Nothing shows numbers, so `reversed` would change nothing visible or read; the author orders the DOM                                                                                        |
-| `time` and `heading` slots                                | The author's heading and `<time>` go in the default slot (or `opposite`), in the order they want read; two more slots add API without behavior                                              |
-| `current` / `aria-current`                                | A current step is Steps' job (row 59); here the in-progress item is a status ("In progress")                                                                                                |
-| Animated (pulsing) marker for in-progress items           | Endless motion needs a pause control (WCAG 2.2.2); a status word does the job                                                                                                               |
-| `orientation="auto"`                                      | The narrow fallback already turns a horizontal timeline vertical when it can't fit; a third value would duplicate it                                                                        |
-| Lazy loading, live announcements of new events            | Feed's job (row 27); the announcer (`gesso-ui/announce`) can say "New activity" from the page                                                                                               |
-| Marker labels (an icon with its own name)                 | Two places carrying meaning drift apart; `status` is the one                                                                                                                                |
-| Per-item side (`start` / `end` on an item in `alternate`) | Sides follow position, so the layout stays predictable when items are added; a page that needs uneven sides uses `start` with the `opposite` slot                                           |
-| Marker fill styles (`outlined` / `filled`)                | One look keeps the tone the only marker axis; `::part(marker)` restyles it                                                                                                                  |
-| A loading marker (spinner) for an in-progress item        | Looping motion with no pause control (WCAG 2.2.2); `status` says "In progress", and a `<gs-progress>` can go in the `marker` slot where motion is wanted, under its own reduced-motion rule |
+| Feature                                                   | Why not                                                                                                                                                                                      |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Utility classes on a native `<ol>` instead of a component | Decision A                                                                                                                                                                                   |
+| Host-role list (Tag's model)                              | A native `<ol>` is available in the shadow root (placement rule); decision B                                                                                                                 |
+| `reversed` (newest first)                                 | Nothing shows numbers, so `reversed` would change nothing visible or read; the author orders the DOM                                                                                         |
+| `time` and `heading` slots                                | The author's heading and `<time>` go in the default slot (or `opposite`), in the order they want read; two more slots add API without behavior                                               |
+| `current` / `aria-current`                                | A current step is Steps' job (row 59); here the in-progress item is a status ("In progress")                                                                                                 |
+| Animated (pulsing) marker for in-progress items           | Endless motion needs a pause control (WCAG 2.2.2); a status word does the job                                                                                                                |
+| `orientation="auto"`                                      | The narrow fallback already turns a horizontal timeline vertical when it can't fit; a third value would duplicate it                                                                         |
+| Lazy loading, live announcements of new events            | Feed's job (row 27); the announcer (`staple-ui/announce`) can say "New activity" from the page                                                                                               |
+| Marker labels (an icon with its own name)                 | Two places carrying meaning drift apart; `status` is the one                                                                                                                                 |
+| Per-item side (`start` / `end` on an item in `alternate`) | Sides follow position, so the layout stays predictable when items are added; a page that needs uneven sides uses `start` with the `opposite` slot                                            |
+| Marker fill styles (`outlined` / `filled`)                | One look keeps the tone the only marker axis; `::part(marker)` restyles it                                                                                                                   |
+| A loading marker (spinner) for an in-progress item        | Looping motion with no pause control (WCAG 2.2.2); `status` says "In progress", and a `<sta-progress>` can go in the `marker` slot where motion is wanted, under its own reduced-motion rule |
 
 ## Amendments from Stage 2b (approved 2026-12-16)
 
 Approved by Kelsey Jackson, 2026-12-16, in chat: "Approve as recommended" (`timeline.visual.md`
 open items 1–2, with its assumptions).
 
-- **V1: horizontal item width.** New token `--gs-timeline-item-min-inline-size` → `--gs-size-timeline`
+- **V1: horizontal item width.** New token `--sta-timeline-item-min-inline-size` → `--sta-size-timeline`
   (12rem): each horizontal item is at least that wide, so a long timeline overflows into the
   scroller instead of squeezing items to their longest word.
-- **V2: marker offset.** New token `--gs-timeline-marker-offset`, falling back to half of one line
+- **V2: marker offset.** New token `--sta-timeline-marker-offset`, falling back to half of one line
   (`1lh`) minus the marker, places the marker on the item's first line; a page whose first line is a
   larger heading sets it once.
 - Also adopted from the drawing (`timeline.visual.md` assumptions 5–13, no API change): columns
@@ -314,7 +314,7 @@ open items 1–2, with its assumptions).
 
 1. **Decision A: component or utility classes.** Recommendation: a component, because the
    horizontal scroller needs `scroll-region.ts` (behavior CSS can't give), and status-in-text and
-   the narrow fallbacks are hard to get right by hand. Alternative: `gs-timeline` utility classes on
+   the narrow fallbacks are hard to get right by hand. Alternative: `sta-timeline` utility classes on
    a native `<ol>` (no shadow DOM, native semantics, works without JavaScript), with the scroller
    left to the author or to Scroller (row 61).
 2. **Decision B: list semantics.** Recommendation: a shadow `<ol role="list">` with one `<li>` per
@@ -326,11 +326,11 @@ open items 1–2, with its assumptions).
 4. **Decision D: marker icons are decorative only.** Recommendation: yes; the `marker` slot is
    inside `aria-hidden` content and the docs say meaning goes in `status`. Alternative: a named
    marker (an icon `label` read with the item), which risks saying the status twice.
-5. **Decision E: narrow breakpoint.** Recommendation: `@container gs-timeline (inline-size < 30rem)`,
+5. **Decision E: narrow breakpoint.** Recommendation: `@container sta-timeline (inline-size < 30rem)`,
    a literal as Pagination's and File Upload's (container conditions can't read custom properties).
    Alternative: per-orientation breakpoints.
-6. **Decision F: new token `--gs-size-timeline`** (the minimum inline size, 12rem). Recommendation:
-   add it to `tokens.css`. Alternative: reuse `--gs-size-meter` (10rem).
+6. **Decision F: new token `--sta-size-timeline`** (the minimum inline size, 12rem). Recommendation:
+   add it to `tokens.css`. Alternative: reuse `--sta-size-meter` (10rem).
 7. **Decision G: `variant` without `status`.** Recommendation: allowed, no warning (the heading
    often says it: "Payment failed"); the docs require the meaning in text. Alternative: warn once
    per page when a toned item has no status text.
@@ -362,15 +362,15 @@ API.
 
 ## Stage 3 results (2026-12-16)
 
-- **Files:** `timeline.ts` (`GsTimeline`, `TIMELINE_ORIENTATIONS`, `TIMELINE_LAYOUTS`,
-  `TIMELINE_MARKER_ALIGNMENTS` and their types), `timeline-item.ts` (`GsTimelineItem`,
-  `TIMELINE_ITEM_VARIANTS`, `GsTimelineItemVariant`, and the package-internal `timelineItemState`
+- **Files:** `timeline.ts` (`StaTimeline`, `TIMELINE_ORIENTATIONS`, `TIMELINE_LAYOUTS`,
+  `TIMELINE_MARKER_ALIGNMENTS` and their types), `timeline-item.ts` (`StaTimelineItem`,
+  `TIMELINE_ITEM_VARIANTS`, `StaTimelineItemVariant`, and the package-internal `timelineItemState`
   hook), `timeline.styles.ts` (`styles`, `itemStyles`: display and `[hidden]` only),
-  `timeline.test.ts`. Exported from `gesso-ui` and as `gesso-ui/timeline`; importing it registers
-  both elements. New tokens in `tokens.css`: `--gs-scale-size-192` (12rem) and
-  `--gs-size-timeline` (amendment V1).
+  `timeline.test.ts`. Exported from `staple-ui` and as `staple-ui/timeline`; importing it registers
+  both elements. New tokens in `tokens.css`: `--sta-scale-size-192` (12rem) and
+  `--sta-size-timeline` (amendment V1).
 - **Renders:** the timeline's `base` › `<ol part="list" role="list">` › one `<li part="item">` per
-  `gs-timeline-item` child, each holding a slot the item is assigned to by script (decision B; no
+  `sta-timeline-item` child, each holding a slot the item is assigned to by script (decision B; no
   `slot` attributes; other children aren't shown). The `label` names the list (`aria-label` on the
   shadow `<ol>`). Each item renders its parts in reading order (`opposite`, then `axis`, then
   `content` with `status` first), the axis `aria-hidden`, the `status` attribute as the `status`
@@ -448,7 +448,7 @@ main
   inside an item removes the scroller's Tab stop.
 - Stage 4 styles hold only what the semantics need: the list's markers removed, and a horizontal
   timeline's `base` scrolling sideways with each item at least
-  `--gs-timeline-item-min-inline-size` wide (amendment V1). The rest is Stage 6.
+  `--sta-timeline-item-min-inline-size` wide (amendment V1). The rest is Stage 6.
 
 **Checks:** `timeline.test.ts` passes 22 tests in Chromium, Firefox, and WebKit. Stage 4 adds the
 list's name, status order and the empty case, `hide-status` (1px, still in the tree), the hidden
@@ -506,7 +506,7 @@ properties only), and compared in Chromium against the Figma page's rows 01–05
 
 **Refinements to the approved text** (no API change):
 
-- `gs-timeline-item`'s host is `display: contents` (as Treegrid's rows), so a page can't give the
+- `sta-timeline-item`'s host is `display: contents` (as Treegrid's rows), so a page can't give the
   item host a box of its own; `::part(base)` styles the item.
 - The `opposite` part is hidden while the `opposite` slot is empty, as the status is, so an empty
   column takes no space and no padding.

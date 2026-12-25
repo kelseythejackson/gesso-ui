@@ -2,31 +2,31 @@ import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
 import {
-  GsRandomContent,
+  StaRandomContent,
   resetRandomContentWarnings,
   rotationTick,
-  type GsRandomContentSelectEventDetail,
+  type StaRandomContentSelectEventDetail,
 } from './random-content.js';
 import { resetVariantWarnings } from '../../internal/variant.js';
 
-const part = (el: GsRandomContent, name: string) =>
+const part = (el: StaRandomContent, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part~="${name}"]`);
 
 /** Text of the items the slot renders, in render order. */
-const rendered = (el: GsRandomContent): string[] =>
+const rendered = (el: StaRandomContent): string[] =>
   el
     .shadowRoot!.querySelector('slot')!
     .assignedElements()
     .map((item) => item.textContent.trim());
 
 /** Text of the items that have a layout box (drawn on screen). */
-const boxed = (el: GsRandomContent): string[] =>
+const boxed = (el: StaRandomContent): string[] =>
   el.items.filter((item) => item.getClientRects().length > 0).map((i) => i.textContent.trim());
 
 const texts = (items: Element[]): string[] => items.map((item) => item.textContent.trim());
 
 /** Waits for the child observer and the render it requests. */
-async function settle(el: GsRandomContent): Promise<void> {
+async function settle(el: StaRandomContent): Promise<void> {
   await new Promise((r) => setTimeout(r));
   await el.updateComplete;
 }
@@ -38,7 +38,7 @@ function seq(...values: number[]): () => number {
 }
 
 /** The host's ElementInternals (private in the class). */
-function internalsOf(el: GsRandomContent): ElementInternals {
+function internalsOf(el: StaRandomContent): ElementInternals {
   return (el as unknown as { internals: ElementInternals }).internals;
 }
 
@@ -67,18 +67,18 @@ const FIVE = html`<p>A</p>
   <p>D</p>
   <p>E</p>`;
 
-describe('gs-random-content', () => {
+describe('sta-random-content', () => {
   beforeEach(() => resetRandomContentWarnings());
 
   describe('scaffold', () => {
     it('registers, renders its base part, and has the documented defaults', async () => {
-      const el = await fixture<GsRandomContent>(
-        html`<gs-random-content
+      const el = await fixture<StaRandomContent>(
+        html`<sta-random-content
           ><p>One</p>
-          <p>Two</p></gs-random-content
+          <p>Two</p></sta-random-content
         >`,
       );
-      await expect(customElements.get('gs-random-content')).to.equal(GsRandomContent);
+      await expect(customElements.get('sta-random-content')).to.equal(StaRandomContent);
       await expect(part(el, 'base') !== null).to.equal(true);
       await expect(el.count).to.equal(1);
       await expect(el.mode).to.equal('unique');
@@ -97,8 +97,8 @@ describe('gs-random-content', () => {
 
   describe('semantics', () => {
     it('renders only the chosen item; the others have no box', async () => {
-      const el = await fixture<GsRandomContent>(
-        html`<gs-random-content .random=${() => 0.5}>${FIVE}</gs-random-content>`,
+      const el = await fixture<StaRandomContent>(
+        html`<sta-random-content .random=${() => 0.5}>${FIVE}</sta-random-content>`,
       );
       await expect(rendered(el).join()).to.equal('C');
       await expect(boxed(el).join()).to.equal('C');
@@ -107,10 +107,10 @@ describe('gs-random-content', () => {
     });
 
     it('adds no role to the host and writes nothing onto the host or the items', async () => {
-      const el = await fixture<GsRandomContent>(
-        html`<gs-random-content
+      const el = await fixture<StaRandomContent>(
+        html`<sta-random-content
           ><p id="a" class="x">A</p>
-          <p id="b">B</p></gs-random-content
+          <p id="b">B</p></sta-random-content
         >`,
       );
       await expect(internalsOf(el).role ?? null).to.equal(null);
@@ -120,10 +120,10 @@ describe('gs-random-content', () => {
     });
 
     it('ignores template, script, and style children and text', async () => {
-      const el = await fixture<GsRandomContent>(
-        html`<gs-random-content
+      const el = await fixture<StaRandomContent>(
+        html`<sta-random-content
           >text<template><p>T</p></template><style></style>
-          <p>A</p></gs-random-content
+          <p>A</p></sta-random-content
         >`,
       );
       await expect(texts(el.items).join()).to.equal('A');
@@ -135,15 +135,15 @@ describe('gs-random-content', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="before" aria-label="before" />
-          <gs-random-content mode="sequence">
+          <sta-random-content mode="sequence">
             <p><input id="one" aria-label="one" /></p>
             <p><input id="two" aria-label="two" /></p>
             <p><input id="three" aria-label="three" /></p>
-          </gs-random-content>
+          </sta-random-content>
           <input id="after" aria-label="after" />
         </div>
       `);
-      await wrapper.querySelector<GsRandomContent>('gs-random-content')!.updateComplete;
+      await wrapper.querySelector<StaRandomContent>('sta-random-content')!.updateComplete;
       wrapper.querySelector<HTMLElement>('#before')!.focus();
       const stops: string[] = [];
       for (let i = 0; i < 2; i++) {
@@ -159,19 +159,19 @@ describe('gs-random-content', () => {
     it('passes axe with links in the items', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <gs-random-content count="2">
+          <sta-random-content count="2">
             <p><a href="#1">First tip</a></p>
             <p><a href="#2">Second tip</a></p>
             <p><a href="#3">Third tip</a></p>
-          </gs-random-content>
+          </sta-random-content>
         </div>
       `);
-      await wrapper.querySelector<GsRandomContent>('gs-random-content')!.updateComplete;
+      await wrapper.querySelector<StaRandomContent>('sta-random-content')!.updateComplete;
       await expect(wrapper).to.be.accessible();
     });
 
     it('matches :state(empty) with no items, and renders nothing', async () => {
-      const el = await fixture<GsRandomContent>(html`<gs-random-content></gs-random-content>`);
+      const el = await fixture<StaRandomContent>(html`<sta-random-content></sta-random-content>`);
       await expect(el.matches(':state(empty)')).to.equal(true);
       await expect(el.selectedIndex).to.equal(-1);
       await expect(el.selectedItems.length).to.equal(0);
@@ -184,11 +184,11 @@ describe('gs-random-content', () => {
     it('does not load lazy images in unchosen items (element defined before insertion)', async () => {
       // A missing file still settles with `error`; an image that never loads fires nothing.
       const src = (n: number) => `/random-content-probe-${n}-${Date.now()}.png`;
-      const el = await fixture<GsRandomContent>(
-        html`<gs-random-content mode="sequence">
+      const el = await fixture<StaRandomContent>(
+        html`<sta-random-content mode="sequence">
           <p><img alt="one" loading="lazy" width="20" height="20" src=${src(1)} /></p>
           <p><img alt="two" loading="lazy" width="20" height="20" src=${src(2)} /></p>
-        </gs-random-content>`,
+        </sta-random-content>`,
       );
       // The chosen image settles however long its request takes (a fixed 1s missed a slow run's
       // 404, 2026-12-14); the unchosen one then has 1s more in which it would have settled too.
@@ -214,7 +214,7 @@ describe('gs-random-content', () => {
       // Measured in all three engines (spec, Build results): unrendered controls stay in the form.
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <gs-random-content mode="sequence">
+          <sta-random-content mode="sequence">
             <p>Shown</p>
             <p>
               <input name="hidden-field" value="x" aria-label="hidden" /><input
@@ -222,10 +222,10 @@ describe('gs-random-content', () => {
                 aria-label="required"
               />
             </p>
-          </gs-random-content>
+          </sta-random-content>
         </form>
       `);
-      await form.querySelector<GsRandomContent>('gs-random-content')!.updateComplete;
+      await form.querySelector<StaRandomContent>('sta-random-content')!.updateComplete;
       await expect(new FormData(form).has('hidden-field')).to.equal(true);
       await expect(form.checkValidity()).to.equal(false);
     });
@@ -234,34 +234,36 @@ describe('gs-random-content', () => {
   describe('choosing', () => {
     it('chooses at random with `random`, in document order, for count', async () => {
       // From [A..E]: 0.9 → E; from [A..D]: 0 → A; from [B..D]: 0.5 → C.
-      const el = await fixture<GsRandomContent>(
-        html`<gs-random-content count="3" .random=${seq(0.9, 0, 0.5)}>${FIVE}</gs-random-content>`,
+      const el = await fixture<StaRandomContent>(
+        html`<sta-random-content count="3" .random=${seq(0.9, 0, 0.5)}
+          >${FIVE}</sta-random-content
+        >`,
       );
       await expect(rendered(el).join()).to.equal('A,C,E');
       await expect(el.selectedIndex).to.equal(0);
     });
 
     it('clamps count to the items, and reads a non-number as 1 with one warning per page', async () => {
-      const big = await fixture<GsRandomContent>(
-        html`<gs-random-content count="9"
+      const big = await fixture<StaRandomContent>(
+        html`<sta-random-content count="9"
           ><p>A</p>
-          <p>B</p></gs-random-content
+          <p>B</p></sta-random-content
         >`,
       );
       await expect(rendered(big).join()).to.equal('A,B');
       const seen = await warnings(async () => {
-        const bad = await fixture<GsRandomContent>(
-          html`<gs-random-content count="lots">${FIVE}</gs-random-content>`,
+        const bad = await fixture<StaRandomContent>(
+          html`<sta-random-content count="lots">${FIVE}</sta-random-content>`,
         );
         await expect(rendered(bad).length).to.equal(1);
-        await fixture(html`<gs-random-content count="x"><p>A</p></gs-random-content>`);
+        await fixture(html`<sta-random-content count="x"><p>A</p></sta-random-content>`);
       });
       await expect(seen.length).to.equal(1);
     });
 
     it('sequence starts at the first items and next() moves on, wrapping', async () => {
-      const el = await fixture<GsRandomContent>(
-        html`<gs-random-content mode="sequence" count="2">${FIVE}</gs-random-content>`,
+      const el = await fixture<StaRandomContent>(
+        html`<sta-random-content mode="sequence" count="2">${FIVE}</sta-random-content>`,
       );
       await expect(rendered(el).join()).to.equal('A,B');
       await expect(texts(el.next()).join()).to.equal('C,D');
@@ -275,8 +277,8 @@ describe('gs-random-content', () => {
     });
 
     it('unique never shows the same set twice in a row; random may', async () => {
-      const unique = await fixture<GsRandomContent>(
-        html`<gs-random-content .random=${() => 0}>${FIVE}</gs-random-content>`,
+      const unique = await fixture<StaRandomContent>(
+        html`<sta-random-content .random=${() => 0}>${FIVE}</sta-random-content>`,
       );
       await expect(rendered(unique).join()).to.equal('A');
       for (let i = 0; i < 4; i++) {
@@ -285,8 +287,8 @@ describe('gs-random-content', () => {
         await unique.updateComplete;
         await expect(rendered(unique).join() !== before).to.equal(true);
       }
-      const random = await fixture<GsRandomContent>(
-        html`<gs-random-content mode="random" .random=${() => 0}>${FIVE}</gs-random-content>`,
+      const random = await fixture<StaRandomContent>(
+        html`<sta-random-content mode="random" .random=${() => 0}>${FIVE}</sta-random-content>`,
       );
       random.next();
       await random.updateComplete;
@@ -294,15 +296,15 @@ describe('gs-random-content', () => {
     });
 
     it('a selected-index attribute wins over the mode; out of range warns and is ignored', async () => {
-      const el = await fixture<GsRandomContent>(
-        html`<gs-random-content selected-index="3" count="3">${FIVE}</gs-random-content>`,
+      const el = await fixture<StaRandomContent>(
+        html`<sta-random-content selected-index="3" count="3">${FIVE}</sta-random-content>`,
       );
       await expect(rendered(el).join()).to.equal('A,D,E');
       await expect(el.selectedIndex).to.equal(3);
       await expect(el.getAttribute('selected-index')).to.equal('3');
       const seen = await warnings(async () => {
-        const out = await fixture<GsRandomContent>(
-          html`<gs-random-content mode="sequence" selected-index="7">${FIVE}</gs-random-content>`,
+        const out = await fixture<StaRandomContent>(
+          html`<sta-random-content mode="sequence" selected-index="7">${FIVE}</sta-random-content>`,
         );
         await expect(rendered(out).join()).to.equal('A');
         out.selectedIndex = -2;
@@ -313,11 +315,11 @@ describe('gs-random-content', () => {
     });
 
     it('setting selectedIndex shows that item, writes no attribute, and fires nothing', async () => {
-      const el = await fixture<GsRandomContent>(
-        html`<gs-random-content mode="sequence">${FIVE}</gs-random-content>`,
+      const el = await fixture<StaRandomContent>(
+        html`<sta-random-content mode="sequence">${FIVE}</sta-random-content>`,
       );
       let events = 0;
-      el.addEventListener('gs-select', () => events++);
+      el.addEventListener('sta-select', () => events++);
       el.selectedIndex = 3;
       await expect(el.selectedIndex).to.equal(3);
       await el.updateComplete;
@@ -329,13 +331,13 @@ describe('gs-random-content', () => {
     });
 
     it('next() before the first choice does nothing', async () => {
-      const el = document.createElement('gs-random-content');
+      const el = document.createElement('sta-random-content');
       el.innerHTML = '<p>A</p><p>B</p>';
       await expect(el.next().length).to.equal(0);
     });
 
     it('properties set before connection are used for the first choice', async () => {
-      const el = document.createElement('gs-random-content');
+      const el = document.createElement('sta-random-content');
       el.innerHTML = '<p>A</p><p>B</p><p>C</p><p>D</p>';
       el.random = () => 0.99;
       el.count = 2;
@@ -348,8 +350,8 @@ describe('gs-random-content', () => {
 
   describe('children changing', () => {
     it('adding items keeps the choice; removing a shown item chooses again', async () => {
-      const el = await fixture<GsRandomContent>(
-        html`<gs-random-content mode="sequence" count="2">${FIVE}</gs-random-content>`,
+      const el = await fixture<StaRandomContent>(
+        html`<sta-random-content mode="sequence" count="2">${FIVE}</sta-random-content>`,
       );
       el.prepend(Object.assign(document.createElement('p'), { textContent: 'Z' }));
       await settle(el);
@@ -363,8 +365,8 @@ describe('gs-random-content', () => {
     });
 
     it('random modes keep the rest of the set and fill up from the others', async () => {
-      const el = await fixture<GsRandomContent>(
-        html`<gs-random-content count="2" .random=${() => 0}>${FIVE}</gs-random-content>`,
+      const el = await fixture<StaRandomContent>(
+        html`<sta-random-content count="2" .random=${() => 0}>${FIVE}</sta-random-content>`,
       );
       await expect(rendered(el).join()).to.equal('A,B');
       el.items[0].remove();
@@ -373,8 +375,8 @@ describe('gs-random-content', () => {
     });
 
     it('keeps its choice when moved to another parent', async () => {
-      const el = await fixture<GsRandomContent>(
-        html`<gs-random-content .random=${() => 0.5}>${FIVE}</gs-random-content>`,
+      const el = await fixture<StaRandomContent>(
+        html`<sta-random-content .random=${() => 0.5}>${FIVE}</sta-random-content>`,
       );
       el.random = () => 0;
       const other = document.createElement('section');
@@ -387,13 +389,13 @@ describe('gs-random-content', () => {
   });
 
   describe('first-choice event (decision J2)', () => {
-    it('fires gs-select once, with cause "initial", after the render that shows it', async () => {
-      const el = document.createElement('gs-random-content');
+    it('fires sta-select once, with cause "initial", after the render that shows it', async () => {
+      const el = document.createElement('sta-random-content');
       el.innerHTML = '<p>A</p><p>B</p><p>C</p>';
       el.mode = 'sequence';
-      const seen: { detail: GsRandomContentSelectEventDetail; assigned: string }[] = [];
-      el.addEventListener('gs-select', (event) => {
-        const { detail } = event as unknown as CustomEvent<GsRandomContentSelectEventDetail>;
+      const seen: { detail: StaRandomContentSelectEventDetail; assigned: string }[] = [];
+      el.addEventListener('sta-select', (event) => {
+        const { detail } = event as unknown as CustomEvent<StaRandomContentSelectEventDetail>;
         seen.push({ detail, assigned: rendered(el).join() });
       });
       document.body.append(el);
@@ -414,16 +416,16 @@ describe('gs-random-content', () => {
     it('bubbles and is composed; a listener added after updateComplete sees none', async () => {
       const wrapper = document.createElement('div');
       let bubbled = 0;
-      wrapper.addEventListener('gs-select', (event) => {
+      wrapper.addEventListener('sta-select', (event) => {
         if (event.bubbles && event.composed) bubbled++;
       });
-      const el = document.createElement('gs-random-content');
+      const el = document.createElement('sta-random-content');
       el.innerHTML = '<p>A</p><p>B</p>';
       wrapper.append(el);
       document.body.append(wrapper);
       await el.updateComplete;
       let late = 0;
-      el.addEventListener('gs-select', () => late++);
+      el.addEventListener('sta-select', () => late++);
       await settle(el);
       await expect(bubbled).to.equal(1);
       await expect(late).to.equal(0);
@@ -431,9 +433,9 @@ describe('gs-random-content', () => {
     });
 
     it('fires when an element with no items gains its first', async () => {
-      const el = await fixture<GsRandomContent>(html`<gs-random-content></gs-random-content>`);
+      const el = await fixture<StaRandomContent>(html`<sta-random-content></sta-random-content>`);
       let events = 0;
-      el.addEventListener('gs-select', () => events++);
+      el.addEventListener('sta-select', () => events++);
       el.append(Object.assign(document.createElement('p'), { textContent: 'A' }));
       await settle(el);
       await expect(events).to.equal(1);
@@ -447,30 +449,30 @@ describe('gs-random-content', () => {
     });
 
     /** A rotating element, `sequence` so each step is known, with an input in every item. */
-    async function rotating(extra = ''): Promise<GsRandomContent> {
+    async function rotating(extra = ''): Promise<StaRandomContent> {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-      wrapper.innerHTML = `<gs-random-content autoplay mode="sequence" ${extra}>
+      wrapper.innerHTML = `<sta-random-content autoplay mode="sequence" ${extra}>
           <p id="a">A <input id="in-a" aria-label="a" /></p>
           <p id="b">B <input id="in-b" aria-label="b" /></p>
           <p id="c">C <input id="in-c" aria-label="c" /></p>
-        </gs-random-content>
+        </sta-random-content>
         <input id="away" aria-label="away" />`;
-      const el = wrapper.querySelector('gs-random-content')!;
+      const el = wrapper.querySelector('sta-random-content')!;
       await el.updateComplete;
       return el;
     }
 
-    /** `gs-select` events as "cause:items@index". */
-    function record(el: GsRandomContent): string[] {
+    /** `sta-select` events as "cause:items@index". */
+    function record(el: StaRandomContent): string[] {
       const seen: string[] = [];
-      el.addEventListener('gs-select', (event) => {
-        const { detail } = event as unknown as CustomEvent<GsRandomContentSelectEventDetail>;
+      el.addEventListener('sta-select', (event) => {
+        const { detail } = event as unknown as CustomEvent<StaRandomContentSelectEventDetail>;
         seen.push(`${detail.cause}:${texts(detail.items).join('')}@${detail.index}`);
       });
       return seen;
     }
 
-    it('each tick shows the next set (wrapping) and fires gs-select with cause rotation', async () => {
+    it('each tick shows the next set (wrapping) and fires sta-select with cause rotation', async () => {
       const el = await rotating();
       const events = record(el);
       await expect(`${el.playing} ${el.matches(':state(playing)')}`).to.equal('true true');
@@ -495,14 +497,14 @@ describe('gs-random-content', () => {
     });
 
     it('never rotates without autoplay, or when every item is already shown', async () => {
-      const off = await fixture<GsRandomContent>(
-        html`<gs-random-content mode="sequence">${FIVE}</gs-random-content>`,
+      const off = await fixture<StaRandomContent>(
+        html`<sta-random-content mode="sequence">${FIVE}</sta-random-content>`,
       );
       off[rotationTick]();
       await settle(off);
       await expect(`${off.playing} ${rendered(off).join()}`).to.equal('false A');
-      const all = await fixture<GsRandomContent>(
-        html`<gs-random-content autoplay count="5">${FIVE}</gs-random-content>`,
+      const all = await fixture<StaRandomContent>(
+        html`<sta-random-content autoplay count="5">${FIVE}</sta-random-content>`,
       );
       await expect(`${all.playing} ${all.matches(':state(playing)')}`).to.equal('false false');
     });
@@ -617,7 +619,7 @@ describe('gs-random-content', () => {
     it('the docs’ pause-button recipe: starts "Play" under reduced motion, keeps its label through pauses', async () => {
       // The recipe from the spec (Rotation): a button after the element, labeled from the
       // page's own choice; its starting label comes from `playing` after `updateComplete`.
-      async function page(): Promise<{ el: GsRandomContent; button: HTMLButtonElement }> {
+      async function page(): Promise<{ el: StaRandomContent; button: HTMLButtonElement }> {
         const el = await rotating();
         const button = document.createElement('button');
         el.after(button);
@@ -657,10 +659,10 @@ describe('gs-random-content', () => {
   });
 
   describe('focus when a change hides the focused item (decision C)', () => {
-    async function three(markup: string): Promise<GsRandomContent> {
+    async function three(markup: string): Promise<StaRandomContent> {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-      wrapper.innerHTML = `<gs-random-content mode="sequence">${markup}</gs-random-content><input id="away" aria-label="away" />`;
-      const el = wrapper.querySelector('gs-random-content')!;
+      wrapper.innerHTML = `<sta-random-content mode="sequence">${markup}</sta-random-content><input id="away" aria-label="away" />`;
+      const el = wrapper.querySelector('sta-random-content')!;
       await el.updateComplete;
       return el;
     }
@@ -748,13 +750,13 @@ describe('gs-random-content', () => {
     });
 
     /** Items A–D, `sequence`, the given attributes; distance 10px so offsets are exact. */
-    async function animated(attrs: string, item = 'p'): Promise<GsRandomContent> {
+    async function animated(attrs: string, item = 'p'): Promise<StaRandomContent> {
       const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-      wrapper.innerHTML = `<gs-random-content mode="sequence" ${attrs}
-          style="--gs-random-content-animation-distance: 10px">
+      wrapper.innerHTML = `<sta-random-content mode="sequence" ${attrs}
+          style="--sta-random-content-animation-distance: 10px">
           ${['A', 'B', 'C', 'D'].map((t) => `<${item} id="${t}">${t}</${item}>`).join('')}
-        </gs-random-content>`;
-      const el = wrapper.querySelector('gs-random-content')!;
+        </sta-random-content>`;
+      const el = wrapper.querySelector('sta-random-content')!;
       await el.updateComplete;
       return el;
     }
@@ -784,7 +786,7 @@ describe('gs-random-content', () => {
       const animation = b.getAnimations()[0];
       const timing = animation.effect!.getTiming();
       await expect(`${String(timing.duration)} ${timing.easing}`).to.equal(
-        `200 ${getComputedStyle(document.documentElement).getPropertyValue('--gs-motion-easing').trim()}`,
+        `200 ${getComputedStyle(document.documentElement).getPropertyValue('--sta-motion-easing').trim()}`,
       );
       await expect(el.matches(':state(entering)')).to.equal(true);
       atStart(b);
@@ -858,13 +860,13 @@ describe('gs-random-content', () => {
 
     it('the duration token: a custom value is used; 0s skips the animation', async () => {
       const el = await animated('animation="fade"');
-      el.style.setProperty('--gs-random-content-animation-duration', '0.5s');
+      el.style.setProperty('--sta-random-content-animation-duration', '0.5s');
       el.next();
       await el.updateComplete;
       await expect(el.selectedItems[0].getAnimations()[0].effect!.getTiming().duration).to.equal(
         500,
       );
-      el.style.setProperty('--gs-random-content-animation-duration', '0s');
+      el.style.setProperty('--sta-random-content-animation-duration', '0s');
       el.next();
       await el.updateComplete;
       await expect(el.selectedItems[0].getAnimations().length).to.equal(0);
@@ -872,7 +874,7 @@ describe('gs-random-content', () => {
 
     it('an easing the engine can’t parse falls back to the default', async () => {
       const el = await animated('animation="fade"');
-      el.style.setProperty('--gs-random-content-animation-easing', 'wobbly');
+      el.style.setProperty('--sta-random-content-animation-easing', 'wobbly');
       el.next();
       await el.updateComplete;
       await expect(el.selectedItems[0].getAnimations()[0].effect!.getTiming().easing).to.equal(
@@ -911,9 +913,9 @@ describe('gs-random-content', () => {
     it('unknown mode and animation read as the defaults, keep the attribute, and warn once each per page', async () => {
       resetVariantWarnings();
       const seen = await warnings(async () => {
-        const el = await fixture<GsRandomContent>(
-          html`<gs-random-content mode="shuffle" animation="spin" .random=${() => 0}
-            >${FIVE}</gs-random-content
+        const el = await fixture<StaRandomContent>(
+          html`<sta-random-content mode="shuffle" animation="spin" .random=${() => 0}
+            >${FIVE}</sta-random-content
           >`,
         );
         await expect(el.mode).to.equal('unique');
@@ -924,7 +926,9 @@ describe('gs-random-content', () => {
         el.next();
         await el.updateComplete;
         await expect(rendered(el).join() !== 'A').to.equal(true);
-        await fixture(html`<gs-random-content mode="x" animation="y"><p>A</p></gs-random-content>`);
+        await fixture(
+          html`<sta-random-content mode="x" animation="y"><p>A</p></sta-random-content>`,
+        );
       });
       await expect(seen.length).to.equal(2);
       await expect(seen.some((w) => w.includes('mode'))).to.equal(true);
@@ -933,8 +937,8 @@ describe('gs-random-content', () => {
     });
 
     it('mode and animation reflect when set from code', async () => {
-      const el = await fixture<GsRandomContent>(
-        html`<gs-random-content>${FIVE}</gs-random-content>`,
+      const el = await fixture<StaRandomContent>(
+        html`<sta-random-content>${FIVE}</sta-random-content>`,
       );
       el.mode = 'sequence';
       el.animation = 'fade';
@@ -949,8 +953,8 @@ describe('gs-random-content', () => {
     });
 
     it('the hidden attribute hides the element and its items', async () => {
-      const el = await fixture<GsRandomContent>(
-        html`<gs-random-content hidden>${FIVE}</gs-random-content>`,
+      const el = await fixture<StaRandomContent>(
+        html`<sta-random-content hidden>${FIVE}</sta-random-content>`,
       );
       await expect(getComputedStyle(el).display).to.equal('none');
       await expect(boxed(el).length).to.equal(0);
@@ -960,8 +964,8 @@ describe('gs-random-content', () => {
 
     it('a random that returns 1, a negative, or NaN is clamped to the items', async () => {
       for (const value of [1, 7, -3, Number.NaN]) {
-        const el = await fixture<GsRandomContent>(
-          html`<gs-random-content .random=${() => value}>${FIVE}</gs-random-content>`,
+        const el = await fixture<StaRandomContent>(
+          html`<sta-random-content .random=${() => value}>${FIVE}</sta-random-content>`,
         );
         await expect(rendered(el).length).to.equal(1);
         await expect(el.selectedIndex >= 0 && el.selectedIndex < 5).to.equal(true);
@@ -969,8 +973,8 @@ describe('gs-random-content', () => {
     });
 
     it('changing count, mode, or interval keeps the shown set; the next change uses them', async () => {
-      const el = await fixture<GsRandomContent>(
-        html`<gs-random-content mode="sequence">${FIVE}</gs-random-content>`,
+      const el = await fixture<StaRandomContent>(
+        html`<sta-random-content mode="sequence">${FIVE}</sta-random-content>`,
       );
       el.count = 3;
       el.interval = 3000;
@@ -988,22 +992,22 @@ describe('gs-random-content', () => {
     });
 
     it('choosing again after a shown item is removed fires nothing', async () => {
-      const el = await fixture<GsRandomContent>(
-        html`<gs-random-content mode="sequence">${FIVE}</gs-random-content>`,
+      const el = await fixture<StaRandomContent>(
+        html`<sta-random-content mode="sequence">${FIVE}</sta-random-content>`,
       );
       let events = 0;
-      el.addEventListener('gs-select', () => events++);
+      el.addEventListener('sta-select', () => events++);
       el.selectedItems[0].remove();
       await settle(el);
       await expect(rendered(el).join()).to.equal('B');
       await expect(events).to.equal(0);
     });
 
-    it('gs-select is not cancelable', async () => {
-      const el = document.createElement('gs-random-content');
+    it('sta-select is not cancelable', async () => {
+      const el = document.createElement('sta-random-content');
       el.innerHTML = '<p>A</p><p>B</p>';
       let cancelable: boolean | undefined;
-      el.addEventListener('gs-select', (event) => {
+      el.addEventListener('sta-select', (event) => {
         cancelable = event.cancelable;
         event.preventDefault();
       });
@@ -1017,21 +1021,21 @@ describe('gs-random-content', () => {
     it('passes axe with several items shown, with no items, and in every mode and animation', async () => {
       const several = await fixture<HTMLDivElement>(
         html`<div>
-          <gs-random-content count="2" mode="sequence" animation="fade-up"
+          <sta-random-content count="2" mode="sequence" animation="fade-up"
             ><p><a href="#a">A</a></p>
             <p><a href="#b">B</a></p>
-            <p><a href="#c">C</a></p></gs-random-content
+            <p><a href="#c">C</a></p></sta-random-content
           >
         </div>`,
       );
       await expect(several).to.be.accessible();
-      const el = several.querySelector('gs-random-content')!;
+      const el = several.querySelector('sta-random-content')!;
       el.next();
       await el.updateComplete;
       // Mid-entrance.
       await expect(several).to.be.accessible();
       const empty = await fixture<HTMLDivElement>(
-        html`<div><gs-random-content></gs-random-content></div>`,
+        html`<div><sta-random-content></sta-random-content></div>`,
       );
       await expect(empty).to.be.accessible();
       for (const mode of ['unique', 'random', 'sequence'] as const) {

@@ -3,16 +3,16 @@ import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../internal/define.js';
 import type { PropertyValues } from 'lit';
-import { OpenContractMixin, type GsOpenEventDetail } from '../../internal/open-contract.js';
+import { OpenContractMixin, type StaOpenEventDetail } from '../../internal/open-contract.js';
 import { ICON_PLACEMENTS, warnUnknownVariant } from '../../internal/variant.js';
-import type { GsIconPlacement } from '../../internal/variant.js';
+import type { StaIconPlacement } from '../../internal/variant.js';
 import { styles } from './disclosure.styles.js';
 
-export type { GsOpenEventDetail } from '../../internal/open-contract.js';
-export type { GsIconPlacement } from '../../internal/variant.js';
+export type { StaOpenEventDetail } from '../../internal/open-contract.js';
+export type { StaIconPlacement } from '../../internal/variant.js';
 
 /** Values accepted by `headingLevel`. */
-export type GsHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+export type StaHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 /** The content container's two tags: a plain `div`, or a `section` landmark with `region`. */
 const DIV = unsafeStatic('div');
@@ -25,17 +25,17 @@ const HEADING_TAGS = new Map(
 
 /**
  * Shows and hides content with a button. Implements the WAI-ARIA APG Disclosure pattern with a
- * native `<button aria-expanded>` in its shadow root, and establishes Gesso's open contract.
+ * native `<button aria-expanded>` in its shadow root, and establishes Staple's open contract.
  *
  * @summary Disclosure. Spec: src/components/disclosure/disclosure.spec.md
  *
  * @slot summary - The button's label. Phrasing content only.
  * @slot - The content that is shown and hidden.
  *
- * @fires {CustomEvent<GsOpenEventDetail>} gs-before-open - The user is about to open it. Cancelable. `detail: { open: true }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-before-close - The user is about to close it. Cancelable. `detail: { open: false }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-open - The user opened it; the content is rendered. `detail: { open: true }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-close - The user closed it. `detail: { open: false }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-before-open - The user is about to open it. Cancelable. `detail: { open: true }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-before-close - The user is about to close it. Cancelable. `detail: { open: false }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-open - The user opened it; the content is rendered. `detail: { open: true }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-close - The user closed it. `detail: { open: false }`.
  *
  * @csspart base - Root; wraps the button and the content.
  * @csspart heading - The native heading (`h1`–`h6`) around the button, when `heading-level` is set.
@@ -44,26 +44,26 @@ const HEADING_TAGS = new Map(
  * @csspart summary - Container for the `summary` slot.
  * @csspart content - The container that is shown and hidden (a `<section>` with `region`); the button's `aria-controls` target.
  *
- * @cssprop --gs-disclosure-fg - Button text and icon. Falls back to `--gs-color-text`.
- * @cssprop --gs-disclosure-bg - Button background. Transparent by default.
- * @cssprop --gs-disclosure-bg-hover - Button background on hover. Falls back to `--gs-color-surface-hover`.
- * @cssprop --gs-disclosure-radius - Button corners. Falls back to `--gs-radius-button`.
- * @cssprop --gs-disclosure-font-weight - Summary weight. Falls back to `--gs-font-weight-strong`.
- * @cssprop --gs-disclosure-padding-block - Button block padding. Falls back to `--gs-space-2`.
- * @cssprop --gs-disclosure-padding-inline - Button inline padding. Falls back to `--gs-space-2`.
- * @cssprop --gs-disclosure-gap - Space between the icon and the summary. Falls back to `--gs-space-2`.
- * @cssprop --gs-disclosure-icon-size - Icon size. Falls back to `--gs-control-size`.
- * @cssprop --gs-disclosure-content-padding - Content padding while open. Falls back to `--gs-space-2`.
- * @cssprop --gs-disclosure-button-inline-size - Width of the button. Defaults to `auto` (the width of its content); an accordion sets `100%`.
- * @cssprop --gs-disclosure-min-size - Minimum block and inline size of the button (24×24 CSS px target). Falls back to `--gs-target-size-min`.
- * @cssprop --gs-disclosure-focus-ring-color - Focus outline color. Falls back to `--gs-focus-ring-color`.
- * @cssprop --gs-disclosure-focus-ring-width - Focus outline width. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-disclosure-focus-ring-offset - Focus outline offset. Falls back to `--gs-focus-ring-offset`.
- * @cssprop --gs-disclosure-motion-duration - How long opening and closing take (the content's height, opacity, and padding). Falls back to `--gs-motion-duration-medium`; `0s` turns the animation off. Always 0s under `prefers-reduced-motion: reduce`, and no animation in forced colors.
- * @cssprop --gs-disclosure-motion-easing - The opening and closing curve. Falls back to `--gs-motion-easing`.
+ * @cssprop --sta-disclosure-fg - Button text and icon. Falls back to `--sta-color-text`.
+ * @cssprop --sta-disclosure-bg - Button background. Transparent by default.
+ * @cssprop --sta-disclosure-bg-hover - Button background on hover. Falls back to `--sta-color-surface-hover`.
+ * @cssprop --sta-disclosure-radius - Button corners. Falls back to `--sta-radius-button`.
+ * @cssprop --sta-disclosure-font-weight - Summary weight. Falls back to `--sta-font-weight-strong`.
+ * @cssprop --sta-disclosure-padding-block - Button block padding. Falls back to `--sta-space-2`.
+ * @cssprop --sta-disclosure-padding-inline - Button inline padding. Falls back to `--sta-space-2`.
+ * @cssprop --sta-disclosure-gap - Space between the icon and the summary. Falls back to `--sta-space-2`.
+ * @cssprop --sta-disclosure-icon-size - Icon size. Falls back to `--sta-control-size`.
+ * @cssprop --sta-disclosure-content-padding - Content padding while open. Falls back to `--sta-space-2`.
+ * @cssprop --sta-disclosure-button-inline-size - Width of the button. Defaults to `auto` (the width of its content); an accordion sets `100%`.
+ * @cssprop --sta-disclosure-min-size - Minimum block and inline size of the button (24×24 CSS px target). Falls back to `--sta-target-size-min`.
+ * @cssprop --sta-disclosure-focus-ring-color - Focus outline color. Falls back to `--sta-focus-ring-color`.
+ * @cssprop --sta-disclosure-focus-ring-width - Focus outline width. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-disclosure-focus-ring-offset - Focus outline offset. Falls back to `--sta-focus-ring-offset`.
+ * @cssprop --sta-disclosure-motion-duration - How long opening and closing take (the content's height, opacity, and padding). Falls back to `--sta-motion-duration-medium`; `0s` turns the animation off. Always 0s under `prefers-reduced-motion: reduce`, and no animation in forced colors.
+ * @cssprop --sta-disclosure-motion-easing - The opening and closing curve. Falls back to `--sta-motion-easing`.
  */
-@customElement('gs-disclosure')
-export class GsDisclosure extends OpenContractMixin(LitElement) {
+@customElement('sta-disclosure')
+export class StaDisclosure extends OpenContractMixin(LitElement) {
   static override styles = styles;
 
   /** Focus goes to the inner native button: one tab stop, no host `tabindex`. */
@@ -79,7 +79,7 @@ export class GsDisclosure extends OpenContractMixin(LitElement) {
    * Wraps the button in a heading of this level (1–6), for a disclosure that titles a section.
    * An accordion sets it on its items. No heading when unset.
    */
-  @property({ type: Number, attribute: 'heading-level' }) headingLevel?: GsHeadingLevel;
+  @property({ type: Number, attribute: 'heading-level' }) headingLevel?: StaHeadingLevel;
 
   /** While open, makes the content a `<section>` landmark (role `region`), named by the button. */
   @property({ type: Boolean, reflect: true }) region = false;
@@ -90,10 +90,10 @@ export class GsDisclosure extends OpenContractMixin(LitElement) {
    * own on its items (`end` unless the accordion says otherwise). Other values read as unset and
    * log one warning per page. Stays unset until set, so nothing is written on the host.
    */
-  @property({ attribute: 'icon-placement', reflect: true }) iconPlacement?: GsIconPlacement;
+  @property({ attribute: 'icon-placement', reflect: true }) iconPlacement?: StaIconPlacement;
 
   /** The placement an unset or unknown `iconPlacement` shows, for the warning's text. */
-  protected get defaultIconPlacement(): GsIconPlacement {
+  protected get defaultIconPlacement(): StaIconPlacement {
     return 'start';
   }
 
@@ -148,7 +148,7 @@ export class GsDisclosure extends OpenContractMixin(LitElement) {
 
   /**
    * Find-in-page found a match in the closed content (spec, decision D). The browser reveals
-   * it; this is a user action, so the open contract's events fire. If a `gs-before-open`
+   * it; this is a user action, so the open contract's events fire. If a `sta-before-open`
    * listener cancels, the content is hidden again.
    */
   private readonly handleBeforeMatch = (event: Event): void => {
@@ -215,12 +215,12 @@ export class GsDisclosure extends OpenContractMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-disclosure': GsDisclosure;
+    'sta-disclosure': StaDisclosure;
   }
   interface HTMLElementEventMap {
-    'gs-before-open': CustomEvent<GsOpenEventDetail>;
-    'gs-before-close': CustomEvent<GsOpenEventDetail>;
-    'gs-open': CustomEvent<GsOpenEventDetail>;
-    'gs-close': CustomEvent<GsOpenEventDetail>;
+    'sta-before-open': CustomEvent<StaOpenEventDetail>;
+    'sta-before-close': CustomEvent<StaOpenEventDetail>;
+    'sta-open': CustomEvent<StaOpenEventDetail>;
+    'sta-close': CustomEvent<StaOpenEventDetail>;
   }
 }

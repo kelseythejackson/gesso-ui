@@ -1,250 +1,254 @@
 export {
-  GsButton,
-  type GsButtonType,
-  type GsButtonVariant,
-  type GsButtonSize,
-  type GsToggleEventDetail,
+  StaButton,
+  type StaButtonType,
+  type StaButtonVariant,
+  type StaButtonSize,
+  type StaToggleEventDetail,
 } from './components/button/button.js';
-export { GsCheckbox } from './components/checkbox/checkbox.js';
-export { GsSwitch } from './components/switch/switch.js';
+export { StaCheckbox } from './components/checkbox/checkbox.js';
+export { StaSwitch } from './components/switch/switch.js';
 export {
-  GsDisclosure,
-  type GsOpenEventDetail,
-  type GsHeadingLevel,
-  type GsIconPlacement,
+  StaDisclosure,
+  type StaOpenEventDetail,
+  type StaHeadingLevel,
+  type StaIconPlacement,
 } from './components/disclosure/disclosure.js';
-export { GsTooltip, type GsTooltipPlacement } from './components/tooltip/tooltip.js';
-export { GsSelect, GsOption } from './components/select/select.js';
-export { GsCard } from './components/card/card.js';
+export { StaTooltip, type StaTooltipPlacement } from './components/tooltip/tooltip.js';
+export { StaSelect, StaOption } from './components/select/select.js';
+export { StaCard } from './components/card/card.js';
 export {
-  GsCopyButton,
-  type GsCopyEventDetail,
-  type GsCopyErrorEventDetail,
+  StaCopyButton,
+  type StaCopyEventDetail,
+  type StaCopyErrorEventDetail,
 } from './components/copy-button/copy-button.js';
-export { GsAccordion } from './components/accordion/accordion.js';
-export { GsAccordionItem } from './components/accordion/accordion-item.js';
+export { StaAccordion } from './components/accordion/accordion.js';
+export { StaAccordionItem } from './components/accordion/accordion-item.js';
 export {
-  GsTabs,
+  StaTabs,
   TABS_ACTIVATIONS,
   TABS_ORIENTATIONS,
-  type GsTabsActivation,
-  type GsTabsOrientation,
-  type GsSelectEventDetail,
+  type StaTabsActivation,
+  type StaTabsOrientation,
+  type StaSelectEventDetail,
 } from './components/tabs/tabs.js';
-export { GsTab } from './components/tabs/tab.js';
-export { GsTabPanel } from './components/tabs/tab-panel.js';
-export { GsDialog, type GsDialogCloseEventDetail } from './components/dialog/dialog.js';
+export { StaTab } from './components/tabs/tab.js';
+export { StaTabPanel } from './components/tabs/tab-panel.js';
+export { StaDialog, type StaDialogCloseEventDetail } from './components/dialog/dialog.js';
 export {
-  GsMenuButton,
-  type GsMenuSelectEventDetail,
+  StaMenuButton,
+  type StaMenuSelectEventDetail,
 } from './components/menu-button/menu-button.js';
-export { GsMenuItem, type GsMenuItemType } from './components/menu-button/menu-item.js';
-export { GsMenuGroup } from './components/menu-button/menu-group.js';
-export { GsAlert, type GsAlertVariant } from './components/alert/alert.js';
-export { GsAlertDialog } from './components/alert-dialog/alert-dialog.js';
-export { GsBreadcrumb } from './components/breadcrumb/breadcrumb.js';
-export { GsBreadcrumbItem } from './components/breadcrumb/breadcrumb-item.js';
-export { GsMeter, type GsMeterRegion } from './components/meter/meter.js';
+export { StaMenuItem, type StaMenuItemType } from './components/menu-button/menu-item.js';
+export { StaMenuGroup } from './components/menu-button/menu-group.js';
+export { StaAlert, type StaAlertVariant } from './components/alert/alert.js';
+export { StaAlertDialog } from './components/alert-dialog/alert-dialog.js';
+export { StaBreadcrumb } from './components/breadcrumb/breadcrumb.js';
+export { StaBreadcrumbItem } from './components/breadcrumb/breadcrumb-item.js';
+export { StaMeter, type StaMeterRegion } from './components/meter/meter.js';
 export {
-  GsProgress,
+  StaProgress,
   PROGRESS_SHAPES,
-  type GsProgressShape,
+  type StaProgressShape,
 } from './components/progress/progress.js';
-export { GsInput, type GsInputType, type GsFieldVariant } from './components/input/input.js';
+export { StaInput, type StaInputType, type StaFieldVariant } from './components/input/input.js';
 export {
-  GsTextarea,
-  type GsTextareaResize,
-  type GsTextareaCountFormatter,
-  type GsTextareaCountText,
+  StaTextarea,
+  type StaTextareaResize,
+  type StaTextareaCountFormatter,
+  type StaTextareaCountText,
 } from './components/textarea/textarea.js';
-export { GsSlider, type GsSliderOrientation } from './components/slider/slider.js';
+export { StaSlider, type StaSliderOrientation } from './components/slider/slider.js';
 export {
-  GsMultiThumbSlider,
-  type GsMultiThumbSliderThumb,
+  StaMultiThumbSlider,
+  type StaMultiThumbSliderThumb,
 } from './components/multi-thumb-slider/multi-thumb-slider.js';
-export { GsSpinbutton } from './components/spinbutton/spinbutton.js';
+export { StaSpinbutton } from './components/spinbutton/spinbutton.js';
 export {
-  GsWindowSplitter,
-  type GsWindowSplitterOrientation,
-  type GsWindowSplitterPrimaryPosition,
-  type GsResizeEventDetail,
+  StaWindowSplitter,
+  type StaWindowSplitterOrientation,
+  type StaWindowSplitterPrimaryPosition,
+  type StaResizeEventDetail,
 } from './components/window-splitter/window-splitter.js';
-export { GsFeed, type GsLoadEventDetail } from './components/feed/feed.js';
+export { StaFeed, type StaLoadEventDetail } from './components/feed/feed.js';
 export {
-  GsComparison,
-  GS_COMPARISON_ORIENTATIONS,
-  type GsComparisonOrientation,
-  type GsComparisonValueFormatter,
+  StaComparison,
+  STA_COMPARISON_ORIENTATIONS,
+  type StaComparisonOrientation,
+  type StaComparisonValueFormatter,
 } from './components/comparison/comparison.js';
 export {
-  GsRadioGroup,
-  GsRadio,
+  StaRadioGroup,
+  StaRadio,
   RADIO_GROUP_VARIANTS,
-  type GsRadioGroupOrientation,
-  type GsRadioGroupVariant,
+  type StaRadioGroupOrientation,
+  type StaRadioGroupVariant,
 } from './components/radio-group/radio-group.js';
 export {
-  GsToolbar,
-  type GsToolbarOrientation,
-  type GsToolbarOverflow,
+  StaToolbar,
+  type StaToolbarOrientation,
+  type StaToolbarOverflow,
 } from './components/toolbar/toolbar.js';
-export { GsMenubar, GsMenu, type GsMenubarOrientation } from './components/menubar/menubar.js';
+export { StaMenubar, StaMenu, type StaMenubarOrientation } from './components/menubar/menubar.js';
 export {
-  GsCarousel,
-  GsCarouselSlide,
-  type GsCarouselPicker,
-  type GsCarouselSelectEventDetail,
+  StaCarousel,
+  StaCarouselSlide,
+  type StaCarouselPicker,
+  type StaCarouselSelectEventDetail,
 } from './components/carousel/carousel.js';
 export {
-  GsListbox,
-  GsOptionGroup,
-  type GsListboxActivation,
+  StaListbox,
+  StaOptionGroup,
+  type StaListboxActivation,
 } from './components/listbox/listbox.js';
 export {
-  GsCombobox,
-  type GsComboboxCompletion,
-  type GsComboboxFilter,
-  type GsComboboxSelectEventDetail,
+  StaCombobox,
+  type StaComboboxCompletion,
+  type StaComboboxFilter,
+  type StaComboboxSelectEventDetail,
 } from './components/combobox/combobox.js';
 export {
-  GsTable,
-  type GsTableSortDirection,
-  type GsTableSortEventDetail,
+  StaTable,
+  type StaTableSortDirection,
+  type StaTableSortEventDetail,
 } from './components/table/table.js';
 export {
-  GsTree,
-  GsTreeItem,
-  type GsTreeSelection,
-  type GsTreeItemEventDetail,
+  StaTree,
+  StaTreeItem,
+  type StaTreeSelection,
+  type StaTreeItemEventDetail,
 } from './components/treeview/treeview.js';
 export {
-  GsTreegrid,
-  GsTreegridRow,
-  GsTreegridCell,
-  type GsTreegridSelection,
-  type GsTreegridSelectEventDetail,
-  type GsTreegridActivateEventDetail,
+  StaTreegrid,
+  StaTreegridRow,
+  StaTreegridCell,
+  type StaTreegridSelection,
+  type StaTreegridSelectEventDetail,
+  type StaTreegridActivateEventDetail,
 } from './components/treegrid/treegrid.js';
-export { GsLink, type GsLinkCurrent } from './components/link/link.js';
+export { StaLink, type StaLinkCurrent } from './components/link/link.js';
 export {
-  GsFileUpload,
+  StaFileUpload,
   FILE_REJECT_REASONS,
-  type GsFileRejectReason,
-  type GsFileUploadCapture,
-  type GsFileUploadRejectEventDetail,
-  type GsFileUploadSelectionFormatter,
-  type GsFileUploadStatus,
-  type GsFileUploadStatusFormatter,
-  type GsFileUploadRejectionFormatter,
+  type StaFileRejectReason,
+  type StaFileUploadCapture,
+  type StaFileUploadRejectEventDetail,
+  type StaFileUploadSelectionFormatter,
+  type StaFileUploadStatus,
+  type StaFileUploadStatusFormatter,
+  type StaFileUploadRejectionFormatter,
 } from './components/file-upload/file-upload.js';
 export {
-  GsRandomContent,
+  StaRandomContent,
   RANDOM_CONTENT_MODES,
   RANDOM_CONTENT_ANIMATIONS,
-  type GsRandomContentMode,
-  type GsRandomContentAnimation,
-  type GsRandomContentSelectEventDetail,
+  type StaRandomContentMode,
+  type StaRandomContentAnimation,
+  type StaRandomContentSelectEventDetail,
 } from './components/random-content/random-content.js';
 export {
-  GsColorPicker,
+  StaColorPicker,
   COLOR_PICKER_FORMATS,
-  type GsColorPickerFormat,
-  type GsColorPickerAxis,
+  type StaColorPickerFormat,
+  type StaColorPickerAxis,
 } from './components/color-picker/color-picker.js';
 export {
-  GsTag,
+  StaTag,
   TAG_VARIANTS,
-  type GsTagVariant,
-  type GsTagRemoveEventDetail,
+  type StaTagVariant,
+  type StaTagRemoveEventDetail,
 } from './components/tag/tag.js';
-export { GsTagGroup, type GsTagGroupStatusFormatter } from './components/tag/tag-group.js';
+export { StaTagGroup, type StaTagGroupStatusFormatter } from './components/tag/tag-group.js';
 export {
-  GsTimeline,
-  GsTimelineItem,
+  StaTimeline,
+  StaTimelineItem,
   TIMELINE_ORIENTATIONS,
   TIMELINE_LAYOUTS,
   TIMELINE_MARKER_ALIGNMENTS,
   TIMELINE_ITEM_VARIANTS,
-  type GsTimelineOrientation,
-  type GsTimelineLayout,
-  type GsTimelineMarkerAlignment,
-  type GsTimelineItemVariant,
+  type StaTimelineOrientation,
+  type StaTimelineLayout,
+  type StaTimelineMarkerAlignment,
+  type StaTimelineItemVariant,
 } from './components/timeline/timeline.js';
 export {
-  GsToast,
+  StaToast,
   TOAST_VARIANTS,
-  type GsToastVariant,
-  type GsToastCloseCause,
-  type GsToastCloseEventDetail,
-  type GsToastCloseFormatter,
+  type StaToastVariant,
+  type StaToastCloseCause,
+  type StaToastCloseEventDetail,
+  type StaToastCloseFormatter,
 } from './components/toast/toast.js';
 export {
-  GsToastRegion,
+  StaToastRegion,
   TOAST_PLACEMENTS,
-  type GsToastPlacement,
-  type GsToastOptions,
+  type StaToastPlacement,
+  type StaToastOptions,
 } from './components/toast/toast-region.js';
 export {
-  GsPopover,
+  StaPopover,
   POPOVER_PLACEMENTS,
   POPOVER_CLOSE_CAUSES,
-  type GsPopoverPlacement,
-  type GsPopoverCloseCause,
-  type GsPopoverOpenEventDetail,
+  type StaPopoverPlacement,
+  type StaPopoverCloseCause,
+  type StaPopoverOpenEventDetail,
 } from './components/popover/popover.js';
-export { GsDrawer, DRAWER_PLACEMENTS, type GsDrawerPlacement } from './components/drawer/drawer.js';
 export {
-  GsBadge,
+  StaDrawer,
+  DRAWER_PLACEMENTS,
+  type StaDrawerPlacement,
+} from './components/drawer/drawer.js';
+export {
+  StaBadge,
   BADGE_VARIANTS,
   BADGE_ATTENTIONS,
-  type GsBadgeVariant,
-  type GsBadgeAttention,
-  type GsBadgeOverflowFormatter,
+  type StaBadgeVariant,
+  type StaBadgeAttention,
+  type StaBadgeOverflowFormatter,
 } from './components/badge/badge.js';
 export {
-  GsAvatar,
+  StaAvatar,
   AVATAR_SHAPES,
   AVATAR_LOADINGS,
-  type GsAvatarShape,
-  type GsAvatarLoading,
-  type GsAvatarStatus,
+  type StaAvatarShape,
+  type StaAvatarLoading,
+  type StaAvatarStatus,
 } from './components/avatar/avatar.js';
 export {
-  GsIcon,
+  StaIcon,
   ICON_NAMES,
   registerIconLibrary,
   unregisterIconLibrary,
-  type GsIconName,
-  type GsIconLibrary,
+  type StaIconName,
+  type StaIconLibrary,
 } from './components/icon/icon.js';
 export {
-  GsPagination,
-  type GsPaginationSelectEventDetail,
-  type GsPaginationHrefFormatter,
-  type GsPaginationPageFormatter,
-  type GsPaginationSummaryFormatter,
+  StaPagination,
+  type StaPaginationSelectEventDetail,
+  type StaPaginationHrefFormatter,
+  type StaPaginationPageFormatter,
+  type StaPaginationSummaryFormatter,
 } from './components/pagination/pagination.js';
 export {
-  GsCommandPalette,
-  GsCommandPaletteItem,
-  GsCommandPaletteGroup,
-  type GsCommandPaletteFilter,
-  type GsCommandPaletteResultsFormatter,
-  type GsCommandPaletteSelectEventDetail,
-  type GsCommandPaletteSearchEventDetail,
+  StaCommandPalette,
+  StaCommandPaletteItem,
+  StaCommandPaletteGroup,
+  type StaCommandPaletteFilter,
+  type StaCommandPaletteResultsFormatter,
+  type StaCommandPaletteSelectEventDetail,
+  type StaCommandPaletteSearchEventDetail,
 } from './components/command-palette/command-palette.js';
 export {
-  GsSteps,
-  GsStep,
+  StaSteps,
+  StaStep,
   STEPS_ORIENTATIONS,
   STEP_STATUSES,
-  type GsStepsOrientation,
-  type GsStepStatus,
-  type GsStepsSelectEventDetail,
-  type GsStepsStatusFormatter,
-  type GsStepsSummaryFormatter,
+  type StaStepsOrientation,
+  type StaStepStatus,
+  type StaStepsSelectEventDetail,
+  type StaStepsStatusFormatter,
+  type StaStepsSummaryFormatter,
 } from './components/steps/steps.js';
-export { registerTranslation, type GsTranslation, type GsTranslationTerms } from './localize.js';
+export { registerTranslation, type StaTranslation, type StaTranslationTerms } from './localize.js';
 export {
   formatNumber,
   formatBytes,
@@ -252,9 +256,9 @@ export {
   formatRelativeTime,
   formatDuration,
   formatList,
-  type GsLanguage,
-  type GsBytesFormatOptions,
-  type GsDuration,
-  type GsDurationFormatOptions,
+  type StaLanguage,
+  type StaBytesFormatOptions,
+  type StaDuration,
+  type StaDurationFormatOptions,
 } from './format.js';
-export { announce, clearAnnouncements, type GsAnnounceOptions } from './announce.js';
+export { announce, clearAnnouncements, type StaAnnounceOptions } from './announce.js';

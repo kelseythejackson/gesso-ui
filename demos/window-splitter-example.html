@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -58,14 +58,14 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
         <div
-          class="gs-width--full gs-border gs-rounded--md"
+          class="sta-width--full sta-border sta-rounded--md"
           style="block-size: 16rem; overflow: hidden"
         >
-          <gs-window-splitter labelledby="chapters-title" value="30" min="15" max="60">
+          <sta-window-splitter labelledby="chapters-title" value="30" min="15" max="60">
             <nav
               slot="primary"
               aria-labelledby="chapters-title"
-              class="gs-stack gs-gap--2"
+              class="sta-stack sta-gap--2"
               style="padding: 1rem"
             >
               <h3 id="chapters-title" style="margin: 0">Contents</h3>
@@ -73,71 +73,71 @@
               <a href="#">2. The river</a>
               <a href="#">3. Home</a>
             </nav>
-            <article slot="secondary" class="gs-max-width--measure" style="padding: 1rem">
+            <article slot="secondary" class="sta-max-width--measure" style="padding: 1rem">
               <h3 style="margin-block-start: 0">1. Beginnings</h3>
               <p>
                 Drag the line, or tab to it and use the arrow keys. Enter, or a click on the line,
                 collapses the contents; do it again to bring them back.
               </p>
             </article>
-          </gs-window-splitter>
+          </sta-window-splitter>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: horizontal</h2>
         <div
-          class="gs-width--full gs-border gs-rounded--md"
+          class="sta-width--full sta-border sta-rounded--md"
           style="block-size: 18rem; overflow: hidden"
         >
-          <gs-window-splitter label="Files" orientation="horizontal" value="40">
-            <ul slot="primary" class="gs-reset-list gs-stack gs-gap--1" style="padding: 1rem">
+          <sta-window-splitter label="Files" orientation="horizontal" value="40">
+            <ul slot="primary" class="sta-reset-list sta-stack sta-gap--1" style="padding: 1rem">
               <li>index.html</li>
               <li>styles.css</li>
               <li>app.js</li>
             </ul>
             <pre slot="secondary" style="margin: 0; padding: 1rem">console.log('Hello');</pre>
-          </gs-window-splitter>
+          </sta-window-splitter>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: end</h2>
         <div
-          class="gs-width--full gs-border gs-rounded--md"
+          class="sta-width--full sta-border sta-rounded--md"
           style="block-size: 14rem; overflow: hidden"
         >
-          <gs-window-splitter labelledby="inspector-title" primary-position="end" value="35">
+          <sta-window-splitter labelledby="inspector-title" primary-position="end" value="35">
             <div slot="secondary" style="padding: 1rem">Canvas</div>
             <aside slot="primary" style="padding: 1rem">
               <h3 id="inspector-title" style="margin: 0">Inspector</h3>
             </aside>
-          </gs-window-splitter>
+          </sta-window-splitter>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: fixed</h2>
         <div
-          class="gs-width--full gs-border gs-rounded--md"
+          class="sta-width--full sta-border sta-rounded--md"
           style="block-size: 12rem; overflow: hidden"
         >
-          <gs-window-splitter label="Filters" fixed collapsed value="30">
+          <sta-window-splitter label="Filters" fixed collapsed value="30">
             <div slot="primary" style="padding: 1rem">Filters</div>
             <div slot="secondary" style="padding: 1rem">
               Results. Click the line to show the filters.
             </div>
-          </gs-window-splitter>
+          </sta-window-splitter>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: events</h2>
-        <div class="gs-width--full gs-stack gs-gap--2">
+        <div class="sta-width--full sta-stack sta-gap--2">
           <div
-            class="gs-width--full gs-border gs-rounded--md"
+            class="sta-width--full sta-border sta-rounded--md"
             style="block-size: 12rem; overflow: hidden"
           >
-            <gs-window-splitter id="saved-splitter" label="Sidebar" value="25">
+            <sta-window-splitter id="saved-splitter" label="Sidebar" value="25">
               <div slot="primary" style="padding: 1rem">Sidebar</div>
               <div slot="secondary" style="padding: 1rem">Main</div>
-            </gs-window-splitter>
+            </sta-window-splitter>
           </div>
           <p id="saved-size" style="margin: 0">Sidebar: 25%</p>
         </div>
@@ -146,7 +146,7 @@
           const savedSplitter = document.querySelector('#saved-splitter');
           savedSplitter.valueFormatter = (value, collapsed) =>
             collapsed ? 'Collapsed' : `${Math.round(value)} percent`;
-          savedSplitter.addEventListener('gs-resize', (event) => {
+          savedSplitter.addEventListener('sta-resize', (event) => {
             const { value, collapsed } = event.detail;
             document.querySelector('#saved-size').textContent = collapsed
               ? 'Sidebar: collapsed'
@@ -158,12 +158,12 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: nested</h2>
         <div
-          class="gs-width--full gs-border gs-rounded--md"
+          class="sta-width--full sta-border sta-rounded--md"
           style="block-size: 18rem; overflow: hidden"
         >
-          <gs-window-splitter label="Navigation" value="25">
+          <sta-window-splitter label="Navigation" value="25">
             <nav slot="primary" aria-label="Site" style="padding: 1rem">Navigation</nav>
-            <gs-window-splitter
+            <sta-window-splitter
               slot="secondary"
               label="Preview"
               orientation="horizontal"
@@ -171,20 +171,20 @@
             >
               <div slot="primary" style="padding: 1rem">Editor</div>
               <div slot="secondary" style="padding: 1rem">Preview</div>
-            </gs-window-splitter>
-          </gs-window-splitter>
+            </sta-window-splitter>
+          </sta-window-splitter>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: disabled</h2>
         <div
-          class="gs-width--full gs-border gs-rounded--md"
+          class="sta-width--full sta-border sta-rounded--md"
           style="block-size: 10rem; overflow: hidden"
         >
-          <gs-window-splitter label="Sidebar" value="30" disabled>
+          <sta-window-splitter label="Sidebar" value="30" disabled>
             <div slot="primary" style="padding: 1rem">Sidebar</div>
             <div slot="secondary" style="padding: 1rem">The layout is locked while editing.</div>
-          </gs-window-splitter>
+          </sta-window-splitter>
         </div>
       </div>
       <div class="stage9-example">
@@ -192,32 +192,32 @@
         <div
           dir="rtl"
           lang="ar"
-          class="gs-width--full gs-border gs-rounded--md"
+          class="sta-width--full sta-border sta-rounded--md"
           style="block-size: 10rem; overflow: hidden"
         >
-          <gs-window-splitter label="المحتويات" value="30">
+          <sta-window-splitter label="المحتويات" value="30">
             <nav slot="primary" aria-label="المحتويات" style="padding: 1rem">المحتويات</nav>
             <article slot="secondary" style="padding: 1rem">النص</article>
-          </gs-window-splitter>
+          </sta-window-splitter>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming</h2>
         <style>
           .bold-splitter {
-            --gs-window-splitter-line-width: var(--gs-scale-border-width-2);
-            --gs-window-splitter-line-color: var(--gs-color-text-subtle);
-            --gs-window-splitter-size: var(--gs-space-8);
+            --sta-window-splitter-line-width: var(--sta-scale-border-width-2);
+            --sta-window-splitter-line-color: var(--sta-color-text-subtle);
+            --sta-window-splitter-size: var(--sta-space-8);
           }
         </style>
         <div
-          class="gs-width--full gs-border gs-rounded--md"
+          class="sta-width--full sta-border sta-rounded--md"
           style="block-size: 10rem; overflow: hidden"
         >
-          <gs-window-splitter class="bold-splitter" label="Sidebar" value="30">
+          <sta-window-splitter class="bold-splitter" label="Sidebar" value="30">
             <div slot="primary" style="padding: 1rem">Sidebar</div>
             <div slot="secondary" style="padding: 1rem">Main</div>
-          </gs-window-splitter>
+          </sta-window-splitter>
         </div>
       </div>
       <p><input aria-label="End here" /></p>

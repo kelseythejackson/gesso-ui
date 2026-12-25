@@ -65,7 +65,7 @@ export const textFieldStyles = css`
   [part='label'] {
     align-self: start;
     cursor: default;
-    font-weight: var(--gs-font-weight-medium);
+    font-weight: var(--sta-font-weight-medium);
   }
 
   /* hide-label: the label stays the accessible name but isn't shown (CLAUDE.md section 6, Labels).
@@ -99,22 +99,22 @@ export const textFieldStyles = css`
     background-color: var(--_field-bg);
     cursor: text;
     transition-property: border-color;
-    transition-duration: var(--gs-motion-duration-short);
-    transition-timing-function: var(--gs-motion-easing);
+    transition-duration: var(--sta-motion-duration-short);
+    transition-timing-function: var(--sta-motion-easing);
   }
 
   [part='input'] {
     flex: 1;
-    min-inline-size: var(--gs-space-0);
-    margin: var(--gs-space-0);
-    padding: var(--gs-space-0);
+    min-inline-size: var(--sta-space-0);
+    margin: var(--sta-space-0);
+    padding: var(--sta-space-0);
     border: none;
     background: none;
     color: inherit;
     font: inherit;
     /* Never below 16px, even if the token is set smaller: Safari on iOS zooms in on smaller
        text when the field takes focus (input.spec.md, Flagged risks). */
-    font-size: max(var(--gs-scale-font-16), var(--_font-size));
+    font-size: max(var(--sta-scale-font-16), var(--_font-size));
     letter-spacing: inherit;
     appearance: none;
   }
@@ -153,10 +153,10 @@ export const textFieldStyles = css`
     box-sizing: border-box;
     min-inline-size: var(--_min-size);
     min-block-size: var(--_min-size);
-    margin-block: calc(-1 * var(--gs-space-1));
-    padding: var(--gs-space-0);
+    margin-block: calc(-1 * var(--sta-space-1));
+    padding: var(--sta-space-0);
     border: none;
-    border-radius: var(--_button-radius, var(--gs-radius-button));
+    border-radius: var(--_button-radius, var(--sta-radius-button));
     background: none;
     color: var(--_hint-fg);
     font: inherit;
@@ -174,7 +174,7 @@ export const textFieldStyles = css`
     outline-style: solid;
     outline-width: var(--_ring-width);
     outline-color: var(--_ring-color);
-    outline-offset: var(--gs-space-0);
+    outline-offset: var(--sta-space-0);
   }
 
   .field-button:focus:not(:focus-visible) {
@@ -199,7 +199,7 @@ export const textFieldStyles = css`
   [part='error'] {
     display: flex;
     align-items: start;
-    gap: var(--gs-space-1);
+    gap: var(--sta-space-1);
     color: var(--_error-fg);
   }
 
@@ -273,21 +273,21 @@ export const textFieldStyles = css`
  */
 export const textFieldVariantStyles = css`
   :host([variant='filled']) {
-    --_field-edge-block-start: var(--gs-space-0);
-    --_field-edge-inline: var(--gs-space-0);
+    --_field-edge-block-start: var(--sta-space-0);
+    --_field-edge-inline: var(--sta-space-0);
     --_field-edge-block-end: var(--_underline-width);
     --_field-bg: var(--_filled-bg);
-    --_field-radius-end: var(--gs-radius-none);
+    --_field-radius-end: var(--sta-radius-none);
   }
 
   :host([variant='underlined']) {
-    --_field-edge-block-start: var(--gs-space-0);
-    --_field-edge-inline: var(--gs-space-0);
+    --_field-edge-block-start: var(--sta-space-0);
+    --_field-edge-inline: var(--sta-space-0);
     --_field-edge-block-end: var(--_underline-width);
     --_field-bg: transparent;
-    --_field-radius-start: var(--gs-radius-none);
-    --_field-radius-end: var(--gs-radius-none);
-    --_field-padding-inline: var(--gs-space-0);
+    --_field-radius-start: var(--sta-radius-none);
+    --_field-radius-end: var(--sta-radius-none);
+    --_field-padding-inline: var(--sta-space-0);
   }
 
   @media (forced-colors: active) {

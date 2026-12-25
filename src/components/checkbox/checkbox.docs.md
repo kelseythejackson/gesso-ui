@@ -1,6 +1,6 @@
 # Checkbox
 
-`<gs-checkbox>` lets people turn an option on or off, and can show a mixed state for a
+`<sta-checkbox>` lets people turn an option on or off, and can show a mixed state for a
 group that is partly selected. It implements the
 [WAI-ARIA APG Checkbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/) with a
 native `<input type="checkbox">` inside its shadow root, so the browser provides the checkbox
@@ -13,11 +13,11 @@ Specification and design decisions: [`checkbox.spec.md`](./checkbox.spec.md).
 <!-- example: hero -->
 <fieldset>
   <legend>Email me about</legend>
-  <div class="gs-stack gs-gap--2">
-    <gs-checkbox name="email" value="orders" checked label="Order updates"></gs-checkbox>
-    <gs-checkbox name="email" value="features" label="New features"></gs-checkbox>
-    <gs-checkbox name="email" value="tips" label="Tips and tutorials"></gs-checkbox>
-    <gs-checkbox disabled checked label="Security alerts (always on)"></gs-checkbox>
+  <div class="sta-stack sta-gap--2">
+    <sta-checkbox name="email" value="orders" checked label="Order updates"></sta-checkbox>
+    <sta-checkbox name="email" value="features" label="New features"></sta-checkbox>
+    <sta-checkbox name="email" value="tips" label="Tips and tutorials"></sta-checkbox>
+    <sta-checkbox disabled checked label="Security alerts (always on)"></sta-checkbox>
   </div>
 </fieldset>
 ```
@@ -27,11 +27,11 @@ Specification and design decisions: [`checkbox.spec.md`](./checkbox.spec.md).
 With a bundler:
 
 ```js
-import 'gesso-ui/checkbox'; // registers <gs-checkbox>
+import 'staple-ui/checkbox'; // registers <sta-checkbox>
 ```
 
 ```html
-<gs-checkbox name="terms" label="I accept the terms"></gs-checkbox>
+<sta-checkbox name="terms" label="I accept the terms"></sta-checkbox>
 ```
 
 Give the checkbox its label with `label`, or as text inside the element when it needs markup
@@ -49,17 +49,17 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 ```html
 <!-- example: default -->
 <form
-  class="gs-stack gs-gap--3 gs-align--stretch gs-nowrap gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-align--stretch sta-nowrap sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
   onsubmit="event.preventDefault()"
 >
-  <div class="gs-stack gs-gap--1">
+  <div class="sta-stack sta-gap--1">
     <strong>Get harbour news</strong>
-    <span class="gs-fg--subtle gs-text--sm">Tide tables and event dates, once a month.</span>
+    <span class="sta-fg--subtle sta-text--sm">Tide tables and event dates, once a month.</span>
   </div>
-  <gs-input type="email" name="email" label="Email" value="ada@example.com"></gs-input>
-  <gs-checkbox name="features" label="Email me about new features"></gs-checkbox>
-  <div><gs-button variant="primary" type="submit">Subscribe</gs-button></div>
+  <sta-input type="email" name="email" label="Email" value="ada@example.com"></sta-input>
+  <sta-checkbox name="features" label="Email me about new features"></sta-checkbox>
+  <div><sta-button variant="primary" type="submit">Subscribe</sta-button></div>
 </form>
 ```
 
@@ -72,18 +72,18 @@ goes back to it.
 ```html
 <!-- example: checked -->
 <form
-  class="gs-stack gs-gap--3 gs-align--stretch gs-nowrap gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-align--stretch sta-nowrap sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
   onsubmit="event.preventDefault()"
 >
   <strong>Sign in</strong>
-  <gs-input type="email" name="email" label="Email" value="ada@example.com"></gs-input>
-  <gs-input type="password" name="password" label="Password"></gs-input>
-  <div class="gs-split gs-align--center">
-    <gs-checkbox name="remember" checked label="Remember me"></gs-checkbox>
+  <sta-input type="email" name="email" label="Email" value="ada@example.com"></sta-input>
+  <sta-input type="password" name="password" label="Password"></sta-input>
+  <div class="sta-split sta-align--center">
+    <sta-checkbox name="remember" checked label="Remember me"></sta-checkbox>
     <a href="#">Forgot password?</a>
   </div>
-  <gs-button variant="primary" type="submit">Sign in</gs-button>
+  <sta-button variant="primary" type="submit">Sign in</sta-button>
 </form>
 ```
 
@@ -98,17 +98,17 @@ updates the options when the user toggles it. Toggling an indeterminate checkbox
 <!-- example: indeterminate -->
 <fieldset id="condiments">
   <legend>Sandwich condiments</legend>
-  <gs-checkbox id="all-condiments" indeterminate label="All condiments"></gs-checkbox>
+  <sta-checkbox id="all-condiments" indeterminate label="All condiments"></sta-checkbox>
   <ul>
-    <li><gs-checkbox class="condiment" checked label="Lettuce"></gs-checkbox></li>
-    <li><gs-checkbox class="condiment" label="Tomato"></gs-checkbox></li>
-    <li><gs-checkbox class="condiment" label="Mustard"></gs-checkbox></li>
-    <li><gs-checkbox class="condiment" label="Sprouts"></gs-checkbox></li>
+    <li><sta-checkbox class="condiment" checked label="Lettuce"></sta-checkbox></li>
+    <li><sta-checkbox class="condiment" label="Tomato"></sta-checkbox></li>
+    <li><sta-checkbox class="condiment" label="Mustard"></sta-checkbox></li>
+    <li><sta-checkbox class="condiment" label="Sprouts"></sta-checkbox></li>
   </ul>
 </fieldset>
 <script>
   // Inline scripts run before the module that defines the element; wait for it.
-  customElements.whenDefined('gs-checkbox').then(() => {
+  customElements.whenDefined('sta-checkbox').then(() => {
     const all = document.querySelector('#all-condiments');
     const options = [...document.querySelectorAll('#condiments .condiment')];
     const sync = () => {
@@ -132,13 +132,13 @@ form data.
 
 ```html
 <!-- example: disabled -->
-<div class="gs-border gs-rounded--md gs-width--full" style="padding: 1rem 1.25rem">
-  <fieldset class="gs-reset-fieldset gs-stack gs-gap--3 gs-align--stretch gs-nowrap">
-    <legend class="gs-weight--strong">Plan extras</legend>
-    <gs-checkbox checked label="Harbour office account"></gs-checkbox>
-    <gs-checkbox label="Extra storage, 100 GB"></gs-checkbox>
-    <gs-checkbox disabled label="Priority support (Team plan only)"></gs-checkbox>
-    <gs-checkbox disabled checked label="Daily backups (included in every plan)"></gs-checkbox>
+<div class="sta-border sta-rounded--md sta-width--full" style="padding: 1rem 1.25rem">
+  <fieldset class="sta-reset-fieldset sta-stack sta-gap--3 sta-align--stretch sta-nowrap">
+    <legend class="sta-weight--strong">Plan extras</legend>
+    <sta-checkbox checked label="Harbour office account"></sta-checkbox>
+    <sta-checkbox label="Extra storage, 100 GB"></sta-checkbox>
+    <sta-checkbox disabled label="Priority support (Team plan only)"></sta-checkbox>
+    <sta-checkbox disabled checked label="Daily backups (included in every plan)"></sta-checkbox>
   </fieldset>
 </div>
 ```
@@ -154,8 +154,8 @@ changing their `disabled` property, as with native checkboxes.
 <form>
   <fieldset disabled>
     <legend>Delivery options</legend>
-    <gs-checkbox name="delivery" value="gift" label="Gift wrap"></gs-checkbox>
-    <gs-checkbox name="delivery" value="signature" checked>Signature on delivery</gs-checkbox>
+    <sta-checkbox name="delivery" value="gift" label="Gift wrap"></sta-checkbox>
+    <sta-checkbox name="delivery" value="signature" checked>Signature on delivery</sta-checkbox>
   </fieldset>
 </form>
 ```
@@ -169,10 +169,10 @@ its usual message.
 ```html
 <!-- example: form -->
 <form id="signup">
-  <gs-checkbox name="terms" required label="I accept the terms"></gs-checkbox>
-  <gs-checkbox name="news" value="weekly" label="Send me the weekly newsletter"></gs-checkbox>
-  <gs-button type="submit">Sign up</gs-button>
-  <gs-button type="reset">Reset</gs-button>
+  <sta-checkbox name="terms" required label="I accept the terms"></sta-checkbox>
+  <sta-checkbox name="news" value="weekly" label="Send me the weekly newsletter"></sta-checkbox>
+  <sta-button type="submit">Sign up</sta-button>
+  <sta-button type="reset">Reset</sta-button>
 </form>
 <output id="signup-result"></output>
 <script>
@@ -196,14 +196,14 @@ your code sets `checked` or `indeterminate`.
 ```html
 <!-- example: change-event -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-split gs-align--baseline">
+  <div class="sta-split sta-align--baseline">
     <strong>Mooring line, 12 m</strong>
-    <span id="line-price" class="gs-text--lg">€48.00 incl. VAT</span>
+    <span id="line-price" class="sta-text--lg">€48.00 incl. VAT</span>
   </div>
-  <gs-checkbox id="vat" checked label="Show prices with VAT"></gs-checkbox>
+  <sta-checkbox id="vat" checked label="Show prices with VAT"></sta-checkbox>
 </div>
 <script>
   {
@@ -233,11 +233,11 @@ When the meaning is clear from the layout, for example a row in a table, give th
   </thead>
   <tbody>
     <tr>
-      <td><gs-checkbox label="Select report.pdf" hide-label></gs-checkbox></td>
+      <td><sta-checkbox label="Select report.pdf" hide-label></sta-checkbox></td>
       <td>report.pdf</td>
     </tr>
     <tr>
-      <td><gs-checkbox label="Select photo.jpg" hide-label checked></gs-checkbox></td>
+      <td><sta-checkbox label="Select photo.jpg" hide-label checked></sta-checkbox></td>
       <td>photo.jpg</td>
     </tr>
   </tbody>
@@ -251,7 +251,7 @@ The `form` attribute links the checkbox to a form by ID, as with native controls
 ```html
 <!-- example: form-attribute -->
 <form id="preferences"></form>
-<gs-checkbox form="preferences" name="sounds" checked label="Play sounds"></gs-checkbox>
+<sta-checkbox form="preferences" name="sounds" checked label="Play sounds"></sta-checkbox>
 ```
 
 ### A hint
@@ -261,8 +261,8 @@ the checkbox, so screen readers read it after the label. Use the `hint` slot for
 
 ```html
 <!-- example: hint -->
-<gs-checkbox name="updates" hint="About once a month. Unsubscribe anytime."
-  >Email me product updates</gs-checkbox
+<sta-checkbox name="updates" hint="About once a month. Unsubscribe anytime."
+  >Email me product updates</sta-checkbox
 >
 ```
 
@@ -274,8 +274,8 @@ checkbox, and keeps the form from submitting until you clear it.
 
 ```html
 <!-- example: error -->
-<gs-checkbox name="terms" required error="Accept the terms to create an account."
-  >I accept the terms</gs-checkbox
+<sta-checkbox name="terms" required error="Accept the terms to create an account."
+  >I accept the terms</sta-checkbox
 >
 ```
 
@@ -287,8 +287,8 @@ normal text color; it isn't validated, so a required read-only checkbox doesn't 
 
 ```html
 <!-- example: readonly -->
-<gs-checkbox name="backup" checked readonly hint="Set by your administrator."
-  >Back up every night</gs-checkbox
+<sta-checkbox name="backup" checked readonly hint="Set by your administrator."
+  >Back up every night</sta-checkbox
 >
 ```
 
@@ -300,13 +300,13 @@ Set component tokens on the element or any ancestor. See `docs/guides/theming.md
 <!-- example: theming-tokens -->
 <style>
   .success {
-    --gs-checkbox-bg-checked: #15803d;
-    --gs-checkbox-bg-checked-hover: #166534;
-    --gs-checkbox-size: 1.25rem;
-    --gs-checkbox-radius: 50%;
+    --sta-checkbox-bg-checked: #15803d;
+    --sta-checkbox-bg-checked-hover: #166534;
+    --sta-checkbox-size: 1.25rem;
+    --sta-checkbox-radius: 50%;
   }
 </style>
-<gs-checkbox class="success" checked label="Task complete"></gs-checkbox>
+<sta-checkbox class="success" checked label="Task complete"></sta-checkbox>
 ```
 
 When you change colors, check that the checkmark has at least 3:1 against the checked
@@ -319,11 +319,11 @@ Use `::part` for properties no token covers.
 ```html
 <!-- example: theming-parts -->
 <style>
-  gs-checkbox.fine-print::part(label) {
+  sta-checkbox.fine-print::part(label) {
     font-size: 0.875rem;
   }
 </style>
-<gs-checkbox class="fine-print" label="Share anonymous usage data"></gs-checkbox>
+<sta-checkbox class="fine-print" label="Share anonymous usage data"></sta-checkbox>
 ```
 
 ## API
@@ -385,31 +385,31 @@ None of them reach listeners while the checkbox is disabled.
 
 ### CSS custom properties
 
-| Token                                 | Falls back to                |
-| ------------------------------------- | ---------------------------- |
-| `--gs-checkbox-size`                  | `--gs-control-size`          |
-| `--gs-checkbox-radius`                | `--gs-radius-box`            |
-| `--gs-checkbox-border-width`          | `--gs-border-width`          |
-| `--gs-checkbox-border-color`          | `--gs-color-border`          |
-| `--gs-checkbox-border-color-hover`    | `--gs-color-action-bg`       |
-| `--gs-checkbox-bg`                    | `--gs-color-surface`         |
-| `--gs-checkbox-bg-checked`            | `--gs-color-action-bg`       |
-| `--gs-checkbox-bg-checked-hover`      | `--gs-color-action-bg-hover` |
-| `--gs-checkbox-indicator-color`       | `--gs-color-action-fg`       |
-| `--gs-checkbox-fg`                    | `--gs-color-text`            |
-| `--gs-checkbox-border-color-disabled` | `--gs-color-disabled-fg`     |
-| `--gs-checkbox-bg-disabled`           | `--gs-color-disabled-bg`     |
-| `--gs-checkbox-fg-disabled`           | `--gs-color-disabled-fg`     |
-| `--gs-checkbox-gap`                   | `--gs-space-2`               |
-| `--gs-checkbox-min-size`              | `--gs-target-size-min`       |
-| `--gs-checkbox-focus-ring-color`      | `--gs-focus-ring-color`      |
-| `--gs-checkbox-focus-ring-width`      | `--gs-focus-ring-width`      |
-| `--gs-checkbox-focus-ring-offset`     | `--gs-focus-ring-offset`     |
-| `--gs-checkbox-hint-fg`               | `--gs-color-text-subtle`     |
-| `--gs-checkbox-error-fg`              | `--gs-color-danger-icon`     |
-| `--gs-checkbox-border-color-invalid`  | `--gs-color-danger-border`   |
-| `--gs-checkbox-bg-readonly`           | `--gs-color-surface-raised`  |
-| `--gs-checkbox-bg-checked-readonly`   | `--gs-color-text-subtle`     |
+| Token                                  | Falls back to                 |
+| -------------------------------------- | ----------------------------- |
+| `--sta-checkbox-size`                  | `--sta-control-size`          |
+| `--sta-checkbox-radius`                | `--sta-radius-box`            |
+| `--sta-checkbox-border-width`          | `--sta-border-width`          |
+| `--sta-checkbox-border-color`          | `--sta-color-border`          |
+| `--sta-checkbox-border-color-hover`    | `--sta-color-action-bg`       |
+| `--sta-checkbox-bg`                    | `--sta-color-surface`         |
+| `--sta-checkbox-bg-checked`            | `--sta-color-action-bg`       |
+| `--sta-checkbox-bg-checked-hover`      | `--sta-color-action-bg-hover` |
+| `--sta-checkbox-indicator-color`       | `--sta-color-action-fg`       |
+| `--sta-checkbox-fg`                    | `--sta-color-text`            |
+| `--sta-checkbox-border-color-disabled` | `--sta-color-disabled-fg`     |
+| `--sta-checkbox-bg-disabled`           | `--sta-color-disabled-bg`     |
+| `--sta-checkbox-fg-disabled`           | `--sta-color-disabled-fg`     |
+| `--sta-checkbox-gap`                   | `--sta-space-2`               |
+| `--sta-checkbox-min-size`              | `--sta-target-size-min`       |
+| `--sta-checkbox-focus-ring-color`      | `--sta-focus-ring-color`      |
+| `--sta-checkbox-focus-ring-width`      | `--sta-focus-ring-width`      |
+| `--sta-checkbox-focus-ring-offset`     | `--sta-focus-ring-offset`     |
+| `--sta-checkbox-hint-fg`               | `--sta-color-text-subtle`     |
+| `--sta-checkbox-error-fg`              | `--sta-color-danger-icon`     |
+| `--sta-checkbox-border-color-invalid`  | `--sta-color-danger-border`   |
+| `--sta-checkbox-bg-readonly`           | `--sta-color-surface-raised`  |
+| `--sta-checkbox-bg-checked-readonly`   | `--sta-color-text-subtle`     |
 
 ## Accessibility notes
 
@@ -417,7 +417,7 @@ None of them reach listeners while the checkbox is disabled.
   are added (Enter does nothing, as in the APG pattern).
 - **Accessible name:** the visible label: the text in the element, or `label` when there is no
   text (the text wins). `hide-label` hides it and keeps it as the name. An
-  `aria-label` or `aria-labelledby` attribute on `<gs-checkbox>` itself is not used.
+  `aria-label` or `aria-labelledby` attribute on `<sta-checkbox>` itself is not used.
 - **External `<label for>`:** a `<label for="id">` that points at the checkbox focuses and
   toggles it, but browsers do not use the label's text as the checkbox's name yet (a platform
   limit of shadow DOM). Use `label` (or text inside the element) instead.
@@ -427,7 +427,7 @@ None of them reach listeners while the checkbox is disabled.
   group needs a three-way cycle, implement it in the group's `change` handler.
 - **Hint and error:** the hint and the error describe the checkbox, so screen readers read them
   after its name, hint first. The error has an icon as well as color, and the checkbox's edge
-  turns to the error color. A `<gs-tooltip>` on the checkbox is read after both.
+  turns to the error color. A `<sta-tooltip>` on the checkbox is read after both.
 - **When the error shows:** your `error` shows at once. The browser's own message (a required
   checkbox left empty) waits until the user has changed the checkbox or tried to submit, so nobody
   sees an error before they've done anything. Until then the checkbox isn't exposed as invalid.
@@ -439,7 +439,7 @@ None of them reach listeners while the checkbox is disabled.
 - **Disabled checkboxes leave the tab order.** If a focused checkbox becomes disabled, browsers
   may move focus to the page body. Move focus to a sensible place before disabling it.
 - **Safari:** with default settings, Safari may leave checkboxes out of the Tab order and not
-  focus them on click. `<gs-checkbox>` behaves exactly like a native checkbox here.
+  focus them on click. `<sta-checkbox>` behaves exactly like a native checkbox here.
 - **Forced colors** (e.g. Windows Contrast themes): the box keeps a visible border, the
   checkmark uses the text color, and disabled checkboxes use `GrayText`.
 - **Reduced motion:** the box fills and the checkmark appears instantly instead of drawing in.
@@ -456,14 +456,14 @@ None of them reach listeners while the checkbox is disabled.
   checkbox is inside another component's shadow root, listen inside that root, or listen for
   `input`, which does cross.
 - **Enter does not submit the form.** In Firefox, Enter on a focused native checkbox submits
-  its form; Chrome and Safari do nothing. `<gs-checkbox>` does nothing in every browser,
+  its form; Chrome and Safari do nothing. `<sta-checkbox>` does nothing in every browser,
   as the APG pattern specifies.
 - **`click.preventDefault()`** cancels the toggle, as natively: `checked` returns to its
   previous value and no `input` or `change` fires.
 - **Capture listeners above the checkbox** (for example `document.addEventListener('click',
 fn, true)`) see two `click` events when the checkbox is toggled by an external
   `<label for>` or by `checkbox.click()` in code: the first is aimed at the element, before
-  Gesso forwards it to the inner checkbox. Listeners on the checkbox itself, and bubbling
+  Staple forwards it to the inner checkbox. Listeners on the checkbox itself, and bubbling
   listeners, see one.
 
 ## Do and don't
@@ -471,7 +471,7 @@ fn, true)`) see two `click` events when the checkbox is toggled by an external
 | Do                                                             | Don't                                                           |
 | -------------------------------------------------------------- | --------------------------------------------------------------- |
 | Give every checkbox a `label` (or text inside it).             | Rely on `<label for>` alone to name it.                         |
-| Use `label` when there is no visible text.                     | Put `aria-label` on `<gs-checkbox>`; it is not forwarded.       |
+| Use `label` when there is no visible text.                     | Put `aria-label` on `<sta-checkbox>`; it is not forwarded.      |
 | Group related checkboxes in `<fieldset>` with a `<legend>`.    | Use a heading alone as the group's name.                        |
 | Use `checked` (attribute) for the starting state.              | Expect the `checked` attribute to change when the user toggles. |
 | Listen for `change` to react to the user.                      | Expect `change` when your code sets `checked`.                  |

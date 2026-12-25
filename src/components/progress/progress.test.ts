@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, sendKeys } from '@web/test-runner-commands';
-import { GsProgress, resetProgressShapeWarning } from './progress.js';
+import { StaProgress, resetProgressShapeWarning } from './progress.js';
 
 const part = (el: Element, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part~="${name}"]`);
@@ -9,10 +9,10 @@ const part = (el: Element, name: string) =>
 const native = (el: Element) => part(el, 'native') as unknown as HTMLProgressElement;
 const ring = (el: Element) => el.shadowRoot!.querySelector<SVGSVGElement>('svg.ring');
 
-async function progress(markup: string): Promise<GsProgress> {
+async function progress(markup: string): Promise<StaProgress> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('gs-progress')!;
+  const el = wrapper.querySelector('sta-progress')!;
   await el.updateComplete;
   return el;
 }
@@ -39,13 +39,13 @@ before(async () => {
   // keeps its old media query results when the emulated media changes, so a new element is
   // styled for the old media. One element connected for the whole file keeps it current
   // (CLAUDE.md section 5).
-  const keeper = document.createElement('gs-progress');
+  const keeper = document.createElement('sta-progress');
   keeper.hidden = true;
   document.body.append(keeper);
 });
 
 afterEach(async () => {
-  document.documentElement.removeAttribute('data-gs-theme');
+  document.documentElement.removeAttribute('data-sta-theme');
   document.documentElement.removeAttribute('dir');
   document.documentElement.removeAttribute('lang');
   await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
@@ -53,10 +53,10 @@ afterEach(async () => {
   );
 });
 
-describe('gs-progress (scaffold)', () => {
+describe('sta-progress (scaffold)', () => {
   it('registers, renders, and has the native defaults: indeterminate, max 1, a bar', async () => {
-    const el = await fixture<GsProgress>(html`<gs-progress></gs-progress>`);
-    await expect(customElements.get('gs-progress') === GsProgress).to.equal(true);
+    const el = await fixture<StaProgress>(html`<sta-progress></sta-progress>`);
+    await expect(customElements.get('sta-progress') === StaProgress).to.equal(true);
     await expect(el.shadowRoot !== null).to.equal(true);
     await expect(
       [String(el.value), el.max, el.shape, el.indeterminate, el.hideLabel].join(),
@@ -67,7 +67,7 @@ describe('gs-progress (scaffold)', () => {
 
   it('reads its attributes; only shape and hide-label reflect', async () => {
     const el = await progress(
-      '<gs-progress value="30" max="100" shape="ring" label="Upload" hide-label value-text="3 of 10 files"></gs-progress>',
+      '<sta-progress value="30" max="100" shape="ring" label="Upload" hide-label value-text="3 of 10 files"></sta-progress>',
     );
     await expect(
       [el.value, el.max, el.shape, el.label, el.hideLabel, el.valueText].join(),
@@ -79,16 +79,16 @@ describe('gs-progress (scaffold)', () => {
   });
 
   it('a removed value attribute reads as undefined, never null, and is indeterminate again', async () => {
-    const el = await progress('<gs-progress value="0.5"></gs-progress>');
+    const el = await progress('<sta-progress value="0.5"></sta-progress>');
     el.removeAttribute('value');
     await el.updateComplete;
     await expect([String(el.value), el.indeterminate].join()).to.equal('undefined,true');
   });
 });
 
-describe('gs-progress semantics', () => {
+describe('sta-progress semantics', () => {
   it('renders a native progress with the value and max', async () => {
-    const el = await progress('<gs-progress value="30" max="100" label="X"></gs-progress>');
+    const el = await progress('<sta-progress value="30" max="100" label="X"></sta-progress>');
     const p = native(el);
     await expect([p.localName, p.value, p.max, p.position].join()).to.equal('progress,30,100,0.3');
     await expect(
@@ -97,7 +97,7 @@ describe('gs-progress semantics', () => {
   });
 
   it('indeterminate (decision C): no value on the native progress, so no aria-valuenow', async () => {
-    const el = await progress('<gs-progress label="X"></gs-progress>');
+    const el = await progress('<sta-progress label="X"></sta-progress>');
     const p = native(el);
     await expect(
       [p.hasAttribute('value'), p.position, p.matches(':indeterminate')].join(),
@@ -122,12 +122,12 @@ describe('gs-progress semantics', () => {
       ['value="2" max="abc"', '1,1'],
     ];
     for (const [attrs, expected] of cases) {
-      const el = await progress(`<gs-progress ${attrs} label="X"></gs-progress>`);
+      const el = await progress(`<sta-progress ${attrs} label="X"></sta-progress>`);
       await expect(`${attrs}: ${native(el).value},${native(el).max}`).to.equal(
         `${attrs}: ${expected}`,
       );
     }
-    const bad = await progress('<gs-progress value="abc" label="X"></gs-progress>');
+    const bad = await progress('<sta-progress value="abc" label="X"></sta-progress>');
     await expect([bad.indeterminate, native(bad).value, native(bad).position].join()).to.equal(
       'false,0,0',
     );
@@ -135,9 +135,9 @@ describe('gs-progress semantics', () => {
 
   it('is named by its label (aria-labelledby, same tree): the label slot, or the label attribute', async () => {
     const slotted = await progress(
-      '<gs-progress value="0.3"><span slot="label">Upload</span></gs-progress>',
+      '<sta-progress value="0.3"><span slot="label">Upload</span></sta-progress>',
     );
-    const attr = await progress('<gs-progress value="0.3" label="Upload"></gs-progress>');
+    const attr = await progress('<sta-progress value="0.3" label="Upload"></sta-progress>');
     for (const el of [slotted, attr]) {
       await expect(
         [
@@ -151,7 +151,7 @@ describe('gs-progress semantics', () => {
   });
 
   it('without a label, it is named "Loading" (decision D), with no visible label', async () => {
-    const el = await progress('<gs-progress></gs-progress>');
+    const el = await progress('<sta-progress></sta-progress>');
     await expect(
       [
         native(el).getAttribute('aria-label'),
@@ -165,7 +165,7 @@ describe('gs-progress semantics', () => {
     document.documentElement.lang = 'fr';
     const { registerTranslation } = await import('../../internal/localize.js');
     registerTranslation({ $code: 'fr', $name: 'Français', loading: 'Chargement' });
-    const el = await progress('<gs-progress></gs-progress>');
+    const el = await progress('<sta-progress></sta-progress>');
     await expect(native(el).getAttribute('aria-label')).to.equal('Chargement');
     el.label = 'Envoi';
     await el.updateComplete;
@@ -173,7 +173,7 @@ describe('gs-progress semantics', () => {
   });
 
   it('hide-label hides the label visually; it still names the progress bar', async () => {
-    const el = await progress('<gs-progress label="Saving" hide-label></gs-progress>');
+    const el = await progress('<sta-progress label="Saving" hide-label></sta-progress>');
     const r = part(el, 'label')!.getBoundingClientRect();
     await expect(
       [r.width <= 1 && r.height <= 1, native(el).getAttribute('aria-labelledby')].join(),
@@ -182,7 +182,7 @@ describe('gs-progress semantics', () => {
 
   it('value-text sets aria-valuetext and is shown, hidden from screen readers', async () => {
     const el = await progress(
-      '<gs-progress value="3" max="10" label="Files" value-text="3 of 10 files"></gs-progress>',
+      '<sta-progress value="3" max="10" label="Files" value-text="3 of 10 files"></sta-progress>',
     );
     await expect(
       [
@@ -191,18 +191,18 @@ describe('gs-progress semantics', () => {
         part(el, 'value')!.getAttribute('aria-hidden'),
       ].join(),
     ).to.equal('3 of 10 files,3 of 10 files,true');
-    const none = await progress('<gs-progress value="3" max="10" label="X"></gs-progress>');
+    const none = await progress('<sta-progress value="3" max="10" label="X"></sta-progress>');
     await expect(
       [native(none).hasAttribute('aria-valuetext'), part(none, 'value') === null].join(),
     ).to.equal('false,true');
   });
 
   it('draws a bar, or a ring, hidden from screen readers', async () => {
-    const bar = await progress('<gs-progress value="0.3" label="X"></gs-progress>');
+    const bar = await progress('<sta-progress value="0.3" label="X"></sta-progress>');
     await expect(
       [part(bar, 'track')!.getAttribute('aria-hidden'), part(bar, 'fill')!.localName].join(),
     ).to.equal('true,div');
-    const r = await progress('<gs-progress shape="ring" value="0.3" label="X"></gs-progress>');
+    const r = await progress('<sta-progress shape="ring" value="0.3" label="X"></sta-progress>');
     await expect(
       [
         ring(r)!.getAttribute('aria-hidden'),
@@ -214,7 +214,7 @@ describe('gs-progress semantics', () => {
 
   it('keeps the native progress in the tree but out of sight', async () => {
     for (const shape of ['bar', 'ring']) {
-      const el = await progress(`<gs-progress shape="${shape}" label="X"></gs-progress>`);
+      const el = await progress(`<sta-progress shape="${shape}" label="X"></sta-progress>`);
       const cs = getComputedStyle(native(el));
       const r = native(el).getBoundingClientRect();
       await expect(
@@ -224,7 +224,7 @@ describe('gs-progress semantics', () => {
   });
 
   it('updates when the value, max, label, or value text change', async () => {
-    const el = await progress('<gs-progress value="0.2" label="A"></gs-progress>');
+    const el = await progress('<sta-progress value="0.2" label="A"></sta-progress>');
     el.value = 40;
     el.max = 50;
     el.label = 'B';
@@ -242,7 +242,7 @@ describe('gs-progress semantics', () => {
 
   it('is never focusable; the host carries no role or aria-*', async () => {
     for (const shape of ['bar', 'ring']) {
-      const el = await progress(`<gs-progress shape="${shape}"></gs-progress>`);
+      const el = await progress(`<sta-progress shape="${shape}"></sta-progress>`);
       el.focus();
       native(el).focus();
       await expect([shape, document.activeElement === el, hostAria(el)].join()).to.equal(
@@ -257,8 +257,8 @@ describe('gs-progress semantics', () => {
     const original = console.warn;
     console.warn = (message: string) => warnings.push(message);
     try {
-      const a = await progress('<gs-progress shape="donut"></gs-progress>');
-      await progress('<gs-progress shape="pie"></gs-progress>');
+      const a = await progress('<sta-progress shape="donut"></sta-progress>');
+      await progress('<sta-progress shape="pie"></sta-progress>');
       await expect([a.shape, part(a, 'fill')!.localName, warnings.length].join()).to.equal(
         'bar,div,1',
       );
@@ -269,22 +269,22 @@ describe('gs-progress semantics', () => {
   });
 });
 
-describe('gs-progress axe', () => {
+describe('sta-progress axe', () => {
   it('passes: a slotted label, label, value text, indeterminate, and rings', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `
-      <gs-progress value="0.6"><span slot="label">Upload</span></gs-progress>
-      <gs-progress value="30" max="100" label="Upload" value-text="30%"></gs-progress>
-      <gs-progress label="Loading results"></gs-progress>
-      <gs-progress></gs-progress>
-      <gs-progress shape="ring" label="Saving" hide-label></gs-progress>
-      <gs-progress shape="ring" value="0.4" label="Syncing" value-text="40%"></gs-progress>`;
-    for (const p of wrapper.querySelectorAll('gs-progress')) await p.updateComplete;
+      <sta-progress value="0.6"><span slot="label">Upload</span></sta-progress>
+      <sta-progress value="30" max="100" label="Upload" value-text="30%"></sta-progress>
+      <sta-progress label="Loading results"></sta-progress>
+      <sta-progress></sta-progress>
+      <sta-progress shape="ring" label="Saving" hide-label></sta-progress>
+      <sta-progress shape="ring" value="0.4" label="Syncing" value-text="40%"></sta-progress>`;
+    for (const p of wrapper.querySelectorAll('sta-progress')) await p.updateComplete;
     await expect(wrapper).to.be.accessible();
   });
 
   it("axe's blind spot (measured in Stage 1): a nameless native <progress> passes", async () => {
-    // Gesso always names its progress bar (decision D). If this starts failing, axe has learned
+    // Staple always names its progress bar (decision D). If this starts failing, axe has learned
     // to report a nameless native progress bar: drop this test and update the spec.
     const wrapper = await fixture<HTMLDivElement>(
       html`<div><progress value="0.3"></progress></div>`,
@@ -295,23 +295,23 @@ describe('gs-progress axe', () => {
   it('passes in the dark theme and right to left', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `
-      <div data-gs-theme="dark" style="background: var(--gs-color-surface); color: var(--gs-color-text)">
-        <gs-progress value="0.6" label="Upload"></gs-progress>
-        <gs-progress shape="ring" label="Saving"></gs-progress>
+      <div data-sta-theme="dark" style="background: var(--sta-color-surface); color: var(--sta-color-text)">
+        <sta-progress value="0.6" label="Upload"></sta-progress>
+        <sta-progress shape="ring" label="Saving"></sta-progress>
       </div>
-      <div dir="rtl" lang="ar"><gs-progress value="0.4" value-text="٤٠٪"><span slot="label">التحميل</span></gs-progress></div>`;
-    for (const p of wrapper.querySelectorAll('gs-progress')) await p.updateComplete;
+      <div dir="rtl" lang="ar"><sta-progress value="0.4" value-text="٤٠٪"><span slot="label">التحميل</span></sta-progress></div>`;
+    for (const p of wrapper.querySelectorAll('sta-progress')) await p.updateComplete;
     await expect(wrapper).to.be.accessible();
   });
 });
 
-describe('gs-progress focus rules (no keyboard interaction)', () => {
+describe('sta-progress focus rules (no keyboard interaction)', () => {
   async function page(shape: string) {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
     wrapper.innerHTML = `<input id="before" aria-label="Before" />
-      <gs-progress shape="${shape}" value="0.5" label="Upload"></gs-progress>
+      <sta-progress shape="${shape}" value="0.5" label="Upload"></sta-progress>
       <input id="after" aria-label="After" />`;
-    const el = wrapper.querySelector('gs-progress')!;
+    const el = wrapper.querySelector('sta-progress')!;
     await el.updateComplete;
     return { wrapper, el };
   }
@@ -347,7 +347,7 @@ describe('gs-progress focus rules (no keyboard interaction)', () => {
   });
 });
 
-describe('gs-progress styling', () => {
+describe('sta-progress styling', () => {
   function rgb(color: string): [number, number, number] {
     const [r, g, b] = (color.match(/[\d.]+/g) ?? []).map(Number);
     return [r, g, b];
@@ -378,49 +378,49 @@ describe('gs-progress styling', () => {
   }
 
   /** The bar fill's width as a percentage of the track. */
-  function fillShare(el: GsProgress): number {
+  function fillShare(el: StaProgress): number {
     const track = part(el, 'track')!.getBoundingClientRect().width;
     return track ? Math.round((part(el, 'fill')!.getBoundingClientRect().width / track) * 100) : -1;
   }
 
   it('fills with the action color (decision I): 3:1 against the track, the track edge 3:1 against the page, light and dark', async () => {
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-gs-theme', theme);
-      const page = resolve('color', 'var(--gs-color-surface)');
-      const el = await progress('<gs-progress value="0.5" label="X"></gs-progress>');
+      document.documentElement.setAttribute('data-sta-theme', theme);
+      const page = resolve('color', 'var(--sta-color-surface)');
+      const el = await progress('<sta-progress value="0.5" label="X"></sta-progress>');
       const track = getComputedStyle(part(el, 'track')!);
       const fill = getComputedStyle(part(el, 'fill')!).backgroundColor;
       await expect(
         [
           theme,
-          fill === resolve('color', 'var(--gs-color-action-bg)'),
+          fill === resolve('color', 'var(--sta-color-action-bg)'),
           contrast(fill, track.backgroundColor) >= 3,
           contrast(track.borderTopColor, page) >= 3,
         ].join(),
       ).to.equal(`${theme},true,true,true`);
-      const r = await progress('<gs-progress shape="ring" value="0.5" label="X"></gs-progress>');
+      const r = await progress('<sta-progress shape="ring" value="0.5" label="X"></sta-progress>');
       await expect(contrast(getComputedStyle(part(r, 'fill')!).stroke, page) >= 3).to.equal(true);
     }
   });
 
   it("the bar's fill is the value's share of the track", async () => {
     const el = await progress(
-      '<gs-progress label="X" value="25" max="100" style="inline-size: 20rem"></gs-progress>',
+      '<sta-progress label="X" value="25" max="100" style="inline-size: 20rem"></sta-progress>',
     );
     await expect(Math.abs(fillShare(el) - 25) <= 1).to.equal(true);
   });
 
   it("the ring's fill dash is the value's share of the circle, from the token sizes", async () => {
     const el = await progress(
-      '<gs-progress shape="ring" value="25" max="100" label="X"></gs-progress>',
+      '<sta-progress shape="ring" value="25" max="100" label="X"></sta-progress>',
     );
     const fill = getComputedStyle(part(el, 'fill')!);
     const box = ring(el)!.getBoundingClientRect();
     await expect(
       [
         numbers(fill.strokeDasharray).join(' '),
-        `${box.width}px` === resolve('inline-size', 'var(--gs-control-size)'),
-        fill.strokeWidth === resolve('inline-size', 'var(--gs-border-width-strong)'),
+        `${box.width}px` === resolve('inline-size', 'var(--sta-control-size)'),
+        fill.strokeWidth === resolve('inline-size', 'var(--sta-border-width-strong)'),
         fill.strokeOpacity,
       ].join(),
     ).to.equal('25 100,true,true,1');
@@ -429,10 +429,12 @@ describe('gs-progress styling', () => {
     await expect(getComputedStyle(part(el, 'fill')!).strokeOpacity).to.equal('0');
   });
 
-  it('indeterminate: the bar sweeps a 40% segment and the ring turns, one loop per --gs-progress-duration', async () => {
-    const bar = await progress('<gs-progress label="X" style="inline-size: 20rem"></gs-progress>');
+  it('indeterminate: the bar sweeps a 40% segment and the ring turns, one loop per --sta-progress-duration', async () => {
+    const bar = await progress(
+      '<sta-progress label="X" style="inline-size: 20rem"></sta-progress>',
+    );
     const barFill = getComputedStyle(part(bar, 'fill')!);
-    const r = await progress('<gs-progress shape="ring" label="X"></gs-progress>');
+    const r = await progress('<sta-progress shape="ring" label="X"></sta-progress>');
     const svgStyle = getComputedStyle(ring(r)!);
     await expect(
       [
@@ -443,14 +445,14 @@ describe('gs-progress styling', () => {
         svgStyle.animationDuration,
         numbers(getComputedStyle(part(r, 'fill')!).strokeDasharray).join(' '),
       ].join(),
-    ).to.equal('gs-progress-sweep,1.5s,true,gs-progress-turn,1.5s,25 100');
-    bar.style.setProperty('--gs-progress-duration', '3s');
+    ).to.equal('sta-progress-sweep,1.5s,true,sta-progress-turn,1.5s,25 100');
+    bar.style.setProperty('--sta-progress-duration', '3s');
     await expect(getComputedStyle(part(bar, 'fill')!).animationDuration).to.equal('3s');
   });
 
   it('puts the label above and the value text after the bar; a ring before its label', async () => {
     const el = await progress(
-      '<gs-progress value="0.5" value-text="50%"><span slot="label">Upload</span></gs-progress>',
+      '<sta-progress value="0.5" value-text="50%"><span slot="label">Upload</span></sta-progress>',
     );
     const [label, track, value] = ['label', 'track', 'value'].map((p) =>
       part(el, p)!.getBoundingClientRect(),
@@ -458,7 +460,7 @@ describe('gs-progress styling', () => {
     await expect([label.bottom <= track.top + 1, value.left >= track.right - 1].join()).to.equal(
       'true,true',
     );
-    const r = await progress('<gs-progress shape="ring" label="Saving"></gs-progress>');
+    const r = await progress('<sta-progress shape="ring" label="Saving"></sta-progress>');
     await expect(
       ring(r)!.getBoundingClientRect().right <= part(r, 'label')!.getBoundingClientRect().left,
     ).to.equal(true);
@@ -466,9 +468,9 @@ describe('gs-progress styling', () => {
 
   it('right to left: the bar fills from the right and the sweep runs leftward', async () => {
     document.documentElement.dir = 'rtl';
-    const el = await progress('<gs-progress label="X" value="0.5"></gs-progress>');
+    const el = await progress('<sta-progress label="X" value="0.5"></sta-progress>');
     const [t, f] = [part(el, 'track')!, part(el, 'fill')!].map((n) => n.getBoundingClientRect());
-    const busy = await progress('<gs-progress label="X"></gs-progress>');
+    const busy = await progress('<sta-progress label="X"></sta-progress>');
     await expect(
       [
         Math.abs(t.right - f.right) <= 2,
@@ -479,7 +481,7 @@ describe('gs-progress styling', () => {
 
   it('a long value text wraps instead of squeezing the bar', async () => {
     const el = await progress(
-      '<gs-progress label="X" value="0.7" style="inline-size: 20rem" value-text="7 of 10 files uploaded, about two minutes left"></gs-progress>',
+      '<sta-progress label="X" value="0.7" style="inline-size: 20rem" value-text="7 of 10 files uploaded, about two minutes left"></sta-progress>',
     );
     const base = part(el, 'base')!.getBoundingClientRect().width;
     await expect(part(el, 'track')!.getBoundingClientRect().width / base >= 0.55).to.equal(true);
@@ -487,10 +489,10 @@ describe('gs-progress styling', () => {
 
   it('in a shrink-to-fit container, the bar keeps its minimum width', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div style="display: flex"></div>`);
-    wrapper.innerHTML = '<gs-progress value="0.5" label="X"></gs-progress>';
-    const el = wrapper.querySelector('gs-progress')!;
+    wrapper.innerHTML = '<sta-progress value="0.5" label="X"></sta-progress>';
+    const el = wrapper.querySelector('sta-progress')!;
     await el.updateComplete;
-    const min = parseFloat(resolve('inline-size', 'var(--gs-size-meter)'));
+    const min = parseFloat(resolve('inline-size', 'var(--sta-size-meter)'));
     await expect(min > 100 && part(el, 'track')!.getBoundingClientRect().width >= min - 1).to.equal(
       true,
     );
@@ -502,17 +504,17 @@ describe('gs-progress styling', () => {
       () => false,
     );
     if (!supported) return;
-    const el = await progress('<gs-progress label="X" value="0.5"></gs-progress>');
+    const el = await progress('<sta-progress label="X" value="0.5"></sta-progress>');
     await expect(
       getComputedStyle(part(el, 'fill')!).transitionDuration.split(',')[0].trim(),
     ).to.equal('0s');
-    const bar = await progress('<gs-progress label="X"></gs-progress>');
-    const r = await progress('<gs-progress shape="ring" label="X"></gs-progress>');
+    const bar = await progress('<sta-progress label="X"></sta-progress>');
+    const r = await progress('<sta-progress shape="ring" label="X"></sta-progress>');
     const barFill = getComputedStyle(part(bar, 'fill')!);
     const svgStyle = getComputedStyle(ring(r)!);
     await expect(
       [barFill.animationName, barFill.translate, svgStyle.animationName, svgStyle.rotate].join(),
-    ).to.equal('gs-progress-fade,none,gs-progress-fade,-90deg');
+    ).to.equal('sta-progress-fade,none,sta-progress-fade,-90deg');
   });
 
   it('forced colors: the bar edge and fill, and the ring fill, in CanvasText', async () => {
@@ -522,8 +524,8 @@ describe('gs-progress styling', () => {
     );
     if (!supported || !matchMedia('(forced-colors: active)').matches) return;
     const canvasText = resolve('color', 'CanvasText');
-    const el = await progress('<gs-progress label="X" value="0.5"></gs-progress>');
-    const r = await progress('<gs-progress shape="ring" label="X" value="0.5"></gs-progress>');
+    const el = await progress('<sta-progress label="X" value="0.5"></sta-progress>');
+    const r = await progress('<sta-progress shape="ring" label="X" value="0.5"></sta-progress>');
     await expect([
       getComputedStyle(part(el, 'track')!).borderTopColor,
       getComputedStyle(part(el, 'fill')!).backgroundColor,
@@ -535,9 +537,9 @@ describe('gs-progress styling', () => {
   });
 });
 
-describe('gs-progress, more cases', () => {
+describe('sta-progress, more cases', () => {
   it('a label slot added later wins over the label attribute; removed, the attribute shows again', async () => {
-    const el = await progress('<gs-progress value="0.5" label="Attr"></gs-progress>');
+    const el = await progress('<sta-progress value="0.5" label="Attr"></sta-progress>');
     const span = document.createElement('span');
     span.slot = 'label';
     span.textContent = 'Slotted';
@@ -559,7 +561,7 @@ describe('gs-progress, more cases', () => {
   });
 
   it('a slotted label added to an unlabeled progress bar replaces "Loading"', async () => {
-    const el = await progress('<gs-progress></gs-progress>');
+    const el = await progress('<sta-progress></sta-progress>');
     const span = document.createElement('span');
     span.slot = 'label';
     span.textContent = 'Upload';
@@ -574,8 +576,8 @@ describe('gs-progress, more cases', () => {
   it("works inside another component's shadow root", async () => {
     const host = await fixture<HTMLDivElement>(html`<div></div>`);
     const root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = '<gs-progress value="0.3"><span slot="label">Upload</span></gs-progress>';
-    const el = root.querySelector('gs-progress')!;
+    root.innerHTML = '<sta-progress value="0.3"><span slot="label">Upload</span></sta-progress>';
+    const el = root.querySelector('sta-progress')!;
     await el.updateComplete;
     await expect([native(el).value, native(el).getAttribute('aria-labelledby')].join()).to.equal(
       '0.3,label',
@@ -583,7 +585,7 @@ describe('gs-progress, more cases', () => {
   });
 
   it('switching shape keeps the value and name', async () => {
-    const el = await progress('<gs-progress value="0.3" label="Upload"></gs-progress>');
+    const el = await progress('<sta-progress value="0.3" label="Upload"></sta-progress>');
     el.shape = 'ring';
     await el.updateComplete;
     await expect(

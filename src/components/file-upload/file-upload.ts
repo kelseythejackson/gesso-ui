@@ -14,16 +14,16 @@ import { styles } from './file-upload.styles.js';
 export const FILE_REJECT_REASONS = ['type', 'size', 'count'] as const;
 
 /** `type` (outside `accept`), `size` (over `max-file-size`), or `count` (past `max-files`). */
-export type GsFileRejectReason = (typeof FILE_REJECT_REASONS)[number];
+export type StaFileRejectReason = (typeof FILE_REJECT_REASONS)[number];
 
-/** Detail of `gs-reject`. */
-export interface GsFileUploadRejectEventDetail {
+/** Detail of `sta-reject`. */
+export interface StaFileUploadRejectEventDetail {
   /** Each file that wasn't added, and why. */
-  rejected: Array<{ file: File; reason: GsFileRejectReason }>;
+  rejected: Array<{ file: File; reason: StaFileRejectReason }>;
 }
 
 /** `user` (front camera) or `environment` (back camera), as the native `capture` attribute. */
-export type GsFileUploadCapture = 'user' | 'environment';
+export type StaFileUploadCapture = 'user' | 'environment';
 
 /**
  * A positive, finite number, or `undefined` for anything else (no attribute, `0`, a negative,
@@ -38,39 +38,39 @@ const limitConverter: ComplexAttributeConverter<number | undefined> = {
 };
 
 /** `user` or `environment`; any other value reads as unset. */
-const captureConverter: ComplexAttributeConverter<GsFileUploadCapture | undefined> = {
+const captureConverter: ComplexAttributeConverter<StaFileUploadCapture | undefined> = {
   fromAttribute: (value: string | null) =>
     value === 'user' || value === 'environment' ? value : undefined,
-  toAttribute: (value: GsFileUploadCapture | undefined) => value ?? null,
+  toAttribute: (value: StaFileUploadCapture | undefined) => value ?? null,
 };
 
 /**
  * The selection's description in place of the locale's `noFileChosen` and `filesChosen` terms:
  * the number of files chosen and whether `multiple` is set.
  */
-export type GsFileUploadSelectionFormatter = (count: number, multiple: boolean) => string;
+export type StaFileUploadSelectionFormatter = (count: number, multiple: boolean) => string;
 
 /** What the status says after a change, as `statusFormatter` receives it. */
-export type GsFileUploadStatus =
+export type StaFileUploadStatus =
   | { kind: 'added'; count: number }
   | { kind: 'removed'; name: string }
   | { kind: 'duplicate'; name: string };
 
 /** The status text in place of the `filesAdded`, `fileRemoved`, and `fileAlreadyChosen` terms. */
-export type GsFileUploadStatusFormatter = (status: GsFileUploadStatus) => string;
+export type StaFileUploadStatusFormatter = (status: StaFileUploadStatus) => string;
 
 /**
  * A refused file's text in place of the `fileRejected` term: the file, the reason, and the limit
  * as shown ("10 MB", "3"; `''` for `type`).
  */
-export type GsFileUploadRejectionFormatter = (
+export type StaFileUploadRejectionFormatter = (
   file: File,
-  reason: GsFileRejectReason,
+  reason: StaFileRejectReason,
   limit: string,
 ) => string;
 
 /** @internal Test hook: shows the pending status now instead of a frame later. */
-export const statusTick = Symbol('gesso.fileUpload.statusTick');
+export const statusTick = Symbol('staple.fileUpload.statusTick');
 
 /**
  * Whether `file` matches `accept`, as HTML describes it for the picker: `.ext` matches the name's
@@ -194,46 +194,46 @@ const removeIcon = svg`<svg viewBox="0 0 16 16" width="16" height="16" fill="non
  * @cssstate has-files - At least one file is chosen.
  * @cssstate user-invalid - Invalid after the user changed the files or tried to submit.
  *
- * @cssprop --gs-file-upload-min-inline-size - The narrowest the element gets when nothing gives it a width (a centered flex column, an inline-block parent); never wider than its container. Falls back to `--gs-size-file-upload` (20rem).
- * @cssprop --gs-file-upload-gap - Space between the label, the panel, and the error. Falls back to `--gs-space-2`.
- * @cssprop --gs-file-upload-zone-bg - The panel's background. Falls back to `--gs-color-surface`.
- * @cssprop --gs-file-upload-zone-bg-dragover - The panel's background while files are dragged over it. Falls back to `--gs-color-selected-bg`.
- * @cssprop --gs-file-upload-zone-border-color - The panel's border, 3:1 against the page. Falls back to `--gs-color-border`.
- * @cssprop --gs-file-upload-zone-border-color-hover - The panel's border under the pointer. Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-file-upload-zone-border-color-dragover - The panel's border while files are dragged over it. Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-file-upload-zone-border-width - The panel's border width; the strong width while dragging over and when invalid. Falls back to `--gs-border-width`.
- * @cssprop --gs-file-upload-zone-border-style - The panel's border style. Falls back to `solid`.
- * @cssprop --gs-file-upload-zone-radius - The panel's corners. Falls back to `--gs-radius-box`.
- * @cssprop --gs-file-upload-zone-padding-block - The header's block padding. Falls back to `--gs-space-4`.
- * @cssprop --gs-file-upload-zone-padding-inline - The header's inline padding. Falls back to `--gs-space-4`.
- * @cssprop --gs-file-upload-icon-bg - The icon tile. Falls back to `--gs-color-selected-bg`.
- * @cssprop --gs-file-upload-icon-color - The upload icon. Falls back to `--gs-color-selected-fg`.
- * @cssprop --gs-file-upload-icon-tile-size - The icon tile's size. Falls back to `--gs-size-control-min`.
- * @cssprop --gs-file-upload-icon-size - The upload icon's size. Falls back to `--gs-scale-size-24`.
- * @cssprop --gs-file-upload-drop-text-color - The status line. Falls back to `--gs-color-text`.
- * @cssprop --gs-file-upload-drop-text-color-dragover - The status line while files are dragged over. Falls back to `--gs-color-selected-fg`.
- * @cssprop --gs-file-upload-item-divider-color - The divider above each file (decorative). Falls back to `--gs-color-border-subtle`.
- * @cssprop --gs-file-upload-item-padding-block - A file row's block padding. Falls back to `--gs-space-2`.
- * @cssprop --gs-file-upload-item-padding-inline - A file row's inline padding. Falls back to `--gs-space-4`.
- * @cssprop --gs-file-upload-type-bg - The extension tile. Falls back to `--gs-color-surface-raised`.
- * @cssprop --gs-file-upload-type-color - The extension text. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-file-upload-file-size-color - The size text. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-file-upload-file-size-font-size - The size text's size (also `-line-height`, `-font-weight`, `-letter-spacing`). Falls back to `--gs-type-caption-font-size`.
- * @cssprop --gs-file-upload-hint-font-size - The hint's size (also `-line-height`, `-font-weight`, `-letter-spacing`). Falls back to `--gs-type-body-sm-font-size`.
- * @cssprop --gs-file-upload-error-font-size - The error's and the rejections' size (also `-line-height`, `-font-weight`, `-letter-spacing`). Falls back to `--gs-type-body-sm-font-size`.
- * @cssprop --gs-file-upload-rejection-bg - A refused file's row. Falls back to `--gs-color-danger-bg`.
+ * @cssprop --sta-file-upload-min-inline-size - The narrowest the element gets when nothing gives it a width (a centered flex column, an inline-block parent); never wider than its container. Falls back to `--sta-size-file-upload` (20rem).
+ * @cssprop --sta-file-upload-gap - Space between the label, the panel, and the error. Falls back to `--sta-space-2`.
+ * @cssprop --sta-file-upload-zone-bg - The panel's background. Falls back to `--sta-color-surface`.
+ * @cssprop --sta-file-upload-zone-bg-dragover - The panel's background while files are dragged over it. Falls back to `--sta-color-selected-bg`.
+ * @cssprop --sta-file-upload-zone-border-color - The panel's border, 3:1 against the page. Falls back to `--sta-color-border`.
+ * @cssprop --sta-file-upload-zone-border-color-hover - The panel's border under the pointer. Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-file-upload-zone-border-color-dragover - The panel's border while files are dragged over it. Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-file-upload-zone-border-width - The panel's border width; the strong width while dragging over and when invalid. Falls back to `--sta-border-width`.
+ * @cssprop --sta-file-upload-zone-border-style - The panel's border style. Falls back to `solid`.
+ * @cssprop --sta-file-upload-zone-radius - The panel's corners. Falls back to `--sta-radius-box`.
+ * @cssprop --sta-file-upload-zone-padding-block - The header's block padding. Falls back to `--sta-space-4`.
+ * @cssprop --sta-file-upload-zone-padding-inline - The header's inline padding. Falls back to `--sta-space-4`.
+ * @cssprop --sta-file-upload-icon-bg - The icon tile. Falls back to `--sta-color-selected-bg`.
+ * @cssprop --sta-file-upload-icon-color - The upload icon. Falls back to `--sta-color-selected-fg`.
+ * @cssprop --sta-file-upload-icon-tile-size - The icon tile's size. Falls back to `--sta-size-control-min`.
+ * @cssprop --sta-file-upload-icon-size - The upload icon's size. Falls back to `--sta-scale-size-24`.
+ * @cssprop --sta-file-upload-drop-text-color - The status line. Falls back to `--sta-color-text`.
+ * @cssprop --sta-file-upload-drop-text-color-dragover - The status line while files are dragged over. Falls back to `--sta-color-selected-fg`.
+ * @cssprop --sta-file-upload-item-divider-color - The divider above each file (decorative). Falls back to `--sta-color-border-subtle`.
+ * @cssprop --sta-file-upload-item-padding-block - A file row's block padding. Falls back to `--sta-space-2`.
+ * @cssprop --sta-file-upload-item-padding-inline - A file row's inline padding. Falls back to `--sta-space-4`.
+ * @cssprop --sta-file-upload-type-bg - The extension tile. Falls back to `--sta-color-surface-raised`.
+ * @cssprop --sta-file-upload-type-color - The extension text. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-file-upload-file-size-color - The size text. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-file-upload-file-size-font-size - The size text's size (also `-line-height`, `-font-weight`, `-letter-spacing`). Falls back to `--sta-type-caption-font-size`.
+ * @cssprop --sta-file-upload-hint-font-size - The hint's size (also `-line-height`, `-font-weight`, `-letter-spacing`). Falls back to `--sta-type-body-sm-font-size`.
+ * @cssprop --sta-file-upload-error-font-size - The error's and the rejections' size (also `-line-height`, `-font-weight`, `-letter-spacing`). Falls back to `--sta-type-body-sm-font-size`.
+ * @cssprop --sta-file-upload-rejection-bg - A refused file's row. Falls back to `--sta-color-danger-bg`.
  *
- * @prop {(status: GsFileUploadStatus) => string} statusFormatter - The status announced after a change: `{ kind: 'added', count }`, `{ kind: 'removed', name }`, or `{ kind: 'duplicate', name }`. Default: the locale's `filesAdded` ("2 files added"), `fileRemoved` ("report.pdf removed"), and `fileAlreadyChosen` ("report.pdf is already chosen") terms.
+ * @prop {(status: StaFileUploadStatus) => string} statusFormatter - The status announced after a change: `{ kind: 'added', count }`, `{ kind: 'removed', name }`, or `{ kind: 'duplicate', name }`. Default: the locale's `filesAdded` ("2 files added"), `fileRemoved` ("report.pdf removed"), and `fileAlreadyChosen` ("report.pdf is already chosen") terms.
  * @prop {(file: File, reason: 'type' | 'size' | 'count', limit: string) => string} rejectionFormatter - A refused file's text, listed and announced. Default: the locale's `fileRejected` term ("notes.txt wasn't added: larger than 10 MB").
  * @prop {(count: number, multiple: boolean) => string} selectionFormatter - The selection's description, read after the hint ("No file chosen", "2 files chosen"). Default: the locale's `noFileChosen` and `filesChosen` terms.
  *
  * @fires {Event} input - The user added (picked or dropped) or removed files. Bubbles and is composed.
  * @fires {Event} change - Right after `input`. Bubbles; not composed, as native.
  * @fires {Event} cancel - The user closed the picker without choosing.
- * @fires {CustomEvent<GsFileUploadRejectEventDetail>} gs-reject - A pick or drop had files that weren't added; `detail.rejected` lists each with its reason. After `input` and `change` when other files were added.
+ * @fires {CustomEvent<StaFileUploadRejectEventDetail>} sta-reject - A pick or drop had files that weren't added; `detail.rejected` lists each with its reason. After `input` and `change` when other files were added.
  */
-@customElement('gs-file-upload')
-export class GsFileUpload extends FieldMixin(FormControlMixin(LitElement)) {
+@customElement('sta-file-upload')
+export class StaFileUpload extends FieldMixin(FormControlMixin(LitElement)) {
   static override styles = styles;
 
   /** Focus goes to "Choose files": one tab stop, no host `tabindex`. */
@@ -260,31 +260,31 @@ export class GsFileUpload extends FieldMixin(FormControlMixin(LitElement)) {
 
   /** Opens a phone's camera instead of the picker: `user` (front) or `environment` (back). */
   @property({ reflect: true, converter: captureConverter })
-  capture: GsFileUploadCapture | undefined = undefined;
+  capture: StaFileUploadCapture | undefined = undefined;
 
   /**
    * The selection's description in place of the locale's `noFileChosen` ("No file chosen") and
    * `filesChosen` ("2 files chosen") terms. `undefined` until set.
    */
-  @property({ attribute: false }) selectionFormatter?: GsFileUploadSelectionFormatter;
+  @property({ attribute: false }) selectionFormatter?: StaFileUploadSelectionFormatter;
 
   /**
    * The status announced after a change, in place of the locale's `filesAdded` ("2 files
    * added"), `fileRemoved` ("report.pdf removed"), and `fileAlreadyChosen` ("report.pdf is
    * already chosen") terms. `undefined` until set.
    */
-  @property({ attribute: false }) statusFormatter?: GsFileUploadStatusFormatter;
+  @property({ attribute: false }) statusFormatter?: StaFileUploadStatusFormatter;
 
   /**
    * A refused file's text, listed and announced, in place of the locale's `fileRejected` term
    * ("notes.txt wasn't added: larger than 10 MB"). `undefined` until set.
    */
-  @property({ attribute: false }) rejectionFormatter?: GsFileUploadRejectionFormatter;
+  @property({ attribute: false }) rejectionFormatter?: StaFileUploadRejectionFormatter;
 
   private readonly localize = new LocalizeController(this);
 
   /** Files refused by the last pick or drop; cleared by the next change (decision E). */
-  @state() private rejections: Array<{ file: File; reason: GsFileRejectReason }> = [];
+  @state() private rejections: Array<{ file: File; reason: StaFileRejectReason }> = [];
 
   /** The live region's text: emptied, then set a frame later (Copy Button's rule). */
   @state() private statusText = '';
@@ -356,7 +356,7 @@ export class GsFileUpload extends FieldMixin(FormControlMixin(LitElement)) {
     return this.renderRoot.querySelector<HTMLElement>('[part="button"]');
   }
 
-  /** @internal Description target for `<gs-tooltip>`: the trigger. */
+  /** @internal Description target for `<sta-tooltip>`: the trigger. */
   [ariaTarget](): Element | null {
     return this.describedControl;
   }
@@ -496,7 +496,7 @@ export class GsFileUpload extends FieldMixin(FormControlMixin(LitElement)) {
    * `multiple` new files join the list (a file already chosen is skipped), else one replaces it.
    */
   private addFiles(incoming: readonly File[], folders: readonly File[]): void {
-    const rejected: Array<{ file: File; reason: GsFileRejectReason }> = folders.map((file) => ({
+    const rejected: Array<{ file: File; reason: StaFileRejectReason }> = folders.map((file) => ({
       file,
       reason: 'type',
     }));
@@ -527,7 +527,7 @@ export class GsFileUpload extends FieldMixin(FormControlMixin(LitElement)) {
     if (messages.length) this.announce(messages.join('. '));
     if (rejected.length) {
       this.dispatchEvent(
-        new CustomEvent<GsFileUploadRejectEventDetail>('gs-reject', {
+        new CustomEvent<StaFileUploadRejectEventDetail>('sta-reject', {
           detail: { rejected },
           bubbles: true,
           composed: true,
@@ -553,14 +553,14 @@ export class GsFileUpload extends FieldMixin(FormControlMixin(LitElement)) {
     this.statusFrame = requestAnimationFrame(() => this[statusTick]());
   }
 
-  private statusOf(status: GsFileUploadStatus): string {
+  private statusOf(status: StaFileUploadStatus): string {
     if (this.statusFormatter) return this.statusFormatter(status);
     if (status.kind === 'added') return this.localize.term('filesAdded', status.count);
     if (status.kind === 'removed') return this.localize.term('fileRemoved', status.name);
     return this.localize.term('fileAlreadyChosen', status.name);
   }
 
-  private rejectionText(file: File, reason: GsFileRejectReason): string {
+  private rejectionText(file: File, reason: StaFileRejectReason): string {
     const lang = this.localize.lang;
     const limit =
       reason === 'size' && this.maxFileSize !== undefined
@@ -747,9 +747,9 @@ export class GsFileUpload extends FieldMixin(FormControlMixin(LitElement)) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-file-upload': GsFileUpload;
+    'sta-file-upload': StaFileUpload;
   }
   interface HTMLElementEventMap {
-    'gs-reject': CustomEvent<GsFileUploadRejectEventDetail>;
+    'sta-reject': CustomEvent<StaFileUploadRejectEventDetail>;
   }
 }

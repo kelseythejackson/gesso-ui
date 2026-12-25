@@ -1,18 +1,18 @@
 import { html, type TemplateResult } from 'lit';
 import { expect, fixture, oneEvent } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { GsCheckbox } from './checkbox.js';
+import { StaCheckbox } from './checkbox.js';
 import { addDescription, removeDescription } from '../../internal/describedby-controller.js';
 import { resetMouse } from '@web/test-runner-commands';
 
-function control(el: GsCheckbox): HTMLInputElement {
+function control(el: StaCheckbox): HTMLInputElement {
   const input = el.shadowRoot?.querySelector<HTMLInputElement>('[part="control"]');
   if (!input) throw new Error('part="control" not rendered');
   return input;
 }
 
 /** Describes what has focus, as a string, so failed assertions print without serializing DOM. */
-function focusOf(el: GsCheckbox): string {
+function focusOf(el: StaCheckbox): string {
   const inner = el.shadowRoot?.activeElement;
   const outer = document.activeElement;
   if (inner === control(el)) return 'inner input';
@@ -37,7 +37,7 @@ async function clickCenter(target: Element | Text): Promise<void> {
 }
 
 /** Counts `click`, `input`, and `change` events that reach host listeners. */
-function countEvents(el: GsCheckbox) {
+function countEvents(el: StaCheckbox) {
   const counts = { click: 0, input: 0, change: 0 };
   for (const type of ['click', 'input', 'change'] as const) {
     el.addEventListener(type, () => counts[type]++);
@@ -56,44 +56,44 @@ function captureSubmit(form: HTMLFormElement) {
   return result;
 }
 
-describe('gs-checkbox', () => {
+describe('sta-checkbox', () => {
   describe('registration', () => {
     it('registers and renders', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
-      expect(el).to.be.instanceOf(GsCheckbox);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
+      expect(el).to.be.instanceOf(StaCheckbox);
       // @open-wc/semantic-dom-diff types `.equal()` as returning a Promise, so await it.
-      await expect(customElements.get('gs-checkbox')).to.equal(GsCheckbox);
+      await expect(customElements.get('sta-checkbox')).to.equal(StaCheckbox);
       await expect(el.shadowRoot).to.not.equal(null);
     });
   });
 
   describe('axe', () => {
     const states: [string, TemplateResult][] = [
-      ['unchecked', html`<gs-checkbox>Agree</gs-checkbox>`],
-      ['checked', html`<gs-checkbox checked>Agree</gs-checkbox>`],
-      ['indeterminate', html`<gs-checkbox indeterminate>All condiments</gs-checkbox>`],
-      ['disabled', html`<gs-checkbox disabled>Agree</gs-checkbox>`],
-      ['checked, disabled', html`<gs-checkbox checked disabled>Agree</gs-checkbox>`],
-      ['required', html`<form><gs-checkbox required>Agree</gs-checkbox></form>`],
-      ['label prop, no visible text', html`<gs-checkbox label="Select row"></gs-checkbox>`],
+      ['unchecked', html`<sta-checkbox>Agree</sta-checkbox>`],
+      ['checked', html`<sta-checkbox checked>Agree</sta-checkbox>`],
+      ['indeterminate', html`<sta-checkbox indeterminate>All condiments</sta-checkbox>`],
+      ['disabled', html`<sta-checkbox disabled>Agree</sta-checkbox>`],
+      ['checked, disabled', html`<sta-checkbox checked disabled>Agree</sta-checkbox>`],
+      ['required', html`<form><sta-checkbox required>Agree</sta-checkbox></form>`],
+      ['label prop, no visible text', html`<sta-checkbox label="Select row"></sta-checkbox>`],
       [
         'in a fieldset group, disabled by fieldset',
         html`<form>
           <fieldset disabled>
             <legend>Sandwich condiments</legend>
-            <gs-checkbox name="c" value="lettuce">Lettuce</gs-checkbox>
-            <gs-checkbox name="c" value="tomato" checked>Tomato</gs-checkbox>
+            <sta-checkbox name="c" value="lettuce">Lettuce</sta-checkbox>
+            <sta-checkbox name="c" value="tomato" checked>Tomato</sta-checkbox>
           </fieldset>
         </form>`,
       ],
-      ['right-to-left', html`<div dir="rtl"><gs-checkbox>موافق</gs-checkbox></div>`],
-      ['indeterminate and checked', html`<gs-checkbox indeterminate checked>All</gs-checkbox>`],
-      ['indeterminate, disabled', html`<gs-checkbox indeterminate disabled>All</gs-checkbox>`],
+      ['right-to-left', html`<div dir="rtl"><sta-checkbox>موافق</sta-checkbox></div>`],
+      ['indeterminate and checked', html`<sta-checkbox indeterminate checked>All</sta-checkbox>`],
+      ['indeterminate, disabled', html`<sta-checkbox indeterminate disabled>All</sta-checkbox>`],
       [
         'wrapped in a native label (label text also in the default slot)',
-        html`<label><gs-checkbox>Agree</gs-checkbox></label>`,
+        html`<label><sta-checkbox>Agree</sta-checkbox></label>`,
       ],
-      ['slotted element label text', html`<gs-checkbox><b>Agree</b> to terms</gs-checkbox>`],
+      ['slotted element label text', html`<sta-checkbox><b>Agree</b> to terms</sta-checkbox>`],
     ];
 
     it('passes axe in every state and variant', async () => {
@@ -106,12 +106,12 @@ describe('gs-checkbox', () => {
     it('passes axe when invalid: required and reported, and with a custom error', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <gs-checkbox id="req" required>Agree</gs-checkbox>
-          <gs-checkbox id="custom">Subscribe</gs-checkbox>
+          <sta-checkbox id="req" required>Agree</sta-checkbox>
+          <sta-checkbox id="custom">Subscribe</sta-checkbox>
         </form>
       `);
-      const req = form.querySelector<GsCheckbox>('#req')!;
-      const custom = form.querySelector<GsCheckbox>('#custom')!;
+      const req = form.querySelector<StaCheckbox>('#req')!;
+      const custom = form.querySelector<StaCheckbox>('#custom')!;
       custom.setCustomValidity('Choose at least one list');
       await expect(req.checkValidity() || custom.checkValidity()).to.equal(false);
       await expect(form).to.be.accessible();
@@ -121,7 +121,7 @@ describe('gs-checkbox', () => {
   // One test per row of the spec's "Roles, states, and properties" table.
   describe('roles, states, and properties table', () => {
     it('Role: renders a native checkbox input as part="control" inside a label part="base"', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       const input = control(el);
       await expect(input.localName).to.equal('input');
       await expect(input.type).to.equal('checkbox');
@@ -132,7 +132,7 @@ describe('gs-checkbox', () => {
     });
 
     it('Accessible name: default-slot text, or the label attribute as its fallback, inside the shadow label', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       const input = control(el);
       const slot = input.closest('label')!.querySelector('slot:not([name])') as HTMLSlotElement;
       const text = () =>
@@ -155,8 +155,8 @@ describe('gs-checkbox', () => {
     });
 
     it('hide-label: the label is visually hidden and still names the checkbox', async () => {
-      const el = await fixture<GsCheckbox>(
-        html`<gs-checkbox label="Agree" hide-label></gs-checkbox>`,
+      const el = await fixture<StaCheckbox>(
+        html`<sta-checkbox label="Agree" hide-label></sta-checkbox>`,
       );
       const label = el.shadowRoot!.querySelector<HTMLElement>('[part="label"]')!;
       const r = label.getBoundingClientRect();
@@ -169,9 +169,9 @@ describe('gs-checkbox', () => {
       // Known limitation until Reference Target ships: the label targets the host, not the
       // inner input. Asserted so a platform change that fixes it is noticed.
       const wrapper = await fixture<HTMLDivElement>(html`
-        <div><label for="cb">Agree</label><gs-checkbox id="cb"></gs-checkbox></div>
+        <div><label for="cb">Agree</label><sta-checkbox id="cb"></sta-checkbox></div>
       `);
-      const el = wrapper.querySelector('gs-checkbox')!;
+      const el = wrapper.querySelector('sta-checkbox')!;
       await expect(el.labels.length).to.equal(1);
       await expect(control(el).labels?.length).to.equal(1); // only the empty shadow <label>
       await expect(wrapper).not.to.be.accessible();
@@ -180,9 +180,9 @@ describe('gs-checkbox', () => {
     it('Accessible name: aria-label on the host is not forwarded, so axe reports "label"', async () => {
       // Measured 2026-11-12 in all three engines (spec, Flagged risks). Authors use `label`.
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><gs-checkbox aria-label="Agree"></gs-checkbox></div>`,
+        html`<div><sta-checkbox aria-label="Agree"></sta-checkbox></div>`,
       );
-      const el = wrapper.querySelector('gs-checkbox')!;
+      const el = wrapper.querySelector('sta-checkbox')!;
       await expect(control(el).hasAttribute('aria-label')).to.equal(false);
       await expect(wrapper).not.to.be.accessible();
       el.label = 'Agree';
@@ -191,7 +191,7 @@ describe('gs-checkbox', () => {
     });
 
     it('Checked: the inner input follows checked', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       await expect(control(el).checked).to.equal(false);
       el.checked = true;
       await el.updateComplete;
@@ -202,8 +202,8 @@ describe('gs-checkbox', () => {
     });
 
     it('Mixed: the inner input follows indeterminate, independent of checked', async () => {
-      const el = await fixture<GsCheckbox>(
-        html`<gs-checkbox indeterminate checked>All</gs-checkbox>`,
+      const el = await fixture<StaCheckbox>(
+        html`<sta-checkbox indeterminate checked>All</sta-checkbox>`,
       );
       await expect(control(el).indeterminate).to.equal(true);
       await expect(control(el).checked).to.equal(true);
@@ -214,7 +214,7 @@ describe('gs-checkbox', () => {
     });
 
     it('Disabled: native disabled from the property or a disabled fieldset', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox disabled>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox disabled>Agree</sta-checkbox>`);
       await expect(control(el).disabled).to.equal(true);
       el.disabled = false;
       await el.updateComplete;
@@ -222,10 +222,10 @@ describe('gs-checkbox', () => {
 
       const form = await fixture<HTMLFormElement>(
         html`<form>
-          <fieldset disabled><gs-checkbox>Agree</gs-checkbox></fieldset>
+          <fieldset disabled><sta-checkbox>Agree</sta-checkbox></fieldset>
         </form>`,
       );
-      const inFieldset = form.querySelector('gs-checkbox')!;
+      const inFieldset = form.querySelector('sta-checkbox')!;
       await inFieldset.updateComplete;
       await expect(control(inFieldset).disabled).to.equal(true);
       await expect(inFieldset.disabled).to.equal(false);
@@ -236,7 +236,7 @@ describe('gs-checkbox', () => {
     });
 
     it('Required: native required on the inner input', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox required>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox required>Agree</sta-checkbox>`);
       await expect(control(el).required).to.equal(true);
       el.required = false;
       await el.updateComplete;
@@ -245,9 +245,9 @@ describe('gs-checkbox', () => {
 
     it('Invalid: required and unchecked is valueMissing on the host; checked is valid', async () => {
       const form = await fixture<HTMLFormElement>(
-        html`<form><gs-checkbox required>Agree</gs-checkbox></form>`,
+        html`<form><sta-checkbox required>Agree</sta-checkbox></form>`,
       );
-      const el = form.querySelector('gs-checkbox')!;
+      const el = form.querySelector('sta-checkbox')!;
       await el.updateComplete;
       await expect(el.validity.valueMissing).to.equal(true);
       await expect(el.validationMessage).to.not.equal('');
@@ -264,16 +264,16 @@ describe('gs-checkbox', () => {
         html`<form>
           <fieldset>
             <legend>Sandwich condiments</legend>
-            <gs-checkbox>Lettuce</gs-checkbox>
+            <sta-checkbox>Lettuce</sta-checkbox>
           </fieldset>
         </form>`,
       );
-      const el = form.querySelector('gs-checkbox')!;
+      const el = form.querySelector('sta-checkbox')!;
       await expect(form.querySelector('fieldset')!.elements[0] === el).to.equal(true);
     });
 
     it('Description: not in this version, so nothing is set on the inner input', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       await expect(control(el).hasAttribute('aria-describedby')).to.equal(false);
       const described = (control(el) as Element & { ariaDescribedByElements?: Element[] | null })
         .ariaDescribedByElements;
@@ -281,9 +281,9 @@ describe('gs-checkbox', () => {
     });
 
     it('Host semantics: never sprouts role or aria-* attributes on the host', async () => {
-      const el = await fixture<GsCheckbox>(
-        html`<gs-checkbox checked indeterminate disabled required label="Agree"
-          >Agree</gs-checkbox
+      const el = await fixture<StaCheckbox>(
+        html`<sta-checkbox checked indeterminate disabled required label="Agree"
+          >Agree</sta-checkbox
         >`,
       );
       const sprouted = () =>
@@ -303,9 +303,9 @@ describe('gs-checkbox', () => {
   describe('keyboard table', () => {
     it('Space toggles, clears indeterminate, fires input then change, and does not scroll', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
-        <div style="block-size: 300vh"><gs-checkbox>Agree</gs-checkbox></div>
+        <div style="block-size: 300vh"><sta-checkbox>Agree</sta-checkbox></div>
       `);
-      const el = wrapper.querySelector('gs-checkbox')!;
+      const el = wrapper.querySelector('sta-checkbox')!;
       const order: string[] = [];
       el.addEventListener('input', () => order.push(`input:${el.checked}`));
       el.addEventListener('change', () => order.push(`change:${el.checked}`));
@@ -331,9 +331,9 @@ describe('gs-checkbox', () => {
 
     it('Space does nothing while disabled', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
-        <div><input id="before" /><gs-checkbox disabled>Agree</gs-checkbox></div>
+        <div><input id="before" /><sta-checkbox disabled>Agree</sta-checkbox></div>
       `);
-      const el = wrapper.querySelector('gs-checkbox')!;
+      const el = wrapper.querySelector('sta-checkbox')!;
       const counts = countEvents(el);
       el.focus();
       await sendKeys({ press: ' ' });
@@ -345,10 +345,10 @@ describe('gs-checkbox', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="a" /><input type="checkbox" id="native" /><input id="b" />
-          <gs-checkbox>Agree</gs-checkbox><input id="after" />
+          <sta-checkbox>Agree</sta-checkbox><input id="after" />
         </div>
       `);
-      const el = wrapper.querySelector('gs-checkbox')!;
+      const el = wrapper.querySelector('sta-checkbox')!;
       await expect(el.hasAttribute('tabindex')).to.equal(false);
 
       wrapper.querySelector<HTMLInputElement>('#a')!.focus();
@@ -370,7 +370,7 @@ describe('gs-checkbox', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <input id="before" />
-          <gs-checkbox disabled>Agree</gs-checkbox>
+          <sta-checkbox disabled>Agree</sta-checkbox>
           <input id="after" />
         </div>
       `);
@@ -380,7 +380,7 @@ describe('gs-checkbox', () => {
     });
 
     it('Enter has no action (no extra keys, CLAUDE.md 3.4)', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       const counts = countEvents(el);
       el.focus();
       await sendKeys({ press: 'Enter' });
@@ -391,7 +391,7 @@ describe('gs-checkbox', () => {
 
   describe('activation', () => {
     it('a click on the box toggles once, with one click, input, and change', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       const counts = countEvents(el);
       await clickCenter(control(el));
       await expect(el.checked).to.equal(true);
@@ -399,7 +399,7 @@ describe('gs-checkbox', () => {
     });
 
     it('a click on bare slotted label text toggles once, with one click', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       const counts = countEvents(el);
       await clickCenter(el.firstChild as Text);
       await expect(el.checked).to.equal(true);
@@ -407,7 +407,7 @@ describe('gs-checkbox', () => {
     });
 
     it('a click on slotted element label text toggles once, with one click', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox><span>Agree</span></gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox><span>Agree</span></sta-checkbox>`);
       const counts = countEvents(el);
       await clickCenter(el.querySelector('span')!);
       await expect(el.checked).to.equal(true);
@@ -416,9 +416,9 @@ describe('gs-checkbox', () => {
 
     it('an external <label for> toggles once (decision D)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
-        <div><label for="cb">Agree</label> <gs-checkbox id="cb"></gs-checkbox></div>
+        <div><label for="cb">Agree</label> <sta-checkbox id="cb"></sta-checkbox></div>
       `);
-      const el = wrapper.querySelector('gs-checkbox')!;
+      const el = wrapper.querySelector('sta-checkbox')!;
       const counts = countEvents(el);
       await clickCenter(wrapper.querySelector('label')!);
       await expect(el.checked).to.equal(true);
@@ -427,9 +427,9 @@ describe('gs-checkbox', () => {
 
     it('a wrapping <label> toggles once', async () => {
       const label = await fixture<HTMLLabelElement>(html`
-        <label><span id="text">Agree</span> <gs-checkbox></gs-checkbox></label>
+        <label><span id="text">Agree</span> <sta-checkbox></sta-checkbox></label>
       `);
-      const el = label.querySelector('gs-checkbox')!;
+      const el = label.querySelector('sta-checkbox')!;
       const counts = countEvents(el);
       await clickCenter(label.querySelector('#text')!);
       await expect(el.checked).to.equal(true);
@@ -437,7 +437,7 @@ describe('gs-checkbox', () => {
     });
 
     it('host.click() toggles like input.click() (decision D)', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       const counts = countEvents(el);
       el.click();
       await expect(el.checked).to.equal(true);
@@ -445,7 +445,7 @@ describe('gs-checkbox', () => {
     });
 
     it('canceling click reverts the toggle, natively, with no input or change', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       const counts = countEvents(el);
       el.addEventListener('click', (e) => e.preventDefault());
       await clickCenter(control(el));
@@ -456,9 +456,9 @@ describe('gs-checkbox', () => {
 
     it('does not toggle or fire events while disabled, by any route', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
-        <div><label for="cb">Agree</label> <gs-checkbox id="cb" disabled>Agree</gs-checkbox></div>
+        <div><label for="cb">Agree</label> <sta-checkbox id="cb" disabled>Agree</sta-checkbox></div>
       `);
-      const el = wrapper.querySelector('gs-checkbox')!;
+      const el = wrapper.querySelector('sta-checkbox')!;
       const counts = countEvents(el);
       await clickCenter(control(el));
       await clickCenter(el.firstChild as Text);
@@ -469,7 +469,7 @@ describe('gs-checkbox', () => {
     });
 
     it('change is a plain Event that bubbles and is not composed', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       const changed = oneEvent(el, 'change');
       el.click();
       const event = await changed;
@@ -482,7 +482,7 @@ describe('gs-checkbox', () => {
       // For host.click() (and an external <label for>), capture listeners above the host
       // also see the original click aimed at the host, before it is stopped and forwarded
       // (spec, Flagged risks). That click comes before the toggle.
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox indeterminate>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox indeterminate>Agree</sta-checkbox>`);
       const seen: string[] = [];
       const record = (where: string) => () =>
         seen.push(`${where}:${el.checked}/${el.indeterminate}`);
@@ -505,7 +505,7 @@ describe('gs-checkbox', () => {
     });
 
     it('a canceled click restores checked and indeterminate on the host', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox indeterminate>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox indeterminate>Agree</sta-checkbox>`);
       let during = '';
       el.addEventListener('click', (e) => {
         during = `${el.checked}/${el.indeterminate}`;
@@ -519,7 +519,7 @@ describe('gs-checkbox', () => {
     });
 
     it('input reaches the host with checked already updated', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       let seen: boolean | undefined;
       el.addEventListener('input', () => (seen = el.checked));
       el.click();
@@ -527,7 +527,7 @@ describe('gs-checkbox', () => {
     });
 
     it('fires no events for programmatic changes', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       const counts = countEvents(el);
       el.checked = true;
       el.indeterminate = true;
@@ -538,7 +538,7 @@ describe('gs-checkbox', () => {
 
   describe('properties', () => {
     it('checked defaults to false and has no attribute', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       await expect(el.checked).to.equal(false);
       el.checked = true;
       await el.updateComplete;
@@ -548,7 +548,7 @@ describe('gs-checkbox', () => {
     });
 
     it('defaultChecked defaults to false and reflects to the checked attribute', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       await expect(el.defaultChecked).to.equal(false);
       el.defaultChecked = true;
       await el.updateComplete;
@@ -561,7 +561,7 @@ describe('gs-checkbox', () => {
     });
 
     it('checked follows the checked attribute synchronously until dirty, as natively', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       el.setAttribute('checked', '');
       await expect(el.checked).to.equal(true); // no await: native checkedness updates at once
       el.removeAttribute('checked');
@@ -569,13 +569,13 @@ describe('gs-checkbox', () => {
 
       // Upgrade: an element parsed with the attribute reports checked as soon as it is defined.
       const host = document.createElement('div');
-      host.innerHTML = '<gs-checkbox checked>Upgraded</gs-checkbox>';
-      const parsed = host.firstElementChild as GsCheckbox;
+      host.innerHTML = '<sta-checkbox checked>Upgraded</sta-checkbox>';
+      const parsed = host.firstElementChild as StaCheckbox;
       await expect(parsed.checked).to.equal(true);
     });
 
     it('setting checked in code makes it dirty, so the checked attribute no longer applies', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       el.checked = false; // same value, still a change by script (native)
       el.setAttribute('checked', '');
       await el.updateComplete;
@@ -584,7 +584,7 @@ describe('gs-checkbox', () => {
     });
 
     it('indeterminate defaults to false; the attribute sets it; it does not reflect', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>All</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>All</sta-checkbox>`);
       await expect(el.indeterminate).to.equal(false);
       el.setAttribute('indeterminate', '');
       await el.updateComplete;
@@ -598,7 +598,7 @@ describe('gs-checkbox', () => {
     });
 
     it('disabled and required default to false and reflect', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       await expect([el.disabled, el.required]).to.deep.equal([false, false]);
       el.disabled = true;
       el.required = true;
@@ -613,7 +613,7 @@ describe('gs-checkbox', () => {
     });
 
     it('name defaults to an empty string, value to "on"; both reflect', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       await expect([el.name, el.value]).to.deep.equal(['', 'on']);
       el.name = 'terms';
       el.value = 'accepted';
@@ -627,7 +627,7 @@ describe('gs-checkbox', () => {
     });
 
     it('label defaults to undefined and does not reflect', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox></gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox></sta-checkbox>`);
       await expect(el.label).to.equal(undefined);
       el.label = 'Select row';
       await el.updateComplete;
@@ -637,20 +637,22 @@ describe('gs-checkbox', () => {
     });
 
     it('form is the owning form, or null', async () => {
-      const loose = await fixture<GsCheckbox>(html`<gs-checkbox>A</gs-checkbox>`);
+      const loose = await fixture<StaCheckbox>(html`<sta-checkbox>A</sta-checkbox>`);
       await expect(loose.form === null).to.equal(true);
-      const form = await fixture<HTMLFormElement>(html`<form><gs-checkbox>A</gs-checkbox></form>`);
-      await expect(form.querySelector('gs-checkbox')!.form === form).to.equal(true);
+      const form = await fixture<HTMLFormElement>(
+        html`<form><sta-checkbox>A</sta-checkbox></form>`,
+      );
+      await expect(form.querySelector('sta-checkbox')!.form === form).to.equal(true);
     });
 
     it('labels lists associated external labels', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <label for="cb">For</label>
-          <label>Wrapping <gs-checkbox id="cb">Agree</gs-checkbox></label>
+          <label>Wrapping <sta-checkbox id="cb">Agree</sta-checkbox></label>
         </div>
       `);
-      const el = wrapper.querySelector('gs-checkbox')!;
+      const el = wrapper.querySelector('sta-checkbox')!;
       const texts = [...el.labels].map((l) => (l.textContent ?? '').trim().split(/\s+/)[0]);
       await expect(texts).to.deep.equal(['For', 'Wrapping']);
     });
@@ -658,17 +660,17 @@ describe('gs-checkbox', () => {
     it('willValidate is true, and false when disabled directly or by a fieldset', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <gs-checkbox id="a">A</gs-checkbox>
-          <gs-checkbox id="b" disabled>B</gs-checkbox>
-          <fieldset disabled><gs-checkbox id="c">C</gs-checkbox></fieldset>
+          <sta-checkbox id="a">A</sta-checkbox>
+          <sta-checkbox id="b" disabled>B</sta-checkbox>
+          <fieldset disabled><sta-checkbox id="c">C</sta-checkbox></fieldset>
         </form>
       `);
-      const will = (id: string) => form.querySelector<GsCheckbox>(`#${id}`)!.willValidate;
+      const will = (id: string) => form.querySelector<StaCheckbox>(`#${id}`)!.willValidate;
       await expect([will('a'), will('b'), will('c')]).to.deep.equal([true, false, false]);
     });
 
     it('validity and validationMessage are current right after a property change', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox required>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox required>Agree</sta-checkbox>`);
       await expect(el.validity.valueMissing).to.equal(true);
       el.checked = true; // no await: native validity updates synchronously
       await expect(el.validity.valid).to.equal(true);
@@ -678,7 +680,7 @@ describe('gs-checkbox', () => {
     });
 
     it('checkValidity() and reportValidity() return validity and fire invalid on the host', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox required>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox required>Agree</sta-checkbox>`);
       let invalid = 0;
       el.addEventListener('invalid', () => invalid++);
       await expect(el.checkValidity()).to.equal(false);
@@ -691,7 +693,7 @@ describe('gs-checkbox', () => {
     });
 
     it('setCustomValidity() sets customError with the message; an empty string clears it', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       el.setCustomValidity('Pick this one');
       await expect(el.validity.customError).to.equal(true);
       await expect(el.validationMessage).to.equal('Pick this one');
@@ -708,9 +710,9 @@ describe('gs-checkbox', () => {
   describe('events', () => {
     it('change and input fire only on user action, never for code, reset, or restore', async () => {
       const form = await fixture<HTMLFormElement>(
-        html`<form><gs-checkbox name="a">A</gs-checkbox></form>`,
+        html`<form><sta-checkbox name="a">A</sta-checkbox></form>`,
       );
-      const el = form.querySelector('gs-checkbox')!;
+      const el = form.querySelector('sta-checkbox')!;
       const counts = countEvents(el);
       el.checked = true;
       el.indeterminate = true;
@@ -728,7 +730,7 @@ describe('gs-checkbox', () => {
     });
 
     it('input passes through composed, once, and is not re-emitted', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       const events: Event[] = [];
       const onInput = (e: Event) => events.push(e);
       document.addEventListener('input', onInput);
@@ -746,8 +748,8 @@ describe('gs-checkbox', () => {
       // Native-shaped: bubbles but not composed, like a native checkbox's change.
       const outer = await fixture<HTMLDivElement>(html`<div></div>`);
       const root = outer.attachShadow({ mode: 'open' });
-      root.innerHTML = '<gs-checkbox>Agree</gs-checkbox>';
-      const el = root.querySelector('gs-checkbox')!;
+      root.innerHTML = '<sta-checkbox>Agree</sta-checkbox>';
+      const el = root.querySelector('sta-checkbox')!;
       await el.updateComplete;
       let inside = 0;
       let outside = 0;
@@ -759,9 +761,9 @@ describe('gs-checkbox', () => {
 
     it('focus, blur, and keydown pass through to the host once', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><gs-checkbox>Agree</gs-checkbox><input /></div>`,
+        html`<div><sta-checkbox>Agree</sta-checkbox><input /></div>`,
       );
-      const el = wrapper.querySelector('gs-checkbox')!;
+      const el = wrapper.querySelector('sta-checkbox')!;
       const seen: string[] = [];
       for (const type of ['focus', 'blur', 'keydown']) {
         el.addEventListener(type, () => seen.push(type));
@@ -774,9 +776,9 @@ describe('gs-checkbox', () => {
 
     it('invalid fires on validation only, not on user toggles', async () => {
       const form = await fixture<HTMLFormElement>(
-        html`<form><gs-checkbox required>Agree</gs-checkbox></form>`,
+        html`<form><sta-checkbox required>Agree</sta-checkbox></form>`,
       );
-      const el = form.querySelector('gs-checkbox')!;
+      const el = form.querySelector('sta-checkbox')!;
       let invalid = 0;
       el.addEventListener('invalid', () => invalid++);
       el.click();
@@ -791,13 +793,13 @@ describe('gs-checkbox', () => {
     it('submits name=value only when checked, with the default value "on"', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <gs-checkbox name="terms">Terms</gs-checkbox>
-          <gs-checkbox name="news" value="weekly" checked>News</gs-checkbox>
-          <gs-checkbox name="extra">Extra</gs-checkbox>
+          <sta-checkbox name="terms">Terms</sta-checkbox>
+          <sta-checkbox name="news" value="weekly" checked>News</sta-checkbox>
+          <sta-checkbox name="extra">Extra</sta-checkbox>
         </form>
       `);
       const submit = captureSubmit(form);
-      const [terms] = form.querySelectorAll('gs-checkbox');
+      const [terms] = form.querySelectorAll('sta-checkbox');
       terms.click();
       form.requestSubmit();
       await expect(submit.entries).to.deep.equal([
@@ -809,8 +811,8 @@ describe('gs-checkbox', () => {
     it('submits when checked and indeterminate; not when unchecked and indeterminate', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <gs-checkbox name="a" checked indeterminate>A</gs-checkbox>
-          <gs-checkbox name="b" indeterminate>B</gs-checkbox>
+          <sta-checkbox name="a" checked indeterminate>A</sta-checkbox>
+          <sta-checkbox name="b" indeterminate>B</sta-checkbox>
         </form>
       `);
       await expect([...new FormData(form)]).to.deep.equal([['a', 'on']]);
@@ -818,19 +820,19 @@ describe('gs-checkbox', () => {
 
     it('includes the value right after checked is set in code, without awaiting', async () => {
       const form = await fixture<HTMLFormElement>(
-        html`<form><gs-checkbox name="a">A</gs-checkbox></form>`,
+        html`<form><sta-checkbox name="a">A</sta-checkbox></form>`,
       );
       const submit = captureSubmit(form);
-      form.querySelector('gs-checkbox')!.checked = true;
+      form.querySelector('sta-checkbox')!.checked = true;
       form.requestSubmit();
       await expect(submit.entries).to.deep.equal([['a', 'on']]);
     });
 
     it('follows value and name changes', async () => {
       const form = await fixture<HTMLFormElement>(
-        html`<form><gs-checkbox name="a" checked>A</gs-checkbox></form>`,
+        html`<form><sta-checkbox name="a" checked>A</sta-checkbox></form>`,
       );
-      const el = form.querySelector('gs-checkbox')!;
+      const el = form.querySelector('sta-checkbox')!;
       el.value = 'yes';
       await el.updateComplete;
       await expect([...new FormData(form)]).to.deep.equal([['a', 'yes']]);
@@ -845,9 +847,9 @@ describe('gs-checkbox', () => {
     it('includes name=value in a real (navigating) submission', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <iframe name="gs-checkbox-sink"></iframe>
-          <form action="/src/tokens/tokens.css" method="get" target="gs-checkbox-sink">
-            <gs-checkbox name="terms" checked>Terms</gs-checkbox>
+          <iframe name="sta-checkbox-sink"></iframe>
+          <form action="/src/tokens/tokens.css" method="get" target="sta-checkbox-sink">
+            <sta-checkbox name="terms" checked>Terms</sta-checkbox>
           </form>
         </div>
       `);
@@ -861,14 +863,14 @@ describe('gs-checkbox', () => {
     it('is left out of the form data when disabled, directly or via a fieldset', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <gs-checkbox name="a" checked disabled>A</gs-checkbox>
-          <fieldset disabled><gs-checkbox name="b" checked>B</gs-checkbox></fieldset>
-          <gs-checkbox name="c" checked>C</gs-checkbox>
+          <sta-checkbox name="a" checked disabled>A</sta-checkbox>
+          <fieldset disabled><sta-checkbox name="b" checked>B</sta-checkbox></fieldset>
+          <sta-checkbox name="c" checked>C</sta-checkbox>
         </form>
       `);
       await expect([...new FormData(form)]).to.deep.equal([['c', 'on']]);
       form.querySelector('fieldset')!.disabled = false;
-      await form.querySelector<GsCheckbox>('[name="b"]')!.updateComplete;
+      await form.querySelector<StaCheckbox>('[name="b"]')!.updateComplete;
       await expect([...new FormData(form)]).to.deep.equal([
         ['b', 'on'],
         ['c', 'on'],
@@ -879,13 +881,13 @@ describe('gs-checkbox', () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
           <fieldset disabled>
-            <legend><gs-checkbox id="in-legend" name="l" checked>L</gs-checkbox></legend>
-            <gs-checkbox id="in-body" name="b" checked>B</gs-checkbox>
+            <legend><sta-checkbox id="in-legend" name="l" checked>L</sta-checkbox></legend>
+            <sta-checkbox id="in-body" name="b" checked>B</sta-checkbox>
           </fieldset>
         </form>
       `);
-      const inLegend = form.querySelector<GsCheckbox>('#in-legend')!;
-      const inBody = form.querySelector<GsCheckbox>('#in-body')!;
+      const inLegend = form.querySelector<StaCheckbox>('#in-legend')!;
+      const inBody = form.querySelector<StaCheckbox>('#in-body')!;
       await inLegend.updateComplete;
       await inBody.updateComplete;
       await expect(control(inLegend).disabled).to.equal(false);
@@ -896,11 +898,11 @@ describe('gs-checkbox', () => {
     it('combines its own disabled with a fieldset in either order', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <fieldset><gs-checkbox disabled>A</gs-checkbox></fieldset>
+          <fieldset><sta-checkbox disabled>A</sta-checkbox></fieldset>
         </form>
       `);
       const fieldset = form.querySelector('fieldset')!;
-      const el = form.querySelector('gs-checkbox')!;
+      const el = form.querySelector('sta-checkbox')!;
 
       fieldset.disabled = true;
       el.disabled = false;
@@ -921,9 +923,9 @@ describe('gs-checkbox', () => {
 
     it('a required, unchecked checkbox blocks submission until checked', async () => {
       const form = await fixture<HTMLFormElement>(
-        html`<form><gs-checkbox name="terms" required>Terms</gs-checkbox></form>`,
+        html`<form><sta-checkbox name="terms" required>Terms</sta-checkbox></form>`,
       );
-      const el = form.querySelector('gs-checkbox')!;
+      const el = form.querySelector('sta-checkbox')!;
       const submit = captureSubmit(form);
       let invalid = 0;
       el.addEventListener('invalid', () => invalid++);
@@ -939,11 +941,11 @@ describe('gs-checkbox', () => {
     it('reset restores defaultChecked, the form data, and validity', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <gs-checkbox name="a" required>A</gs-checkbox>
-          <gs-checkbox name="b" checked>B</gs-checkbox>
+          <sta-checkbox name="a" required>A</sta-checkbox>
+          <sta-checkbox name="b" checked>B</sta-checkbox>
         </form>
       `);
-      const [a, b] = [...form.querySelectorAll('gs-checkbox')];
+      const [a, b] = [...form.querySelectorAll('sta-checkbox')];
       a.click();
       b.click();
       await expect([...new FormData(form)]).to.deep.equal([['a', 'on']]);
@@ -957,11 +959,11 @@ describe('gs-checkbox', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <form id="cb-form"></form>
-          <gs-checkbox form="cb-form" name="a" checked>A</gs-checkbox>
+          <sta-checkbox form="cb-form" name="a" checked>A</sta-checkbox>
         </div>
       `);
       const form = wrapper.querySelector('form')!;
-      const el = wrapper.querySelector('gs-checkbox')!;
+      const el = wrapper.querySelector('sta-checkbox')!;
       await expect(el.form === form).to.equal(true);
       await expect([...new FormData(form)]).to.deep.equal([['a', 'on']]);
     });
@@ -969,7 +971,7 @@ describe('gs-checkbox', () => {
     it('formStateRestoreCallback receives the state saved with the value', async () => {
       // The browser passes back the state from setFormValue(value, state); check it round-trips
       // through the same values the component saves ("on" / "off").
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox checked value="x">A</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox checked value="x">A</sta-checkbox>`);
       el.formStateRestoreCallback('off');
       await expect(el.checked).to.equal(false);
       el.formStateRestoreCallback('on');
@@ -979,13 +981,13 @@ describe('gs-checkbox', () => {
 
   describe('focus rules', () => {
     it('host.focus() focuses the inner input', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       el.focus();
       await expect(focusOf(el)).to.equal('inner input');
     });
 
     it('focus stays on the checkbox after activation', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       el.focus();
       await sendKeys({ press: ' ' });
       await expect(focusOf(el)).to.equal('inner input');
@@ -995,10 +997,10 @@ describe('gs-checkbox', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <label><input type="checkbox" id="native" /><span id="native-text">Native</span></label>
-          <gs-checkbox><span>Agree</span></gs-checkbox>
+          <sta-checkbox><span>Agree</span></sta-checkbox>
         </div>
       `);
-      const el = wrapper.querySelector('gs-checkbox')!;
+      const el = wrapper.querySelector('sta-checkbox')!;
       const blur = () => (document.activeElement as HTMLElement | null)?.blur();
 
       await clickCenter(wrapper.querySelector('#native')!);
@@ -1019,16 +1021,16 @@ describe('gs-checkbox', () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
           <label for="native">L1</label><input type="checkbox" id="native" />
-          <label for="cb">L2</label><gs-checkbox id="cb"></gs-checkbox>
+          <label for="cb">L2</label><sta-checkbox id="cb"></sta-checkbox>
         </div>
       `);
-      const el = wrapper.querySelector('gs-checkbox')!;
-      const [nativeLabel, gsLabel] = wrapper.querySelectorAll('label');
+      const el = wrapper.querySelector('sta-checkbox')!;
+      const [nativeLabel, staLabel] = wrapper.querySelectorAll('label');
       await clickCenter(nativeLabel);
       const nativeFocusesFromLabel = document.activeElement?.id === 'native';
       (document.activeElement as HTMLElement | null)?.blur();
 
-      await clickCenter(gsLabel);
+      await clickCenter(staLabel);
       await expect(focusOf(el) === 'inner input').to.equal(nativeFocusesFromLabel);
     });
   });
@@ -1037,11 +1039,11 @@ describe('gs-checkbox', () => {
     it('reset restores defaultChecked and leaves indeterminate alone (native)', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <gs-checkbox name="a" checked>A</gs-checkbox>
-          <gs-checkbox name="b">B</gs-checkbox>
+          <sta-checkbox name="a" checked>A</sta-checkbox>
+          <sta-checkbox name="b">B</sta-checkbox>
         </form>
       `);
-      const [a, b] = [...form.querySelectorAll('gs-checkbox')];
+      const [a, b] = [...form.querySelectorAll('sta-checkbox')];
       a.click();
       b.click();
       b.indeterminate = true;
@@ -1055,8 +1057,10 @@ describe('gs-checkbox', () => {
     });
 
     it('the checked attribute applies until the state is dirty, and again after reset', async () => {
-      const form = await fixture<HTMLFormElement>(html`<form><gs-checkbox>A</gs-checkbox></form>`);
-      const el = form.querySelector('gs-checkbox')!;
+      const form = await fixture<HTMLFormElement>(
+        html`<form><sta-checkbox>A</sta-checkbox></form>`,
+      );
+      const el = form.querySelector('sta-checkbox')!;
       el.setAttribute('checked', '');
       await el.updateComplete;
       await expect(el.checked).to.equal(true);
@@ -1077,7 +1081,7 @@ describe('gs-checkbox', () => {
     });
 
     it('formStateRestoreCallback restores checkedness from the saved state', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>A</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>A</sta-checkbox>`);
       el.formStateRestoreCallback('on');
       await expect(el.checked).to.equal(true);
       el.formStateRestoreCallback('off');
@@ -1098,7 +1102,7 @@ describe('gs-checkbox', () => {
       // the real token values through prefers-reduced-motion.
       const still = document.createElement('style');
       still.textContent =
-        ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+        ':root { --sta-motion-duration-short: 0s; --sta-motion-duration-medium: 0s; }';
       document.head.append(still);
     });
 
@@ -1138,10 +1142,10 @@ describe('gs-checkbox', () => {
       return computed;
     }
 
-    const part = (el: GsCheckbox, name: string) =>
+    const part = (el: StaCheckbox, name: string) =>
       el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
-    const styleOf = (el: GsCheckbox, name: string) => getComputedStyle(part(el, name));
-    const shown = (el: GsCheckbox, cls: 'check' | 'dash') =>
+    const styleOf = (el: StaCheckbox, name: string) => getComputedStyle(part(el, name));
+    const shown = (el: StaCheckbox, cls: 'check' | 'dash') =>
       getComputedStyle(el.shadowRoot!.querySelector(`.${cls}`)!).display !== 'none';
     const surface = () => {
       const page = getComputedStyle(document.body).backgroundColor;
@@ -1149,22 +1153,22 @@ describe('gs-checkbox', () => {
     };
 
     it('meets the 24×24 CSS px minimum target size with no visible label', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox label="Select row"></gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox label="Select row"></sta-checkbox>`);
       const rect = part(el, 'base').getBoundingClientRect();
       await expect(rect.width >= 24 && rect.height >= 24).to.equal(true);
     });
 
     it('draws the box at the control size and reads component tokens first', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       const box = part(el, 'control').getBoundingClientRect();
       await expect([box.width, box.height]).to.deep.equal([18, 18]);
       await expect(styleOf(el, 'control').appearance).to.equal('none');
-      el.style.setProperty('--gs-checkbox-bg', 'rgb(1, 2, 3)');
+      el.style.setProperty('--sta-checkbox-bg', 'rgb(1, 2, 3)');
       await expect(styleOf(el, 'control').backgroundColor).to.equal('rgb(1, 2, 3)');
     });
 
     it('unchecked: visible border with at least 3:1 against the surface; no mark', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       const s = styleOf(el, 'control');
       await expect(s.borderTopStyle).to.equal('solid');
       await expect(s.borderTopColor).to.equal('rgb(133, 136, 143)');
@@ -1175,7 +1179,7 @@ describe('gs-checkbox', () => {
     });
 
     it('checked: filled box and checkmark with at least 3:1 contrast', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox checked>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox checked>Agree</sta-checkbox>`);
       const box = styleOf(el, 'control');
       await expect(box.backgroundColor).to.equal('rgb(31, 95, 191)');
       await expect(contrast(box.backgroundColor, surface()) >= 3).to.equal(true);
@@ -1185,8 +1189,8 @@ describe('gs-checkbox', () => {
     });
 
     it('indeterminate: dash instead of checkmark, whether or not checked', async () => {
-      const el = await fixture<GsCheckbox>(
-        html`<gs-checkbox indeterminate checked>All</gs-checkbox>`,
+      const el = await fixture<StaCheckbox>(
+        html`<sta-checkbox indeterminate checked>All</sta-checkbox>`,
       );
       await expect([shown(el, 'check'), shown(el, 'dash')]).to.deep.equal([false, true]);
       await expect(styleOf(el, 'control').backgroundColor).to.equal('rgb(31, 95, 191)');
@@ -1196,7 +1200,7 @@ describe('gs-checkbox', () => {
     });
 
     it('unchecked hover changes the border to the hover token (at least 3:1)', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       if (!matchMedia('(hover: hover)').matches) return;
       const rect = part(el, 'base').getBoundingClientRect();
       await sendMouse({ type: 'move', position: [Math.round(rect.x + 2), Math.round(rect.y + 2)] });
@@ -1206,7 +1210,7 @@ describe('gs-checkbox', () => {
     });
 
     it('checked hover uses the hover token', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox checked>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox checked>Agree</sta-checkbox>`);
       if (!matchMedia('(hover: hover)').matches) return;
       const rect = part(el, 'base').getBoundingClientRect();
       await sendMouse({ type: 'move', position: [Math.round(rect.x + 2), Math.round(rect.y + 2)] });
@@ -1216,12 +1220,12 @@ describe('gs-checkbox', () => {
     it('disabled uses the disabled tokens, directly or via a fieldset, checked or not', async () => {
       const form = await fixture<HTMLFormElement>(html`
         <form>
-          <gs-checkbox disabled>A</gs-checkbox>
-          <gs-checkbox disabled checked>B</gs-checkbox>
-          <fieldset disabled><gs-checkbox>C</gs-checkbox></fieldset>
+          <sta-checkbox disabled>A</sta-checkbox>
+          <sta-checkbox disabled checked>B</sta-checkbox>
+          <fieldset disabled><sta-checkbox>C</sta-checkbox></fieldset>
         </form>
       `);
-      const boxes = [...form.querySelectorAll('gs-checkbox')];
+      const boxes = [...form.querySelectorAll('sta-checkbox')];
       await Promise.all(boxes.map((b) => b.updateComplete));
       for (const el of boxes) {
         const box = styleOf(el, 'control');
@@ -1236,9 +1240,9 @@ describe('gs-checkbox', () => {
 
     it('draws a focus-visible outline on the box with at least 3:1 against the page', async () => {
       const wrapper = await fixture<HTMLDivElement>(
-        html`<div><input /><gs-checkbox>Agree</gs-checkbox></div>`,
+        html`<div><input /><sta-checkbox>Agree</sta-checkbox></div>`,
       );
-      const el = wrapper.querySelector('gs-checkbox')!;
+      const el = wrapper.querySelector('sta-checkbox')!;
       // Reach it by keyboard. If the engine leaves checkboxes out of the Tab order, a key press
       // followed by programmatic focus is what counts as keyboard focus.
       wrapper.querySelector('input')!.focus();
@@ -1256,26 +1260,26 @@ describe('gs-checkbox', () => {
     });
 
     it('honors [hidden] on the host', async () => {
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox hidden>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox hidden>Agree</sta-checkbox>`);
       await expect(getComputedStyle(el).display).to.equal('none');
     });
 
     it('places the box at inline-start in both directions (RTL)', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <gs-checkbox id="ltr">Agree</gs-checkbox>
-          <div dir="rtl"><gs-checkbox id="rtl">موافق</gs-checkbox></div>
+          <sta-checkbox id="ltr">Agree</sta-checkbox>
+          <div dir="rtl"><sta-checkbox id="rtl">موافق</sta-checkbox></div>
         </div>
       `);
       const x = (id: string, name: string) =>
-        part(wrapper.querySelector<GsCheckbox>(`#${id}`)!, name).getBoundingClientRect().x;
+        part(wrapper.querySelector<StaCheckbox>(`#${id}`)!, name).getBoundingClientRect().x;
       await expect(x('ltr', 'control') < x('ltr', 'label')).to.equal(true);
       await expect(x('rtl', 'control') > x('rtl', 'label')).to.equal(true);
     });
 
     it('has no motion, so reduced motion needs no override', async () => {
       await emulateMedia({ reducedMotion: 'reduce' });
-      const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+      const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
       for (const name of ['base', 'control', 'indicator']) {
         const s = styleOf(el, name);
         await expect(s.transitionDuration).to.equal('0s');
@@ -1291,7 +1295,7 @@ describe('gs-checkbox', () => {
       });
 
       it('gives the box a ButtonText edge, checked or not', async () => {
-        const el = await fixture<GsCheckbox>(html`<gs-checkbox>Agree</gs-checkbox>`);
+        const el = await fixture<StaCheckbox>(html`<sta-checkbox>Agree</sta-checkbox>`);
         await expect(styleOf(el, 'control').borderTopColor).to.equal(resolveColor('ButtonText'));
         el.checked = true;
         await el.updateComplete;
@@ -1299,7 +1303,7 @@ describe('gs-checkbox', () => {
       });
 
       it('shows checked by a CanvasText mark on Canvas', async () => {
-        const el = await fixture<GsCheckbox>(html`<gs-checkbox checked>Agree</gs-checkbox>`);
+        const el = await fixture<StaCheckbox>(html`<sta-checkbox checked>Agree</sta-checkbox>`);
         await expect(shown(el, 'check')).to.equal(true);
         await expect(styleOf(el, 'indicator').color).to.equal(resolveColor('CanvasText'));
         await expect(styleOf(el, 'control').backgroundColor).to.equal(resolveColor('Canvas'));
@@ -1307,10 +1311,10 @@ describe('gs-checkbox', () => {
 
       it('shows disabled in GrayText, checked or not', async () => {
         for (const template of [
-          html`<gs-checkbox disabled>Agree</gs-checkbox>`,
-          html`<gs-checkbox disabled checked>Agree</gs-checkbox>`,
+          html`<sta-checkbox disabled>Agree</sta-checkbox>`,
+          html`<sta-checkbox disabled checked>Agree</sta-checkbox>`,
         ]) {
-          const el = await fixture<GsCheckbox>(template);
+          const el = await fixture<StaCheckbox>(template);
           await expect(styleOf(el, 'base').color).to.equal(resolveColor('GrayText'));
           await expect(styleOf(el, 'control').borderTopColor).to.equal(resolveColor('GrayText'));
           await expect(styleOf(el, 'indicator').color).to.equal(resolveColor('GrayText'));
@@ -1324,11 +1328,11 @@ describe('gs-checkbox', () => {
     it('a description added to the host lands on the inner <input>', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
-          <gs-checkbox>Save</gs-checkbox>
+          <sta-checkbox>Save</sta-checkbox>
           <p id="desc">Saves the draft</p>
         </div>
       `);
-      const el = wrapper.querySelector<GsCheckbox>('gs-checkbox')!;
+      const el = wrapper.querySelector<StaCheckbox>('sta-checkbox')!;
       await el.updateComplete;
       const desc = wrapper.querySelector('#desc')!;
       const inner = el.shadowRoot!.querySelector('[part="control"]')!;
@@ -1343,9 +1347,9 @@ describe('gs-checkbox', () => {
 
 // Field parity (field-parity.spec.md), Stage 3: the shared field API is present. Behavior is
 // tested from Stage 4 on.
-describe('gs-checkbox field parity: API', () => {
+describe('sta-checkbox field parity: API', () => {
   it('has hint, error, and readonly, with their defaults', async () => {
-    const el = await fixture<GsCheckbox>(html`<gs-checkbox></gs-checkbox>`);
+    const el = await fixture<StaCheckbox>(html`<sta-checkbox></sta-checkbox>`);
     await expect(el.hint === undefined).to.equal(true);
     await expect(el.error).to.equal('');
     await expect(el.readOnly).to.equal(false);
@@ -1353,8 +1357,8 @@ describe('gs-checkbox field parity: API', () => {
   });
 
   it('reads them from attributes; error and readonly reflect, hint does not', async () => {
-    const el = await fixture<GsCheckbox>(
-      html`<gs-checkbox hint="Help" error="Wrong" readonly></gs-checkbox>`,
+    const el = await fixture<StaCheckbox>(
+      html`<sta-checkbox hint="Help" error="Wrong" readonly></sta-checkbox>`,
     );
     await expect(el.hint).to.equal('Help');
     await expect(el.error).to.equal('Wrong');
@@ -1381,9 +1385,9 @@ const fpFlat = (node: Node): string => {
 const fpTexts = (els: readonly Element[] | null | undefined): string =>
   (els ?? []).map((e) => fpFlat(e).replace(/\s+/g, ' ').trim()).join(' | ');
 
-describe('gs-checkbox field parity: semantics', () => {
+describe('sta-checkbox field parity: semantics', () => {
   it('Description: the hint, then the error; nothing without them', async () => {
-    const el = await fixture<GsCheckbox>(html`<gs-checkbox label="Agree"></gs-checkbox>`);
+    const el = await fixture<StaCheckbox>(html`<sta-checkbox label="Agree"></sta-checkbox>`);
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="control"]')!;
     await expect(fpTexts(t.ariaDescribedByElements)).to.equal('');
     el.hint = 'Help text';
@@ -1395,9 +1399,9 @@ describe('gs-checkbox field parity: semantics', () => {
   });
 
   it('The hint slot wins over the attribute and describes the control', async () => {
-    const el = await fixture<GsCheckbox>(
-      html`<gs-checkbox label="Agree" hint="Plain"
-        ><span slot="hint">Rich <a href="#x">hint</a></span></gs-checkbox
+    const el = await fixture<StaCheckbox>(
+      html`<sta-checkbox label="Agree" hint="Plain"
+        ><span slot="hint">Rich <a href="#x">hint</a></span></sta-checkbox
       >`,
     );
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="control"]')!;
@@ -1405,7 +1409,7 @@ describe('gs-checkbox field parity: semantics', () => {
   });
 
   it('Invalid: false until there is an error, then true; the user-invalid state follows', async () => {
-    const el = await fixture<GsCheckbox>(html`<gs-checkbox label="Agree"></gs-checkbox>`);
+    const el = await fixture<StaCheckbox>(html`<sta-checkbox label="Agree"></sta-checkbox>`);
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="control"]')!;
     await expect(t.getAttribute('aria-invalid')).to.equal('false');
     await expect(el.matches(':state(user-invalid)')).to.equal(false);
@@ -1416,7 +1420,7 @@ describe('gs-checkbox field parity: semantics', () => {
   });
 
   it('The error is shown with its icon, and hidden without one', async () => {
-    const el = await fixture<GsCheckbox>(html`<gs-checkbox label="Agree"></gs-checkbox>`);
+    const el = await fixture<StaCheckbox>(html`<sta-checkbox label="Agree"></sta-checkbox>`);
     const error = el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!;
     await expect(error.hidden).to.equal(true);
     el.error = 'Something is wrong';
@@ -1431,14 +1435,16 @@ describe('gs-checkbox field parity: semantics', () => {
   });
 
   it('axe: with a hint and an error', async () => {
-    const el = await fixture<GsCheckbox>(
-      html`<gs-checkbox label="Agree" hint="Help text" error="Something is wrong"></gs-checkbox>`,
+    const el = await fixture<StaCheckbox>(
+      html`<sta-checkbox label="Agree" hint="Help text" error="Something is wrong"></sta-checkbox>`,
     );
     await expect(el).to.be.accessible();
   });
 
   it('Read-only: aria-readonly on the role element; none while disabled (decision G)', async () => {
-    const el = await fixture<GsCheckbox>(html`<gs-checkbox label="Agree" readonly></gs-checkbox>`);
+    const el = await fixture<StaCheckbox>(
+      html`<sta-checkbox label="Agree" readonly></sta-checkbox>`,
+    );
     const t = el.shadowRoot!.querySelector<HTMLElement>('[part="control"]')!;
     await expect(t.getAttribute('aria-readonly')).to.equal('true');
     el.disabled = true;
@@ -1451,17 +1457,17 @@ describe('gs-checkbox field parity: semantics', () => {
   });
 
   it('axe: read-only, with a hint', async () => {
-    const el = await fixture<GsCheckbox>(
-      html`<gs-checkbox label="Agree" hint="Set by your plan." readonly></gs-checkbox>`,
+    const el = await fixture<StaCheckbox>(
+      html`<sta-checkbox label="Agree" hint="Set by your plan." readonly></sta-checkbox>`,
     );
     await expect(el).to.be.accessible();
   });
 });
 
-describe('gs-checkbox field parity: name and invalid at load', () => {
+describe('sta-checkbox field parity: name and invalid at load', () => {
   it('Name: the label text alone, by aria-labelledby; the hint and error stay out of it (decision B)', async () => {
-    const el = await fixture<GsCheckbox>(
-      html`<gs-checkbox label="Agree" hint="Read them first." error="Required"></gs-checkbox>`,
+    const el = await fixture<StaCheckbox>(
+      html`<sta-checkbox label="Agree" hint="Read them first." error="Required"></sta-checkbox>`,
     );
     const input = el.shadowRoot!.querySelector<HTMLInputElement>('[part="control"]')!;
     const id = input.getAttribute('aria-labelledby')!;
@@ -1470,7 +1476,9 @@ describe('gs-checkbox field parity: name and invalid at load', () => {
   });
 
   it('Invalid: a required checkbox is not invalid at load; true after a failed check; false once checked (decision E)', async () => {
-    const el = await fixture<GsCheckbox>(html`<gs-checkbox label="Agree" required></gs-checkbox>`);
+    const el = await fixture<StaCheckbox>(
+      html`<sta-checkbox label="Agree" required></sta-checkbox>`,
+    );
     const input = el.shadowRoot!.querySelector<HTMLInputElement>('[part="control"]')!;
     await expect(input.getAttribute('aria-invalid')).to.equal('false');
     el.reportValidity();
@@ -1482,8 +1490,8 @@ describe('gs-checkbox field parity: name and invalid at load', () => {
   });
 
   it('A user toggle makes it user-invalid: unchecking a required box shows the error', async () => {
-    const el = await fixture<GsCheckbox>(
-      html`<gs-checkbox label="Agree" required checked></gs-checkbox>`,
+    const el = await fixture<StaCheckbox>(
+      html`<sta-checkbox label="Agree" required checked></sta-checkbox>`,
     );
     const input = el.shadowRoot!.querySelector<HTMLInputElement>('[part="control"]')!;
     input.click();
@@ -1492,8 +1500,8 @@ describe('gs-checkbox field parity: name and invalid at load', () => {
   });
 
   it('A click on the hint toggles the box, as text in a native label does (decision B)', async () => {
-    const el = await fixture<GsCheckbox>(
-      html`<gs-checkbox label="Agree" hint="Read them first."></gs-checkbox>`,
+    const el = await fixture<StaCheckbox>(
+      html`<sta-checkbox label="Agree" hint="Read them first."></sta-checkbox>`,
     );
     let changes = 0;
     el.addEventListener('change', () => changes++);
@@ -1524,9 +1532,9 @@ const fpTabParity = async (make: (readOnly: boolean) => TemplateResult): Promise
   return results;
 };
 
-describe('gs-checkbox field parity: read-only keys and clicks', () => {
+describe('sta-checkbox field parity: read-only keys and clicks', () => {
   const readOnly = () =>
-    fixture<GsCheckbox>(html`<gs-checkbox label="Agree" readonly></gs-checkbox>`);
+    fixture<StaCheckbox>(html`<sta-checkbox label="Agree" readonly></sta-checkbox>`);
 
   it('Space: nothing (the click is canceled, so the box does not flip)', async () => {
     const el = await readOnly();
@@ -1539,8 +1547,8 @@ describe('gs-checkbox field parity: read-only keys and clicks', () => {
   });
 
   it('Clicks on the box, the label, the hint, and the host change nothing', async () => {
-    const el = await fixture<GsCheckbox>(
-      html`<gs-checkbox label="Agree" hint="Set by admin." readonly checked></gs-checkbox>`,
+    const el = await fixture<StaCheckbox>(
+      html`<sta-checkbox label="Agree" hint="Set by admin." readonly checked></sta-checkbox>`,
     );
     const events = fpCount(el, ['input', 'change']);
     for (const p of ['control', 'label', 'hint']) {
@@ -1561,13 +1569,13 @@ describe('gs-checkbox field parity: read-only keys and clicks', () => {
 
   it('Tab, Shift + Tab: a read-only checkbox is a Tab stop exactly as an editable one', async () => {
     const [editable, ro] = await fpTabParity(
-      (r) => html`<gs-checkbox label="Agree" ?readonly=${r}></gs-checkbox>`,
+      (r) => html`<sta-checkbox label="Agree" ?readonly=${r}></sta-checkbox>`,
     );
     await expect(ro).to.equal(editable);
   });
 });
 
-describe('gs-checkbox field parity: styling', () => {
+describe('sta-checkbox field parity: styling', () => {
   before(async () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -1577,7 +1585,7 @@ describe('gs-checkbox field parity: styling', () => {
     await loaded;
     const still = document.createElement('style');
     still.textContent =
-      ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+      ':root { --sta-motion-duration-short: 0s; --sta-motion-duration-medium: 0s; }';
     document.head.append(still);
   });
 
@@ -1590,9 +1598,9 @@ describe('gs-checkbox field parity: styling', () => {
   /** Renders the control inside a box with the given theme and direction; returns the control. */
   const make = async (attrs: string, theme = 'light', dir = 'ltr', inner = INNER) => {
     const box = await fixture<HTMLElement>(
-      `<div data-gs-theme="${theme}" dir="${dir}" style="background: var(--gs-color-surface)"><gs-checkbox label="Field" ${attrs}>${inner}</gs-checkbox></div>`,
+      `<div data-sta-theme="${theme}" dir="${dir}" style="background: var(--sta-color-surface)"><sta-checkbox label="Field" ${attrs}>${inner}</sta-checkbox></div>`,
     );
-    const el = box.querySelector<GsCheckbox>('gs-checkbox')!;
+    const el = box.querySelector<StaCheckbox>('sta-checkbox')!;
     await el.updateComplete;
     return el;
   };
@@ -1620,7 +1628,7 @@ describe('gs-checkbox field parity: styling', () => {
     return (hi + 0.05) / (lo + 0.05);
   };
   const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  const showError = async (el: GsCheckbox) => {
+  const showError = async (el: StaCheckbox) => {
     (el as unknown as { checkValidity(): boolean }).checkValidity();
     await el.updateComplete;
   };
@@ -1629,9 +1637,9 @@ describe('gs-checkbox field parity: styling', () => {
     it(`hint: subtle text at 4.5:1 or more on the surface (${theme})`, async () => {
       const el = await make('hint="Help text"', theme);
       const hint = partOf(el, 'hint');
-      await expect(cs(hint).color).to.equal(resolve(el, 'var(--gs-color-text-subtle)'));
+      await expect(cs(hint).color).to.equal(resolve(el, 'var(--sta-color-text-subtle)'));
       await expect(
-        contrast(cs(hint).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+        contrast(cs(hint).color, resolve(el, 'var(--sta-color-surface)')) >= 4.5,
       ).to.equal(true);
     });
   }
@@ -1641,12 +1649,12 @@ describe('gs-checkbox field parity: styling', () => {
     await expect(cs(partOf(el, 'hint')).fontSize).to.equal(cs(el.parentElement!).fontSize);
   });
 
-  it('hint: --gs-checkbox-hint-fg themes it; disabled uses the disabled text color', async () => {
-    const el = await make('hint="Help text" style="--gs-checkbox-hint-fg: rgb(1, 2, 3)"');
+  it('hint: --sta-checkbox-hint-fg themes it; disabled uses the disabled text color', async () => {
+    const el = await make('hint="Help text" style="--sta-checkbox-hint-fg: rgb(1, 2, 3)"');
     await expect(cs(partOf(el, 'hint')).color).to.equal('rgb(1, 2, 3)');
     const off = await make('hint="Help text" disabled');
     await expect(cs(partOf(off, 'hint')).color).to.equal(
-      resolve(off, 'var(--gs-color-disabled-fg)'),
+      resolve(off, 'var(--sta-color-disabled-fg)'),
     );
   });
 
@@ -1655,9 +1663,9 @@ describe('gs-checkbox field parity: styling', () => {
       const el = await make('error="Wrong"', theme);
       const error = partOf(el, 'error');
       await expect(cs(error).display).to.equal('flex');
-      await expect(cs(error).color).to.equal(resolve(el, 'var(--gs-color-danger-icon)'));
+      await expect(cs(error).color).to.equal(resolve(el, 'var(--sta-color-danger-icon)'));
       await expect(
-        contrast(cs(error).color, resolve(el, 'var(--gs-color-surface)')) >= 4.5,
+        contrast(cs(error).color, resolve(el, 'var(--sta-color-surface)')) >= 4.5,
       ).to.equal(true);
       const icon = partOf(el, 'error-icon').querySelector('svg')!;
       await expect(Math.round(icon.getBoundingClientRect().width)).to.equal(16);
@@ -1667,10 +1675,10 @@ describe('gs-checkbox field parity: styling', () => {
     });
   }
 
-  it('error: hidden while there is none; --gs-checkbox-error-fg themes it', async () => {
+  it('error: hidden while there is none; --sta-checkbox-error-fg themes it', async () => {
     const none = await make('');
     await expect(cs(partOf(none, 'error')).display).to.equal('none');
-    const el = await make('error="Wrong" style="--gs-checkbox-error-fg: rgb(1, 2, 3)"');
+    const el = await make('error="Wrong" style="--sta-checkbox-error-fg: rgb(1, 2, 3)"');
     await expect(cs(partOf(el, 'error')).color).to.equal('rgb(1, 2, 3)');
   });
 
@@ -1712,13 +1720,15 @@ describe('gs-checkbox field parity: styling', () => {
         true,
         true,
       ]);
-      await expect(edge).to.equal(resolve(el, 'var(--gs-color-danger-border)'));
-      await expect(contrast(edge, resolve(el, 'var(--gs-color-surface)')) >= 3).to.equal(true);
+      await expect(edge).to.equal(resolve(el, 'var(--sta-color-danger-border)'));
+      await expect(contrast(edge, resolve(el, 'var(--sta-color-surface)')) >= 3).to.equal(true);
     });
   }
 
-  it('user-invalid: --gs-checkbox-border-color-invalid themes the edge; CanvasText in forced colors', async () => {
-    const el = await make('error="Wrong" style="--gs-checkbox-border-color-invalid: rgb(1, 2, 3)"');
+  it('user-invalid: --sta-checkbox-border-color-invalid themes the edge; CanvasText in forced colors', async () => {
+    const el = await make(
+      'error="Wrong" style="--sta-checkbox-border-color-invalid: rgb(1, 2, 3)"',
+    );
     await showError(el);
     await expect(cs(partOf(el, 'control')).borderTopColor).to.equal('rgb(1, 2, 3)');
     await emulateMedia({ forcedColors: 'active' });
@@ -1732,14 +1742,14 @@ describe('gs-checkbox field parity: styling', () => {
       const el = await make('readonly', theme);
       const fill = partOf(el, 'control');
       await expect(cs(fill).backgroundColor).to.equal(
-        resolve(el, 'var(--gs-color-surface-raised)'),
+        resolve(el, 'var(--sta-color-surface-raised)'),
       );
       await expect(contrast(cs(fill).borderTopColor, cs(fill).backgroundColor) >= 3).to.equal(true);
     });
   }
 
-  it('read-only: --gs-checkbox-bg-readonly themes it; Canvas in forced colors', async () => {
-    const el = await make('readonly style="--gs-checkbox-bg-readonly: rgb(1, 2, 3)"');
+  it('read-only: --sta-checkbox-bg-readonly themes it; Canvas in forced colors', async () => {
+    const el = await make('readonly style="--sta-checkbox-bg-readonly: rgb(1, 2, 3)"');
     await expect(cs(partOf(el, 'control')).backgroundColor).to.equal('rgb(1, 2, 3)');
     await emulateMedia({ forcedColors: 'active' });
     const fc = await make('readonly');
@@ -1775,17 +1785,17 @@ describe('gs-checkbox field parity: styling', () => {
     it(`read-only checked: a neutral fill and a surface mark, 3:1 or more (${theme}; open item 1)`, async () => {
       const el = await make('readonly checked', theme, 'ltr', INNER);
       const fill = cs(partOf(el, 'control')).backgroundColor;
-      await expect(fill).to.equal(resolve(el, 'var(--gs-color-text-subtle)'));
+      await expect(fill).to.equal(resolve(el, 'var(--sta-color-text-subtle)'));
       const mark = cs(partOf(el, 'indicator')).color;
-      await expect(mark).to.equal(resolve(el, 'var(--gs-color-surface)'));
+      await expect(mark).to.equal(resolve(el, 'var(--sta-color-surface)'));
       await expect(contrast(mark, fill) >= 3).to.equal(true);
-      await expect(contrast(fill, resolve(el, 'var(--gs-color-surface)')) >= 3).to.equal(true);
+      await expect(contrast(fill, resolve(el, 'var(--sta-color-surface)')) >= 3).to.equal(true);
     });
   }
 
-  it('read-only checked: --gs-checkbox-bg-checked-readonly themes it', async () => {
+  it('read-only checked: --sta-checkbox-bg-checked-readonly themes it', async () => {
     const el = await make(
-      'readonly checked style="--gs-checkbox-bg-checked-readonly: rgb(1, 2, 3)"',
+      'readonly checked style="--sta-checkbox-bg-checked-readonly: rgb(1, 2, 3)"',
       'light',
       'ltr',
       INNER,
@@ -1807,18 +1817,18 @@ describe('gs-checkbox field parity: styling', () => {
 });
 
 // Field parity (field-parity.spec.md), Stage 7: forms, events, the tooltip, and axe in every state.
-describe('gs-checkbox field parity: forms, events, and every state', () => {
+describe('sta-checkbox field parity: forms, events, and every state', () => {
   const internalsOf = (el: Element): ElementInternals =>
     (el as unknown as { internals: ElementInternals }).internals;
   const inForm = async (attrs: string, inner = '', theme = 'light') => {
     const form = await fixture<HTMLFormElement>(
-      `<form data-gs-theme="${theme}" style="background: var(--gs-color-surface); color: var(--gs-color-text)"><gs-checkbox label="Field" ${attrs}>${inner}</gs-checkbox></form>`,
+      `<form data-sta-theme="${theme}" style="background: var(--sta-color-surface); color: var(--sta-color-text)"><sta-checkbox label="Field" ${attrs}>${inner}</sta-checkbox></form>`,
     );
-    const el = form.querySelector<GsCheckbox>('gs-checkbox')!;
+    const el = form.querySelector<StaCheckbox>('sta-checkbox')!;
     await el.updateComplete;
     return { form, el };
   };
-  const errorText = (el: GsCheckbox) =>
+  const errorText = (el: StaCheckbox) =>
     el.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!.hidden
       ? ''
       : el.shadowRoot!.querySelector('[part="error"]')!.textContent.trim();
@@ -1924,11 +1934,11 @@ describe('gs-checkbox field parity: forms, events, and every state', () => {
   it('Description with a tooltip: the hint, then the error, then the tooltip', async () => {
     await import('../tooltip/tooltip.js');
     const wrap = await fixture<HTMLElement>(
-      `<div><gs-checkbox id="fp-t" label="Field" hint="Help text" error="Wrong"></gs-checkbox><gs-tooltip for="fp-t">Tip text</gs-tooltip></div>`,
+      `<div><sta-checkbox id="fp-t" label="Field" hint="Help text" error="Wrong"></sta-checkbox><sta-tooltip for="fp-t">Tip text</sta-tooltip></div>`,
     );
-    const el = wrap.querySelector<GsCheckbox>('gs-checkbox')!;
+    const el = wrap.querySelector<StaCheckbox>('sta-checkbox')!;
     await el.updateComplete;
-    await wrap.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>('gs-tooltip')!
+    await wrap.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>('sta-tooltip')!
       .updateComplete;
     await expect(
       fpTexts(
@@ -1938,12 +1948,12 @@ describe('gs-checkbox field parity: forms, events, and every state', () => {
   });
 });
 
-describe('gs-checkbox field parity: Stage 10 review', () => {
+describe('sta-checkbox field parity: Stage 10 review', () => {
   it('readonly bars validation at once, in the same task as the property is set', async () => {
     const form = await fixture<HTMLFormElement>(
-      html`<form><gs-checkbox name="t" required>Terms</gs-checkbox></form>`,
+      html`<form><sta-checkbox name="t" required>Terms</sta-checkbox></form>`,
     );
-    const el = form.querySelector<GsCheckbox>('gs-checkbox')!;
+    const el = form.querySelector<StaCheckbox>('sta-checkbox')!;
     await el.updateComplete;
     el.readOnly = true;
     await expect([
@@ -1971,9 +1981,9 @@ describe('gs-checkbox field parity: Stage 10 review', () => {
     try {
       await emulateMedia({ forcedColors: 'active' });
       for (const ro of [false, true]) {
-        const el = await fixture<GsCheckbox>(
-          html`<gs-checkbox checked ?readonly=${ro} style="--gs-motion-duration-short: 0s"
-            >Backup</gs-checkbox
+        const el = await fixture<StaCheckbox>(
+          html`<sta-checkbox checked ?readonly=${ro} style="--sta-motion-duration-short: 0s"
+            >Backup</sta-checkbox
           >`,
         );
         const box = el.shadowRoot!.querySelector<HTMLElement>('[part="control"]')!;

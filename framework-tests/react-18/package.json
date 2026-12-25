@@ -1,5 +1,5 @@
 {
-  "name": "gesso-framework-tests-react-18",
+  "name": "staple-framework-tests-react-18",
   "private": true,
   "description": "React 18 for the framework tests. Its own package because React DOM 18's peer can't share the root's React 19.",
   "dependencies": {

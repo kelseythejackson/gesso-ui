@@ -1,4 +1,4 @@
-# `gs-card` specification
+# `sta-card` specification
 
 **Status:** Stage 8 done (docs page with 9 examples and the click recipe; manifest regenerated); Stage 9 next
 **Approval:** Kelsey Jackson, 2026-11-29, in chat. First approval ("Approve as drafted") covered a
@@ -105,7 +105,7 @@ are native behavior that Card must not break.
 | new                             | Screen readers announce a link inside a heading in different orders, and some read the title twice                                                           | The recipe puts the link inside the heading (the common pattern). Stage 9 records each pairing                                                                                                      | **verify**     |
 | new                             | A heading link and a "Read more" action to the same place duplicate the target and the Tab stop                                                              | Docs: one link per destination; actions are for other destinations or commands                                                                                                                      | Docs           |
 | Open-state components           | Not applicable: Card has no open state                                                                                                                       |                                                                                                                                                                                                     | n/a            |
-| Forced colors                   | Hover and elevation shown by shadow disappear; WebKit keeps an author's `box-shadow` under emulated forced colors                                            | The edge becomes `CanvasText` through `--gs-card-border-color`; `box-shadow: none` is set directly on `base` in forced colors, so no token can bring it back; focus rings are `outline`s            | Done (Stage 6) |
+| Forced colors                   | Hover and elevation shown by shadow disappear; WebKit keeps an author's `box-shadow` under emulated forced colors                                            | The edge becomes `CanvasText` through `--sta-card-border-color`; `box-shadow: none` is set directly on `base` in forced colors, so no token can bring it back; focus rings are `outline`s           | Done (Stage 6) |
 
 ## Semantics placement decision
 
@@ -150,19 +150,19 @@ None. Native events from the author's content pass through.
 
 ### Tokens
 
-| Component token                | Semantic fallback          | Used for                                                                          |
-| ------------------------------ | -------------------------- | --------------------------------------------------------------------------------- |
-| `--gs-card-bg`                 | `--gs-color-surface`       | Background                                                                        |
-| `--gs-card-fg`                 | `--gs-color-text`          | Text                                                                              |
-| `--gs-card-border-width`       | `--gs-border-width`        | Edge width (added in Stage 6, like every other component's `-border-width` token) |
-| `--gs-card-border-color`       | `--gs-color-border-subtle` | Edge; `CanvasText` in forced colors                                               |
-| `--gs-card-border-color-hover` | `--gs-color-border`        | Edge on hover (used by the docs recipe)                                           |
-| `--gs-card-radius`             | `--gs-radius-popup`        | Corners                                                                           |
-| `--gs-card-padding`            | `--gs-space-6`             | Inner spacing                                                                     |
-| `--gs-card-gap`                | `--gs-space-3`             | Space between sections                                                            |
-| `--gs-card-shadow`             | none                       | Optional elevation                                                                |
+| Component token                 | Semantic fallback           | Used for                                                                          |
+| ------------------------------- | --------------------------- | --------------------------------------------------------------------------------- |
+| `--sta-card-bg`                 | `--sta-color-surface`       | Background                                                                        |
+| `--sta-card-fg`                 | `--sta-color-text`          | Text                                                                              |
+| `--sta-card-border-width`       | `--sta-border-width`        | Edge width (added in Stage 6, like every other component's `-border-width` token) |
+| `--sta-card-border-color`       | `--sta-color-border-subtle` | Edge; `CanvasText` in forced colors                                               |
+| `--sta-card-border-color-hover` | `--sta-color-border`        | Edge on hover (used by the docs recipe)                                           |
+| `--sta-card-radius`             | `--sta-radius-popup`        | Corners                                                                           |
+| `--sta-card-padding`            | `--sta-space-6`             | Inner spacing                                                                     |
+| `--sta-card-gap`                | `--sta-space-3`             | Space between sections                                                            |
+| `--sta-card-shadow`             | none                        | Optional elevation                                                                |
 
-The whole-card focus ring belongs to the docs recipe and uses `--gs-focus-ring-*` directly.
+The whole-card focus ring belongs to the docs recipe and uses `--sta-focus-ring-*` directly.
 
 ### Form behavior
 
@@ -175,7 +175,7 @@ card's first `h1`–`h6` (or `[role="heading"]`), found again by a `MutationObse
 card's children change. The heading is light DOM, the same tree as the host, so the reference is
 allowed (CLAUDE.md section 5 limits references to the same tree or an ancestor tree).
 
-**No dev/production split exists in Gesso,** so the missing-heading warning is a `console.warn`
+**No dev/production split exists in Staple,** so the missing-heading warning is a `console.warn`
 logged once per page: the first card with content but no heading, checked a task after its
 content settles (after parsing, while the document is loading), so a card whose image arrives
 before its heading is not reported. Empty cards are not reported.
@@ -230,17 +230,17 @@ default slot with only white space counts as empty) and take no gap. The author'
 its level and size; only its margins are reset.
 
 **Tokens.** Every value is a component token with a semantic fallback; the only literal is
-`none` for the default shadow. `--gs-card-border-width` was added (the API listed widths for
+`none` for the default shadow. `--sta-card-border-width` was added (the API listed widths for
 every other component's edges). Defaults measured: white surface, `#121212` text, `#d6d6d6` edge
 at 1px, 10px corners, 24px padding, 12px gap, no shadow.
 
 **Contrast.** Text on the card uses the semantic text-on-surface pair (18.73:1 light, 17.33:1
 dark). The card's edge (`border-subtle`, about 1.5:1 on white) is decorative grouping, not a
 control boundary, so WCAG 1.4.11 does not apply; with the docs recipe the whole-card focus ring
-uses `--gs-focus-ring-*` (18.73:1). Card has no pointer targets of its own.
+uses `--sta-focus-ring-*` (18.73:1). Card has no pointer targets of its own.
 
 **States.** Card itself has none. The docs recipe adds hover (edge darkens to
-`--gs-card-border-color-hover`) and a focus ring around the whole card when the heading link
+`--sta-card-border-color-hover`) and a focus ring around the whole card when the heading link
 has `:focus-visible`; both checked in Chromium in the docs site.
 
 **Docs recipe verified with real clicks** in all three engines: with the recipe as an author
@@ -255,7 +255,7 @@ removed directly (CLAUDE.md section 5, new row).
 **RTL:** logical properties only; media bleeds to both edges and actions start on the right.
 **Reduced motion:** no transitions or animations. **Reflow:** at 320 CSS px wide (400% zoom of a
 1280px window) cards stack at full width with no horizontal scrolling; at 640px (200%) they
-reflow to the column count that fits. **Dark theme:** follows `data-gs-theme` through the
+reflow to the column count that fits. **Dark theme:** follows `data-sta-theme` through the
 semantic tokens.
 
 **Docs site fix found here:** `site.css` gave every content `h2` a 2.75rem top margin, which
@@ -301,7 +301,7 @@ cannot be observed; the delay is covered by code review and the Stage 4 notes.
 - Docs site: Card is a built component in a new "Content" sidebar group, with its facts strip and
   Contract section; removed from Planned. Its screen reader rows read "No test plan yet" until
   Stage 9 writes per-pairing scenario tables in this spec.
-- Changeset: `.changeset/card.md` (minor: new component and `gesso-ui/card` export).
+- Changeset: `.changeset/card.md` (minor: new component and `staple-ui/card` export).
 
 ## Screen reader results
 

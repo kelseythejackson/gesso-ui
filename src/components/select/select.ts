@@ -16,7 +16,7 @@ import {
   scrollOptionIntoView,
 } from '../../internal/listbox-model.js';
 import {
-  GsOption,
+  StaOption,
   OPTION_CHANGE_EVENT,
   optionInternals,
   optionText,
@@ -30,7 +30,7 @@ import {
 import { styles } from './select.styles.js';
 import { fieldMessageStyles } from '../../internal/field.styles.js';
 
-export { GsOption };
+export { StaOption };
 
 /**
  * Dispatches the native-shaped value events after a user commit (spec, decision G): `input`
@@ -41,9 +41,9 @@ function dispatchValueEvents(host: HTMLElement): void {
   host.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-/** The options of a select: its `gs-option` children, in tree order. */
-function optionsOf(host: Element): GsOption[] {
-  return Array.from(host.children).filter((c): c is GsOption => c instanceof GsOption);
+/** The options of a select: its `sta-option` children, in tree order. */
+function optionsOf(host: Element): StaOption[] {
+  return Array.from(host.children).filter((c): c is StaOption => c instanceof StaOption);
 }
 
 /** The closed select's keys, canceled and otherwise ignored while read-only. */
@@ -57,7 +57,7 @@ const READ_ONLY_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', 
  *
  * @summary Select. Spec: src/components/select/select.spec.md
  *
- * @slot - `gs-option` elements. Data only: hidden and mirrored into the list. Other content is ignored.
+ * @slot - `sta-option` elements. Data only: hidden and mirrored into the list. Other content is ignored.
  * @slot label - Visible label, for markup; wins over the `label` attribute. Names the select and its list; clicking it focuses the select without opening it.
  * @slot hint - For markup; wins over the `hint` attribute. Instructions or context. Describes the select.
  *
@@ -83,10 +83,10 @@ const READ_ONLY_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', 
  *
  * @fires {Event} input - The user committed a different option. Native-shaped `Event` (bubbles, composed).
  * @fires {Event} change - The user committed a different option, after `input`. Native-shaped `Event` (bubbles, not composed).
- * @fires {CustomEvent<GsOpenEventDetail>} gs-before-open - The user is about to open the list. Cancelable. `detail: { open: true }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-before-close - The user is about to close the list. Cancelable, except when focus is leaving (Tab or focus loss). `detail: { open: false }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-open - The user opened the list; it is shown with the active option in view. `detail: { open: true }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-close - The user closed the list; after `input` and `change` when a commit changed the value. `detail: { open: false }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-before-open - The user is about to open the list. Cancelable. `detail: { open: true }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-before-close - The user is about to close the list. Cancelable, except when focus is leaving (Tab or focus loss). `detail: { open: false }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-open - The user opened the list; it is shown with the active option in view. `detail: { open: true }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-close - The user closed the list; after `input` and `change` when a commit changed the value. `detail: { open: false }`.
  *
  * @csspart base - Root; wraps the label, the combobox, and the list.
  * @csspart label - The visible label (`<label>` around the `label` slot). Hidden when the slot is empty.
@@ -99,40 +99,40 @@ const READ_ONLY_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', 
  * @csspart listbox - The list of options, shown in the top layer next to the combobox.
  * @csspart option - Each option. Also `option-active` (the active option while the list is open), `option-selected` (the current value; shows a check mark), and `option-disabled`.
  *
- * @cssprop --gs-select-bg - Combobox background. Falls back to `--gs-color-surface`.
- * @cssprop --gs-select-fg - Combobox, label, and list text, and the icon. Falls back to `--gs-color-text`.
- * @cssprop --gs-select-border-color - Combobox border (3:1 against the page). Falls back to `--gs-color-border`.
- * @cssprop --gs-select-border-color-hover - Combobox border on hover and while open; hovered option outline. Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-select-border-width - Combobox and list border width. Falls back to `--gs-border-width`.
- * @cssprop --gs-select-radius - Combobox corners. Falls back to `--gs-radius-control`.
- * @cssprop --gs-select-padding-inline - Combobox and option inline padding. Falls back to `--gs-space-3`.
- * @cssprop --gs-select-padding-block - Combobox and option block padding. Falls back to `--gs-space-1` for the combobox (`--gs-size-control-min` sets its height) and `--gs-space-2` for options.
- * @cssprop --gs-select-gap - Space between label and combobox, and between value and icon. Falls back to `--gs-space-2`.
- * @cssprop --gs-select-min-size - Minimum block size of the combobox and each option. The combobox falls back to `--gs-size-control-min` (40px), each option to `--gs-target-size-min` (24×24 CSS px target).
- * @cssprop --gs-select-icon-size - Icon size. Falls back to `--gs-control-size`.
- * @cssprop --gs-select-bg-disabled - Combobox background when disabled. Falls back to `--gs-color-disabled-bg`.
- * @cssprop --gs-select-fg-disabled - Combobox text, border, and icon, and the label, when disabled; disabled option text. Falls back to `--gs-color-disabled-fg`.
- * @cssprop --gs-select-listbox-bg - List background. Falls back to `--gs-color-surface`.
- * @cssprop --gs-select-listbox-border-color - List border; CanvasText in forced colors. Falls back to `--gs-color-border-subtle`.
- * @cssprop --gs-select-listbox-radius - List corners. Falls back to `--gs-radius-popup`.
- * @cssprop --gs-select-listbox-padding - Space between the list edge and the options. Falls back to `--gs-space-1`.
- * @cssprop --gs-select-listbox-shadow - List elevation; none in forced colors. Falls back to `--gs-shadow-raised`.
- * @cssprop --gs-select-listbox-max-block-size - List height before it scrolls; never taller than the space available. Falls back to `--gs-popup-max-block-size`.
- * @cssprop --gs-select-motion-duration - Fade and scale as the list opens and closes. Falls back to `--gs-motion-duration-short` (0s under reduced motion).
- * @cssprop --gs-select-listbox-offset - Gap between the combobox and the list, so the focus ring stays visible. Falls back to `--gs-space-1`.
- * @cssprop --gs-select-option-bg-active - Active option background. Falls back to `--gs-color-action-bg`.
- * @cssprop --gs-select-option-fg-active - Active option text. Falls back to `--gs-color-action-fg`.
- * @cssprop --gs-select-option-radius - Option corners. Falls back to `--gs-radius-control`.
- * @cssprop --gs-select-focus-ring-color - Focus outline color. Falls back to `--gs-focus-ring-color`.
- * @cssprop --gs-select-focus-ring-width - Focus outline width. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-select-focus-ring-offset - Focus outline offset. Falls back to `--gs-focus-ring-offset`.
- * @cssprop --gs-select-hint-fg - The hint. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-select-error-fg - The error message and its icon. Falls back to `--gs-color-danger-icon`.
- * @cssprop --gs-select-border-color-invalid - The trigger's edge while user-invalid. Falls back to `--gs-color-danger-border`.
- * @cssprop --gs-select-bg-readonly - The trigger's fill while read-only. Falls back to `--gs-color-surface-raised`.
+ * @cssprop --sta-select-bg - Combobox background. Falls back to `--sta-color-surface`.
+ * @cssprop --sta-select-fg - Combobox, label, and list text, and the icon. Falls back to `--sta-color-text`.
+ * @cssprop --sta-select-border-color - Combobox border (3:1 against the page). Falls back to `--sta-color-border`.
+ * @cssprop --sta-select-border-color-hover - Combobox border on hover and while open; hovered option outline. Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-select-border-width - Combobox and list border width. Falls back to `--sta-border-width`.
+ * @cssprop --sta-select-radius - Combobox corners. Falls back to `--sta-radius-control`.
+ * @cssprop --sta-select-padding-inline - Combobox and option inline padding. Falls back to `--sta-space-3`.
+ * @cssprop --sta-select-padding-block - Combobox and option block padding. Falls back to `--sta-space-1` for the combobox (`--sta-size-control-min` sets its height) and `--sta-space-2` for options.
+ * @cssprop --sta-select-gap - Space between label and combobox, and between value and icon. Falls back to `--sta-space-2`.
+ * @cssprop --sta-select-min-size - Minimum block size of the combobox and each option. The combobox falls back to `--sta-size-control-min` (40px), each option to `--sta-target-size-min` (24×24 CSS px target).
+ * @cssprop --sta-select-icon-size - Icon size. Falls back to `--sta-control-size`.
+ * @cssprop --sta-select-bg-disabled - Combobox background when disabled. Falls back to `--sta-color-disabled-bg`.
+ * @cssprop --sta-select-fg-disabled - Combobox text, border, and icon, and the label, when disabled; disabled option text. Falls back to `--sta-color-disabled-fg`.
+ * @cssprop --sta-select-listbox-bg - List background. Falls back to `--sta-color-surface`.
+ * @cssprop --sta-select-listbox-border-color - List border; CanvasText in forced colors. Falls back to `--sta-color-border-subtle`.
+ * @cssprop --sta-select-listbox-radius - List corners. Falls back to `--sta-radius-popup`.
+ * @cssprop --sta-select-listbox-padding - Space between the list edge and the options. Falls back to `--sta-space-1`.
+ * @cssprop --sta-select-listbox-shadow - List elevation; none in forced colors. Falls back to `--sta-shadow-raised`.
+ * @cssprop --sta-select-listbox-max-block-size - List height before it scrolls; never taller than the space available. Falls back to `--sta-popup-max-block-size`.
+ * @cssprop --sta-select-motion-duration - Fade and scale as the list opens and closes. Falls back to `--sta-motion-duration-short` (0s under reduced motion).
+ * @cssprop --sta-select-listbox-offset - Gap between the combobox and the list, so the focus ring stays visible. Falls back to `--sta-space-1`.
+ * @cssprop --sta-select-option-bg-active - Active option background. Falls back to `--sta-color-action-bg`.
+ * @cssprop --sta-select-option-fg-active - Active option text. Falls back to `--sta-color-action-fg`.
+ * @cssprop --sta-select-option-radius - Option corners. Falls back to `--sta-radius-control`.
+ * @cssprop --sta-select-focus-ring-color - Focus outline color. Falls back to `--sta-focus-ring-color`.
+ * @cssprop --sta-select-focus-ring-width - Focus outline width. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-select-focus-ring-offset - Focus outline offset. Falls back to `--sta-focus-ring-offset`.
+ * @cssprop --sta-select-hint-fg - The hint. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-select-error-fg - The error message and its icon. Falls back to `--sta-color-danger-icon`.
+ * @cssprop --sta-select-border-color-invalid - The trigger's edge while user-invalid. Falls back to `--sta-color-danger-border`.
+ * @cssprop --sta-select-bg-readonly - The trigger's fill while read-only. Falls back to `--sta-color-surface-raised`.
  */
-@customElement('gs-select')
-export class GsSelect extends ReadOnlyMixin(
+@customElement('sta-select')
+export class StaSelect extends ReadOnlyMixin(
   FieldMixin(OpenContractMixin(FormControlMixin(LitElement))),
 ) {
   static override styles = [anchoredPopupStyles, fieldMessageStyles, styles];
@@ -213,7 +213,7 @@ export class GsSelect extends ReadOnlyMixin(
   }
 
   /** The options, in tree order. */
-  protected get options(): GsOption[] {
+  protected get options(): StaOption[] {
     return optionsOf(this);
   }
 
@@ -240,7 +240,7 @@ export class GsSelect extends ReadOnlyMixin(
     return this.renderRoot?.querySelector<HTMLSelectElement>('select') ?? null;
   }
 
-  /** @internal Description target for `<gs-tooltip>` (spec, decision R): the combobox. */
+  /** @internal Description target for `<sta-tooltip>` (spec, decision R): the combobox. */
   [ariaTarget](): Element | null {
     return this.trigger;
   }
@@ -426,9 +426,9 @@ export class GsSelect extends ReadOnlyMixin(
   }
 
   /**
-   * Commits option `index` and closes (spec, Keyboard; decision O). `gs-before-close` is
+   * Commits option `index` and closes (spec, Keyboard; decision O). `sta-before-close` is
    * not cancelable when focus is leaving (Tab, focus loss). The value changes, `input` and
-   * `change` fire only if it is a different, enabled option (decision G), then `gs-close`.
+   * `change` fire only if it is a different, enabled option (decision G), then `sta-close`.
    * A canceled close commits nothing.
    */
   private commit(index: number, leaving: boolean): void {
@@ -454,7 +454,7 @@ export class GsSelect extends ReadOnlyMixin(
     );
   }
 
-  /** Set while in a `<gs-toolbar>` (toolbar.spec.md, decision I). */
+  /** Set while in a `<sta-toolbar>` (toolbar.spec.md, decision I). */
   private toolbarOrientation: ToolbarContext['orientation'] | undefined = undefined;
 
   /**
@@ -682,6 +682,6 @@ export class GsSelect extends ReadOnlyMixin(
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-select': GsSelect;
+    'sta-select': StaSelect;
   }
 }

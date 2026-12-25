@@ -1,7 +1,7 @@
 # Icon
 
-`<gs-icon>` draws one small picture in the size and color of the text around it: one of
-Gesso's 30 built-in icons, an SVG file, an icon from a library you register, or your own inline
+`<sta-icon>` draws one small picture in the size and color of the text around it: one of
+Staple's 30 built-in icons, an SVG file, an icon from a library you register, or your own inline
 `<svg>`. It is decorative and hidden from screen readers unless you give it a `label`, and the
 icons that point along the line (chevrons, arrows, "external") turn round in right-to-left.
 
@@ -14,46 +14,46 @@ Specification and design decisions: [`icon.spec.md`](./icon.spec.md). Visual spe
 ```html
 <!-- example: hero -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Booking B12 · 12–14 December</strong>
-  <ul class="gs-reset-list gs-stack gs-gap--3">
-    <li class="gs-cluster gs-gap--3 gs-align--start">
-      <gs-icon name="success" style="color: var(--gs-color-success-icon)"></gs-icon>
-      <div class="gs-stack gs-gap--1">
+  <ul class="sta-reset-list sta-stack sta-gap--3">
+    <li class="sta-cluster sta-gap--3 sta-align--start">
+      <sta-icon name="success" style="color: var(--sta-color-success-icon)"></sta-icon>
+      <div class="sta-stack sta-gap--1">
         <span>Payment received</span>
-        <span class="gs-fg--subtle gs-text--sm">$240 on 3 December</span>
+        <span class="sta-fg--subtle sta-text--sm">$240 on 3 December</span>
       </div>
     </li>
-    <li class="gs-cluster gs-gap--3 gs-align--start">
-      <gs-icon name="warning" style="color: var(--gs-color-warning-icon)"></gs-icon>
-      <div class="gs-stack gs-gap--1">
+    <li class="sta-cluster sta-gap--3 sta-align--start">
+      <sta-icon name="warning" style="color: var(--sta-color-warning-icon)"></sta-icon>
+      <div class="sta-stack sta-gap--1">
         <span>Your card expires next month</span>
-        <span class="gs-fg--subtle gs-text--sm">Update it before the balance is due</span>
+        <span class="sta-fg--subtle sta-text--sm">Update it before the balance is due</span>
       </div>
     </li>
-    <li class="gs-cluster gs-gap--3 gs-align--start">
-      <gs-icon name="info" style="color: var(--gs-color-info-icon)"></gs-icon>
-      <div class="gs-stack gs-gap--1">
+    <li class="sta-cluster sta-gap--3 sta-align--start">
+      <sta-icon name="info" style="color: var(--sta-color-info-icon)"></sta-icon>
+      <div class="sta-stack sta-gap--1">
         <span>Arrive after 18:00?</span>
-        <span class="gs-fg--subtle gs-text--sm">Call the harbour office on channel 12</span>
+        <span class="sta-fg--subtle sta-text--sm">Call the harbour office on channel 12</span>
       </div>
     </li>
-    <li class="gs-cluster gs-gap--3 gs-align--start">
-      <gs-icon name="danger" style="color: var(--gs-color-danger-icon)"></gs-icon>
-      <div class="gs-stack gs-gap--1">
+    <li class="sta-cluster sta-gap--3 sta-align--start">
+      <sta-icon name="danger" style="color: var(--sta-color-danger-icon)"></sta-icon>
+      <div class="sta-stack sta-gap--1">
         <span>Insurance certificate missing</span>
-        <span class="gs-fg--subtle gs-text--sm">Upload it before you arrive</span>
+        <span class="sta-fg--subtle sta-text--sm">Upload it before you arrive</span>
       </div>
     </li>
   </ul>
-  <div class="gs-cluster">
-    <gs-button variant="primary">
-      <gs-icon slot="start" name="download"></gs-icon>
+  <div class="sta-cluster">
+    <sta-button variant="primary">
+      <sta-icon slot="start" name="download"></sta-icon>
       Download receipt
-    </gs-button>
-    <gs-button label="More actions"><gs-icon name="more"></gs-icon></gs-button>
+    </sta-button>
+    <sta-button label="More actions"><sta-icon name="more"></sta-icon></sta-button>
   </div>
 </section>
 ```
@@ -63,11 +63,11 @@ Specification and design decisions: [`icon.spec.md`](./icon.spec.md). Visual spe
 With a bundler:
 
 ```js
-import 'gesso/icon'; // registers <gs-icon>
+import 'staple/icon'; // registers <sta-icon>
 ```
 
 ```html
-<gs-button><gs-icon slot="start" name="download"></gs-icon>Download</gs-button>
+<sta-button><sta-icon slot="start" name="download"></sta-icon>Download</sta-button>
 ```
 
 The button's text names it, so the icon has no `label` and isn't read.
@@ -96,103 +96,111 @@ text color. ↔ marks the six that mirror in right-to-left.
 ```html
 <!-- example: the-built-in-set -->
 <ul
-  class="gs-grid gs-grid--fill gs-width--full"
+  class="sta-grid sta-grid--fill sta-width--full"
   role="list"
   style="--mn-grid-min: 9rem; list-style: none; padding: 0; margin: 0"
 >
-  <li><gs-icon name="check"></gs-icon> check</li>
-  <li><gs-icon name="close"></gs-icon> close</li>
-  <li><gs-icon name="plus"></gs-icon> plus</li>
-  <li><gs-icon name="minus"></gs-icon> minus</li>
-  <li><gs-icon name="chevron-up"></gs-icon> chevron-up</li>
-  <li><gs-icon name="chevron-down"></gs-icon> chevron-down</li>
-  <li><gs-icon name="chevron-start"></gs-icon> chevron-start ↔</li>
-  <li><gs-icon name="chevron-end"></gs-icon> chevron-end ↔</li>
-  <li><gs-icon name="arrow-up"></gs-icon> arrow-up</li>
-  <li><gs-icon name="arrow-down"></gs-icon> arrow-down</li>
-  <li><gs-icon name="arrow-start"></gs-icon> arrow-start ↔</li>
-  <li><gs-icon name="arrow-end"></gs-icon> arrow-end ↔</li>
-  <li><gs-icon name="sort"></gs-icon> sort</li>
-  <li><gs-icon name="info"></gs-icon> info</li>
-  <li><gs-icon name="success"></gs-icon> success</li>
-  <li><gs-icon name="warning"></gs-icon> warning</li>
-  <li><gs-icon name="danger"></gs-icon> danger</li>
-  <li><gs-icon name="copy"></gs-icon> copy</li>
-  <li><gs-icon name="download"></gs-icon> download</li>
-  <li><gs-icon name="upload"></gs-icon> upload</li>
-  <li><gs-icon name="external"></gs-icon> external ↔</li>
-  <li><gs-icon name="new-tab"></gs-icon> new-tab ↔</li>
-  <li><gs-icon name="eye"></gs-icon> eye</li>
-  <li><gs-icon name="eye-off"></gs-icon> eye-off</li>
-  <li><gs-icon name="person"></gs-icon> person</li>
-  <li><gs-icon name="more"></gs-icon> more</li>
-  <li><gs-icon name="grip"></gs-icon> grip</li>
-  <li><gs-icon name="play"></gs-icon> play</li>
-  <li><gs-icon name="pause"></gs-icon> pause</li>
-  <li><gs-icon name="eyedropper"></gs-icon> eyedropper</li>
+  <li><sta-icon name="check"></sta-icon> check</li>
+  <li><sta-icon name="close"></sta-icon> close</li>
+  <li><sta-icon name="plus"></sta-icon> plus</li>
+  <li><sta-icon name="minus"></sta-icon> minus</li>
+  <li><sta-icon name="chevron-up"></sta-icon> chevron-up</li>
+  <li><sta-icon name="chevron-down"></sta-icon> chevron-down</li>
+  <li><sta-icon name="chevron-start"></sta-icon> chevron-start ↔</li>
+  <li><sta-icon name="chevron-end"></sta-icon> chevron-end ↔</li>
+  <li><sta-icon name="arrow-up"></sta-icon> arrow-up</li>
+  <li><sta-icon name="arrow-down"></sta-icon> arrow-down</li>
+  <li><sta-icon name="arrow-start"></sta-icon> arrow-start ↔</li>
+  <li><sta-icon name="arrow-end"></sta-icon> arrow-end ↔</li>
+  <li><sta-icon name="sort"></sta-icon> sort</li>
+  <li><sta-icon name="info"></sta-icon> info</li>
+  <li><sta-icon name="success"></sta-icon> success</li>
+  <li><sta-icon name="warning"></sta-icon> warning</li>
+  <li><sta-icon name="danger"></sta-icon> danger</li>
+  <li><sta-icon name="copy"></sta-icon> copy</li>
+  <li><sta-icon name="download"></sta-icon> download</li>
+  <li><sta-icon name="upload"></sta-icon> upload</li>
+  <li><sta-icon name="external"></sta-icon> external ↔</li>
+  <li><sta-icon name="new-tab"></sta-icon> new-tab ↔</li>
+  <li><sta-icon name="eye"></sta-icon> eye</li>
+  <li><sta-icon name="eye-off"></sta-icon> eye-off</li>
+  <li><sta-icon name="person"></sta-icon> person</li>
+  <li><sta-icon name="more"></sta-icon> more</li>
+  <li><sta-icon name="grip"></sta-icon> grip</li>
+  <li><sta-icon name="play"></sta-icon> play</li>
+  <li><sta-icon name="pause"></sta-icon> pause</li>
+  <li><sta-icon name="eyedropper"></sta-icon> eyedropper</li>
 </ul>
 ```
 
-The names are also exported as `ICON_NAMES`, with the type `GsIconName`. An unknown name draws
+The names are also exported as `ICON_NAMES`, with the type `StaIconName`. An unknown name draws
 nothing, fires `error`, and logs one warning.
 
 ### Sizes
 
 An icon is 1em square: the size of the text it sits in. Change the text size, or set
-`--gs-icon-size`.
+`--sta-icon-size`.
 
 ```html
 <!-- example: sizes -->
-<p class="gs-cluster">
-  <span style="font-size: 0.75rem"><gs-icon name="info"></gs-icon> Caption</span>
-  <span><gs-icon name="info"></gs-icon> Body</span>
-  <span style="font-size: 1.5rem"><gs-icon name="info"></gs-icon> Heading</span>
-  <gs-icon name="info" style="--gs-icon-size: 3rem"></gs-icon>
+<p class="sta-cluster">
+  <span style="font-size: 0.75rem"><sta-icon name="info"></sta-icon> Caption</span>
+  <span><sta-icon name="info"></sta-icon> Body</span>
+  <span style="font-size: 1.5rem"><sta-icon name="info"></sta-icon> Heading</span>
+  <sta-icon name="info" style="--sta-icon-size: 3rem"></sta-icon>
 </p>
 ```
 
-It sits on the text's line centered on the capitals (`--gs-icon-vertical-align`, -0.125em).
+It sits on the text's line centered on the capitals (`--sta-icon-vertical-align`, -0.125em).
 Keep a named icon at 16px or larger; the caption size is for decorative icons.
 
 ### Colors
 
-The icon draws in the text color. Set `color` on it, or `--gs-icon-color`. The tone colors
-are tokens: `--gs-color-info-icon`, `-success-icon`, `-warning-icon`, and `-danger-icon`.
+The icon draws in the text color. Set `color` on it, or `--sta-icon-color`. The tone colors
+are tokens: `--sta-color-info-icon`, `-success-icon`, `-warning-icon`, and `-danger-icon`.
 
 ```html
 <!-- example: colors -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Harbour conditions</strong>
-  <ul class="gs-reset-list gs-grid gs-grid--cols-2 gs-gap--3">
-    <li class="gs-cluster gs-gap--3 gs-align--start">
-      <gs-icon name="info" label="Information" style="color: var(--gs-color-info-icon)"></gs-icon>
-      <div class="gs-stack gs-gap--1">
+  <ul class="sta-reset-list sta-grid sta-grid--cols-2 sta-gap--3">
+    <li class="sta-cluster sta-gap--3 sta-align--start">
+      <sta-icon
+        name="info"
+        label="Information"
+        style="color: var(--sta-color-info-icon)"
+      ></sta-icon>
+      <div class="sta-stack sta-gap--1">
         <span>Wind</span>
-        <span class="gs-fg--subtle gs-text--sm">SW 12 knots</span>
+        <span class="sta-fg--subtle sta-text--sm">SW 12 knots</span>
       </div>
     </li>
-    <li class="gs-cluster gs-gap--3 gs-align--start">
-      <gs-icon name="success" label="Calm" style="color: var(--gs-color-success-icon)"></gs-icon>
-      <div class="gs-stack gs-gap--1">
+    <li class="sta-cluster sta-gap--3 sta-align--start">
+      <sta-icon name="success" label="Calm" style="color: var(--sta-color-success-icon)"></sta-icon>
+      <div class="sta-stack sta-gap--1">
         <span>Sea</span>
-        <span class="gs-fg--subtle gs-text--sm">Slight</span>
+        <span class="sta-fg--subtle sta-text--sm">Slight</span>
       </div>
     </li>
-    <li class="gs-cluster gs-gap--3 gs-align--start">
-      <gs-icon name="warning" label="Warning" style="color: var(--gs-color-warning-icon)"></gs-icon>
-      <div class="gs-stack gs-gap--1">
+    <li class="sta-cluster sta-gap--3 sta-align--start">
+      <sta-icon
+        name="warning"
+        label="Warning"
+        style="color: var(--sta-color-warning-icon)"
+      ></sta-icon>
+      <div class="sta-stack sta-gap--1">
         <span>Gale warning</span>
-        <span class="gs-fg--subtle gs-text--sm">From 18:00</span>
+        <span class="sta-fg--subtle sta-text--sm">From 18:00</span>
       </div>
     </li>
-    <li class="gs-cluster gs-gap--3 gs-align--start">
-      <gs-icon name="danger" label="Closed" style="color: var(--gs-color-danger-icon)"></gs-icon>
-      <div class="gs-stack gs-gap--1">
+    <li class="sta-cluster sta-gap--3 sta-align--start">
+      <sta-icon name="danger" label="Closed" style="color: var(--sta-color-danger-icon)"></sta-icon>
+      <div class="sta-stack sta-gap--1">
         <span>Channel</span>
-        <span class="gs-fg--subtle gs-text--sm">Closed to 22:00</span>
+        <span class="sta-fg--subtle sta-text--sm">Closed to 22:00</span>
       </div>
     </li>
   </ul>
@@ -205,15 +213,15 @@ backgrounds.
 
 ### Stroke
 
-`--gs-icon-stroke-width` changes the built-in icons' line weight (1.5 by default, in the 16 ×
+`--sta-icon-stroke-width` changes the built-in icons' line weight (1.5 by default, in the 16 ×
 16 grid). Icons from files keep their own.
 
 ```html
 <!-- example: stroke -->
-<p class="gs-cluster" style="font-size: 2rem">
-  <gs-icon name="close" style="--gs-icon-stroke-width: 1"></gs-icon>
-  <gs-icon name="close"></gs-icon>
-  <gs-icon name="close" style="--gs-icon-stroke-width: 2.5"></gs-icon>
+<p class="sta-cluster" style="font-size: 2rem">
+  <sta-icon name="close" style="--sta-icon-stroke-width: 1"></sta-icon>
+  <sta-icon name="close"></sta-icon>
+  <sta-icon name="close" style="--sta-icon-stroke-width: 2.5"></sta-icon>
 </p>
 ```
 
@@ -226,15 +234,19 @@ carries meaning the text doesn't, such as a status with no word for it.
 ```html
 <!-- example: decorative-or-named -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Before you arrive</strong>
-  <ul class="gs-reset-list gs-stack gs-gap--2">
-    <li><gs-icon name="check"></gs-icon> Booking confirmed</li>
-    <li><gs-icon name="check"></gs-icon> Gate code sent</li>
+  <ul class="sta-reset-list sta-stack sta-gap--2">
+    <li><sta-icon name="check"></sta-icon> Booking confirmed</li>
+    <li><sta-icon name="check"></sta-icon> Gate code sent</li>
     <li>
-      <gs-icon name="warning" label="Warning" style="color: var(--gs-color-warning-icon)"></gs-icon>
+      <sta-icon
+        name="warning"
+        label="Warning"
+        style="color: var(--sta-color-warning-icon)"
+      ></sta-icon>
       Insurance expires in 5 days
     </li>
   </ul>
@@ -252,24 +264,24 @@ the icon: give [Button](/components/button/) a `label`, and give a native `<butt
 ```html
 <!-- example: in-buttons -->
 <section
-  class="gs-split gs-align--center gs-border gs-rounded--md gs-width--full"
+  class="sta-split sta-align--center sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-stack gs-gap--1">
+  <div class="sta-stack sta-gap--1">
     <strong>Berth plan.pdf</strong>
-    <span class="gs-fg--subtle gs-text--sm">PDF · 1.4 MB · page 1 of 3</span>
+    <span class="sta-fg--subtle sta-text--sm">PDF · 1.4 MB · page 1 of 3</span>
   </div>
-  <div class="gs-cluster gs-gap--2">
-    <gs-button variant="primary">
-      <gs-icon slot="start" name="download"></gs-icon>
+  <div class="sta-cluster sta-gap--2">
+    <sta-button variant="primary">
+      <sta-icon slot="start" name="download"></sta-icon>
       Download
-    </gs-button>
-    <gs-button>
+    </sta-button>
+    <sta-button>
       Next page
-      <gs-icon slot="end" name="chevron-end"></gs-icon>
-    </gs-button>
-    <gs-button label="More actions"><gs-icon name="more"></gs-icon></gs-button>
-    <button type="button" aria-label="Close"><gs-icon name="close"></gs-icon></button>
+      <sta-icon slot="end" name="chevron-end"></sta-icon>
+    </sta-button>
+    <sta-button label="More actions"><sta-icon name="more"></sta-icon></sta-button>
+    <button type="button" aria-label="Close"><sta-icon name="close"></sta-icon></button>
   </div>
 </section>
 ```
@@ -285,14 +297,14 @@ direction.
 
 ```html
 <!-- example: right-to-left -->
-<div class="gs-stack">
+<div class="sta-stack">
   <p>
-    <gs-button>Next<gs-icon slot="end" name="chevron-end"></gs-icon></gs-button>
-    <gs-icon name="play"></gs-icon>
+    <sta-button>Next<sta-icon slot="end" name="chevron-end"></sta-icon></sta-button>
+    <sta-icon name="play"></sta-icon>
   </p>
   <p dir="rtl" lang="ar">
-    <gs-button>التالي<gs-icon slot="end" name="chevron-end"></gs-icon></gs-button>
-    <gs-icon name="play"></gs-icon>
+    <sta-button>التالي<sta-icon slot="end" name="chevron-end"></sta-icon></sta-button>
+    <sta-icon name="play"></sta-icon>
   </p>
 </div>
 ```
@@ -307,17 +319,17 @@ color. A file is fetched once per page, however many icons use it.
 
 ```html
 <!-- example: from-a-file -->
-<gs-card>
+<sta-card>
   <h3 slot="heading">Berth C12</h3>
-  <p class="gs-cluster gs-gap--2 gs-align--center">
+  <p class="sta-cluster sta-gap--2 sta-align--center">
     12 m · power, water ·
-    <gs-icon
+    <sta-icon
       src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M8 1.5l1.9 4.1 4.5.5-3.4 3 1 4.4L8 11.3l-4 2.2 1-4.4-3.4-3 4.5-.5z'/%3E%3C/svg%3E"
-      style="color: var(--gs-color-warning-icon)"
-    ></gs-icon>
+      style="color: var(--sta-color-warning-icon)"
+    ></sta-icon>
     Favorite
   </p>
-</gs-card>
+</sta-card>
 ```
 
 A file on another site needs CORS, and the page's `connect-src` must allow it. While it loads the
@@ -332,7 +344,7 @@ without it some browsers read the SVG as a second, unnamed image. Name the icon 
 ```html
 <!-- example: your-own-svg -->
 <p>
-  <gs-icon label="Build bot">
+  <sta-icon label="Build bot">
     <svg
       aria-hidden="true"
       viewBox="0 0 16 16"
@@ -344,7 +356,7 @@ without it some browsers read the SVG as a second, unnamed image. Name the icon 
       <rect x="3" y="5" width="10" height="8" rx="2" />
       <path d="M8 2.5V5" />
     </svg>
-  </gs-icon>
+  </sta-icon>
   Build bot
 </p>
 ```
@@ -357,7 +369,7 @@ Register a library once, with a function that turns an icon's name into its file
 `library` and `name` pick an icon from it. `mutate` can change each drawing before it's shown.
 
 ```js
-import { registerIconLibrary } from 'gesso/icon';
+import { registerIconLibrary } from 'staple/icon';
 
 registerIconLibrary('brand', {
   resolve: (name) => `/icons/brand/${name}.svg`,
@@ -366,13 +378,13 @@ registerIconLibrary('brand', {
 ```
 
 ```html
-<gs-icon library="brand" name="rocket" label="Launch"></gs-icon>
+<sta-icon library="brand" name="rocket" label="Launch"></sta-icon>
 ```
 
 An icon whose library isn't registered yet waits, empty, and draws as soon as it is, so the order
 your scripts run in doesn't matter. If the library is still missing a second after the page has
 loaded, one warning names it. Registering the same name again replaces the library and redraws its
-icons; `unregisterIconLibrary(name)` removes it. The name `gesso` is reserved.
+icons; `unregisterIconLibrary(name)` removes it. The name `staple` is reserved.
 
 ### Following the load
 
@@ -381,9 +393,9 @@ native `<img>` (they don't bubble). Built-in icons are drawn at once and fire no
 
 ```html
 <!-- example: following-the-load -->
-<gs-icon id="watched" label="Favorite"></gs-icon>
-<gs-button id="good-file">Load a file</gs-button>
-<gs-button id="bad-file">Load a broken file</gs-button>
+<sta-icon id="watched" label="Favorite"></sta-icon>
+<sta-button id="good-file">Load a file</sta-button>
+<sta-button id="bad-file">Load a broken file</sta-button>
 <p id="icon-status" role="status">Nothing loaded</p>
 <script>
   const icon = document.querySelector('#watched');
@@ -406,12 +418,12 @@ native `<img>` (they don't bubble). Built-in icons are drawn at once and fire no
 <!-- example: theming-with-tokens -->
 <style>
   .big-icons {
-    --gs-icon-size: 1.5em;
-    --gs-icon-color: var(--gs-color-link);
-    --gs-icon-stroke-width: 1.25;
+    --sta-icon-size: 1.5em;
+    --sta-icon-color: var(--sta-color-link);
+    --sta-icon-stroke-width: 1.25;
   }
 </style>
-<p class="big-icons"><gs-icon name="external"></gs-icon> Documentation</p>
+<p class="big-icons"><sta-icon name="external"></sta-icon> Documentation</p>
 ```
 
 The parts are `base` (the box) and `svg` (the drawing, when it isn't your own slotted SVG), for
@@ -459,9 +471,9 @@ states: `:state(labeled)`, `:state(loading)`, `:state(error)`, `:state(mirrored)
 
 - **Before the script loads,** built-in and file icons show nothing; only a slotted `<svg>` shows.
   Reserve the space so the line doesn't shift:
-  `gs-icon:not(:defined) { display: inline-block; inline-size: 1em; block-size: 1em; }`
+  `sta-icon:not(:defined) { display: inline-block; inline-size: 1em; block-size: 1em; }`
 - **Trusted Types:** on a page that requires Trusted Types, loading from `src` or a library needs a
-  policy named `gs-icon`. Add it to the `trusted-types` directive (with `lit-html`). Built-in
+  policy named `sta-icon`. Add it to the `trusted-types` directive (with `lit-html`). Built-in
   and slotted icons never need it.
 - **Files from another site** need CORS, and the page's `connect-src` must allow them.
 - **`:state(mirrored)`** is updated when the icon renders. The drawing itself turns round as soon as
@@ -477,5 +489,5 @@ states: `:state(labeled)`, `:state(loading)`, `:state(error)`, `:state(mirrored)
   so they point the right way in every language.
 - **Don't** put a click listener on an icon: wrap it in a button or a link.
 - **Don't** use color as the only difference between two icons.
-- **Don't** set `--gs-icon-size` in pixels inside text that readers can enlarge; keep it in
+- **Don't** set `--sta-icon-size` in pixels inside text that readers can enlarge; keep it in
   `em` so the icon grows with the text.

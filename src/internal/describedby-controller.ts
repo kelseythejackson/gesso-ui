@@ -18,7 +18,7 @@
  * a Tooltip's description, and a Popover's `aria-expanded` and `aria-controls` (renamed from
  * `descriptionTarget` for the second use, popover.spec.md decision G). Not public API.
  */
-export const ariaTarget = Symbol('gesso.ariaTarget');
+export const ariaTarget = Symbol('staple.ariaTarget');
 
 interface DescriptionTargetProvider {
   [ariaTarget](): Element | readonly Element[] | null;
@@ -30,7 +30,7 @@ interface DescriptionTargetProvider {
  * reference set on the host itself would replace the hint and error there (measured in Chromium,
  * field-parity.spec.md, Stage 7). The target adds or removes `description` in its own list.
  */
-export const descriptionSink = Symbol('gesso.descriptionSink');
+export const descriptionSink = Symbol('staple.descriptionSink');
 
 interface DescriptionSink {
   [descriptionSink](description: Element, linked: boolean): void;

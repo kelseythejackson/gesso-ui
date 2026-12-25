@@ -1,6 +1,6 @@
 /*
- * Gesso layout utilities (src/utilities/utilities.spec.md; CLAUDE.md section 1, "Utility
- * classes"). Plain CSS: `gs-<utility>[--<modifier>][@<breakpoint>]`, values from tokens only, one
+ * Staple layout utilities (src/utilities/utilities.spec.md; CLAUDE.md section 1, "Utility
+ * classes"). Plain CSS: `sta-<utility>[--<modifier>][@<breakpoint>]`, values from tokens only, one
  * class of specificity (child rules use :where(), so any class of yours wins), logical
  * properties, and gap rather than margins.
  *
@@ -14,70 +14,70 @@
 
 /* ---- Stack: a column with consistent space between children ---- */
 
-.gs-stack {
+.sta-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--gs-space-4);
+  gap: var(--sta-space-4);
 }
 
-:where(.gs-stack--split-after-1 > :nth-child(1)) {
+:where(.sta-stack--split-after-1 > :nth-child(1)) {
   margin-block-end: auto;
 }
 
-:where(.gs-stack--split-after-2 > :nth-child(2)) {
+:where(.sta-stack--split-after-2 > :nth-child(2)) {
   margin-block-end: auto;
 }
 
-:where(.gs-stack--split-after-3 > :nth-child(3)) {
+:where(.sta-stack--split-after-3 > :nth-child(3)) {
   margin-block-end: auto;
 }
 
 /* ---- Cluster: a wrapping row of items, tightly spaced ---- */
 
-.gs-cluster {
+.sta-cluster {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--gs-space-2);
+  gap: var(--sta-space-2);
 }
 
 /* ---- Split: two groups pushed to opposite ends ---- */
 
-.gs-split {
+.sta-split {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--gs-space-2);
+  gap: var(--sta-space-2);
 }
 
 /* ---- Flank: one side sized to --mn-flank-size (or its content), the other fluid; they stack
    when the fluid side would be narrower than --mn-flank-min ---- */
 
-.gs-flank {
+.sta-flank {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--gs-space-4);
+  gap: var(--sta-space-4);
 }
 
-:where(.gs-flank > :first-child) {
+:where(.sta-flank > :first-child) {
   flex-basis: var(--mn-flank-size, auto);
   flex-grow: 1;
 }
 
-:where(.gs-flank > :last-child) {
+:where(.sta-flank > :last-child) {
   flex-basis: 0;
   flex-grow: 999;
   min-inline-size: var(--mn-flank-min, 50%);
 }
 
-:where(.gs-flank--end > :first-child) {
+:where(.sta-flank--end > :first-child) {
   flex-basis: 0;
   flex-grow: 999;
   min-inline-size: var(--mn-flank-min, 50%);
 }
 
-:where(.gs-flank--end > :last-child) {
+:where(.sta-flank--end > :last-child) {
   flex-basis: var(--mn-flank-size, auto);
   flex-grow: 1;
   min-inline-size: auto;
@@ -85,32 +85,32 @@
 
 /* ---- Frame: a fixed aspect ratio; a single image, video, or iframe child fills it ---- */
 
-.gs-frame {
+.sta-frame {
   aspect-ratio: var(--mn-frame-ratio, 16 / 9);
   overflow: hidden;
 }
 
-.gs-frame--1x1 {
+.sta-frame--1x1 {
   --mn-frame-ratio: 1 / 1;
 }
 
-.gs-frame--4x3 {
+.sta-frame--4x3 {
   --mn-frame-ratio: 4 / 3;
 }
 
-.gs-frame--3x2 {
+.sta-frame--3x2 {
   --mn-frame-ratio: 3 / 2;
 }
 
-.gs-frame--16x9 {
+.sta-frame--16x9 {
   --mn-frame-ratio: 16 / 9;
 }
 
-.gs-frame--21x9 {
+.sta-frame--21x9 {
   --mn-frame-ratio: 21 / 9;
 }
 
-:where(.gs-frame > img, .gs-frame > video, .gs-frame > iframe) {
+:where(.sta-frame > img, .sta-frame > video, .sta-frame > iframe) {
   display: block;
   inline-size: 100%;
   block-size: 100%;
@@ -119,968 +119,968 @@
 }
 
 /* ---- Grid: explicit columns and rows, or auto-fit / auto-fill columns of at least
-   --mn-grid-min (default --gs-size-grid-min) ---- */
+   --mn-grid-min (default --sta-size-grid-min) ---- */
 
-.gs-grid {
+.sta-grid {
   display: grid;
-  gap: var(--gs-space-4);
+  gap: var(--sta-space-4);
 }
 
-.gs-grid--cols-1 {
+.sta-grid--cols-1 {
   grid-template-columns: repeat(1, minmax(0, 1fr));
 }
 
-.gs-grid--cols-2 {
+.sta-grid--cols-2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.gs-grid--cols-3 {
+.sta-grid--cols-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.gs-grid--cols-4 {
+.sta-grid--cols-4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.gs-grid--cols-5 {
+.sta-grid--cols-5 {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
-.gs-grid--cols-6 {
+.sta-grid--cols-6 {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
-.gs-grid--cols-12 {
+.sta-grid--cols-12 {
   grid-template-columns: repeat(12, minmax(0, 1fr));
 }
 
-.gs-grid--rows-1 {
+.sta-grid--rows-1 {
   grid-template-rows: repeat(1, auto);
 }
 
-.gs-grid--rows-2 {
+.sta-grid--rows-2 {
   grid-template-rows: repeat(2, auto);
 }
 
-.gs-grid--rows-3 {
+.sta-grid--rows-3 {
   grid-template-rows: repeat(3, auto);
 }
 
-.gs-grid--rows-4 {
+.sta-grid--rows-4 {
   grid-template-rows: repeat(4, auto);
 }
 
-.gs-grid--rows-5 {
+.sta-grid--rows-5 {
   grid-template-rows: repeat(5, auto);
 }
 
-.gs-grid--rows-6 {
+.sta-grid--rows-6 {
   grid-template-rows: repeat(6, auto);
 }
 
-.gs-grid--fit {
+.sta-grid--fit {
   grid-template-columns: repeat(
     auto-fit,
-    minmax(min(var(--mn-grid-min, var(--gs-size-grid-min)), 100%), 1fr)
+    minmax(min(var(--mn-grid-min, var(--sta-size-grid-min)), 100%), 1fr)
   );
 }
 
-.gs-grid--fill {
+.sta-grid--fill {
   grid-template-columns: repeat(
     auto-fill,
-    minmax(min(var(--mn-grid-min, var(--gs-size-grid-min)), 100%), 1fr)
+    minmax(min(var(--mn-grid-min, var(--sta-size-grid-min)), 100%), 1fr)
   );
 }
 
 /* ---- Flex and wrapping ---- */
 
-.gs-flex {
+.sta-flex {
   display: flex;
 }
 
-.gs-inline-flex {
+.sta-inline-flex {
   display: inline-flex;
 }
 
-.gs-flex--row {
+.sta-flex--row {
   flex-direction: row;
 }
 
-.gs-flex--column {
+.sta-flex--column {
   flex-direction: column;
 }
 
-.gs-wrap {
+.sta-wrap {
   flex-wrap: wrap;
 }
 
-.gs-nowrap {
+.sta-nowrap {
   flex-wrap: nowrap;
 }
 
-.gs-wrap-reverse {
+.sta-wrap-reverse {
   flex-wrap: wrap-reverse;
 }
 
 /* ---- Gaps (after the blocks, so they override a block's default gap) ---- */
 
-.gs-gap--0 {
-  gap: var(--gs-space-0);
+.sta-gap--0 {
+  gap: var(--sta-space-0);
 }
 
-.gs-row-gap--0 {
-  row-gap: var(--gs-space-0);
+.sta-row-gap--0 {
+  row-gap: var(--sta-space-0);
 }
 
-.gs-column-gap--0 {
-  column-gap: var(--gs-space-0);
+.sta-column-gap--0 {
+  column-gap: var(--sta-space-0);
 }
 
-.gs-gap--1 {
-  gap: var(--gs-space-1);
+.sta-gap--1 {
+  gap: var(--sta-space-1);
 }
 
-.gs-row-gap--1 {
-  row-gap: var(--gs-space-1);
+.sta-row-gap--1 {
+  row-gap: var(--sta-space-1);
 }
 
-.gs-column-gap--1 {
-  column-gap: var(--gs-space-1);
+.sta-column-gap--1 {
+  column-gap: var(--sta-space-1);
 }
 
-.gs-gap--2 {
-  gap: var(--gs-space-2);
+.sta-gap--2 {
+  gap: var(--sta-space-2);
 }
 
-.gs-row-gap--2 {
-  row-gap: var(--gs-space-2);
+.sta-row-gap--2 {
+  row-gap: var(--sta-space-2);
 }
 
-.gs-column-gap--2 {
-  column-gap: var(--gs-space-2);
+.sta-column-gap--2 {
+  column-gap: var(--sta-space-2);
 }
 
-.gs-gap--3 {
-  gap: var(--gs-space-3);
+.sta-gap--3 {
+  gap: var(--sta-space-3);
 }
 
-.gs-row-gap--3 {
-  row-gap: var(--gs-space-3);
+.sta-row-gap--3 {
+  row-gap: var(--sta-space-3);
 }
 
-.gs-column-gap--3 {
-  column-gap: var(--gs-space-3);
+.sta-column-gap--3 {
+  column-gap: var(--sta-space-3);
 }
 
-.gs-gap--4 {
-  gap: var(--gs-space-4);
+.sta-gap--4 {
+  gap: var(--sta-space-4);
 }
 
-.gs-row-gap--4 {
-  row-gap: var(--gs-space-4);
+.sta-row-gap--4 {
+  row-gap: var(--sta-space-4);
 }
 
-.gs-column-gap--4 {
-  column-gap: var(--gs-space-4);
+.sta-column-gap--4 {
+  column-gap: var(--sta-space-4);
 }
 
-.gs-gap--6 {
-  gap: var(--gs-space-6);
+.sta-gap--6 {
+  gap: var(--sta-space-6);
 }
 
-.gs-row-gap--6 {
-  row-gap: var(--gs-space-6);
+.sta-row-gap--6 {
+  row-gap: var(--sta-space-6);
 }
 
-.gs-column-gap--6 {
-  column-gap: var(--gs-space-6);
+.sta-column-gap--6 {
+  column-gap: var(--sta-space-6);
 }
 
-.gs-gap--8 {
-  gap: var(--gs-space-8);
+.sta-gap--8 {
+  gap: var(--sta-space-8);
 }
 
-.gs-row-gap--8 {
-  row-gap: var(--gs-space-8);
+.sta-row-gap--8 {
+  row-gap: var(--sta-space-8);
 }
 
-.gs-column-gap--8 {
-  column-gap: var(--gs-space-8);
+.sta-column-gap--8 {
+  column-gap: var(--sta-space-8);
 }
 
 /* ---- Alignment (cross axis) ---- */
 
-.gs-align--start {
+.sta-align--start {
   align-items: start;
 }
 
-.gs-align--center {
+.sta-align--center {
   align-items: center;
 }
 
-.gs-align--end {
+.sta-align--end {
   align-items: end;
 }
 
-.gs-align--stretch {
+.sta-align--stretch {
   align-items: stretch;
 }
 
-.gs-align--baseline {
+.sta-align--baseline {
   align-items: baseline;
 }
 
-.gs-align-self--start {
+.sta-align-self--start {
   align-self: start;
 }
 
-.gs-align-self--center {
+.sta-align-self--center {
   align-self: center;
 }
 
-.gs-align-self--end {
+.sta-align-self--end {
   align-self: end;
 }
 
-.gs-align-self--stretch {
+.sta-align-self--stretch {
   align-self: stretch;
 }
 
 /* ---- Justify content (main axis) ---- */
 
-.gs-justify--start {
+.sta-justify--start {
   justify-content: start;
 }
 
-.gs-justify--center {
+.sta-justify--center {
   justify-content: center;
 }
 
-.gs-justify--end {
+.sta-justify--end {
   justify-content: end;
 }
 
-.gs-justify--between {
+.sta-justify--between {
   justify-content: space-between;
 }
 
-.gs-justify--around {
+.sta-justify--around {
   justify-content: space-around;
 }
 
-.gs-justify--evenly {
+.sta-justify--evenly {
   justify-content: space-evenly;
 }
 
 /* ---- Widths: a fixed width that never overflows its container, or a maximum width ---- */
 
-.gs-width--xs {
-  inline-size: min(100%, var(--gs-width-xs));
+.sta-width--xs {
+  inline-size: min(100%, var(--sta-width-xs));
 }
 
-.gs-width--sm {
-  inline-size: min(100%, var(--gs-width-sm));
+.sta-width--sm {
+  inline-size: min(100%, var(--sta-width-sm));
 }
 
-.gs-width--md {
-  inline-size: min(100%, var(--gs-width-md));
+.sta-width--md {
+  inline-size: min(100%, var(--sta-width-md));
 }
 
-.gs-width--lg {
-  inline-size: min(100%, var(--gs-width-lg));
+.sta-width--lg {
+  inline-size: min(100%, var(--sta-width-lg));
 }
 
-.gs-width--xl {
-  inline-size: min(100%, var(--gs-width-xl));
+.sta-width--xl {
+  inline-size: min(100%, var(--sta-width-xl));
 }
 
-.gs-width--full {
+.sta-width--full {
   inline-size: 100%;
 }
 
-.gs-max-width--xs {
-  max-inline-size: var(--gs-width-xs);
+.sta-max-width--xs {
+  max-inline-size: var(--sta-width-xs);
 }
 
-.gs-max-width--sm {
-  max-inline-size: var(--gs-width-sm);
+.sta-max-width--sm {
+  max-inline-size: var(--sta-width-sm);
 }
 
-.gs-max-width--md {
-  max-inline-size: var(--gs-width-md);
+.sta-max-width--md {
+  max-inline-size: var(--sta-width-md);
 }
 
-.gs-max-width--lg {
-  max-inline-size: var(--gs-width-lg);
+.sta-max-width--lg {
+  max-inline-size: var(--sta-width-lg);
 }
 
-.gs-max-width--xl {
-  max-inline-size: var(--gs-width-xl);
+.sta-max-width--xl {
+  max-inline-size: var(--sta-width-xl);
 }
 
-/* The prose line length (--gs-measure, 65ch) */
-.gs-max-width--measure {
-  max-inline-size: var(--gs-measure);
+/* The prose line length (--sta-measure, 65ch) */
+.sta-max-width--measure {
+  max-inline-size: var(--sta-measure);
 }
 
 /* ---- Responsive variants: mobile first, each breakpoint and up ---- */
 
 @media (min-width: 40em) {
-  .gs-flex--row\@sm {
+  .sta-flex--row\@sm {
     flex-direction: row;
   }
-  .gs-flex--column\@sm {
+  .sta-flex--column\@sm {
     flex-direction: column;
   }
-  .gs-wrap\@sm {
+  .sta-wrap\@sm {
     flex-wrap: wrap;
   }
-  .gs-nowrap\@sm {
+  .sta-nowrap\@sm {
     flex-wrap: nowrap;
   }
-  .gs-wrap-reverse\@sm {
+  .sta-wrap-reverse\@sm {
     flex-wrap: wrap-reverse;
   }
-  .gs-gap--0\@sm {
-    gap: var(--gs-space-0);
+  .sta-gap--0\@sm {
+    gap: var(--sta-space-0);
   }
-  .gs-row-gap--0\@sm {
-    row-gap: var(--gs-space-0);
+  .sta-row-gap--0\@sm {
+    row-gap: var(--sta-space-0);
   }
-  .gs-column-gap--0\@sm {
-    column-gap: var(--gs-space-0);
+  .sta-column-gap--0\@sm {
+    column-gap: var(--sta-space-0);
   }
-  .gs-gap--1\@sm {
-    gap: var(--gs-space-1);
+  .sta-gap--1\@sm {
+    gap: var(--sta-space-1);
   }
-  .gs-row-gap--1\@sm {
-    row-gap: var(--gs-space-1);
+  .sta-row-gap--1\@sm {
+    row-gap: var(--sta-space-1);
   }
-  .gs-column-gap--1\@sm {
-    column-gap: var(--gs-space-1);
+  .sta-column-gap--1\@sm {
+    column-gap: var(--sta-space-1);
   }
-  .gs-gap--2\@sm {
-    gap: var(--gs-space-2);
+  .sta-gap--2\@sm {
+    gap: var(--sta-space-2);
   }
-  .gs-row-gap--2\@sm {
-    row-gap: var(--gs-space-2);
+  .sta-row-gap--2\@sm {
+    row-gap: var(--sta-space-2);
   }
-  .gs-column-gap--2\@sm {
-    column-gap: var(--gs-space-2);
+  .sta-column-gap--2\@sm {
+    column-gap: var(--sta-space-2);
   }
-  .gs-gap--3\@sm {
-    gap: var(--gs-space-3);
+  .sta-gap--3\@sm {
+    gap: var(--sta-space-3);
   }
-  .gs-row-gap--3\@sm {
-    row-gap: var(--gs-space-3);
+  .sta-row-gap--3\@sm {
+    row-gap: var(--sta-space-3);
   }
-  .gs-column-gap--3\@sm {
-    column-gap: var(--gs-space-3);
+  .sta-column-gap--3\@sm {
+    column-gap: var(--sta-space-3);
   }
-  .gs-gap--4\@sm {
-    gap: var(--gs-space-4);
+  .sta-gap--4\@sm {
+    gap: var(--sta-space-4);
   }
-  .gs-row-gap--4\@sm {
-    row-gap: var(--gs-space-4);
+  .sta-row-gap--4\@sm {
+    row-gap: var(--sta-space-4);
   }
-  .gs-column-gap--4\@sm {
-    column-gap: var(--gs-space-4);
+  .sta-column-gap--4\@sm {
+    column-gap: var(--sta-space-4);
   }
-  .gs-gap--6\@sm {
-    gap: var(--gs-space-6);
+  .sta-gap--6\@sm {
+    gap: var(--sta-space-6);
   }
-  .gs-row-gap--6\@sm {
-    row-gap: var(--gs-space-6);
+  .sta-row-gap--6\@sm {
+    row-gap: var(--sta-space-6);
   }
-  .gs-column-gap--6\@sm {
-    column-gap: var(--gs-space-6);
+  .sta-column-gap--6\@sm {
+    column-gap: var(--sta-space-6);
   }
-  .gs-gap--8\@sm {
-    gap: var(--gs-space-8);
+  .sta-gap--8\@sm {
+    gap: var(--sta-space-8);
   }
-  .gs-row-gap--8\@sm {
-    row-gap: var(--gs-space-8);
+  .sta-row-gap--8\@sm {
+    row-gap: var(--sta-space-8);
   }
-  .gs-column-gap--8\@sm {
-    column-gap: var(--gs-space-8);
+  .sta-column-gap--8\@sm {
+    column-gap: var(--sta-space-8);
   }
-  .gs-grid--cols-1\@sm {
+  .sta-grid--cols-1\@sm {
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
-  .gs-grid--cols-2\@sm {
+  .sta-grid--cols-2\@sm {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .gs-grid--cols-3\@sm {
+  .sta-grid--cols-3\@sm {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .gs-grid--cols-4\@sm {
+  .sta-grid--cols-4\@sm {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .gs-grid--cols-5\@sm {
+  .sta-grid--cols-5\@sm {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
-  .gs-grid--cols-6\@sm {
+  .sta-grid--cols-6\@sm {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .gs-grid--cols-12\@sm {
+  .sta-grid--cols-12\@sm {
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
-  .gs-grid--rows-1\@sm {
+  .sta-grid--rows-1\@sm {
     grid-template-rows: repeat(1, auto);
   }
-  .gs-grid--rows-2\@sm {
+  .sta-grid--rows-2\@sm {
     grid-template-rows: repeat(2, auto);
   }
-  .gs-grid--rows-3\@sm {
+  .sta-grid--rows-3\@sm {
     grid-template-rows: repeat(3, auto);
   }
-  .gs-grid--rows-4\@sm {
+  .sta-grid--rows-4\@sm {
     grid-template-rows: repeat(4, auto);
   }
-  .gs-grid--rows-5\@sm {
+  .sta-grid--rows-5\@sm {
     grid-template-rows: repeat(5, auto);
   }
-  .gs-grid--rows-6\@sm {
+  .sta-grid--rows-6\@sm {
     grid-template-rows: repeat(6, auto);
   }
-  .gs-align--start\@sm {
+  .sta-align--start\@sm {
     align-items: start;
   }
-  .gs-align--center\@sm {
+  .sta-align--center\@sm {
     align-items: center;
   }
-  .gs-align--end\@sm {
+  .sta-align--end\@sm {
     align-items: end;
   }
-  .gs-align--stretch\@sm {
+  .sta-align--stretch\@sm {
     align-items: stretch;
   }
-  .gs-align--baseline\@sm {
+  .sta-align--baseline\@sm {
     align-items: baseline;
   }
-  .gs-align-self--start\@sm {
+  .sta-align-self--start\@sm {
     align-self: start;
   }
-  .gs-align-self--center\@sm {
+  .sta-align-self--center\@sm {
     align-self: center;
   }
-  .gs-align-self--end\@sm {
+  .sta-align-self--end\@sm {
     align-self: end;
   }
-  .gs-align-self--stretch\@sm {
+  .sta-align-self--stretch\@sm {
     align-self: stretch;
   }
-  .gs-justify--start\@sm {
+  .sta-justify--start\@sm {
     justify-content: start;
   }
-  .gs-justify--center\@sm {
+  .sta-justify--center\@sm {
     justify-content: center;
   }
-  .gs-justify--end\@sm {
+  .sta-justify--end\@sm {
     justify-content: end;
   }
-  .gs-justify--between\@sm {
+  .sta-justify--between\@sm {
     justify-content: space-between;
   }
-  .gs-justify--around\@sm {
+  .sta-justify--around\@sm {
     justify-content: space-around;
   }
-  .gs-justify--evenly\@sm {
+  .sta-justify--evenly\@sm {
     justify-content: space-evenly;
   }
 }
 
 @media (min-width: 48em) {
-  .gs-flex--row\@md {
+  .sta-flex--row\@md {
     flex-direction: row;
   }
-  .gs-flex--column\@md {
+  .sta-flex--column\@md {
     flex-direction: column;
   }
-  .gs-wrap\@md {
+  .sta-wrap\@md {
     flex-wrap: wrap;
   }
-  .gs-nowrap\@md {
+  .sta-nowrap\@md {
     flex-wrap: nowrap;
   }
-  .gs-wrap-reverse\@md {
+  .sta-wrap-reverse\@md {
     flex-wrap: wrap-reverse;
   }
-  .gs-gap--0\@md {
-    gap: var(--gs-space-0);
+  .sta-gap--0\@md {
+    gap: var(--sta-space-0);
   }
-  .gs-row-gap--0\@md {
-    row-gap: var(--gs-space-0);
+  .sta-row-gap--0\@md {
+    row-gap: var(--sta-space-0);
   }
-  .gs-column-gap--0\@md {
-    column-gap: var(--gs-space-0);
+  .sta-column-gap--0\@md {
+    column-gap: var(--sta-space-0);
   }
-  .gs-gap--1\@md {
-    gap: var(--gs-space-1);
+  .sta-gap--1\@md {
+    gap: var(--sta-space-1);
   }
-  .gs-row-gap--1\@md {
-    row-gap: var(--gs-space-1);
+  .sta-row-gap--1\@md {
+    row-gap: var(--sta-space-1);
   }
-  .gs-column-gap--1\@md {
-    column-gap: var(--gs-space-1);
+  .sta-column-gap--1\@md {
+    column-gap: var(--sta-space-1);
   }
-  .gs-gap--2\@md {
-    gap: var(--gs-space-2);
+  .sta-gap--2\@md {
+    gap: var(--sta-space-2);
   }
-  .gs-row-gap--2\@md {
-    row-gap: var(--gs-space-2);
+  .sta-row-gap--2\@md {
+    row-gap: var(--sta-space-2);
   }
-  .gs-column-gap--2\@md {
-    column-gap: var(--gs-space-2);
+  .sta-column-gap--2\@md {
+    column-gap: var(--sta-space-2);
   }
-  .gs-gap--3\@md {
-    gap: var(--gs-space-3);
+  .sta-gap--3\@md {
+    gap: var(--sta-space-3);
   }
-  .gs-row-gap--3\@md {
-    row-gap: var(--gs-space-3);
+  .sta-row-gap--3\@md {
+    row-gap: var(--sta-space-3);
   }
-  .gs-column-gap--3\@md {
-    column-gap: var(--gs-space-3);
+  .sta-column-gap--3\@md {
+    column-gap: var(--sta-space-3);
   }
-  .gs-gap--4\@md {
-    gap: var(--gs-space-4);
+  .sta-gap--4\@md {
+    gap: var(--sta-space-4);
   }
-  .gs-row-gap--4\@md {
-    row-gap: var(--gs-space-4);
+  .sta-row-gap--4\@md {
+    row-gap: var(--sta-space-4);
   }
-  .gs-column-gap--4\@md {
-    column-gap: var(--gs-space-4);
+  .sta-column-gap--4\@md {
+    column-gap: var(--sta-space-4);
   }
-  .gs-gap--6\@md {
-    gap: var(--gs-space-6);
+  .sta-gap--6\@md {
+    gap: var(--sta-space-6);
   }
-  .gs-row-gap--6\@md {
-    row-gap: var(--gs-space-6);
+  .sta-row-gap--6\@md {
+    row-gap: var(--sta-space-6);
   }
-  .gs-column-gap--6\@md {
-    column-gap: var(--gs-space-6);
+  .sta-column-gap--6\@md {
+    column-gap: var(--sta-space-6);
   }
-  .gs-gap--8\@md {
-    gap: var(--gs-space-8);
+  .sta-gap--8\@md {
+    gap: var(--sta-space-8);
   }
-  .gs-row-gap--8\@md {
-    row-gap: var(--gs-space-8);
+  .sta-row-gap--8\@md {
+    row-gap: var(--sta-space-8);
   }
-  .gs-column-gap--8\@md {
-    column-gap: var(--gs-space-8);
+  .sta-column-gap--8\@md {
+    column-gap: var(--sta-space-8);
   }
-  .gs-grid--cols-1\@md {
+  .sta-grid--cols-1\@md {
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
-  .gs-grid--cols-2\@md {
+  .sta-grid--cols-2\@md {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .gs-grid--cols-3\@md {
+  .sta-grid--cols-3\@md {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .gs-grid--cols-4\@md {
+  .sta-grid--cols-4\@md {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .gs-grid--cols-5\@md {
+  .sta-grid--cols-5\@md {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
-  .gs-grid--cols-6\@md {
+  .sta-grid--cols-6\@md {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .gs-grid--cols-12\@md {
+  .sta-grid--cols-12\@md {
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
-  .gs-grid--rows-1\@md {
+  .sta-grid--rows-1\@md {
     grid-template-rows: repeat(1, auto);
   }
-  .gs-grid--rows-2\@md {
+  .sta-grid--rows-2\@md {
     grid-template-rows: repeat(2, auto);
   }
-  .gs-grid--rows-3\@md {
+  .sta-grid--rows-3\@md {
     grid-template-rows: repeat(3, auto);
   }
-  .gs-grid--rows-4\@md {
+  .sta-grid--rows-4\@md {
     grid-template-rows: repeat(4, auto);
   }
-  .gs-grid--rows-5\@md {
+  .sta-grid--rows-5\@md {
     grid-template-rows: repeat(5, auto);
   }
-  .gs-grid--rows-6\@md {
+  .sta-grid--rows-6\@md {
     grid-template-rows: repeat(6, auto);
   }
-  .gs-align--start\@md {
+  .sta-align--start\@md {
     align-items: start;
   }
-  .gs-align--center\@md {
+  .sta-align--center\@md {
     align-items: center;
   }
-  .gs-align--end\@md {
+  .sta-align--end\@md {
     align-items: end;
   }
-  .gs-align--stretch\@md {
+  .sta-align--stretch\@md {
     align-items: stretch;
   }
-  .gs-align--baseline\@md {
+  .sta-align--baseline\@md {
     align-items: baseline;
   }
-  .gs-align-self--start\@md {
+  .sta-align-self--start\@md {
     align-self: start;
   }
-  .gs-align-self--center\@md {
+  .sta-align-self--center\@md {
     align-self: center;
   }
-  .gs-align-self--end\@md {
+  .sta-align-self--end\@md {
     align-self: end;
   }
-  .gs-align-self--stretch\@md {
+  .sta-align-self--stretch\@md {
     align-self: stretch;
   }
-  .gs-justify--start\@md {
+  .sta-justify--start\@md {
     justify-content: start;
   }
-  .gs-justify--center\@md {
+  .sta-justify--center\@md {
     justify-content: center;
   }
-  .gs-justify--end\@md {
+  .sta-justify--end\@md {
     justify-content: end;
   }
-  .gs-justify--between\@md {
+  .sta-justify--between\@md {
     justify-content: space-between;
   }
-  .gs-justify--around\@md {
+  .sta-justify--around\@md {
     justify-content: space-around;
   }
-  .gs-justify--evenly\@md {
+  .sta-justify--evenly\@md {
     justify-content: space-evenly;
   }
 }
 
 @media (min-width: 64em) {
-  .gs-flex--row\@lg {
+  .sta-flex--row\@lg {
     flex-direction: row;
   }
-  .gs-flex--column\@lg {
+  .sta-flex--column\@lg {
     flex-direction: column;
   }
-  .gs-wrap\@lg {
+  .sta-wrap\@lg {
     flex-wrap: wrap;
   }
-  .gs-nowrap\@lg {
+  .sta-nowrap\@lg {
     flex-wrap: nowrap;
   }
-  .gs-wrap-reverse\@lg {
+  .sta-wrap-reverse\@lg {
     flex-wrap: wrap-reverse;
   }
-  .gs-gap--0\@lg {
-    gap: var(--gs-space-0);
+  .sta-gap--0\@lg {
+    gap: var(--sta-space-0);
   }
-  .gs-row-gap--0\@lg {
-    row-gap: var(--gs-space-0);
+  .sta-row-gap--0\@lg {
+    row-gap: var(--sta-space-0);
   }
-  .gs-column-gap--0\@lg {
-    column-gap: var(--gs-space-0);
+  .sta-column-gap--0\@lg {
+    column-gap: var(--sta-space-0);
   }
-  .gs-gap--1\@lg {
-    gap: var(--gs-space-1);
+  .sta-gap--1\@lg {
+    gap: var(--sta-space-1);
   }
-  .gs-row-gap--1\@lg {
-    row-gap: var(--gs-space-1);
+  .sta-row-gap--1\@lg {
+    row-gap: var(--sta-space-1);
   }
-  .gs-column-gap--1\@lg {
-    column-gap: var(--gs-space-1);
+  .sta-column-gap--1\@lg {
+    column-gap: var(--sta-space-1);
   }
-  .gs-gap--2\@lg {
-    gap: var(--gs-space-2);
+  .sta-gap--2\@lg {
+    gap: var(--sta-space-2);
   }
-  .gs-row-gap--2\@lg {
-    row-gap: var(--gs-space-2);
+  .sta-row-gap--2\@lg {
+    row-gap: var(--sta-space-2);
   }
-  .gs-column-gap--2\@lg {
-    column-gap: var(--gs-space-2);
+  .sta-column-gap--2\@lg {
+    column-gap: var(--sta-space-2);
   }
-  .gs-gap--3\@lg {
-    gap: var(--gs-space-3);
+  .sta-gap--3\@lg {
+    gap: var(--sta-space-3);
   }
-  .gs-row-gap--3\@lg {
-    row-gap: var(--gs-space-3);
+  .sta-row-gap--3\@lg {
+    row-gap: var(--sta-space-3);
   }
-  .gs-column-gap--3\@lg {
-    column-gap: var(--gs-space-3);
+  .sta-column-gap--3\@lg {
+    column-gap: var(--sta-space-3);
   }
-  .gs-gap--4\@lg {
-    gap: var(--gs-space-4);
+  .sta-gap--4\@lg {
+    gap: var(--sta-space-4);
   }
-  .gs-row-gap--4\@lg {
-    row-gap: var(--gs-space-4);
+  .sta-row-gap--4\@lg {
+    row-gap: var(--sta-space-4);
   }
-  .gs-column-gap--4\@lg {
-    column-gap: var(--gs-space-4);
+  .sta-column-gap--4\@lg {
+    column-gap: var(--sta-space-4);
   }
-  .gs-gap--6\@lg {
-    gap: var(--gs-space-6);
+  .sta-gap--6\@lg {
+    gap: var(--sta-space-6);
   }
-  .gs-row-gap--6\@lg {
-    row-gap: var(--gs-space-6);
+  .sta-row-gap--6\@lg {
+    row-gap: var(--sta-space-6);
   }
-  .gs-column-gap--6\@lg {
-    column-gap: var(--gs-space-6);
+  .sta-column-gap--6\@lg {
+    column-gap: var(--sta-space-6);
   }
-  .gs-gap--8\@lg {
-    gap: var(--gs-space-8);
+  .sta-gap--8\@lg {
+    gap: var(--sta-space-8);
   }
-  .gs-row-gap--8\@lg {
-    row-gap: var(--gs-space-8);
+  .sta-row-gap--8\@lg {
+    row-gap: var(--sta-space-8);
   }
-  .gs-column-gap--8\@lg {
-    column-gap: var(--gs-space-8);
+  .sta-column-gap--8\@lg {
+    column-gap: var(--sta-space-8);
   }
-  .gs-grid--cols-1\@lg {
+  .sta-grid--cols-1\@lg {
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
-  .gs-grid--cols-2\@lg {
+  .sta-grid--cols-2\@lg {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .gs-grid--cols-3\@lg {
+  .sta-grid--cols-3\@lg {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .gs-grid--cols-4\@lg {
+  .sta-grid--cols-4\@lg {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .gs-grid--cols-5\@lg {
+  .sta-grid--cols-5\@lg {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
-  .gs-grid--cols-6\@lg {
+  .sta-grid--cols-6\@lg {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .gs-grid--cols-12\@lg {
+  .sta-grid--cols-12\@lg {
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
-  .gs-grid--rows-1\@lg {
+  .sta-grid--rows-1\@lg {
     grid-template-rows: repeat(1, auto);
   }
-  .gs-grid--rows-2\@lg {
+  .sta-grid--rows-2\@lg {
     grid-template-rows: repeat(2, auto);
   }
-  .gs-grid--rows-3\@lg {
+  .sta-grid--rows-3\@lg {
     grid-template-rows: repeat(3, auto);
   }
-  .gs-grid--rows-4\@lg {
+  .sta-grid--rows-4\@lg {
     grid-template-rows: repeat(4, auto);
   }
-  .gs-grid--rows-5\@lg {
+  .sta-grid--rows-5\@lg {
     grid-template-rows: repeat(5, auto);
   }
-  .gs-grid--rows-6\@lg {
+  .sta-grid--rows-6\@lg {
     grid-template-rows: repeat(6, auto);
   }
-  .gs-align--start\@lg {
+  .sta-align--start\@lg {
     align-items: start;
   }
-  .gs-align--center\@lg {
+  .sta-align--center\@lg {
     align-items: center;
   }
-  .gs-align--end\@lg {
+  .sta-align--end\@lg {
     align-items: end;
   }
-  .gs-align--stretch\@lg {
+  .sta-align--stretch\@lg {
     align-items: stretch;
   }
-  .gs-align--baseline\@lg {
+  .sta-align--baseline\@lg {
     align-items: baseline;
   }
-  .gs-align-self--start\@lg {
+  .sta-align-self--start\@lg {
     align-self: start;
   }
-  .gs-align-self--center\@lg {
+  .sta-align-self--center\@lg {
     align-self: center;
   }
-  .gs-align-self--end\@lg {
+  .sta-align-self--end\@lg {
     align-self: end;
   }
-  .gs-align-self--stretch\@lg {
+  .sta-align-self--stretch\@lg {
     align-self: stretch;
   }
-  .gs-justify--start\@lg {
+  .sta-justify--start\@lg {
     justify-content: start;
   }
-  .gs-justify--center\@lg {
+  .sta-justify--center\@lg {
     justify-content: center;
   }
-  .gs-justify--end\@lg {
+  .sta-justify--end\@lg {
     justify-content: end;
   }
-  .gs-justify--between\@lg {
+  .sta-justify--between\@lg {
     justify-content: space-between;
   }
-  .gs-justify--around\@lg {
+  .sta-justify--around\@lg {
     justify-content: space-around;
   }
-  .gs-justify--evenly\@lg {
+  .sta-justify--evenly\@lg {
     justify-content: space-evenly;
   }
 }
 
 @media (min-width: 80em) {
-  .gs-flex--row\@xl {
+  .sta-flex--row\@xl {
     flex-direction: row;
   }
-  .gs-flex--column\@xl {
+  .sta-flex--column\@xl {
     flex-direction: column;
   }
-  .gs-wrap\@xl {
+  .sta-wrap\@xl {
     flex-wrap: wrap;
   }
-  .gs-nowrap\@xl {
+  .sta-nowrap\@xl {
     flex-wrap: nowrap;
   }
-  .gs-wrap-reverse\@xl {
+  .sta-wrap-reverse\@xl {
     flex-wrap: wrap-reverse;
   }
-  .gs-gap--0\@xl {
-    gap: var(--gs-space-0);
+  .sta-gap--0\@xl {
+    gap: var(--sta-space-0);
   }
-  .gs-row-gap--0\@xl {
-    row-gap: var(--gs-space-0);
+  .sta-row-gap--0\@xl {
+    row-gap: var(--sta-space-0);
   }
-  .gs-column-gap--0\@xl {
-    column-gap: var(--gs-space-0);
+  .sta-column-gap--0\@xl {
+    column-gap: var(--sta-space-0);
   }
-  .gs-gap--1\@xl {
-    gap: var(--gs-space-1);
+  .sta-gap--1\@xl {
+    gap: var(--sta-space-1);
   }
-  .gs-row-gap--1\@xl {
-    row-gap: var(--gs-space-1);
+  .sta-row-gap--1\@xl {
+    row-gap: var(--sta-space-1);
   }
-  .gs-column-gap--1\@xl {
-    column-gap: var(--gs-space-1);
+  .sta-column-gap--1\@xl {
+    column-gap: var(--sta-space-1);
   }
-  .gs-gap--2\@xl {
-    gap: var(--gs-space-2);
+  .sta-gap--2\@xl {
+    gap: var(--sta-space-2);
   }
-  .gs-row-gap--2\@xl {
-    row-gap: var(--gs-space-2);
+  .sta-row-gap--2\@xl {
+    row-gap: var(--sta-space-2);
   }
-  .gs-column-gap--2\@xl {
-    column-gap: var(--gs-space-2);
+  .sta-column-gap--2\@xl {
+    column-gap: var(--sta-space-2);
   }
-  .gs-gap--3\@xl {
-    gap: var(--gs-space-3);
+  .sta-gap--3\@xl {
+    gap: var(--sta-space-3);
   }
-  .gs-row-gap--3\@xl {
-    row-gap: var(--gs-space-3);
+  .sta-row-gap--3\@xl {
+    row-gap: var(--sta-space-3);
   }
-  .gs-column-gap--3\@xl {
-    column-gap: var(--gs-space-3);
+  .sta-column-gap--3\@xl {
+    column-gap: var(--sta-space-3);
   }
-  .gs-gap--4\@xl {
-    gap: var(--gs-space-4);
+  .sta-gap--4\@xl {
+    gap: var(--sta-space-4);
   }
-  .gs-row-gap--4\@xl {
-    row-gap: var(--gs-space-4);
+  .sta-row-gap--4\@xl {
+    row-gap: var(--sta-space-4);
   }
-  .gs-column-gap--4\@xl {
-    column-gap: var(--gs-space-4);
+  .sta-column-gap--4\@xl {
+    column-gap: var(--sta-space-4);
   }
-  .gs-gap--6\@xl {
-    gap: var(--gs-space-6);
+  .sta-gap--6\@xl {
+    gap: var(--sta-space-6);
   }
-  .gs-row-gap--6\@xl {
-    row-gap: var(--gs-space-6);
+  .sta-row-gap--6\@xl {
+    row-gap: var(--sta-space-6);
   }
-  .gs-column-gap--6\@xl {
-    column-gap: var(--gs-space-6);
+  .sta-column-gap--6\@xl {
+    column-gap: var(--sta-space-6);
   }
-  .gs-gap--8\@xl {
-    gap: var(--gs-space-8);
+  .sta-gap--8\@xl {
+    gap: var(--sta-space-8);
   }
-  .gs-row-gap--8\@xl {
-    row-gap: var(--gs-space-8);
+  .sta-row-gap--8\@xl {
+    row-gap: var(--sta-space-8);
   }
-  .gs-column-gap--8\@xl {
-    column-gap: var(--gs-space-8);
+  .sta-column-gap--8\@xl {
+    column-gap: var(--sta-space-8);
   }
-  .gs-grid--cols-1\@xl {
+  .sta-grid--cols-1\@xl {
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
-  .gs-grid--cols-2\@xl {
+  .sta-grid--cols-2\@xl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .gs-grid--cols-3\@xl {
+  .sta-grid--cols-3\@xl {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .gs-grid--cols-4\@xl {
+  .sta-grid--cols-4\@xl {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .gs-grid--cols-5\@xl {
+  .sta-grid--cols-5\@xl {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
-  .gs-grid--cols-6\@xl {
+  .sta-grid--cols-6\@xl {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .gs-grid--cols-12\@xl {
+  .sta-grid--cols-12\@xl {
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
-  .gs-grid--rows-1\@xl {
+  .sta-grid--rows-1\@xl {
     grid-template-rows: repeat(1, auto);
   }
-  .gs-grid--rows-2\@xl {
+  .sta-grid--rows-2\@xl {
     grid-template-rows: repeat(2, auto);
   }
-  .gs-grid--rows-3\@xl {
+  .sta-grid--rows-3\@xl {
     grid-template-rows: repeat(3, auto);
   }
-  .gs-grid--rows-4\@xl {
+  .sta-grid--rows-4\@xl {
     grid-template-rows: repeat(4, auto);
   }
-  .gs-grid--rows-5\@xl {
+  .sta-grid--rows-5\@xl {
     grid-template-rows: repeat(5, auto);
   }
-  .gs-grid--rows-6\@xl {
+  .sta-grid--rows-6\@xl {
     grid-template-rows: repeat(6, auto);
   }
-  .gs-align--start\@xl {
+  .sta-align--start\@xl {
     align-items: start;
   }
-  .gs-align--center\@xl {
+  .sta-align--center\@xl {
     align-items: center;
   }
-  .gs-align--end\@xl {
+  .sta-align--end\@xl {
     align-items: end;
   }
-  .gs-align--stretch\@xl {
+  .sta-align--stretch\@xl {
     align-items: stretch;
   }
-  .gs-align--baseline\@xl {
+  .sta-align--baseline\@xl {
     align-items: baseline;
   }
-  .gs-align-self--start\@xl {
+  .sta-align-self--start\@xl {
     align-self: start;
   }
-  .gs-align-self--center\@xl {
+  .sta-align-self--center\@xl {
     align-self: center;
   }
-  .gs-align-self--end\@xl {
+  .sta-align-self--end\@xl {
     align-self: end;
   }
-  .gs-align-self--stretch\@xl {
+  .sta-align-self--stretch\@xl {
     align-self: stretch;
   }
-  .gs-justify--start\@xl {
+  .sta-justify--start\@xl {
     justify-content: start;
   }
-  .gs-justify--center\@xl {
+  .sta-justify--center\@xl {
     justify-content: center;
   }
-  .gs-justify--end\@xl {
+  .sta-justify--end\@xl {
     justify-content: end;
   }
-  .gs-justify--between\@xl {
+  .sta-justify--between\@xl {
     justify-content: space-between;
   }
-  .gs-justify--around\@xl {
+  .sta-justify--around\@xl {
     justify-content: space-around;
   }
-  .gs-justify--evenly\@xl {
+  .sta-justify--evenly\@xl {
     justify-content: space-evenly;
   }
 }

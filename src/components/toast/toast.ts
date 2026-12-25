@@ -24,7 +24,7 @@ import {
   type ToastTimerState,
 } from './toast-item.js';
 import { styles } from './toast.styles.js';
-// Registers `<gs-toast-region>` with the toast, so `gesso-ui/toast` defines both
+// Registers `<sta-toast-region>` with the toast, so `staple-ui/toast` defines both
 // (toast.spec.md, Summary).
 import './toast-region.js';
 
@@ -32,35 +32,35 @@ import './toast-region.js';
 export const TOAST_VARIANTS = ['info', 'success', 'warning', 'danger'] as const;
 
 /** `info`, `success`, `warning`, or `danger`; `undefined` (no attribute) is neutral. */
-export type GsToastVariant = (typeof TOAST_VARIANTS)[number];
+export type StaToastVariant = (typeof TOAST_VARIANTS)[number];
 
 /** What closed the toast. Closing from code (`hide()`) fires nothing. */
-export type GsToastCloseCause = 'close-button' | 'escape' | 'timeout';
+export type StaToastCloseCause = 'close-button' | 'escape' | 'timeout';
 
 /**
- * Detail of a toast's `gs-before-close` and `gs-close`. The event names are declared in
+ * Detail of a toast's `sta-before-close` and `sta-close`. The event names are declared in
  * `HTMLElementEventMap` by Disclosure (CLAUDE.md section 5, event typing).
  */
-export interface GsToastCloseEventDetail {
+export interface StaToastCloseEventDetail {
   open: false;
-  cause: GsToastCloseCause;
+  cause: StaToastCloseCause;
 }
 
 /**
  * Builds the close button's name from the toast's text (its heading, else its message);
  * `undefined` uses the term.
  */
-export type GsToastCloseFormatter = (text: string) => string | undefined;
+export type StaToastCloseFormatter = (text: string) => string | undefined;
 
 /** The `variant` converter: missing is neutral; unknown reads as neutral and warns once. */
-const variantAttribute: ComplexAttributeConverter<GsToastVariant | undefined> = {
-  fromAttribute(value: string | null): GsToastVariant | undefined {
+const variantAttribute: ComplexAttributeConverter<StaToastVariant | undefined> = {
+  fromAttribute(value: string | null): StaToastVariant | undefined {
     if (value === null) return undefined;
-    if ((TOAST_VARIANTS as readonly string[]).includes(value)) return value as GsToastVariant;
-    warnUnknownVariant('gs-toast', value, TOAST_VARIANTS, 'neutral');
+    if ((TOAST_VARIANTS as readonly string[]).includes(value)) return value as StaToastVariant;
+    warnUnknownVariant('sta-toast', value, TOAST_VARIANTS, 'neutral');
     return undefined;
   },
-  toAttribute(value: GsToastVariant | undefined): string | null {
+  toAttribute(value: StaToastVariant | undefined): string | null {
     return value ?? null;
   },
 };
@@ -77,15 +77,15 @@ const MIN_RESUME = 1000;
  */
 function dispatchClose(
   toast: HTMLElement,
-  type: 'gs-before-close' | 'gs-close',
-  cause: GsToastCloseCause,
+  type: 'sta-before-close' | 'sta-close',
+  cause: StaToastCloseCause,
 ): boolean {
   return toast.dispatchEvent(
-    new CustomEvent<GsToastCloseEventDetail>(type, {
+    new CustomEvent<StaToastCloseEventDetail>(type, {
       detail: { open: false, cause },
       bubbles: true,
       composed: true,
-      cancelable: type === 'gs-before-close',
+      cancelable: type === 'sta-before-close',
     }),
   );
 }
@@ -115,7 +115,7 @@ const closeIcon = html`<svg
 </svg>`;
 
 /**
- * A short notification in a `<gs-toast-region>`. Its message is announced through a live
+ * A short notification in a `<sta-toast-region>`. Its message is announced through a live
  * region (`status`, or `alert` when `assertive`); it closes after `duration` unless it has actions,
  * and its timer pauses while the pointer or focus is in the region or the page is hidden. There is
  * no WAI-ARIA APG pattern for toasts (toast.spec.md, Deviations).
@@ -127,8 +127,8 @@ const closeIcon = html`<svg
  * @attr {boolean} assertive - Announces with `role="alert"`, interrupting, instead of `status`. For failures only. Reflects.
  * @attr {number} duration - Milliseconds shown before closing, counted while not paused. 1–4999 become 5000; `0` stays until closed. Ignored while the `actions` slot has content.
  *
- * @fires {CustomEvent<GsToastCloseEventDetail>} gs-before-close - Before the close button, Escape, or the timer closes it. Cancelable: the toast stays open.
- * @fires {CustomEvent<GsToastCloseEventDetail>} gs-close - After it has closed and rendered.
+ * @fires {CustomEvent<StaToastCloseEventDetail>} sta-before-close - Before the close button, Escape, or the timer closes it. Cancelable: the toast stays open.
+ * @fires {CustomEvent<StaToastCloseEventDetail>} sta-close - After it has closed and rendered.
  *
  * @slot - The message: text and inline markup, no controls.
  * @slot heading - A short title, read before the message.
@@ -146,27 +146,27 @@ const closeIcon = html`<svg
  * @cssstate paused - Its timer is paused: the pointer or focus is in its region (or in the toast, outside a region), or the page is hidden.
  * @cssstate queued - Open, but waiting behind its region's `max`; not drawn until its turn.
  *
- * @cssprop --gs-toast-bg - Background. Falls back to `--gs-color-surface-raised`, or the variant's `--gs-color-<tone>-bg`; `Canvas` in forced colors.
- * @cssprop --gs-toast-fg - Text. Falls back to `--gs-color-text`, or the variant's `--gs-color-<tone>-fg`; `CanvasText` in forced colors.
- * @cssprop --gs-toast-border-color - Edge. Falls back to `--gs-color-border`, or the variant's `--gs-color-<tone>-border`; `CanvasText` in forced colors.
- * @cssprop --gs-toast-icon-color - Icon. Falls back to the variant's `--gs-color-<tone>-icon`; `CanvasText` in forced colors.
- * @cssprop --gs-toast-radius - Corners. Falls back to `--gs-radius-panel`.
- * @cssprop --gs-toast-shadow - Elevation. Falls back to `--gs-shadow-raised`; none in forced colors.
- * @cssprop --gs-toast-padding - Inner spacing. Falls back to `--gs-space-4`.
- * @cssprop --gs-toast-gap - Between the icon, text, and close button, and above the actions. Falls back to `--gs-space-3`.
- * @cssprop --gs-toast-heading-font-size - Heading size. Falls back to `--gs-type-label-md-font-size`.
- * @cssprop --gs-toast-heading-line-height - Heading line height. Falls back to `--gs-type-label-md-line-height`.
- * @cssprop --gs-toast-heading-font-weight - Heading weight. Falls back to `--gs-type-label-md-font-weight`.
- * @cssprop --gs-toast-heading-letter-spacing - Heading letter spacing. Falls back to `--gs-type-label-md-letter-spacing`.
- * @cssprop --gs-toast-close-color - The ×. Falls back to `--gs-toast-fg`; `ButtonText` in forced colors.
- * @cssprop --gs-toast-close-bg-hover - The close button's fill on hover and press. Falls back to `--gs-toast-fg`; `Highlight` in forced colors.
- * @cssprop --gs-toast-close-color-hover - The × on hover and press. Falls back to `--gs-toast-bg`; `HighlightText` in forced colors.
- * @cssprop --gs-toast-close-size - The close button's size. Falls back to `--gs-target-size-min` (24px), and is never smaller.
- * @cssprop --gs-toast-focus-ring-color - The close button's focus ring. Falls back to `--gs-focus-ring-color`.
- * @cssprop --gs-toast-motion-duration - Fade and slide in, fade out. Falls back to `--gs-motion-duration-medium`, which reduced motion sets to 0.
+ * @cssprop --sta-toast-bg - Background. Falls back to `--sta-color-surface-raised`, or the variant's `--sta-color-<tone>-bg`; `Canvas` in forced colors.
+ * @cssprop --sta-toast-fg - Text. Falls back to `--sta-color-text`, or the variant's `--sta-color-<tone>-fg`; `CanvasText` in forced colors.
+ * @cssprop --sta-toast-border-color - Edge. Falls back to `--sta-color-border`, or the variant's `--sta-color-<tone>-border`; `CanvasText` in forced colors.
+ * @cssprop --sta-toast-icon-color - Icon. Falls back to the variant's `--sta-color-<tone>-icon`; `CanvasText` in forced colors.
+ * @cssprop --sta-toast-radius - Corners. Falls back to `--sta-radius-panel`.
+ * @cssprop --sta-toast-shadow - Elevation. Falls back to `--sta-shadow-raised`; none in forced colors.
+ * @cssprop --sta-toast-padding - Inner spacing. Falls back to `--sta-space-4`.
+ * @cssprop --sta-toast-gap - Between the icon, text, and close button, and above the actions. Falls back to `--sta-space-3`.
+ * @cssprop --sta-toast-heading-font-size - Heading size. Falls back to `--sta-type-label-md-font-size`.
+ * @cssprop --sta-toast-heading-line-height - Heading line height. Falls back to `--sta-type-label-md-line-height`.
+ * @cssprop --sta-toast-heading-font-weight - Heading weight. Falls back to `--sta-type-label-md-font-weight`.
+ * @cssprop --sta-toast-heading-letter-spacing - Heading letter spacing. Falls back to `--sta-type-label-md-letter-spacing`.
+ * @cssprop --sta-toast-close-color - The ×. Falls back to `--sta-toast-fg`; `ButtonText` in forced colors.
+ * @cssprop --sta-toast-close-bg-hover - The close button's fill on hover and press. Falls back to `--sta-toast-fg`; `Highlight` in forced colors.
+ * @cssprop --sta-toast-close-color-hover - The × on hover and press. Falls back to `--sta-toast-bg`; `HighlightText` in forced colors.
+ * @cssprop --sta-toast-close-size - The close button's size. Falls back to `--sta-target-size-min` (24px), and is never smaller.
+ * @cssprop --sta-toast-focus-ring-color - The close button's focus ring. Falls back to `--sta-focus-ring-color`.
+ * @cssprop --sta-toast-motion-duration - Fade and slide in, fade out. Falls back to `--sta-motion-duration-medium`, which reduced motion sets to 0.
  */
-@customElement('gs-toast')
-export class GsToast extends LitElement {
+@customElement('sta-toast')
+export class StaToast extends LitElement {
   static override styles = styles;
 
   private readonly internals: ElementInternals = this.attachInternals();
@@ -220,7 +220,7 @@ export class GsToast extends LitElement {
   @property({ type: Boolean, reflect: true }) open = false;
 
   /** Tone, appearance only: `info`, `success`, `warning`, `danger`, or `undefined` (neutral). */
-  @property({ reflect: true, converter: variantAttribute }) variant: GsToastVariant | undefined;
+  @property({ reflect: true, converter: variantAttribute }) variant: StaToastVariant | undefined;
 
   /** Announces with `role="alert"` instead of `status`. */
   @property({ type: Boolean, reflect: true }) assertive = false;
@@ -232,7 +232,7 @@ export class GsToast extends LitElement {
    * Builds the close button's whole name from the toast's text, overriding the `closeToast` term
    * (English: "Close: Message sent"). `undefined` until set.
    */
-  @property({ attribute: false }) closeFormatter: GsToastCloseFormatter | undefined;
+  @property({ attribute: false }) closeFormatter: StaToastCloseFormatter | undefined;
 
   /**
    * Opens the toast; if it is already shown, its message is announced again and its timer starts
@@ -376,19 +376,19 @@ export class GsToast extends LitElement {
   }
 
   /**
-   * The user, Escape, or the timer asks to close: `gs-before-close` (cancelable), then the
-   * close, rendered, then `gs-close`. Canceled, a timed toast waits a whole `duration` again.
+   * The user, Escape, or the timer asks to close: `sta-before-close` (cancelable), then the
+   * close, rendered, then `sta-close`. Canceled, a timed toast waits a whole `duration` again.
    */
-  private requestClose(cause: GsToastCloseCause): boolean {
+  private requestClose(cause: StaToastCloseCause): boolean {
     if (!this.open) return false;
-    if (!dispatchClose(this, 'gs-before-close', cause)) {
+    if (!dispatchClose(this, 'sta-before-close', cause)) {
       this.restartTimer();
       return false;
     }
     this.open = false;
-    // Render now, so `gs-close` listeners see the toast closed and focus moved.
+    // Render now, so `sta-close` listeners see the toast closed and focus moved.
     this.performUpdate();
-    dispatchClose(this, 'gs-close', cause);
+    dispatchClose(this, 'sta-close', cause);
     return true;
   }
 
@@ -576,6 +576,6 @@ export class GsToast extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-toast': GsToast;
+    'sta-toast': StaToast;
   }
 }

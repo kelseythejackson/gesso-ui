@@ -1,4 +1,4 @@
-# `gs-multi-thumb-slider` specification
+# `sta-multi-thumb-slider` specification
 
 **Status:** Stage 8 done 2026-11-30 (docs page, site entry, changeset; examples checked in the docs site); Stage 9 plan and test page (`demos/multi-thumb-slider-example.html`) written 2026-11-30, manual results pending; Stage 10 dry run 2026-11-30 (one item open: Stage 9); section 5 updated 2026-11-30
 **Approval:** Kelsey Jackson, 2026-11-30, in chat: "Approve as drafted" (decisions A–L, each the
@@ -49,7 +49,7 @@ whose `max` was lowered below its value and raised again. Scripts: the session s
   - Pressing the track away from a thumb does nothing: click-to-jump is lost.
   - Setting a range's `max` below its value clamps the value at once, with no `input` or `change`
     event. Raising `max` again: Chromium and Firefox keep the clamped value; WebKit restores the
-    value from the `value` attribute (a divergence, harmless if Gesso always sets `value`).
+    value from the `value` attribute (a divergence, harmless if Staple always sets `value`).
   - A range with `min` equal to `max` holds its value; arrow keys, Home, and End change nothing
     and fire no events.
   - Chromium's tree (CDP) reports each range's `valuemin` and `valuemax` from its `min` and `max`
@@ -67,7 +67,7 @@ whose `max` was lowered below its value and raised again. Scripts: the session s
 | Deviation                                                                                          | Reason                                                                                                                                             | Source / evidence                |
 | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
 | Two native `<input type="range">` instead of ARIA `slider`s                                        | CLAUDE.md 3.2; touch screen readers adjust a native range (the pattern's warning); keys, dragging, and bounds come from the platform, as in Slider | Slider decision A; **measured**  |
-| Page Up / Page Down and the arrow direction handled by Gesso                                       | Same engine gaps as Slider (one step; RTL and vertical arrows differ)                                                                              | CLAUDE.md section 5, Slider row  |
+| Page Up / Page Down and the arrow direction handled by Staple                                      | Same engine gaps as Slider (one step; RTL and vertical arrows differ)                                                                              | CLAUDE.md section 5, Slider row  |
 | The track pressed away from a thumb moves the nearer thumb                                         | The stacked inputs lose native click-to-jump (**measured**); a single native range has it                                                          | **measured**                     |
 | Two thumbs only, which never pass each other                                                       | The common case (a minimum and a maximum, APG's example); independent or three-plus thumbs have no request yet                                     | APG pattern text                 |
 | Horizontal only                                                                                    | Decision H: no request, and the sub-range layout would need Slider's vertical engine fixes twice                                                   | Decision H; docs, Known limits   |
@@ -93,7 +93,7 @@ Per thumb, on its shadow `<input type="range">` (branch A, as Slider). Proposed 
 
 ## Keyboard
 
-Each thumb has Slider's keys (`slider.spec.md`, Keyboard); the same Gesso handling of Page Up /
+Each thumb has Slider's keys (`slider.spec.md`, Keyboard); the same Staple handling of Page Up /
 Page Down and of Left / Right in RTL and vertical applies.
 
 | Key               | Action (on the focused thumb)                                  | Provided natively?         | Test    |
@@ -116,7 +116,7 @@ the `min` = `max` measurement shows).
 - Two Tab stops: the lower thumb, then the upper thumb (APG: constant order). `delegatesFocus`
   sends `focus()` to the lower thumb.
 - Pointer: pressing a thumb grabs it; pressing the track moves the nearer thumb there and focuses
-  it (Gesso, since stacking loses this). When both thumbs hold the same value, the drag direction
+  it (Staple, since stacking loses this). When both thumbs hold the same value, the drag direction
   picks the thumb (left or down: the lower; right or up: the upper), because natively the top one
   is grabbed and may not be able to move (**measured**).
 - Removal: nothing inside is removed while focused.
@@ -133,7 +133,7 @@ the `min` = `max` measurement shows).
 | new: thumb pointer hits             | Stacked inputs: only one can take a pointer at each point                                                                                      | Inputs ignore the pointer and thumbs take it (**measured** in three engines)                                                                                                                                                                                           | Done                    |
 | new: click-to-jump lost             | Pressing the track away from a thumb does nothing (**measured**)                                                                               | A `pointerdown` on the track moves the nearer thumb there and starts dragging it                                                                                                                                                                                       | Done (decision I)       |
 | new: equal values                   | Overlapping thumbs: the top one is grabbed and may not move the way the user drags (**measured**)                                              | Pick the thumb by the first movement's direction; Stage 5 tests both directions                                                                                                                                                                                        | Done (decision I)       |
-| new: `max` lowered then raised      | WebKit restores the `value` attribute; Chromium and Firefox keep the clamped value (**measured**)                                              | Gesso sets each input's `value` property after every bounds change, so the attribute never decides                                                                                                                                                                     | Done                    |
+| new: `max` lowered then raised      | WebKit restores the `value` attribute; Chromium and Firefox keep the clamped value (**measured**)                                              | Staple sets each input's `value` property after every bounds change, so the attribute never decides                                                                                                                                                                    | Done                    |
 | new: thumb names                    | Each thumb needs its own name, and a name that still makes sense when reached alone (APG's labels name the whole control)                      | Stage 2: the label plus a per-thumb word ("minimum", "maximum"), changeable for other languages and meanings                                                                                                                                                           | Done (decision C)       |
 | new: two values in one form control | One form-associated host submits two values                                                                                                    | Stage 2: `setFormValue()` with a `FormData` (two named entries) or the same name twice, as `<select multiple>`; reset and restore both                                                                                                                                 | Done (decision E)       |
 | new: minimum distance               | Some ranges need a gap (at least one night, at least $10)                                                                                      | Stage 2: optional; with it, each thumb's bound is the other's value minus or plus the gap                                                                                                                                                                              | Done (decision F)       |
@@ -145,7 +145,7 @@ the `min` = `max` measurement shows).
 | All (testing)                       | CDP doesn't report `aria-valuetext`                                                                                                            | Assert the attribute in the DOM; confirm in Stage 9                                                                                                                                                                                                                    | Done (Stage 9 confirms) |
 | All form-associated                 | `formDisabledCallback` before the first render                                                                                                 | `fieldset-disabled.ts` in `willUpdate`                                                                                                                                                                                                                                 | Done                    |
 | Checkbox, Switch (events)           | `change` is not composed                                                                                                                       | Re-dispatch `change` on the host after either thumb's `change`; `input` passes through                                                                                                                                                                                 | Done                    |
-| Description controller              | `<gs-tooltip for>` on the slider                                                                                                               | `[ariaTarget]()` returns the focused thumb's input, or the group (Stage 2)                                                                                                                                                                                             | Done (decision K)       |
+| Description controller              | `<sta-tooltip for>` on the slider                                                                                                              | `[ariaTarget]()` returns the focused thumb's input, or the group (Stage 2)                                                                                                                                                                                             | Done (decision K)       |
 | Forced colors (Card row)            | Engine and author shadows                                                                                                                      | As Slider: system colors, `box-shadow: none` set directly                                                                                                                                                                                                              | Done                    |
 
 ## Semantics placement decision (option 1 chosen, decision D)
@@ -167,10 +167,10 @@ the `min` = `max` measurement shows).
 
 ## API (approved 2026-11-30)
 
-Element `<gs-multi-thumb-slider>`, class `GsMultiThumbSlider` (decision A), in
+Element `<sta-multi-thumb-slider>`, class `StaMultiThumbSlider` (decision A), in
 `src/components/multi-thumb-slider/`. Form-associated through `FormControlMixin(LitElement)`, with
 `delegatesFocus` (focus goes to the lower thumb). Everything not listed here works as in
-`<gs-slider>`.
+`<sta-slider>`.
 
 ### Properties and attributes
 
@@ -203,14 +203,14 @@ more thumbs, tick marks, a value bubble on each thumb.
 
 ### Events
 
-| Event                      | Detail    | Cancelable | Fired when                                                                                                    |
-| -------------------------- | --------- | ---------- | ------------------------------------------------------------------------------------------------------------- |
-| `input` (native)           | `Event`   | No         | Passes through from either thumb as its value changes; dispatched by Gesso for its own keys and track presses |
-| `change`                   | `Event`   | No         | Re-dispatched on the host after either thumb's `change` (not composed)                                        |
-| `focus`, `blur`, `keydown` | as native | as native  | Pass through or retarget                                                                                      |
+| Event                      | Detail    | Cancelable | Fired when                                                                                                     |
+| -------------------------- | --------- | ---------- | -------------------------------------------------------------------------------------------------------------- |
+| `input` (native)           | `Event`   | No         | Passes through from either thumb as its value changes; dispatched by Staple for its own keys and track presses |
+| `change`                   | `Event`   | No         | Re-dispatched on the host after either thumb's `change` (not composed)                                         |
+| `focus`, `blur`, `keydown` | as native | as native  | Pass through or retarget                                                                                       |
 
 A listener reads `lowerValue` and `upperValue`; which thumb moved isn't in the event (native
-events carry no detail). No `gs-` events; none for changes in code.
+events carry no detail). No `sta-` events; none for changes in code.
 
 ### Slots
 
@@ -236,14 +236,14 @@ events carry no detail). No `gs-` events; none for changes in code.
 
 ### Tokens
 
-Every Slider token has a `--gs-multi-thumb-slider-*` twin with the same role (track size,
+Every Slider token has a `--sta-multi-thumb-slider-*` twin with the same role (track size,
 track background and border, fill, thumb size, background, border color and width, minimum
 size, minimum inline size, gap, value and hint colors, disabled color, focus ring). Each falls
 back to **Slider's token, then Slider's semantic fallback**, so theming Slider themes both
 (decision L):
 
 ```css
---gs-multi-thumb-slider-fill: var(--gs-slider-fill, var(--gs-color-action-bg));
+--sta-multi-thumb-slider-fill: var(--sta-slider-fill, var(--sta-color-action-bg));
 ```
 
 Forced colors, RTL (the fill and the low thumb at the inline start), and motion (none) as Slider.
@@ -265,14 +265,14 @@ Forced colors, RTL (the fill and the low thumb at the inline start), and motion 
 - Each thumb: `aria-labelledby` pointing at the legend and at its own visually hidden word
   (`lowerLabel` / `upperLabel`), all in the shadow root: "Price Minimum". The thumb's native
   `min` / `max` carry the dependent bounds; `aria-valuetext` from `valueFormatter`.
-- Both thumbs are described by the hint and by a `<gs-tooltip>` on the slider (decision K).
+- Both thumbs are described by the hint and by a `<sta-tooltip>` on the slider (decision K).
 
 ## Stage 3 results (2026-11-30)
 
-- **Files:** `multi-thumb-slider.ts` (`GsMultiThumbSlider`, registered as
-  `gs-multi-thumb-slider`), `multi-thumb-slider.styles.ts` (host display and `[hidden]`
+- **Files:** `multi-thumb-slider.ts` (`StaMultiThumbSlider`, registered as
+  `sta-multi-thumb-slider`), `multi-thumb-slider.styles.ts` (host display and `[hidden]`
   only), `multi-thumb-slider.test.ts` (one smoke test). Exported from `src/index.ts` (with the
-  `GsMultiThumbSliderThumb` type) and as `gesso-ui/multi-thumb-slider` in `package.json`.
+  `StaMultiThumbSliderThumb` type) and as `staple-ui/multi-thumb-slider` in `package.json`.
 - **Class:** every property in the API table, typed, with JSDoc for the manifest (`@attr`,
   `@slot`, `@fires`, `@csspart`; the `@cssprop` list comes with the tokens in Stage 6). The value
   model is in place, since the typed `lowerValue` / `upperValue` need it: each value is sanitized
@@ -356,16 +356,16 @@ slider ignores the pointer. `focus()` goes to the low thumb.
   `[part="rail"]`, each sized to its sub-range from `--_lo-max` / `--_up-min`; the inputs ignore
   the pointer and their thumbs take it. The rail draws the track and the fill; a focus ring is
   drawn around the focused thumb (not its whole input), and the focused input is raised.
-- **Pointer:** a `pointerdown` on the rail that isn't on a lone thumb is handled by Gesso
+- **Pointer:** a `pointerdown` on the rail that isn't on a lone thumb is handled by Staple
   (`preventDefault()` stops the native drag in all three engines, tested by the thumbs-together
   cases): pointer capture, the value from the pointer's position (thumb size measured from a
   private element sized by the thumb token), the input's value set so it clamps and steps itself,
   and `input` / `change` fired on it as a native drag does.
-- **Focus on a track press:** Gesso focuses the moved thumb in every engine. A native range in
+- **Focus on a track press:** Staple focuses the moved thumb in every engine. A native range in
   WebKit isn't focused by a click (CLAUDE.md section 5, Slider row), so this differs from native
   there; it is kept so keyboard adjustment can follow a click everywhere (Stage 9 checks it).
 
-**Found and fixed (Slider too):** after Gesso sets a range's value (a Page key, or an arrow in
+**Found and fixed (Slider too):** after Staple sets a range's value (a Page key, or an arrow in
 right-to-left), Firefox fires a native `change`, with no `input`, on the next key that changes
 nothing (measured with a plain `<input type="range">`; Chromium and WebKit don't). Both
 components now pass `change` on only after an `input`. New tests in both files.
@@ -387,7 +387,7 @@ alone, and with `--concurrency 1`, passes all 50 in Firefox.
   show; the legend is hidden only with no label and `hide-value`. Names are unchanged (CDP:
   `group "Price"`, `slider "Price Minimum"`; `aria-hidden` content isn't part of a name). The
   `label` part's description now says it holds the values (no part added or renamed).
-- **Tokens (decision L):** 17 `--gs-multi-thumb-slider-*` tokens, each falling back to the
+- **Tokens (decision L):** 17 `--sta-multi-thumb-slider-*` tokens, each falling back to the
   matching Slider token, then Slider's semantic fallback; all documented with `@cssprop`. No raw
   values: the visually-hidden 1px is the technique, not a theme value (as Copy Button's status).
 - **States:** focus (a ring around the focused thumb, drawn on its pseudo-element, the input
@@ -654,8 +654,8 @@ later.
 
 Approved as drafted on 2026-11-30: each decision below is the recommended option (bold).
 
-- **A. Element name.** **`<gs-multi-thumb-slider>`**, the APG and backlog name.
-  Alternative: `<gs-range-slider>`, shorter and the common name for two non-crossing thumbs,
+- **A. Element name.** **`<sta-multi-thumb-slider>`**, the APG and backlog name.
+  Alternative: `<sta-range-slider>`, shorter and the common name for two non-crossing thumbs,
   but "range" is already the native slider's type.
 - **B. Values.** **`lowerValue` / `upperValue` numbers, with `lower-value` / `upper-value`
   attributes as the defaults (as Slider's `value` / `defaultValue`), defaulting to the whole range,

@@ -1,6 +1,6 @@
 # Random Content
 
-`<gs-random-content>` shows one of its children, chosen at random each time the page loads,
+`<sta-random-content>` shows one of its children, chosen at random each time the page loads,
 or several of them with `count`. The other children stay in your markup, untouched, but aren't
 shown: screen readers, the Tab key, and find-in-page never reach them. With `autoplay` it moves to
 another choice on a timer, and your page provides the button that pauses it. Newly shown items can
@@ -15,20 +15,23 @@ Specification and design decisions: [`random-content.spec.md`](./random-content.
 
 ```html
 <!-- example: hero -->
-<div class="gs-grid gs-grid--cols-3 gs-gap--4 gs-width--full">
-  <section class="gs-stack gs-gap--2" style="grid-column: span 2">
+<div class="sta-grid sta-grid--cols-3 sta-gap--4 sta-width--full">
+  <section class="sta-stack sta-gap--2" style="grid-column: span 2">
     <h3>Your bookings</h3>
-    <div class="gs-split gs-align--center gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
+    <div
+      class="sta-split sta-align--center sta-border sta-rounded--md"
+      style="padding: 0.75rem 1rem"
+    >
       <span>Berth C12 · 12–14 December</span>
-      <gs-button size="s">Manage booking</gs-button>
+      <sta-button size="s">Manage booking</sta-button>
     </div>
   </section>
   <aside
     aria-labelledby="hero-tip-heading"
-    class="gs-stack gs-gap--2 gs-border gs-rounded--md"
+    class="sta-stack sta-gap--2 sta-border sta-rounded--md"
     style="padding: 1rem"
   >
-    <div class="gs-cluster gs-gap--2 gs-align--center">
+    <div class="sta-cluster sta-gap--2 sta-align--center">
       <svg
         aria-hidden="true"
         width="20"
@@ -45,11 +48,11 @@ Specification and design decisions: [`random-content.spec.md`](./random-content.
       </svg>
       <h3 id="hero-tip-heading">Tip of the day</h3>
     </div>
-    <gs-random-content>
+    <sta-random-content>
       <p>Call the harbour office on channel 12 when you are ten minutes out.</p>
       <p>Fenders out before you turn into the inner basin.</p>
       <p>The fuel dock takes cards; the pump keeps your receipt.</p>
-    </gs-random-content>
+    </sta-random-content>
   </aside>
 </div>
 ```
@@ -59,15 +62,15 @@ Specification and design decisions: [`random-content.spec.md`](./random-content.
 With a bundler:
 
 ```js
-import 'gesso-ui/random-content'; // registers <gs-random-content>
+import 'staple-ui/random-content'; // registers <sta-random-content>
 ```
 
 ```html
-<gs-random-content>
+<sta-random-content>
   <p>Tip: press Tab to move between links.</p>
   <p>Tip: Shift + Tab moves back.</p>
   <p>Tip: Space scrolls the page down.</p>
-</gs-random-content>
+</sta-random-content>
 ```
 
 Every element child is an item, except `<template>`, `<script>`, and `<style>`; text between them
@@ -98,16 +101,16 @@ with its heading.
 <!-- example: default -->
 <aside
   aria-labelledby="tip-heading"
-  class="gs-stack gs-border gs-rounded--md"
+  class="sta-stack sta-border sta-rounded--md"
   style="padding: 1rem 1.5rem"
 >
   <h3 id="tip-heading">Did you know?</h3>
-  <gs-random-content>
+  <sta-random-content>
     <p>Press Tab to move to the next link or button, and Shift + Tab to move back.</p>
     <p>Space scrolls the page down; Shift + Space scrolls it up.</p>
     <p>Control + F (Command + F on a Mac) finds words on the page.</p>
     <p>Control + plus (Command + plus) zooms in; Control + 0 resets the zoom.</p>
-  </gs-random-content>
+  </sta-random-content>
 </aside>
 ```
 
@@ -118,29 +121,29 @@ items lay out in its parent: here a three-column grid.
 
 ```html
 <!-- example: count -->
-<section class="gs-stack gs-gap--3 gs-width--full">
+<section class="sta-stack sta-gap--3 sta-width--full">
   <h3 id="boats-heading">Boats in the harbour this week</h3>
-  <ul class="gs-grid gs-grid--cols-3 gs-gap--2 gs-reset-list" aria-labelledby="boats-heading">
-    <gs-random-content count="3">
-      <li class="gs-stack gs-gap--1 gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
-        <span>Sea Otter</span><span class="gs-fg--subtle gs-text--sm">10 m sloop · B12</span>
+  <ul class="sta-grid sta-grid--cols-3 sta-gap--2 sta-reset-list" aria-labelledby="boats-heading">
+    <sta-random-content count="3">
+      <li class="sta-stack sta-gap--1 sta-border sta-rounded--md" style="padding: 0.75rem 1rem">
+        <span>Sea Otter</span><span class="sta-fg--subtle sta-text--sm">10 m sloop · B12</span>
       </li>
-      <li class="gs-stack gs-gap--1 gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
-        <span>Kittiwake</span><span class="gs-fg--subtle gs-text--sm">8 m day boat · D4</span>
+      <li class="sta-stack sta-gap--1 sta-border sta-rounded--md" style="padding: 0.75rem 1rem">
+        <span>Kittiwake</span><span class="sta-fg--subtle sta-text--sm">8 m day boat · D4</span>
       </li>
-      <li class="gs-stack gs-gap--1 gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
-        <span>Morwenna</span><span class="gs-fg--subtle gs-text--sm">14 m ketch · C12</span>
+      <li class="sta-stack sta-gap--1 sta-border sta-rounded--md" style="padding: 0.75rem 1rem">
+        <span>Morwenna</span><span class="sta-fg--subtle sta-text--sm">14 m ketch · C12</span>
       </li>
-      <li class="gs-stack gs-gap--1 gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
-        <span>Gannet</span><span class="gs-fg--subtle gs-text--sm">9 m sloop · A7</span>
+      <li class="sta-stack sta-gap--1 sta-border sta-rounded--md" style="padding: 0.75rem 1rem">
+        <span>Gannet</span><span class="sta-fg--subtle sta-text--sm">9 m sloop · A7</span>
       </li>
-      <li class="gs-stack gs-gap--1 gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
-        <span>Puffin</span><span class="gs-fg--subtle gs-text--sm">6 m dinghy · D1</span>
+      <li class="sta-stack sta-gap--1 sta-border sta-rounded--md" style="padding: 0.75rem 1rem">
+        <span>Puffin</span><span class="sta-fg--subtle sta-text--sm">6 m dinghy · D1</span>
       </li>
-      <li class="gs-stack gs-gap--1 gs-border gs-rounded--md" style="padding: 0.75rem 1rem">
-        <span>Bluefin</span><span class="gs-fg--subtle gs-text--sm">12 m motor boat · C3</span>
+      <li class="sta-stack sta-gap--1 sta-border sta-rounded--md" style="padding: 0.75rem 1rem">
+        <span>Bluefin</span><span class="sta-fg--subtle sta-text--sm">12 m motor boat · C3</span>
       </li>
-    </gs-random-content>
+    </sta-random-content>
   </ul>
 </section>
 ```
@@ -156,15 +159,15 @@ sentence that changes while someone reads it is hard to follow.
 ```html
 <!-- example: inline -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <strong class="gs-text--lg">Welcome to Harbourline</strong>
+  <strong class="sta-text--lg">Welcome to Harbourline</strong>
   <p>
     Today’s featured walk is the
-    <gs-random-content
+    <sta-random-content
       ><strong>Lighthouse loop</strong><strong>Quay trail</strong
-      ><strong>Cliff path to Mousehole</strong></gs-random-content
+      ><strong>Cliff path to Mousehole</strong></sta-random-content
     >.
   </p>
 </section>
@@ -185,18 +188,18 @@ container that your page owns, present before the change, makes screen readers r
 ```html
 <!-- example: sequence -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Harbour fact</strong>
   <div role="status">
-    <gs-random-content id="facts" mode="sequence">
+    <sta-random-content id="facts" mode="sequence">
       <p>The outer wall was built in 1810 from local granite.</p>
       <p>The lighthouse light can be seen 17 miles out to sea.</p>
       <p>The harbour dries at low tide, except the inner basin.</p>
-    </gs-random-content>
+    </sta-random-content>
   </div>
-  <div><gs-button id="facts-next">Next fact</gs-button></div>
+  <div><sta-button id="facts-next">Next fact</sta-button></div>
 </section>
 <script>
   document.querySelector('#facts-next').addEventListener('click', () => {
@@ -217,23 +220,23 @@ motion. Outgoing items disappear at once.
 
 ```html
 <!-- example: animation -->
-<div class="gs-stack gs-gap--3">
-  <gs-select id="anim-choice" label="Animation" value="fade-up">
-    <gs-option value="fade">fade</gs-option>
-    <gs-option value="fade-up">fade-up</gs-option>
-    <gs-option value="fade-down">fade-down</gs-option>
-    <gs-option value="fade-start">fade-start</gs-option>
-    <gs-option value="fade-end">fade-end</gs-option>
-    <gs-option value="none">none</gs-option>
-  </gs-select>
-  <div class="gs-border gs-rounded--md" style="padding: 1rem 1.5rem; overflow: hidden">
-    <gs-random-content id="anim" animation="fade-up">
+<div class="sta-stack sta-gap--3">
+  <sta-select id="anim-choice" label="Animation" value="fade-up">
+    <sta-option value="fade">fade</sta-option>
+    <sta-option value="fade-up">fade-up</sta-option>
+    <sta-option value="fade-down">fade-down</sta-option>
+    <sta-option value="fade-start">fade-start</sta-option>
+    <sta-option value="fade-end">fade-end</sta-option>
+    <sta-option value="none">none</sta-option>
+  </sta-select>
+  <div class="sta-border sta-rounded--md" style="padding: 1rem 1.5rem; overflow: hidden">
+    <sta-random-content id="anim" animation="fade-up">
       <p style="margin: 0">“Simplicity is the ultimate sophistication.”</p>
       <p style="margin: 0">“Less, but better.”</p>
       <p style="margin: 0">“Make it work, make it right, make it fast.”</p>
-    </gs-random-content>
+    </sta-random-content>
   </div>
-  <gs-button id="anim-next">Show another quote</gs-button>
+  <sta-button id="anim-next">Show another quote</sta-button>
 </div>
 <script>
   {
@@ -262,24 +265,24 @@ needs it.
 
 ```html
 <!-- example: autoplay -->
-<div class="gs-stack gs-gap--2 gs-width--full">
+<div class="sta-stack sta-gap--2 sta-width--full">
   <div
-    class="gs-border gs-rounded--md"
-    style="padding: 0.75rem 1rem; min-block-size: 2lh; background: var(--gs-color-info-bg)"
+    class="sta-border sta-rounded--md"
+    style="padding: 0.75rem 1rem; min-block-size: 2lh; background: var(--sta-color-info-bg)"
   >
-    <gs-random-content id="news" autoplay mode="sequence" animation="fade">
+    <sta-random-content id="news" autoplay mode="sequence" animation="fade">
       <p><strong>This week:</strong> 20% off winter berths until Sunday.</p>
       <p><strong>New:</strong> Pontoon C is open, with shore power and water.</p>
       <p><strong>Always:</strong> free Wi-Fi on every pontoon.</p>
-    </gs-random-content>
+    </sta-random-content>
   </div>
-  <div><gs-button id="news-toggle" size="s">Pause announcements</gs-button></div>
+  <div><sta-button id="news-toggle" size="s">Pause announcements</sta-button></div>
 </div>
 <script>
   {
     const news = document.querySelector('#news');
     const toggle = document.querySelector('#news-toggle');
-    customElements.whenDefined('gs-random-content').then(async () => {
+    customElements.whenDefined('sta-random-content').then(async () => {
       await news.updateComplete;
       // Starts "Play" for people who prefer reduced motion.
       let on = news.playing;
@@ -312,46 +315,46 @@ code does the same, without an event.
 
 ```html
 <!-- example: selected-index -->
-<section class="gs-cluster gs-gap--3 gs-align--center gs-width--full">
-  <gs-avatar initials="AM" style="--gs-avatar-size: 56px"></gs-avatar>
-  <div class="gs-stack gs-gap--1">
-    <gs-random-content selected-index="2">
-      <strong class="gs-text--lg">Good morning, Ada</strong>
-      <strong class="gs-text--lg">Good afternoon, Ada</strong>
-      <strong class="gs-text--lg">Good evening, Ada</strong>
-    </gs-random-content>
-    <span class="gs-fg--subtle gs-text--sm">Sea Otter is in berth B12 until Sunday.</span>
+<section class="sta-cluster sta-gap--3 sta-align--center sta-width--full">
+  <sta-avatar initials="AM" style="--sta-avatar-size: 56px"></sta-avatar>
+  <div class="sta-stack sta-gap--1">
+    <sta-random-content selected-index="2">
+      <strong class="sta-text--lg">Good morning, Ada</strong>
+      <strong class="sta-text--lg">Good afternoon, Ada</strong>
+      <strong class="sta-text--lg">Good evening, Ada</strong>
+    </sta-random-content>
+    <span class="sta-fg--subtle sta-text--sm">Sea Otter is in berth B12 until Sunday.</span>
   </div>
 </section>
 ```
 
 ### Reacting to the choice
 
-`gs-select` fires once for the first choice (`cause: 'initial'`), after it is drawn, and on
+`sta-select` fires once for the first choice (`cause: 'initial'`), after it is drawn, and on
 each automatic rotation step (`cause: 'rotation'`), with the newly shown `items` and the `index` of
 the first. A listener added after the element is defined can miss the first one: read
 `selectedItems` after `updateComplete` instead, as the second half of this script does.
 
 ```html
 <!-- example: events -->
-<gs-random-content id="greeting">
+<sta-random-content id="greeting">
   <p>Hello!</p>
   <p>Hi there!</p>
   <p>Welcome back!</p>
-</gs-random-content>
+</sta-random-content>
 <p id="greeting-log">Waiting for the choice…</p>
 <script>
   {
     const greeting = document.querySelector('#greeting');
     const log = document.querySelector('#greeting-log');
     let seen = false;
-    greeting.addEventListener('gs-select', (event) => {
+    greeting.addEventListener('sta-select', (event) => {
       seen = true;
       const { items, index, cause } = event.detail;
       log.textContent = `${cause}: item ${index}, “${items[0].textContent}”`;
     });
     // For listeners added late (a framework mounting after the element is defined):
-    customElements.whenDefined('gs-random-content').then(async () => {
+    customElements.whenDefined('sta-random-content').then(async () => {
       await greeting.updateComplete;
       if (!seen) log.textContent = `Showing item ${greeting.selectedIndex}`;
     });
@@ -367,18 +370,18 @@ then, and also when JavaScript doesn't run:
 ```html
 <!-- example: no-js -->
 <style>
-  gs-random-content:not(:defined) > :not(:first-child) {
+  sta-random-content:not(:defined) > :not(:first-child) {
     display: none;
   }
 </style>
-<gs-random-content>
+<sta-random-content>
   <p>First item: shown before the script loads, and without JavaScript.</p>
   <p>Second item.</p>
   <p>Third item.</p>
-</gs-random-content>
+</sta-random-content>
 ```
 
-Prefer this rule to the `gs-defined` utility here: `gs-defined` hides the items but still lays all
+Prefer this rule to the `sta-defined` utility here: `sta-defined` hides the items but still lays all
 of them out, so the space jumps when the choice is made, and their images still start loading.
 
 ### With no items
@@ -389,13 +392,13 @@ it. It chooses as soon as an item is added.
 ```html
 <!-- example: empty -->
 <style>
-  .maybe-quote:has(gs-random-content:state(empty)) {
+  .maybe-quote:has(sta-random-content:state(empty)) {
     display: none;
   }
 </style>
 <p>The box below is hidden, because its element has no items.</p>
-<blockquote class="maybe-quote gs-border gs-rounded--md" style="padding: 1rem 1.5rem">
-  <gs-random-content></gs-random-content>
+<blockquote class="maybe-quote sta-border sta-rounded--md" style="padding: 1rem 1.5rem">
+  <sta-random-content></sta-random-content>
 </blockquote>
 ```
 
@@ -408,20 +411,20 @@ travels. Under reduced motion the duration falls back to 0s, which skips it.
 <!-- example: theming-tokens -->
 <style>
   .slow-quotes {
-    --gs-random-content-animation-duration: 600ms;
-    --gs-random-content-animation-distance: var(--gs-space-6);
-    --gs-random-content-animation-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --sta-random-content-animation-duration: 600ms;
+    --sta-random-content-animation-distance: var(--sta-space-6);
+    --sta-random-content-animation-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 </style>
-<div class="gs-stack gs-gap--2">
-  <div class="gs-border gs-rounded--md" style="padding: 1rem 1.5rem; overflow: hidden">
-    <gs-random-content id="slow" class="slow-quotes" animation="fade-up" mode="sequence">
+<div class="sta-stack sta-gap--2">
+  <div class="sta-border sta-rounded--md" style="padding: 1rem 1.5rem; overflow: hidden">
+    <sta-random-content id="slow" class="slow-quotes" animation="fade-up" mode="sequence">
       <p style="margin: 0">“Well begun is half done.”</p>
       <p style="margin: 0">“Little by little, one travels far.”</p>
       <p style="margin: 0">“Measure twice, cut once.”</p>
-    </gs-random-content>
+    </sta-random-content>
   </div>
-  <gs-button id="slow-next">Show another</gs-button>
+  <sta-button id="slow-next">Show another</sta-button>
 </div>
 <script>
   document.querySelector('#slow-next').addEventListener('click', () => {
@@ -431,7 +434,7 @@ travels. Under reduced motion the duration falls back to 0s, which skips it.
 ```
 
 To give the element a box of its own (a flex row for `count` above 1), set `display` on it:
-`gs-random-content { display: flex; gap: var(--gs-space-2); }`.
+`sta-random-content { display: flex; gap: var(--sta-space-2); }`.
 
 ## Keyboard
 
@@ -463,7 +466,7 @@ complete reference. Summary:
 Methods: `next()` (shows the next set, returns the new items, no event), `play()`, `pause()` (for
 your pause button, no events).
 
-Events: `gs-select` (`{ items, index, cause }`, `cause` `'initial'` or `'rotation'`).
+Events: `sta-select` (`{ items, index, cause }`, `cause` `'initial'` or `'rotation'`).
 
 Part: `base` (`display: contents`). Custom states: `:state(empty)`, `:state(playing)`,
 `:state(entering)`.

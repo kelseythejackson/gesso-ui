@@ -1,6 +1,6 @@
 # Listbox
 
-`<gs-listbox>` shows a list of options that stays open on the page, from which people select
+`<sta-listbox>` shows a list of options that stays open on the page, from which people select
 one, or several with `multiple`. It implements the
 [WAI-ARIA APG Listbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/), following its
 [scrollable](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/examples/listbox-scrollable/),
@@ -10,34 +10,34 @@ one, or several with `multiple`. It implements the
 Focus stays on the listbox, and screen readers follow the active option. It takes part in forms
 like a native `<select size>` or `<select multiple>`.
 
-Options are `<gs-option>` elements (the same as Select's), optionally in
-`<gs-option-group>`s. They hold data only: the listbox draws the list itself.
+Options are `<sta-option>` elements (the same as Select's), optionally in
+`<sta-option-group>`s. They hold data only: the listbox draws the list itself.
 
 Specification and design decisions: [`listbox.spec.md`](./listbox.spec.md).
 
 ```html
 <!-- example: hero -->
-<div class="gs-cluster gs-align--start gs-gap--6">
-  <gs-listbox id="toppings" name="toppings" label="Toppings" multiple>
-    <gs-option-group label="Vegetables">
-      <gs-option selected>Peppers</gs-option>
-      <gs-option>Mushrooms</gs-option>
-      <gs-option selected>Olives</gs-option>
-    </gs-option-group>
-    <gs-option-group label="Cheese">
-      <gs-option>Mozzarella</gs-option>
-      <gs-option>Goat’s cheese</gs-option>
-    </gs-option-group>
-  </gs-listbox>
+<div class="sta-cluster sta-align--start sta-gap--6">
+  <sta-listbox id="toppings" name="toppings" label="Toppings" multiple>
+    <sta-option-group label="Vegetables">
+      <sta-option selected>Peppers</sta-option>
+      <sta-option>Mushrooms</sta-option>
+      <sta-option selected>Olives</sta-option>
+    </sta-option-group>
+    <sta-option-group label="Cheese">
+      <sta-option>Mozzarella</sta-option>
+      <sta-option>Goat’s cheese</sta-option>
+    </sta-option-group>
+  </sta-listbox>
   <div
-    class="gs-stack gs-gap--2 gs-border gs-rounded--md"
+    class="sta-stack sta-gap--2 sta-border sta-rounded--md"
     style="padding: 1rem 1.25rem; min-inline-size: 14rem"
   >
     <strong>Your pizza</strong>
     <span>Margherita, 12 inch</span>
-    <span id="toppings-list" class="gs-fg--subtle">+ Peppers, Olives</span>
+    <span id="toppings-list" class="sta-fg--subtle">+ Peppers, Olives</span>
     <strong id="toppings-price">$16.50</strong>
-    <div><gs-button variant="primary">Add to order</gs-button></div>
+    <div><sta-button variant="primary">Add to order</sta-button></div>
   </div>
 </div>
 <script>
@@ -60,15 +60,15 @@ Specification and design decisions: [`listbox.spec.md`](./listbox.spec.md).
 With a bundler:
 
 ```js
-import 'gesso-ui/listbox'; // registers <gs-listbox>, <gs-option-group>, and <gs-option>
+import 'staple-ui/listbox'; // registers <sta-listbox>, <sta-option-group>, and <sta-option>
 ```
 
 ```html
-<gs-listbox name="fruit" label="Fruit">
-  <gs-option value="apple">Apple</gs-option>
-  <gs-option value="banana" selected>Banana</gs-option>
-  <gs-option value="cherry">Cherry</gs-option>
-</gs-listbox>
+<sta-listbox name="fruit" label="Fruit">
+  <sta-option value="apple">Apple</sta-option>
+  <sta-option value="banana" selected>Banana</sta-option>
+  <sta-option value="cherry">Cherry</sta-option>
+</sta-listbox>
 ```
 
 Give the listbox a visible label with `label` (or the `label` slot, for markup) and put the
@@ -89,7 +89,7 @@ or your code chooses another one first. A native `<select>` forgets such a value
 - **A list people scan while it stays open, or several choices from a longer list:** a listbox.
 - **A native `<select multiple>`** needs no JavaScript, but a plain click and the plain arrow keys
   replace the selection, the keys that keep it differ by browser, and in Safari a keyboard user
-  can't select options that aren't next to each other. `<gs-listbox multiple>` uses the same
+  can't select options that aren't next to each other. `<sta-listbox multiple>` uses the same
   keys in every browser, and a plain click adds to the selection.
 
 ### Plain HTML setup
@@ -106,19 +106,19 @@ first option; the arrow keys then select as they move, and Space selects the hig
 
 ```html
 <!-- example: default -->
-<div class="gs-cluster gs-align--start gs-gap--6">
-  <gs-listbox id="berths" name="berth" label="Berth">
-    <gs-option value="a7">A7 · 14 m, shore power</gs-option>
-    <gs-option value="b12">B12 · 12 m, shore power</gs-option>
-    <gs-option value="c3">C3 · 10 m</gs-option>
-    <gs-option value="c9">C9 · 10 m, by the slipway</gs-option>
-  </gs-listbox>
+<div class="sta-cluster sta-align--start sta-gap--6">
+  <sta-listbox id="berths" name="berth" label="Berth">
+    <sta-option value="a7">A7 · 14 m, shore power</sta-option>
+    <sta-option value="b12">B12 · 12 m, shore power</sta-option>
+    <sta-option value="c3">C3 · 10 m</sta-option>
+    <sta-option value="c9">C9 · 10 m, by the slipway</sta-option>
+  </sta-listbox>
   <div
-    class="gs-stack gs-gap--1 gs-border gs-rounded--md"
+    class="sta-stack sta-gap--1 sta-border sta-rounded--md"
     style="padding: 1rem 1.25rem; min-inline-size: 14rem"
   >
     <strong id="berth-name">No berth chosen</strong>
-    <span id="berth-detail" class="gs-fg--subtle"
+    <span id="berth-detail" class="sta-fg--subtle"
       >Choose a berth to see its length, pontoon, and price.</span
     >
   </div>
@@ -150,36 +150,36 @@ everything is selected. The form gets one entry for each selected option.
 
 ```html
 <!-- example: multiple -->
-<gs-listbox name="days" label="Delivery days" multiple>
-  <gs-option value="mon" selected>Monday</gs-option>
-  <gs-option value="tue">Tuesday</gs-option>
-  <gs-option value="wed" selected>Wednesday</gs-option>
-  <gs-option value="thu">Thursday</gs-option>
-  <gs-option value="fri">Friday</gs-option>
-</gs-listbox>
+<sta-listbox name="days" label="Delivery days" multiple>
+  <sta-option value="mon" selected>Monday</sta-option>
+  <sta-option value="tue">Tuesday</sta-option>
+  <sta-option value="wed" selected>Wednesday</sta-option>
+  <sta-option value="thu">Thursday</sta-option>
+  <sta-option value="fri">Friday</sta-option>
+</sta-listbox>
 ```
 
 ### Groups
 
-Group related options under a visible heading with `<gs-option-group label>`. The heading
+Group related options under a visible heading with `<sta-option-group label>`. The heading
 names the group for screen readers. A `disabled` group disables every option in it.
 
 ```html
 <!-- example: groups -->
-<gs-listbox name="toppings" label="Toppings" multiple>
-  <gs-option-group label="Vegetables">
-    <gs-option selected>Peppers</gs-option>
-    <gs-option>Onions</gs-option>
-    <gs-option>Olives</gs-option>
-  </gs-option-group>
-  <gs-option-group label="Meat">
-    <gs-option>Ham</gs-option>
-    <gs-option>Chicken</gs-option>
-  </gs-option-group>
-  <gs-option-group label="Sold out" disabled>
-    <gs-option>Anchovies</gs-option>
-  </gs-option-group>
-</gs-listbox>
+<sta-listbox name="toppings" label="Toppings" multiple>
+  <sta-option-group label="Vegetables">
+    <sta-option selected>Peppers</sta-option>
+    <sta-option>Onions</sta-option>
+    <sta-option>Olives</sta-option>
+  </sta-option-group>
+  <sta-option-group label="Meat">
+    <sta-option>Ham</sta-option>
+    <sta-option>Chicken</sta-option>
+  </sta-option-group>
+  <sta-option-group label="Sold out" disabled>
+    <sta-option>Anchovies</sta-option>
+  </sta-option-group>
+</sta-listbox>
 ```
 
 ### Select with Space or Enter (`activation="manual"`)
@@ -193,8 +193,8 @@ move, and Space or Enter selects.
 <style>
   .theme-sample {
     padding: 1rem 1.25rem;
-    border: 1px solid var(--gs-color-border);
-    border-radius: var(--gs-radius-md);
+    border: 1px solid var(--sta-color-border);
+    border-radius: var(--sta-radius-md);
     min-inline-size: 14rem;
   }
   .theme-sample[data-theme='paper'] {
@@ -210,18 +210,18 @@ move, and Space or Enter selects.
     color: #0f3d3a;
   }
 </style>
-<div class="gs-cluster gs-align--start gs-gap--6">
-  <gs-listbox id="lb-manual" label="Preview a theme" activation="manual">
-    <gs-option value="paper" selected>Paper</gs-option>
-    <gs-option value="ink">Ink</gs-option>
-    <gs-option value="sea">Sea</gs-option>
-  </gs-listbox>
-  <div class="gs-stack gs-gap--2">
-    <div id="lb-manual-sample" class="theme-sample gs-stack gs-gap--1" data-theme="paper">
+<div class="sta-cluster sta-align--start sta-gap--6">
+  <sta-listbox id="lb-manual" label="Preview a theme" activation="manual">
+    <sta-option value="paper" selected>Paper</sta-option>
+    <sta-option value="ink">Ink</sta-option>
+    <sta-option value="sea">Sea</sta-option>
+  </sta-listbox>
+  <div class="sta-stack sta-gap--2">
+    <div id="lb-manual-sample" class="theme-sample sta-stack sta-gap--1" data-theme="paper">
       <strong>Arrival notes</strong>
       <span>Check in at the harbour office before 18:00.</span>
     </div>
-    <span id="lb-manual-status" class="gs-fg--subtle gs-text--sm">Previewing: Paper</span>
+    <span id="lb-manual-status" class="sta-fg--subtle sta-text--sm">Previewing: Paper</span>
   </div>
 </div>
 <script>
@@ -243,16 +243,16 @@ selected and is skipped by the arrow keys and type-ahead.
 
 ```html
 <!-- example: disabled -->
-<div class="gs-stack gs-stack--gap-4">
-  <gs-listbox label="Seat" name="seat">
-    <gs-option>Window</gs-option>
-    <gs-option disabled>Middle (taken)</gs-option>
-    <gs-option>Aisle</gs-option>
-  </gs-listbox>
-  <gs-listbox label="Meal" disabled>
-    <gs-option selected>Standard</gs-option>
-    <gs-option>Vegetarian</gs-option>
-  </gs-listbox>
+<div class="sta-stack sta-stack--gap-4">
+  <sta-listbox label="Seat" name="seat">
+    <sta-option>Window</sta-option>
+    <sta-option disabled>Middle (taken)</sta-option>
+    <sta-option>Aisle</sta-option>
+  </sta-listbox>
+  <sta-listbox label="Meal" disabled>
+    <sta-option selected>Standard</sta-option>
+    <sta-option>Vegetarian</sta-option>
+  </sta-listbox>
 </div>
 ```
 
@@ -263,15 +263,15 @@ message next to the listbox. Press Enter in the listbox to submit, as in a nativ
 
 ```html
 <!-- example: form -->
-<form id="lb-form" class="gs-stack gs-stack--gap-4">
-  <gs-listbox name="topics" label="Topics to follow" multiple required>
-    <gs-option value="design">Design</gs-option>
-    <gs-option value="code">Code</gs-option>
-    <gs-option value="research">Research</gs-option>
-  </gs-listbox>
+<form id="lb-form" class="sta-stack sta-stack--gap-4">
+  <sta-listbox name="topics" label="Topics to follow" multiple required>
+    <sta-option value="design">Design</sta-option>
+    <sta-option value="code">Code</sta-option>
+    <sta-option value="research">Research</sta-option>
+  </sta-listbox>
   <div>
-    <gs-button type="submit">Save</gs-button>
-    <gs-button type="reset">Reset</gs-button>
+    <sta-button type="submit">Save</sta-button>
+    <sta-button type="reset">Reset</sta-button>
   </div>
   <output id="lb-form-out"></output>
 </form>
@@ -296,11 +296,11 @@ the accessible name.
 <!-- example: hidden-label -->
 <section>
   <h3>Sort by</h3>
-  <gs-listbox label="Sort by" hide-label name="sort">
-    <gs-option selected>Newest</gs-option>
-    <gs-option>Oldest</gs-option>
-    <gs-option>Most popular</gs-option>
-  </gs-listbox>
+  <sta-listbox label="Sort by" hide-label name="sort">
+    <sta-option selected>Newest</sta-option>
+    <sta-option>Oldest</sta-option>
+    <sta-option>Most popular</sta-option>
+  </sta-listbox>
 </section>
 ```
 
@@ -312,15 +312,15 @@ Listen for `change` to react to the user; changes made in code fire no events. `
 
 ```html
 <!-- example: controlled -->
-<gs-listbox id="lb-ctl" label="Columns" multiple>
-  <gs-option value="name" selected>Name</gs-option>
-  <gs-option value="email">Email</gs-option>
-  <gs-option value="phone">Phone</gs-option>
-  <gs-option value="city">City</gs-option>
-</gs-listbox>
+<sta-listbox id="lb-ctl" label="Columns" multiple>
+  <sta-option value="name" selected>Name</sta-option>
+  <sta-option value="email">Email</sta-option>
+  <sta-option value="phone">Phone</sta-option>
+  <sta-option value="city">City</sta-option>
+</sta-listbox>
 <p>
-  <gs-button id="lb-ctl-all">Show all</gs-button>
-  <gs-button id="lb-ctl-none">Show none</gs-button>
+  <sta-button id="lb-ctl-all">Show all</sta-button>
+  <sta-button id="lb-ctl-none">Show none</sta-button>
   <span id="lb-ctl-status">Showing: name</span>
 </p>
 <script>
@@ -346,30 +346,30 @@ Listen for `change` to react to the user; changes made in code fire no events. `
 
 ### Long lists
 
-The listbox scrolls once it is taller than `--gs-listbox-max-block-size` (16rem by default).
+The listbox scrolls once it is taller than `--sta-listbox-max-block-size` (16rem by default).
 The highlighted option is always scrolled into view, and typing the first letters of an option
 jumps to it.
 
 ```html
 <!-- example: long -->
-<gs-listbox name="country" label="Country">
-  <gs-option>Argentina</gs-option>
-  <gs-option>Australia</gs-option>
-  <gs-option>Brazil</gs-option>
-  <gs-option>Canada</gs-option>
-  <gs-option>Denmark</gs-option>
-  <gs-option>Egypt</gs-option>
-  <gs-option>France</gs-option>
-  <gs-option>Germany</gs-option>
-  <gs-option>India</gs-option>
-  <gs-option>Japan</gs-option>
-  <gs-option>Kenya</gs-option>
-  <gs-option>Mexico</gs-option>
-  <gs-option>New Zealand</gs-option>
-  <gs-option>Norway</gs-option>
-  <gs-option>Portugal</gs-option>
-  <gs-option>Spain</gs-option>
-</gs-listbox>
+<sta-listbox name="country" label="Country">
+  <sta-option>Argentina</sta-option>
+  <sta-option>Australia</sta-option>
+  <sta-option>Brazil</sta-option>
+  <sta-option>Canada</sta-option>
+  <sta-option>Denmark</sta-option>
+  <sta-option>Egypt</sta-option>
+  <sta-option>France</sta-option>
+  <sta-option>Germany</sta-option>
+  <sta-option>India</sta-option>
+  <sta-option>Japan</sta-option>
+  <sta-option>Kenya</sta-option>
+  <sta-option>Mexico</sta-option>
+  <sta-option>New Zealand</sta-option>
+  <sta-option>Norway</sta-option>
+  <sta-option>Portugal</sta-option>
+  <sta-option>Spain</sta-option>
+</sta-listbox>
 ```
 
 ### A hint
@@ -379,12 +379,12 @@ readers read it after the name. Use the `hint` slot for markup.
 
 ```html
 <!-- example: hint -->
-<gs-listbox name="toppings" label="Toppings" multiple hint="Pick up to three.">
-  <gs-option value="basil">Basil</gs-option>
-  <gs-option value="mushroom">Mushroom</gs-option>
-  <gs-option value="olive">Olive</gs-option>
-  <gs-option value="pepper">Pepper</gs-option>
-</gs-listbox>
+<sta-listbox name="toppings" label="Toppings" multiple hint="Pick up to three.">
+  <sta-option value="basil">Basil</sta-option>
+  <sta-option value="mushroom">Mushroom</sta-option>
+  <sta-option value="olive">Olive</sta-option>
+  <sta-option value="pepper">Pepper</sta-option>
+</sta-listbox>
 ```
 
 ### Errors
@@ -395,12 +395,12 @@ and keeps the form from submitting until you clear it.
 
 ```html
 <!-- example: error -->
-<gs-listbox name="toppings" label="Toppings" multiple error="Pick three or fewer.">
-  <gs-option value="basil" selected>Basil</gs-option>
-  <gs-option value="mushroom" selected>Mushroom</gs-option>
-  <gs-option value="olive" selected>Olive</gs-option>
-  <gs-option value="pepper" selected>Pepper</gs-option>
-</gs-listbox>
+<sta-listbox name="toppings" label="Toppings" multiple error="Pick three or fewer.">
+  <sta-option value="basil" selected>Basil</sta-option>
+  <sta-option value="mushroom" selected>Mushroom</sta-option>
+  <sta-option value="olive" selected>Olive</sta-option>
+  <sta-option value="pepper" selected>Pepper</sta-option>
+</sta-listbox>
 ```
 
 ### Read-only
@@ -411,11 +411,11 @@ people can read them, but nothing is selected. It isn't validated.
 
 ```html
 <!-- example: readonly -->
-<gs-listbox name="days" label="Delivery days" multiple readonly hint="Set by your route.">
-  <gs-option value="mon" selected>Monday</gs-option>
-  <gs-option value="wed" selected>Wednesday</gs-option>
-  <gs-option value="fri">Friday</gs-option>
-</gs-listbox>
+<sta-listbox name="days" label="Delivery days" multiple readonly hint="Set by your route.">
+  <sta-option value="mon" selected>Monday</sta-option>
+  <sta-option value="wed" selected>Wednesday</sta-option>
+  <sta-option value="fri">Friday</sta-option>
+</sta-listbox>
 ```
 
 ### Themed
@@ -427,29 +427,29 @@ covers. See `docs/guides/theming.md`.
 <!-- example: themed -->
 <style>
   .lb-themed {
-    --gs-listbox-radius: 0.75rem;
-    --gs-listbox-border-color: #1c43b3;
-    --gs-listbox-option-bg-selected: #dce6fd;
-    --gs-listbox-option-fg-selected: #111d45;
-    --gs-listbox-max-block-size: 10rem;
+    --sta-listbox-radius: 0.75rem;
+    --sta-listbox-border-color: #1c43b3;
+    --sta-listbox-option-bg-selected: #dce6fd;
+    --sta-listbox-option-fg-selected: #111d45;
+    --sta-listbox-max-block-size: 10rem;
   }
-  .lb-themed gs-listbox::part(group-label) {
+  .lb-themed sta-listbox::part(group-label) {
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
 </style>
 <div class="lb-themed">
-  <gs-listbox name="flavour" label="Flavours" multiple>
-    <gs-option-group label="Classic">
-      <gs-option selected>Vanilla</gs-option>
-      <gs-option>Chocolate</gs-option>
-      <gs-option>Strawberry</gs-option>
-    </gs-option-group>
-    <gs-option-group label="Seasonal">
-      <gs-option>Pistachio</gs-option>
-      <gs-option>Mango</gs-option>
-    </gs-option-group>
-  </gs-listbox>
+  <sta-listbox name="flavour" label="Flavours" multiple>
+    <sta-option-group label="Classic">
+      <sta-option selected>Vanilla</sta-option>
+      <sta-option>Chocolate</sta-option>
+      <sta-option>Strawberry</sta-option>
+    </sta-option-group>
+    <sta-option-group label="Seasonal">
+      <sta-option>Pistachio</sta-option>
+      <sta-option>Mango</sta-option>
+    </sta-option-group>
+  </sta-listbox>
 </div>
 ```
 
@@ -486,7 +486,7 @@ complete reference. Summary:
 | `multiple`                                                        | `multiple`   | `boolean`                 | `false`       | Several options can be selected.                                                                                      |
 | `activation`                                                      | `activation` | `'automatic' \| 'manual'` | `'automatic'` | One selection: whether the arrow keys select as they move (`manual`: only Space or Enter selects).                    |
 | `value`                                                           | none         | `string`                  | `''`          | The first selected option's value, or `''`. Setting it selects the first option with that value, and only it.         |
-| `options`, `selectedOptions`                                      | none         | `GsOption[]`              | n/a           | Read-only: every option, and the selected ones, in order (grouped ones included).                                     |
+| `options`, `selectedOptions`                                      | none         | `StaOption[]`             | n/a           | Read-only: every option, and the selected ones, in order (grouped ones included).                                     |
 | `disabled`                                                        | `disabled`   | `boolean`                 | `false`       | Removes it from the Tab order and leaves it out of form data and validation.                                          |
 | `required`                                                        | `required`   | `boolean`                 | `false`       | At least one option must be selected.                                                                                 |
 | `name`                                                            | `name`       | `string`                  | `''`          | Form field name. Nothing is submitted while it is empty; with `multiple`, each selected option is submitted under it. |
@@ -520,11 +520,11 @@ No event fires for changes made in code (`value`, an option's `selected`, `selec
 
 ### Slots
 
-| Slot      | Purpose                                                               |
-| --------- | --------------------------------------------------------------------- |
-| (default) | `gs-option` and `gs-option-group` elements. Other content is ignored. |
-| `label`   | Visible label, for markup; wins over the `label` attribute.           |
-| `hint`    | Hint, for markup; wins over the `hint` attribute.                     |
+| Slot      | Purpose                                                                 |
+| --------- | ----------------------------------------------------------------------- |
+| (default) | `sta-option` and `sta-option-group` elements. Other content is ignored. |
+| `label`   | Visible label, for markup; wins over the `label` attribute.             |
+| `hint`    | Hint, for markup; wins over the `hint` attribute.                       |
 
 ### Parts
 
@@ -543,41 +543,41 @@ No event fires for changes made in code (`value`, an option's `selected`, `selec
 
 ### CSS custom properties
 
-| Token                                | Falls back to               |
-| ------------------------------------ | --------------------------- |
-| `--gs-listbox-bg`                    | `--gs-color-surface`        |
-| `--gs-listbox-fg`                    | `--gs-color-text`           |
-| `--gs-listbox-border-color`          | `--gs-color-border`         |
-| `--gs-listbox-border-color-hover`    | `--gs-color-action-bg`      |
-| `--gs-listbox-border-width`          | `--gs-border-width`         |
-| `--gs-listbox-radius`                | `--gs-radius-control`       |
-| `--gs-listbox-padding`               | `--gs-space-1`              |
-| `--gs-listbox-gap`                   | `--gs-space-2`              |
-| `--gs-listbox-max-block-size`        | `--gs-size-listbox`         |
-| `--gs-listbox-option-padding-inline` | `--gs-space-3`              |
-| `--gs-listbox-option-padding-block`  | `--gs-space-2`              |
-| `--gs-listbox-option-min-size`       | `--gs-target-size-min`      |
-| `--gs-listbox-option-bg-selected`    | `--gs-color-selected-bg`    |
-| `--gs-listbox-option-fg-selected`    | `--gs-color-selected-fg`    |
-| `--gs-listbox-group-label-fg`        | `--gs-color-text-subtle`    |
-| `--gs-listbox-fg-disabled`           | `--gs-color-disabled-fg`    |
-| `--gs-listbox-bg-disabled`           | `--gs-color-disabled-bg`    |
-| `--gs-listbox-focus-ring-color`      | `--gs-focus-ring-color`     |
-| `--gs-listbox-focus-ring-width`      | `--gs-focus-ring-width`     |
-| `--gs-listbox-focus-ring-offset`     | `--gs-focus-ring-offset`    |
-| `--gs-listbox-hint-fg`               | `--gs-color-text-subtle`    |
-| `--gs-listbox-error-fg`              | `--gs-color-danger-icon`    |
-| `--gs-listbox-border-color-invalid`  | `--gs-color-danger-border`  |
-| `--gs-listbox-bg-readonly`           | `--gs-color-surface-raised` |
+| Token                                 | Falls back to                |
+| ------------------------------------- | ---------------------------- |
+| `--sta-listbox-bg`                    | `--sta-color-surface`        |
+| `--sta-listbox-fg`                    | `--sta-color-text`           |
+| `--sta-listbox-border-color`          | `--sta-color-border`         |
+| `--sta-listbox-border-color-hover`    | `--sta-color-action-bg`      |
+| `--sta-listbox-border-width`          | `--sta-border-width`         |
+| `--sta-listbox-radius`                | `--sta-radius-control`       |
+| `--sta-listbox-padding`               | `--sta-space-1`              |
+| `--sta-listbox-gap`                   | `--sta-space-2`              |
+| `--sta-listbox-max-block-size`        | `--sta-size-listbox`         |
+| `--sta-listbox-option-padding-inline` | `--sta-space-3`              |
+| `--sta-listbox-option-padding-block`  | `--sta-space-2`              |
+| `--sta-listbox-option-min-size`       | `--sta-target-size-min`      |
+| `--sta-listbox-option-bg-selected`    | `--sta-color-selected-bg`    |
+| `--sta-listbox-option-fg-selected`    | `--sta-color-selected-fg`    |
+| `--sta-listbox-group-label-fg`        | `--sta-color-text-subtle`    |
+| `--sta-listbox-fg-disabled`           | `--sta-color-disabled-fg`    |
+| `--sta-listbox-bg-disabled`           | `--sta-color-disabled-bg`    |
+| `--sta-listbox-focus-ring-color`      | `--sta-focus-ring-color`     |
+| `--sta-listbox-focus-ring-width`      | `--sta-focus-ring-width`     |
+| `--sta-listbox-focus-ring-offset`     | `--sta-focus-ring-offset`    |
+| `--sta-listbox-hint-fg`               | `--sta-color-text-subtle`    |
+| `--sta-listbox-error-fg`              | `--sta-color-danger-icon`    |
+| `--sta-listbox-border-color-invalid`  | `--sta-color-danger-border`  |
+| `--sta-listbox-bg-readonly`           | `--sta-color-surface-raised` |
 
-### `gs-option-group`
+### `sta-option-group`
 
 | Property   | Attribute  | Type      | Default | Description                                      |
 | ---------- | ---------- | --------- | ------- | ------------------------------------------------ |
 | `label`    | `label`    | `string`  | `''`    | The group's visible heading and accessible name. |
 | `disabled` | `disabled` | `boolean` | `false` | Every option in the group is disabled.           |
 
-### `gs-option`
+### `sta-option`
 
 The same element as in Select: `value`, `selected` (the default selection; the live state is the
 `selected` property), and `disabled`. In a listbox with `multiple`, setting an option's
@@ -587,7 +587,7 @@ The same element as in Select: `value`, `selected` (the default selection; the l
 
 - **Hint and error:** the hint and the error describe the listbox, so screen readers read them
   after its name, hint first. The error has an icon as well as color, and the listbox's edge
-  turns to the error color. A `<gs-tooltip>` on the listbox is read after both.
+  turns to the error color. A `<sta-tooltip>` on the listbox is read after both.
 - **When the error shows:** your `error` shows at once. The browser's own message (a required
   listbox left empty) waits until the user has changed the listbox or tried to submit, so nobody
   sees an error before they've done anything. Until then the listbox isn't exposed as invalid.
@@ -605,9 +605,9 @@ The same element as in Select: `value`, `selected` (the default selection; the l
 - **Selection isn't color alone:** selected options have a check mark and a tinted background;
   the highlighted option has an outline while the listbox has focus.
 - **Name:** the visible label, from `label` or the `label` slot (the slot wins); `hide-label`
-  hides it and keeps it as the name. An `aria-label` or `aria-labelledby` on `<gs-listbox>`
+  hides it and keeps it as the name. An `aria-label` or `aria-labelledby` on `<sta-listbox>`
   itself is not used, and an external `<label for>` focuses the listbox but does not name it.
-- **Descriptions:** a `<gs-tooltip for>` describes the listbox. An `aria-describedby` on the
+- **Descriptions:** a `<sta-tooltip for>` describes the listbox. An `aria-describedby` on the
   element itself is not used.
 - **Invalid:** the listbox is announced as invalid only after the user has tried to submit or
   changed the selection, as for native controls.
@@ -626,7 +626,7 @@ The same element as in Select: `value`, `selected` (the default selection; the l
 
 - **Control + click on a Mac** is a right-click (it opens the context menu), so use Command +
   click there; a plain click already adds or removes an option.
-- **Enter in Firefox:** a native list in Firefox doesn't submit on Enter; `<gs-listbox>` does,
+- **Enter in Firefox:** a native list in Firefox doesn't submit on Enter; `<sta-listbox>` does,
   as in Chrome and Safari.
 - **Not supported:** a horizontal listbox, rich content in options (only the text is shown),
   dragging to select a range, and searching (use [Combobox](/components/combobox/)).
@@ -639,6 +639,6 @@ The same element as in Select: `value`, `selected` (the default selection; the l
 | Use `multiple` when people pick several things from a list too long for checkboxes.       | Use a listbox for two or three choices; radio buttons or checkboxes show them all. |
 | Use `activation="manual"` when selecting an option does work (loads, filters, navigates). | Let each arrow key press trigger something slow or disruptive.                     |
 | Keep option text short and distinct at the start, so typing a letter finds it.            | Start many options with the same words ("Option A", "Option B").                   |
-| Group long lists with `<gs-option-group>` and short headings.                             | Put links, buttons, or other controls in options; only the text is shown.          |
+| Group long lists with `<sta-option-group>` and short headings.                            | Put links, buttons, or other controls in options; only the text is shown.          |
 | Listen for `change` for user choices, and update your own state when you set `value`.     | Expect `change` when your code sets `value` or calls `selectAll()`.                |
 | Theme with tokens, then `::part()`, and check contrast afterwards.                        | Style internals with selectors that pierce the shadow root.                        |

@@ -1,6 +1,6 @@
 # Carousel
 
-`<gs-carousel>` shows a set of slides one at a time, with previous and next buttons, an
+`<sta-carousel>` shows a set of slides one at a time, with previous and next buttons, an
 optional row of dots to pick a slide, and optional automatic rotation with a button to stop and
 start it. It implements the
 [WAI-ARIA APG Carousel pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/): a landmark
@@ -11,71 +11,71 @@ Specification and design decisions: [`carousel.spec.md`](./carousel.spec.md).
 
 ```html
 <!-- example: hero -->
-<gs-carousel label="Featured" picker="tabs" class="gs-width--full">
-  <gs-carousel-slide label="Winter offer">
+<sta-carousel label="Featured" picker="tabs" class="sta-width--full">
+  <sta-carousel-slide label="Winter offer">
     <div
-      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
+      class="sta-grid sta-grid--cols-2 sta-gap--4 sta-align--center sta-border sta-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="gs-stack gs-gap--2">
-        <span class="gs-fg--subtle gs-text--sm">Winter offer</span>
-        <strong class="gs-text--lg">20% off winter berths</strong>
+      <div class="sta-stack sta-gap--2">
+        <span class="sta-fg--subtle sta-text--sm">Winter offer</span>
+        <strong class="sta-text--lg">20% off winter berths</strong>
         <p>Book by 31 December for stays until March.</p>
-        <div><gs-button variant="primary">See winter rates</gs-button></div>
+        <div><sta-button variant="primary">See winter rates</sta-button></div>
       </div>
       <img
         alt=""
         width="400"
         height="200"
-        class="gs-rounded--md"
+        class="sta-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23cfe0f0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%235f8f6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
     </div>
-  </gs-carousel-slide>
-  <gs-carousel-slide label="New pontoon">
+  </sta-carousel-slide>
+  <sta-carousel-slide label="New pontoon">
     <div
-      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
+      class="sta-grid sta-grid--cols-2 sta-gap--4 sta-align--center sta-border sta-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="gs-stack gs-gap--2">
-        <span class="gs-fg--subtle gs-text--sm">New pontoon</span>
-        <strong class="gs-text--lg">Pontoon C is open</strong>
+      <div class="sta-stack sta-gap--2">
+        <span class="sta-fg--subtle sta-text--sm">New pontoon</span>
+        <strong class="sta-text--lg">Pontoon C is open</strong>
         <p>Twenty new berths with shore power and water.</p>
-        <div><gs-button variant="primary">Book a berth</gs-button></div>
+        <div><sta-button variant="primary">Book a berth</sta-button></div>
       </div>
       <img
         alt=""
         width="400"
         height="200"
-        class="gs-rounded--md"
+        class="sta-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23d9e6ee'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%236d8c5a'/%3E%3Crect y='136' width='400' height='64' fill='%233d6b8f'/%3E%3C/svg%3E"
       />
     </div>
-  </gs-carousel-slide>
-  <gs-carousel-slide label="Free Wi-Fi">
+  </sta-carousel-slide>
+  <sta-carousel-slide label="Free Wi-Fi">
     <div
-      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
+      class="sta-grid sta-grid--cols-2 sta-gap--4 sta-align--center sta-border sta-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="gs-stack gs-gap--2">
-        <span class="gs-fg--subtle gs-text--sm">Free Wi-Fi</span>
-        <strong class="gs-text--lg">Free Wi-Fi on every pontoon</strong>
+      <div class="sta-stack sta-gap--2">
+        <span class="sta-fg--subtle sta-text--sm">Free Wi-Fi</span>
+        <strong class="sta-text--lg">Free Wi-Fi on every pontoon</strong>
         <p>Join Harbourline-Guest; no password needed.</p>
-        <div><gs-button variant="primary">How to connect</gs-button></div>
+        <div><sta-button variant="primary">How to connect</sta-button></div>
       </div>
       <img
         alt=""
         width="400"
         height="200"
-        class="gs-rounded--md"
+        class="sta-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23f6d7b0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f29a5b'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%237a9a6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
     </div>
-  </gs-carousel-slide>
-</gs-carousel>
+  </sta-carousel-slide>
+</sta-carousel>
 ```
 
 ## Usage
@@ -83,15 +83,15 @@ Specification and design decisions: [`carousel.spec.md`](./carousel.spec.md).
 With a bundler:
 
 ```js
-import 'gesso-ui/carousel'; // registers <gs-carousel> and <gs-carousel-slide>
+import 'staple-ui/carousel'; // registers <sta-carousel> and <sta-carousel-slide>
 ```
 
 ```html
-<gs-carousel label="Featured stories">
-  <gs-carousel-slide label="Spring sale">…</gs-carousel-slide>
-  <gs-carousel-slide label="New in store">…</gs-carousel-slide>
-  <gs-carousel-slide label="Free returns">…</gs-carousel-slide>
-</gs-carousel>
+<sta-carousel label="Featured stories">
+  <sta-carousel-slide label="Spring sale">…</sta-carousel-slide>
+  <sta-carousel-slide label="New in store">…</sta-carousel-slide>
+  <sta-carousel-slide label="Free returns">…</sta-carousel-slide>
+</sta-carousel>
 ```
 
 Name the carousel with `label` (or point `labelledby` at a visible heading) and each slide with
@@ -121,14 +121,14 @@ Previous and next buttons; the carousel wraps from the last slide to the first.
 
 ```html
 <!-- example: default -->
-<gs-carousel label="Getting started" class="gs-width--full">
-  <gs-carousel-slide labelledby="step-1">
+<sta-carousel label="Getting started" class="sta-width--full">
+  <sta-carousel-slide labelledby="step-1">
     <div
-      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
+      class="sta-grid sta-grid--cols-2 sta-gap--4 sta-align--center sta-border sta-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="gs-stack gs-gap--2">
-        <span class="gs-fg--subtle gs-text--sm">Step 1 of 3</span>
+      <div class="sta-stack sta-gap--2">
+        <span class="sta-fg--subtle sta-text--sm">Step 1 of 3</span>
         <h3 id="step-1">Create an account</h3>
         <p>It takes a minute, and you only need an email address.</p>
       </div>
@@ -136,19 +136,19 @@ Previous and next buttons; the carousel wraps from the last slide to the first.
         alt=""
         width="400"
         height="200"
-        class="gs-rounded--md"
+        class="sta-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23cfe0f0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%235f8f6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
     </div>
-  </gs-carousel-slide>
-  <gs-carousel-slide labelledby="step-2">
+  </sta-carousel-slide>
+  <sta-carousel-slide labelledby="step-2">
     <div
-      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
+      class="sta-grid sta-grid--cols-2 sta-gap--4 sta-align--center sta-border sta-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="gs-stack gs-gap--2">
-        <span class="gs-fg--subtle gs-text--sm">Step 2 of 3</span>
+      <div class="sta-stack sta-gap--2">
+        <span class="sta-fg--subtle sta-text--sm">Step 2 of 3</span>
         <h3 id="step-2">Add your boat</h3>
         <p>Its name and length, so we can offer the right berths.</p>
       </div>
@@ -156,19 +156,19 @@ Previous and next buttons; the carousel wraps from the last slide to the first.
         alt=""
         width="400"
         height="200"
-        class="gs-rounded--md"
+        class="sta-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23d9e6ee'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%236d8c5a'/%3E%3Crect y='136' width='400' height='64' fill='%233d6b8f'/%3E%3C/svg%3E"
       />
     </div>
-  </gs-carousel-slide>
-  <gs-carousel-slide labelledby="step-3">
+  </sta-carousel-slide>
+  <sta-carousel-slide labelledby="step-3">
     <div
-      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
+      class="sta-grid sta-grid--cols-2 sta-gap--4 sta-align--center sta-border sta-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="gs-stack gs-gap--2">
-        <span class="gs-fg--subtle gs-text--sm">Step 3 of 3</span>
+      <div class="sta-stack sta-gap--2">
+        <span class="sta-fg--subtle sta-text--sm">Step 3 of 3</span>
         <h3 id="step-3">Book your first berth</h3>
         <p>Choose dates and a pontoon, and pay at the office or online.</p>
       </div>
@@ -176,13 +176,13 @@ Previous and next buttons; the carousel wraps from the last slide to the first.
         alt=""
         width="400"
         height="200"
-        class="gs-rounded--md"
+        class="sta-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23f6d7b0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f29a5b'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%237a9a6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
     </div>
-  </gs-carousel-slide>
-</gs-carousel>
+  </sta-carousel-slide>
+</sta-carousel>
 ```
 
 ### Dots to pick a slide
@@ -192,47 +192,47 @@ between them and show each slide.
 
 ```html
 <!-- example: tabs -->
-<gs-carousel label="Gallery" picker="tabs" class="gs-width--full">
-  <gs-carousel-slide label="Harbour at dawn">
-    <figure class="gs-stack gs-gap--2" style="margin: 0">
+<sta-carousel label="Gallery" picker="tabs" class="sta-width--full">
+  <sta-carousel-slide label="Harbour at dawn">
+    <figure class="sta-stack sta-gap--2" style="margin: 0">
       <img
         alt="Harbour at dawn"
         width="400"
         height="200"
-        class="gs-rounded--md"
+        class="sta-rounded--md"
         style="inline-size: 100%; block-size: 14rem; object-fit: cover"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23f6d7b0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f29a5b'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%237a9a6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
-      <figcaption class="gs-fg--subtle gs-text--sm">Harbour at dawn</figcaption>
+      <figcaption class="sta-fg--subtle sta-text--sm">Harbour at dawn</figcaption>
     </figure>
-  </gs-carousel-slide>
-  <gs-carousel-slide label="Pontoon C">
-    <figure class="gs-stack gs-gap--2" style="margin: 0">
+  </sta-carousel-slide>
+  <sta-carousel-slide label="Pontoon C">
+    <figure class="sta-stack sta-gap--2" style="margin: 0">
       <img
         alt="Pontoon C"
         width="400"
         height="200"
-        class="gs-rounded--md"
+        class="sta-rounded--md"
         style="inline-size: 100%; block-size: 14rem; object-fit: cover"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23d9e6ee'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%236d8c5a'/%3E%3Crect y='136' width='400' height='64' fill='%233d6b8f'/%3E%3C/svg%3E"
       />
-      <figcaption class="gs-fg--subtle gs-text--sm">Pontoon C</figcaption>
+      <figcaption class="sta-fg--subtle sta-text--sm">Pontoon C</figcaption>
     </figure>
-  </gs-carousel-slide>
-  <gs-carousel-slide label="The lighthouse">
-    <figure class="gs-stack gs-gap--2" style="margin: 0">
+  </sta-carousel-slide>
+  <sta-carousel-slide label="The lighthouse">
+    <figure class="sta-stack sta-gap--2" style="margin: 0">
       <img
         alt="The lighthouse"
         width="400"
         height="200"
-        class="gs-rounded--md"
+        class="sta-rounded--md"
         style="inline-size: 100%; block-size: 14rem; object-fit: cover"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%231e2a44'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23e8e8f0'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%232c4a33'/%3E%3Crect y='136' width='400' height='64' fill='%23233a5a'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
-      <figcaption class="gs-fg--subtle gs-text--sm">The lighthouse</figcaption>
+      <figcaption class="sta-fg--subtle sta-text--sm">The lighthouse</figcaption>
     </figure>
-  </gs-carousel-slide>
-</gs-carousel>
+  </sta-carousel-slide>
+</sta-carousel>
 ```
 
 ### Automatic rotation
@@ -244,145 +244,145 @@ carousel and while the page is hidden. It starts stopped for people who prefer r
 
 ```html
 <!-- example: autoplay -->
-<gs-carousel label="This week" autoplay picker="tabs" class="gs-width--full">
-  <gs-carousel-slide label="Fireworks">
+<sta-carousel label="This week" autoplay picker="tabs" class="sta-width--full">
+  <sta-carousel-slide label="Fireworks">
     <div
-      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
+      class="sta-grid sta-grid--cols-2 sta-gap--4 sta-align--center sta-border sta-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="gs-stack gs-gap--2">
-        <span class="gs-fg--subtle gs-text--sm">This week</span>
-        <strong class="gs-text--lg">Fireworks over the harbour</strong>
+      <div class="sta-stack sta-gap--2">
+        <span class="sta-fg--subtle sta-text--sm">This week</span>
+        <strong class="sta-text--lg">Fireworks over the harbour</strong>
         <p>31 December, 23:30, from the outer wall.</p>
       </div>
       <img
         alt=""
         width="400"
         height="200"
-        class="gs-rounded--md"
+        class="sta-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%231e2a44'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23e8e8f0'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%232c4a33'/%3E%3Crect y='136' width='400' height='64' fill='%23233a5a'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
     </div>
-  </gs-carousel-slide>
-  <gs-carousel-slide label="Winter offer">
+  </sta-carousel-slide>
+  <sta-carousel-slide label="Winter offer">
     <div
-      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
+      class="sta-grid sta-grid--cols-2 sta-gap--4 sta-align--center sta-border sta-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="gs-stack gs-gap--2">
-        <span class="gs-fg--subtle gs-text--sm">This week</span>
-        <strong class="gs-text--lg">20% off winter berths</strong>
+      <div class="sta-stack sta-gap--2">
+        <span class="sta-fg--subtle sta-text--sm">This week</span>
+        <strong class="sta-text--lg">20% off winter berths</strong>
         <p>Book by 31 December for stays until March.</p>
       </div>
       <img
         alt=""
         width="400"
         height="200"
-        class="gs-rounded--md"
+        class="sta-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23cfe0f0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%235f8f6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
     </div>
-  </gs-carousel-slide>
-  <gs-carousel-slide label="Free Wi-Fi">
+  </sta-carousel-slide>
+  <sta-carousel-slide label="Free Wi-Fi">
     <div
-      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
+      class="sta-grid sta-grid--cols-2 sta-gap--4 sta-align--center sta-border sta-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="gs-stack gs-gap--2">
-        <span class="gs-fg--subtle gs-text--sm">This week</span>
-        <strong class="gs-text--lg">Free Wi-Fi on every pontoon</strong>
+      <div class="sta-stack sta-gap--2">
+        <span class="sta-fg--subtle sta-text--sm">This week</span>
+        <strong class="sta-text--lg">Free Wi-Fi on every pontoon</strong>
         <p>Join Harbourline-Guest; no password needed.</p>
       </div>
       <img
         alt=""
         width="400"
         height="200"
-        class="gs-rounded--md"
+        class="sta-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23f6d7b0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f29a5b'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%237a9a6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
     </div>
-  </gs-carousel-slide>
-</gs-carousel>
+  </sta-carousel-slide>
+</sta-carousel>
 ```
 
 ### Reacting to changes
 
-`gs-select` fires when a different slide shows, with the slide, its index, and its `cause`:
-`'user'` for the buttons and dots, `'rotation'` for automatic rotation. `gs-toggle` fires when
+`sta-select` fires when a different slide shows, with the slide, its index, and its `cause`:
+`'user'` for the buttons and dots, `'rotation'` for automatic rotation. `sta-toggle` fires when
 someone presses the rotation button.
 
 ```html
 <!-- example: events -->
-<gs-carousel id="tour" label="Tour" class="gs-width--full">
-  <gs-carousel-slide label="Welcome">
+<sta-carousel id="tour" label="Tour" class="sta-width--full">
+  <sta-carousel-slide label="Welcome">
     <div
-      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
+      class="sta-grid sta-grid--cols-2 sta-gap--4 sta-align--center sta-border sta-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="gs-stack gs-gap--2">
-        <span class="gs-fg--subtle gs-text--sm">Tour · 1 of 3</span>
-        <strong class="gs-text--lg">Welcome to Harbourline</strong>
+      <div class="sta-stack sta-gap--2">
+        <span class="sta-fg--subtle sta-text--sm">Tour · 1 of 3</span>
+        <strong class="sta-text--lg">Welcome to Harbourline</strong>
         <p>Book berths, pay fees, and get harbour news in one place.</p>
       </div>
       <img
         alt=""
         width="400"
         height="200"
-        class="gs-rounded--md"
+        class="sta-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23cfe0f0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%235f8f6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
     </div>
-  </gs-carousel-slide>
-  <gs-carousel-slide label="Your bookings">
+  </sta-carousel-slide>
+  <sta-carousel-slide label="Your bookings">
     <div
-      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
+      class="sta-grid sta-grid--cols-2 sta-gap--4 sta-align--center sta-border sta-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="gs-stack gs-gap--2">
-        <span class="gs-fg--subtle gs-text--sm">Tour · 2 of 3</span>
-        <strong class="gs-text--lg">Your bookings</strong>
+      <div class="sta-stack sta-gap--2">
+        <span class="sta-fg--subtle sta-text--sm">Tour · 2 of 3</span>
+        <strong class="sta-text--lg">Your bookings</strong>
         <p>Every berth you have booked, with its dates and receipt.</p>
       </div>
       <img
         alt=""
         width="400"
         height="200"
-        class="gs-rounded--md"
+        class="sta-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23d9e6ee'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%236d8c5a'/%3E%3Crect y='136' width='400' height='64' fill='%233d6b8f'/%3E%3C/svg%3E"
       />
     </div>
-  </gs-carousel-slide>
-  <gs-carousel-slide label="Harbour news">
+  </sta-carousel-slide>
+  <sta-carousel-slide label="Harbour news">
     <div
-      class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--center gs-border gs-rounded--md"
+      class="sta-grid sta-grid--cols-2 sta-gap--4 sta-align--center sta-border sta-rounded--md"
       style="padding: 1.25rem"
     >
-      <div class="gs-stack gs-gap--2">
-        <span class="gs-fg--subtle gs-text--sm">Tour · 3 of 3</span>
-        <strong class="gs-text--lg">Harbour news</strong>
+      <div class="sta-stack sta-gap--2">
+        <span class="sta-fg--subtle sta-text--sm">Tour · 3 of 3</span>
+        <strong class="sta-text--lg">Harbour news</strong>
         <p>Works, events, and weather warnings, as they happen.</p>
       </div>
       <img
         alt=""
         width="400"
         height="200"
-        class="gs-rounded--md"
+        class="sta-rounded--md"
         style="inline-size: 100%; block-size: auto"
         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23f6d7b0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f29a5b'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%237a9a6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
       />
     </div>
-  </gs-carousel-slide>
-</gs-carousel>
+  </sta-carousel-slide>
+</sta-carousel>
 <p id="tour-status">Showing “Welcome”.</p>
 <script>
   {
     const tour = document.querySelector('#tour');
-    tour.addEventListener('gs-select', (event) => {
+    tour.addEventListener('sta-select', (event) => {
       const by = event.detail.cause === 'user' ? 'chosen by you' : event.detail.cause;
       document.querySelector('#tour-status').textContent =
         `Showing “${event.detail.slide.label}” (${by}).`;
@@ -399,90 +399,90 @@ landmark list.
 
 ```html
 <!-- example: group -->
-<section class="gs-stack gs-gap--3 gs-width--full">
+<section class="sta-stack sta-gap--3 sta-width--full">
   <h3>You might also need</h3>
-  <gs-carousel label="Related products" group>
-    <gs-carousel-slide label="Lines and fenders">
-      <div class="gs-grid gs-grid--cols-3 gs-gap--3">
-        <div class="gs-stack gs-gap--1">
+  <sta-carousel label="Related products" group>
+    <sta-carousel-slide label="Lines and fenders">
+      <div class="sta-grid sta-grid--cols-3 sta-gap--3">
+        <div class="sta-stack sta-gap--1">
           <img
             alt=""
             width="400"
             height="200"
-            class="gs-rounded--md"
+            class="sta-rounded--md"
             style="inline-size: 100%; block-size: auto"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23cfe0f0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%235f8f6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
           />
           <span>Mooring line, 12 m</span>
-          <span class="gs-fg--subtle gs-text--sm">$48</span>
+          <span class="sta-fg--subtle sta-text--sm">$48</span>
         </div>
-        <div class="gs-stack gs-gap--1">
+        <div class="sta-stack sta-gap--1">
           <img
             alt=""
             width="400"
             height="200"
-            class="gs-rounded--md"
+            class="sta-rounded--md"
             style="inline-size: 100%; block-size: auto"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23d9e6ee'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%236d8c5a'/%3E%3Crect y='136' width='400' height='64' fill='%233d6b8f'/%3E%3C/svg%3E"
           />
           <span>Fender, cylinder</span>
-          <span class="gs-fg--subtle gs-text--sm">$24</span>
+          <span class="sta-fg--subtle sta-text--sm">$24</span>
         </div>
-        <div class="gs-stack gs-gap--1">
+        <div class="sta-stack sta-gap--1">
           <img
             alt=""
             width="400"
             height="200"
-            class="gs-rounded--md"
+            class="sta-rounded--md"
             style="inline-size: 100%; block-size: auto"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23f6d7b0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f29a5b'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%237a9a6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
           />
           <span>Boat hook</span>
-          <span class="gs-fg--subtle gs-text--sm">$32</span>
+          <span class="sta-fg--subtle sta-text--sm">$32</span>
         </div>
       </div>
-    </gs-carousel-slide>
-    <gs-carousel-slide label="Safety">
-      <div class="gs-grid gs-grid--cols-3 gs-gap--3">
-        <div class="gs-stack gs-gap--1">
+    </sta-carousel-slide>
+    <sta-carousel-slide label="Safety">
+      <div class="sta-grid sta-grid--cols-3 sta-gap--3">
+        <div class="sta-stack sta-gap--1">
           <img
             alt=""
             width="400"
             height="200"
-            class="gs-rounded--md"
+            class="sta-rounded--md"
             style="inline-size: 100%; block-size: auto"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%231e2a44'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23e8e8f0'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%232c4a33'/%3E%3Crect y='136' width='400' height='64' fill='%23233a5a'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
           />
           <span>Life jacket</span>
-          <span class="gs-fg--subtle gs-text--sm">$85</span>
+          <span class="sta-fg--subtle sta-text--sm">$85</span>
         </div>
-        <div class="gs-stack gs-gap--1">
+        <div class="sta-stack sta-gap--1">
           <img
             alt=""
             width="400"
             height="200"
-            class="gs-rounded--md"
+            class="sta-rounded--md"
             style="inline-size: 100%; block-size: auto"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23cfe0f0'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%235f8f6e'/%3E%3Crect y='136' width='400' height='64' fill='%234f7fa6'/%3E%3Cpath d='M220 136h60l-10 12h-40z' fill='%23ffffff'/%3E%3Cpath d='M248 136v-40l22 36z' fill='%23ffffff'/%3E%3C/svg%3E"
           />
           <span>Throw line</span>
-          <span class="gs-fg--subtle gs-text--sm">$36</span>
+          <span class="sta-fg--subtle sta-text--sm">$36</span>
         </div>
-        <div class="gs-stack gs-gap--1">
+        <div class="sta-stack sta-gap--1">
           <img
             alt=""
             width="400"
             height="200"
-            class="gs-rounded--md"
+            class="sta-rounded--md"
             style="inline-size: 100%; block-size: auto"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23d9e6ee'/%3E%3Ccircle cx='300' cy='60' r='26' fill='%23f2c46d'/%3E%3Cpath d='M0 120q100-40 200 0v80H0z' fill='%236d8c5a'/%3E%3Crect y='136' width='400' height='64' fill='%233d6b8f'/%3E%3C/svg%3E"
           />
           <span>Hand flare</span>
-          <span class="gs-fg--subtle gs-text--sm">$18</span>
+          <span class="sta-fg--subtle sta-text--sm">$18</span>
         </div>
       </div>
-    </gs-carousel-slide>
-  </gs-carousel>
+    </sta-carousel-slide>
+  </sta-carousel>
 </section>
 ```
 
@@ -492,7 +492,7 @@ Every word the carousel adds is an attribute, and `slideLabelFormatter` names un
 
 ```html
 <!-- example: localized -->
-<gs-carousel
+<sta-carousel
   id="es"
   lang="es"
   label="Destacados"
@@ -504,17 +504,17 @@ Every word the carousel adds is an attribute, and `slideLabelFormatter` names un
   stop-label="Detener presentación automática"
   picker-label="Elegir diapositiva"
   picker="tabs"
-  class="gs-width--full"
+  class="sta-width--full"
 >
-  <gs-carousel-slide>
-    <p class="gs-border gs-rounded--md" style="padding: 1.5rem; margin: 0">Uno</p>
-  </gs-carousel-slide>
-  <gs-carousel-slide>
-    <p class="gs-border gs-rounded--md" style="padding: 1.5rem; margin: 0">Dos</p>
-  </gs-carousel-slide>
-</gs-carousel>
+  <sta-carousel-slide>
+    <p class="sta-border sta-rounded--md" style="padding: 1.5rem; margin: 0">Uno</p>
+  </sta-carousel-slide>
+  <sta-carousel-slide>
+    <p class="sta-border sta-rounded--md" style="padding: 1.5rem; margin: 0">Dos</p>
+  </sta-carousel-slide>
+</sta-carousel>
 <script>
-  customElements.whenDefined('gs-carousel').then(() => {
+  customElements.whenDefined('sta-carousel').then(() => {
     document.querySelector('#es').slideLabelFormatter = (n, total) => `${n} de ${total}`;
   });
 </script>
@@ -522,27 +522,27 @@ Every word the carousel adds is an attribute, and `slideLabelFormatter` names un
 
 ### Theming with tokens
 
-The buttons use Button's `--gs-button-*` tokens; the dots and the fade have their own.
+The buttons use Button's `--sta-button-*` tokens; the dots and the fade have their own.
 
 ```html
 <!-- example: theming-tokens -->
 <style>
   .quiet-carousel {
-    --gs-button-bg: var(--gs-color-surface);
-    --gs-button-fg: var(--gs-color-text);
-    --gs-button-border-color: var(--gs-color-border);
-    --gs-carousel-tab-color-selected: var(--gs-color-text);
-    --gs-carousel-transition: 0s;
+    --sta-button-bg: var(--sta-color-surface);
+    --sta-button-fg: var(--sta-color-text);
+    --sta-button-border-color: var(--sta-color-border);
+    --sta-carousel-tab-color-selected: var(--sta-color-text);
+    --sta-carousel-transition: 0s;
   }
 </style>
-<gs-carousel class="quiet-carousel gs-width--full" label="Quotes" picker="tabs">
-  <gs-carousel-slide label="First quote">
+<sta-carousel class="quiet-carousel sta-width--full" label="Quotes" picker="tabs">
+  <sta-carousel-slide label="First quote">
     <blockquote style="margin: 0">“Small and sturdy.”</blockquote>
-  </gs-carousel-slide>
-  <gs-carousel-slide label="Second quote">
+  </sta-carousel-slide>
+  <sta-carousel-slide label="Second quote">
     <blockquote style="margin: 0">“Exactly what we needed.”</blockquote>
-  </gs-carousel-slide>
-</gs-carousel>
+  </sta-carousel-slide>
+</sta-carousel>
 ```
 
 ## Keyboard
@@ -559,7 +559,7 @@ The buttons use Button's `--gs-button-*` tokens; the dots and the fade have thei
 The Custom Elements Manifest (`custom-elements.json`, from `npm run docs:manifest`) is the
 complete reference. Summary:
 
-### `<gs-carousel>`
+### `<sta-carousel>`
 
 | Property                                                               | Attribute                                    | Type                   | Default                     | Description                                            |
 | ---------------------------------------------------------------------- | -------------------------------------------- | ---------------------- | --------------------------- | ------------------------------------------------------ |
@@ -571,7 +571,7 @@ complete reference. Summary:
 | `picker`                                                               | `picker`                                     | `'none' \| 'tabs'`     | `'none'`                    | Dots for choosing a slide.                             |
 | `group`                                                                | `group`                                      | `boolean`              | `false`                     | Not a landmark: the `group` role instead of `region`.  |
 | `playing`                                                              | none                                         | `boolean`              | n/a                         | Read-only: rotating right now.                         |
-| `slides`                                                               | none                                         | `GsCarouselSlide[]`    | n/a                         | Read-only: the slides.                                 |
+| `slides`                                                               | none                                         | `StaCarouselSlide[]`   | n/a                         | Read-only: the slides.                                 |
 | `roleDescription`, `slideRoleDescription`                              | `role-description`, `slide-role-description` | `string`               | locale: `carousel`, `slide` | The words for "carousel" and "slide".                  |
 | `previousLabel`, `nextLabel`, `startLabel`, `stopLabel`, `pickerLabel` | `previous-label`, …                          | `string`               | locale terms                | The controls' names.                                   |
 | `slideLabelFormatter`                                                  | none                                         | `(n, total) => string` | locale: `slideOf`           | Names slides that have no `label`.                     |
@@ -579,24 +579,24 @@ complete reference. Summary:
 Methods: `next()`, `previous()`, `goTo(index)` (wrapping, no events), `play()`, `pause()` (as the
 rotation button, no events).
 
-Events: `gs-select` (`{ slide, index, cause }`), `gs-toggle` (`{ pressed }`).
+Events: `sta-select` (`{ slide, index, cause }`), `sta-toggle` (`{ pressed }`).
 
 Parts: `base`, `controls`, `rotation`, `previous`, `next`, `picker`, `tab`, `slides`.
 
-### `<gs-carousel-slide>`
+### `<sta-carousel-slide>`
 
 `label`, `labelledby` (a heading inside the slide). Part: `base`.
 
 ### Tokens
 
-| Token                              | Falls back to                    |
-| ---------------------------------- | -------------------------------- |
-| `--gs-carousel-gap`                | `--gs-space-2`                   |
-| `--gs-carousel-tab-size`           | `--gs-space-3`                   |
-| `--gs-carousel-tab-color`          | `--gs-color-border`              |
-| `--gs-carousel-tab-color-selected` | `--gs-color-action-bg`           |
-| `--gs-carousel-transition`         | `--gs-motion-duration-medium`    |
-| `--gs-button-*`                    | As in Button (the three buttons) |
+| Token                               | Falls back to                    |
+| ----------------------------------- | -------------------------------- |
+| `--sta-carousel-gap`                | `--sta-space-2`                  |
+| `--sta-carousel-tab-size`           | `--sta-space-3`                  |
+| `--sta-carousel-tab-color`          | `--sta-color-border`             |
+| `--sta-carousel-tab-color-selected` | `--sta-color-action-bg`          |
+| `--sta-carousel-transition`         | `--sta-motion-duration-medium`   |
+| `--sta-button-*`                    | As in Button (the three buttons) |
 
 ## Accessibility notes
 

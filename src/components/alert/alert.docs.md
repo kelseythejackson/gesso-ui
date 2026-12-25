@@ -1,6 +1,6 @@
 # Alert
 
-`<gs-alert>` shows a brief, important message, and screen readers announce it without
+`<sta-alert>` shows a brief, important message, and screen readers announce it without
 moving focus. It implements the
 [WAI-ARIA APG Alert pattern](https://www.w3.org/WAI/ARIA/apg/patterns/alert/): the element is a
 live region (`role="alert"`, or `role="status"` with `polite`), so when it appears or its text
@@ -10,15 +10,15 @@ Specification and design decisions: [`alert.spec.md`](./alert.spec.md).
 
 ```html
 <!-- example: hero -->
-<section class="gs-stack gs-gap--4 gs-width--full">
-  <div class="gs-stack gs-gap--1">
-    <strong class="gs-text--lg">Account settings</strong>
-    <span class="gs-fg--subtle gs-text--sm">Harbourline · Ada Moreno</span>
+<section class="sta-stack sta-gap--4 sta-width--full">
+  <div class="sta-stack sta-gap--1">
+    <strong class="sta-text--lg">Account settings</strong>
+    <span class="sta-fg--subtle sta-text--sm">Harbourline · Ada Moreno</span>
   </div>
-  <gs-alert variant="success" polite>Your changes were saved.</gs-alert>
-  <div class="gs-stack gs-gap--2">
+  <sta-alert variant="success" polite>Your changes were saved.</sta-alert>
+  <div class="sta-stack sta-gap--2">
     <strong>Storage</strong>
-    <gs-meter
+    <sta-meter
       value="92"
       max="100"
       low="60"
@@ -27,25 +27,25 @@ Specification and design decisions: [`alert.spec.md`](./alert.spec.md).
       value-text="92 GB of 100 GB"
       label="Storage used"
       hide-label
-    ></gs-meter>
-    <gs-alert variant="warning">
+    ></sta-meter>
+    <sta-alert variant="warning">
       <span slot="heading">Storage almost full</span>
       You have used 92% of your space. Delete old files or upgrade your plan.
-    </gs-alert>
-    <div><gs-button size="s">Upgrade</gs-button></div>
+    </sta-alert>
+    <div><sta-button size="s">Upgrade</sta-button></div>
   </div>
-  <div class="gs-stack gs-gap--2">
-    <div class="gs-split gs-align--center">
-      <div class="gs-stack gs-gap--1">
+  <div class="sta-stack sta-gap--2">
+    <div class="sta-split sta-align--center">
+      <div class="sta-stack sta-gap--1">
         <strong>Billing</strong>
-        <span class="gs-fg--subtle gs-text--sm">Visa ending 4242</span>
+        <span class="sta-fg--subtle sta-text--sm">Visa ending 4242</span>
       </div>
-      <gs-button size="s">Update card</gs-button>
+      <sta-button size="s">Update card</sta-button>
     </div>
-    <gs-alert variant="danger">
+    <sta-alert variant="danger">
       <span slot="heading">Payment failed</span>
       Your card was declined. Update your billing details to keep your plan.
-    </gs-alert>
+    </sta-alert>
   </div>
 </section>
 ```
@@ -55,14 +55,14 @@ Specification and design decisions: [`alert.spec.md`](./alert.spec.md).
 With a bundler:
 
 ```js
-import 'gesso-ui/alert'; // registers <gs-alert>
+import 'staple-ui/alert'; // registers <sta-alert>
 ```
 
 ```html
-<gs-alert variant="danger">
+<sta-alert variant="danger">
   <span slot="heading">Couldn't save</span>
   Check your connection and try again.
-</gs-alert>
+</sta-alert>
 ```
 
 Add the alert to the page when the thing it reports happens. An alert added after the page has
@@ -94,20 +94,20 @@ read the variant, so say what kind of message it is in the words.
 
 ```html
 <!-- example: variants -->
-<div class="gs-stack gs-gap--3">
-  <gs-alert>
+<div class="sta-stack sta-gap--3">
+  <sta-alert>
     <span slot="heading">Update available</span>
     Version 2.4 is ready to install.
-  </gs-alert>
-  <gs-alert variant="success" polite>Your changes were saved.</gs-alert>
-  <gs-alert variant="warning">
+  </sta-alert>
+  <sta-alert variant="success" polite>Your changes were saved.</sta-alert>
+  <sta-alert variant="warning">
     <span slot="heading">Storage almost full</span>
     You have used 92% of your space.
-  </gs-alert>
-  <gs-alert variant="danger">
+  </sta-alert>
+  <sta-alert variant="danger">
     <span slot="heading">Couldn't save</span>
     Check your connection and try again.
-  </gs-alert>
+  </sta-alert>
 </div>
 ```
 
@@ -118,7 +118,7 @@ with `::part(icon) { display: none; }`.
 
 ```html
 <!-- example: icon -->
-<gs-alert>
+<sta-alert>
   <svg
     slot="icon"
     aria-hidden="true"
@@ -134,7 +134,7 @@ with `::part(icon) { display: none; }`.
     />
   </svg>
   You have 3 new notifications.
-</gs-alert>
+</sta-alert>
 ```
 
 ### Show an alert when something happens
@@ -144,23 +144,23 @@ Insert the whole alert, with its message, when the event happens. Screen readers
 ```html
 <!-- example: insert -->
 <form
-  class="gs-stack gs-gap--3 gs-align--stretch gs-nowrap gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-align--stretch sta-nowrap sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
   onsubmit="event.preventDefault()"
 >
   <strong>Berth details</strong>
-  <gs-input name="berth" value="B12" label="Berth" readonly></gs-input>
-  <div class="gs-cluster">
-    <gs-input name="boat" value="Sea Otter" label="Boat name"></gs-input>
-    <gs-input name="length" value="11 m" label="Length"></gs-input>
+  <sta-input name="berth" value="B12" label="Berth" readonly></sta-input>
+  <div class="sta-cluster">
+    <sta-input name="boat" value="Sea Otter" label="Boat name"></sta-input>
+    <sta-input name="length" value="11 m" label="Length"></sta-input>
   </div>
-  <div><gs-button id="save-button" type="submit" variant="primary">Save</gs-button></div>
+  <div><sta-button id="save-button" type="submit" variant="primary">Save</sta-button></div>
   <div id="save-messages"></div>
 </form>
 
 <script>
   document.querySelector('#save-button').addEventListener('click', () => {
-    const alert = document.createElement('gs-alert');
+    const alert = document.createElement('sta-alert');
     alert.variant = 'danger';
     alert.innerHTML =
       '<span slot="heading">Couldn’t save</span>Check your connection and try again.';
@@ -177,29 +177,29 @@ interrupting. Changing the text of an alert that is already on the page announce
 ```html
 <!-- example: polite -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-split gs-align--center">
-    <div class="gs-stack gs-gap--1">
+  <div class="sta-split sta-align--center">
+    <div class="sta-stack sta-gap--1">
       <strong>Berth bookings</strong>
-      <span class="gs-fg--subtle gs-text--sm">12 bookings this week</span>
+      <span class="sta-fg--subtle sta-text--sm">12 bookings this week</span>
     </div>
   </div>
-  <div class="gs-cluster gs-align--center">
-    <gs-alert id="sync-status" variant="success" polite style="flex: 1">
+  <div class="sta-cluster sta-align--center">
+    <sta-alert id="sync-status" variant="success" polite style="flex: 1">
       Last synced at 09:41.
-    </gs-alert>
-    <gs-button id="sync-button">Sync now</gs-button>
+    </sta-alert>
+    <sta-button id="sync-button">Sync now</sta-button>
   </div>
-  <ul class="gs-reset-list gs-stack gs-gap--2">
-    <li class="gs-split gs-align--center">
+  <ul class="sta-reset-list sta-stack sta-gap--2">
+    <li class="sta-split sta-align--center">
       <span>Sea Otter</span>
-      <span class="gs-fg--subtle gs-text--sm">B12 · 12–15 Dec</span>
+      <span class="sta-fg--subtle sta-text--sm">B12 · 12–15 Dec</span>
     </li>
-    <li class="gs-split gs-align--center">
+    <li class="sta-split sta-align--center">
       <span>Kittiwake</span>
-      <span class="gs-fg--subtle gs-text--sm">A7 · 13–14 Dec</span>
+      <span class="sta-fg--subtle sta-text--sm">A7 · 13–14 Dec</span>
     </li>
   </ul>
 </section>
@@ -220,29 +220,29 @@ read the current message again, for example when the same error happens twice.
 ```html
 <!-- example: announce -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-split gs-align--center">
-    <div class="gs-stack gs-gap--1">
+  <div class="sta-split sta-align--center">
+    <div class="sta-stack sta-gap--1">
       <strong>Upload photos</strong>
-      <span class="gs-fg--subtle gs-text--sm">Pontoon C inspection</span>
+      <span class="sta-fg--subtle sta-text--sm">Pontoon C inspection</span>
     </div>
   </div>
-  <div class="gs-cluster gs-align--center">
-    <gs-alert id="retry-alert" variant="danger" style="flex: 1">
+  <div class="sta-cluster sta-align--center">
+    <sta-alert id="retry-alert" variant="danger" style="flex: 1">
       Still offline. Check your connection.
-    </gs-alert>
-    <gs-button id="retry-button">Try again</gs-button>
+    </sta-alert>
+    <sta-button id="retry-button">Try again</sta-button>
   </div>
-  <ul class="gs-reset-list gs-stack gs-gap--2">
-    <li class="gs-split gs-align--center">
+  <ul class="sta-reset-list sta-stack sta-gap--2">
+    <li class="sta-split sta-align--center">
       <span>pontoon-c.jpg</span>
-      <span class="gs-fg--subtle gs-text--sm">2.8 MB · waiting</span>
+      <span class="sta-fg--subtle sta-text--sm">2.8 MB · waiting</span>
     </li>
-    <li class="gs-split gs-align--center">
+    <li class="sta-split sta-align--center">
       <span>slipway.jpg</span>
-      <span class="gs-fg--subtle gs-text--sm">2.2 MB · waiting</span>
+      <span class="sta-fg--subtle sta-text--sm">2.2 MB · waiting</span>
     </li>
   </ul>
 </section>
@@ -262,17 +262,17 @@ sensible before removing both, because a removed button can't keep focus.
 
 ```html
 <!-- example: dismiss -->
-<div class="gs-stack gs-gap--3 gs-width--full">
-  <div class="gs-cluster gs-gap--3 gs-align--start" id="notice">
-    <gs-alert polite style="flex: 1">
+<div class="sta-stack sta-gap--3 sta-width--full">
+  <div class="sta-cluster sta-gap--3 sta-align--start" id="notice">
+    <sta-alert polite style="flex: 1">
       Maintenance is planned for Sunday, 02:00–04:00. Bookings can’t be changed then.
-    </gs-alert>
-    <gs-button id="notice-dismiss">Dismiss</gs-button>
+    </sta-alert>
+    <sta-button id="notice-dismiss">Dismiss</sta-button>
   </div>
-  <div class="gs-stack gs-gap--1">
+  <div class="sta-stack sta-gap--1">
     <strong>Your bookings</strong>
     <span>Sea Otter</span>
-    <span class="gs-fg--subtle gs-text--sm">Berth B12 · 12–15 December</span>
+    <span class="sta-fg--subtle sta-text--sm">Berth B12 · 12–15 December</span>
   </div>
   <p><a href="#" id="after-notice">Next link on the page</a></p>
 </div>
@@ -291,18 +291,18 @@ sensible before removing both, because a removed button can't keep focus.
 <!-- example: theming-tokens -->
 <style>
   .banner-alert {
-    --gs-alert-radius: 0;
-    --gs-alert-padding: 0.75rem 1.5rem;
-    --gs-alert-border-color: transparent;
+    --sta-alert-radius: 0;
+    --sta-alert-padding: 0.75rem 1.5rem;
+    --sta-alert-border-color: transparent;
   }
 </style>
-<gs-alert class="banner-alert" variant="warning">
+<sta-alert class="banner-alert" variant="warning">
   <span slot="heading">Scheduled maintenance</span>
   The service will be read-only on Sunday from 02:00 to 04:00.
-</gs-alert>
+</sta-alert>
 ```
 
-Each variant reads the tone tokens `--gs-color-<tone>-bg`, `-fg`, `-border`, and `-icon`
+Each variant reads the tone tokens `--sta-color-<tone>-bg`, `-fg`, `-border`, and `-icon`
 (see the [token reference](/theming/tokens/)); set those to change every alert's tone at once.
 Keep text at 4.5:1 against the background, and the icon at 3:1.
 

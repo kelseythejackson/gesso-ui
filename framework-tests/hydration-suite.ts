@@ -1,7 +1,7 @@
 // The hydration suite (hydration.ts): each framework's page, rendered on the server by the build
-// (.build/<name>.hydrate.json), is put in the page while Gesso's elements are already defined, so
+// (.build/<name>.hydrate.json), is put in the page while Staple's elements are already defined, so
 // they upgrade and render over it first, as on a server-rendered page whose scripts load after its
-// HTML. Then the framework hydrates it. Imports no Gesso code: the app's bundle defines the
+// HTML. Then the framework hydrates it. Imports no Staple code: the app's bundle defines the
 // elements, once per page.
 
 // Chai alone: @open-wc/testing loads its own Lit, which would put two Lits on the page.
@@ -12,11 +12,11 @@ type Updatable = HTMLElement & { updateComplete?: Promise<unknown> };
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
-/** Lets every Gesso element in `root` finish rendering. */
+/** Lets every Staple element in `root` finish rendering. */
 async function settle(root: HTMLElement): Promise<void> {
   await nextFrame();
   const hosts = [...root.querySelectorAll<Updatable>('*')].filter((el) =>
-    el.localName.startsWith('gs-'),
+    el.localName.startsWith('sta-'),
   );
   await Promise.all(hosts.flatMap((el) => (el.updateComplete ? [el.updateComplete] : [])));
   await nextFrame();
@@ -33,7 +33,7 @@ function withoutDesignedAttributes(root: HTMLElement): string {
 
 /** Runs the hydration suite against the app bundled as .build/<name>.hydrate.js. */
 export function runHydration(name: string): void {
-  describe(`${name}: hydrating server-rendered Gesso`, () => {
+  describe(`${name}: hydrating server-rendered Staple`, () => {
     let hydrate: Hydrate;
     let serverHtml: string;
     let container: HTMLElement;
@@ -78,7 +78,7 @@ export function runHydration(name: string): void {
       app = undefined;
       container = document.createElement('div');
       document.body.append(container);
-      // The server's HTML, upgraded and rendered by Gesso before the framework hydrates it.
+      // The server's HTML, upgraded and rendered by Staple before the framework hydrates it.
       container.innerHTML = serverHtml;
       await settle(container);
     });
@@ -104,7 +104,7 @@ export function runHydration(name: string): void {
       // Strings, not nodes (CLAUDE.md section 5: a failed assertion that prints a node stalls).
       expect(withoutDesignedAttributes(container)).to.equal(withoutDesignedAttributes(sent));
       // The author's link hint is the only one: Link added none of its own.
-      expect(container.querySelectorAll('gs-link a > [data-gs-link-hint]').length).to.equal(1);
+      expect(container.querySelectorAll('sta-link a > [data-sta-link-hint]').length).to.equal(1);
     });
 
     it('hydrates with no warnings and keeps the server’s elements', async () => {

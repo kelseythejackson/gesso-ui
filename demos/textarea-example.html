@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,57 +56,57 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <div class="gs-stack gs-width--md">
-          <gs-textarea
+        <div class="sta-stack sta-width--md">
+          <sta-textarea
             name="message"
             label="Message"
             hint="Tell us what happened, and what you expected instead."
-          ></gs-textarea>
+          ></sta-textarea>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: count</h2>
-        <div class="gs-stack gs-width--md">
-          <gs-textarea
+        <div class="sta-stack sta-width--md">
+          <sta-textarea
             name="bio"
             label="Short bio"
             hint="Shown on your public profile."
             maxlength="160"
             value="I design accessible forms and write about the web."
-          ></gs-textarea>
+          ></sta-textarea>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: growing</h2>
-        <div class="gs-stack gs-width--md">
-          <gs-textarea
+        <div class="sta-stack sta-width--md">
+          <sta-textarea
             name="notes"
             label="Notes"
             rows="2"
             max-rows="6"
             hint="Grows up to six lines."
-          ></gs-textarea>
+          ></sta-textarea>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: resize</h2>
-        <div class="gs-stack gs-width--md">
-          <gs-textarea name="r-vertical" label="Drag to resize" resize="vertical" rows="3">
-          </gs-textarea>
-          <gs-textarea name="r-none" label="Fixed height" resize="none" rows="3"> </gs-textarea>
+        <div class="sta-stack sta-width--md">
+          <sta-textarea name="r-vertical" label="Drag to resize" resize="vertical" rows="3">
+          </sta-textarea>
+          <sta-textarea name="r-none" label="Fixed height" resize="none" rows="3"> </sta-textarea>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: validation</h2>
-        <form class="gs-stack gs-width--md" id="feedback-form">
-          <gs-textarea
+        <form class="sta-stack sta-width--md" id="feedback-form">
+          <sta-textarea
             name="feedback"
             required
             minlength="20"
             label="Feedback"
             hint="At least 20 characters."
-          ></gs-textarea>
-          <gs-button type="submit">Send</gs-button>
+          ></sta-textarea>
+          <sta-button type="submit">Send</sta-button>
           <p id="feedback-status" role="status"></p>
         </form>
 
@@ -119,26 +119,26 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: error</h2>
-        <div class="gs-stack gs-width--md">
-          <gs-textarea
+        <div class="sta-stack sta-width--md">
+          <sta-textarea
             name="reply"
             label="Reply"
             value="Thanks!"
             error="Replies need a little more detail. Say what worked for you."
-          ></gs-textarea>
+          ></sta-textarea>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: shortcut</h2>
-        <form class="gs-stack gs-width--md" id="chat-form">
-          <gs-textarea
+        <form class="sta-stack sta-width--md" id="chat-form">
+          <sta-textarea
             id="chat-message"
             name="chat"
             label="Message"
             rows="2"
             hint="Press Control + Enter (Command + Enter on a Mac) to send."
-          ></gs-textarea>
-          <gs-button type="submit">Send</gs-button>
+          ></sta-textarea>
+          <sta-button type="submit">Send</sta-button>
           <p id="chat-status" role="status"></p>
         </form>
 
@@ -158,70 +158,70 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: variants</h2>
-        <div class="gs-stack gs-width--md">
-          <gs-textarea name="v-outlined" label="Outlined" rows="2"></gs-textarea>
-          <gs-textarea name="v-filled" variant="filled" label="Filled" rows="2"></gs-textarea>
-          <gs-textarea
+        <div class="sta-stack sta-width--md">
+          <sta-textarea name="v-outlined" label="Outlined" rows="2"></sta-textarea>
+          <sta-textarea name="v-filled" variant="filled" label="Filled" rows="2"></sta-textarea>
+          <sta-textarea
             name="v-underlined"
             variant="underlined"
             label="Underlined"
             rows="2"
-          ></gs-textarea>
+          ></sta-textarea>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: states</h2>
-        <div class="gs-stack gs-width--md">
-          <gs-textarea
+        <div class="sta-stack sta-width--md">
+          <sta-textarea
             name="terms"
             label="Terms you agreed to"
             readonly
             rows="2"
             value="You can cancel at any time. Refunds are prorated to the day."
-          ></gs-textarea>
-          <gs-textarea
+          ></sta-textarea>
+          <sta-textarea
             name="locked"
             label="Internal notes"
             disabled
             rows="2"
             value="Only admins can edit these."
-          ></gs-textarea>
+          ></sta-textarea>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
-        <div class="gs-stack gs-width--md" dir="rtl" lang="ar">
-          <gs-textarea
+        <div class="sta-stack sta-width--md" dir="rtl" lang="ar">
+          <sta-textarea
             name="comment"
             label="تعليق"
             hint="اكتب رأيك هنا."
             maxlength="200"
             value="خدمة ممتازة"
-          ></gs-textarea>
+          ></sta-textarea>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming</h2>
         <style>
           .soft-textarea {
-            --gs-textarea-radius: var(--gs-radius-lg);
-            --gs-textarea-padding-inline: var(--gs-space-4);
-            --gs-textarea-count-fg-limit: var(--gs-color-blue-600);
+            --sta-textarea-radius: var(--sta-radius-lg);
+            --sta-textarea-padding-inline: var(--sta-space-4);
+            --sta-textarea-count-fg-limit: var(--sta-color-blue-600);
           }
         </style>
-        <div class="gs-stack gs-width--md">
-          <gs-textarea
+        <div class="sta-stack sta-width--md">
+          <sta-textarea
             class="soft-textarea"
             name="story"
             label="Your story"
             maxlength="40"
             value="Keep it short and sweet, like this one."
-          ></gs-textarea>
+          ></sta-textarea>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Baseline: a native textarea</h2>
-        <div class="gs-stack gs-width--md">
+        <div class="sta-stack sta-width--md">
           <label for="native-bio">Native bio</label>
           <textarea
             id="native-bio"
@@ -235,13 +235,13 @@ I design accessible forms.</textarea>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Near the limit (S5)</h2>
-        <div class="gs-stack gs-width--md">
-          <gs-textarea
+        <div class="sta-stack sta-width--md">
+          <sta-textarea
             name="near"
             label="Tagline"
             maxlength="20"
             value="Small fish, big"
-          ></gs-textarea>
+          ></sta-textarea>
         </div>
       </div>
       <p><input aria-label="End here" /></p>

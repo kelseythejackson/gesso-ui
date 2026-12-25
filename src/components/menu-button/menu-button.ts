@@ -14,8 +14,8 @@ import { variantConverter } from '../../internal/variant.js';
 import {
   BUTTON_SIZES,
   BUTTON_VARIANTS,
-  type GsButtonSize,
-  type GsButtonVariant,
+  type StaButtonSize,
+  type StaButtonVariant,
 } from '../button/button-appearance.js';
 import {
   toolbarItem,
@@ -24,14 +24,14 @@ import {
 } from '../../internal/toolbar-item.js';
 import { styles as buttonStyles } from '../button/button.styles.js';
 import { menuButtonStyles } from './menu-button.styles.js';
-import type { GsMenuItem } from './menu-item.js';
+import type { StaMenuItem } from './menu-item.js';
 // Registers the menu's parts, so importing the menu button is enough.
 import './menu-item.js';
 import './menu-group.js';
 
-/** Detail of `gs-select`: the activated item, its `value`, and its `checked` afterwards. */
-export interface GsMenuSelectEventDetail {
-  item: GsMenuItem;
+/** Detail of `sta-select`: the activated item, its `value`, and its `checked` afterwards. */
+export interface StaMenuSelectEventDetail {
+  item: StaMenuItem;
   value: string;
   checked: boolean;
 }
@@ -39,52 +39,52 @@ export interface GsMenuSelectEventDetail {
 /**
  * A button that opens a menu of actions. Implements the WAI-ARIA APG Menu Button pattern: a
  * native `<button>` with `aria-haspopup="menu"` opens a `role="menu"` popup of
- * `<gs-menu-item>` elements, moved through with the arrow keys and type-ahead. Follows
- * Gesso's open contract.
+ * `<sta-menu-item>` elements, moved through with the arrow keys and type-ahead. Follows
+ * Staple's open contract.
  *
  * @summary Menu button. Spec: src/components/menu-button/menu-button.spec.md
  *
  * @slot button - The button's text, and an optional icon.
  *
- * @attr {'default' | 'primary' | 'success' | 'warning' | 'danger'} variant - The button's appearance, as `<gs-button>`'s. Default `default` (dark). The menu is the same in every variant.
- * @attr {'xs' | 's' | 'm' | 'l' | 'xl' | 'small' | 'medium' | 'large'} size - The button's size, as `<gs-button>`'s. Default `m` (40px). Items keep their size.
+ * @attr {'default' | 'primary' | 'success' | 'warning' | 'danger'} variant - The button's appearance, as `<sta-button>`'s. Default `default` (dark). The menu is the same in every variant.
+ * @attr {'xs' | 's' | 'm' | 'l' | 'xl' | 'small' | 'medium' | 'large'} size - The button's size, as `<sta-button>`'s. Default `m` (40px). Items keep their size.
  * @attr {boolean} pill - Fully rounds the button's ends.
- * @slot - The menu: `<gs-menu-item>`, `<gs-menu-group>`, and `<hr>` separators.
+ * @slot - The menu: `<sta-menu-item>`, `<sta-menu-group>`, and `<hr>` separators.
  *
- * @fires {CustomEvent<GsOpenEventDetail>} gs-before-open - The user is about to open the menu. Cancelable. `detail: { open: true }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-open - The user opened the menu. `detail: { open: true }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-before-close - The user is about to close the menu. Cancelable, except when focus is leaving or an item was activated. `detail: { open: false }`.
- * @fires {CustomEvent<GsOpenEventDetail>} gs-close - The user closed the menu. `detail: { open: false }`.
- * @fires {CustomEvent<GsMenuSelectEventDetail>} gs-select - The user activated an item. `detail: { item, value, checked }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-before-open - The user is about to open the menu. Cancelable. `detail: { open: true }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-open - The user opened the menu. `detail: { open: true }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-before-close - The user is about to close the menu. Cancelable, except when focus is leaving or an item was activated. `detail: { open: false }`.
+ * @fires {CustomEvent<StaOpenEventDetail>} sta-close - The user closed the menu. `detail: { open: false }`.
+ * @fires {CustomEvent<StaMenuSelectEventDetail>} sta-select - The user activated an item. `detail: { item, value, checked }`.
  *
  * @csspart base - The `<button>`.
  * @csspart indicator - The down chevron in the button.
  * @csspart menu - The popup with `role="menu"`.
  *
- * @cssprop --gs-button-bg - The button reuses all of Button's `--gs-button-*` tokens (background, text, border, radius, padding, focus ring), so it matches `<gs-button>`.
- * @cssprop --gs-menu-bg - Menu background. Falls back to `--gs-color-surface`.
- * @cssprop --gs-menu-fg - Item text. Falls back to `--gs-color-text`.
- * @cssprop --gs-menu-border-color - Menu edge. Falls back to `--gs-color-border-subtle`; `CanvasText` in forced colors.
- * @cssprop --gs-menu-radius - Menu corners. Falls back to `--gs-radius-popup`.
- * @cssprop --gs-menu-shadow - An optional elevation shadow. None by default, and always none in forced colors.
- * @cssprop --gs-menu-padding - Space around the items. Falls back to `--gs-space-1`.
- * @cssprop --gs-menu-offset - Gap between the button and the menu. Falls back to `--gs-space-1`.
- * @cssprop --gs-menu-max-block-size - Tallest the menu gets before it scrolls. Defaults to the space available.
- * @cssprop --gs-menu-motion-duration - Fade and scale as the menu opens and closes. Falls back to `--gs-motion-duration-short` (0s under reduced motion).
- * @cssprop --gs-menu-separator-color - The `<hr>` line. Falls back to `--gs-color-border-subtle`.
- * @cssprop --gs-menu-item-padding-block - Item block padding. Falls back to `--gs-space-2`.
- * @cssprop --gs-menu-item-padding-inline - Item inline padding. Falls back to `--gs-space-3`.
- * @cssprop --gs-menu-item-radius - Item corners. Falls back to `--gs-radius-control`.
- * @cssprop --gs-menu-item-bg-hover - Item background on hover. Falls back to `--gs-color-surface-hover`.
- * @cssprop --gs-menu-item-bg-focus - Focused item background. Falls back to `--gs-color-action-bg`; `Highlight` in forced colors.
- * @cssprop --gs-menu-item-fg-focus - Focused item text. Falls back to `--gs-color-action-fg`; `HighlightText` in forced colors.
- * @cssprop --gs-menu-item-fg-disabled - Disabled item text. Falls back to `--gs-color-disabled-fg`; `GrayText` in forced colors.
- * @cssprop --gs-menu-item-hint-fg - The `end` shortcut hint. Falls back to `--gs-color-text-subtle`.
- * @cssprop --gs-menu-group-label-fg - Group headings. Falls back to `--gs-color-text-subtle`.
+ * @cssprop --sta-button-bg - The button reuses all of Button's `--sta-button-*` tokens (background, text, border, radius, padding, focus ring), so it matches `<sta-button>`.
+ * @cssprop --sta-menu-bg - Menu background. Falls back to `--sta-color-surface`.
+ * @cssprop --sta-menu-fg - Item text. Falls back to `--sta-color-text`.
+ * @cssprop --sta-menu-border-color - Menu edge. Falls back to `--sta-color-border-subtle`; `CanvasText` in forced colors.
+ * @cssprop --sta-menu-radius - Menu corners. Falls back to `--sta-radius-popup`.
+ * @cssprop --sta-menu-shadow - An optional elevation shadow. None by default, and always none in forced colors.
+ * @cssprop --sta-menu-padding - Space around the items. Falls back to `--sta-space-1`.
+ * @cssprop --sta-menu-offset - Gap between the button and the menu. Falls back to `--sta-space-1`.
+ * @cssprop --sta-menu-max-block-size - Tallest the menu gets before it scrolls. Defaults to the space available.
+ * @cssprop --sta-menu-motion-duration - Fade and scale as the menu opens and closes. Falls back to `--sta-motion-duration-short` (0s under reduced motion).
+ * @cssprop --sta-menu-separator-color - The `<hr>` line. Falls back to `--sta-color-border-subtle`.
+ * @cssprop --sta-menu-item-padding-block - Item block padding. Falls back to `--sta-space-2`.
+ * @cssprop --sta-menu-item-padding-inline - Item inline padding. Falls back to `--sta-space-3`.
+ * @cssprop --sta-menu-item-radius - Item corners. Falls back to `--sta-radius-control`.
+ * @cssprop --sta-menu-item-bg-hover - Item background on hover. Falls back to `--sta-color-surface-hover`.
+ * @cssprop --sta-menu-item-bg-focus - Focused item background. Falls back to `--sta-color-action-bg`; `Highlight` in forced colors.
+ * @cssprop --sta-menu-item-fg-focus - Focused item text. Falls back to `--sta-color-action-fg`; `HighlightText` in forced colors.
+ * @cssprop --sta-menu-item-fg-disabled - Disabled item text. Falls back to `--sta-color-disabled-fg`; `GrayText` in forced colors.
+ * @cssprop --sta-menu-item-hint-fg - The `end` shortcut hint. Falls back to `--sta-color-text-subtle`.
+ * @cssprop --sta-menu-group-label-fg - Group headings. Falls back to `--sta-color-text-subtle`.
  */
-@customElement('gs-menu-button')
-export class GsMenuButton extends OpenContractMixin(LitElement) {
-  // Button's styles first, so the button looks and themes like <gs-button> (decision H).
+@customElement('sta-menu-button')
+export class StaMenuButton extends OpenContractMixin(LitElement) {
+  // Button's styles first, so the button looks and themes like <sta-button> (decision H).
   static override styles = [anchoredPopupStyles, buttonStyles, menuButtonStyles];
 
   /**
@@ -120,7 +120,7 @@ export class GsMenuButton extends OpenContractMixin(LitElement) {
   @property() label?: string;
 
   /**
-   * The button's appearance, as on `<gs-button>` (decision O): `default` (dark), `primary`,
+   * The button's appearance, as on `<sta-button>` (decision O): `default` (dark), `primary`,
    * `success`, `warning`, or `danger`. The menu looks the same in each. An unknown value shows
    * `default` and warns. The default is not reflected (`useDefault`), so the host gets no
    * `variant` or `size` attribute nobody wrote (CLAUDE.md section 5, reflected properties).
@@ -128,21 +128,21 @@ export class GsMenuButton extends OpenContractMixin(LitElement) {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('gs-menu-button', BUTTON_VARIANTS, 'default'),
+    converter: variantConverter('sta-menu-button', BUTTON_VARIANTS, 'default'),
   })
-  variant: GsButtonVariant = 'default';
+  variant: StaButtonVariant = 'default';
 
   /**
-   * The button's size, as on `<gs-button>` (decision O): `xs` (24px), `s` / `small` (32px),
+   * The button's size, as on `<sta-button>` (decision O): `xs` (24px), `s` / `small` (32px),
    * `m` / `medium` (40px, the default), `l` / `large` (48px), or `xl` (56px). Items keep their
    * size. An unknown value shows `m` and warns.
    */
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('gs-menu-button', BUTTON_SIZES, 'm', 'size'),
+    converter: variantConverter('sta-menu-button', BUTTON_SIZES, 'm', 'size'),
   })
-  size: GsButtonSize = 'm';
+  size: StaButtonSize = 'm';
 
   /** Fully rounds the button's ends (a pill). Appearance only. */
   @property({ type: Boolean, reflect: true }) pill = false;
@@ -161,7 +161,7 @@ export class GsMenuButton extends OpenContractMixin(LitElement) {
   constructor() {
     super();
     // Capture: runs before the item's own listeners, so the menu is closed and the button
-    // focused before an action (opening a dialog, say) runs (decision F). `gs-select` then
+    // focused before an action (opening a dialog, say) runs (decision F). `sta-select` then
     // fires from a one-time window listener, the end of the click's path, so it follows every
     // page `click` listener (spec, Events).
     this.addEventListener('click', this.handleItemClickCapture, { capture: true });
@@ -171,9 +171,9 @@ export class GsMenuButton extends OpenContractMixin(LitElement) {
   }
 
   /** The menu's items, in document order, including those inside groups; hidden ones skipped. */
-  private get items(): GsMenuItem[] {
-    return [...this.querySelectorAll('gs-menu-item')].filter(
-      (item) => !item.hidden && item.closest('gs-menu-button') === this,
+  private get items(): StaMenuItem[] {
+    return [...this.querySelectorAll('sta-menu-item')].filter(
+      (item) => !item.hidden && item.closest('sta-menu-button') === this,
     );
   }
 
@@ -192,7 +192,7 @@ export class GsMenuButton extends OpenContractMixin(LitElement) {
     return this.renderRoot?.querySelector<HTMLElement>('[part="menu"]') ?? null;
   }
 
-  /** @internal Description target for `<gs-tooltip>`: the button (spec, Section 5 rows). */
+  /** @internal Description target for `<sta-tooltip>`: the button (spec, Section 5 rows). */
   [ariaTarget](): Element | null {
     return this.button;
   }
@@ -254,7 +254,7 @@ export class GsMenuButton extends OpenContractMixin(LitElement) {
   /**
    * Closes as a user action. `cancelable` is false when focus is leaving or an item was
    * activated (decision G). The focus rule in `willUpdate` / `updated` moves focus to the
-   * button before `gs-close`, when focus was on an item.
+   * button before `sta-close`, when focus was on an item.
    */
   private close(cancelable: boolean): boolean {
     return this.requestOpen(false, cancelable);
@@ -350,7 +350,7 @@ export class GsMenuButton extends OpenContractMixin(LitElement) {
     }
   };
 
-  /** Set while in a `<gs-toolbar>` (toolbar.spec.md, decision I). */
+  /** Set while in a `<sta-toolbar>` (toolbar.spec.md, decision I). */
   private toolbarOrientation: ToolbarContext['orientation'] | undefined = undefined;
 
   /** @internal Toolbar hook: the open menu keeps every key; closed, the toolbar's keys move on. */
@@ -427,11 +427,11 @@ export class GsMenuButton extends OpenContractMixin(LitElement) {
   // ---- Activation (decisions E and F) ----
 
   /** The enabled-or-not item a click is aimed at, if it is one of this menu's items. */
-  private itemFromEvent(event: Event): GsMenuItem | null {
+  private itemFromEvent(event: Event): StaMenuItem | null {
     for (const node of event.composedPath()) {
       if (node === this) return null;
-      if (node instanceof Element && node.localName === 'gs-menu-item') {
-        const item = node as GsMenuItem;
+      if (node instanceof Element && node.localName === 'sta-menu-item') {
+        const item = node as StaMenuItem;
         return this.items.includes(item) ? item : null;
       }
     }
@@ -512,6 +512,6 @@ export class GsMenuButton extends OpenContractMixin(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-menu-button': GsMenuButton;
+    'sta-menu-button': StaMenuButton;
   }
 }

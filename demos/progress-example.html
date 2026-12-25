@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,31 +56,32 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <gs-progress value="0.3" label="Uploading photos"></gs-progress>
+        <sta-progress value="0.3" label="Uploading photos"></sta-progress>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: indeterminate</h2>
-        <gs-progress label="Loading your files"></gs-progress>
+        <sta-progress label="Loading your files"></sta-progress>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: value-text</h2>
-        <gs-progress value="3" max="10" value-text="3 of 10 files" label="Uploading"> </gs-progress>
+        <sta-progress value="3" max="10" value-text="3 of 10 files" label="Uploading">
+        </sta-progress>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: ring</h2>
-        <div class="gs-cluster">
-          <gs-progress shape="ring" label="Saving"></gs-progress>
-          <gs-progress shape="ring" label="Saving" hide-label></gs-progress>
-          <gs-progress shape="ring" value="0.6" value-text="60%" label="Syncing"></gs-progress>
+        <div class="sta-cluster">
+          <sta-progress shape="ring" label="Saving"></sta-progress>
+          <sta-progress shape="ring" label="Saving" hide-label></sta-progress>
+          <sta-progress shape="ring" value="0.6" value-text="60%" label="Syncing"></sta-progress>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: update</h2>
-        <div class="gs-stack">
-          <gs-button id="upload-start">Upload files</gs-button>
+        <div class="sta-stack">
+          <sta-button id="upload-start">Upload files</sta-button>
           <section id="upload-list" aria-label="Uploaded files">
-            <gs-progress id="upload-progress" value="0" max="10" label="Uploading" hidden>
-            </gs-progress>
+            <sta-progress id="upload-progress" value="0" max="10" label="Uploading" hidden>
+            </sta-progress>
           </section>
         </div>
 
@@ -102,7 +103,7 @@
                 uploadProgress.hidden = true;
                 uploadList.removeAttribute('aria-busy');
                 uploadList.removeAttribute('aria-describedby');
-                const done = document.createElement('gs-alert');
+                const done = document.createElement('sta-alert');
                 done.id = 'upload-done';
                 done.variant = 'success';
                 done.polite = true;
@@ -115,34 +116,34 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
-        <div dir="rtl" lang="ar" class="gs-stack">
-          <gs-progress value="0.4" value-text="٤٠٪" label="التحميل"></gs-progress>
-          <gs-progress label="جارٍ التحميل"></gs-progress>
+        <div dir="rtl" lang="ar" class="sta-stack">
+          <sta-progress value="0.4" value-text="٤٠٪" label="التحميل"></sta-progress>
+          <sta-progress label="جارٍ التحميل"></sta-progress>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming</h2>
         <style>
           .thick-progress {
-            --gs-progress-block-size: 1rem;
-            --gs-progress-radius: 2px;
-            --gs-progress-fill: var(--gs-color-blue-600);
+            --sta-progress-block-size: 1rem;
+            --sta-progress-radius: 2px;
+            --sta-progress-fill: var(--sta-color-blue-600);
           }
           .big-ring {
-            --gs-progress-ring-size: 2.5rem;
-            --gs-progress-ring-width: 4px;
-            --gs-progress-duration: 2s;
+            --sta-progress-ring-size: 2.5rem;
+            --sta-progress-ring-width: 4px;
+            --sta-progress-duration: 2s;
           }
         </style>
-        <div class="gs-stack">
-          <gs-progress class="thick-progress" value="0.45" value-text="45%" label="Backup">
-          </gs-progress>
-          <gs-progress class="big-ring" shape="ring" label="Preparing your report"></gs-progress>
+        <div class="sta-stack">
+          <sta-progress class="thick-progress" value="0.45" value-text="45%" label="Backup">
+          </sta-progress>
+          <sta-progress class="big-ring" shape="ring" label="Preparing your report"></sta-progress>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Baseline: native progress bars</h2>
-        <div class="gs-stack">
+        <div class="sta-stack">
           <label for="native-upload">Native upload</label>
           <progress id="native-upload" value="0.3"></progress>
           <label for="native-loading">Native loading</label>

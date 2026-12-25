@@ -11,8 +11,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -21,7 +21,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1rem;
@@ -54,39 +54,39 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <gs-menu-button id="actions-menu">
+        <sta-menu-button id="actions-menu">
           <span slot="button">Actions</span>
-          <gs-menu-item value="rename">Rename</gs-menu-item>
-          <gs-menu-item value="duplicate">Duplicate</gs-menu-item>
-          <gs-menu-item value="archive">Archive</gs-menu-item>
+          <sta-menu-item value="rename">Rename</sta-menu-item>
+          <sta-menu-item value="duplicate">Duplicate</sta-menu-item>
+          <sta-menu-item value="archive">Archive</sta-menu-item>
           <hr />
-          <gs-menu-item value="delete">Delete</gs-menu-item>
-        </gs-menu-button>
+          <sta-menu-item value="delete">Delete</sta-menu-item>
+        </sta-menu-button>
         <p id="actions-result" role="status"></p>
 
         <script>
-          document.querySelector('#actions-menu').addEventListener('gs-select', (event) => {
+          document.querySelector('#actions-menu').addEventListener('sta-select', (event) => {
             document.querySelector('#actions-result').textContent = `Chose: ${event.detail.value}`;
           });
         </script>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: checkable</h2>
-        <gs-menu-button id="view-menu">
+        <sta-menu-button id="view-menu">
           <span slot="button">View</span>
-          <gs-menu-item type="checkbox" value="wrap" checked>Word wrap</gs-menu-item>
-          <gs-menu-item type="checkbox" value="numbers">Line numbers</gs-menu-item>
+          <sta-menu-item type="checkbox" value="wrap" checked>Word wrap</sta-menu-item>
+          <sta-menu-item type="checkbox" value="numbers">Line numbers</sta-menu-item>
           <hr />
-          <gs-menu-group label="Sort by">
-            <gs-menu-item type="radio" value="name" checked>Name</gs-menu-item>
-            <gs-menu-item type="radio" value="date">Date modified</gs-menu-item>
-            <gs-menu-item type="radio" value="size">Size</gs-menu-item>
-          </gs-menu-group>
-        </gs-menu-button>
+          <sta-menu-group label="Sort by">
+            <sta-menu-item type="radio" value="name" checked>Name</sta-menu-item>
+            <sta-menu-item type="radio" value="date">Date modified</sta-menu-item>
+            <sta-menu-item type="radio" value="size">Size</sta-menu-item>
+          </sta-menu-group>
+        </sta-menu-button>
         <p id="view-result" role="status"></p>
 
         <script>
-          document.querySelector('#view-menu').addEventListener('gs-select', (event) => {
+          document.querySelector('#view-menu').addEventListener('sta-select', (event) => {
             const { value, checked } = event.detail;
             document.querySelector('#view-result').textContent =
               `${value}: ${checked ? 'on' : 'off'}`;
@@ -95,21 +95,21 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: shortcuts</h2>
-        <gs-menu-button>
+        <sta-menu-button>
           <span slot="button">Edit</span>
-          <gs-menu-item value="undo">Undo<span slot="end">Ctrl+Z</span></gs-menu-item>
-          <gs-menu-item value="redo" disabled>Redo<span slot="end">Ctrl+Y</span></gs-menu-item>
+          <sta-menu-item value="undo">Undo<span slot="end">Ctrl+Z</span></sta-menu-item>
+          <sta-menu-item value="redo" disabled>Redo<span slot="end">Ctrl+Y</span></sta-menu-item>
           <hr />
-          <gs-menu-item value="cut">Cut<span slot="end">Ctrl+X</span></gs-menu-item>
-          <gs-menu-item value="copy">Copy<span slot="end">Ctrl+C</span></gs-menu-item>
-          <gs-menu-item value="paste">Paste<span slot="end">Ctrl+V</span></gs-menu-item>
-        </gs-menu-button>
+          <sta-menu-item value="cut">Cut<span slot="end">Ctrl+X</span></sta-menu-item>
+          <sta-menu-item value="copy">Copy<span slot="end">Ctrl+C</span></sta-menu-item>
+          <sta-menu-item value="paste">Paste<span slot="end">Ctrl+V</span></sta-menu-item>
+        </sta-menu-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: icons</h2>
-        <gs-menu-button>
+        <sta-menu-button>
           <span slot="button">Share</span>
-          <gs-menu-item value="link">
+          <sta-menu-item value="link">
             <svg
               slot="start"
               aria-hidden="true"
@@ -125,8 +125,8 @@
               />
             </svg>
             Copy link
-          </gs-menu-item>
-          <gs-menu-item value="email">
+          </sta-menu-item>
+          <sta-menu-item value="email">
             <svg
               slot="start"
               aria-hidden="true"
@@ -140,12 +140,12 @@
               <path d="M2 4h12v8H2zM2 4l6 5 6-5" />
             </svg>
             Email
-          </gs-menu-item>
-        </gs-menu-button>
+          </sta-menu-item>
+        </sta-menu-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: icon-only</h2>
-        <gs-menu-button id="more-menu" label="More actions">
+        <sta-menu-button id="more-menu" label="More actions">
           <svg
             slot="button"
             aria-hidden="true"
@@ -158,36 +158,36 @@
             <circle cx="8" cy="8" r="1.5" />
             <circle cx="13" cy="8" r="1.5" />
           </svg>
-          <gs-menu-item value="pin">Pin</gs-menu-item>
-          <gs-menu-item value="mute">Mute</gs-menu-item>
-        </gs-menu-button>
-        <gs-tooltip for="more-menu">More actions</gs-tooltip>
+          <sta-menu-item value="pin">Pin</sta-menu-item>
+          <sta-menu-item value="mute">Mute</sta-menu-item>
+        </sta-menu-button>
+        <sta-tooltip for="more-menu">More actions</sta-tooltip>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: disabled</h2>
         <div>
-          <gs-menu-button disabled>
+          <sta-menu-button disabled>
             <span slot="button">Export</span>
-            <gs-menu-item value="pdf">PDF</gs-menu-item>
-            <gs-menu-item value="csv">CSV</gs-menu-item>
-          </gs-menu-button>
+            <sta-menu-item value="pdf">PDF</sta-menu-item>
+            <sta-menu-item value="csv">CSV</sta-menu-item>
+          </sta-menu-button>
           <p>Export is available once the report has finished loading.</p>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: dialog</h2>
-        <gs-menu-button>
+        <sta-menu-button>
           <span slot="button">File</span>
-          <gs-menu-item id="file-rename">Rename…</gs-menu-item>
-          <gs-menu-item id="file-delete">Delete…</gs-menu-item>
-        </gs-menu-button>
+          <sta-menu-item id="file-rename">Rename…</sta-menu-item>
+          <sta-menu-item id="file-delete">Delete…</sta-menu-item>
+        </sta-menu-button>
 
-        <gs-dialog id="file-dialog">
+        <sta-dialog id="file-dialog">
           <h2 slot="heading">Delete file?</h2>
           <p>“Report.pdf” will be deleted.</p>
-          <gs-button slot="footer" id="file-cancel" autofocus>Cancel</gs-button>
-          <gs-button slot="footer" id="file-confirm">Delete</gs-button>
-        </gs-dialog>
+          <sta-button slot="footer" id="file-cancel" autofocus>Cancel</sta-button>
+          <sta-button slot="footer" id="file-confirm">Delete</sta-button>
+        </sta-dialog>
 
         <script>
           const fileDialog = document.querySelector('#file-dialog');
@@ -203,30 +203,30 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <gs-menu-button>
+          <sta-menu-button>
             <span slot="button">إجراءات</span>
-            <gs-menu-item value="rename">إعادة تسمية</gs-menu-item>
-            <gs-menu-item value="duplicate">تكرار</gs-menu-item>
-            <gs-menu-item value="delete">حذف</gs-menu-item>
-          </gs-menu-button>
+            <sta-menu-item value="rename">إعادة تسمية</sta-menu-item>
+            <sta-menu-item value="duplicate">تكرار</sta-menu-item>
+            <sta-menu-item value="delete">حذف</sta-menu-item>
+          </sta-menu-button>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-tokens</h2>
         <style>
           .quiet-menu {
-            --gs-button-bg: transparent;
-            --gs-button-fg: var(--gs-color-text);
-            --gs-button-border-color: var(--gs-color-border);
-            --gs-menu-radius: 4px;
-            --gs-menu-item-padding-block: 0.75rem;
+            --sta-button-bg: transparent;
+            --sta-button-fg: var(--sta-color-text);
+            --sta-button-border-color: var(--sta-color-border);
+            --sta-menu-radius: 4px;
+            --sta-menu-item-padding-block: 0.75rem;
           }
         </style>
-        <gs-menu-button class="quiet-menu">
+        <sta-menu-button class="quiet-menu">
           <span slot="button">Options</span>
-          <gs-menu-item>Settings</gs-menu-item>
-          <gs-menu-item>Help</gs-menu-item>
-        </gs-menu-button>
+          <sta-menu-item>Settings</sta-menu-item>
+          <sta-menu-item>Help</sta-menu-item>
+        </sta-menu-button>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: theming-parts</h2>
@@ -238,11 +238,11 @@
             display: none;
           }
         </style>
-        <gs-menu-button class="wide-menu">
+        <sta-menu-button class="wide-menu">
           <span slot="button">Account</span>
-          <gs-menu-item>Profile</gs-menu-item>
-          <gs-menu-item>Sign out</gs-menu-item>
-        </gs-menu-button>
+          <sta-menu-item>Profile</sta-menu-item>
+          <sta-menu-item>Sign out</sta-menu-item>
+        </sta-menu-button>
       </div>
       <p><input aria-label="After the examples" /></p>
     </main>

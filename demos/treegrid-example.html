@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1.25rem;
@@ -56,41 +56,41 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: default</h2>
-        <gs-treegrid id="tg-default" label="Inbox">
-          <gs-treegrid-row header>
-            <gs-treegrid-cell>Subject</gs-treegrid-cell>
-            <gs-treegrid-cell>From</gs-treegrid-cell>
-            <gs-treegrid-cell>Received</gs-treegrid-cell>
-          </gs-treegrid-row>
-          <gs-treegrid-row open>
-            <gs-treegrid-cell row-header>Launch plan</gs-treegrid-cell>
-            <gs-treegrid-cell><a href="mailto:ana@example.com">Ana</a></gs-treegrid-cell>
-            <gs-treegrid-cell>Monday</gs-treegrid-cell>
-            <gs-treegrid-row>
-              <gs-treegrid-cell row-header>Re: Launch plan</gs-treegrid-cell>
-              <gs-treegrid-cell><a href="mailto:ben@example.com">Ben</a></gs-treegrid-cell>
-              <gs-treegrid-cell>Tuesday</gs-treegrid-cell>
-            </gs-treegrid-row>
-            <gs-treegrid-row>
-              <gs-treegrid-cell row-header>Re: Launch plan</gs-treegrid-cell>
-              <gs-treegrid-cell><a href="mailto:cy@example.com">Cy</a></gs-treegrid-cell>
-              <gs-treegrid-cell>Wednesday</gs-treegrid-cell>
-            </gs-treegrid-row>
-          </gs-treegrid-row>
-          <gs-treegrid-row>
-            <gs-treegrid-cell row-header>Team lunch</gs-treegrid-cell>
-            <gs-treegrid-cell><a href="mailto:di@example.com">Di</a></gs-treegrid-cell>
-            <gs-treegrid-cell>Thursday</gs-treegrid-cell>
-            <gs-treegrid-row>
-              <gs-treegrid-cell row-header>Re: Team lunch</gs-treegrid-cell>
-              <gs-treegrid-cell><a href="mailto:ed@example.com">Ed</a></gs-treegrid-cell>
-              <gs-treegrid-cell>Friday</gs-treegrid-cell>
-            </gs-treegrid-row>
-          </gs-treegrid-row>
-        </gs-treegrid>
+        <sta-treegrid id="tg-default" label="Inbox">
+          <sta-treegrid-row header>
+            <sta-treegrid-cell>Subject</sta-treegrid-cell>
+            <sta-treegrid-cell>From</sta-treegrid-cell>
+            <sta-treegrid-cell>Received</sta-treegrid-cell>
+          </sta-treegrid-row>
+          <sta-treegrid-row open>
+            <sta-treegrid-cell row-header>Launch plan</sta-treegrid-cell>
+            <sta-treegrid-cell><a href="mailto:ana@example.com">Ana</a></sta-treegrid-cell>
+            <sta-treegrid-cell>Monday</sta-treegrid-cell>
+            <sta-treegrid-row>
+              <sta-treegrid-cell row-header>Re: Launch plan</sta-treegrid-cell>
+              <sta-treegrid-cell><a href="mailto:ben@example.com">Ben</a></sta-treegrid-cell>
+              <sta-treegrid-cell>Tuesday</sta-treegrid-cell>
+            </sta-treegrid-row>
+            <sta-treegrid-row>
+              <sta-treegrid-cell row-header>Re: Launch plan</sta-treegrid-cell>
+              <sta-treegrid-cell><a href="mailto:cy@example.com">Cy</a></sta-treegrid-cell>
+              <sta-treegrid-cell>Wednesday</sta-treegrid-cell>
+            </sta-treegrid-row>
+          </sta-treegrid-row>
+          <sta-treegrid-row>
+            <sta-treegrid-cell row-header>Team lunch</sta-treegrid-cell>
+            <sta-treegrid-cell><a href="mailto:di@example.com">Di</a></sta-treegrid-cell>
+            <sta-treegrid-cell>Thursday</sta-treegrid-cell>
+            <sta-treegrid-row>
+              <sta-treegrid-cell row-header>Re: Team lunch</sta-treegrid-cell>
+              <sta-treegrid-cell><a href="mailto:ed@example.com">Ed</a></sta-treegrid-cell>
+              <sta-treegrid-cell>Friday</sta-treegrid-cell>
+            </sta-treegrid-row>
+          </sta-treegrid-row>
+        </sta-treegrid>
         <p id="tg-default-out">Press Enter on a reply.</p>
         <script>
-          document.querySelector('#tg-default').addEventListener('gs-activate', (event) => {
+          document.querySelector('#tg-default').addEventListener('sta-activate', (event) => {
             const [subject, from] = event.detail.row.cells;
             document.querySelector('#tg-default-out').textContent =
               `Opened "${subject.textContent.trim()}" from ${from.textContent.trim()}.`;
@@ -99,38 +99,38 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: single</h2>
-        <gs-treegrid id="tg-single" label="Tasks" selection="single">
-          <gs-treegrid-row header>
-            <gs-treegrid-cell>Task</gs-treegrid-cell>
-            <gs-treegrid-cell>Owner</gs-treegrid-cell>
-            <gs-treegrid-cell>Due</gs-treegrid-cell>
-          </gs-treegrid-row>
-          <gs-treegrid-row open>
-            <gs-treegrid-cell row-header>Website refresh</gs-treegrid-cell>
-            <gs-treegrid-cell>Ana</gs-treegrid-cell>
-            <gs-treegrid-cell>March</gs-treegrid-cell>
-            <gs-treegrid-row selected>
-              <gs-treegrid-cell row-header>New home page</gs-treegrid-cell>
-              <gs-treegrid-cell>Ben</gs-treegrid-cell>
-              <gs-treegrid-cell>February</gs-treegrid-cell>
-            </gs-treegrid-row>
-            <gs-treegrid-row>
-              <gs-treegrid-cell row-header>Accessibility review</gs-treegrid-cell>
-              <gs-treegrid-cell>Cy</gs-treegrid-cell>
-              <gs-treegrid-cell>March</gs-treegrid-cell>
-            </gs-treegrid-row>
-          </gs-treegrid-row>
-          <gs-treegrid-row>
-            <gs-treegrid-cell row-header>Hiring</gs-treegrid-cell>
-            <gs-treegrid-cell>Di</gs-treegrid-cell>
-            <gs-treegrid-cell>April</gs-treegrid-cell>
-          </gs-treegrid-row>
-        </gs-treegrid>
+        <sta-treegrid id="tg-single" label="Tasks" selection="single">
+          <sta-treegrid-row header>
+            <sta-treegrid-cell>Task</sta-treegrid-cell>
+            <sta-treegrid-cell>Owner</sta-treegrid-cell>
+            <sta-treegrid-cell>Due</sta-treegrid-cell>
+          </sta-treegrid-row>
+          <sta-treegrid-row open>
+            <sta-treegrid-cell row-header>Website refresh</sta-treegrid-cell>
+            <sta-treegrid-cell>Ana</sta-treegrid-cell>
+            <sta-treegrid-cell>March</sta-treegrid-cell>
+            <sta-treegrid-row selected>
+              <sta-treegrid-cell row-header>New home page</sta-treegrid-cell>
+              <sta-treegrid-cell>Ben</sta-treegrid-cell>
+              <sta-treegrid-cell>February</sta-treegrid-cell>
+            </sta-treegrid-row>
+            <sta-treegrid-row>
+              <sta-treegrid-cell row-header>Accessibility review</sta-treegrid-cell>
+              <sta-treegrid-cell>Cy</sta-treegrid-cell>
+              <sta-treegrid-cell>March</sta-treegrid-cell>
+            </sta-treegrid-row>
+          </sta-treegrid-row>
+          <sta-treegrid-row>
+            <sta-treegrid-cell row-header>Hiring</sta-treegrid-cell>
+            <sta-treegrid-cell>Di</sta-treegrid-cell>
+            <sta-treegrid-cell>April</sta-treegrid-cell>
+          </sta-treegrid-row>
+        </sta-treegrid>
         <p id="tg-single-out">Selected: New home page</p>
         <script>
           {
             const grid = document.querySelector('#tg-single');
-            grid.addEventListener('gs-select', () => {
+            grid.addEventListener('sta-select', () => {
               document.querySelector('#tg-single-out').textContent =
                 `Selected: ${grid.selectedRows.map((row) => row.cells[0].textContent.trim()).join(', ')}`;
             });
@@ -139,85 +139,85 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: multiple</h2>
-        <gs-treegrid label="Files to share" selection="multiple">
-          <gs-treegrid-row header>
-            <gs-treegrid-cell>Name</gs-treegrid-cell>
-            <gs-treegrid-cell>Size</gs-treegrid-cell>
-          </gs-treegrid-row>
-          <gs-treegrid-row open>
-            <gs-treegrid-cell row-header>Reports</gs-treegrid-cell>
-            <gs-treegrid-cell>3 files</gs-treegrid-cell>
-            <gs-treegrid-row selected>
-              <gs-treegrid-cell row-header>Q1.pdf</gs-treegrid-cell>
-              <gs-treegrid-cell>2 MB</gs-treegrid-cell>
-            </gs-treegrid-row>
-            <gs-treegrid-row>
-              <gs-treegrid-cell row-header>Q2.pdf</gs-treegrid-cell>
-              <gs-treegrid-cell>3 MB</gs-treegrid-cell>
-            </gs-treegrid-row>
-            <gs-treegrid-row disabled>
-              <gs-treegrid-cell row-header>Salaries.pdf (restricted)</gs-treegrid-cell>
-              <gs-treegrid-cell>1 MB</gs-treegrid-cell>
-            </gs-treegrid-row>
-          </gs-treegrid-row>
-          <gs-treegrid-row>
-            <gs-treegrid-cell row-header>Notes.txt</gs-treegrid-cell>
-            <gs-treegrid-cell>4 KB</gs-treegrid-cell>
-          </gs-treegrid-row>
-        </gs-treegrid>
+        <sta-treegrid label="Files to share" selection="multiple">
+          <sta-treegrid-row header>
+            <sta-treegrid-cell>Name</sta-treegrid-cell>
+            <sta-treegrid-cell>Size</sta-treegrid-cell>
+          </sta-treegrid-row>
+          <sta-treegrid-row open>
+            <sta-treegrid-cell row-header>Reports</sta-treegrid-cell>
+            <sta-treegrid-cell>3 files</sta-treegrid-cell>
+            <sta-treegrid-row selected>
+              <sta-treegrid-cell row-header>Q1.pdf</sta-treegrid-cell>
+              <sta-treegrid-cell>2 MB</sta-treegrid-cell>
+            </sta-treegrid-row>
+            <sta-treegrid-row>
+              <sta-treegrid-cell row-header>Q2.pdf</sta-treegrid-cell>
+              <sta-treegrid-cell>3 MB</sta-treegrid-cell>
+            </sta-treegrid-row>
+            <sta-treegrid-row disabled>
+              <sta-treegrid-cell row-header>Salaries.pdf (restricted)</sta-treegrid-cell>
+              <sta-treegrid-cell>1 MB</sta-treegrid-cell>
+            </sta-treegrid-row>
+          </sta-treegrid-row>
+          <sta-treegrid-row>
+            <sta-treegrid-cell row-header>Notes.txt</sta-treegrid-cell>
+            <sta-treegrid-cell>4 KB</sta-treegrid-cell>
+          </sta-treegrid-row>
+        </sta-treegrid>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: widgets</h2>
-        <gs-treegrid id="tg-widgets" label="Projects">
-          <gs-treegrid-row header>
-            <gs-treegrid-cell>Project</gs-treegrid-cell>
-            <gs-treegrid-cell>Notify</gs-treegrid-cell>
-            <gs-treegrid-cell>Actions</gs-treegrid-cell>
-          </gs-treegrid-row>
-          <gs-treegrid-row open>
-            <gs-treegrid-cell row-header>Design system</gs-treegrid-cell>
-            <gs-treegrid-cell
-              ><gs-switch label="Notify about Design system"></gs-switch
-            ></gs-treegrid-cell>
-            <gs-treegrid-cell>
-              <gs-button>Open</gs-button>
-              <gs-button>Archive</gs-button>
-            </gs-treegrid-cell>
-            <gs-treegrid-row>
-              <gs-treegrid-cell row-header>Tokens</gs-treegrid-cell>
-              <gs-treegrid-cell
-                ><gs-switch label="Notify about Tokens" checked></gs-switch
-              ></gs-treegrid-cell>
-              <gs-treegrid-cell><gs-button>Open</gs-button></gs-treegrid-cell>
-            </gs-treegrid-row>
-          </gs-treegrid-row>
-          <gs-treegrid-row>
-            <gs-treegrid-cell row-header>Docs site</gs-treegrid-cell>
-            <gs-treegrid-cell
-              ><gs-switch label="Notify about Docs site"></gs-switch
-            ></gs-treegrid-cell>
-            <gs-treegrid-cell><gs-button>Open</gs-button></gs-treegrid-cell>
-          </gs-treegrid-row>
-        </gs-treegrid>
+        <sta-treegrid id="tg-widgets" label="Projects">
+          <sta-treegrid-row header>
+            <sta-treegrid-cell>Project</sta-treegrid-cell>
+            <sta-treegrid-cell>Notify</sta-treegrid-cell>
+            <sta-treegrid-cell>Actions</sta-treegrid-cell>
+          </sta-treegrid-row>
+          <sta-treegrid-row open>
+            <sta-treegrid-cell row-header>Design system</sta-treegrid-cell>
+            <sta-treegrid-cell
+              ><sta-switch label="Notify about Design system"></sta-switch
+            ></sta-treegrid-cell>
+            <sta-treegrid-cell>
+              <sta-button>Open</sta-button>
+              <sta-button>Archive</sta-button>
+            </sta-treegrid-cell>
+            <sta-treegrid-row>
+              <sta-treegrid-cell row-header>Tokens</sta-treegrid-cell>
+              <sta-treegrid-cell
+                ><sta-switch label="Notify about Tokens" checked></sta-switch
+              ></sta-treegrid-cell>
+              <sta-treegrid-cell><sta-button>Open</sta-button></sta-treegrid-cell>
+            </sta-treegrid-row>
+          </sta-treegrid-row>
+          <sta-treegrid-row>
+            <sta-treegrid-cell row-header>Docs site</sta-treegrid-cell>
+            <sta-treegrid-cell
+              ><sta-switch label="Notify about Docs site"></sta-switch
+            ></sta-treegrid-cell>
+            <sta-treegrid-cell><sta-button>Open</sta-button></sta-treegrid-cell>
+          </sta-treegrid-row>
+        </sta-treegrid>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: lazy</h2>
-        <gs-treegrid id="tg-lazy" label="Orders">
-          <gs-treegrid-row header>
-            <gs-treegrid-cell>Order</gs-treegrid-cell>
-            <gs-treegrid-cell>Total</gs-treegrid-cell>
-          </gs-treegrid-row>
-          <gs-treegrid-row branch>
-            <gs-treegrid-cell row-header>Order 1001</gs-treegrid-cell>
-            <gs-treegrid-cell>€84</gs-treegrid-cell>
-          </gs-treegrid-row>
-          <gs-treegrid-row branch>
-            <gs-treegrid-cell row-header>Order 1002</gs-treegrid-cell>
-            <gs-treegrid-cell>€19</gs-treegrid-cell>
-          </gs-treegrid-row>
-        </gs-treegrid>
+        <sta-treegrid id="tg-lazy" label="Orders">
+          <sta-treegrid-row header>
+            <sta-treegrid-cell>Order</sta-treegrid-cell>
+            <sta-treegrid-cell>Total</sta-treegrid-cell>
+          </sta-treegrid-row>
+          <sta-treegrid-row branch>
+            <sta-treegrid-cell row-header>Order 1001</sta-treegrid-cell>
+            <sta-treegrid-cell>€84</sta-treegrid-cell>
+          </sta-treegrid-row>
+          <sta-treegrid-row branch>
+            <sta-treegrid-cell row-header>Order 1002</sta-treegrid-cell>
+            <sta-treegrid-cell>€19</sta-treegrid-cell>
+          </sta-treegrid-row>
+        </sta-treegrid>
         <script>
-          document.querySelector('#tg-lazy').addEventListener('gs-open', (event) => {
+          document.querySelector('#tg-lazy').addEventListener('sta-open', (event) => {
             const row = event.target;
             if (row.rows.length > 0) return; // already loaded
             row.busy = true;
@@ -226,8 +226,8 @@
                 ['Notebook', '€12'],
                 ['Pens', '€7'],
               ]) {
-                const child = document.createElement('gs-treegrid-row');
-                child.innerHTML = `<gs-treegrid-cell row-header>${item}</gs-treegrid-cell><gs-treegrid-cell>${price}</gs-treegrid-cell>`;
+                const child = document.createElement('sta-treegrid-row');
+                child.innerHTML = `<sta-treegrid-cell row-header>${item}</sta-treegrid-cell><sta-treegrid-cell>${price}</sta-treegrid-cell>`;
                 row.append(child);
               }
               row.busy = false;
@@ -239,57 +239,57 @@
         <h2 class="stage9-label">Example: controlled</h2>
         <style>
           #tg-outline {
-            --gs-treegrid-columns: minmax(12rem, 2fr) 1fr 6rem;
-            --gs-treegrid-max-block-size: 16rem;
+            --sta-treegrid-columns: minmax(12rem, 2fr) 1fr 6rem;
+            --sta-treegrid-max-block-size: 16rem;
           }
         </style>
         <p>
-          <gs-button id="tg-open-all">Open all</gs-button>
-          <gs-button id="tg-close-all">Close all</gs-button>
+          <sta-button id="tg-open-all">Open all</sta-button>
+          <sta-button id="tg-close-all">Close all</sta-button>
         </p>
         <h3 id="tg-outline-heading">Budget</h3>
-        <gs-treegrid id="tg-outline" class="gs-width--full" labelledby="tg-outline-heading">
-          <gs-treegrid-row header>
-            <gs-treegrid-cell>Line</gs-treegrid-cell>
-            <gs-treegrid-cell>Team</gs-treegrid-cell>
-            <gs-treegrid-cell>Amount</gs-treegrid-cell>
-          </gs-treegrid-row>
-          <gs-treegrid-row>
-            <gs-treegrid-cell row-header>People</gs-treegrid-cell>
-            <gs-treegrid-cell>All</gs-treegrid-cell>
-            <gs-treegrid-cell>€640k</gs-treegrid-cell>
-            <gs-treegrid-row>
-              <gs-treegrid-cell row-header>Salaries</gs-treegrid-cell>
-              <gs-treegrid-cell>All</gs-treegrid-cell>
-              <gs-treegrid-cell>€580k</gs-treegrid-cell>
-            </gs-treegrid-row>
-            <gs-treegrid-row>
-              <gs-treegrid-cell row-header>Training</gs-treegrid-cell>
-              <gs-treegrid-cell>All</gs-treegrid-cell>
-              <gs-treegrid-cell>€60k</gs-treegrid-cell>
-            </gs-treegrid-row>
-          </gs-treegrid-row>
-          <gs-treegrid-row>
-            <gs-treegrid-cell row-header>Tools</gs-treegrid-cell>
-            <gs-treegrid-cell>Engineering</gs-treegrid-cell>
-            <gs-treegrid-cell>€90k</gs-treegrid-cell>
-            <gs-treegrid-row>
-              <gs-treegrid-cell row-header>Hosting</gs-treegrid-cell>
-              <gs-treegrid-cell>Engineering</gs-treegrid-cell>
-              <gs-treegrid-cell>€55k</gs-treegrid-cell>
-            </gs-treegrid-row>
-            <gs-treegrid-row>
-              <gs-treegrid-cell row-header>Licenses</gs-treegrid-cell>
-              <gs-treegrid-cell>Engineering</gs-treegrid-cell>
-              <gs-treegrid-cell>€35k</gs-treegrid-cell>
-            </gs-treegrid-row>
-          </gs-treegrid-row>
-          <gs-treegrid-row>
-            <gs-treegrid-cell row-header>Travel</gs-treegrid-cell>
-            <gs-treegrid-cell>Sales</gs-treegrid-cell>
-            <gs-treegrid-cell>€40k</gs-treegrid-cell>
-          </gs-treegrid-row>
-        </gs-treegrid>
+        <sta-treegrid id="tg-outline" class="sta-width--full" labelledby="tg-outline-heading">
+          <sta-treegrid-row header>
+            <sta-treegrid-cell>Line</sta-treegrid-cell>
+            <sta-treegrid-cell>Team</sta-treegrid-cell>
+            <sta-treegrid-cell>Amount</sta-treegrid-cell>
+          </sta-treegrid-row>
+          <sta-treegrid-row>
+            <sta-treegrid-cell row-header>People</sta-treegrid-cell>
+            <sta-treegrid-cell>All</sta-treegrid-cell>
+            <sta-treegrid-cell>€640k</sta-treegrid-cell>
+            <sta-treegrid-row>
+              <sta-treegrid-cell row-header>Salaries</sta-treegrid-cell>
+              <sta-treegrid-cell>All</sta-treegrid-cell>
+              <sta-treegrid-cell>€580k</sta-treegrid-cell>
+            </sta-treegrid-row>
+            <sta-treegrid-row>
+              <sta-treegrid-cell row-header>Training</sta-treegrid-cell>
+              <sta-treegrid-cell>All</sta-treegrid-cell>
+              <sta-treegrid-cell>€60k</sta-treegrid-cell>
+            </sta-treegrid-row>
+          </sta-treegrid-row>
+          <sta-treegrid-row>
+            <sta-treegrid-cell row-header>Tools</sta-treegrid-cell>
+            <sta-treegrid-cell>Engineering</sta-treegrid-cell>
+            <sta-treegrid-cell>€90k</sta-treegrid-cell>
+            <sta-treegrid-row>
+              <sta-treegrid-cell row-header>Hosting</sta-treegrid-cell>
+              <sta-treegrid-cell>Engineering</sta-treegrid-cell>
+              <sta-treegrid-cell>€55k</sta-treegrid-cell>
+            </sta-treegrid-row>
+            <sta-treegrid-row>
+              <sta-treegrid-cell row-header>Licenses</sta-treegrid-cell>
+              <sta-treegrid-cell>Engineering</sta-treegrid-cell>
+              <sta-treegrid-cell>€35k</sta-treegrid-cell>
+            </sta-treegrid-row>
+          </sta-treegrid-row>
+          <sta-treegrid-row>
+            <sta-treegrid-cell row-header>Travel</sta-treegrid-cell>
+            <sta-treegrid-cell>Sales</sta-treegrid-cell>
+            <sta-treegrid-cell>€40k</sta-treegrid-cell>
+          </sta-treegrid-row>
+        </sta-treegrid>
         <script>
           {
             const grid = document.querySelector('#tg-outline');
@@ -305,54 +305,54 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rtl</h2>
         <div dir="rtl" lang="ar">
-          <gs-treegrid label="الرسائل" selection="single">
-            <gs-treegrid-row header>
-              <gs-treegrid-cell>الموضوع</gs-treegrid-cell>
-              <gs-treegrid-cell>المرسل</gs-treegrid-cell>
-            </gs-treegrid-row>
-            <gs-treegrid-row open>
-              <gs-treegrid-cell row-header>خطة الإطلاق</gs-treegrid-cell>
-              <gs-treegrid-cell>آنا</gs-treegrid-cell>
-              <gs-treegrid-row>
-                <gs-treegrid-cell row-header>رد: خطة الإطلاق</gs-treegrid-cell>
-                <gs-treegrid-cell>بن</gs-treegrid-cell>
-              </gs-treegrid-row>
-            </gs-treegrid-row>
-          </gs-treegrid>
+          <sta-treegrid label="الرسائل" selection="single">
+            <sta-treegrid-row header>
+              <sta-treegrid-cell>الموضوع</sta-treegrid-cell>
+              <sta-treegrid-cell>المرسل</sta-treegrid-cell>
+            </sta-treegrid-row>
+            <sta-treegrid-row open>
+              <sta-treegrid-cell row-header>خطة الإطلاق</sta-treegrid-cell>
+              <sta-treegrid-cell>آنا</sta-treegrid-cell>
+              <sta-treegrid-row>
+                <sta-treegrid-cell row-header>رد: خطة الإطلاق</sta-treegrid-cell>
+                <sta-treegrid-cell>بن</sta-treegrid-cell>
+              </sta-treegrid-row>
+            </sta-treegrid-row>
+          </sta-treegrid>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: themed</h2>
         <style>
           .tg-themed {
-            --gs-treegrid-header-bg: #111d45;
-            --gs-treegrid-header-fg: #ffffff;
-            --gs-treegrid-bg-selected: #dce6fd;
-            --gs-treegrid-fg-selected: #111d45;
-            --gs-treegrid-indicator-color: #1c43b3;
-            --gs-treegrid-cell-padding-block: 0.25rem;
-            --gs-treegrid-radius: 0;
+            --sta-treegrid-header-bg: #111d45;
+            --sta-treegrid-header-fg: #ffffff;
+            --sta-treegrid-bg-selected: #dce6fd;
+            --sta-treegrid-fg-selected: #111d45;
+            --sta-treegrid-indicator-color: #1c43b3;
+            --sta-treegrid-cell-padding-block: 0.25rem;
+            --sta-treegrid-radius: 0;
           }
         </style>
         <div class="tg-themed">
-          <gs-treegrid label="Departments" selection="single">
-            <gs-treegrid-row header>
-              <gs-treegrid-cell>Department</gs-treegrid-cell>
-              <gs-treegrid-cell>People</gs-treegrid-cell>
-            </gs-treegrid-row>
-            <gs-treegrid-row open>
-              <gs-treegrid-cell row-header>Engineering</gs-treegrid-cell>
-              <gs-treegrid-cell>42</gs-treegrid-cell>
-              <gs-treegrid-row selected>
-                <gs-treegrid-cell row-header>Platform</gs-treegrid-cell>
-                <gs-treegrid-cell>12</gs-treegrid-cell>
-              </gs-treegrid-row>
-            </gs-treegrid-row>
-            <gs-treegrid-row>
-              <gs-treegrid-cell row-header>Marketing</gs-treegrid-cell>
-              <gs-treegrid-cell>9</gs-treegrid-cell>
-            </gs-treegrid-row>
-          </gs-treegrid>
+          <sta-treegrid label="Departments" selection="single">
+            <sta-treegrid-row header>
+              <sta-treegrid-cell>Department</sta-treegrid-cell>
+              <sta-treegrid-cell>People</sta-treegrid-cell>
+            </sta-treegrid-row>
+            <sta-treegrid-row open>
+              <sta-treegrid-cell row-header>Engineering</sta-treegrid-cell>
+              <sta-treegrid-cell>42</sta-treegrid-cell>
+              <sta-treegrid-row selected>
+                <sta-treegrid-cell row-header>Platform</sta-treegrid-cell>
+                <sta-treegrid-cell>12</sta-treegrid-cell>
+              </sta-treegrid-row>
+            </sta-treegrid-row>
+            <sta-treegrid-row>
+              <sta-treegrid-cell row-header>Marketing</sta-treegrid-cell>
+              <sta-treegrid-cell>9</sta-treegrid-cell>
+            </sta-treegrid-row>
+          </sta-treegrid>
         </div>
       </div>
       <p><input aria-label="End here" /></p>

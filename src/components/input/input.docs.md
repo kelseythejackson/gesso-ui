@@ -1,6 +1,6 @@
 # Input
 
-`<gs-input>` is a single-line text field for forms: text, email, URL, phone number, password,
+`<sta-input>` is a single-line text field for forms: text, email, URL, phone number, password,
 or search. A native `<input>` does the typing, so every key, the right mobile keyboard, and
 spellcheck work as usual. Input adds what you'd otherwise wire up by hand: a label, hint, and
 error message connected for screen readers, errors that appear only once the user has had a
@@ -11,30 +11,30 @@ Specification and design decisions: [`input.spec.md`](./input.spec.md).
 ```html
 <!-- example: hero -->
 <form
-  class="gs-stack gs-gap--3 gs-align--stretch gs-nowrap gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-align--stretch sta-nowrap sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
   onsubmit="event.preventDefault()"
 >
-  <div class="gs-split gs-align--baseline">
+  <div class="sta-split sta-align--baseline">
     <strong>Contact</strong>
-    <span class="gs-fg--subtle gs-text--sm">Step 2 of 3</span>
+    <span class="sta-fg--subtle sta-text--sm">Step 2 of 3</span>
   </div>
-  <gs-input
+  <sta-input
     name="email"
     type="email"
     autocomplete="email"
     value="ada@example.com"
     hint="We’ll send your receipt here."
     label="Email"
-  ></gs-input>
-  <gs-input
+  ></sta-input>
+  <sta-input
     name="phone"
     type="tel"
     autocomplete="tel"
     hint="Only for delivery problems."
     label="Phone (optional)"
-  ></gs-input>
-  <div><gs-button variant="primary" type="submit">Continue to payment</gs-button></div>
+  ></sta-input>
+  <div><sta-button variant="primary" type="submit">Continue to payment</sta-button></div>
 </form>
 ```
 
@@ -43,18 +43,18 @@ Specification and design decisions: [`input.spec.md`](./input.spec.md).
 With a bundler:
 
 ```js
-import 'gesso-ui/input'; // registers <gs-input>
+import 'staple-ui/input'; // registers <sta-input>
 ```
 
 ```html
-<gs-input
+<sta-input
   name="email"
   type="email"
   autocomplete="email"
   hint="We'll send your receipt here."
   label="Email"
 >
-</gs-input>
+</sta-input>
 ```
 
 Give the field a visible label with the `label` attribute, or with the `label` slot when it needs
@@ -80,15 +80,15 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 
 ```html
 <!-- example: default -->
-<div class="gs-stack">
-  <gs-input
+<div class="sta-stack">
+  <sta-input
     name="email"
     type="email"
     autocomplete="email"
     hint="We'll send your receipt here."
     label="Email"
   >
-  </gs-input>
+  </sta-input>
 </div>
 ```
 
@@ -100,17 +100,17 @@ focus ring, and the error look the same in each.
 
 ```html
 <!-- example: variants -->
-<div class="gs-stack">
-  <gs-input name="v-outlined" label="Outlined" hint="The default"> </gs-input>
-  <gs-input name="v-filled" variant="filled" label="Filled"> </gs-input>
-  <gs-input name="v-underlined" variant="underlined" label="Underlined"> </gs-input>
-  <gs-input
+<div class="sta-stack">
+  <sta-input name="v-outlined" label="Outlined" hint="The default"> </sta-input>
+  <sta-input name="v-filled" variant="filled" label="Filled"> </sta-input>
+  <sta-input name="v-underlined" variant="underlined" label="Underlined"> </sta-input>
+  <sta-input
     name="v-error"
     variant="underlined"
     label="Underlined, with an error"
     error="Enter a city."
   >
-  </gs-input>
+  </sta-input>
 </div>
 ```
 
@@ -125,9 +125,9 @@ like one, `tel` brings up the number pad.
 
 ```html
 <!-- example: types -->
-<div class="gs-stack">
-  <gs-input type="url" name="site" placeholder="https://example.com" label="Website"> </gs-input>
-  <gs-input type="tel" name="phone" autocomplete="tel" label="Phone number"> </gs-input>
+<div class="sta-stack">
+  <sta-input type="url" name="site" placeholder="https://example.com" label="Website"> </sta-input>
+  <sta-input type="tel" name="phone" autocomplete="tel" label="Phone number"> </sta-input>
 </div>
 ```
 
@@ -138,8 +138,8 @@ readers hear whether it's pressed. Add `no-reveal` to leave it out.
 
 ```html
 <!-- example: password -->
-<div class="gs-stack">
-  <gs-input
+<div class="sta-stack">
+  <sta-input
     type="password"
     name="password"
     autocomplete="new-password"
@@ -147,7 +147,7 @@ readers hear whether it's pressed. Add `no-reveal` to leave it out.
     hint="At least 12 characters."
     label="New password"
   >
-  </gs-input>
+  </sta-input>
 </div>
 ```
 
@@ -158,8 +158,8 @@ With an icon and no visible label, set `label` and `hide-label`.
 
 ```html
 <!-- example: search -->
-<div class="gs-stack">
-  <gs-input type="search" label="Search the docs" hide-label value="tabs">
+<div class="sta-stack">
+  <sta-input type="search" label="Search the docs" hide-label value="tabs">
     <svg
       slot="start"
       aria-hidden="true"
@@ -173,7 +173,7 @@ With an icon and no visible label, set `label` and `hide-label`.
       <circle cx="7" cy="7" r="4.5" />
       <path d="M10.5 10.5 14 14" />
     </svg>
-  </gs-input>
+  </sta-input>
 </div>
 ```
 
@@ -186,15 +186,15 @@ belongs in the label too.
 ```html
 <!-- example: adornments -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>List an item</strong>
-  <gs-input name="title" value="Folding bicycle, barely used" label="Title"></gs-input>
-  <gs-input name="price" value="42.50" inputmode="decimal" label="Price (US dollars)">
+  <sta-input name="title" value="Folding bicycle, barely used" label="Title"></sta-input>
+  <sta-input name="price" value="42.50" inputmode="decimal" label="Price (US dollars)">
     <span slot="start" aria-hidden="true">$</span>
     <span slot="end" aria-hidden="true">USD</span>
-  </gs-input>
+  </sta-input>
 </div>
 ```
 
@@ -206,9 +206,9 @@ type and goes away when it's fixed. Press Submit with the fields empty.
 
 ```html
 <!-- example: validation -->
-<form class="gs-stack" id="signup-form">
-  <gs-input name="name" required autocomplete="name" label="Full name"> </gs-input>
-  <gs-input
+<form class="sta-stack" id="signup-form">
+  <sta-input name="name" required autocomplete="name" label="Full name"> </sta-input>
+  <sta-input
     name="postcode"
     required
     pattern="[0-9]{5}"
@@ -216,8 +216,8 @@ type and goes away when it's fixed. Press Submit with the fields empty.
     hint="Five digits."
     label="ZIP code"
   >
-  </gs-input>
-  <gs-button type="submit">Submit</gs-button>
+  </sta-input>
+  <sta-button type="submit">Submit</sta-button>
   <p id="signup-status" role="status"></p>
 </form>
 
@@ -239,8 +239,8 @@ is read with the field, and keeps the form from submitting until you clear it.
 
 ```html
 <!-- example: error -->
-<div class="gs-stack">
-  <gs-input
+<div class="sta-stack">
+  <sta-input
     id="username-input"
     name="username"
     value="kelly"
@@ -248,8 +248,8 @@ is read with the field, and keeps the form from submitting until you clear it.
     hint="Letters and numbers only."
     label="Username"
   >
-  </gs-input>
-  <gs-button id="username-check">Check availability</gs-button>
+  </sta-input>
+  <sta-button id="username-check">Check availability</sta-button>
 </div>
 
 <script>
@@ -272,14 +272,14 @@ focused and aren't submitted.
 ```html
 <!-- example: states -->
 <div
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
   <strong>Account</strong>
-  <gs-input name="account" value="ACC-2041" readonly label="Account number"></gs-input>
-  <div class="gs-stack gs-gap--1">
-    <gs-input name="plan" value="Team" disabled hint="Change your plan in Billing." label="Plan">
-    </gs-input>
+  <sta-input name="account" value="ACC-2041" readonly label="Account number"></sta-input>
+  <div class="sta-stack sta-gap--1">
+    <sta-input name="plan" value="Team" disabled hint="Change your plan in Billing." label="Plan">
+    </sta-input>
     <a href="#">Go to Billing</a>
   </div>
 </div>
@@ -291,17 +291,17 @@ focused and aren't submitted.
 <!-- example: theming -->
 <style>
   .rounded-input {
-    --gs-input-radius: var(--gs-radius-full);
-    --gs-input-padding-inline: var(--gs-space-4);
-    --gs-input-border-color-hover: var(--gs-color-blue-600);
+    --sta-input-radius: var(--sta-radius-full);
+    --sta-input-padding-inline: var(--sta-space-4);
+    --sta-input-border-color-hover: var(--sta-color-blue-600);
   }
 </style>
-<div class="gs-stack">
-  <gs-input class="rounded-input" name="coupon" label="Coupon code"> </gs-input>
+<div class="sta-stack">
+  <sta-input class="rounded-input" name="coupon" label="Coupon code"> </sta-input>
 </div>
 ```
 
-`--gs-input-filled-bg` sets the `filled` background, and `--gs-input-underline-width` the
+`--sta-input-filled-bg` sets the `filled` background, and `--sta-input-underline-width` the
 bottom edge of `filled` and `underlined`.
 
 Keep the field's edge at 3:1 against the page and the placeholder at 4.5:1 against the field. In
@@ -371,7 +371,7 @@ Events: `input` and `change`, shaped like a native input's. Slots: `label`, `hin
 - **No `list` suggestions** (`<datalist>`); a combobox will cover suggestions.
 - **No character counter** yet.
 - **`SubmitEvent.submitter`** is the default button when Enter clicks a native submit button.
-  It's `null` when the default button is a `<gs-button>` (its inner button can't be the
+  It's `null` when the default button is a `<sta-button>` (its inner button can't be the
   submitter) or when there's no submit button, as natively.
 
 ## Do and don't

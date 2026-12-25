@@ -13,8 +13,8 @@
         line-height: 1.5;
         margin: 0;
         padding: 1rem;
-        color: var(--gs-color-text);
-        background: var(--gs-color-surface);
+        color: var(--sta-color-text);
+        background: var(--sta-color-surface);
       }
       main {
         max-inline-size: 48rem;
@@ -23,7 +23,7 @@
       .stage9-example {
         margin-block: 2rem;
         padding-block-start: 1rem;
-        border-block-start: 1px solid var(--gs-color-border-subtle);
+        border-block-start: 1px solid var(--sta-color-border-subtle);
       }
       .stage9-label {
         font-size: 1rem;
@@ -55,59 +55,59 @@
       <p><input aria-label="Start here" /></p>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: stack</h2>
-        <div class="gs-stack gs-gap--3 gs-max-width--sm">
-          <h3 class="gs-text--lg">Plan</h3>
+        <div class="sta-stack sta-gap--3 sta-max-width--sm">
+          <h3 class="sta-text--lg">Plan</h3>
           <p>Unlimited projects, five members.</p>
-          <gs-button>Choose plan</gs-button>
+          <sta-button>Choose plan</sta-button>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: stack-split</h2>
         <div
-          class="gs-stack gs-stack--split-after-2 gs-border gs-rounded--box gs-max-width--xs"
-          style="block-size: 14rem; padding: var(--gs-space-4)"
+          class="sta-stack sta-stack--split-after-2 sta-border sta-rounded--box sta-max-width--xs"
+          style="block-size: 14rem; padding: var(--sta-space-4)"
         >
-          <h3 class="gs-text--lg">Team</h3>
+          <h3 class="sta-text--lg">Team</h3>
           <p>Shared billing and roles.</p>
-          <gs-button>Upgrade</gs-button>
+          <sta-button>Upgrade</sta-button>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: cluster</h2>
-        <div class="gs-cluster">
-          <gs-button>Save</gs-button>
-          <gs-button>Save as draft</gs-button>
-          <gs-button>Cancel</gs-button>
+        <div class="sta-cluster">
+          <sta-button>Save</sta-button>
+          <sta-button>Save as draft</sta-button>
+          <sta-button>Cancel</sta-button>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: split</h2>
-        <div class="gs-split gs-width--full">
+        <div class="sta-split sta-width--full">
           <strong>3 items selected</strong>
-          <div class="gs-cluster">
-            <gs-button>Move</gs-button>
-            <gs-button>Delete</gs-button>
+          <div class="sta-cluster">
+            <sta-button>Move</sta-button>
+            <sta-button>Delete</sta-button>
           </div>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: flank</h2>
-        <div class="gs-flank gs-width--full" style="--mn-flank-size: 12rem">
+        <div class="sta-flank sta-width--full" style="--mn-flank-size: 12rem">
           <nav
             aria-label="Sections"
-            class="gs-bg--raised gs-rounded--box"
-            style="padding: var(--gs-space-3)"
+            class="sta-bg--raised sta-rounded--box"
+            style="padding: var(--sta-space-3)"
           >
             Sections
           </nav>
-          <div class="gs-border gs-rounded--box" style="padding: var(--gs-space-3)">
+          <div class="sta-border sta-rounded--box" style="padding: var(--sta-space-3)">
             Main content. Narrow the window and the sections move above it.
           </div>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: frame</h2>
-        <div class="gs-frame gs-frame--4x3 gs-rounded--box" style="inline-size: 16rem">
+        <div class="sta-frame sta-frame--4x3 sta-rounded--box" style="inline-size: 16rem">
           <img
             alt="A gradient from blue to green"
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3ClinearGradient id='g'%3E%3Cstop stop-color='%231c43b3'/%3E%3Cstop offset='1' stop-color='%23186433'/%3E%3C/linearGradient%3E%3Crect width='4' height='3' fill='url(%23g)'/%3E%3C/svg%3E"
@@ -117,22 +117,22 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: grid-responsive</h2>
         <ul
-          class="gs-reset-list gs-grid gs-grid--cols-1 gs-grid--cols-2@sm gs-grid--cols-4@lg gs-width--full"
+          class="sta-reset-list sta-grid sta-grid--cols-1 sta-grid--cols-2@sm sta-grid--cols-4@lg sta-width--full"
           role="list"
         >
-          <li class="gs-bg--raised gs-rounded--box" style="padding: var(--gs-space-3)">One</li>
-          <li class="gs-bg--raised gs-rounded--box" style="padding: var(--gs-space-3)">Two</li>
-          <li class="gs-bg--raised gs-rounded--box" style="padding: var(--gs-space-3)">Three</li>
-          <li class="gs-bg--raised gs-rounded--box" style="padding: var(--gs-space-3)">Four</li>
+          <li class="sta-bg--raised sta-rounded--box" style="padding: var(--sta-space-3)">One</li>
+          <li class="sta-bg--raised sta-rounded--box" style="padding: var(--sta-space-3)">Two</li>
+          <li class="sta-bg--raised sta-rounded--box" style="padding: var(--sta-space-3)">Three</li>
+          <li class="sta-bg--raised sta-rounded--box" style="padding: var(--sta-space-3)">Four</li>
         </ul>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: grid-fit</h2>
-        <div class="gs-grid gs-grid--fit gs-gap--3 gs-width--full" style="--mn-grid-min: 10rem">
-          <div class="gs-border gs-rounded--box" style="padding: var(--gs-space-3)">Fits</div>
-          <div class="gs-border gs-rounded--box" style="padding: var(--gs-space-3)">as many</div>
-          <div class="gs-border gs-rounded--box" style="padding: var(--gs-space-3)">columns</div>
-          <div class="gs-border gs-rounded--box" style="padding: var(--gs-space-3)">
+        <div class="sta-grid sta-grid--fit sta-gap--3 sta-width--full" style="--mn-grid-min: 10rem">
+          <div class="sta-border sta-rounded--box" style="padding: var(--sta-space-3)">Fits</div>
+          <div class="sta-border sta-rounded--box" style="padding: var(--sta-space-3)">as many</div>
+          <div class="sta-border sta-rounded--box" style="padding: var(--sta-space-3)">columns</div>
+          <div class="sta-border sta-rounded--box" style="padding: var(--sta-space-3)">
             as there's room for
           </div>
         </div>
@@ -140,56 +140,58 @@
       <div class="stage9-example">
         <h2 class="stage9-label">Example: flex</h2>
         <div
-          class="gs-flex gs-flex--column gs-flex--row@md gs-align--center gs-justify--between gs-gap--4 gs-width--full"
+          class="sta-flex sta-flex--column sta-flex--row@md sta-align--center sta-justify--between sta-gap--4 sta-width--full"
         >
-          <span class="gs-text--xl gs-weight--strong">Gesso</span>
-          <span class="gs-fg--subtle">A column on narrow screens, a row from md up.</span>
+          <span class="sta-text--xl sta-weight--strong">Staple</span>
+          <span class="sta-fg--subtle">A column on narrow screens, a row from md up.</span>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: gaps</h2>
-        <div class="gs-cluster gs-gap--8"><span>Wide</span><span>gaps</span><span>here</span></div>
+        <div class="sta-cluster sta-gap--8">
+          <span>Wide</span><span>gaps</span><span>here</span>
+        </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: color</h2>
-        <div class="gs-stack gs-gap--2 gs-width--full">
+        <div class="sta-stack sta-gap--2 sta-width--full">
           <p
-            class="gs-bg--info gs-border gs-border--info gs-rounded--box"
-            style="padding: var(--gs-space-3)"
+            class="sta-bg--info sta-border sta-border--info sta-rounded--box"
+            style="padding: var(--sta-space-3)"
           >
             Your trial ends in 3 days.
           </p>
           <p
-            class="gs-bg--danger gs-border gs-border--danger gs-rounded--box"
-            style="padding: var(--gs-space-3)"
+            class="sta-bg--danger sta-border sta-border--danger sta-rounded--box"
+            style="padding: var(--sta-space-3)"
           >
             Payment failed.
           </p>
           <p>
-            <span class="gs-fg--subtle">Last saved</span>
-            <span class="gs-fg--success">2 minutes ago</span>
+            <span class="sta-fg--subtle">Last saved</span>
+            <span class="sta-fg--success">2 minutes ago</span>
           </p>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: resets</h2>
         <nav aria-label="Footer">
-          <ul class="gs-reset-list gs-cluster gs-gap--4" role="list">
+          <ul class="sta-reset-list sta-cluster sta-gap--4" role="list">
             <li><a href="#about">About</a></li>
             <li><a href="#help">Help</a></li>
             <li>
-              <button class="gs-reset-button gs-fg--link" type="button">Cookie settings</button>
+              <button class="sta-reset-button sta-fg--link" type="button">Cookie settings</button>
             </li>
           </ul>
         </nav>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: prose</h2>
-        <article class="gs-prose">
+        <article class="sta-prose">
           <h2>Release notes</h2>
           <p>
             This release adds <a href="#utilities">utility classes</a> for layout and style, and a
-            <code>--gs-measure</code> token.
+            <code>--sta-measure</code> token.
           </p>
           <ul>
             <li>Stacks, clusters, and grids</li>
@@ -200,42 +202,46 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: defined</h2>
-        <div class="gs-defined gs-cluster">
-          <gs-button>Defined: shown</gs-button>
-          <gs-not-yet-defined>Never defined: hidden</gs-not-yet-defined>
+        <div class="sta-defined sta-cluster">
+          <sta-button>Defined: shown</sta-button>
+          <sta-not-yet-defined>Never defined: hidden</sta-not-yet-defined>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: rounding</h2>
-        <div class="gs-cluster gs-gap--4">
+        <div class="sta-cluster sta-gap--4">
           <span
-            class="gs-bg--raised gs-border gs-rounded--control"
-            style="padding: var(--gs-space-2)"
+            class="sta-bg--raised sta-border sta-rounded--control"
+            style="padding: var(--sta-space-2)"
             >control</span
           >
-          <span class="gs-bg--raised gs-border gs-rounded--box" style="padding: var(--gs-space-2)"
+          <span
+            class="sta-bg--raised sta-border sta-rounded--box"
+            style="padding: var(--sta-space-2)"
             >box</span
           >
-          <span class="gs-bg--raised gs-border gs-rounded--full" style="padding: var(--gs-space-2)"
+          <span
+            class="sta-bg--raised sta-border sta-rounded--full"
+            style="padding: var(--sta-space-2)"
             >full</span
           >
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: text</h2>
-        <div class="gs-stack gs-gap--1">
-          <p class="gs-text--sm gs-tracking--wide gs-fg--subtle">CHANGELOG</p>
-          <p class="gs-text--2xl gs-text--3xl@md gs-weight--strong gs-leading--tight">
+        <div class="sta-stack sta-gap--1">
+          <p class="sta-text--sm sta-tracking--wide sta-fg--subtle">CHANGELOG</p>
+          <p class="sta-text--2xl sta-text--3xl@md sta-weight--strong sta-leading--tight">
             Version 1.0
           </p>
-          <p class="gs-leading--loose">Bigger headings from md up.</p>
+          <p class="sta-leading--loose">Bigger headings from md up.</p>
         </div>
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: truncate</h2>
-        <div class="gs-stack gs-gap--2 gs-max-width--xs">
-          <p class="gs-truncate">A long file name that doesn't fit on one line.pdf</p>
-          <p class="gs-clamp--2">
+        <div class="sta-stack sta-gap--2 sta-max-width--xs">
+          <p class="sta-truncate">A long file name that doesn't fit on one line.pdf</p>
+          <p class="sta-clamp--2">
             A summary that runs to several lines is cut after the second one, with an ellipsis at
             the end of what's shown.
           </p>
@@ -243,8 +249,10 @@
       </div>
       <div class="stage9-example">
         <h2 class="stage9-label">Example: visually-hidden</h2>
-        <a class="gs-visually-hidden--focusable" href="#main">Skip to content</a>
-        <a href="#report">Download<span class="gs-visually-hidden"> the 2026 report (PDF)</span></a>
+        <a class="sta-visually-hidden--focusable" href="#main">Skip to content</a>
+        <a href="#report"
+          >Download<span class="sta-visually-hidden"> the 2026 report (PDF)</span></a
+        >
       </div>
     </main>
   </body>

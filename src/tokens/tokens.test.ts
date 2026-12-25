@@ -35,8 +35,8 @@ describe('design tokens', () => {
       await emulateMedia({ reducedMotion: 'no-preference' });
       const root = document.documentElement;
       await expect([
-        prop(root, '--gs-motion-duration-short'),
-        prop(root, '--gs-motion-duration-medium'),
+        prop(root, '--sta-motion-duration-short'),
+        prop(root, '--sta-motion-duration-medium'),
       ]).to.deep.equal(['120ms', '200ms']);
     });
 
@@ -44,8 +44,8 @@ describe('design tokens', () => {
       await emulateMedia({ reducedMotion: 'reduce' });
       const root = document.documentElement;
       await expect([
-        prop(root, '--gs-motion-duration-short'),
-        prop(root, '--gs-motion-duration-medium'),
+        prop(root, '--sta-motion-duration-short'),
+        prop(root, '--sta-motion-duration-medium'),
       ]).to.deep.equal(['0s', '0s']);
     });
   });
@@ -55,45 +55,45 @@ describe('design tokens', () => {
       await emulateMedia({ colorScheme: 'dark' });
       const el = await fixture(html`<div></div>`);
       await expect([
-        colorOf(el, '--gs-color-surface'),
-        colorOf(el, '--gs-color-text'),
+        colorOf(el, '--sta-color-surface'),
+        colorOf(el, '--sta-color-text'),
       ]).to.deep.equal(['rgb(255, 255, 255)', 'rgb(28, 29, 32)']);
     });
 
-    it('data-gs-theme="dark" swaps the color roles for that subtree only', async () => {
+    it('data-sta-theme="dark" swaps the color roles for that subtree only', async () => {
       const wrapper = await fixture(html`
         <div>
-          <section data-gs-theme="dark"><p id="inside"></p></section>
+          <section data-sta-theme="dark"><p id="inside"></p></section>
           <p id="outside"></p>
         </div>
       `);
       const inside = wrapper.querySelector('#inside')!;
       const outside = wrapper.querySelector('#outside')!;
       await expect([
-        colorOf(inside, '--gs-color-surface'),
-        colorOf(inside, '--gs-color-action-bg'),
-        colorOf(outside, '--gs-color-surface'),
+        colorOf(inside, '--sta-color-surface'),
+        colorOf(inside, '--sta-color-action-bg'),
+        colorOf(outside, '--sta-color-surface'),
       ]).to.deep.equal(['rgb(24, 25, 28)', 'rgb(123, 167, 234)', 'rgb(255, 255, 255)']);
       await expect(getComputedStyle(wrapper.querySelector('section')!).colorScheme).to.equal(
         'dark',
       );
     });
 
-    it('data-gs-theme="light" restores light inside a dark subtree', async () => {
+    it('data-sta-theme="light" restores light inside a dark subtree', async () => {
       const wrapper = await fixture(html`
-        <div data-gs-theme="dark"><p data-gs-theme="light"></p></div>
+        <div data-sta-theme="dark"><p data-sta-theme="light"></p></div>
       `);
-      await expect(colorOf(wrapper.querySelector('p')!, '--gs-color-surface')).to.equal(
+      await expect(colorOf(wrapper.querySelector('p')!, '--sta-color-surface')).to.equal(
         'rgb(255, 255, 255)',
       );
     });
 
-    it('data-gs-theme="system" follows prefers-color-scheme', async () => {
-      const el = await fixture(html`<div data-gs-theme="system"></div>`);
+    it('data-sta-theme="system" follows prefers-color-scheme', async () => {
+      const el = await fixture(html`<div data-sta-theme="system"></div>`);
       await emulateMedia({ colorScheme: 'light' });
-      const light = colorOf(el, '--gs-color-surface');
+      const light = colorOf(el, '--sta-color-surface');
       await emulateMedia({ colorScheme: 'dark' });
-      const dark = colorOf(el, '--gs-color-surface');
+      const dark = colorOf(el, '--sta-color-surface');
       await expect([light, dark]).to.deep.equal(['rgb(255, 255, 255)', 'rgb(24, 25, 28)']);
     });
   });

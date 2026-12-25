@@ -2,8 +2,8 @@ import { LitElement, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement } from '../../internal/define.js';
 import type { PropertyValues } from 'lit';
-import { GsTab, applyTabState, linkPanel } from './tab.js';
-import { GsTabPanel, linkTab, showPanel } from './tab-panel.js';
+import { StaTab, applyTabState, linkPanel } from './tab.js';
+import { StaTabPanel, linkTab, showPanel } from './tab-panel.js';
 import { tabsStyles } from './tabs.styles.js';
 import { actAfterClick } from '../../internal/activation.js';
 import { variantConverter } from '../../internal/variant.js';
@@ -13,22 +13,22 @@ import {
   setRovingStop,
 } from '../../internal/roving-tabindex.js';
 
-/** Values accepted by `GsTabs.activation`; the first is the default. */
+/** Values accepted by `StaTabs.activation`; the first is the default. */
 export const TABS_ACTIVATIONS = ['automatic', 'manual'] as const;
 
 /** `automatic` (default) or `manual`. */
-export type GsTabsActivation = (typeof TABS_ACTIVATIONS)[number];
+export type StaTabsActivation = (typeof TABS_ACTIVATIONS)[number];
 
-/** Values accepted by `GsTabs.orientation`; the first is the default. */
+/** Values accepted by `StaTabs.orientation`; the first is the default. */
 export const TABS_ORIENTATIONS = ['horizontal', 'vertical'] as const;
 
 /** `horizontal` (default) or `vertical`. */
-export type GsTabsOrientation = (typeof TABS_ORIENTATIONS)[number];
+export type StaTabsOrientation = (typeof TABS_ORIENTATIONS)[number];
 
-/** Detail of `gs-before-select` and `gs-select`. */
-export interface GsSelectEventDetail {
+/** Detail of `sta-before-select` and `sta-select`. */
+export interface StaSelectEventDetail {
   /** The tab being (or just) selected. */
-  tab: GsTab;
+  tab: StaTab;
   /** Its index among the tabs. */
   index: number;
 }
@@ -42,46 +42,46 @@ const warned = { name: false, pairing: false };
  */
 function dispatchSelect(
   host: HTMLElement,
-  type: 'gs-before-select' | 'gs-select',
-  detail: GsSelectEventDetail,
+  type: 'sta-before-select' | 'sta-select',
+  detail: StaSelectEventDetail,
 ): boolean {
   return host.dispatchEvent(
-    new CustomEvent<GsSelectEventDetail>(type, {
+    new CustomEvent<StaSelectEventDetail>(type, {
       detail,
       bubbles: true,
       composed: true,
-      cancelable: type === 'gs-before-select',
+      cancelable: type === 'sta-before-select',
     }),
   );
 }
 
 /**
  * A set of tabs, each showing its panel. Implements the WAI-ARIA APG Tabs pattern: a tablist of
- * `<gs-tab>` elements (in the `tab` slot) and their `<gs-tab-panel>` elements (in the
+ * `<sta-tab>` elements (in the `tab` slot) and their `<sta-tab-panel>` elements (in the
  * default slot), paired by order. Arrow keys move between tabs, and also select in `automatic`
  * activation; the tablist is one Tab stop.
  *
  * @summary Tabs. Spec: src/components/tabs/tabs.spec.md
  *
- * @slot tab - The tabs: `<gs-tab>` elements, in order.
- * @slot - The panels: `<gs-tab-panel>` elements, in the same order as their tabs.
+ * @slot tab - The tabs: `<sta-tab>` elements, in order.
+ * @slot - The panels: `<sta-tab-panel>` elements, in the same order as their tabs.
  *
- * @fires {CustomEvent<GsSelectEventDetail>} gs-before-select - The user is about to select a tab. Cancelable: the current tab stays selected. `detail: { tab, index }`.
- * @fires {CustomEvent<GsSelectEventDetail>} gs-select - The user selected a tab; its panel is shown. `detail: { tab, index }`.
+ * @fires {CustomEvent<StaSelectEventDetail>} sta-before-select - The user is about to select a tab. Cancelable: the current tab stays selected. `detail: { tab, index }`.
+ * @fires {CustomEvent<StaSelectEventDetail>} sta-select - The user selected a tab; its panel is shown. `detail: { tab, index }`.
  *
  * @csspart base - Wraps the tablist and the panels.
  * @csspart tablist - The tablist that holds the tabs.
  * @csspart panels - Wraps the panels.
  *
- * @cssprop --gs-tabs-gap - Space between tabs. Falls back to `--gs-space-1`.
- * @cssprop --gs-tabs-bg - The track behind the tabs. Falls back to `--gs-color-surface-raised`.
- * @cssprop --gs-tabs-padding - Space between the track's edge and the tabs. Falls back to `--gs-space-1`.
- * @cssprop --gs-tabs-radius - The track's corner radius. Falls back to `--gs-tab-radius` plus `--gs-tabs-padding`, so the corners are concentric.
- * @cssprop --gs-tabs-border-width - The track's edge. Falls back to `--gs-border-width`.
- * @cssprop --gs-tabs-border-color - The track edge's color. Falls back to `--gs-color-border-subtle`; `CanvasText` in forced colors.
+ * @cssprop --sta-tabs-gap - Space between tabs. Falls back to `--sta-space-1`.
+ * @cssprop --sta-tabs-bg - The track behind the tabs. Falls back to `--sta-color-surface-raised`.
+ * @cssprop --sta-tabs-padding - Space between the track's edge and the tabs. Falls back to `--sta-space-1`.
+ * @cssprop --sta-tabs-radius - The track's corner radius. Falls back to `--sta-tab-radius` plus `--sta-tabs-padding`, so the corners are concentric.
+ * @cssprop --sta-tabs-border-width - The track's edge. Falls back to `--sta-border-width`.
+ * @cssprop --sta-tabs-border-color - The track edge's color. Falls back to `--sta-color-border-subtle`; `CanvasText` in forced colors.
  */
-@customElement('gs-tabs')
-export class GsTabs extends LitElement {
+@customElement('sta-tabs')
+export class StaTabs extends LitElement {
   static override styles = tabsStyles;
 
   /**
@@ -91,9 +91,9 @@ export class GsTabs extends LitElement {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('gs-tabs', TABS_ACTIVATIONS, 'automatic', 'activation'),
+    converter: variantConverter('sta-tabs', TABS_ACTIVATIONS, 'automatic', 'activation'),
   })
-  activation: GsTabsActivation = 'automatic';
+  activation: StaTabsActivation = 'automatic';
 
   /**
    * Horizontal or vertical: sets the arrow keys, the layout, and `aria-orientation`. Reflects.
@@ -102,9 +102,9 @@ export class GsTabs extends LitElement {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('gs-tabs', TABS_ORIENTATIONS, 'horizontal', 'orientation'),
+    converter: variantConverter('sta-tabs', TABS_ORIENTATIONS, 'horizontal', 'orientation'),
   })
-  orientation: GsTabsOrientation = 'horizontal';
+  orientation: StaTabsOrientation = 'horizontal';
 
   /** The tablist's accessible name, when no visible label names it. */
   @property() label?: string;
@@ -118,10 +118,10 @@ export class GsTabs extends LitElement {
   }
 
   /** The tabs as of the last sync, to find the neighbor of a removed selected tab. */
-  private lastTabs: GsTab[] = [];
+  private lastTabs: StaTab[] = [];
 
   /** The tab that last had focus, so focus can follow when it is removed. */
-  private focusedTab?: GsTab;
+  private focusedTab?: StaTab;
 
   /** Watches children being added or removed, and tabs' `selected` and `disabled`. */
   private readonly observer = new MutationObserver((records) => this.handleMutations(records));
@@ -184,14 +184,14 @@ export class GsTabs extends LitElement {
     `;
   }
 
-  /** Direct `<gs-tab>` children, in order. */
-  private get tabs(): GsTab[] {
-    return [...this.children].filter((child) => child instanceof GsTab);
+  /** Direct `<sta-tab>` children, in order. */
+  private get tabs(): StaTab[] {
+    return [...this.children].filter((child) => child instanceof StaTab);
   }
 
-  /** Direct `<gs-tab-panel>` children, in order. */
-  private get panels(): GsTabPanel[] {
-    return [...this.children].filter((child) => child instanceof GsTabPanel);
+  /** Direct `<sta-tab-panel>` children, in order. */
+  private get panels(): StaTabPanel[] {
+    return [...this.children].filter((child) => child instanceof StaTabPanel);
   }
 
   /**
@@ -199,7 +199,7 @@ export class GsTabs extends LitElement {
    * the Tab stop. `chosen` is a tab that code or markup just selected, which wins over the
    * others. Silent: code changes fire no events (CLAUDE.md section 6).
    */
-  private sync(chosen?: GsTab): void {
+  private sync(chosen?: StaTab): void {
     const tabs = this.tabs;
     const panels = this.panels;
 
@@ -226,7 +226,7 @@ export class GsTabs extends LitElement {
     for (const tab of tabs) {
       const on = tab === selected;
       if (tab.selected !== on) tab.selected = on;
-      // Apply states now, so they hold in the same turn (gs-select listeners see them).
+      // Apply states now, so they hold in the same turn (sta-select listeners see them).
       tab[applyTabState]();
     }
     panels.forEach((panel, i) => panel[showPanel](tabs[i] === selected));
@@ -249,13 +249,13 @@ export class GsTabs extends LitElement {
   }
 
   private handleMutations(records: MutationRecord[]): void {
-    let chosen: GsTab | undefined;
+    let chosen: StaTab | undefined;
     for (const record of records) {
       const target = record.target;
       if (
         record.type === 'attributes' &&
         record.attributeName === 'selected' &&
-        target instanceof GsTab &&
+        target instanceof StaTab &&
         target.parentElement === this &&
         target.selected &&
         record.oldValue === null
@@ -267,22 +267,22 @@ export class GsTabs extends LitElement {
   }
 
   /**
-   * Selects `tab` because of a user action: cancelable `gs-before-select`, then the change,
-   * then `gs-select` once it has rendered (decision B).
+   * Selects `tab` because of a user action: cancelable `sta-before-select`, then the change,
+   * then `sta-select` once it has rendered (decision B).
    */
-  private userSelect(tab: GsTab): void {
+  private userSelect(tab: StaTab): void {
     if (tab.disabled || tab.selected) return;
     const index = this.tabs.indexOf(tab);
-    if (!dispatchSelect(this, 'gs-before-select', { tab, index })) return;
+    if (!dispatchSelect(this, 'sta-before-select', { tab, index })) return;
     tab.selected = true;
     this.sync(tab);
-    dispatchSelect(this, 'gs-select', { tab, index });
+    dispatchSelect(this, 'sta-select', { tab, index });
   }
 
   /** The tab an event came from, if it is one of this element's own tabs. */
-  private tabFrom(event: Event): GsTab | undefined {
+  private tabFrom(event: Event): StaTab | undefined {
     const tabs = this.tabs;
-    return event.composedPath().find((node): node is GsTab => tabs.includes(node as GsTab));
+    return event.composedPath().find((node): node is StaTab => tabs.includes(node as StaTab));
   }
 
   /**
@@ -333,7 +333,7 @@ export class GsTabs extends LitElement {
   /** Leaving the tablist returns the Tab stop to the selected tab (APG), e.g. in manual mode. */
   private readonly handleFocusOut = (event: FocusEvent): void => {
     const tabs = this.tabs;
-    if (tabs.includes(event.relatedTarget as GsTab)) return;
+    if (tabs.includes(event.relatedTarget as StaTab)) return;
     const selected = tabs.find((t) => t.selected);
     if (selected) setRovingStop(tabs, selected);
   };
@@ -352,7 +352,7 @@ export class GsTabs extends LitElement {
     if (warned.name || !this.isConnected || this.label || this.labelledby) return;
     warned.name = true;
     console.warn(
-      'gs-tabs: this tablist has no name. Set label, or labelledby to the ID of a visible ' +
+      'sta-tabs: this tablist has no name. Set label, or labelledby to the ID of a visible ' +
         'heading, so screen readers say what the tabs are for.',
       this,
     );
@@ -362,7 +362,7 @@ export class GsTabs extends LitElement {
     if (warned.pairing) return;
     warned.pairing = true;
     console.warn(
-      'gs-tabs: the number of tabs and panels differs. Tabs and panels are paired by ' +
+      'sta-tabs: the number of tabs and panels differs. Tabs and panels are paired by ' +
         'order; extra ones are left unlinked.',
       this,
     );
@@ -371,10 +371,10 @@ export class GsTabs extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-tabs': GsTabs;
+    'sta-tabs': StaTabs;
   }
   interface HTMLElementEventMap {
-    'gs-before-select': CustomEvent<GsSelectEventDetail>;
-    'gs-select': CustomEvent<GsSelectEventDetail>;
+    'sta-before-select': CustomEvent<StaSelectEventDetail>;
+    'sta-select': CustomEvent<StaSelectEventDetail>;
   }
 }

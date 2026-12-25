@@ -1,9 +1,9 @@
 import { html } from 'lit';
 import { expect, fixture, waitUntil } from '@open-wc/testing';
 import { emulateMedia, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { GsMenuButton, type GsMenuSelectEventDetail } from './menu-button.js';
-import { GsMenuItem } from './menu-item.js';
-import { GsMenuGroup } from './menu-group.js';
+import { StaMenuButton, type StaMenuSelectEventDetail } from './menu-button.js';
+import { StaMenuItem } from './menu-item.js';
+import { StaMenuGroup } from './menu-group.js';
 // Registered for the decision F test (an item that opens a dialog) and the Button comparison.
 import '../dialog/dialog.js';
 import '../button/button.js';
@@ -15,28 +15,28 @@ const part = (el: Element, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part~="${name}"]`);
 
 /** Lit renders, then the popover's top-layer change: a frame later. */
-async function settle(el: GsMenuButton): Promise<void> {
+async function settle(el: StaMenuButton): Promise<void> {
   await el.updateComplete;
   await new Promise((r) => requestAnimationFrame(r));
 }
 
 const MENU = `
   <span slot="button">Actions</span>
-  <gs-menu-item value="rename">Rename</gs-menu-item>
-  <gs-menu-item value="share" disabled>Share</gs-menu-item>
+  <sta-menu-item value="rename">Rename</sta-menu-item>
+  <sta-menu-item value="share" disabled>Share</sta-menu-item>
   <hr />
-  <gs-menu-item type="checkbox" checked value="wrap">Word wrap</gs-menu-item>
-  <gs-menu-group label="Sort by">
-    <gs-menu-item type="radio" checked value="name">Name</gs-menu-item>
-    <gs-menu-item type="radio" value="date">Date</gs-menu-item>
-  </gs-menu-group>`;
+  <sta-menu-item type="checkbox" checked value="wrap">Word wrap</sta-menu-item>
+  <sta-menu-group label="Sort by">
+    <sta-menu-item type="radio" checked value="name">Name</sta-menu-item>
+    <sta-menu-item type="radio" value="date">Date</sta-menu-item>
+  </sta-menu-group>`;
 
 async function menuFixture(attrs = '', items = MENU) {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-  wrapper.innerHTML = `<gs-menu-button ${attrs}>${items}</gs-menu-button>`;
-  const el = wrapper.querySelector('gs-menu-button')!;
+  wrapper.innerHTML = `<sta-menu-button ${attrs}>${items}</sta-menu-button>`;
+  const el = wrapper.querySelector('sta-menu-button')!;
   await settle(el);
-  const items_ = [...el.querySelectorAll('gs-menu-item')];
+  const items_ = [...el.querySelectorAll('sta-menu-item')];
   await Promise.all(items_.map((i) => i.updateComplete));
   return { wrapper, el, items: items_ };
 }
@@ -54,27 +54,27 @@ function hostAria(el: Element): string {
 // on (CLAUDE.md section 5, "All (testing)": a color that eases reads as the old value).
 const noMotion = document.createElement('style');
 noMotion.textContent =
-  ':root { --gs-motion-duration-short: 0s !important; --gs-motion-duration-medium: 0s !important; }';
+  ':root { --sta-motion-duration-short: 0s !important; --sta-motion-duration-medium: 0s !important; }';
 document.head.append(noMotion);
 
-describe('gs-menu-button (scaffold)', () => {
+describe('sta-menu-button (scaffold)', () => {
   it('registers all three elements, renders, and has the approved defaults', async () => {
-    const el = await fixture<GsMenuButton>(html`
-      <gs-menu-button>
+    const el = await fixture<StaMenuButton>(html`
+      <sta-menu-button>
         <span slot="button">Actions</span>
-        <gs-menu-item>Rename</gs-menu-item>
+        <sta-menu-item>Rename</sta-menu-item>
         <hr />
-        <gs-menu-group label="Sort by">
-          <gs-menu-item type="radio">Name</gs-menu-item>
-        </gs-menu-group>
-      </gs-menu-button>
+        <sta-menu-group label="Sort by">
+          <sta-menu-item type="radio">Name</sta-menu-item>
+        </sta-menu-group>
+      </sta-menu-button>
     `);
-    const item = el.querySelector('gs-menu-item')!;
-    const group = el.querySelector('gs-menu-group')!;
+    const item = el.querySelector('sta-menu-item')!;
+    const group = el.querySelector('sta-menu-group')!;
 
-    await expect(customElements.get('gs-menu-button') === GsMenuButton).to.equal(true);
-    await expect(customElements.get('gs-menu-item') === GsMenuItem).to.equal(true);
-    await expect(customElements.get('gs-menu-group') === GsMenuGroup).to.equal(true);
+    await expect(customElements.get('sta-menu-button') === StaMenuButton).to.equal(true);
+    await expect(customElements.get('sta-menu-item') === StaMenuItem).to.equal(true);
+    await expect(customElements.get('sta-menu-group') === StaMenuGroup).to.equal(true);
     for (const host of [el, item, group]) await expect(host.shadowRoot !== null).to.equal(true);
 
     await expect(el.open).to.equal(false);
@@ -95,12 +95,12 @@ describe('gs-menu-button (scaffold)', () => {
   });
 
   it('reads and reflects attributes', async () => {
-    const el = await fixture<GsMenuButton>(html`
-      <gs-menu-button disabled label="More actions">
-        <gs-menu-item type="checkbox" checked disabled value="wrap">Wrap</gs-menu-item>
-      </gs-menu-button>
+    const el = await fixture<StaMenuButton>(html`
+      <sta-menu-button disabled label="More actions">
+        <sta-menu-item type="checkbox" checked disabled value="wrap">Wrap</sta-menu-item>
+      </sta-menu-button>
     `);
-    const item = el.querySelector('gs-menu-item')!;
+    const item = el.querySelector('sta-menu-item')!;
     await expect(el.disabled).to.equal(true);
     await expect(el.label).to.equal('More actions');
     await expect([item.type, item.checked, item.disabled, item.value].join()).to.equal(
@@ -118,7 +118,7 @@ describe('gs-menu-button (scaffold)', () => {
   });
 });
 
-describe('gs-menu-button semantics', () => {
+describe('sta-menu-button semantics', () => {
   it('renders a native button that has a menu popup, named by its slotted text', async () => {
     const { el } = await menuFixture();
     const button = part(el, 'base')!;
@@ -155,7 +155,7 @@ describe('gs-menu-button semantics', () => {
   it('shows the menu while open, with aria-expanded; code changes fire no events', async () => {
     const { el } = await menuFixture();
     const events: string[] = [];
-    for (const t of ['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close']) {
+    for (const t of ['sta-before-open', 'sta-open', 'sta-before-close', 'sta-close']) {
       el.addEventListener(t, () => events.push(t));
     }
     const menu = part(el, 'menu')!;
@@ -240,8 +240,8 @@ describe('gs-menu-button semantics', () => {
     const { items } = await menuFixture(
       '',
       `<span slot="button">Edit</span>
-       <gs-menu-item>Rename<span slot="end">Ctrl+R</span></gs-menu-item>
-       <gs-menu-item keyshortcuts="Control+S">Save<span slot="end">Ctrl+S</span></gs-menu-item>`,
+       <sta-menu-item>Rename<span slot="end">Ctrl+R</span></sta-menu-item>
+       <sta-menu-item keyshortcuts="Control+S">Save<span slot="end">Ctrl+S</span></sta-menu-item>`,
     );
     const end = items[0].shadowRoot!.querySelector('[part="end"]')!;
     await expect(end.getAttribute('aria-hidden')).to.equal('true');
@@ -255,7 +255,7 @@ describe('gs-menu-button semantics', () => {
 
   it('gives groups the group role, named by label, with a hidden visible heading', async () => {
     const { el } = await menuFixture();
-    const group = el.querySelector('gs-menu-group')!;
+    const group = el.querySelector('sta-menu-group')!;
     await expect(internalsOf(group).role).to.equal('group');
     await expect(internalsOf(group).ariaLabel).to.equal('Sort by');
     const label = group.shadowRoot!.querySelector('[part="label"]')!;
@@ -269,13 +269,13 @@ describe('gs-menu-button semantics', () => {
 
   it('puts nothing on any host (CLAUDE.md 3.3)', async () => {
     const { el, items } = await menuFixture('open');
-    for (const host of [el, ...items, el.querySelector('gs-menu-group')!]) {
+    for (const host of [el, ...items, el.querySelector('sta-menu-group')!]) {
       await expect(hostAria(host)).to.equal('');
     }
   });
 });
 
-describe('gs-menu-button axe', () => {
+describe('sta-menu-button axe', () => {
   it('passes closed, open, with an icon-only label, and disabled', async () => {
     for (const attrs of ['', 'open', 'open label="More actions"', 'disabled']) {
       const { wrapper, el } = await menuFixture(attrs);
@@ -295,17 +295,17 @@ function focused(): string {
 }
 
 /** Records open, close, click, and select events on a menu button, in order. */
-function record(el: GsMenuButton): string[] {
+function record(el: StaMenuButton): string[] {
   const log: string[] = [];
-  for (const t of ['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close']) {
-    el.addEventListener(t, (e) => log.push(`${t.replace('gs-', '')}${e.cancelable ? '?' : ''}`));
+  for (const t of ['sta-before-open', 'sta-open', 'sta-before-close', 'sta-close']) {
+    el.addEventListener(t, (e) => log.push(`${t.replace('sta-', '')}${e.cancelable ? '?' : ''}`));
   }
   el.addEventListener('click', (e) => {
-    const item = (e.target as Element).closest('gs-menu-item');
+    const item = (e.target as Element).closest('sta-menu-item');
     if (item) log.push(`click:${item.id}`);
   });
-  el.addEventListener('gs-select', (e) => {
-    const d = (e as unknown as CustomEvent<GsMenuSelectEventDetail>).detail;
+  el.addEventListener('sta-select', (e) => {
+    const d = (e as unknown as CustomEvent<StaMenuSelectEventDetail>).detail;
     log.push(`select:${d.value}:${String(d.checked)}`);
   });
   return log;
@@ -313,33 +313,33 @@ function record(el: GsMenuButton): string[] {
 
 const KEY_MENU = `
   <span slot="button">Actions</span>
-  <gs-menu-item id="rename" value="rename">Rename<span slot="end">R</span></gs-menu-item>
-  <gs-menu-item id="share" value="share" disabled>Share</gs-menu-item>
+  <sta-menu-item id="rename" value="rename">Rename<span slot="end">R</span></sta-menu-item>
+  <sta-menu-item id="share" value="share" disabled>Share</sta-menu-item>
   <hr />
-  <gs-menu-item id="wrap" type="checkbox" value="wrap">Word wrap</gs-menu-item>
-  <gs-menu-group label="Sort by">
-    <gs-menu-item id="name" type="radio" checked value="name">Name</gs-menu-item>
-    <gs-menu-item id="date" type="radio" value="date">Date</gs-menu-item>
-  </gs-menu-group>
-  <gs-menu-item id="delete" value="delete">Delete</gs-menu-item>`;
+  <sta-menu-item id="wrap" type="checkbox" value="wrap">Word wrap</sta-menu-item>
+  <sta-menu-group label="Sort by">
+    <sta-menu-item id="name" type="radio" checked value="name">Name</sta-menu-item>
+    <sta-menu-item id="date" type="radio" value="date">Date</sta-menu-item>
+  </sta-menu-group>
+  <sta-menu-item id="delete" value="delete">Delete</sta-menu-item>`;
 
 async function keyFixture(attrs = '', items = KEY_MENU) {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = `<input id="before" aria-label="Before" />
-    <gs-menu-button id="mb" ${attrs}>${items}</gs-menu-button>
+    <sta-menu-button id="mb" ${attrs}>${items}</sta-menu-button>
     <input id="after" aria-label="After" />`;
-  const el = wrapper.querySelector('gs-menu-button')!;
+  const el = wrapper.querySelector('sta-menu-button')!;
   await settle(el);
   return { wrapper, el, log: record(el) };
 }
 
 /** Focuses the menu button's inner button (WebKit leaves buttons out of the Tab order). */
-async function focusButton(el: GsMenuButton): Promise<void> {
+async function focusButton(el: StaMenuButton): Promise<void> {
   el.focus();
   await el.updateComplete;
 }
 
-describe('gs-menu-button keyboard: the button', () => {
+describe('sta-menu-button keyboard: the button', () => {
   for (const key of ['Enter', ' ']) {
     it(`${key === ' ' ? 'Space' : key} opens the menu and focuses the first item`, async () => {
       const { el, log } = await keyFixture();
@@ -367,9 +367,9 @@ describe('gs-menu-button keyboard: the button', () => {
     await expect(focused()).to.equal('delete');
   });
 
-  it('a canceled gs-before-open keeps it closed, with focus on the button', async () => {
+  it('a canceled sta-before-open keeps it closed, with focus on the button', async () => {
     const { el } = await keyFixture();
-    el.addEventListener('gs-before-open', (e) => e.preventDefault());
+    el.addEventListener('sta-before-open', (e) => e.preventDefault());
     await focusButton(el);
     await sendKeys({ press: 'Enter' });
     await settle(el);
@@ -400,7 +400,7 @@ describe('gs-menu-button keyboard: the button', () => {
   });
 });
 
-describe('gs-menu-button keyboard: the menu', () => {
+describe('sta-menu-button keyboard: the menu', () => {
   async function openOn(attrs = '', items = KEY_MENU) {
     const f = await keyFixture(attrs, items);
     await focusButton(f.el);
@@ -442,7 +442,7 @@ describe('gs-menu-button keyboard: the menu', () => {
     await expect(focused()).to.equal('wrap');
   });
 
-  it('Enter activates an item: closes, focuses the button, then click and gs-select', async () => {
+  it('Enter activates an item: closes, focuses the button, then click and sta-select', async () => {
     const { el, log } = await openOn();
     await sendKeys({ press: 'Enter' });
     await settle(el);
@@ -457,14 +457,14 @@ describe('gs-menu-button keyboard: the menu', () => {
     await sendKeys({ press: 'ArrowDown' });
     await sendKeys({ press: 'Enter' });
     await settle(el);
-    await expect(el.querySelector<GsMenuItem>('#wrap')!.checked).to.equal(true);
+    await expect(el.querySelector<StaMenuItem>('#wrap')!.checked).to.equal(true);
     await expect(el.open).to.equal(false);
     await expect(log.join()).to.equal('before-close,close,click:wrap,select:wrap:true');
   });
 
   it('Space toggles a checkbox item and checks a radio item without closing', async () => {
     const { el, log } = await openOn();
-    const item = (id: string) => el.querySelector<GsMenuItem>(`#${id}`)!;
+    const item = (id: string) => el.querySelector<StaMenuItem>(`#${id}`)!;
     await sendKeys({ press: 'ArrowDown' });
     await sendKeys({ press: 'ArrowDown' });
     await sendKeys({ press: 'Space' });
@@ -518,9 +518,9 @@ describe('gs-menu-button keyboard: the menu', () => {
     await expect(log.join()).to.equal('before-close?,close');
   });
 
-  it('a canceled gs-before-close keeps it open on Escape', async () => {
+  it('a canceled sta-before-close keeps it open on Escape', async () => {
     const { el } = await openOn();
-    el.addEventListener('gs-before-close', (e) => e.preventDefault());
+    el.addEventListener('sta-before-close', (e) => e.preventDefault());
     await sendKeys({ press: 'Escape' });
     await settle(el);
     await expect(el.open).to.equal(true);
@@ -529,7 +529,7 @@ describe('gs-menu-button keyboard: the menu', () => {
 
   it('Tab closes (not cancelably) and moves on from the button; Shift+Tab moves back', async () => {
     const { el, log } = await openOn();
-    el.addEventListener('gs-before-close', (e) => e.preventDefault());
+    el.addEventListener('sta-before-close', (e) => e.preventDefault());
     await sendKeys({ press: 'Tab' });
     await settle(el);
     await expect(el.open).to.equal(false);
@@ -555,7 +555,7 @@ describe('gs-menu-button keyboard: the menu', () => {
   });
 });
 
-describe('gs-menu-button pointer and focus rules', () => {
+describe('sta-menu-button pointer and focus rules', () => {
   async function clickOn(target: Element): Promise<void> {
     const r = target.getBoundingClientRect();
     await sendMouse({
@@ -572,7 +572,7 @@ describe('gs-menu-button pointer and focus rules', () => {
     await clickOn(el.querySelector('#wrap')!);
     await settle(el);
     await expect(el.open).to.equal(false);
-    await expect(el.querySelector<GsMenuItem>('#wrap')!.checked).to.equal(true);
+    await expect(el.querySelector<StaMenuItem>('#wrap')!.checked).to.equal(true);
     await expect(log.join()).to.equal('before-close,close,click:wrap,select:wrap:true');
   });
 
@@ -580,12 +580,12 @@ describe('gs-menu-button pointer and focus rules', () => {
     const { el } = await keyFixture(
       'open',
       `<span slot="button">View</span>
-       <gs-menu-item id="a" type="radio" checked>List</gs-menu-item>
-       <gs-menu-item id="b" type="radio">Grid</gs-menu-item>`,
+       <sta-menu-item id="a" type="radio" checked>List</sta-menu-item>
+       <sta-menu-item id="b" type="radio">Grid</sta-menu-item>`,
     );
-    el.querySelector<GsMenuItem>('#b')!.click();
+    el.querySelector<StaMenuItem>('#b')!.click();
     await settle(el);
-    const checked = [...el.querySelectorAll('gs-menu-item')].map((i) => String(i.checked));
+    const checked = [...el.querySelectorAll('sta-menu-item')].map((i) => String(i.checked));
     await expect(checked.join()).to.equal('false,true');
   });
 
@@ -595,7 +595,7 @@ describe('gs-menu-button pointer and focus rules', () => {
     await sendKeys({ press: 'ArrowDown' });
     await settle(el);
     log.length = 0;
-    el.addEventListener('gs-before-close', (e) => e.preventDefault());
+    el.addEventListener('sta-before-close', (e) => e.preventDefault());
     await clickOn(wrapper.querySelector('#after')!);
     await settle(el);
     await expect(el.open).to.equal(false);
@@ -608,7 +608,7 @@ describe('gs-menu-button pointer and focus rules', () => {
     await focusButton(el);
     await sendKeys({ press: 'ArrowDown' });
     await settle(el);
-    await clickOn(el.querySelector('gs-menu-group')!.shadowRoot!.querySelector('[part="label"]')!);
+    await clickOn(el.querySelector('sta-menu-group')!.shadowRoot!.querySelector('[part="label"]')!);
     await settle(el);
     await expect(el.open).to.equal(true);
     await expect(focused()).to.equal('rename');
@@ -630,9 +630,9 @@ describe('gs-menu-button pointer and focus rules', () => {
     const { wrapper, el } = await keyFixture();
     wrapper.insertAdjacentHTML(
       'beforeend',
-      '<gs-dialog label="Confirm"><button id="ok">OK</button></gs-dialog>',
+      '<sta-dialog label="Confirm"><button id="ok">OK</button></sta-dialog>',
     );
-    const dialog = wrapper.querySelector('gs-dialog')!;
+    const dialog = wrapper.querySelector('sta-dialog')!;
     await dialog.updateComplete;
     el.querySelector('#delete')!.addEventListener('click', () => dialog.show());
     await focusButton(el);
@@ -651,11 +651,11 @@ describe('gs-menu-button pointer and focus rules', () => {
 
   it('Escape inside a modal dialog closes only the menu', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-dialog label="Edit"><gs-menu-button>
-        <span slot="button">More</span><gs-menu-item id="x">Copy</gs-menu-item>
-      </gs-menu-button></gs-dialog>`;
-    const dialog = wrapper.querySelector('gs-dialog')!;
-    const el = wrapper.querySelector('gs-menu-button')!;
+    wrapper.innerHTML = `<sta-dialog label="Edit"><sta-menu-button>
+        <span slot="button">More</span><sta-menu-item id="x">Copy</sta-menu-item>
+      </sta-menu-button></sta-dialog>`;
+    const dialog = wrapper.querySelector('sta-dialog')!;
+    const el = wrapper.querySelector('sta-menu-button')!;
     dialog.show();
     await dialog.updateComplete;
     await settle(el);
@@ -672,7 +672,7 @@ describe('gs-menu-button pointer and focus rules', () => {
   });
 });
 
-describe('gs-menu-button styling', () => {
+describe('sta-menu-button styling', () => {
   before(async () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -683,14 +683,14 @@ describe('gs-menu-button styling', () => {
     const still = document.createElement('style');
     still.id = 'menu-still';
     still.textContent =
-      ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+      ':root { --sta-motion-duration-short: 0s; --sta-motion-duration-medium: 0s; }';
     document.head.append(still);
   });
 
   after(() => document.getElementById('menu-still')?.remove());
 
   afterEach(async () => {
-    for (const m of document.querySelectorAll('gs-menu-button')) m.hide();
+    for (const m of document.querySelectorAll('sta-menu-button')) m.hide();
     document.documentElement.removeAttribute('dir');
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
       () => undefined,
@@ -732,16 +732,16 @@ describe('gs-menu-button styling', () => {
     return f;
   }
 
-  const itemById = (el: GsMenuButton, id: string) => el.querySelector<GsMenuItem>(`#${id}`)!;
+  const itemById = (el: StaMenuButton, id: string) => el.querySelector<StaMenuItem>(`#${id}`)!;
 
-  it('styles the button with Button styles and tokens, like gs-button', async () => {
+  it('styles the button with Button styles and tokens, like sta-button', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-button>Plain</gs-button>
-      <gs-menu-button><span slot="button">Menu</span><gs-menu-item>A</gs-menu-item></gs-menu-button>
-      <gs-menu-button style="--gs-button-bg: rgb(0, 128, 0)"><span slot="button">Green</span></gs-menu-button>`;
+    wrapper.innerHTML = `<sta-button>Plain</sta-button>
+      <sta-menu-button><span slot="button">Menu</span><sta-menu-item>A</sta-menu-item></sta-menu-button>
+      <sta-menu-button style="--sta-button-bg: rgb(0, 128, 0)"><span slot="button">Green</span></sta-menu-button>`;
     const [plain, menu, green] = [...wrapper.children] as HTMLElement[];
-    await (menu as GsMenuButton).updateComplete;
-    await (green as GsMenuButton).updateComplete;
+    await (menu as StaMenuButton).updateComplete;
+    await (green as StaMenuButton).updateComplete;
     const cs = (el: HTMLElement) => getComputedStyle(part(el, 'base')!);
     await expect(
       ['backgroundColor', 'color', 'borderRadius', 'paddingInlineStart', 'minBlockSize'].map(
@@ -752,10 +752,10 @@ describe('gs-menu-button styling', () => {
     await expect(cs(green).backgroundColor).to.equal('rgb(0, 128, 0)');
   });
 
-  it('the menu has no shadow by default; --gs-menu-shadow adds one', async () => {
+  it('the menu has no shadow by default; --sta-menu-shadow adds one', async () => {
     const { el } = await openStyled();
     await expect(getComputedStyle(part(el, 'menu')!).boxShadow).to.equal('none');
-    el.style.setProperty('--gs-menu-shadow', '0 1px 0 rgb(1, 2, 3)');
+    el.style.setProperty('--sta-menu-shadow', '0 1px 0 rgb(1, 2, 3)');
     await expect(getComputedStyle(part(el, 'menu')!).boxShadow).to.equal(
       'rgb(1, 2, 3) 0px 1px 0px 0px',
     );
@@ -770,7 +770,7 @@ describe('gs-menu-button styling', () => {
   });
 
   it('draws the menu on the surface below the button, at least as wide; tokens win', async () => {
-    const { el } = await openStyled('style="--gs-menu-bg: rgb(250, 240, 230)"');
+    const { el } = await openStyled('style="--sta-menu-bg: rgb(250, 240, 230)"');
     const menu = part(el, 'menu')!;
     const [b, m] = [part(el, 'base')!.getBoundingClientRect(), menu.getBoundingClientRect()];
     await expect(getComputedStyle(menu).backgroundColor).to.equal('rgb(250, 240, 230)');
@@ -783,7 +783,7 @@ describe('gs-menu-button styling', () => {
 
   it('item text has 4.5:1 or more, normal and focused, in light and dark', async () => {
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-gs-theme', theme);
+      document.documentElement.setAttribute('data-sta-theme', theme);
       try {
         const { el } = await openStyled();
         const bg = getComputedStyle(part(el, 'menu')!).backgroundColor;
@@ -796,7 +796,7 @@ describe('gs-menu-button styling', () => {
         el.hide();
         await settle(el);
       } finally {
-        document.documentElement.removeAttribute('data-gs-theme');
+        document.documentElement.removeAttribute('data-sta-theme');
       }
     }
   });
@@ -805,8 +805,8 @@ describe('gs-menu-button styling', () => {
     const { el } = await openStyled();
     const item = itemById(el, 'rename');
     const cs = getComputedStyle(item);
-    await expect(cs.backgroundColor).to.equal(resolve('var(--gs-color-action-bg)'));
-    await expect(cs.color).to.equal(resolve('var(--gs-color-action-fg)'));
+    await expect(cs.backgroundColor).to.equal(resolve('var(--sta-color-action-bg)'));
+    await expect(cs.color).to.equal(resolve('var(--sta-color-action-fg)'));
     const menuBg = getComputedStyle(part(el, 'menu')!).backgroundColor;
     await expect(contrast(cs.backgroundColor, menuBg) >= 3).to.equal(true);
     await expect(contrast(cs.color, cs.backgroundColor) >= 4.5).to.equal(true);
@@ -819,25 +819,25 @@ describe('gs-menu-button styling', () => {
   it('dims a disabled item, also when focused', async () => {
     const { el } = await openStyled();
     await sendKeys({ press: 'ArrowDown' });
-    const disabled = resolve('var(--gs-color-disabled-fg)');
+    const disabled = resolve('var(--sta-color-disabled-fg)');
     const share = getComputedStyle(itemById(el, 'share'));
     await expect(share.color).to.equal(disabled);
     // Focused, it shows a ring in the focus color instead of the highlight.
     await expect(share.outlineStyle).to.equal('solid');
-    await expect(share.outlineColor).to.equal(resolve('var(--gs-focus-ring-color)'));
-    await expect(share.backgroundColor).to.not.equal(resolve('var(--gs-color-action-bg)'));
+    await expect(share.outlineColor).to.equal(resolve('var(--sta-focus-ring-color)'));
+    await expect(share.backgroundColor).to.not.equal(resolve('var(--sta-color-action-bg)'));
   });
 
   it('gives items a 24px target, a separator line, and a subtle group heading', async () => {
     const { el } = await openStyled();
-    for (const item of el.querySelectorAll('gs-menu-item')) {
+    for (const item of el.querySelectorAll('sta-menu-item')) {
       await expect(item.getBoundingClientRect().height >= 24).to.equal(true);
     }
     const hr = getComputedStyle(el.querySelector('hr')!);
     await expect(hr.borderTopStyle).to.equal('solid');
-    await expect(hr.borderTopColor).to.equal(resolve('var(--gs-color-border-subtle)'));
-    const label = el.querySelector('gs-menu-group')!.shadowRoot!.querySelector('[part="label"]')!;
-    await expect(getComputedStyle(label).color).to.equal(resolve('var(--gs-color-text-subtle)'));
+    await expect(hr.borderTopColor).to.equal(resolve('var(--sta-color-border-subtle)'));
+    const label = el.querySelector('sta-menu-group')!.shadowRoot!.querySelector('[part="label"]')!;
+    await expect(getComputedStyle(label).color).to.equal(resolve('var(--sta-color-text-subtle)'));
   });
 
   it('aligns checkbox and radio labels and puts the end hint at the inline end', async () => {
@@ -857,7 +857,7 @@ describe('gs-menu-button styling', () => {
   it('defaults to the space available, not the 20rem popup token; the token caps it', async () => {
     const many = Array.from(
       { length: 16 },
-      (_, i) => `<gs-menu-item>Item ${i}</gs-menu-item>`,
+      (_, i) => `<sta-menu-item>Item ${i}</sta-menu-item>`,
     ).join('');
     const { el } = await openStyled('', `<span slot="button">Many</span>${many}`);
     const menu = part(el, 'menu')!;
@@ -865,7 +865,7 @@ describe('gs-menu-button styling', () => {
     const borders = menu.offsetHeight - menu.clientHeight;
     const fits = menu.scrollHeight + borders <= innerHeight - menu.getBoundingClientRect().top;
     if (fits) await expect(menu.scrollHeight - menu.clientHeight <= 1).to.equal(true);
-    el.style.setProperty('--gs-menu-max-block-size', '6rem');
+    el.style.setProperty('--sta-menu-max-block-size', '6rem');
     await new Promise((r) => requestAnimationFrame(r));
     await expect(menu.clientHeight < menu.scrollHeight).to.equal(true);
   });
@@ -894,7 +894,7 @@ describe('gs-menu-button styling', () => {
       const still = document.createElement('style');
       still.id = 'menu-still';
       still.textContent =
-        ':root { --gs-motion-duration-short: 0s; --gs-motion-duration-medium: 0s; }';
+        ':root { --sta-motion-duration-short: 0s; --sta-motion-duration-medium: 0s; }';
       document.head.append(still);
     }
   });
@@ -922,9 +922,9 @@ describe('gs-menu-button styling', () => {
   });
 
   // Decision O: Button's appearance attributes, as real properties.
-  const baseStyle = (el: GsMenuButton) => getComputedStyle(part(el, 'base')!);
+  const baseStyle = (el: StaMenuButton) => getComputedStyle(part(el, 'base')!);
 
-  it('variant: the same tones as <gs-button>, 4.5:1 text; the menu looks the same in each', async () => {
+  it('variant: the same tones as <sta-button>, 4.5:1 text; the menu looks the same in each', async () => {
     const { el } = await menuFixture();
     await expect([el.variant, el.getAttribute('variant')].join()).to.equal('default,');
     const menuBg = getComputedStyle(part(el, 'menu')!).backgroundColor;
@@ -936,12 +936,12 @@ describe('gs-menu-button styling', () => {
       ['warning', 'warning-solid'],
       ['danger', 'danger-solid'],
     ]) {
-      el.variant = variant as GsMenuButton['variant'];
+      el.variant = variant as StaMenuButton['variant'];
       await el.updateComplete;
       const s = baseStyle(el);
       seen.push(
-        `${variant} ${s.backgroundColor === resolve(`var(--gs-color-${token}-bg)`)} ${
-          s.color === resolve(`var(--gs-color-${token}-fg)`)
+        `${variant} ${s.backgroundColor === resolve(`var(--sta-color-${token}-bg)`)} ${
+          s.color === resolve(`var(--sta-color-${token}-fg)`)
         } ${contrast(s.color, s.backgroundColor) >= 4.5} ${
           getComputedStyle(part(el, 'menu')!).backgroundColor === menuBg
         }`,
@@ -957,23 +957,23 @@ describe('gs-menu-button styling', () => {
   });
 
   it('variant: component tokens still win; an unknown value shows default and warns', async () => {
-    const { el } = await menuFixture('variant="danger" style="--gs-button-bg: rgb(1, 2, 3)"');
+    const { el } = await menuFixture('variant="danger" style="--sta-button-bg: rgb(1, 2, 3)"');
     await expect(baseStyle(el).backgroundColor).to.equal('rgb(1, 2, 3)');
     const warn = console.warn;
     const warnings: string[] = [];
     console.warn = (m: string) => warnings.push(String(m));
     try {
       el.setAttribute('variant', 'loud-menu');
-      el.style.removeProperty('--gs-button-bg');
+      el.style.removeProperty('--sta-button-bg');
       await el.updateComplete;
     } finally {
       console.warn = warn;
     }
     await expect(el.variant).to.equal('default');
     await expect(baseStyle(el).backgroundColor).to.equal(
-      resolve('var(--gs-color-neutral-solid-bg)'),
+      resolve('var(--sta-color-neutral-solid-bg)'),
     );
-    await expect(warnings.every((w) => w.includes('gs-menu-button'))).to.equal(true);
+    await expect(warnings.every((w) => w.includes('sta-menu-button'))).to.equal(true);
   });
 
   it("writes no default variant, size, or item type onto the hosts; keeps an author's value", async () => {
@@ -998,7 +998,7 @@ describe('gs-menu-button styling', () => {
 
   it('size: block size, padding, text, and chevron per step; aliases match; items keep their size', async () => {
     const { el } = await menuFixture('open');
-    const item = el.querySelector('gs-menu-item')!;
+    const item = el.querySelector('sta-menu-item')!;
     const itemHeight = item.getBoundingClientRect().height;
     const measure = async (size: string) => {
       el.setAttribute('size', size);
@@ -1034,10 +1034,11 @@ describe('gs-menu-button styling', () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div style="line-height: 2"></div>`);
     wrapper.innerHTML = ['xs', 's', 'm', 'l', 'xl']
       .map(
-        (size) => `<gs-menu-button size="${size}"><span slot="button">Sort</span></gs-menu-button>`,
+        (size) =>
+          `<sta-menu-button size="${size}"><span slot="button">Sort</span></sta-menu-button>`,
       )
       .join('');
-    const buttons = [...wrapper.querySelectorAll('gs-menu-button')];
+    const buttons = [...wrapper.querySelectorAll('sta-menu-button')];
     await Promise.all(buttons.map((b) => b.updateComplete));
     await expect(buttons.map((b) => part(b, 'base')!.getBoundingClientRect().height)).to.deep.equal(
       [24, 32, 40, 48, 56],
@@ -1047,7 +1048,7 @@ describe('gs-menu-button styling', () => {
   it('size: xs keeps the 24px target, icon-only too; an unknown value shows m', async () => {
     const { el } = await menuFixture(
       'size="xs" label="More"',
-      '<svg slot="button" aria-hidden="true" width="12" height="12"></svg><gs-menu-item>Copy</gs-menu-item>',
+      '<svg slot="button" aria-hidden="true" width="12" height="12"></svg><sta-menu-item>Copy</sta-menu-item>',
     );
     const rect = part(el, 'base')!.getBoundingClientRect();
     await expect(rect.width >= 24 && rect.height >= 24).to.equal(true);
@@ -1063,7 +1064,7 @@ describe('gs-menu-button styling', () => {
   });
 
   it('pill: fully rounded ends, over the radius token; reflects; the menu keeps its corners', async () => {
-    const { el } = await menuFixture('style="--gs-button-radius: 2px"');
+    const { el } = await menuFixture('style="--sta-button-radius: 2px"');
     await expect(baseStyle(el).borderTopLeftRadius).to.equal('2px');
     const menuRadius = getComputedStyle(part(el, 'menu')!).borderTopLeftRadius;
     el.pill = true;
@@ -1074,7 +1075,7 @@ describe('gs-menu-button styling', () => {
   });
 });
 
-describe('gs-menu-button properties, events, and edge cases', () => {
+describe('sta-menu-button properties, events, and edge cases', () => {
   it('toggle() and toggle(force) open and close silently, without moving focus', async () => {
     const { el, log } = await keyFixture();
     await focusButton(el);
@@ -1101,10 +1102,16 @@ describe('gs-menu-button properties, events, and edge cases', () => {
     await expect(log.join()).to.equal('before-close?,close');
   });
 
-  it('open and close events bubble and are composed; gs-select is not cancelable', async () => {
+  it('open and close events bubble and are composed; sta-select is not cancelable', async () => {
     const { wrapper, el } = await keyFixture();
     const seen: string[] = [];
-    for (const t of ['gs-before-open', 'gs-open', 'gs-before-close', 'gs-close', 'gs-select']) {
+    for (const t of [
+      'sta-before-open',
+      'sta-open',
+      'sta-before-close',
+      'sta-close',
+      'sta-select',
+    ]) {
       wrapper.addEventListener(t, (e) =>
         seen.push(`${t}:${String(e.bubbles && e.composed)}:${String(e.cancelable)}`),
       );
@@ -1120,27 +1127,27 @@ describe('gs-menu-button properties, events, and edge cases', () => {
     await settle(el);
     await expect(seen.join(' ')).to.equal(
       [
-        'gs-before-open:true:true',
-        'gs-open:true:false',
-        'gs-before-close:true:true',
-        'gs-close:true:false',
-        'gs-before-open:true:true',
-        'gs-open:true:false',
-        'gs-before-close:true:false',
-        'gs-close:true:false',
-        'gs-select:true:false',
+        'sta-before-open:true:true',
+        'sta-open:true:false',
+        'sta-before-close:true:true',
+        'sta-close:true:false',
+        'sta-before-open:true:true',
+        'sta-open:true:false',
+        'sta-before-close:true:false',
+        'sta-close:true:false',
+        'sta-select:true:false',
       ].join(' '),
     );
   });
 
-  it('gs-select names the item; a plain item reports checked false and an empty value by default', async () => {
+  it('sta-select names the item; a plain item reports checked false and an empty value by default', async () => {
     const { el } = await keyFixture(
       '',
-      `<span slot="button">Go</span><gs-menu-item id="plain">Plain</gs-menu-item>`,
+      `<span slot="button">Go</span><sta-menu-item id="plain">Plain</sta-menu-item>`,
     );
     const details: string[] = [];
-    el.addEventListener('gs-select', (e) => {
-      const d = (e as unknown as CustomEvent<GsMenuSelectEventDetail>).detail;
+    el.addEventListener('sta-select', (e) => {
+      const d = (e as unknown as CustomEvent<StaMenuSelectEventDetail>).detail;
       details.push(`${d.item.id}:${JSON.stringify(d.value)}:${String(d.checked)}`);
     });
     await focusButton(el);
@@ -1151,9 +1158,9 @@ describe('gs-menu-button properties, events, and edge cases', () => {
     await expect(details.join()).to.equal('plain:"":false');
   });
 
-  it('a stopped item click still chooses, just after it, so checked and gs-select agree (decision N)', async () => {
+  it('a stopped item click still chooses, just after it, so checked and sta-select agree (decision N)', async () => {
     const { el, log } = await keyFixture('open');
-    const wrap = el.querySelector<GsMenuItem>('#wrap')!;
+    const wrap = el.querySelector<StaMenuItem>('#wrap')!;
     wrap.addEventListener('click', (e) => e.stopPropagation());
     wrap.click();
     await expect(
@@ -1170,8 +1177,8 @@ describe('gs-menu-button properties, events, and edge cases', () => {
   for (const where of ['item', 'ancestor'] as const) {
     it(`preventDefault() on an item's click (${where}) chooses nothing; the menu still closes (decision N)`, async () => {
       const { wrapper, el, log } = await keyFixture('open');
-      const wrap = el.querySelector<GsMenuItem>('#wrap')!;
-      const date = el.querySelector<GsMenuItem>('#date')!;
+      const wrap = el.querySelector<StaMenuItem>('#wrap')!;
+      const date = el.querySelector<StaMenuItem>('#date')!;
       (where === 'item' ? el : wrapper).addEventListener('click', (e) => e.preventDefault());
       wrap.click();
       await settle(el);
@@ -1181,19 +1188,19 @@ describe('gs-menu-button properties, events, and edge cases', () => {
       date.click();
       await settle(el);
       await new Promise((r) => setTimeout(r));
-      const names = el.querySelector<GsMenuItem>('#name')!;
+      const names = el.querySelector<StaMenuItem>('#name')!;
       await expect(
         `${String(wrap.checked)} ${String(date.checked)} ${String(names.checked)} ${String(log.some((l) => l.startsWith('select')))}`,
       ).to.equal('false false true false');
     });
   }
 
-  it('page click listeners on an item read checked before it changes; gs-select after', async () => {
+  it('page click listeners on an item read checked before it changes; sta-select after', async () => {
     const { el } = await keyFixture('open');
-    const wrap = el.querySelector<GsMenuItem>('#wrap')!;
+    const wrap = el.querySelector<StaMenuItem>('#wrap')!;
     const seen: string[] = [];
     wrap.addEventListener('click', () => seen.push(`click:${String(wrap.checked)}`));
-    el.addEventListener('gs-select', () => seen.push(`select:${String(wrap.checked)}`));
+    el.addEventListener('sta-select', () => seen.push(`select:${String(wrap.checked)}`));
     wrap.click();
     await expect(seen.join()).to.equal('click:false,select:true');
   });
@@ -1237,8 +1244,8 @@ describe('gs-menu-button properties, events, and edge cases', () => {
     const wrapper = await fixture<HTMLFieldSetElement>(
       html`<fieldset disabled><button id="native">N</button></fieldset>`,
     );
-    wrapper.insertAdjacentHTML('beforeend', `<gs-menu-button>${KEY_MENU}</gs-menu-button>`);
-    const el = wrapper.querySelector('gs-menu-button')!;
+    wrapper.insertAdjacentHTML('beforeend', `<sta-menu-button>${KEY_MENU}</sta-menu-button>`);
+    const el = wrapper.querySelector('sta-menu-button')!;
     await settle(el);
     const base = part(el, 'base') as HTMLButtonElement;
     const native = wrapper.querySelector<HTMLButtonElement>('#native')!;
@@ -1260,8 +1267,8 @@ describe('gs-menu-button properties, events, and edge cases', () => {
 
   it('in a form it submits nothing and appears in form.elements, as a native button', async () => {
     const form = await fixture<HTMLFormElement>(html`<form><input name="q" value="x" /></form>`);
-    form.insertAdjacentHTML('beforeend', `<gs-menu-button>${KEY_MENU}</gs-menu-button>`);
-    const el = form.querySelector('gs-menu-button')!;
+    form.insertAdjacentHTML('beforeend', `<sta-menu-button>${KEY_MENU}</sta-menu-button>`);
+    const el = form.querySelector('sta-menu-button')!;
     await settle(el);
     await expect(el.form === form).to.equal(true);
     await expect([...new FormData(form).keys()].join()).to.equal('q');
@@ -1273,7 +1280,7 @@ describe('gs-menu-button properties, events, and edge cases', () => {
     await sendKeys({ press: 'ArrowDown' });
     await settle(el);
     log.length = 0;
-    el.addEventListener('gs-before-close', (e) => e.preventDefault());
+    el.addEventListener('sta-before-close', (e) => e.preventDefault());
     wrapper.querySelector<HTMLInputElement>('#after')!.focus();
     await settle(el);
     await expect(el.open).to.equal(false);
@@ -1286,8 +1293,8 @@ describe('gs-menu-button properties, events, and edge cases', () => {
     await focusButton(el);
     await sendKeys({ press: 'ArrowDown' });
     await settle(el);
-    el.querySelector<GsMenuItem>('#delete')!.hidden = true;
-    el.insertAdjacentHTML('beforeend', '<gs-menu-item id="archive">Archive</gs-menu-item>');
+    el.querySelector<StaMenuItem>('#delete')!.hidden = true;
+    el.insertAdjacentHTML('beforeend', '<sta-menu-item id="archive">Archive</sta-menu-item>');
     await settle(el);
     await sendKeys({ press: 'End' });
     await expect(focused()).to.equal('archive');
@@ -1307,10 +1314,10 @@ describe('gs-menu-button properties, events, and edge cases', () => {
 
   it('checking a radio item in code changes only that item and fires nothing', async () => {
     const { el, log } = await keyFixture();
-    el.querySelector<GsMenuItem>('#date')!.checked = true;
+    el.querySelector<StaMenuItem>('#date')!.checked = true;
     await settle(el);
     const checked = ['name', 'date'].map((id) =>
-      String(el.querySelector<GsMenuItem>(`#${id}`)!.checked),
+      String(el.querySelector<StaMenuItem>(`#${id}`)!.checked),
     );
     await expect(checked.join()).to.equal('true,true');
     await expect(log.join()).to.equal('');
@@ -1331,10 +1338,10 @@ describe('gs-menu-button properties, events, and edge cases', () => {
   it("works inside another component's shadow root", async () => {
     const host = await fixture<HTMLDivElement>(html`<div></div>`);
     const root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = `<gs-menu-button><span slot="button">Nested</span>
-      <gs-menu-item id="n1">One</gs-menu-item><gs-menu-item id="n2">Two</gs-menu-item>
-    </gs-menu-button><input id="next" aria-label="Next" />`;
-    const el = root.querySelector('gs-menu-button')!;
+    root.innerHTML = `<sta-menu-button><span slot="button">Nested</span>
+      <sta-menu-item id="n1">One</sta-menu-item><sta-menu-item id="n2">Two</sta-menu-item>
+    </sta-menu-button><input id="next" aria-label="Next" />`;
+    const el = root.querySelector('sta-menu-button')!;
     await settle(el);
     await focusButton(el);
     await sendKeys({ press: 'ArrowDown' });
@@ -1347,31 +1354,31 @@ describe('gs-menu-button properties, events, and edge cases', () => {
     await expect([el.open, focused()].join()).to.equal('false,button');
   });
 
-  it('a gs-tooltip on the menu button describes its button', async () => {
+  it('a sta-tooltip on the menu button describes its button', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`
       <div>
-        <gs-menu-button id="tm" label="More actions">
-          <gs-menu-item>Copy</gs-menu-item>
-        </gs-menu-button>
-        <gs-tooltip id="tip" for="tm">More actions</gs-tooltip>
+        <sta-menu-button id="tm" label="More actions">
+          <sta-menu-item>Copy</sta-menu-item>
+        </sta-menu-button>
+        <sta-tooltip id="tip" for="tm">More actions</sta-tooltip>
       </div>
     `);
-    const el = wrapper.querySelector('gs-menu-button')!;
+    const el = wrapper.querySelector('sta-menu-button')!;
     await el.updateComplete;
-    await wrapper.querySelector('gs-tooltip')!.updateComplete;
+    await wrapper.querySelector('sta-tooltip')!.updateComplete;
     const ids = (part(el, 'base')!.ariaDescribedByElements ?? []).map((e) => e.id);
     await expect(ids.join()).to.equal('tip');
   });
 });
 
-describe('gs-menu-button axe, more variants', () => {
+describe('sta-menu-button axe, more variants', () => {
   it('passes in the dark theme, right to left, with hints and shortcuts, and inside a dialog', async () => {
     for (const attrs of [
-      'open data-gs-theme="dark"',
+      'open data-sta-theme="dark"',
       'open dir="rtl" lang="ar"',
       'variant="primary" size="xs" pill',
       'variant="success" size="xl"',
-      'variant="warning" data-gs-theme="dark"',
+      'variant="warning" data-sta-theme="dark"',
       'variant="danger" size="small"',
     ]) {
       const { wrapper, el } = await keyFixture(attrs);
@@ -1382,29 +1389,29 @@ describe('gs-menu-button axe, more variants', () => {
     const hints = await keyFixture(
       'open',
       `<span slot="button">Edit</span>
-       <gs-menu-item keyshortcuts="Control+Z">Undo<span slot="end">Ctrl+Z</span></gs-menu-item>
-       <gs-menu-group><gs-menu-item type="radio" checked>Unnamed group</gs-menu-item></gs-menu-group>`,
+       <sta-menu-item keyshortcuts="Control+Z">Undo<span slot="end">Ctrl+Z</span></sta-menu-item>
+       <sta-menu-group><sta-menu-item type="radio" checked>Unnamed group</sta-menu-item></sta-menu-group>`,
     );
     await expect(hints.wrapper).to.be.accessible();
     hints.el.hide();
     await settle(hints.el);
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-dialog label="Edit"><gs-menu-button open>
-        <span slot="button">More</span><gs-menu-item>Copy</gs-menu-item>
-      </gs-menu-button></gs-dialog>`;
-    const dialog = wrapper.querySelector('gs-dialog')!;
+    wrapper.innerHTML = `<sta-dialog label="Edit"><sta-menu-button open>
+        <span slot="button">More</span><sta-menu-item>Copy</sta-menu-item>
+      </sta-menu-button></sta-dialog>`;
+    const dialog = wrapper.querySelector('sta-dialog')!;
     dialog.show();
     await dialog.updateComplete;
-    await settle(wrapper.querySelector('gs-menu-button')!);
+    await settle(wrapper.querySelector('sta-menu-button')!);
     await expect(wrapper).to.be.accessible();
     dialog.hide();
     await dialog.updateComplete;
   });
 });
 
-describe('gs-menu-button dry-run gaps', () => {
+describe('sta-menu-button dry-run gaps', () => {
   it('the button shows a focus ring after the menu closes from the keyboard', async () => {
-    document.documentElement.removeAttribute('data-gs-theme');
+    document.documentElement.removeAttribute('data-sta-theme');
     const { el } = await keyFixture();
     await focusButton(el);
     await sendKeys({ press: 'ArrowDown' });
@@ -1437,14 +1444,14 @@ describe('gs-menu-button dry-run gaps', () => {
   it('never submits an enclosing form, by click or Enter', async () => {
     const wrapper = await fixture<HTMLFormElement>(html`<form></form>`);
     wrapper.innerHTML = `<input name="q" aria-label="Query" />
-      <gs-menu-button><span slot="button">Options</span>
-        <gs-menu-item id="opt">Option</gs-menu-item></gs-menu-button>`;
+      <sta-menu-button><span slot="button">Options</span>
+        <sta-menu-item id="opt">Option</sta-menu-item></sta-menu-button>`;
     let submits = 0;
     wrapper.addEventListener('submit', (e) => {
       e.preventDefault();
       submits++;
     });
-    const el = wrapper.querySelector('gs-menu-button')!;
+    const el = wrapper.querySelector('sta-menu-button')!;
     await settle(el);
     part(el, 'base')!.click();
     await settle(el);
@@ -1457,7 +1464,7 @@ describe('gs-menu-button dry-run gaps', () => {
   });
 });
 
-describe('gs-menu-button motion (2026-12-14)', () => {
+describe('sta-menu-button motion (2026-12-14)', () => {
   // What is transitioning on the element right now (after a style read starts it).
   const moving = (part: Element): string => {
     void getComputedStyle(part).opacity;
@@ -1476,9 +1483,9 @@ describe('gs-menu-button motion (2026-12-14)', () => {
   it('fades and scales in as it opens, and out as it closes where the engine can', async () => {
     noMotion.disabled = true;
     try {
-      const el = await fixture<GsMenuButton>(
-        html`<gs-menu-button label="Actions"
-          ><gs-menu-item>Copy</gs-menu-item><gs-menu-item>Paste</gs-menu-item></gs-menu-button
+      const el = await fixture<StaMenuButton>(
+        html`<sta-menu-button label="Actions"
+          ><sta-menu-item>Copy</sta-menu-item><sta-menu-item>Paste</sta-menu-item></sta-menu-button
         >`,
       );
       const part = el.shadowRoot!.querySelector('[part="menu"]')!;
@@ -1516,9 +1523,9 @@ describe('gs-menu-button motion (2026-12-14)', () => {
     noMotion.disabled = true;
     try {
       await emulateMedia({ reducedMotion: 'reduce' });
-      const el = await fixture<GsMenuButton>(
-        html`<gs-menu-button label="Actions"
-          ><gs-menu-item>Copy</gs-menu-item><gs-menu-item>Paste</gs-menu-item></gs-menu-button
+      const el = await fixture<StaMenuButton>(
+        html`<sta-menu-button label="Actions"
+          ><sta-menu-item>Copy</sta-menu-item><sta-menu-item>Paste</sta-menu-item></sta-menu-button
         >`,
       );
       const part = el.shadowRoot!.querySelector('[part="menu"]')!;

@@ -1,21 +1,21 @@
 # Tree view
 
-`<gs-tree>` shows a hierarchy, such as folders and files, whose branches open and close, with
+`<sta-tree>` shows a hierarchy, such as folders and files, whose branches open and close, with
 optional single or multiple selection. It implements the
 [WAI-ARIA APG Tree View pattern](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/), following
 its [file directory examples](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/examples/treeview-1b/):
 one Tab stop, the arrow keys to move and open branches, type-ahead, and `*` to open every sibling.
 
-Items are `<gs-tree-item>` elements, nested the way the tree is: an item's own text is its
+Items are `<sta-tree-item>` elements, nested the way the tree is: an item's own text is its
 label, and the items inside it are its children.
 
 Specification and design decisions: [`treeview.spec.md`](./treeview.spec.md).
 
 ```html
 <!-- example: hero -->
-<div class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--start gs-width--full">
-  <gs-tree id="tv-hero" label="Harbour office" selection="single">
-    <gs-tree-item open>
+<div class="sta-grid sta-grid--cols-2 sta-gap--4 sta-align--start sta-width--full">
+  <sta-tree id="tv-hero" label="Harbour office" selection="single">
+    <sta-tree-item open>
       <svg
         aria-hidden="true"
         width="16"
@@ -29,7 +29,7 @@ Specification and design decisions: [`treeview.spec.md`](./treeview.spec.md).
         <path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
       </svg>
       Bookings
-      <gs-tree-item open>
+      <sta-tree-item open>
         <svg
           aria-hidden="true"
           width="16"
@@ -43,7 +43,7 @@ Specification and design decisions: [`treeview.spec.md`](./treeview.spec.md).
           <path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
         </svg>
         Winter 2026
-        <gs-tree-item selected
+        <sta-tree-item selected
           ><svg
             aria-hidden="true"
             width="16"
@@ -57,9 +57,9 @@ Specification and design decisions: [`treeview.spec.md`](./treeview.spec.md).
             <path d="M6 3h8l4 4v14H6z" />
             <path d="M14 3v4h4" />
           </svg>
-          Berth plan.pdf</gs-tree-item
+          Berth plan.pdf</sta-tree-item
         >
-        <gs-tree-item
+        <sta-tree-item
           ><svg
             aria-hidden="true"
             width="16"
@@ -73,10 +73,10 @@ Specification and design decisions: [`treeview.spec.md`](./treeview.spec.md).
             <path d="M6 3h8l4 4v14H6z" />
             <path d="M14 3v4h4" />
           </svg>
-          Waiting list.xlsx</gs-tree-item
+          Waiting list.xlsx</sta-tree-item
         >
-      </gs-tree-item>
-      <gs-tree-item
+      </sta-tree-item>
+      <sta-tree-item
         ><svg
           aria-hidden="true"
           width="16"
@@ -90,10 +90,10 @@ Specification and design decisions: [`treeview.spec.md`](./treeview.spec.md).
           <path d="M6 3h8l4 4v14H6z" />
           <path d="M14 3v4h4" />
         </svg>
-        Visitor form.pdf</gs-tree-item
+        Visitor form.pdf</sta-tree-item
       >
-    </gs-tree-item>
-    <gs-tree-item>
+    </sta-tree-item>
+    <sta-tree-item>
       <svg
         aria-hidden="true"
         width="16"
@@ -107,7 +107,7 @@ Specification and design decisions: [`treeview.spec.md`](./treeview.spec.md).
         <path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
       </svg>
       Invoices
-      <gs-tree-item
+      <sta-tree-item
         ><svg
           aria-hidden="true"
           width="16"
@@ -121,10 +121,10 @@ Specification and design decisions: [`treeview.spec.md`](./treeview.spec.md).
           <path d="M6 3h8l4 4v14H6z" />
           <path d="M14 3v4h4" />
         </svg>
-        November.pdf</gs-tree-item
+        November.pdf</sta-tree-item
       >
-    </gs-tree-item>
-    <gs-tree-item>
+    </sta-tree-item>
+    <sta-tree-item>
       <svg
         aria-hidden="true"
         width="16"
@@ -138,7 +138,7 @@ Specification and design decisions: [`treeview.spec.md`](./treeview.spec.md).
         <path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
       </svg>
       Harbour notices
-      <gs-tree-item
+      <sta-tree-item
         ><svg
           aria-hidden="true"
           width="16"
@@ -152,20 +152,20 @@ Specification and design decisions: [`treeview.spec.md`](./treeview.spec.md).
           <path d="M6 3h8l4 4v14H6z" />
           <path d="M14 3v4h4" />
         </svg>
-        Winter works.pdf</gs-tree-item
+        Winter works.pdf</sta-tree-item
       >
-    </gs-tree-item>
-  </gs-tree>
-  <section class="gs-stack gs-gap--2 gs-border gs-rounded--md" style="padding: 1rem">
+    </sta-tree-item>
+  </sta-tree>
+  <section class="sta-stack sta-gap--2 sta-border sta-rounded--md" style="padding: 1rem">
     <strong id="tv-hero-name">Berth plan.pdf</strong>
-    <span class="gs-fg--subtle gs-text--sm">PDF · 1.4 MB · edited today by Grace Hopper</span>
-    <div><gs-button size="s">Download</gs-button></div>
+    <span class="sta-fg--subtle sta-text--sm">PDF · 1.4 MB · edited today by Grace Hopper</span>
+    <div><sta-button size="s">Download</sta-button></div>
   </section>
 </div>
 <script>
   {
     const tree = document.querySelector('#tv-hero');
-    tree.addEventListener('gs-select', () => {
+    tree.addEventListener('sta-select', () => {
       document.querySelector('#tv-hero-name').textContent = tree.selectedItems[0]?.labelText ?? '';
     });
   }
@@ -177,18 +177,18 @@ Specification and design decisions: [`treeview.spec.md`](./treeview.spec.md).
 With a bundler:
 
 ```js
-import 'gesso-ui/treeview'; // registers <gs-tree> and <gs-tree-item>
+import 'staple-ui/treeview'; // registers <sta-tree> and <sta-tree-item>
 ```
 
 ```html
-<gs-tree label="Files">
-  <gs-tree-item open>
+<sta-tree label="Files">
+  <sta-tree-item open>
     Documents
-    <gs-tree-item>Report.pdf</gs-tree-item>
-    <gs-tree-item>Budget.xlsx</gs-tree-item>
-  </gs-tree-item>
-  <gs-tree-item>Notes.txt</gs-tree-item>
-</gs-tree>
+    <sta-tree-item>Report.pdf</sta-tree-item>
+    <sta-tree-item>Budget.xlsx</sta-tree-item>
+  </sta-tree-item>
+  <sta-tree-item>Notes.txt</sta-tree-item>
+</sta-tree>
 ```
 
 Name the tree with `label`, or point `labelledby` at a visible heading. An item's text (and any
@@ -215,29 +215,29 @@ Every example on this page runs in plain HTML. Set up a test page once, as descr
 Down and Up move through the visible items; Right opens a branch, then moves into it; Left closes
 it, then moves to the parent; Home and End jump to the first and last. Typing a letter jumps to
 the next item that starts with it. `*` opens every closed branch at the current level. Enter (or
-a click) on a file fires `gs-activate`.
+a click) on a file fires `sta-activate`.
 
 ```html
 <!-- example: default -->
-<gs-tree id="tv-default" label="Project files">
-  <gs-tree-item open>
+<sta-tree id="tv-default" label="Project files">
+  <sta-tree-item open>
     src
-    <gs-tree-item>
+    <sta-tree-item>
       components
-      <gs-tree-item>button.ts</gs-tree-item>
-      <gs-tree-item>tree.ts</gs-tree-item>
-    </gs-tree-item>
-    <gs-tree-item>index.ts</gs-tree-item>
-  </gs-tree-item>
-  <gs-tree-item>
+      <sta-tree-item>button.ts</sta-tree-item>
+      <sta-tree-item>tree.ts</sta-tree-item>
+    </sta-tree-item>
+    <sta-tree-item>index.ts</sta-tree-item>
+  </sta-tree-item>
+  <sta-tree-item>
     docs
-    <gs-tree-item>guide.md</gs-tree-item>
-  </gs-tree-item>
-  <gs-tree-item>package.json</gs-tree-item>
-</gs-tree>
+    <sta-tree-item>guide.md</sta-tree-item>
+  </sta-tree-item>
+  <sta-tree-item>package.json</sta-tree-item>
+</sta-tree>
 <p id="tv-default-out">Press Enter on a file.</p>
 <script>
-  document.querySelector('#tv-default').addEventListener('gs-activate', (event) => {
+  document.querySelector('#tv-default').addEventListener('sta-activate', (event) => {
     document.querySelector('#tv-default-out').textContent =
       `Opened ${event.detail.item.textContent.trim()}.`;
   });
@@ -247,37 +247,37 @@ a click) on a file fires `gs-activate`.
 ### Single selection
 
 With `selection="single"`, Enter, Space, or a click selects an item. Moving with the arrow keys
-doesn't change the selection, so people can explore first. `gs-select` tells you what was
+doesn't change the selection, so people can explore first. `sta-select` tells you what was
 chosen; `selectedItems` lists it.
 
 ```html
 <!-- example: single -->
-<div class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--start gs-width--full">
-  <gs-tree id="tv-single" label="Categories" selection="single">
-    <gs-tree-item open>
+<div class="sta-grid sta-grid--cols-2 sta-gap--4 sta-align--start sta-width--full">
+  <sta-tree id="tv-single" label="Categories" selection="single">
+    <sta-tree-item open>
       Clothing
-      <gs-tree-item>Jackets</gs-tree-item>
-      <gs-tree-item selected>Boots</gs-tree-item>
-      <gs-tree-item>Gloves</gs-tree-item>
-    </gs-tree-item>
-    <gs-tree-item>
+      <sta-tree-item>Jackets</sta-tree-item>
+      <sta-tree-item selected>Boots</sta-tree-item>
+      <sta-tree-item>Gloves</sta-tree-item>
+    </sta-tree-item>
+    <sta-tree-item>
       Deck gear
-      <gs-tree-item>Lines</gs-tree-item>
-      <gs-tree-item>Fenders</gs-tree-item>
-    </gs-tree-item>
-    <gs-tree-item>Safety</gs-tree-item>
-  </gs-tree>
-  <section class="gs-stack gs-gap--2">
+      <sta-tree-item>Lines</sta-tree-item>
+      <sta-tree-item>Fenders</sta-tree-item>
+    </sta-tree-item>
+    <sta-tree-item>Safety</sta-tree-item>
+  </sta-tree>
+  <section class="sta-stack sta-gap--2">
     <strong id="tv-single-out">Boots · 12 products</strong>
-    <ul class="gs-reset-list gs-stack gs-gap--2">
-      <li class="gs-split">
-        <span>Deck boot</span><span class="gs-fg--subtle gs-text--sm">$89</span>
+    <ul class="sta-reset-list sta-stack sta-gap--2">
+      <li class="sta-split">
+        <span>Deck boot</span><span class="sta-fg--subtle sta-text--sm">$89</span>
       </li>
-      <li class="gs-split">
-        <span>Sea boot</span><span class="gs-fg--subtle gs-text--sm">$120</span>
+      <li class="sta-split">
+        <span>Sea boot</span><span class="sta-fg--subtle sta-text--sm">$120</span>
       </li>
-      <li class="gs-split">
-        <span>Dinghy shoe</span><span class="gs-fg--subtle gs-text--sm">$45</span>
+      <li class="sta-split">
+        <span>Dinghy shoe</span><span class="sta-fg--subtle sta-text--sm">$45</span>
       </li>
     </ul>
   </section>
@@ -285,7 +285,7 @@ chosen; `selectedItems` lists it.
 <script>
   {
     const tree = document.querySelector('#tv-single');
-    tree.addEventListener('gs-select', () => {
+    tree.addEventListener('sta-select', () => {
       document.querySelector('#tv-single-out').textContent =
         `${tree.selectedItems.map((item) => item.labelText).join(', ')} · 12 products`;
     });
@@ -302,30 +302,30 @@ selects everything, or clears it.
 ```html
 <!-- example: multiple -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-cluster gs-gap--2 gs-align--center">
-    <gs-avatar initials="KT"></gs-avatar>
-    <div class="gs-stack gs-gap--1">
+  <div class="sta-cluster sta-gap--2 sta-align--center">
+    <sta-avatar initials="KT"></sta-avatar>
+    <div class="sta-stack sta-gap--1">
       <strong>Kai Tanaka</strong>
-      <span class="gs-fg--subtle gs-text--sm">Dock hand · what Kai can do</span>
+      <span class="sta-fg--subtle sta-text--sm">Dock hand · what Kai can do</span>
     </div>
   </div>
-  <gs-tree label="Kai Tanaka’s access" selection="multiple">
-    <gs-tree-item open>
+  <sta-tree label="Kai Tanaka’s access" selection="multiple">
+    <sta-tree-item open>
       Bookings
-      <gs-tree-item selected>View</gs-tree-item>
-      <gs-tree-item selected>Change</gs-tree-item>
-      <gs-tree-item>Cancel</gs-tree-item>
-    </gs-tree-item>
-    <gs-tree-item open>
+      <sta-tree-item selected>View</sta-tree-item>
+      <sta-tree-item selected>Change</sta-tree-item>
+      <sta-tree-item>Cancel</sta-tree-item>
+    </sta-tree-item>
+    <sta-tree-item open>
       Billing
-      <gs-tree-item>View invoices</gs-tree-item>
-      <gs-tree-item disabled>Change rates (owners only)</gs-tree-item>
-    </gs-tree-item>
-  </gs-tree>
-  <div><gs-button variant="primary">Save access</gs-button></div>
+      <sta-tree-item>View invoices</sta-tree-item>
+      <sta-tree-item disabled>Change rates (owners only)</sta-tree-item>
+    </sta-tree-item>
+  </sta-tree>
+  <div><sta-button variant="primary">Save access</sta-button></div>
 </section>
 ```
 
@@ -333,28 +333,28 @@ A disabled item can be reached (so people learn it exists) but not selected.
 
 ### Loading children when a branch opens
 
-Mark an item `branch` when its children aren't there yet. When it opens (`gs-open`), set
+Mark an item `branch` when its children aren't there yet. When it opens (`sta-open`), set
 `busy`, add the children, then clear `busy`. Screen readers hear it as a collapsed branch before it
 loads, and as busy while it loads.
 
 ```html
 <!-- example: lazy -->
 <section
-  class="gs-stack gs-gap--3 gs-border gs-rounded--md gs-width--full"
+  class="sta-stack sta-gap--3 sta-border sta-rounded--md sta-width--full"
   style="padding: 1rem 1.25rem"
 >
-  <div class="gs-stack gs-gap--1">
+  <div class="sta-stack sta-gap--1">
     <strong id="tv-lazy-heading">Logbook archive</strong>
-    <span class="gs-fg--subtle gs-text--sm">Open a year to load its months.</span>
+    <span class="sta-fg--subtle sta-text--sm">Open a year to load its months.</span>
   </div>
-  <gs-tree id="tv-lazy" labelledby="tv-lazy-heading">
-    <gs-tree-item branch>2024</gs-tree-item>
-    <gs-tree-item branch>2025</gs-tree-item>
-    <gs-tree-item branch>2026</gs-tree-item>
-  </gs-tree>
+  <sta-tree id="tv-lazy" labelledby="tv-lazy-heading">
+    <sta-tree-item branch>2024</sta-tree-item>
+    <sta-tree-item branch>2025</sta-tree-item>
+    <sta-tree-item branch>2026</sta-tree-item>
+  </sta-tree>
 </section>
 <script>
-  document.querySelector('#tv-lazy').addEventListener('gs-open', (event) => {
+  document.querySelector('#tv-lazy').addEventListener('sta-open', (event) => {
     const item = event.target;
     if (item.items.length > 0) return; // already loaded
     item.busy = true;
@@ -364,7 +364,7 @@ loads, and as busy while it loads.
         ['February', 38],
         ['March', 51],
       ]) {
-        const child = document.createElement('gs-tree-item');
+        const child = document.createElement('sta-tree-item');
         child.textContent = `${month} · ${entries} entries`;
         item.append(child);
       }
@@ -381,31 +381,31 @@ them fires events.
 
 ```html
 <!-- example: controlled -->
-<div class="gs-grid gs-grid--cols-3 gs-gap--4 gs-align--start gs-width--full">
-  <nav aria-labelledby="tv-outline-heading" class="gs-stack gs-gap--2">
+<div class="sta-grid sta-grid--cols-3 sta-gap--4 sta-align--start sta-width--full">
+  <nav aria-labelledby="tv-outline-heading" class="sta-stack sta-gap--2">
     <h3 id="tv-outline-heading">Berth holder handbook</h3>
-    <div class="gs-cluster gs-gap--2">
-      <gs-button id="tv-open-all" size="s">Open all</gs-button>
-      <gs-button id="tv-close-all" size="s">Close all</gs-button>
+    <div class="sta-cluster sta-gap--2">
+      <sta-button id="tv-open-all" size="s">Open all</sta-button>
+      <sta-button id="tv-close-all" size="s">Close all</sta-button>
     </div>
-    <gs-tree id="tv-outline" labelledby="tv-outline-heading">
-      <gs-tree-item>
+    <sta-tree id="tv-outline" labelledby="tv-outline-heading">
+      <sta-tree-item>
         Arriving
-        <gs-tree-item>Calling the office</gs-tree-item>
-        <gs-tree-item>Finding your berth</gs-tree-item>
-      </gs-tree-item>
-      <gs-tree-item>
+        <sta-tree-item>Calling the office</sta-tree-item>
+        <sta-tree-item>Finding your berth</sta-tree-item>
+      </sta-tree-item>
+      <sta-tree-item>
         Staying
-        <gs-tree-item>
+        <sta-tree-item>
           Power and water
-          <gs-tree-item>Shore power</gs-tree-item>
-          <gs-tree-item>Water points</gs-tree-item>
-        </gs-tree-item>
-      </gs-tree-item>
-      <gs-tree-item>Leaving</gs-tree-item>
-    </gs-tree>
+          <sta-tree-item>Shore power</sta-tree-item>
+          <sta-tree-item>Water points</sta-tree-item>
+        </sta-tree-item>
+      </sta-tree-item>
+      <sta-tree-item>Leaving</sta-tree-item>
+    </sta-tree>
   </nav>
-  <section class="gs-stack gs-gap--2" style="grid-column: span 2">
+  <section class="sta-stack sta-gap--2" style="grid-column: span 2">
     <strong>Finding your berth</strong>
     <p>
       Pontoons are lettered from the harbour mouth. Your berth number is on your booking and on the
@@ -432,21 +432,21 @@ Set component tokens on the tree or any ancestor; they reach every item.
 <!-- example: themed -->
 <style>
   .tv-themed {
-    --gs-tree-indent: 1rem;
-    --gs-tree-bg-selected: #1c43b3;
-    --gs-tree-fg-selected: #ffffff;
-    --gs-tree-radius: 0;
+    --sta-tree-indent: 1rem;
+    --sta-tree-bg-selected: #1c43b3;
+    --sta-tree-fg-selected: #ffffff;
+    --sta-tree-radius: 0;
   }
 </style>
 <div class="tv-themed">
-  <gs-tree label="Departments" selection="single">
-    <gs-tree-item open>
+  <sta-tree label="Departments" selection="single">
+    <sta-tree-item open>
       Engineering
-      <gs-tree-item selected>Platform</gs-tree-item>
-      <gs-tree-item>Design systems</gs-tree-item>
-    </gs-tree-item>
-    <gs-tree-item>Marketing</gs-tree-item>
-  </gs-tree>
+      <sta-tree-item selected>Platform</sta-tree-item>
+      <sta-tree-item>Design systems</sta-tree-item>
+    </sta-tree-item>
+    <sta-tree-item>Marketing</sta-tree-item>
+  </sta-tree>
 </div>
 ```
 
@@ -454,21 +454,21 @@ When you change colors, check that text meets 4.5:1 on the selected row and the 
 
 ## Keyboard
 
-| Key                                         | Action                                                                             |
-| ------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Tab                                         | Into the tree (on the selected item, else the first), and out of it                |
-| Down / Up                                   | Next / previous visible item                                                       |
-| Right                                       | Closed branch: opens it. Open branch: its first child. A file: nothing             |
-| Left                                        | Open branch: closes it. Otherwise: its parent                                      |
-| Home / End                                  | First / last visible item                                                          |
-| Enter                                       | Branch: opens or closes it. File: `gs-activate`. Selects first, with one selection |
-| Space                                       | One selection: selects. Several: adds or removes                                   |
-| Letters                                     | The next visible item that starts with what you type                               |
-| `*`                                         | Opens every closed branch at this level                                            |
-| Shift + Down / Up                           | Several: move and select                                                           |
-| Shift + Space                               | Several: select from the last selected item to here                                |
-| Control + Shift + Home / End (Command, Mac) | Several: select to the first / last visible item                                   |
-| Control + A (Command + A, Mac)              | Several: select all, or clear all                                                  |
+| Key                                         | Action                                                                              |
+| ------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Tab                                         | Into the tree (on the selected item, else the first), and out of it                 |
+| Down / Up                                   | Next / previous visible item                                                        |
+| Right                                       | Closed branch: opens it. Open branch: its first child. A file: nothing              |
+| Left                                        | Open branch: closes it. Otherwise: its parent                                       |
+| Home / End                                  | First / last visible item                                                           |
+| Enter                                       | Branch: opens or closes it. File: `sta-activate`. Selects first, with one selection |
+| Space                                       | One selection: selects. Several: adds or removes                                    |
+| Letters                                     | The next visible item that starts with what you type                                |
+| `*`                                         | Opens every closed branch at this level                                             |
+| Shift + Down / Up                           | Several: move and select                                                            |
+| Shift + Space                               | Several: select from the last selected item to here                                 |
+| Control + Shift + Home / End (Command, Mac) | Several: select to the first / last visible item                                    |
+| Control + A (Command + A, Mac)              | Several: select all, or clear all                                                   |
 
 Right and Left keep their meaning in right-to-left: Right opens, Left closes.
 
@@ -477,67 +477,67 @@ Right and Left keep their meaning in right-to-left: Right opens, Left closes.
 The Custom Elements Manifest (`custom-elements.json`, from `npm run docs:manifest`) is the complete
 reference. Summary:
 
-### `gs-tree`
+### `sta-tree`
 
 | Property        | Attribute    | Type                               | Default  | Description                                                   |
 | --------------- | ------------ | ---------------------------------- | -------- | ------------------------------------------------------------- |
 | `label`         | `label`      | `string`                           | none     | The tree's name, when there's no visible heading.             |
 | `labelledby`    | `labelledby` | `string`                           | none     | The ID of a visible heading that names the tree; wins.        |
 | `selection`     | `selection`  | `'none' \| 'single' \| 'multiple'` | `'none'` | Whether items can be selected. Reflects.                      |
-| `items`         | none         | `GsTreeItem[]`                     | n/a      | Read-only: every item, in order.                              |
-| `visibleItems`  | none         | `GsTreeItem[]`                     | n/a      | Read-only: the items people can reach (inside open branches). |
-| `selectedItems` | none         | `GsTreeItem[]`                     | n/a      | Read-only: the selected items, in order.                      |
+| `items`         | none         | `StaTreeItem[]`                    | n/a      | Read-only: every item, in order.                              |
+| `visibleItems`  | none         | `StaTreeItem[]`                    | n/a      | Read-only: the items people can reach (inside open branches). |
+| `selectedItems` | none         | `StaTreeItem[]`                    | n/a      | Read-only: the selected items, in order.                      |
 
 Methods: `expandAll()` and `collapseAll()`, without events.
 
 ### Events
 
-| Event                                                         | On       | Detail     | Fired when                                                                                         |
-| ------------------------------------------------------------- | -------- | ---------- | -------------------------------------------------------------------------------------------------- |
-| `gs-before-open` / `gs-open` / `gs-before-close` / `gs-close` | the item | `{ open }` | People open or close a branch (they bubble; listen on the tree). The before-events are cancelable. |
-| `gs-select`                                                   | the tree | `{ item }` | People change the selection.                                                                       |
-| `gs-activate`                                                 | the tree | `{ item }` | Enter or a click on an item without children.                                                      |
+| Event                                                             | On       | Detail     | Fired when                                                                                         |
+| ----------------------------------------------------------------- | -------- | ---------- | -------------------------------------------------------------------------------------------------- |
+| `sta-before-open` / `sta-open` / `sta-before-close` / `sta-close` | the item | `{ open }` | People open or close a branch (they bubble; listen on the tree). The before-events are cancelable. |
+| `sta-select`                                                      | the tree | `{ item }` | People change the selection.                                                                       |
+| `sta-activate`                                                    | the tree | `{ item }` | Enter or a click on an item without children.                                                      |
 
 Nothing fires for changes made in code.
 
 ### Slots and parts
 
-- `gs-tree`: the default slot holds the top-level items; part `base`.
-- `gs-tree-item`: its text, icons, and child items go in directly (no `slot` attributes); parts
+- `sta-tree`: the default slot holds the top-level items; part `base`.
+- `sta-tree-item`: its text, icons, and child items go in directly (no `slot` attributes); parts
   `row`, `chevron`, `spacer`, `label`, `busy`, and `group`.
 
 ### CSS custom properties
 
-| Token                           | Falls back to              |
-| ------------------------------- | -------------------------- |
-| `--gs-tree-fg`                  | `--gs-color-text`          |
-| `--gs-tree-indent`              | `--gs-space-6` (24px)      |
-| `--gs-tree-item-padding-block`  | `--gs-space-1`             |
-| `--gs-tree-item-padding-inline` | `--gs-space-2`             |
-| `--gs-tree-item-min-size`       | `--gs-target-size-min`     |
-| `--gs-tree-bg-hover`            | `--gs-color-surface-hover` |
-| `--gs-tree-bg-selected`         | `--gs-color-action-bg`     |
-| `--gs-tree-fg-selected`         | `--gs-color-action-fg`     |
-| `--gs-tree-fg-disabled`         | `--gs-color-disabled-fg`   |
-| `--gs-tree-chevron-size`        | `--gs-control-size`        |
-| `--gs-tree-radius`              | `--gs-radius-control`      |
-| `--gs-tree-focus-ring-color`    | `--gs-focus-ring-color`    |
-| `--gs-tree-focus-ring-width`    | `--gs-focus-ring-width`    |
-| `--gs-tree-focus-ring-offset`   | `--gs-focus-ring-offset`   |
+| Token                            | Falls back to               |
+| -------------------------------- | --------------------------- |
+| `--sta-tree-fg`                  | `--sta-color-text`          |
+| `--sta-tree-indent`              | `--sta-space-6` (24px)      |
+| `--sta-tree-item-padding-block`  | `--sta-space-1`             |
+| `--sta-tree-item-padding-inline` | `--sta-space-2`             |
+| `--sta-tree-item-min-size`       | `--sta-target-size-min`     |
+| `--sta-tree-bg-hover`            | `--sta-color-surface-hover` |
+| `--sta-tree-bg-selected`         | `--sta-color-action-bg`     |
+| `--sta-tree-fg-selected`         | `--sta-color-action-fg`     |
+| `--sta-tree-fg-disabled`         | `--sta-color-disabled-fg`   |
+| `--sta-tree-chevron-size`        | `--sta-control-size`        |
+| `--sta-tree-radius`              | `--sta-radius-control`      |
+| `--sta-tree-focus-ring-color`    | `--sta-focus-ring-color`    |
+| `--sta-tree-focus-ring-width`    | `--sta-focus-ring-width`    |
+| `--sta-tree-focus-ring-offset`   | `--sta-focus-ring-offset`   |
 
-## API: gs-tree-item
+## API: sta-tree-item
 
 The items' own API (generated from the manifest on the docs site):
 
-| Property   | Attribute  | Type           | Default | Description                                         |
-| ---------- | ---------- | -------------- | ------- | --------------------------------------------------- |
-| `open`     | `open`     | `boolean`      | `false` | Its branch is open. Reflects.                       |
-| `selected` | `selected` | `boolean`      | `false` | Selected (when the tree has `selection`). Reflects. |
-| `disabled` | `disabled` | `boolean`      | `false` | Reachable, but can't be selected or activated.      |
-| `branch`   | `branch`   | `boolean`      | `false` | A branch whose children aren't loaded yet.          |
-| `busy`     | `busy`     | `boolean`      | `false` | Its children are loading.                           |
-| `level`    | none       | `number`       | n/a     | Read-only: 1 for top-level items.                   |
-| `items`    | none       | `GsTreeItem[]` | n/a     | Read-only: its child items.                         |
+| Property   | Attribute  | Type            | Default | Description                                         |
+| ---------- | ---------- | --------------- | ------- | --------------------------------------------------- |
+| `open`     | `open`     | `boolean`       | `false` | Its branch is open. Reflects.                       |
+| `selected` | `selected` | `boolean`       | `false` | Selected (when the tree has `selection`). Reflects. |
+| `disabled` | `disabled` | `boolean`       | `false` | Reachable, but can't be selected or activated.      |
+| `branch`   | `branch`   | `boolean`       | `false` | A branch whose children aren't loaded yet.          |
+| `busy`     | `busy`     | `boolean`       | `false` | Its children are loading.                           |
+| `level`    | none       | `number`        | n/a     | Read-only: 1 for top-level items.                   |
+| `items`    | none       | `StaTreeItem[]` | n/a     | Read-only: its child items.                         |
 
 Methods: `show()`, `hide()`, and `toggle(force?)` open and close its branch without events.
 
@@ -577,5 +577,5 @@ Methods: `show()`, `hide()`, and `toggle(force?)` open and close its branch with
 | Use a tree for hierarchies people browse: files, categories, outlines.           | Use a tree for site navigation; use Disclosure or a nested list. |
 | Keep item labels short and distinct at the start, so typing a letter finds them. | Start many items with the same words.                            |
 | Use `branch` and `busy` for children that load later.                            | Leave an empty branch looking like a file until it loads.        |
-| Listen for `gs-activate` to open files and `gs-select` for choices.              | Expect events when your code sets `open` or `selected`.          |
+| Listen for `sta-activate` to open files and `sta-select` for choices.            | Expect events when your code sets `open` or `selected`.          |
 | Theme with tokens, and check contrast afterwards.                                | Put controls inside items.                                       |

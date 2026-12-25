@@ -1,4 +1,4 @@
-# `gs-random-content` specification
+# `sta-random-content` specification
 
 **Status:** Approved 2026-12-05 (Stage 2), amended the same day (decision N: no built-in rotation
 button) and 2026-12-06 (the examples put the page's pause button after the element); Stage 2b
@@ -6,7 +6,7 @@ button) and 2026-12-06 (the examples put the page's pause button after the eleme
 entrance animation) done 2026-12-06; Stage 7 (tests) done 2026-12-06; Stage 8 (docs) done 2026-12-06; Stage 9 plan written 2026-12-06 (`demos/random-content-example.html`), manual pass next; Stage 10 checklist dry run 2026-12-06
 **Approval:** Kelsey Jackson, 2026-12-05, in chat: "Approve as recommended" (decisions A–I and
 K–M, each the recommended option); decision J chosen earlier the same day as J2 ("add
-gs-select event"). The CLAUDE.md changes are applied: section 3.1's no-APG list, section 6's
+sta-select event"). The CLAUDE.md changes are applied: section 3.1's no-APG list, section 6's
 initial-content event exception, and section 9 row 49. The section 5 row for unrendered items
 was added on 2026-12-06 from the Stage 4 measurements. Decision N (2026-12-05, in chat: "No
 built-in button") removes the rotation button and adds an exception to CLAUDE.md
@@ -33,8 +33,8 @@ render"). Built ahead of its backlog row on request, as Comparison was.
 
 |                 |                                                                                                                                                                                               |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Element         | `gs-random-content` (no sub-elements: any element child is an item)                                                                                                                           |
-| Class           | `GsRandomContent`                                                                                                                                                                             |
+| Element         | `sta-random-content` (no sub-elements: any element child is an item)                                                                                                                          |
+| Class           | `StaRandomContent`                                                                                                                                                                            |
 | APG pattern     | none for the choice; with `autoplay`, rotation follows [Carousel](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/)'s timing rules, with the rotation control left to the page (decision N) |
 | Native element  | none. The gap: items chosen at random, the others not rendered, with no flash                                                                                                                 |
 | Form-associated | no                                                                                                                                                                                            |
@@ -115,7 +115,7 @@ With rotation added, the gap is component-sized (the first two rows and the last
 
 The host stays generic (no `internals.role`). The shadow root adds only a slot inside the `base`
 wrapper. With `autoplay`, the page's own pause control is the author's element, with the author's
-semantics (a native `<button>` or `<gs-button>`).
+semantics (a native `<button>` or `<sta-button>`).
 
 | Item                    | Value(s)                      | Set on                              | Driven by                         | Requirement                              |
 | ----------------------- | ----------------------------- | ----------------------------------- | --------------------------------- | ---------------------------------------- |
@@ -158,22 +158,22 @@ docs' pause-control recipe starts "Play" under reduced motion and keeps its labe
 
 ## Flagged risks
 
-| Source (section 5 row or "new")             | Difficulty                                                                                                                                                                                     | Mitigation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Status         |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| All (IDREFs)                                | An item referenced by ID from outside (`aria-describedby="tip-2"`) resolves to an unrendered element when not chosen                                                                           | Docs: don't reference items by ID from outside. Measured 2026-12-06 in Chromium (CDP): an `aria-describedby` pointing into an unchosen item gives no description at all (unlike a `display: none` element, Tooltip row)                                                                                                                                                                                                                                                                     | Measured       |
-| All (testing)                               | The accessibility tree can be read only in Chromium; timers in tests                                                                                                                           | CDP for the chosen / unchosen check (a Playwright probe, re-run in Stage 7; the test runner has no CDP access, so the suite asserts the flat tree and boxes); a `rotationTick` test hook (Carousel's) instead of waiting on the interval; Firefox and WebKit in Stage 9                                                                                                                                                                                                                     | Done (Stage 7) |
-| All (testing, shadow stylesheet media)      | Reduced-motion tests: WebKit keeps an old media result in a shared stylesheet with no connected instance                                                                                       | Not needed: no rule inside the component's stylesheet depends on media; the duration comes from `tokens.css` (document styles) and the animation checks `matchMedia` before it starts                                                                                                                                                                                                                                                                                                       | Done (Stage 6) |
-| All (slotted content)                       | With manual assignment, `slotchange` fires only when assigned nodes change, not when unassigned children are added                                                                             | `MutationObserver` on the host's `childList` (one per instance, disconnected on disconnect)                                                                                                                                                                                                                                                                                                                                                                                                 | Planned        |
-| All (reflected properties)                  | `selectedIndex` must not write an attribute the author didn't set; `mode` and `animation` must not write their defaults                                                                        | `selected-index` doesn't reflect (open question B); `mode` and `animation` use `useDefault: true` and the enum converter in `src/internal/variant.ts`                                                                                                                                                                                                                                                                                                                                       | Planned        |
-| Carousel (rotation timing)                  | A timer must stop on focus, hover, reduced motion, `pause()`, a hidden page (`visibilitychange`), and disconnection, with one resume rule                                                      | Carousel's timer and pausing logic (not its button), moved to `src/internal/rotation.ts` and shared (decision M)                                                                                                                                                                                                                                                                                                                                                                            | Done (Stage 5) |
-| Utilities (`gs-defined`)                    | Before definition every item is shown (no shadow root yet)                                                                                                                                     | Docs: `gs-defined` hides it (space kept) until defined, or the no-JS recipe that shows the first item only (open question D); the `gs-defined` WebKit test caveat applies                                                                                                                                                                                                                                                                                                                   | Open           |
-| new: resource loading                       | Unrendered items still load eager images, iframes, and media; an `autoplay` video may play out of sight; `loading="lazy"` images outside the flat tree should not load (**verify** per engine) | Measured 2026-12-06: with the element defined before its items are parsed or inserted, lazy images in unchosen items don't load in any engine (tested); eager images do. Markup parsed before definition renders every item, so Chromium and Firefox start their lazy images too. Docs: `loading="lazy"` on item images; no `autoplay` media or iframes in items; load the module early, and use the no-JS recipe (`display: none`), not `gs-defined` (`visibility: hidden` still lays out) | Measured       |
-| new: directional animation on inline items  | `transform` does nothing on a `display: inline` box, so a slide-in on a word in a sentence wouldn't move                                                                                       | A directional animation on an item whose computed `display` is `inline` runs as a plain fade; nothing is written onto the item (no `inline-block` promotion)                                                                                                                                                                                                                                                                                                                                | Done (Stage 6) |
-| new: no built-in pause control (decision N) | A page can turn on `autoplay` and never add a pause control, failing WCAG 2.2.2; the component can't detect the page's control                                                                 | CLAUDE.md section 3.6 exception; the docs state the requirement first in the `autoplay` section; every `autoplay` example includes a pause button wired to `pause()` / `play()`, its label following the page's choice; Stage 9 checks the docs examples                                                                                                                                                                                                                                    | Open           |
-| new: rotation and announcements             | Content that changes every few seconds would be read out each time inside a live region; outside one, a screen reader user doesn't learn it changed                                            | The component adds no live region (rotation is not announced, as APG's carousel while rotating); docs: never wrap an `autoplay` element in a live region                                                                                                                                                                                                                                                                                                                                    | Planned        |
-| new: predictability                         | Content that differs per visit can't be found again, and changes what a screen reader user heard last time (WCAG 3.2.3 and 3.2.4 apply to repeated components)                                 | Docs: never put navigation, controls, or essential information in it; items interchangeable in purpose                                                                                                                                                                                                                                                                                                                                                                                      | Planned (docs) |
-| new: layout shift                           | Items of different heights shift the content below per visit and on each rotation, and the swap from the no-JS fallback at upgrade shifts it once (CLS)                                        | Docs: give the host a `min-block-size` or similar-sized items; `gs-defined` keeps the space                                                                                                                                                                                                                                                                                                                                                                                                 | Planned (docs) |
-| new: hydration                              | Server-rendered pages: the client picks at upgrade, so the server's fallback item may swap                                                                                                     | Light DOM untouched, so no hydration mismatch; `mode="sequence"` always starts at the first item; `random` property for a seeded pick                                                                                                                                                                                                                                                                                                                                                       | Planned        |
+| Source (section 5 row or "new")             | Difficulty                                                                                                                                                                                     | Mitigation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Status         |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| All (IDREFs)                                | An item referenced by ID from outside (`aria-describedby="tip-2"`) resolves to an unrendered element when not chosen                                                                           | Docs: don't reference items by ID from outside. Measured 2026-12-06 in Chromium (CDP): an `aria-describedby` pointing into an unchosen item gives no description at all (unlike a `display: none` element, Tooltip row)                                                                                                                                                                                                                                                                      | Measured       |
+| All (testing)                               | The accessibility tree can be read only in Chromium; timers in tests                                                                                                                           | CDP for the chosen / unchosen check (a Playwright probe, re-run in Stage 7; the test runner has no CDP access, so the suite asserts the flat tree and boxes); a `rotationTick` test hook (Carousel's) instead of waiting on the interval; Firefox and WebKit in Stage 9                                                                                                                                                                                                                      | Done (Stage 7) |
+| All (testing, shadow stylesheet media)      | Reduced-motion tests: WebKit keeps an old media result in a shared stylesheet with no connected instance                                                                                       | Not needed: no rule inside the component's stylesheet depends on media; the duration comes from `tokens.css` (document styles) and the animation checks `matchMedia` before it starts                                                                                                                                                                                                                                                                                                        | Done (Stage 6) |
+| All (slotted content)                       | With manual assignment, `slotchange` fires only when assigned nodes change, not when unassigned children are added                                                                             | `MutationObserver` on the host's `childList` (one per instance, disconnected on disconnect)                                                                                                                                                                                                                                                                                                                                                                                                  | Planned        |
+| All (reflected properties)                  | `selectedIndex` must not write an attribute the author didn't set; `mode` and `animation` must not write their defaults                                                                        | `selected-index` doesn't reflect (open question B); `mode` and `animation` use `useDefault: true` and the enum converter in `src/internal/variant.ts`                                                                                                                                                                                                                                                                                                                                        | Planned        |
+| Carousel (rotation timing)                  | A timer must stop on focus, hover, reduced motion, `pause()`, a hidden page (`visibilitychange`), and disconnection, with one resume rule                                                      | Carousel's timer and pausing logic (not its button), moved to `src/internal/rotation.ts` and shared (decision M)                                                                                                                                                                                                                                                                                                                                                                             | Done (Stage 5) |
+| Utilities (`sta-defined`)                   | Before definition every item is shown (no shadow root yet)                                                                                                                                     | Docs: `sta-defined` hides it (space kept) until defined, or the no-JS recipe that shows the first item only (open question D); the `sta-defined` WebKit test caveat applies                                                                                                                                                                                                                                                                                                                  | Open           |
+| new: resource loading                       | Unrendered items still load eager images, iframes, and media; an `autoplay` video may play out of sight; `loading="lazy"` images outside the flat tree should not load (**verify** per engine) | Measured 2026-12-06: with the element defined before its items are parsed or inserted, lazy images in unchosen items don't load in any engine (tested); eager images do. Markup parsed before definition renders every item, so Chromium and Firefox start their lazy images too. Docs: `loading="lazy"` on item images; no `autoplay` media or iframes in items; load the module early, and use the no-JS recipe (`display: none`), not `sta-defined` (`visibility: hidden` still lays out) | Measured       |
+| new: directional animation on inline items  | `transform` does nothing on a `display: inline` box, so a slide-in on a word in a sentence wouldn't move                                                                                       | A directional animation on an item whose computed `display` is `inline` runs as a plain fade; nothing is written onto the item (no `inline-block` promotion)                                                                                                                                                                                                                                                                                                                                 | Done (Stage 6) |
+| new: no built-in pause control (decision N) | A page can turn on `autoplay` and never add a pause control, failing WCAG 2.2.2; the component can't detect the page's control                                                                 | CLAUDE.md section 3.6 exception; the docs state the requirement first in the `autoplay` section; every `autoplay` example includes a pause button wired to `pause()` / `play()`, its label following the page's choice; Stage 9 checks the docs examples                                                                                                                                                                                                                                     | Open           |
+| new: rotation and announcements             | Content that changes every few seconds would be read out each time inside a live region; outside one, a screen reader user doesn't learn it changed                                            | The component adds no live region (rotation is not announced, as APG's carousel while rotating); docs: never wrap an `autoplay` element in a live region                                                                                                                                                                                                                                                                                                                                     | Planned        |
+| new: predictability                         | Content that differs per visit can't be found again, and changes what a screen reader user heard last time (WCAG 3.2.3 and 3.2.4 apply to repeated components)                                 | Docs: never put navigation, controls, or essential information in it; items interchangeable in purpose                                                                                                                                                                                                                                                                                                                                                                                       | Planned (docs) |
+| new: layout shift                           | Items of different heights shift the content below per visit and on each rotation, and the swap from the no-JS fallback at upgrade shifts it once (CLS)                                        | Docs: give the host a `min-block-size` or similar-sized items; `sta-defined` keeps the space                                                                                                                                                                                                                                                                                                                                                                                                 | Planned (docs) |
+| new: hydration                              | Server-rendered pages: the client picks at upgrade, so the server's fallback item may swap                                                                                                     | Light DOM untouched, so no hydration mismatch; `mode="sequence"` always starts at the first item; `random` property for a seeded pick                                                                                                                                                                                                                                                                                                                                                        | Planned        |
 
 ## Semantics placement decision
 
@@ -194,18 +194,18 @@ docs' pause-control recipe starts "Play" under reduced motion and keeps its labe
 
 ### Properties and attributes
 
-| Property        | Attribute        | Type                                                                                                      | Default           | Reflects | Observed | Native equivalent                    | Description                                                                                                                                                                                                                                                                           |
-| --------------- | ---------------- | --------------------------------------------------------------------------------------------------------- | ----------------- | -------- | -------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `count`         | `count`          | `number`                                                                                                  | `1`               | no       | yes      | —                                    | How many items are shown at once, clamped to [1, `items.length`]; a non-number reads as `1` with one warning per page. Shown items keep their document order                                                                                                                          |
-| `mode`          | `mode`           | `'unique' \| 'random' \| 'sequence'` (`GsRandomContentMode`)                                              | `'unique'`        | yes      | yes      | —                                    | How the next set is chosen (table below). Unknown values read as `unique` with one warning per page                                                                                                                                                                                   |
-| `autoplay`      | `autoplay`       | `boolean`                                                                                                 | `false`           | yes      | yes      | —                                    | Moves to the next set every `interval`. The page must provide a visible control that calls `pause()` and `play()` (decision N). Starts paused under reduced motion. Same name and timing as Carousel's                                                                                |
-| `interval`      | `interval`       | `number`                                                                                                  | `6000`            | no       | yes      | —                                    | Milliseconds per set while rotating; at least 2000 (Carousel's limits)                                                                                                                                                                                                                |
-| `animation`     | `animation`      | `'none' \| 'fade' \| 'fade-up' \| 'fade-down' \| 'fade-start' \| 'fade-end'` (`GsRandomContentAnimation`) | `'none'`          | yes      | yes      | —                                    | How newly shown items enter after a change (rotation, `next()`, `selectedIndex`); not on the first choice (open question K). `start` / `end` follow the writing direction. None under reduced motion                                                                                  |
-| `playing`       | —                | `boolean`                                                                                                 | `false`           | —        | —        | —                                    | Read-only: rotating right now (false while paused by focus, hover, `pause()`, reduced motion, or a hidden page). The page's control reads it for its starting label (Rotation). Carousel's name                                                                                       |
-| `selectedIndex` | `selected-index` | `number`                                                                                                  | `-1` until chosen | no       | yes      | `<select>.selectedIndex` (name only) | Index of the first shown item (in document order). Setting it from markup or code shows that item, and with `count` above 1 the items after it, wrapping, instead of the mode's choice; out-of-range values are ignored with one warning per page. Reads `-1` when there are no items |
-| `selectedItems` | —                | `Element[]`                                                                                               | `[]`              | —        | —        | —                                    | Read-only: the shown items, in document order                                                                                                                                                                                                                                         |
-| `items`         | —                | `Element[]`                                                                                               | `[]`              | —        | —        | —                                    | Read-only: the eligible children, in document order                                                                                                                                                                                                                                   |
-| `random`        | —                | `() => number`                                                                                            | `Math.random`     | —        | —        | —                                    | Property-only: the function used to choose, returning [0, 1). For seeded tests, screenshots, and server/client agreement                                                                                                                                                              |
+| Property        | Attribute        | Type                                                                                                       | Default           | Reflects | Observed | Native equivalent                    | Description                                                                                                                                                                                                                                                                           |
+| --------------- | ---------------- | ---------------------------------------------------------------------------------------------------------- | ----------------- | -------- | -------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `count`         | `count`          | `number`                                                                                                   | `1`               | no       | yes      | —                                    | How many items are shown at once, clamped to [1, `items.length`]; a non-number reads as `1` with one warning per page. Shown items keep their document order                                                                                                                          |
+| `mode`          | `mode`           | `'unique' \| 'random' \| 'sequence'` (`StaRandomContentMode`)                                              | `'unique'`        | yes      | yes      | —                                    | How the next set is chosen (table below). Unknown values read as `unique` with one warning per page                                                                                                                                                                                   |
+| `autoplay`      | `autoplay`       | `boolean`                                                                                                  | `false`           | yes      | yes      | —                                    | Moves to the next set every `interval`. The page must provide a visible control that calls `pause()` and `play()` (decision N). Starts paused under reduced motion. Same name and timing as Carousel's                                                                                |
+| `interval`      | `interval`       | `number`                                                                                                   | `6000`            | no       | yes      | —                                    | Milliseconds per set while rotating; at least 2000 (Carousel's limits)                                                                                                                                                                                                                |
+| `animation`     | `animation`      | `'none' \| 'fade' \| 'fade-up' \| 'fade-down' \| 'fade-start' \| 'fade-end'` (`StaRandomContentAnimation`) | `'none'`          | yes      | yes      | —                                    | How newly shown items enter after a change (rotation, `next()`, `selectedIndex`); not on the first choice (open question K). `start` / `end` follow the writing direction. None under reduced motion                                                                                  |
+| `playing`       | —                | `boolean`                                                                                                  | `false`           | —        | —        | —                                    | Read-only: rotating right now (false while paused by focus, hover, `pause()`, reduced motion, or a hidden page). The page's control reads it for its starting label (Rotation). Carousel's name                                                                                       |
+| `selectedIndex` | `selected-index` | `number`                                                                                                   | `-1` until chosen | no       | yes      | `<select>.selectedIndex` (name only) | Index of the first shown item (in document order). Setting it from markup or code shows that item, and with `count` above 1 the items after it, wrapping, instead of the mode's choice; out-of-range values are ignored with one warning per page. Reads `-1` when there are no items |
+| `selectedItems` | —                | `Element[]`                                                                                                | `[]`              | —        | —        | —                                    | Read-only: the shown items, in document order                                                                                                                                                                                                                                         |
+| `items`         | —                | `Element[]`                                                                                                | `[]`              | —        | —        | —                                    | Read-only: the eligible children, in document order                                                                                                                                                                                                                                   |
+| `random`        | —                | `() => number`                                                                                             | `Math.random`     | —        | —        | —                                    | Property-only: the function used to choose, returning [0, 1). For seeded tests, screenshots, and server/client agreement                                                                                                                                                              |
 
 **Modes**
 
@@ -219,7 +219,7 @@ Eligible children: element children except `<template>`, `<script>`, and `<style
 ignored.
 
 Considered names: `index` (too generic beside native `selectedIndex`); `value` (implies a form
-value). For the number shown: `items` is taken (in Gesso it is always the array of children:
+value). For the number shown: `items` is taken (in Staple it is always the array of children:
 Menubar, Toolbar, Tree view), and `size` means a dimension; `count` is the plain word. `autoplay`,
 `interval`, `playing`, `play()`, and `pause()` are Carousel's names for the same behavior.
 `mode` isn't `variant`: it changes behavior, not appearance (section 6). Animation directions use
@@ -237,12 +237,12 @@ Menubar, Toolbar, Tree view), and `size` means a dimension; `count` is the plain
 
 Native events that pass through: whatever the chosen items' content fires.
 
-| Event       | Type / detail                                                              | Bubbles | Composed | Cancelable | Fired when                                                                                                                                                                                                                                                                                                                                                        |
-| ----------- | -------------------------------------------------------------------------- | ------- | -------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gs-select` | `CustomEvent<GsRandomContentSelectEventDetail>`: `{ items, index, cause }` | yes     | yes      | no         | The first choice is shown (`cause: 'initial'`, once per element, after the first render that shows it; decision J2, CLAUDE.md section 6's initial-content exception), or automatic rotation shows a new set (`cause: 'rotation'`, Carousel's decision G). Not for `next()`, `selectedIndex`, or a re-choice after the author removes a shown item: those are code |
+| Event        | Type / detail                                                               | Bubbles | Composed | Cancelable | Fired when                                                                                                                                                                                                                                                                                                                                                        |
+| ------------ | --------------------------------------------------------------------------- | ------- | -------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sta-select` | `CustomEvent<StaRandomContentSelectEventDetail>`: `{ items, index, cause }` | yes     | yes      | no         | The first choice is shown (`cause: 'initial'`, once per element, after the first render that shows it; decision J2, CLAUDE.md section 6's initial-content exception), or automatic rotation shows a new set (`cause: 'rotation'`, Carousel's decision G). Not for `next()`, `selectedIndex`, or a re-choice after the author removes a shown item: those are code |
 
 ```ts
-export interface GsRandomContentSelectEventDetail {
+export interface StaRandomContentSelectEventDetail {
   /** The newly shown items, in document order. */
   items: Element[];
   /** Index of the first of them among the eligible children. */
@@ -250,7 +250,7 @@ export interface GsRandomContentSelectEventDetail {
   /** What made the change: the first choice, or automatic rotation. */
   cause: 'initial' | 'rotation';
 }
-// `gs-select` is already declared in HTMLElementEventMap (Tabs): export the detail type
+// `sta-select` is already declared in HTMLElementEventMap (Tabs): export the detail type
 // only (CLAUDE.md section 5, event typing).
 ```
 
@@ -278,11 +278,11 @@ export interface GsRandomContentSelectEventDetail {
 
 ### Tokens
 
-| Component token                          | Semantic fallback                                       | Used for                                | Forced-colors value |
-| ---------------------------------------- | ------------------------------------------------------- | --------------------------------------- | ------------------- |
-| `--gs-random-content-animation-duration` | `--gs-motion-duration-medium` (0s under reduced motion) | Entrance animation length; 0s skips it  | —                   |
-| `--gs-random-content-animation-easing`   | `--gs-motion-easing`                                    | Entrance animation easing               | —                   |
-| `--gs-random-content-animation-distance` | `--gs-space-2`                                          | How far a directional animation travels | —                   |
+| Component token                           | Semantic fallback                                        | Used for                                | Forced-colors value |
+| ----------------------------------------- | -------------------------------------------------------- | --------------------------------------- | ------------------- |
+| `--sta-random-content-animation-duration` | `--sta-motion-duration-medium` (0s under reduced motion) | Entrance animation length; 0s skips it  | —                   |
+| `--sta-random-content-animation-easing`   | `--sta-motion-easing`                                    | Entrance animation easing               | —                   |
+| `--sta-random-content-animation-distance` | `--sta-space-2`                                          | How far a directional animation travels | —                   |
 
 No color tokens: the component draws nothing but the entrance animation.
 
@@ -300,7 +300,7 @@ No color tokens: the component draws nothing but the entrance animation.
 - Played with the Web Animations API on each entering item (`item.animate()`), which writes no
   attribute or style onto the author's element. `fade` animates `opacity` from 0; `fade-up`,
   `fade-down`, `fade-start`, and `fade-end` also translate from
-  `--gs-random-content-animation-distance`, with `start` / `end` resolved from the item's
+  `--sta-random-content-animation-distance`, with `start` / `end` resolved from the item's
   computed `direction`.
 - An item whose computed `display` is `inline` gets the plain fade (see Flagged risks).
 - Skipped when the duration token computes to 0s or `prefers-reduced-motion: reduce` matches; the
@@ -313,7 +313,7 @@ No color tokens: the component draws nothing but the entrance animation.
   `opacity` or `translate` on an item is where it lands. (A lone keyframe without an offset is the
   end keyframe, which would fade the item out.)
 - Duration, easing, and distance are read from private properties on the host
-  (`--_gs-random-content-animation-*`), which resolve the component token, then the motion
+  (`--_sta-random-content-animation-*`), which resolve the component token, then the motion
   token. An easing the Web Animations API can't parse falls back to the motion token's default.
   The end of a run is taken from `animation.finished` (the `finish` event arrives a frame later).
 - The outgoing items disappear at once (no exit animation): they leave the slot, so they can't be
@@ -331,11 +331,11 @@ Carousel's timing rules (decision D) without its button; the timer and pausing c
   page called `pause()`.
 - `pause()` stops it until `play()`; `play()` overrides hover and focus pausing until `pause()`
   (the same override Carousel's button has).
-- Each tick shows the next set by `mode`, plays the entrance animation, and fires `gs-select`
+- Each tick shows the next set by `mode`, plays the entrance animation, and fires `sta-select`
   with `cause: 'rotation'` (section 6: the component's own timed action, which the user sees and
   controls through the page's control).
 - Not announced: no live region (APG's carousel turns its region off while rotating).
-- The docs' recipe for the page's control: a native `<button>` or `<gs-button>` placed right
+- The docs' recipe for the page's control: a native `<button>` or `<sta-button>` placed right
   after the element (below the items, in DOM order as well as on screen; never moved with CSS
   `order`), calling `pause()` / `play()` and labeled "Pause" / "Play" from the page's own
   choice. Its starting label comes from `playing` read after `updateComplete` (so it reads "Play"
@@ -400,9 +400,9 @@ Carousel's timing rules (decision D) without its button; the timer and pausing c
 
 - Platform features: manual slot assignment (`slot.assign()`), custom states, the Web Animations
   API. All are already used in all three engines (Radio Group, Tree view; custom states
-  throughout; `Element.animate()` is Baseline, and no Gesso component used it before (from code,
+  throughout; `Element.animate()` is Baseline, and no Staple component used it before (from code,
   2026-12-06).
-- Before definition (`:not(:defined)`): every item shows, stacked. Recommended: `gs-defined` on an
+- Before definition (`:not(:defined)`): every item shows, stacked. Recommended: `sta-defined` on an
   ancestor (space kept, hidden until defined), or the no-JS recipe (open question D).
 - Without JavaScript: every item shows unless the recipe hides all but the first; no rotation.
 - Known engine differences: resource loading of unrendered items before definition (Flagged
@@ -427,7 +427,7 @@ Carousel's timing rules (decision D) without its button; the timer and pausing c
   `autoplay` example includes the control.
 - Never wrap an `autoplay` element in a live region. Without `autoplay`, a page whose own
   "Show another" button calls `next()` may put the element in a polite live region it owns (a
-  `<gs-alert polite>` or a `role="status"` container that exists before the change), so the
+  `<sta-alert polite>` or a `role="status"` container that exists before the change), so the
   new item is announced.
 - Items whose content is only an icon or image need their own text alternative.
 
@@ -445,7 +445,7 @@ Carousel's timing rules (decision D) without its button; the timer and pausing c
 | Weights (`data-weight` on items)                                    | Reads author attributes for one niche need; can be added as a minor change if asked for                                                              |
 | Avoid repeating the last item across visits (storage)               | Needs a storage key and a privacy note; worth a later minor version if asked for                                                                     |
 | `<template>` items (rendered only when chosen)                      | Would clone into the shadow root (page styles wouldn't apply) or write into the light DOM; the docs' `loading="lazy"` advice covers most of the cost |
-| A `gs-select` for `next()` and `selectedIndex`                      | Changes made in code fire nothing (section 6); `next()` returns the items                                                                            |
+| A `sta-select` for `next()` and `selectedIndex`                     | Changes made in code fire nothing (section 6); `next()` returns the items                                                                            |
 | Hiding unchosen items with the `hidden` attribute                   | Writes onto the author's elements, which a framework re-render can overwrite or a hydration check can flag; manual slot assignment writes nothing    |
 
 ## Open questions for the reviewer
@@ -461,30 +461,30 @@ Carousel's timing rules (decision D) without its button; the timer and pausing c
    `tabindex="-1"`. Alternative: leave focus to the engine and tell authors to move it first, which
    breaks section 3.5's "focus is never lost". **Amended 2026-12-06** (Kelsey Jackson, in chat:
    "The new item (Recommended)"): the fallback is the first newly shown item, with a temporary
-   `tabindex="-1"` Gesso writes only when the item has none and removes on `blur`. The host can't
+   `tabindex="-1"` Staple writes only when the item has none and removes on `blur`. The host can't
    be the target: a `display: contents` element can't take focus in Chromium, Firefox, or WebKit
    (measured, tested), and focus then stays on the hidden element. A visually hidden shadow target
    was rejected (focus would land on nothing, with no indicator).
 4. **D. No-JS fallback.** Recommendation: a docs recipe
-   (`gs-random-content:not(:defined) > :not(:first-child) { display: none; }`), so the first item
+   (`sta-random-content:not(:defined) > :not(:first-child) { display: none; }`), so the first item
    shows before definition and without script. Alternative: ship that rule in `style.css` as a
    utility, which would be the first utility rule keyed to a component's tag.
 5. **E.** Replaced by J.
-6. **F. Name.** Recommendation: keep `gs-random-content` (even with `mode="sequence"`, choosing
-   at random is what it's for). Alternatives: `gs-random`, `gs-rotator`.
+6. **F. Name.** Recommendation: keep `sta-random-content` (even with `mode="sequence"`, choosing
+   at random is what it's for). Alternatives: `sta-random`, `sta-rotator`.
 7. **G. `next()` method** (was `shuffle()`, renamed because `sequence` doesn't shuffle).
    Recommendation: include. Alternative: `shuffle()` kept as the name, odd in `sequence` mode.
 8. **H. `count`.** Recommendation: include, default `1`, shown items in document order.
 9. **I. Layout-transparent host (`display: contents`).** Recommendation: yes, for the host and
    `base`. Alternative: `display: block`, which breaks inline use.
-10. **J. An event for the first choice. Decided 2026-12-05: J2** ("add gs-select event";
+10. **J. An event for the first choice. Decided 2026-12-05: J2** ("add sta-select event";
     CLAUDE.md section 6 amended the same day). It conflicted with section 6 ("Events fire on user
     action only, not on programmatic property changes"; the only exception is a component's own
     timed action that the user can see and control, Carousel decision G). The first choice is
     neither a user action nor something the user sees happen or controls. Options were:
     - **J1 (was recommended): no first-choice event.** Pages read `selectedItems` after
       `updateComplete` (or in a `customElements.whenDefined()` callback); rotation ticks fire
-      `gs-select` under the existing exception. No CLAUDE.md change.
+      `sta-select` under the existing exception. No CLAUDE.md change.
     - **J2 (chosen): amend section 6** to add a second exception: "a component that chooses its own initial
       content fires its select event once after the first render, with `cause: 'initial'`", and
       add `'initial'` to `cause`. Pages that only want user and rotation changes filter on `cause`.
@@ -567,7 +567,7 @@ pass unchanged on the shared rotation code.
   since it has no button of its own). The controller also removes its host listeners on
   disconnection; Carousel's own code never removed them (harmless, since adding the same listener
   again is ignored, but now explicit).
-- **Rotation steps** fire `gs-select` with `cause: 'rotation'`, `items` the newly shown items
+- **Rotation steps** fire `sta-select` with `cause: 'rotation'`, `items` the newly shown items
   and `index` the first of them among the items, captured when the step is made.
 - **The docs' pause-button recipe** is tested as written in Rotation: "Pause" while rotating, it
   keeps "Pause" while focus pauses rotation, turns "Play" when clicked, and starts "Play" under
@@ -623,7 +623,7 @@ for the file, so durations come from the tokens).
 Tests: `random-content.test.ts`, 62 passing in Chromium, Firefox, and WebKit; Carousel's 62
 unchanged. Stage 7 added eight: unknown `mode` / `animation` values, reflection from code,
 `hidden`, a `random` out of range, changing `count` / `mode` / `interval`, no event on a re-choice
-after removal, `gs-select` not cancelable, and axe across states. Not form-associated, so no
+after removal, `sta-select` not cancelable, and axe across states. Not form-associated, so no
 form tests beyond the Stage 4 limit test. The Chromium tree check (CDP) is a Playwright probe, re-run
 after the Stage 7 fix with the same result: the chosen item is in the tree, the unchosen ones
 aren't, and an `aria-describedby` into an unchosen item gives no description.
@@ -651,9 +651,9 @@ from the first shown item, so it skipped items (shown `A`, `count` 3: showed `D,
 | `random`                                                  | choosing › chooses at random with `random`; API › a random that returns 1, a negative, or NaN                                      |
 | `next()`                                                  | choosing › sequence … next() moves on; next() before the first choice does nothing; setting selectedIndex … fires nothing          |
 | `play()` / `pause()`                                      | rotation › play() overrides focus and hover pausing; pause() stops it; neither fires events                                        |
-| `gs-select` initial (J2)                                  | first-choice event › the three tests                                                                                               |
-| `gs-select` rotation                                      | rotation › each tick shows the next set … fires gs-select with cause rotation                                                      |
-| `gs-select` not for code changes; not cancelable          | choosing › setting selectedIndex … fires nothing; API › choosing again after a shown item is removed fires nothing; not cancelable |
+| `sta-select` initial (J2)                                 | first-choice event › the three tests                                                                                               |
+| `sta-select` rotation                                     | rotation › each tick shows the next set … fires sta-select with cause rotation                                                     |
+| `sta-select` not for code changes; not cancelable         | choosing › setting selectedIndex … fires nothing; API › choosing again after a shown item is removed fires nothing; not cancelable |
 | Slot: empty, one item                                     | semantics › :state(empty); rotation › never rotates … when every item is already shown                                             |
 | Part `base`                                               | scaffold; entrance animation › draws nothing of its own                                                                            |
 | `:host([hidden])`                                         | API › the hidden attribute hides the element and its items                                                                         |
@@ -668,13 +668,13 @@ from the first shown item, so it skipped items (shown `A`, `count` 3: showed `D,
 
 - `random-content.docs.md`: usage, when to use it, twelve live examples (a tip, `count`, inline,
   modes with a page's "Show another" button and status region, every `animation` value,
-  `autoplay` with the page's pause button after the element, `selected-index`, `gs-select`
+  `autoplay` with the page's pause button after the element, `selected-index`, `sta-select`
   with the late-listener fallback, the `:not(:defined)` recipe, `:state(empty)`, right-to-left,
   tokens), keyboard, API summary, accessibility notes, known limits, and do / don't.
 - The autoplay example's button is the recipe the Stage 5 test runs, waiting for the element to be
   defined before reading `playing`.
 - Site: `components.mjs` entry (group Content), an illustration, the home page count (36), the
-  `gesso-ui/random-content` package export, a changeset, and the backlog row. JSDoc was already
+  `staple-ui/random-content` package export, a changeset, and the backlog row. JSDoc was already
   complete; the manifest is regenerated and the site's API section comes from it.
 - `npm run docs:build`: 52 pages, no errors. On the built page (Chromium), every example renders
   one choice with only the chosen items laid out; the buttons, the animation picker, and the pause
@@ -763,7 +763,7 @@ most rows check what is missing as much as what is read. A row passes when only 
 are read and focus behaves as written. Extra or wrong includes:
 
 - any unshown item read, listed (links list, rotor, elements list), or reachable by Tab
-- a role, group, or name read for the element itself ("gesso random content", "group")
+- a role, group, or name read for the element itself ("staple random content", "group")
 - the sentence in "inline" broken into separate lines where the T5 baseline reads as one
 - anything announced when automatic rotation changes the item (it must be silent)
 - focus lost (to the page or nowhere) after T2 or T3

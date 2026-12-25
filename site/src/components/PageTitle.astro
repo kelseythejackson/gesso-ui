@@ -20,7 +20,7 @@ const statusLabels: Record<string, string> = {
   experimental: 'Experimental',
   deprecated: 'Deprecated',
 };
-// The status pill is a <gs-badge> in the shared tones; the words say the status.
+// The status pill is a <sta-badge> in the shared tones; the words say the status.
 const statusTones: Record<string, string> = {
   stable: 'success',
   beta: 'info',
@@ -44,11 +44,11 @@ const moduleStatus = (moduleMeta as Record<string, { status: string }>)[entry.id
       <p class="docs-page-header__crumb">Components / {meta.group}</p>
       <h1 id="_top">{entry.data.title}</h1>
       <p class="docs-page-header__meta">
-        <code class="docs-page-header__tag">&lt;{meta.tag ?? `gs-${meta.name}`}&gt;</code>
+        <code class="docs-page-header__tag">&lt;{meta.tag ?? `sta-${meta.name}`}&gt;</code>
         {status && (
           <a class="docs-status" href={withBase(`/get-started/#component-status`)}>
-            <span class="gs-visually-hidden">Status: </span>
-            <gs-badge variant={statusTones[status]}>{statusLabels[status]}</gs-badge>
+            <span class="sta-visually-hidden">Status: </span>
+            <sta-badge variant={statusTones[status]}>{statusLabels[status]}</sta-badge>
           </a>
         )}
         <span class="docs-page-header__pill">{meta.group}</span>
@@ -66,8 +66,8 @@ const moduleStatus = (moduleMeta as Record<string, { status: string }>)[entry.id
       <Default />
       <p class="docs-page-header__meta">
         <a class="docs-status" href={withBase(`/get-started/#component-status`)}>
-          <span class="gs-visually-hidden">Status: </span>
-          <gs-badge variant={statusTones[moduleStatus]}>{statusLabels[moduleStatus]}</gs-badge>
+          <span class="sta-visually-hidden">Status: </span>
+          <sta-badge variant={statusTones[moduleStatus]}>{statusLabels[moduleStatus]}</sta-badge>
         </a>
       </p>
     </>

@@ -1,4 +1,4 @@
-# CI for Gesso (GitHub Actions, docs/decisions.md decision 8b).
+# CI for Staple (GitHub Actions, docs/decisions.md decision 8b).
 # Runs on every pull request. On main it runs inside the Release workflow (release.yml calls it
 # first, so the commit that passes is the one released). No secrets and no publish step.
 name: CI
@@ -111,7 +111,7 @@ jobs:
       - name: Check framework typings
         run: npm run check:types
 
-      # Gesso inside each framework at run time: the same suite against a small app per framework
+      # Staple inside each framework at run time: the same suite against a small app per framework
       # (plain HTML, React 19 and 18, Preact, Vue, Svelte, Solid, Angular), and a server-rendered
       # page hydrated in each framework that can, in all three engines (framework-tests/README.md).
       # dist/ is already built.

@@ -120,7 +120,7 @@ const API_VISIBLE_PROPS = 4;
 /**
  * Builds the API section for a tag from custom-elements.json: Importing (for the page's own
  * element), Slots, Attributes and properties, Methods, Events, Parts, and Custom properties.
- * `heading` lets a page document a sub-element too (`## API: gs-accordion-item`).
+ * `heading` lets a page document a sub-element too (`## API: sta-accordion-item`).
  */
 function apiSection(tagName, heading = 'API', importFor = null) {
   const decl = manifest.modules
@@ -229,11 +229,11 @@ function apiSection(tagName, heading = 'API', importFor = null) {
             apiTable('two', ['Name', 'Description'], props.slice(0, API_VISIBLE_PROPS)),
             ...(more.length
               ? [
-                  '<gs-disclosure class="docs-more docs-more--api">',
+                  '<sta-disclosure class="docs-more docs-more--api">',
                   `<span slot="summary">Show ${more.length} more custom ${more.length === 1 ? 'property' : 'properties'}</span>`,
                   '',
                   apiTable('two', ['Name', 'Description'], more),
-                  '</gs-disclosure>',
+                  '</sta-disclosure>',
                   '',
                 ]
               : []),
@@ -244,16 +244,16 @@ function apiSection(tagName, heading = 'API', importFor = null) {
 }
 
 /**
- * How to load one component: its npm entry point (`gesso-ui/<name>`, from package.json's exports),
+ * How to load one component: its npm entry point (`staple-ui/<name>`, from package.json's exports),
  * its no-build module (`dist/cdn/components/<name>/<name>.js`), or the autoloader. Tabs, so the
  * three don't stack.
  */
 function importSnippet(meta) {
   if (!exportsMap[`./${meta.name}`]) throw new Error(`package.json exports no ./${meta.name}`);
-  const cdn = `https://cdn.jsdelivr.net/npm/gesso-ui@${nextRelease}/dist/cdn`;
+  const cdn = `https://cdn.jsdelivr.net/npm/staple-ui@${nextRelease}/dist/cdn`;
   const tab = (label, lang, body) => [label, `\`\`\`${lang}\n${body}\n\`\`\``];
   const tabs = [
-    tab('npm', 'js', `import 'gesso-ui/${meta.name}';`),
+    tab('npm', 'js', `import 'staple-ui/${meta.name}';`),
     tab(
       'CDN',
       'html',
@@ -266,12 +266,12 @@ function importSnippet(meta) {
     ),
   ];
   return [
-    "Load every component with `import 'gesso-ui'`, or only this one:",
+    "Load every component with `import 'staple-ui'`, or only this one:",
     '',
-    '<gs-tabs class="docs-import" label="How to load it">',
-    ...tabs.map(([label]) => `<gs-tab slot="tab">${label}</gs-tab>`),
-    ...tabs.flatMap(([, block]) => ['<gs-tab-panel>', '', block, '', '</gs-tab-panel>']),
-    '</gs-tabs>',
+    '<sta-tabs class="docs-import" label="How to load it">',
+    ...tabs.map(([label]) => `<sta-tab slot="tab">${label}</sta-tab>`),
+    ...tabs.flatMap(([, block]) => ['<sta-tab-panel>', '', block, '', '</sta-tab-panel>']),
+    '</sta-tabs>',
     '',
   ].join('\n');
 }
@@ -396,7 +396,7 @@ function validateMeta() {
   for (const c of componentMeta) {
     const decl = manifest.modules
       .flatMap((m) => m.declarations ?? [])
-      .find((d) => d.tagName === (c.tag ?? `gs-${c.name}`));
+      .find((d) => d.tagName === (c.tag ?? `sta-${c.name}`));
     if (Boolean(decl?.deprecated) !== (c.status === 'deprecated')) {
       problems.push(
         `components.mjs, ${c.name}: status 'deprecated' and @deprecated on the class must go together`,
@@ -442,18 +442,18 @@ const sentence = (text) => {
   return /[.!?]$/.test(t) ? t : `${t}.`;
 };
 
-/** Markdown inside a closed `<gs-disclosure>` row, its headings moved below the outline's. */
+/** Markdown inside a closed `<sta-disclosure>` row, its headings moved below the outline's. */
 function moreRow(summary, markdown) {
   const body = markdown
     .trim()
     .replace(/^(#{2,4}) /gm, (_, h) => `${'#'.repeat(Math.min(6, h.length + 2))} `);
   return [
-    '<gs-disclosure class="docs-more">',
+    '<sta-disclosure class="docs-more">',
     `<span slot="summary">${mdxText(summary)}</span>`,
     '',
     body,
     '',
-    '</gs-disclosure>',
+    '</sta-disclosure>',
     '',
   ].join('\n');
 }
@@ -464,7 +464,7 @@ function moreRow(summary, markdown) {
  * `[heading, markdown]`) and the related components in closed disclosures.
  */
 function accessibilitySection(meta, notes) {
-  const tag = meta.tag ?? `gs-${meta.name}`;
+  const tag = meta.tag ?? `sta-${meta.name}`;
   const kbd = (keys) => keys.map((k) => `<kbd>${mdxText(k)}</kbd>`).join(' ');
   const own = meta.related;
   const incoming = componentMeta.flatMap((other) =>
@@ -599,13 +599,13 @@ function changelogEntry(change, extra) {
   const meta = [
     chips && `<ul class="docs-cl-chips" role="list" aria-label="Components">${chips}</ul>`,
     details &&
-      `<gs-disclosure class="docs-cl-details"${type.key === 'breaking' ? ' open' : ''}>` +
-        `<span slot="summary">Details<span class="gs-visually-hidden">: ${escapeHtml(about)}</span></span>` +
-        `<div class="docs-cl-details-body">${markdownHtml(details)}</div></gs-disclosure>`,
+      `<sta-disclosure class="docs-cl-details"${type.key === 'breaking' ? ' open' : ''}>` +
+        `<span slot="summary">Details<span class="sta-visually-hidden">: ${escapeHtml(about)}</span></span>` +
+        `<div class="docs-cl-details-body">${markdownHtml(details)}</div></sta-disclosure>`,
   ].filter(Boolean);
   return [
     `<li class="docs-cl-entry" data-cl-entry data-type="${type.key}" data-components="${change.components.join(' ')}"${extra ? ' data-cl-extra' : ''}>`,
-    `<gs-icon class="docs-cl-icon" name="${type.icon}"></gs-icon>`,
+    `<sta-icon class="docs-cl-icon" name="${type.icon}"></sta-icon>`,
     `<div class="docs-cl-body"><p class="docs-cl-summary">${markdownHtml(summary, true)}</p>`,
     meta.length ? `<div class="docs-cl-meta">${meta.join('')}</div>` : '',
     '</div></li>',
@@ -624,13 +624,13 @@ function changelogGroups(changes) {
     if (!list.length) return [];
     const hidden = list.length - CHANGELOG_VISIBLE;
     const html = [
-      `<p class="docs-cl-count">${list.length}<span class="gs-visually-hidden"> ${list.length === 1 ? 'change' : 'changes'}</span></p>`,
+      `<p class="docs-cl-count">${list.length}<span class="sta-visually-hidden"> ${list.length === 1 ? 'change' : 'changes'}</span></p>`,
       type.key === 'breaking' ? '<p class="docs-cl-note">Read before you upgrade.</p>' : '',
       '<ul class="docs-cl-list" role="list">',
       ...list.map((c, i) => changelogEntry(c, i >= CHANGELOG_VISIBLE)),
       '</ul>',
       hidden > 0
-        ? `<gs-button class="docs-cl-more" data-cl-more size="s" hidden>Show ${hidden} more ${type.more}</gs-button>`
+        ? `<sta-button class="docs-cl-more" data-cl-more size="s" hidden>Show ${hidden} more ${type.more}</sta-button>`
         : '',
     ].join('');
     return [
@@ -685,15 +685,17 @@ function changelogPage() {
   return [
     '---',
     'title: Changelog',
-    'description: Every change to Gesso, by version, with the components each one affects.',
+    'description: Every change to Staple, by version, with the components each one affects.',
     '---',
     '',
     "import ChangelogTools from '../../components/ChangelogTools.astro';",
     '',
     GENERATED,
     '',
-    'Every change to Gesso, newest first. Each version lists breaking changes first, then what was',
+    'Every change to Staple, newest first. Each version lists breaking changes first, then what was',
     'added, changed, and fixed. Component pages list their own changes under History.',
+    '',
+    'Versions up to 0.4.0 were released as Gesso (`gesso-ui`), so their entries use its `gs-` prefix.',
     '',
     ...(all.length
       ? [
@@ -744,8 +746,8 @@ const NOTE_SECTIONS = [
  */
 function componentPage(name, markdown, order, meta, status, addedInVersion) {
   const { title, body } = takeTitle(markdown);
-  // An entry whose element isn't gs-<name> (Tree view: gs-tree) names it with `tag`.
-  const tagName = meta?.tag ?? `gs-${name}`;
+  // An entry whose element isn't sta-<name> (Tree view: sta-tree) names it with `tag`.
+  const tagName = meta?.tag ?? `sta-${name}`;
 
   const firstSection = body.search(/^## /m);
   const intro = firstSection < 0 ? body : body.slice(0, firstSection);
@@ -837,12 +839,12 @@ function liveExamples(mdx, layout) {
     return [
       `<Example name=${yamlString(id)}${layoutProp} code={${JSON.stringify(source)}}>`,
       '',
-      '<gs-disclosure class="gs-example__code" icon-placement="end">',
+      '<sta-disclosure class="sta-example__code" icon-placement="end">',
       '<span slot="summary">Code</span>',
       '',
       `\`\`\`html\n${source}\`\`\``,
       '',
-      '</gs-disclosure>',
+      '</sta-disclosure>',
       '',
       '</Example>',
     ].join('\n');
@@ -916,7 +918,7 @@ componentMeta.forEach((meta, i) => {
   allResults[name] = screenReaderResults(name);
   const decl = manifest.modules
     .flatMap((m) => m.declarations ?? [])
-    .find((d) => d.tagName === (meta.tag ?? `gs-${name}`));
+    .find((d) => d.tagName === (meta.tag ?? `sta-${name}`));
   pageMeta[name] = {
     status: componentStatus(meta, allResults[name]),
     addedIn: addedIn(name, released),
@@ -970,7 +972,7 @@ if (planned.length > 0) {
     [
       '---',
       'title: Planned components',
-      'description: The components Gesso will build next, in build order.',
+      'description: The components Staple will build next, in build order.',
       'sidebar:',
       `  order: ${componentMeta.length + 1}`,
       '---',
@@ -1020,7 +1022,7 @@ writeFileSync(
     "import TokenTable from '../../../components/TokenTable.astro';",
     '',
     'Read from `src/tokens/tokens.css`. Override these on `:root`, or on any element to theme part',
-    'of a page. Set `data-gs-theme` to `"dark"`, `"light"`, or `"system"` to choose the column',
+    'of a page. Set `data-sta-theme` to `"dark"`, `"light"`, or `"system"` to choose the column',
     'that applies; see the [theming guide](/theming/guide/#dark-theme).',
     '',
     '<TokenTable />',

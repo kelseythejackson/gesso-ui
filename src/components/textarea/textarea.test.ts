@@ -1,15 +1,15 @@
 import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
-import { GsTextarea, STATUS_DELAY, statusTick } from './textarea.js';
+import { StaTextarea, STATUS_DELAY, statusTick } from './textarea.js';
 import { blocksImplicitSubmission } from '../../internal/text-field.js';
 import { resetVariantWarnings } from '../../internal/variant.js';
 
-describe('gs-textarea (scaffold)', () => {
+describe('sta-textarea (scaffold)', () => {
   it('registers, renders a native textarea, and has the approved defaults', async () => {
-    const el = await fixture<GsTextarea>(html`<gs-textarea></gs-textarea>`);
-    await expect(customElements.get('gs-textarea') === GsTextarea).to.equal(true);
-    expect(el).to.be.instanceOf(GsTextarea);
+    const el = await fixture<StaTextarea>(html`<sta-textarea></sta-textarea>`);
+    await expect(customElements.get('sta-textarea') === StaTextarea).to.equal(true);
+    expect(el).to.be.instanceOf(StaTextarea);
     const field = el.shadowRoot?.querySelector('[part="input"]');
     await expect(field?.localName ?? '').to.equal('textarea');
     await expect(
@@ -25,34 +25,34 @@ describe('gs-textarea (scaffold)', () => {
   });
 });
 
-const inner = (el: GsTextarea) =>
+const inner = (el: StaTextarea) =>
   el.shadowRoot!.querySelector<HTMLTextAreaElement>('[part="input"]')!;
-const part = (el: GsTextarea, name: string) =>
+const part = (el: StaTextarea, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`);
 /** The textarea's description elements, by part name (or `count` for the count's text). */
-const describedBy = (el: GsTextarea) =>
+const describedBy = (el: StaTextarea) =>
   (inner(el).ariaDescribedByElements ?? [])
     .map((e) =>
       e.hasAttribute('data-described') ? 'count' : (e.getAttribute('part') ?? e.localName),
     )
     .join();
 /** The text a description element gives. */
-const describedText = (el: GsTextarea) =>
+const describedText = (el: StaTextarea) =>
   (inner(el).ariaDescribedByElements ?? []).map((e) => e.textContent?.trim()).join('|');
-const tick = (el: GsTextarea) => (el as unknown as Record<symbol, () => void>)[statusTick]();
+const tick = (el: StaTextarea) => (el as unknown as Record<symbol, () => void>)[statusTick]();
 const frame = () => new Promise((r) => requestAnimationFrame(r));
 
-async function field(markup: string): Promise<GsTextarea> {
+async function field(markup: string): Promise<StaTextarea> {
   const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
   wrapper.innerHTML = markup;
-  const el = wrapper.querySelector('gs-textarea')!;
+  const el = wrapper.querySelector('sta-textarea')!;
   await el.updateComplete;
   return el;
 }
 
-describe('gs-textarea semantics', () => {
+describe('sta-textarea semantics', () => {
   it('renders a native textarea (textbox, multi-line) with rows; no role or aria-* on the host', async () => {
-    const el = await field(`<gs-textarea label="Message" rows="5"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="Message" rows="5"></sta-textarea>`);
     await expect([inner(el).localName, inner(el).rows].join()).to.equal('textarea,5');
     const attrs = el.getAttributeNames().filter((n) => n === 'role' || n.startsWith('aria-'));
     await expect(attrs.join()).to.equal('');
@@ -60,13 +60,13 @@ describe('gs-textarea semantics', () => {
 
   it('is named by the label slot or attribute through a shadow <label for>', async () => {
     const el = await field(
-      `<gs-textarea label="Ignored"><span slot="label">Message</span></gs-textarea>`,
+      `<sta-textarea label="Ignored"><span slot="label">Message</span></sta-textarea>`,
     );
     const label = part(el, 'label') as HTMLLabelElement;
     await expect([label.htmlFor, label.hidden, label.control === inner(el)].join()).to.equal(
       'input,false,true',
     );
-    const byAttr = await field(`<gs-textarea label="Notes"></gs-textarea>`);
+    const byAttr = await field(`<sta-textarea label="Notes"></sta-textarea>`);
     const l2 = part(byAttr, 'label') as HTMLLabelElement;
     await expect([l2.textContent?.trim(), l2.control === inner(byAttr)].join()).to.equal(
       'Notes,true',
@@ -75,7 +75,7 @@ describe('gs-textarea semantics', () => {
   });
 
   it('hide-label keeps the label as the name, visually hidden', async () => {
-    const el = await field(`<gs-textarea label="Notes" hide-label></gs-textarea>`);
+    const el = await field(`<sta-textarea label="Notes" hide-label></sta-textarea>`);
     const r = part(el, 'label')!.getBoundingClientRect();
     await expect([part(el, 'label')!.hidden, r.width <= 1 && r.height <= 1].join()).to.equal(
       'false,true',
@@ -84,7 +84,7 @@ describe('gs-textarea semantics', () => {
 
   it('passes required, readonly, disabled, minlength, maxlength, and placeholder to the textarea', async () => {
     const el = await field(
-      `<gs-textarea label="A" required readonly disabled minlength="2" maxlength="9" placeholder="Say hi" autocomplete="off"></gs-textarea>`,
+      `<sta-textarea label="A" required readonly disabled minlength="2" maxlength="9" placeholder="Say hi" autocomplete="off"></sta-textarea>`,
     );
     const t = inner(el);
     await expect(
@@ -102,7 +102,7 @@ describe('gs-textarea semantics', () => {
 
   it('forwards inputmode, enterkeyhint, spellcheck, autocapitalize, autocorrect', async () => {
     const el = await field(
-      `<gs-textarea inputmode="text" enterkeyhint="send" spellcheck="false" autocapitalize="sentences" autocorrect="off"></gs-textarea>`,
+      `<sta-textarea inputmode="text" enterkeyhint="send" spellcheck="false" autocapitalize="sentences" autocorrect="off"></sta-textarea>`,
     );
     const names = ['inputmode', 'enterkeyhint', 'spellcheck', 'autocapitalize', 'autocorrect'];
     await expect(names.map((n) => inner(el).getAttribute(n)).join()).to.equal(
@@ -112,8 +112,8 @@ describe('gs-textarea semantics', () => {
 
   it('a disabled fieldset disables the textarea', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<form><fieldset disabled><gs-textarea label="A"></gs-textarea></fieldset></form>`;
-    const el = wrapper.querySelector('gs-textarea')!;
+    wrapper.innerHTML = `<form><fieldset disabled><sta-textarea label="A"></sta-textarea></fieldset></form>`;
+    const el = wrapper.querySelector('sta-textarea')!;
     await el.updateComplete;
     await expect(inner(el).disabled).to.equal(true);
     wrapper.querySelector('fieldset')!.disabled = false;
@@ -124,7 +124,7 @@ describe('gs-textarea semantics', () => {
 
   it('is described by the hint, the count, then the error', async () => {
     const el = await field(
-      `<gs-textarea label="Bio" hint="A few lines" maxlength="10" value="abc"></gs-textarea>`,
+      `<sta-textarea label="Bio" hint="A few lines" maxlength="10" value="abc"></sta-textarea>`,
     );
     await expect(describedBy(el)).to.equal('hint,count');
     await expect(describedText(el)).to.equal('A few lines|3 of 10 characters');
@@ -134,7 +134,7 @@ describe('gs-textarea semantics', () => {
   });
 
   it('shows the count only with maxlength and without hide-count', async () => {
-    const el = await field(`<gs-textarea label="Bio" value="abc"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="Bio" value="abc"></sta-textarea>`);
     await expect([part(el, 'count')!.hidden, describedBy(el)].join('|')).to.equal('true|');
     el.maxLength = 10;
     await el.updateComplete;
@@ -145,7 +145,7 @@ describe('gs-textarea semantics', () => {
   });
 
   it('the visible count ("3 / 10") is hidden from screen readers; the described form is read', async () => {
-    const el = await field(`<gs-textarea label="Bio" maxlength="10" value="abc"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="Bio" maxlength="10" value="abc"></sta-textarea>`);
     const visible = part(el, 'count')!.querySelector('[aria-hidden="true"]')!;
     const described = part(el, 'count')!.querySelector('[data-described]')!;
     await expect([visible.textContent, described.textContent].join('|')).to.equal(
@@ -157,7 +157,7 @@ describe('gs-textarea semantics', () => {
   });
 
   it('counts UTF-16 code units, as maxlength does (an emoji counts two)', async () => {
-    const el = await field(`<gs-textarea label="Bio" maxlength="10"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="Bio" maxlength="10"></sta-textarea>`);
     el.value = 'hi 👋';
     await el.updateComplete;
     await expect(part(el, 'count')!.textContent.trim().startsWith('5 / 10')).to.equal(true);
@@ -165,7 +165,7 @@ describe('gs-textarea semantics', () => {
 
   it('countFormatter overrides all three texts', async () => {
     const el = await field(
-      `<gs-textarea label="Bio" maxlength="10" value="abcdefghi"></gs-textarea>`,
+      `<sta-textarea label="Bio" maxlength="10" value="abcdefghi"></sta-textarea>`,
     );
     el.countFormatter = (count, max, left) => ({
       visible: `${left} left`,
@@ -190,7 +190,7 @@ describe('gs-textarea semantics', () => {
       charactersLeft: (n) => `reste ${n}`,
     });
     const el = await field(
-      `<gs-textarea lang="xx-test" label="Bio" maxlength="10" value="abcdefghi"></gs-textarea>`,
+      `<sta-textarea lang="xx-test" label="Bio" maxlength="10" value="abcdefghi"></sta-textarea>`,
     );
     tick(el);
     await el.updateComplete;
@@ -200,7 +200,7 @@ describe('gs-textarea semantics', () => {
   });
 
   it('has an empty polite status region until the count is near the limit', async () => {
-    const el = await field(`<gs-textarea label="Bio" maxlength="20" value="abc"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="Bio" maxlength="20" value="abc"></sta-textarea>`);
     const status = part(el, 'status')!;
     await expect([status.getAttribute('role'), status.textContent].join('|')).to.equal('status|');
     tick(el); // 17 left of 20: more than 10%
@@ -222,7 +222,7 @@ describe('gs-textarea semantics', () => {
 
   it('announces a second after typing pauses, only while focused; leaving empties it', async () => {
     const el = await field(
-      `<gs-textarea label="Bio" maxlength="10" value="abcdefgh"></gs-textarea>`,
+      `<sta-textarea label="Bio" maxlength="10" value="abcdefgh"></sta-textarea>`,
     );
     inner(el).focus();
     await sendKeys({ type: 'x' });
@@ -238,7 +238,7 @@ describe('gs-textarea semantics', () => {
   });
 
   it('aria-invalid follows the shown error; the host says false until then', async () => {
-    const el = await field(`<gs-textarea label="Bio" required></gs-textarea>`);
+    const el = await field(`<sta-textarea label="Bio" required></sta-textarea>`);
     await expect(
       [inner(el).getAttribute('aria-invalid'), el.matches(':state(user-invalid)')].join(),
     ).to.equal('false,false');
@@ -255,7 +255,7 @@ describe('gs-textarea semantics', () => {
   });
 
   it('validity comes from the textarea: required and maxlength', async () => {
-    const el = await field(`<gs-textarea label="Bio" required></gs-textarea>`);
+    const el = await field(`<sta-textarea label="Bio" required></sta-textarea>`);
     await expect([el.checkValidity(), el.validity.valueMissing].join()).to.equal('false,true');
     el.value = 'hello';
     await el.updateComplete;
@@ -263,7 +263,7 @@ describe('gs-textarea semantics', () => {
   });
 
   it('does not block implicit submission, as a native textarea', async () => {
-    const el = await field(`<gs-textarea label="Bio"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="Bio"></sta-textarea>`);
     await expect((el as unknown as Record<symbol, boolean>)[blocksImplicitSubmission]).to.equal(
       false,
     );
@@ -271,19 +271,19 @@ describe('gs-textarea semantics', () => {
 
   it('keeps a tooltip description after its own', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-textarea id="t-ta" label="Bio" hint="Short" maxlength="50"></gs-textarea>
-      <gs-tooltip for="t-ta">Shown on your profile</gs-tooltip>`;
+    wrapper.innerHTML = `<sta-textarea id="t-ta" label="Bio" hint="Short" maxlength="50"></sta-textarea>
+      <sta-tooltip for="t-ta">Shown on your profile</sta-tooltip>`;
     await import('../tooltip/tooltip.js');
-    const el = wrapper.querySelector('gs-textarea')!;
+    const el = wrapper.querySelector('sta-textarea')!;
     await el.updateComplete;
     await frame();
     el.error = 'Required';
     await el.updateComplete;
-    await expect(describedBy(el)).to.equal('hint,count,error,gs-tooltip');
+    await expect(describedBy(el)).to.equal('hint,count,error,sta-tooltip');
   });
 
   it('selection API mirrors the textarea', async () => {
-    const el = await field(`<gs-textarea label="Bio" value="hello world"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="Bio" value="hello world"></sta-textarea>`);
     el.setSelectionRange(0, 5);
     await expect([el.selectionStart, el.selectionEnd].join()).to.equal('0,5');
     el.setRangeText('HELLO');
@@ -291,21 +291,21 @@ describe('gs-textarea semantics', () => {
   });
 });
 
-describe('gs-textarea axe', () => {
+describe('sta-textarea axe', () => {
   const variants: Array<[string, string]> = [
-    ['label attribute', `<gs-textarea label="Message"></gs-textarea>`],
-    ['label slot', `<gs-textarea><span slot="label">Message</span></gs-textarea>`],
-    ['hidden label', `<gs-textarea label="Message" hide-label></gs-textarea>`],
+    ['label attribute', `<sta-textarea label="Message"></sta-textarea>`],
+    ['label slot', `<sta-textarea><span slot="label">Message</span></sta-textarea>`],
+    ['hidden label', `<sta-textarea label="Message" hide-label></sta-textarea>`],
     [
       'hint, count, and error',
-      `<gs-textarea label="Bio" hint="A few lines" maxlength="100" value="hi" error="Too short"></gs-textarea>`,
+      `<sta-textarea label="Bio" hint="A few lines" maxlength="100" value="hi" error="Too short"></sta-textarea>`,
     ],
-    ['disabled', `<gs-textarea label="Bio" disabled value="x"></gs-textarea>`],
-    ['readonly', `<gs-textarea label="Bio" readonly value="x"></gs-textarea>`],
-    ['required', `<gs-textarea label="Bio" required></gs-textarea>`],
+    ['disabled', `<sta-textarea label="Bio" disabled value="x"></sta-textarea>`],
+    ['readonly', `<sta-textarea label="Bio" readonly value="x"></sta-textarea>`],
+    ['required', `<sta-textarea label="Bio" required></sta-textarea>`],
     [
       'adornments',
-      `<gs-textarea label="Note"><span slot="start" aria-hidden="true">✎</span></gs-textarea>`,
+      `<sta-textarea label="Note"><span slot="start" aria-hidden="true">✎</span></sta-textarea>`,
     ],
   ];
   for (const [name, markup] of variants) {
@@ -317,7 +317,7 @@ describe('gs-textarea axe', () => {
 
   it('passes with the status announcing', async () => {
     const el = await field(
-      `<gs-textarea label="Bio" maxlength="10" value="abcdefghi"></gs-textarea>`,
+      `<sta-textarea label="Bio" maxlength="10" value="abcdefghi"></sta-textarea>`,
     );
     tick(el);
     await el.updateComplete;
@@ -342,7 +342,7 @@ async function inForm(markup: string) {
     e.preventDefault();
     submits.push(e.submitter ? e.submitter.id || e.submitter.localName : 'none');
   });
-  const el = wrapper.querySelector('gs-textarea')!;
+  const el = wrapper.querySelector('sta-textarea')!;
   await el.updateComplete;
   return { el, submits, formEl, wrapper };
 }
@@ -357,10 +357,10 @@ function canceled(el: Element): string[] {
   return log;
 }
 
-describe('gs-textarea keyboard', () => {
+describe('sta-textarea keyboard', () => {
   it('Enter inserts a line break and never submits, even with a default button', async () => {
     const { el, submits } = await inForm(
-      `<gs-textarea name="m" label="Message" value="ab"></gs-textarea><button id="go">Go</button>`,
+      `<sta-textarea name="m" label="Message" value="ab"></sta-textarea><button id="go">Go</button>`,
     );
     el.focus();
     el.setSelectionRange(1, 1);
@@ -375,9 +375,9 @@ describe('gs-textarea keyboard', () => {
   it('Enter in an Input still submits a form whose other field is a Textarea (native rule)', async () => {
     await import('../input/input.js');
     const { formEl, submits } = await inForm(
-      `<gs-input name="q" label="Subject"></gs-input><gs-textarea name="m" label="Message"></gs-textarea>`,
+      `<sta-input name="q" label="Subject"></sta-input><sta-textarea name="m" label="Message"></sta-textarea>`,
     );
-    const input = formEl.querySelector('gs-input')!;
+    const input = formEl.querySelector('sta-input')!;
     await input.updateComplete;
     input.focus();
     await sendKeys({ press: 'Enter' });
@@ -386,7 +386,7 @@ describe('gs-textarea keyboard', () => {
 
   it('Control / Meta + Enter is not built in: no submit', async () => {
     const { el, submits } = await inForm(
-      `<gs-textarea name="m" label="Message"></gs-textarea><button id="go">Go</button>`,
+      `<sta-textarea name="m" label="Message"></sta-textarea><button id="go">Go</button>`,
     );
     el.focus();
     await sendKeys({ press: 'Control+Enter' });
@@ -396,8 +396,8 @@ describe('gs-textarea keyboard', () => {
 
   it('Tab and Shift + Tab move focus; no tab character is typed', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<button id="before">Before</button><gs-textarea label="Message"></gs-textarea><button id="after">After</button>`;
-    const el = wrapper.querySelector('gs-textarea')!;
+    wrapper.innerHTML = `<button id="before">Before</button><sta-textarea label="Message"></sta-textarea><button id="after">After</button>`;
+    const el = wrapper.querySelector('sta-textarea')!;
     await el.updateComplete;
     const steps: string[] = [];
     wrapper.querySelector<HTMLButtonElement>('#before')!.focus();
@@ -416,7 +416,7 @@ describe('gs-textarea keyboard', () => {
   });
 
   it('the arrow keys move the caret between characters and lines (native; not canceled)', async () => {
-    const el = await field(`<gs-textarea label="Message"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="Message"></sta-textarea>`);
     el.value = 'abc\ndef';
     await el.updateComplete;
     el.focus();
@@ -437,7 +437,7 @@ describe('gs-textarea keyboard', () => {
   });
 
   it('Home, End, Page Up, Page Down, and Escape are left to the engine (not canceled)', async () => {
-    const el = await field(`<gs-textarea label="Message" value="abc"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="Message" value="abc"></sta-textarea>`);
     el.focus();
     const log = canceled(el);
     for (const key of ['Home', 'End', 'PageUp', 'PageDown', 'Escape'])
@@ -449,7 +449,7 @@ describe('gs-textarea keyboard', () => {
   });
 
   it('typing fires input on the host (composed), and change once focus leaves after an edit', async () => {
-    const el = await field(`<gs-textarea label="Message"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="Message"></sta-textarea>`);
     const events: string[] = [];
     el.addEventListener('input', () => events.push('input'));
     el.addEventListener('change', (e) => events.push(`change:${e.composed}`));
@@ -463,10 +463,10 @@ describe('gs-textarea keyboard', () => {
     await import('../toolbar/toolbar.js');
     await import('../button/button.js');
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<gs-toolbar label="Compose"><gs-button>Bold</gs-button><gs-textarea label="Note" hide-label value="ab"></gs-textarea><gs-button>Send</gs-button></gs-toolbar>`;
-    const el = wrapper.querySelector('gs-textarea')!;
+    wrapper.innerHTML = `<sta-toolbar label="Compose"><sta-button>Bold</sta-button><sta-textarea label="Note" hide-label value="ab"></sta-textarea><sta-button>Send</sta-button></sta-toolbar>`;
+    const el = wrapper.querySelector('sta-textarea')!;
     await el.updateComplete;
-    await (wrapper.querySelector('gs-toolbar') as unknown as { updateComplete: Promise<unknown> })
+    await (wrapper.querySelector('sta-toolbar') as unknown as { updateComplete: Promise<unknown> })
       .updateComplete;
     el.focus();
     el.setSelectionRange(2, 2); // at the end: a single-line Input would let Right leave
@@ -477,11 +477,11 @@ describe('gs-textarea keyboard', () => {
   });
 });
 
-describe('gs-textarea focus', () => {
+describe('sta-textarea focus', () => {
   it('one Tab stop: focus() and a <label for> reach the textarea, the first focusable element', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div></div>`);
-    wrapper.innerHTML = `<label for="ta">Outside</label><gs-textarea id="ta" label="Message" maxlength="10"><button slot="end">Tool</button></gs-textarea>`;
-    const el = wrapper.querySelector('gs-textarea')!;
+    wrapper.innerHTML = `<label for="ta">Outside</label><sta-textarea id="ta" label="Message" maxlength="10"><button slot="end">Tool</button></sta-textarea>`;
+    const el = wrapper.querySelector('sta-textarea')!;
     await el.updateComplete;
     const first = el.shadowRoot!.querySelector(
       'textarea, input, button, [tabindex]:not([tabindex="-1"])',
@@ -496,7 +496,7 @@ describe('gs-textarea focus', () => {
   });
 
   it('a click on the field’s padding or on the count focuses the textarea', async () => {
-    const el = await field(`<gs-textarea label="Message" maxlength="10"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="Message" maxlength="10"></sta-textarea>`);
     for (const name of ['field', 'count']) {
       el.blur();
       const r = part(el, name)!.getBoundingClientRect();
@@ -509,13 +509,13 @@ describe('gs-textarea focus', () => {
   });
 
   it('a disabled field is not focusable', async () => {
-    const el = await field(`<gs-textarea label="Message" disabled></gs-textarea>`);
+    const el = await field(`<sta-textarea label="Message" disabled></sta-textarea>`);
     el.focus();
     await expect(focused() === 'input').to.equal(false);
   });
 
   it('the caret and selection survive a re-render (count update)', async () => {
-    const el = await field(`<gs-textarea label="Message" maxlength="20"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="Message" maxlength="20"></sta-textarea>`);
     el.focus();
     await sendKeys({ type: 'hello' });
     el.setSelectionRange(1, 3);
@@ -525,7 +525,7 @@ describe('gs-textarea focus', () => {
   });
 });
 
-describe('gs-textarea styling', () => {
+describe('sta-textarea styling', () => {
   before(async () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -542,7 +542,7 @@ describe('gs-textarea styling', () => {
   });
 
   afterEach(async () => {
-    document.documentElement.removeAttribute('data-gs-theme');
+    document.documentElement.removeAttribute('data-sta-theme');
     await emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' }).catch(
       () => undefined,
     );
@@ -550,13 +550,13 @@ describe('gs-textarea styling', () => {
 
   const cs = (el: Element) => getComputedStyle(el);
   /** The textarea's height in lines. */
-  const lines = (el: GsTextarea) => {
+  const lines = (el: StaTextarea) => {
     const t = inner(el);
     return (
       Math.round((t.getBoundingClientRect().height / parseFloat(cs(t).lineHeight)) * 100) / 100
     );
   };
-  const settle = async (el: GsTextarea) => {
+  const settle = async (el: StaTextarea) => {
     await el.updateComplete;
     await frame();
   };
@@ -589,7 +589,7 @@ describe('gs-textarea styling', () => {
   }
 
   it('is rows lines tall (default 3), in the page’s line height', async () => {
-    const el = await field(`<gs-textarea label="M"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="M"></sta-textarea>`);
     await expect(lines(el)).to.equal(3);
     el.rows = 5;
     await settle(el);
@@ -597,7 +597,7 @@ describe('gs-textarea styling', () => {
   });
 
   it('resize="auto" grows with its content from rows to max-rows, then scrolls', async () => {
-    const el = await field(`<gs-textarea label="M" rows="2" max-rows="4"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="M" rows="2" max-rows="4"></sta-textarea>`);
     const steps = [lines(el)];
     el.value = '1\n2\n3';
     await settle(el);
@@ -612,12 +612,12 @@ describe('gs-textarea styling', () => {
   });
 
   it('resize="auto" without max-rows grows without limit; the token caps it', async () => {
-    const el = await field(`<gs-textarea label="M" rows="1"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="M" rows="1"></sta-textarea>`);
     el.value = '1\n2\n3\n4\n5\n6\n7';
     await settle(el);
     const grown = lines(el);
     el.style.setProperty(
-      '--gs-textarea-max-block-size',
+      '--sta-textarea-max-block-size',
       `${parseFloat(cs(inner(el)).lineHeight) * 2}px`,
     );
     await settle(el);
@@ -625,9 +625,9 @@ describe('gs-textarea styling', () => {
   });
 
   it('resize="vertical" is rows lines with a vertical handle; "none" is fixed; both scroll', async () => {
-    const v = await field(`<gs-textarea label="M" resize="vertical" rows="2"></gs-textarea>`);
+    const v = await field(`<sta-textarea label="M" resize="vertical" rows="2"></sta-textarea>`);
     const n = await field(
-      `<gs-textarea label="M" resize="none" rows="2" value="1\n2\n3\n4"></gs-textarea>`,
+      `<sta-textarea label="M" resize="none" rows="2" value="1\n2\n3\n4"></sta-textarea>`,
     );
     await expect(
       [
@@ -641,14 +641,14 @@ describe('gs-textarea styling', () => {
   });
 
   it('read-only and disabled fields have no resize handle', async () => {
-    const ro = await field(`<gs-textarea label="M" resize="vertical" readonly></gs-textarea>`);
-    const dis = await field(`<gs-textarea label="M" resize="vertical" disabled></gs-textarea>`);
+    const ro = await field(`<sta-textarea label="M" resize="vertical" readonly></sta-textarea>`);
+    const dis = await field(`<sta-textarea label="M" resize="vertical" disabled></sta-textarea>`);
     await expect([cs(inner(ro)).resize, cs(inner(dis)).resize].join()).to.equal('none,none');
   });
 
   it('typed text is never below 16px; adornments sit beside the first line', async () => {
     const el = await field(
-      `<gs-textarea label="M" style="--gs-textarea-font-size: 12px"><span slot="start">✎</span></gs-textarea>`,
+      `<sta-textarea label="M" style="--sta-textarea-font-size: 12px"><span slot="start">✎</span></sta-textarea>`,
     );
     const start = part(el, 'start')!.getBoundingClientRect();
     const t = inner(el).getBoundingClientRect();
@@ -657,14 +657,14 @@ describe('gs-textarea styling', () => {
 
   it('the count: body-sm text at the inline end, left to right in every direction', async () => {
     const el = await field(
-      `<gs-textarea label="M" maxlength="40" value="0123456789"></gs-textarea>`,
+      `<sta-textarea label="M" maxlength="40" value="0123456789"></sta-textarea>`,
     );
     const count = part(el, 'count')!;
     const visible = count.querySelector<HTMLElement>('[aria-hidden="true"]')!;
     const fieldBox = part(el, 'field')!.getBoundingClientRect();
     await expect(
       [
-        cs(count).fontSize === resolveLength('var(--gs-type-body-sm-font-size)'),
+        cs(count).fontSize === resolveLength('var(--sta-type-body-sm-font-size)'),
         Math.round(fieldBox.right - count.getBoundingClientRect().right),
         visible.dir,
       ].join(),
@@ -679,7 +679,7 @@ describe('gs-textarea styling', () => {
   });
 
   it('the hint and the count share a row; with neither, nothing is added below the field', async () => {
-    const both = await field(`<gs-textarea label="M" hint="Short" maxlength="40"></gs-textarea>`);
+    const both = await field(`<sta-textarea label="M" hint="Short" maxlength="40"></sta-textarea>`);
     const hint = part(both, 'hint')!.getBoundingClientRect();
     const count = part(both, 'count')!.getBoundingClientRect();
     const box = part(both, 'field')!.getBoundingClientRect();
@@ -690,7 +690,7 @@ describe('gs-textarea styling', () => {
         Math.round(box.right - count.right),
       ].join(),
     ).to.equal('true,0,0');
-    const plain = await field(`<gs-textarea label="M"></gs-textarea>`);
+    const plain = await field(`<sta-textarea label="M"></sta-textarea>`);
     const below =
       part(plain, 'base')!.getBoundingClientRect().bottom -
       part(plain, 'field')!.getBoundingClientRect().bottom;
@@ -700,9 +700,9 @@ describe('gs-textarea styling', () => {
 
   it('the count turns the limit color at maxlength, with 4.5:1 contrast in light and dark', async () => {
     for (const theme of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-gs-theme', theme);
-      const el = await field(`<gs-textarea label="M" maxlength="5" value="abcd"></gs-textarea>`);
-      const bg = resolve('var(--gs-color-surface)');
+      document.documentElement.setAttribute('data-sta-theme', theme);
+      const el = await field(`<sta-textarea label="M" maxlength="5" value="abcd"></sta-textarea>`);
+      const bg = resolve('var(--sta-color-surface)');
       const before = cs(part(el, 'count')!).color;
       el.value = 'abcde';
       await settle(el);
@@ -711,8 +711,8 @@ describe('gs-textarea styling', () => {
         [
           theme,
           el.matches(':state(at-limit)'),
-          before === resolve('var(--gs-color-text-subtle)'),
-          after === resolve('var(--gs-color-danger-icon)'),
+          before === resolve('var(--sta-color-text-subtle)'),
+          after === resolve('var(--sta-color-danger-icon)'),
           contrast(before, bg) >= 4.5,
           contrast(after, bg) >= 4.5,
         ].join(),
@@ -721,7 +721,7 @@ describe('gs-textarea styling', () => {
   });
 
   it('the field is at least 24px tall (target size) and the ring is drawn while focused', async () => {
-    const el = await field(`<gs-textarea label="M" rows="1"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="M" rows="1"></sta-textarea>`);
     el.focus();
     const f = cs(part(el, 'field')!);
     await expect(
@@ -731,8 +731,8 @@ describe('gs-textarea styling', () => {
 
   it('reflows at 320px: no sideways scroll', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`<div style="inline-size: 320px"></div>`);
-    wrapper.innerHTML = `<gs-textarea label="A long label that has to wrap onto a second line" hint="A hint that is long enough to wrap as well, twice over" maxlength="500" value="averyveryveryveryveryverylongwordwithnobreaksatallthatkeepsgoing"></gs-textarea>`;
-    const el = wrapper.querySelector('gs-textarea')!;
+    wrapper.innerHTML = `<sta-textarea label="A long label that has to wrap onto a second line" hint="A hint that is long enough to wrap as well, twice over" maxlength="500" value="averyveryveryveryveryverylongwordwithnobreaksatallthatkeepsgoing"></sta-textarea>`;
+    const el = wrapper.querySelector('sta-textarea')!;
     await settle(el);
     await expect(
       [el.scrollWidth <= 320, inner(el).scrollWidth <= inner(el).clientWidth].join(),
@@ -745,7 +745,7 @@ describe('gs-textarea styling', () => {
       () => false,
     );
     if (!supported) return;
-    const el = await field(`<gs-textarea label="M"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="M"></sta-textarea>`);
     await expect(cs(part(el, 'field')!).transitionDuration).to.equal('0s');
   });
 
@@ -755,7 +755,7 @@ describe('gs-textarea styling', () => {
       () => false,
     );
     if (!supported || !matchMedia('(forced-colors: active)').matches) return;
-    const el = await field(`<gs-textarea label="M" maxlength="3" value="abc"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="M" maxlength="3" value="abc"></sta-textarea>`);
     await expect(
       [cs(part(el, 'count')!).color, cs(part(el, 'field')!).borderTopStyle].join(),
     ).to.equal([resolve('CanvasText'), 'solid'].join());
@@ -764,22 +764,22 @@ describe('gs-textarea styling', () => {
   it('passes axe in every variant and state: light, dark, and right to left', async () => {
     for (const theme of ['light', 'dark']) {
       for (const dir of ['ltr', 'rtl']) {
-        document.documentElement.setAttribute('data-gs-theme', theme);
+        document.documentElement.setAttribute('data-sta-theme', theme);
         const wrapper = await fixture<HTMLDivElement>(
-          html`<div style="background: var(--gs-color-surface); padding: 1rem"></div>`,
+          html`<div style="background: var(--sta-color-surface); padding: 1rem"></div>`,
         );
         wrapper.dir = dir;
         wrapper.innerHTML = ['outlined', 'filled', 'underlined']
           .map(
             (
               v,
-            ) => `<gs-textarea variant="${v}" label="${v}" hint="Hint" maxlength="5" value="abcde"></gs-textarea>
-              <gs-textarea variant="${v}" label="${v} error" error="Wrong"></gs-textarea>
-              <gs-textarea variant="${v}" label="${v} read-only" readonly value="x"></gs-textarea>
-              <gs-textarea variant="${v}" label="${v} disabled" disabled value="x"></gs-textarea>`,
+            ) => `<sta-textarea variant="${v}" label="${v}" hint="Hint" maxlength="5" value="abcde"></sta-textarea>
+              <sta-textarea variant="${v}" label="${v} error" error="Wrong"></sta-textarea>
+              <sta-textarea variant="${v}" label="${v} read-only" readonly value="x"></sta-textarea>
+              <sta-textarea variant="${v}" label="${v} disabled" disabled value="x"></sta-textarea>`,
           )
           .join('');
-        for (const el of wrapper.querySelectorAll('gs-textarea')) await el.updateComplete;
+        for (const el of wrapper.querySelectorAll('sta-textarea')) await el.updateComplete;
         await expect(wrapper).to.be.accessible();
       }
     }
@@ -796,12 +796,12 @@ function resolveLength(value: string): string {
   return computed;
 }
 
-describe('gs-textarea properties and attributes', () => {
+describe('sta-textarea properties and attributes', () => {
   afterEach(() => resetVariantWarnings());
 
   it('reads its attributes; bad numbers and unknown values fall back', async () => {
     const el = await field(
-      `<gs-textarea value="hi" rows="0" max-rows="x" resize="SIDEWAYS" minlength="-2" maxlength="nope" variant="glass"></gs-textarea>`,
+      `<sta-textarea value="hi" rows="0" max-rows="x" resize="SIDEWAYS" minlength="-2" maxlength="nope" variant="glass"></sta-textarea>`,
     );
     const warn = console.warn;
     await expect(
@@ -820,10 +820,10 @@ describe('gs-textarea properties and attributes', () => {
   });
 
   it('reflects rows, max-rows, resize, maxlength, hide-count, and variant', async () => {
-    const el = await field(`<gs-textarea label="M"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="M"></sta-textarea>`);
     el.rows = 6;
     el.maxRows = 9;
-    el.resize = 'Vertical' as GsTextarea['resize'];
+    el.resize = 'Vertical' as StaTextarea['resize'];
     el.maxLength = 140;
     el.hideCount = true;
     el.variant = 'filled';
@@ -840,7 +840,7 @@ describe('gs-textarea properties and attributes', () => {
   });
 
   it('writes no empty attributes for empty string properties', async () => {
-    const el = await field(`<gs-textarea></gs-textarea>`);
+    const el = await field(`<sta-textarea></sta-textarea>`);
     const written = [
       'value',
       'placeholder',
@@ -854,7 +854,7 @@ describe('gs-textarea properties and attributes', () => {
   });
 
   it('value follows defaultValue until it is set, then stays (native); text content is ignored', async () => {
-    const el = await field(`<gs-textarea value="a">ignored text</gs-textarea>`);
+    const el = await field(`<sta-textarea value="a">ignored text</sta-textarea>`);
     await expect([el.value, inner(el).value].join()).to.equal('a,a');
     el.defaultValue = 'b';
     await el.updateComplete;
@@ -868,7 +868,7 @@ describe('gs-textarea properties and attributes', () => {
   });
 
   it('keeps line breaks in the value', async () => {
-    const el = await field(`<gs-textarea label="M"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="M"></sta-textarea>`);
     el.value = 'one\ntwo\n\nthree';
     await el.updateComplete;
     await expect(JSON.stringify(inner(el).value)).to.equal(JSON.stringify('one\ntwo\n\nthree'));
@@ -879,8 +879,8 @@ describe('gs-textarea properties and attributes', () => {
     const warn = console.warn;
     console.warn = (message: string) => warnings.push(message);
     try {
-      await field(`<gs-textarea variant="glass"></gs-textarea>`);
-      await field(`<gs-textarea variant="glass"></gs-textarea>`);
+      await field(`<sta-textarea variant="glass"></sta-textarea>`);
+      await field(`<sta-textarea variant="glass"></sta-textarea>`);
     } finally {
       console.warn = warn;
     }
@@ -888,7 +888,7 @@ describe('gs-textarea properties and attributes', () => {
   });
 
   it('fires no events when value, maxlength, or error change in code', async () => {
-    const el = await field(`<gs-textarea label="M" maxlength="3"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="M" maxlength="3"></sta-textarea>`);
     const events: string[] = [];
     for (const name of ['input', 'change', 'invalid'])
       el.addEventListener(name, () => events.push(name));
@@ -901,7 +901,7 @@ describe('gs-textarea properties and attributes', () => {
   });
 
   it('maxlength stops typing at the limit (native), and the count reaches it exactly', async () => {
-    const el = await field(`<gs-textarea label="M" maxlength="5"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="M" maxlength="5"></sta-textarea>`);
     el.focus();
     await sendKeys({ type: 'ab👋cdef' });
     await el.updateComplete;
@@ -916,7 +916,7 @@ describe('gs-textarea properties and attributes', () => {
 
   it('setRangeText replaces text and updates value and the count without events', async () => {
     const el = await field(
-      `<gs-textarea label="M" maxlength="40" value="hello world"></gs-textarea>`,
+      `<sta-textarea label="M" maxlength="40" value="hello world"></sta-textarea>`,
     );
     let events = 0;
     el.addEventListener('input', () => events++);
@@ -930,7 +930,7 @@ describe('gs-textarea properties and attributes', () => {
   });
 
   it('a pending announcement is dropped when the element is removed', async () => {
-    const el = await field(`<gs-textarea label="M" maxlength="5" value="abc"></gs-textarea>`);
+    const el = await field(`<sta-textarea label="M" maxlength="5" value="abc"></sta-textarea>`);
     el.focus();
     await sendKeys({ type: 'd' });
     el.remove();
@@ -940,7 +940,7 @@ describe('gs-textarea properties and attributes', () => {
 
   it('a repeated announcement is cleared first, so it is spoken again', async () => {
     const el = await field(
-      `<gs-textarea label="M" maxlength="10" value="abcdefghi"></gs-textarea>`,
+      `<sta-textarea label="M" maxlength="10" value="abcdefghi"></sta-textarea>`,
     );
     tick(el); // the first announcement: "1 character left"
     await el.updateComplete;
@@ -962,18 +962,19 @@ describe('gs-textarea properties and attributes', () => {
   });
 });
 
-describe('gs-textarea forms and validity', () => {
+describe('sta-textarea forms and validity', () => {
   const entries = (form: HTMLFormElement) =>
     [...new FormData(form).entries()]
       .map(([k, v]) => `${k}=${typeof v === 'string' ? JSON.stringify(v) : v.name}`)
       .join('&');
 
   it('is form-associated: submits name=value, line breaks and empty values included', async () => {
-    const { formEl, el } = await inForm(`<gs-textarea name="msg" label="M"></gs-textarea>`);
+    const { formEl, el } = await inForm(`<sta-textarea name="msg" label="M"></sta-textarea>`);
     await expect(
-      [(GsTextarea as unknown as { formAssociated: boolean }).formAssociated, entries(formEl)].join(
-        '|',
-      ),
+      [
+        (StaTextarea as unknown as { formAssociated: boolean }).formAssociated,
+        entries(formEl),
+      ].join('|'),
     ).to.equal('true|msg=""');
     el.value = 'a\nb';
     await el.updateComplete;
@@ -982,17 +983,17 @@ describe('gs-textarea forms and validity', () => {
 
   it('submits nothing without a name or while disabled; read-only is submitted', async () => {
     const { formEl } = await inForm(
-      `<gs-textarea label="A" value="a"></gs-textarea>
-       <gs-textarea name="b" label="B" value="b" disabled></gs-textarea>
-       <gs-textarea name="c" label="C" value="c" readonly></gs-textarea>`,
+      `<sta-textarea label="A" value="a"></sta-textarea>
+       <sta-textarea name="b" label="B" value="b" disabled></sta-textarea>
+       <sta-textarea name="c" label="C" value="c" readonly></sta-textarea>`,
     );
-    for (const t of formEl.querySelectorAll('gs-textarea')) await t.updateComplete;
+    for (const t of formEl.querySelectorAll('sta-textarea')) await t.updateComplete;
     await expect(entries(formEl)).to.equal('c="c"');
   });
 
   it('form reset restores the default value and clears the error state', async () => {
     const { formEl, el } = await inForm(
-      `<gs-textarea name="m" value="start" required label="M"></gs-textarea>`,
+      `<sta-textarea name="m" value="start" required label="M"></sta-textarea>`,
     );
     el.value = '';
     el.checkValidity();
@@ -1006,7 +1007,7 @@ describe('gs-textarea forms and validity', () => {
   });
 
   it('restores a saved value (formStateRestoreCallback)', async () => {
-    const { el } = await inForm(`<gs-textarea name="m" label="M"></gs-textarea>`);
+    const { el } = await inForm(`<sta-textarea name="m" label="M"></sta-textarea>`);
     el.formStateRestoreCallback('restored\ntext');
     await el.updateComplete;
     await expect(JSON.stringify([el.value, inner(el).value])).to.equal(
@@ -1015,7 +1016,7 @@ describe('gs-textarea forms and validity', () => {
   });
 
   it('length errors come from the native textarea, for values the user typed', async () => {
-    const { el } = await inForm(`<gs-textarea name="m" minlength="5" label="M"></gs-textarea>`);
+    const { el } = await inForm(`<sta-textarea name="m" minlength="5" label="M"></sta-textarea>`);
     el.value = 'ab';
     await el.updateComplete;
     await expect(el.validity.tooShort).to.equal(false);
@@ -1028,7 +1029,7 @@ describe('gs-textarea forms and validity', () => {
   });
 
   it('the error shows after the user leaves a changed field, not while typing', async () => {
-    const { el } = await inForm(`<gs-textarea name="m" minlength="5" label="M"></gs-textarea>`);
+    const { el } = await inForm(`<sta-textarea name="m" minlength="5" label="M"></sta-textarea>`);
     el.focus();
     await sendKeys({ type: 'ab' });
     await el.updateComplete;
@@ -1042,7 +1043,7 @@ describe('gs-textarea forms and validity', () => {
 
   it('a submission with an invalid field fires invalid on the host and shows the message', async () => {
     const { formEl, el } = await inForm(
-      `<gs-textarea name="m" required label="M"></gs-textarea><button>Go</button>`,
+      `<sta-textarea name="m" required label="M"></sta-textarea><button>Go</button>`,
     );
     let invalid = 0;
     el.addEventListener('invalid', () => invalid++);
@@ -1054,7 +1055,7 @@ describe('gs-textarea forms and validity', () => {
   });
 
   it('setCustomValidity works, and an error attribute wins over it', async () => {
-    const { el } = await inForm(`<gs-textarea name="m" label="M"></gs-textarea>`);
+    const { el } = await inForm(`<sta-textarea name="m" label="M"></sta-textarea>`);
     el.setCustomValidity('From script');
     await expect([el.validity.customError, el.validationMessage].join()).to.equal(
       'true,From script',
@@ -1070,7 +1071,7 @@ describe('gs-textarea forms and validity', () => {
   });
 
   it('disabled and read-only fields are not validated', async () => {
-    const { el } = await inForm(`<gs-textarea required disabled label="M"></gs-textarea>`);
+    const { el } = await inForm(`<sta-textarea required disabled label="M"></sta-textarea>`);
     await expect([el.willValidate, el.checkValidity()].join()).to.equal('false,true');
     el.disabled = false;
     el.readOnly = true;
@@ -1080,15 +1081,15 @@ describe('gs-textarea forms and validity', () => {
 
   it('labels and form are the platform ones', async () => {
     const { formEl, wrapper } = await inForm(
-      `<label for="ext-ta">Outside</label><gs-textarea id="ext-ta"></gs-textarea>`,
+      `<label for="ext-ta">Outside</label><sta-textarea id="ext-ta"></sta-textarea>`,
     );
-    const el = wrapper.querySelector('gs-textarea')!;
+    const el = wrapper.querySelector('sta-textarea')!;
     await expect([el.labels.length, el.form === formEl].join()).to.equal('1,true');
   });
 
   it('works after being moved in the document', async () => {
     const el = await field(
-      `<gs-textarea label="M" value="kept" required maxlength="9"></gs-textarea>`,
+      `<sta-textarea label="M" value="kept" required maxlength="9"></sta-textarea>`,
     );
     const other = document.createElement('div');
     document.body.append(other);

@@ -10,8 +10,8 @@ import type { Constructor } from './form-associated.js';
  *
  * - Rule 1: `open` property and attribute, default `false`, reflects.
  * - Rules 2–4: user actions go through `requestOpen()`, which fires the cancelable
- *   `gs-before-open` / `gs-before-close`, applies and renders the change, then fires
- *   `gs-open` / `gs-close`, all synchronously. Setting `open` in code or calling the
+ *   `sta-before-open` / `sta-before-close`, applies and renders the change, then fires
+ *   `sta-open` / `sta-close`, all synchronously. Setting `open` in code or calling the
  *   methods fires nothing (CLAUDE.md section 6).
  * - Rule 6: `show()`, `hide()`, `toggle(force?)`, equal to setting `open`.
  * - Rule 5 (focus on close) depends on each component's content and target, so each component
@@ -19,7 +19,7 @@ import type { Constructor } from './form-associated.js';
  */
 
 /** Detail of the open-contract events: the state applied (or about to be applied). */
-export interface GsOpenEventDetail {
+export interface StaOpenEventDetail {
   open: boolean;
 }
 
@@ -35,11 +35,11 @@ export declare class OpenContractInterface {
   toggle(force?: boolean): boolean;
 
   /**
-   * Applies a change requested by the user. Returns `false` if a `gs-before-*` listener
+   * Applies a change requested by the user. Returns `false` if a `sta-before-*` listener
    * canceled it or the state is already `next`. `cancelable: false` makes the before-event
    * non-cancelable (Tooltip's Escape dismissal, tooltip.spec.md decision G). `afterApply`, if
-   * given, runs after the change is applied and rendered and before `gs-open` /
-   * `gs-close` (Select commits its value there, select.spec.md decision O).
+   * given, runs after the change is applied and rendered and before `sta-open` /
+   * `sta-close` (Select commits its value there, select.spec.md decision O).
    */
   protected requestOpen(next: boolean, cancelable?: boolean, afterApply?: () => void): boolean;
 }
@@ -47,20 +47,20 @@ export declare class OpenContractInterface {
 /**
  * Dispatches an open-contract event. A module function, not a class method, so the manifest
  * analyzer does not record an unnamed event; each component documents its events with `@fires`.
- * Exported for Accordion, whose items fire `gs-close` when a sibling's open closes them
+ * Exported for Accordion, whose items fire `sta-close` when a sibling's open closes them
  * (accordion.spec.md decision C), and for Popover, whose detail adds `cause` through `extra`
  * (popover.spec.md decision F).
  */
 export function dispatchOpenEvent(
   host: HTMLElement,
-  type: 'gs-before-open' | 'gs-before-close' | 'gs-open' | 'gs-close',
+  type: 'sta-before-open' | 'sta-before-close' | 'sta-open' | 'sta-close',
   open: boolean,
   cancelable: boolean,
   extra?: Record<string, unknown>,
 ): boolean {
-  const detail: GsOpenEventDetail = { ...extra, open };
+  const detail: StaOpenEventDetail = { ...extra, open };
   return host.dispatchEvent(
-    new CustomEvent<GsOpenEventDetail>(type, {
+    new CustomEvent<StaOpenEventDetail>(type, {
       detail,
       bubbles: true,
       composed: true,
@@ -96,17 +96,17 @@ export function OpenContractMixin<T extends Constructor<LitElement>>(
       if (next === this.open) return false;
       const proceed = dispatchOpenEvent(
         this,
-        next ? 'gs-before-open' : 'gs-before-close',
+        next ? 'sta-before-open' : 'sta-before-close',
         next,
         cancelable,
       );
       if (!proceed) return false;
       this.open = next;
-      // Render now, so `gs-open` / `gs-close` listeners see the new state applied
+      // Render now, so `sta-open` / `sta-close` listeners see the new state applied
       // (content visible, aria-expanded updated) in the same turn as the user action.
       this.performUpdate();
       afterApply?.();
-      dispatchOpenEvent(this, next ? 'gs-open' : 'gs-close', next, false);
+      dispatchOpenEvent(this, next ? 'sta-open' : 'sta-close', next, false);
       return true;
     }
   }

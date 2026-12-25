@@ -5,37 +5,37 @@ import { actAfterClick } from '../../internal/activation.js';
 import { LocalizeController } from '../../internal/localize.js';
 import { variantConverter } from '../../internal/variant.js';
 import {
-  GsStep,
+  StaStep,
   STANDALONE,
   STEP_STATUSES,
   optionalString,
   stepFlush,
   stepState,
   stepsUpdate,
-  type GsStepStatus,
+  type StaStepStatus,
 } from './step.js';
 import { styles } from './steps.styles.js';
 
-export { GsStep, STEP_STATUSES, type GsStepStatus };
+export { StaStep, STEP_STATUSES, type StaStepStatus };
 
 /** Warnings already given on this page, so each is logged once. */
 const warned = new Set<string>();
 
 /**
- * Dispatches `gs-before-select` (cancelable) or `gs-select` on the set. A module-level helper so
+ * Dispatches `sta-before-select` (cancelable) or `sta-select` on the set. A module-level helper so
  * the manifest records the event names (CLAUDE.md section 5, All (docs tooling)).
  */
 function dispatchSelect(
   host: HTMLElement,
-  type: 'gs-before-select' | 'gs-select',
-  detail: GsStepsSelectEventDetail,
+  type: 'sta-before-select' | 'sta-select',
+  detail: StaStepsSelectEventDetail,
 ): boolean {
   return host.dispatchEvent(
-    new CustomEvent<GsStepsSelectEventDetail>(type, {
+    new CustomEvent<StaStepsSelectEventDetail>(type, {
       detail,
       bubbles: true,
       composed: true,
-      cancelable: type === 'gs-before-select',
+      cancelable: type === 'sta-before-select',
     }),
   );
 }
@@ -54,26 +54,26 @@ export function resetStepsWarnings(): void {
 export const STEPS_ORIENTATIONS = ['horizontal', 'vertical'] as const;
 
 /** `horizontal` (default) or `vertical`. */
-export type GsStepsOrientation = (typeof STEPS_ORIENTATIONS)[number];
+export type StaStepsOrientation = (typeof STEPS_ORIENTATIONS)[number];
 
 /** Each step's status word; else the `stepComplete`, `stepIncomplete`, and `stepError` terms. */
-export type GsStepsStatusFormatter = (status: GsStepStatus) => string;
+export type StaStepsStatusFormatter = (status: StaStepStatus) => string;
 
 /** The compact text and the status ("Step 2 of 4: Shipping"); else the `stepOf` term. */
-export type GsStepsSummaryFormatter = (step: string, total: string, label: string) => string;
+export type StaStepsSummaryFormatter = (step: string, total: string, label: string) => string;
 
 /**
- * Detail of `gs-before-select` and `gs-select` on `gs-steps`. Tabs declares both names in
+ * Detail of `sta-before-select` and `sta-select` on `sta-steps`. Tabs declares both names in
  * `HTMLElementEventMap`, so only the detail type is exported here (CLAUDE.md section 5, All (event
  * typing)).
  */
-export interface GsStepsSelectEventDetail {
+export interface StaStepsSelectEventDetail {
   /** The chosen step's index, 0-based. */
   index: number;
   /** The current index before the choice. */
   previousIndex: number;
   /** The chosen step. */
-  step: GsStep;
+  step: StaStep;
   /** The step's URL in link mode; `undefined` for a button. */
   href: string | undefined;
 }
@@ -86,7 +86,7 @@ export interface GsStepsSelectEventDetail {
  *
  * @summary Steps. Spec: src/components/steps/steps.spec.md
  *
- * @slot - The `gs-step`s, in order. Other children aren't shown.
+ * @slot - The `sta-step`s, in order. Other children aren't shown.
  *
  * @attr {number} current - Index of the current step, 0-based. Equal to the number of steps: every step complete, none current. Default `0`.
  * @attr {string} label - The landmark's (or list's) accessible name. Default: the `steps` term ("Progress").
@@ -96,62 +96,62 @@ export interface GsStepsSelectEventDetail {
  * @attr {boolean} compact - Always the compact form ("Step 2 of 4: Shipping"), at any width. Reflects.
  * @attr {boolean} quiet - No status announcement after a change, for pages that move focus to the new step's heading.
  *
- * @fires {CustomEvent<GsStepsSelectEventDetail>} gs-before-select - The user chose a step other than the current one, before anything changes. Cancelable: canceling stops the navigation, or keeps `current`.
- * @fires {CustomEvent<GsStepsSelectEventDetail>} gs-select - A button step changed `current` and rendered, or a link step is about to be followed.
+ * @fires {CustomEvent<StaStepsSelectEventDetail>} sta-before-select - The user chose a step other than the current one, before anything changes. Cancelable: canceling stops the navigation, or keeps `current`.
+ * @fires {CustomEvent<StaStepsSelectEventDetail>} sta-select - A button step changed `current` and rendered, or a link step is about to be followed.
  *
  * @csspart base - The landmark (`<nav>`), or a `<div>` when no step can be chosen.
  * @csspart list - The ordered list.
- * @csspart item - Each list item, holding one `gs-step`.
+ * @csspart item - Each list item, holding one `sta-step`.
  * @csspart summary - "Step 2 of 4: Shipping" in the compact form.
  * @csspart status - The visually hidden status announced after a change in button mode.
  *
- * @cssprop --gs-steps-gap - Space between steps. Falls back to `--gs-space-2`.
- * @cssprop --gs-steps-item-min-inline-size - Each horizontal step's narrowest width; below it the row becomes the summary. Falls back to `--gs-size-steps-item` (10rem).
- * @cssprop --gs-steps-min-inline-size - The set's narrowest width in a shrink-to-fit parent. Falls back to `--gs-size-steps` (16rem).
- * @cssprop --gs-steps-marker-size - The marker's diameter. Falls back to `--gs-size-control-sm`.
- * @cssprop --gs-steps-marker-font-size - The marker's number. Falls back to `--gs-type-label-sm-font-size`.
- * @cssprop --gs-steps-marker-line-height - Its line height. Falls back to `--gs-type-label-sm-line-height`.
- * @cssprop --gs-steps-marker-font-weight - Its weight. Falls back to `--gs-font-weight-strong`.
- * @cssprop --gs-steps-marker-bg - An incomplete marker's fill. Falls back to `--gs-color-surface`; `Canvas` in forced colors.
- * @cssprop --gs-steps-marker-fg - Its number. Falls back to `--gs-color-text`; `CanvasText` in forced colors.
- * @cssprop --gs-steps-marker-border-color - Its ring. Falls back to `--gs-color-border`; `CanvasText` in forced colors.
- * @cssprop --gs-steps-current-marker-bg - The current marker's fill. Falls back to `--gs-color-surface`; `Canvas` in forced colors.
- * @cssprop --gs-steps-current-marker-fg - Its number. Falls back to `--gs-color-action-bg`; `CanvasText` in forced colors.
- * @cssprop --gs-steps-current-marker-border-color - Its 2px ring. Falls back to `--gs-color-action-bg`; `Highlight` in forced colors.
- * @cssprop --gs-steps-complete-marker-bg - A complete marker's fill. Falls back to `--gs-color-action-bg`; `CanvasText` in forced colors.
- * @cssprop --gs-steps-complete-marker-fg - Its check. Falls back to `--gs-color-action-fg`; `Canvas` in forced colors.
- * @cssprop --gs-steps-error-marker-bg - An error marker's fill (and the current error step's outer ring). Falls back to `--gs-color-danger-solid-bg`; `CanvasText` in forced colors.
- * @cssprop --gs-steps-error-marker-fg - Its cross. Falls back to `--gs-color-danger-solid-fg`; `Canvas` in forced colors.
- * @cssprop --gs-steps-connector-color - The line ahead of progress. Falls back to `--gs-color-border`; `CanvasText` in forced colors.
- * @cssprop --gs-steps-connector-complete-color - The line after a complete step, or an error step before the current one. Falls back to `--gs-color-action-bg`; `CanvasText` in forced colors.
- * @cssprop --gs-steps-connector-width - The line's thickness. Falls back to `--gs-border-width-strong`.
- * @cssprop --gs-steps-connector-gap - Space between the line and each marker. Falls back to `--gs-space-2`.
- * @cssprop --gs-steps-label-color - Labels. Falls back to `--gs-color-text`; `LinkText`, `ButtonText`, or `CanvasText` by kind in forced colors.
- * @cssprop --gs-steps-current-font-weight - The current step's label. Falls back to `--gs-font-weight-strong`.
- * @cssprop --gs-steps-error-color - An error step's label. Falls back to `--gs-color-danger-fg`.
- * @cssprop --gs-steps-font-weight - Labels' weight. Falls back to `--gs-type-label-md-font-weight`.
- * @cssprop --gs-steps-line-height - Labels' line height, so a tall page line height doesn't grow steps. Falls back to `--gs-type-label-md-line-height`.
- * @cssprop --gs-steps-hint-font-size - Hints. Falls back to `--gs-type-label-sm-font-size`.
- * @cssprop --gs-steps-hint-line-height - Falls back to `--gs-type-label-sm-line-height`.
- * @cssprop --gs-steps-hint-font-weight - Falls back to `--gs-type-label-sm-font-weight`.
- * @cssprop --gs-steps-hint-letter-spacing - Falls back to `--gs-type-label-sm-letter-spacing`.
- * @cssprop --gs-steps-hint-color - Falls back to `--gs-color-text-subtle`; `CanvasText` in forced colors.
- * @cssprop --gs-steps-summary-font-size - The compact summary. Falls back to `--gs-type-label-md-font-size`.
- * @cssprop --gs-steps-summary-line-height - Falls back to `--gs-type-label-md-line-height`.
- * @cssprop --gs-steps-summary-color - Falls back to `--gs-color-text-subtle`; `CanvasText` in forced colors.
- * @cssprop --gs-steps-control-padding - Space inside a step's link or button, around marker and label. Falls back to `--gs-space-2`.
- * @cssprop --gs-steps-control-radius - Its corners, hover fill, and focus ring. Falls back to `--gs-radius-control`.
- * @cssprop --gs-steps-control-bg-hover - A hovered or pressed link or button. Falls back to `--gs-color-surface-hover`.
- * @cssprop --gs-steps-focus-ring-color - Keyboard focus ring. Falls back to `--gs-focus-ring-color`; `CanvasText` in forced colors.
- * @cssprop --gs-steps-focus-ring-width - Its width. Falls back to `--gs-focus-ring-width`.
- * @cssprop --gs-steps-focus-ring-offset - Its distance from the control. Falls back to `--gs-focus-ring-offset`.
- * @cssprop --gs-steps-motion-duration - Color changes. Falls back to `--gs-motion-duration-short` (0s with reduced motion).
+ * @cssprop --sta-steps-gap - Space between steps. Falls back to `--sta-space-2`.
+ * @cssprop --sta-steps-item-min-inline-size - Each horizontal step's narrowest width; below it the row becomes the summary. Falls back to `--sta-size-steps-item` (10rem).
+ * @cssprop --sta-steps-min-inline-size - The set's narrowest width in a shrink-to-fit parent. Falls back to `--sta-size-steps` (16rem).
+ * @cssprop --sta-steps-marker-size - The marker's diameter. Falls back to `--sta-size-control-sm`.
+ * @cssprop --sta-steps-marker-font-size - The marker's number. Falls back to `--sta-type-label-sm-font-size`.
+ * @cssprop --sta-steps-marker-line-height - Its line height. Falls back to `--sta-type-label-sm-line-height`.
+ * @cssprop --sta-steps-marker-font-weight - Its weight. Falls back to `--sta-font-weight-strong`.
+ * @cssprop --sta-steps-marker-bg - An incomplete marker's fill. Falls back to `--sta-color-surface`; `Canvas` in forced colors.
+ * @cssprop --sta-steps-marker-fg - Its number. Falls back to `--sta-color-text`; `CanvasText` in forced colors.
+ * @cssprop --sta-steps-marker-border-color - Its ring. Falls back to `--sta-color-border`; `CanvasText` in forced colors.
+ * @cssprop --sta-steps-current-marker-bg - The current marker's fill. Falls back to `--sta-color-surface`; `Canvas` in forced colors.
+ * @cssprop --sta-steps-current-marker-fg - Its number. Falls back to `--sta-color-action-bg`; `CanvasText` in forced colors.
+ * @cssprop --sta-steps-current-marker-border-color - Its 2px ring. Falls back to `--sta-color-action-bg`; `Highlight` in forced colors.
+ * @cssprop --sta-steps-complete-marker-bg - A complete marker's fill. Falls back to `--sta-color-action-bg`; `CanvasText` in forced colors.
+ * @cssprop --sta-steps-complete-marker-fg - Its check. Falls back to `--sta-color-action-fg`; `Canvas` in forced colors.
+ * @cssprop --sta-steps-error-marker-bg - An error marker's fill (and the current error step's outer ring). Falls back to `--sta-color-danger-solid-bg`; `CanvasText` in forced colors.
+ * @cssprop --sta-steps-error-marker-fg - Its cross. Falls back to `--sta-color-danger-solid-fg`; `Canvas` in forced colors.
+ * @cssprop --sta-steps-connector-color - The line ahead of progress. Falls back to `--sta-color-border`; `CanvasText` in forced colors.
+ * @cssprop --sta-steps-connector-complete-color - The line after a complete step, or an error step before the current one. Falls back to `--sta-color-action-bg`; `CanvasText` in forced colors.
+ * @cssprop --sta-steps-connector-width - The line's thickness. Falls back to `--sta-border-width-strong`.
+ * @cssprop --sta-steps-connector-gap - Space between the line and each marker. Falls back to `--sta-space-2`.
+ * @cssprop --sta-steps-label-color - Labels. Falls back to `--sta-color-text`; `LinkText`, `ButtonText`, or `CanvasText` by kind in forced colors.
+ * @cssprop --sta-steps-current-font-weight - The current step's label. Falls back to `--sta-font-weight-strong`.
+ * @cssprop --sta-steps-error-color - An error step's label. Falls back to `--sta-color-danger-fg`.
+ * @cssprop --sta-steps-font-weight - Labels' weight. Falls back to `--sta-type-label-md-font-weight`.
+ * @cssprop --sta-steps-line-height - Labels' line height, so a tall page line height doesn't grow steps. Falls back to `--sta-type-label-md-line-height`.
+ * @cssprop --sta-steps-hint-font-size - Hints. Falls back to `--sta-type-label-sm-font-size`.
+ * @cssprop --sta-steps-hint-line-height - Falls back to `--sta-type-label-sm-line-height`.
+ * @cssprop --sta-steps-hint-font-weight - Falls back to `--sta-type-label-sm-font-weight`.
+ * @cssprop --sta-steps-hint-letter-spacing - Falls back to `--sta-type-label-sm-letter-spacing`.
+ * @cssprop --sta-steps-hint-color - Falls back to `--sta-color-text-subtle`; `CanvasText` in forced colors.
+ * @cssprop --sta-steps-summary-font-size - The compact summary. Falls back to `--sta-type-label-md-font-size`.
+ * @cssprop --sta-steps-summary-line-height - Falls back to `--sta-type-label-md-line-height`.
+ * @cssprop --sta-steps-summary-color - Falls back to `--sta-color-text-subtle`; `CanvasText` in forced colors.
+ * @cssprop --sta-steps-control-padding - Space inside a step's link or button, around marker and label. Falls back to `--sta-space-2`.
+ * @cssprop --sta-steps-control-radius - Its corners, hover fill, and focus ring. Falls back to `--sta-radius-control`.
+ * @cssprop --sta-steps-control-bg-hover - A hovered or pressed link or button. Falls back to `--sta-color-surface-hover`.
+ * @cssprop --sta-steps-focus-ring-color - Keyboard focus ring. Falls back to `--sta-focus-ring-color`; `CanvasText` in forced colors.
+ * @cssprop --sta-steps-focus-ring-width - Its width. Falls back to `--sta-focus-ring-width`.
+ * @cssprop --sta-steps-focus-ring-offset - Its distance from the control. Falls back to `--sta-focus-ring-offset`.
+ * @cssprop --sta-steps-motion-duration - Color changes. Falls back to `--sta-motion-duration-short` (0s with reduced motion).
  *
  * @cssstate compact - The compact form is drawn, forced or because the row doesn't fit.
  * @cssstate complete - `current` equals the number of steps: every step is complete.
  */
-@customElement('gs-steps')
-export class GsSteps extends LitElement {
+@customElement('sta-steps')
+export class StaSteps extends LitElement {
   static override styles = styles;
 
   /** Steps are assigned to their list items by script, so the author writes no `slot` attributes. */
@@ -172,9 +172,9 @@ export class GsSteps extends LitElement {
   @property({
     reflect: true,
     useDefault: true,
-    converter: variantConverter('gs-steps', STEPS_ORIENTATIONS, 'horizontal', 'orientation'),
+    converter: variantConverter('sta-steps', STEPS_ORIENTATIONS, 'horizontal', 'orientation'),
   })
-  orientation: GsStepsOrientation = 'horizontal';
+  orientation: StaStepsOrientation = 'horizontal';
 
   /** Choosable steps without `href` are buttons, and choosing one changes `current`. */
   @property({ type: Boolean, reflect: true }) selectable = false;
@@ -192,13 +192,13 @@ export class GsSteps extends LitElement {
    * Each step's status word. `undefined` uses the terms `stepComplete` ("Completed"),
    * `stepIncomplete` ("Not completed"), and `stepError` ("Has errors").
    */
-  @property({ attribute: false }) statusFormatter: GsStepsStatusFormatter | undefined;
+  @property({ attribute: false }) statusFormatter: StaStepsStatusFormatter | undefined;
 
   /** The compact text and the status. `undefined` uses the `stepOf` term ("Step 2 of 4: Shipping"). */
-  @property({ attribute: false }) summaryFormatter: GsStepsSummaryFormatter | undefined;
+  @property({ attribute: false }) summaryFormatter: StaStepsSummaryFormatter | undefined;
 
   /** The current step, or `null` when every step is complete (or there are none). */
-  get currentStep(): GsStep | null {
+  get currentStep(): StaStep | null {
     return this.steps[this.shownCurrent] ?? null;
   }
 
@@ -261,7 +261,7 @@ export class GsSteps extends LitElement {
     // A step taken out of the set forgets what the set told it (an index of -1, plain text).
     for (const record of records) {
       for (const node of record.removedNodes) {
-        if (node instanceof GsStep && node.parentElement !== this) node[stepState](STANDALONE);
+        if (node instanceof StaStep && node.parentElement !== this) node[stepState](STANDALONE);
       }
     }
     this.requestUpdate();
@@ -326,7 +326,7 @@ export class GsSteps extends LitElement {
   }
 
   /** The step whose link or button had focus before a render, for the focus rule. */
-  private focusedStep: GsStep | null = null;
+  private focusedStep: StaStep | null = null;
 
   constructor() {
     super();
@@ -360,27 +360,27 @@ export class GsSteps extends LitElement {
       // already following the link and can't be stopped: as a native link, choose nothing
       // (Pagination's rule).
       if (link && event.eventPhase === Event.NONE) return;
-      const detail: GsStepsSelectEventDetail = { index, previousIndex, step, href };
-      if (!dispatchSelect(this, 'gs-before-select', detail)) {
+      const detail: StaStepsSelectEventDetail = { index, previousIndex, step, href };
+      if (!dispatchSelect(this, 'sta-before-select', detail)) {
         if (link) event.preventDefault();
         return;
       }
       if (link) {
         // Link mode: the browser follows the link; the next page sets `current`.
-        dispatchSelect(this, 'gs-select', detail);
+        dispatchSelect(this, 'sta-select', detail);
         return;
       }
       this.moveTo(index);
       this.performUpdate();
-      // `gs-select` comes once the steps show it too (`aria-current` on the new step).
+      // `sta-select` comes once the steps show it too (`aria-current` on the new step).
       for (const s of this.steps) s[stepFlush]();
-      dispatchSelect(this, 'gs-select', detail);
+      dispatchSelect(this, 'sta-select', detail);
     });
   }
 
-  /** The `gs-step` children, in order; a step with `hidden` is left out (not counted). */
-  private get steps(): GsStep[] {
-    return [...this.children].filter((c): c is GsStep => c instanceof GsStep && !c.hidden);
+  /** The `sta-step` children, in order; a step with `hidden` is left out (not counted). */
+  private get steps(): StaStep[] {
+    return [...this.children].filter((c): c is StaStep => c instanceof StaStep && !c.hidden);
   }
 
   /** `current` as shown: a whole number from 0 to the number of steps. */
@@ -431,7 +431,7 @@ export class GsSteps extends LitElement {
 
     // Hidden steps are left out: plain text with no number, as outside a set.
     for (const child of this.children) {
-      if (child instanceof GsStep && child.hidden) child[stepState](STANDALONE);
+      if (child instanceof StaStep && child.hidden) child[stepState](STANDALONE);
     }
 
     const steps = this.steps;
@@ -442,17 +442,20 @@ export class GsSteps extends LitElement {
       on ? this.internals.states.add(name) : this.internals.states.delete(name);
     set('complete', steps.length > 0 && current === steps.length);
     set('compact', this.shownCompact && steps.length > 0);
-    if ([...this.children].some((child) => !(child instanceof GsStep)) && !warned.has('children')) {
+    if (
+      [...this.children].some((child) => !(child instanceof StaStep)) &&
+      !warned.has('children')
+    ) {
       warned.add('children');
-      console.warn('gs-steps: only gs-step children are shown. Put other content outside it.');
+      console.warn('sta-steps: only sta-step children are shown. Put other content outside it.');
     }
-    const words: Record<GsStepStatus, string> = {
+    const words: Record<StaStepStatus, string> = {
       complete: this.statusWord('complete'),
       incomplete: this.statusWord('incomplete'),
       error: this.statusWord('error'),
     };
     steps.forEach((step, index) => {
-      const derived: GsStepStatus = index < current ? 'complete' : 'incomplete';
+      const derived: StaStepStatus = index < current ? 'complete' : 'incomplete';
       const status = step.status ?? derived;
       const isCurrent = index === current;
       // Decision E: not disabled, and nonlinear, or complete or in error, or current.
@@ -481,7 +484,7 @@ export class GsSteps extends LitElement {
     });
   }
 
-  private statusWord(status: GsStepStatus): string {
+  private statusWord(status: StaStepStatus): string {
     if (this.statusFormatter) return this.statusFormatter(status);
     return this.localize.term(
       status === 'complete' ? 'stepComplete' : status === 'error' ? 'stepError' : 'stepIncomplete',
@@ -557,7 +560,7 @@ export class GsSteps extends LitElement {
    * became text, or a link became a button), focus its new control; if it has none, the current
    * step's; if that is text, the nearest choosable step before it; else focus stays with the page.
    */
-  private async restoreFocus(focused: GsStep): Promise<void> {
+  private async restoreFocus(focused: StaStep): Promise<void> {
     await Promise.all(this.steps.map((step) => step.updateComplete));
     const active = document.activeElement;
     // `compact` set while a step had focus hides every control (focus stays on the hidden control
@@ -592,6 +595,6 @@ export class GsSteps extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'gs-steps': GsSteps;
+    'sta-steps': StaSteps;
   }
 }

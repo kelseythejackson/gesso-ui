@@ -1,6 +1,6 @@
 # Table
 
-`<gs-table>` wraps a native `<table>` and adds what native tables leave to every page: sortable
+`<sta-table>` wraps a native `<table>` and adds what native tables leave to every page: sortable
 columns that follow the
 [WAI-ARIA APG Sortable Table example](https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/),
 a scroll container that every keyboard can scroll when the table is wider than the page, and
@@ -12,11 +12,11 @@ Specification and design decisions: [`table.spec.md`](./table.spec.md).
 
 ```html
 <!-- example: hero -->
-<gs-table striped>
+<sta-table striped>
   <table>
     <caption>
       Tonight’s arrivals
-      <span class="gs-visually-hidden">, column headers with buttons are sortable</span>
+      <span class="sta-visually-hidden">, column headers with buttons are sortable</span>
     </caption>
     <thead>
       <tr>
@@ -53,7 +53,7 @@ Specification and design decisions: [`table.spec.md`](./table.spec.md).
       </tr>
     </tbody>
   </table>
-</gs-table>
+</sta-table>
 ```
 
 ## Usage
@@ -61,11 +61,11 @@ Specification and design decisions: [`table.spec.md`](./table.spec.md).
 With a bundler:
 
 ```js
-import 'gesso-ui/table'; // registers <gs-table>
+import 'staple-ui/table'; // registers <sta-table>
 ```
 
 ```html
-<gs-table>
+<sta-table>
   <table>
     <caption>
       Team
@@ -85,27 +85,27 @@ import 'gesso-ui/table'; // registers <gs-table>
       </tr>
     </tbody>
   </table>
-</gs-table>
+</sta-table>
 ```
 
-Put one `<table>` directly inside `<gs-table>`, and give it a `<caption>`: the caption names
+Put one `<table>` directly inside `<sta-table>`, and give it a `<caption>`: the caption names
 the table (and its scroll container). Mark a column sortable with `data-sort` on its header cell
 (`data-sort="number"` for numbers).
 
 ### What it changes in your markup
 
-`<gs-table>` changes only sortable header cells: it wraps the content of each
-`th[data-sort]` in a `<button class="gs-table-sort">` with a direction icon, and keeps `aria-sort`
+`<sta-table>` changes only sortable header cells: it wraps the content of each
+`th[data-sort]` in a `<button class="sta-table-sort">` with a direction icon, and keeps `aria-sort`
 on the sorted column's header. Sorting reorders the rows inside each `<tbody>`. Everything else is
 yours. It also adds one small stylesheet to the page (or to the shadow root the table is in) the
 first time it appears there; every rule in it has zero specificity, so your own CSS always wins.
 
 ### Table or plain `<table>`?
 
-A plain `<table>` is right when it needs no sorting and fits its container. Use `<gs-table>`
+A plain `<table>` is right when it needs no sorting and fits its container. Use `<sta-table>`
 when you want sorting, a wide table that scrolls (and can be scrolled from the keyboard in every
-browser), or Gesso's look. For tables where people select rows, edit cells, or move between cells
-with the arrow keys, use a grid instead (not yet in Gesso).
+browser), or Staple's look. For tables where people select rows, edit cells, or move between cells
+with the arrow keys, use a grid instead (not yet in Staple).
 
 ### Plain HTML setup
 
@@ -121,14 +121,14 @@ Row headers (`<th scope="row">`) make each row's first cell its title, so screen
 
 ```html
 <!-- example: default -->
-<div class="gs-grid gs-grid--cols-2 gs-gap--4 gs-align--start gs-width--full">
-  <div class="gs-stack gs-gap--2">
+<div class="sta-grid sta-grid--cols-2 sta-gap--4 sta-align--start sta-width--full">
+  <div class="sta-stack sta-gap--2">
     <strong>Harbour office</strong>
     <span>The Quay, Penzance</span>
-    <span class="gs-fg--subtle gs-text--sm">VHF channel 12</span>
-    <div><gs-button size="s">Get directions</gs-button></div>
+    <span class="sta-fg--subtle sta-text--sm">VHF channel 12</span>
+    <div><sta-button size="s">Get directions</sta-button></div>
   </div>
-  <gs-table>
+  <sta-table>
     <table>
       <caption>
         Opening hours
@@ -158,7 +158,7 @@ Row headers (`<th scope="row">`) make each row's first cell its title, so screen
         </tr>
       </tbody>
     </table>
-  </gs-table>
+  </sta-table>
 </div>
 ```
 
@@ -172,11 +172,11 @@ explains the buttons once, here as visually hidden text.
 
 ```html
 <!-- example: sortable -->
-<gs-table>
+<sta-table>
   <table>
     <caption>
       Berth rates
-      <span class="gs-visually-hidden">, column headers with buttons are sortable</span>
+      <span class="sta-visually-hidden">, column headers with buttons are sortable</span>
     </caption>
     <thead>
       <tr>
@@ -213,7 +213,7 @@ explains the buttons once, here as visually hidden text.
       </tr>
     </tbody>
   </table>
-</gs-table>
+</sta-table>
 ```
 
 ### Striped and compact
@@ -222,7 +222,7 @@ explains the buttons once, here as visually hidden text.
 
 ```html
 <!-- example: striped-compact -->
-<gs-table striped compact>
+<sta-table striped compact>
   <table>
     <caption>
       Release history
@@ -257,14 +257,14 @@ explains the buttons once, here as visually hidden text.
       </tr>
     </tbody>
   </table>
-</gs-table>
+</sta-table>
 ```
 
 Versions sort as text here, with numbers in order, so "1.9.3" comes after "1.9.0".
 
 ### Wide tables
 
-A table wider than its container scrolls sideways inside `<gs-table>`. While it scrolls and has
+A table wider than its container scrolls sideways inside `<sta-table>`. While it scrolls and has
 nothing focusable inside, the container is a Tab stop named by the caption, so keyboard users can
 scroll it with the arrow keys in every browser (Safari doesn't make scroll areas focusable on its
 own).
@@ -272,11 +272,11 @@ own).
 ```html
 <!-- example: wide -->
 <div
-  class="gs-stack gs-gap--2 gs-border gs-rounded--md"
+  class="sta-stack sta-gap--2 sta-border sta-rounded--md"
   style="inline-size: 18rem; max-inline-size: 100%; padding: 1rem"
 >
   <strong>Harbourline</strong>
-  <gs-table>
+  <sta-table>
     <table>
       <caption>
         Visitor nights
@@ -330,8 +330,8 @@ own).
         </tr>
       </tbody>
     </table>
-  </gs-table>
-  <p class="gs-fg--subtle gs-text--sm">Scroll the table sideways for more months.</p>
+  </sta-table>
+  <p class="sta-fg--subtle sta-text--sm">Scroll the table sideways for more months.</p>
 </div>
 ```
 
@@ -342,7 +342,7 @@ stays in view.
 
 ```html
 <!-- example: sticky -->
-<gs-table sticky-header striped>
+<sta-table sticky-header striped>
   <table>
     <caption>
       Vessel register
@@ -454,21 +454,21 @@ stays in view.
       </tr>
     </tbody>
   </table>
-</gs-table>
+</sta-table>
 ```
 
 ### Sorting your own data (frameworks)
 
-If your code renders the rows (a framework, or data from a server), cancel `gs-before-sort`,
+If your code renders the rows (a framework, or data from a server), cancel `sta-before-sort`,
 sort your data, render it, then call `sort(column, direction)` so the headers follow. `sort()`
-fires no events. It also puts the rows in Gesso's order (a stable sort, so rows already in that
+fires no events. It also puts the rows in Staple's order (a stable sort, so rows already in that
 order stay put): sort your data the same way, comparing text with
 `new Intl.Collator(lang, { numeric: true, sensitivity: 'base' })` and numbers as numbers, or
 give cells a `data-sort-value` that matches your order.
 
 ```html
 <!-- example: own-data -->
-<gs-table id="tb-own">
+<sta-table id="tb-own">
   <table>
     <caption>
       Orders
@@ -481,7 +481,7 @@ give cells a `data-sort-value` that matches your order.
     </thead>
     <tbody></tbody>
   </table>
-</gs-table>
+</sta-table>
 <script>
   {
     const el = document.querySelector('#tb-own');
@@ -492,7 +492,7 @@ give cells a `data-sort-value` that matches your order.
     ];
     const keys = ['customer', 'total'];
     const render = () => {
-      // querySelector, not el.table: this may run before <gs-table> is defined.
+      // querySelector, not el.table: this may run before <sta-table> is defined.
       el.querySelector('table').tBodies[0].replaceChildren(
         ...orders.map((o) => {
           const row = document.createElement('tr');
@@ -505,7 +505,7 @@ give cells a `data-sort-value` that matches your order.
       );
     };
     render();
-    el.addEventListener('gs-before-sort', (event) => {
+    el.addEventListener('sta-before-sort', (event) => {
       event.preventDefault(); // we sort the data ourselves
       const { column, direction } = event.detail;
       const key = keys[column];
@@ -520,12 +520,12 @@ give cells a `data-sort-value` that matches your order.
 
 ### Events and the status
 
-After each sort, `gs-sort` tells you the column and direction, and a polite status tells
+After each sort, `sta-sort` tells you the column and direction, and a polite status tells
 screen reader users "Sorted by Age, ascending". Change its words with `sortFormatter`.
 
 ```html
 <!-- example: events -->
-<gs-table id="tb-events">
+<sta-table id="tb-events">
   <table>
     <caption>
       Cities
@@ -551,10 +551,10 @@ screen reader users "Sorted by Age, ascending". Change its words with `sortForma
       </tr>
     </tbody>
   </table>
-</gs-table>
+</sta-table>
 <p id="tb-events-out">Not sorted yet.</p>
 <script>
-  document.querySelector('#tb-events').addEventListener('gs-sort', (event) => {
+  document.querySelector('#tb-events').addEventListener('sta-sort', (event) => {
     const { header, direction } = event.detail;
     document.querySelector('#tb-events-out').textContent =
       `Sorted by ${header.textContent.trim()}, ${direction}.`;
@@ -565,13 +565,13 @@ screen reader users "Sorted by Age, ascending". Change its words with `sortForma
 ### Another language
 
 Text sorts in the table's language (`lang`). Translate the status
-for every table with the `sortedBy` term ([Translating Gesso](/localization/)), or for one
+for every table with the `sortedBy` term ([Translating Staple](/localization/)), or for one
 with `sortFormatter`.
 
 ```html
 <!-- example: localized -->
 <div dir="rtl" lang="ar">
-  <gs-table id="tb-ar">
+  <sta-table id="tb-ar">
     <table>
       <caption>
         المدن
@@ -597,7 +597,7 @@ with `sortFormatter`.
         </tr>
       </tbody>
     </table>
-  </gs-table>
+  </sta-table>
 </div>
 <script>
   document.querySelector('#tb-ar').sortFormatter = (header, direction) =>
@@ -614,10 +614,10 @@ you can also style `th`, `td`, and `caption` directly.
 <!-- example: themed -->
 <style>
   .tb-themed {
-    --gs-table-header-bg: #111d45;
-    --gs-table-header-fg: #ffffff;
-    --gs-table-stripe-bg: #eef2fd;
-    --gs-table-border-color: #c7d2fe;
+    --sta-table-header-bg: #111d45;
+    --sta-table-header-fg: #ffffff;
+    --sta-table-stripe-bg: #eef2fd;
+    --sta-table-border-color: #c7d2fe;
   }
   .tb-themed td:last-child {
     text-align: end;
@@ -625,7 +625,7 @@ you can also style `th`, `td`, and `caption` directly.
   }
 </style>
 <div class="tb-themed">
-  <gs-table striped>
+  <sta-table striped>
     <table>
       <caption>
         Budget
@@ -651,7 +651,7 @@ you can also style `th`, `td`, and `caption` directly.
         </tr>
       </tbody>
     </table>
-  </gs-table>
+  </sta-table>
 </div>
 ```
 
@@ -698,48 +698,48 @@ cell.
 
 ### Events
 
-| Event            | Detail                          | Fired when                                                                             |
-| ---------------- | ------------------------------- | -------------------------------------------------------------------------------------- |
-| `gs-before-sort` | `{ column, header, direction }` | People ask to sort, before anything changes. Cancelable: cancel to sort your own data. |
-| `gs-sort`        | `{ column, header, direction }` | After the rows are sorted and the headers updated.                                     |
+| Event             | Detail                          | Fired when                                                                             |
+| ----------------- | ------------------------------- | -------------------------------------------------------------------------------------- |
+| `sta-before-sort` | `{ column, header, direction }` | People ask to sort, before anything changes. Cancelable: cancel to sort your own data. |
+| `sta-sort`        | `{ column, header, direction }` | After the rows are sorted and the headers updated.                                     |
 
 ### Slots and parts
 
-| Name                       | Description                                                                |
-| -------------------------- | -------------------------------------------------------------------------- |
-| (default slot)             | One native `<table>`.                                                      |
-| `scroller` part            | The scroll container: its focus ring, and a named region while it scrolls. |
-| `status` part              | The visually hidden sort status.                                           |
-| `gs-table-sort` class      | The sort button added to each `th[data-sort]`.                             |
-| `gs-table-sort-icon` class | Its direction icon (`data-state` is `ascending`, `descending`, or `none`). |
+| Name                        | Description                                                                |
+| --------------------------- | -------------------------------------------------------------------------- |
+| (default slot)              | One native `<table>`.                                                      |
+| `scroller` part             | The scroll container: its focus ring, and a named region while it scrolls. |
+| `status` part               | The visually hidden sort status.                                           |
+| `sta-table-sort` class      | The sort button added to each `th[data-sort]`.                             |
+| `sta-table-sort-icon` class | Its direction icon (`data-state` is `ascending`, `descending`, or `none`). |
 
 ### CSS custom properties
 
-| Token                            | Falls back to                                  |
-| -------------------------------- | ---------------------------------------------- |
-| `--gs-table-fg`                  | `--gs-color-text`                              |
-| `--gs-table-bg`                  | `--gs-color-surface`                           |
-| `--gs-table-header-fg`           | `--gs-color-text`                              |
-| `--gs-table-header-bg`           | `--gs-color-surface-raised`                    |
-| `--gs-table-stripe-bg`           | `--gs-color-surface-raised`                    |
-| `--gs-table-caption-fg`          | `--gs-color-text`                              |
-| `--gs-table-border-color`        | `--gs-color-border-subtle`                     |
-| `--gs-table-border-width`        | `--gs-border-width`                            |
-| `--gs-table-cell-padding-block`  | `--gs-space-2` (`--gs-space-1` with `compact`) |
-| `--gs-table-cell-padding-inline` | `--gs-space-3` (`--gs-space-2` with `compact`) |
-| `--gs-table-max-block-size`      | `--gs-size-table` (24rem)                      |
-| `--gs-table-radius`              | `--gs-radius-control`                          |
-| `--gs-table-sort-icon-size`      | `--gs-control-size`                            |
-| `--gs-table-focus-ring-color`    | `--gs-focus-ring-color`                        |
-| `--gs-table-focus-ring-width`    | `--gs-focus-ring-width`                        |
-| `--gs-table-focus-ring-offset`   | `--gs-focus-ring-offset`                       |
+| Token                             | Falls back to                                    |
+| --------------------------------- | ------------------------------------------------ |
+| `--sta-table-fg`                  | `--sta-color-text`                               |
+| `--sta-table-bg`                  | `--sta-color-surface`                            |
+| `--sta-table-header-fg`           | `--sta-color-text`                               |
+| `--sta-table-header-bg`           | `--sta-color-surface-raised`                     |
+| `--sta-table-stripe-bg`           | `--sta-color-surface-raised`                     |
+| `--sta-table-caption-fg`          | `--sta-color-text`                               |
+| `--sta-table-border-color`        | `--sta-color-border-subtle`                      |
+| `--sta-table-border-width`        | `--sta-border-width`                             |
+| `--sta-table-cell-padding-block`  | `--sta-space-2` (`--sta-space-1` with `compact`) |
+| `--sta-table-cell-padding-inline` | `--sta-space-3` (`--sta-space-2` with `compact`) |
+| `--sta-table-max-block-size`      | `--sta-size-table` (24rem)                       |
+| `--sta-table-radius`              | `--sta-radius-control`                           |
+| `--sta-table-sort-icon-size`      | `--sta-control-size`                             |
+| `--sta-table-focus-ring-color`    | `--sta-focus-ring-color`                         |
+| `--sta-table-focus-ring-width`    | `--sta-focus-ring-width`                         |
+| `--sta-table-focus-ring-offset`   | `--sta-focus-ring-offset`                        |
 
 ## Accessibility notes
 
 - **Native semantics:** your `<table>`, caption, headers, and cells are what screen readers read,
   unchanged. Use `<th scope="row">` for row titles and `<th>` in `<thead>` for column titles.
 - **Name:** the `<caption>` names the table. Without one, put `aria-label` or `aria-labelledby` on
-  the `<table>`; `<gs-table>` warns once in the console when a table has no name.
+  the `<table>`; `<sta-table>` warns once in the console when a table has no name.
 - **Sorting:** each sortable header holds a button named by the header text; `aria-sort` is on the
   sorted column only, as APG recommends (ARIA can't express several sort levels). The direction
   icon has a different shape for ascending, descending, and unsorted, and isn't part of the name.
@@ -761,7 +761,7 @@ cell.
 
 ## Known limits
 
-- The table must be a direct child of `<gs-table>` (rows written straight inside a custom
+- The table must be a direct child of `<sta-table>` (rows written straight inside a custom
   element are dropped by the HTML parser).
 - A `<tbody>` with a cell that spans rows (`rowspan`) isn't sorted (a console warning). A
   sortable header's column is its position in the header row, so `colspan` in that row shifts it.
@@ -773,12 +773,12 @@ cell.
 
 ## Do and don't
 
-| Do                                                                           | Don't                                                             |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Give every table a `<caption>`.                                              | Use a table for layout.                                           |
-| Use `<th scope="row">` for the cell that names each row.                     | Put everything in `<td>`, leaving screen readers no headers.      |
-| Mark only the columns people actually sort by with `data-sort`.              | Make every column sortable "just in case".                        |
-| Explain the sort buttons once, in the caption.                               | Repeat "sortable" in every header.                                |
-| Use `data-sort-value` for formatted values ("$125k", dates in words).        | Expect "2k" to sort as 2000 without `data-sort-value`.            |
-| Cancel `gs-before-sort` and call `sort()` when your framework owns the rows. | Let the component and your framework both reorder the same rows.  |
-| Let wide tables scroll.                                                      | Change table parts to `display: block` to make them "responsive". |
+| Do                                                                            | Don't                                                             |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Give every table a `<caption>`.                                               | Use a table for layout.                                           |
+| Use `<th scope="row">` for the cell that names each row.                      | Put everything in `<td>`, leaving screen readers no headers.      |
+| Mark only the columns people actually sort by with `data-sort`.               | Make every column sortable "just in case".                        |
+| Explain the sort buttons once, in the caption.                                | Repeat "sortable" in every header.                                |
+| Use `data-sort-value` for formatted values ("$125k", dates in words).         | Expect "2k" to sort as 2000 without `data-sort-value`.            |
+| Cancel `sta-before-sort` and call `sort()` when your framework owns the rows. | Let the component and your framework both reorder the same rows.  |
+| Let wide tables scroll.                                                       | Change table parts to `display: block` to make them "responsive". |
